@@ -66,7 +66,7 @@
   cursor: pointer;
 }
 .dock-editor .dock-editor__visibility > span { font-size: var(--text-xs); }
-.dock-editor .dock-editor__visibility input {
+.workspace-switch {
   appearance: none;
   display: grid;
   width: 36px;
@@ -78,23 +78,23 @@
   border-radius: 999px;
   background: var(--surface-muted);
 }
-.dock-editor__visibility input::before {
+.workspace-switch::before {
   content: "";
   width: 14px;
   height: 14px;
   border-radius: 50%;
   background: var(--navy-500);
 }
-.dock-editor .dock-editor__visibility input:checked {
+.workspace-switch:checked {
   justify-items: end;
   border-color: var(--d07-rose-700, var(--accent-hover));
   background: var(--d07-rose-700, var(--accent-hover));
 }
-.dock-editor__visibility input:checked::before { background: white; }
-.dock-editor__visibility input:disabled { opacity: .55; cursor: not-allowed; }
+.workspace-switch:checked::before { background: white; }
+.workspace-switch:disabled { opacity: .55; cursor: not-allowed; }
 @media (forced-colors: active) {
-  .dock-editor__visibility input::before { background: CanvasText; }
-  .dock-editor__visibility input:checked::before { background: Highlight; }
+  .workspace-switch::before { background: CanvasText; }
+  .workspace-switch:checked::before { background: Highlight; }
 }
 
 .electron-soft-rose .rose-settings .dock-editor.workspace-editor-panel > header {

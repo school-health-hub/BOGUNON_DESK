@@ -23,6 +23,9 @@ export interface P0Bridge {
   readonly desktopSurface:DesktopSurfaceBridge;
   completeOnboarding?(mode:'window'|'palette'):Promise<void>;
   onOpenSettings(listener:(returnToPalette:boolean,category?:'onlineHealthRoom')=>void):()=>void;
+  windowsStartup?():Promise<WindowsStartupStatus>;
+  setWindowsStartup?(enabled:boolean):Promise<WindowsStartupStatus>;
+  reportNewsletterPending?(pending:boolean):void;
   onAppQuitRequested?(listener:(id:string)=>void):()=>void;
   appQuitReady?():Promise<void>;
   resolveAppQuit?(id:string,approved:boolean):Promise<void>;
@@ -136,3 +139,5 @@ export type AiBridge=Readonly<{
  cancel():Promise<IpcResult<null>>;
  generate(input:AiRequest):Promise<IpcResult<Readonly<{text:string}>|null>>;
 }>;
+
+export type WindowsStartupStatus = {readonly available:boolean;readonly enabled:boolean;readonly writable:boolean};

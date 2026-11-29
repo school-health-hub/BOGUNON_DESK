@@ -63,6 +63,7 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { createWindowsStartup } from './windows-startup.js';
 import { APP_ID, PRODUCT_NAME, PROFILE_NAME } from '../protocol.js';
 import { desktopDefaults, validateDesktop, fitBounds, type DesktopState } from './desktop.js';
 import { SettingsStore } from './settings.js';
@@ -148,6 +149,25 @@ else {
   updateSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!resourceAllowed(details.url,renderer,dev?new URL(dev).origin:undefined)}));
   const updateConsent=new PendingDecision();
   const quitConsent=new PendingDecision();
+  let newsletterPending=false;
+  ipcMain.on('p0:quit:newsletter-pending',(event,pending:unknown,...args:unknown[])=>{
+    try {
+      assertSender(event,window.webContents,url);
+      if(typeof pending==='boolean'&&!args.length)newsletterPending=pending;
+    } catch { /* Ignore reports from outside the workspace. */ }
+  });
+  const startup=createWindowsStartup(app,app.getPath('exe'),APP_ID,
+    process.platform==='win32'&&app.isPackaged&&!qaPaths.qa&&!testRun&&!process.env.PORTABLE_EXECUTABLE_FILE);
+  ipcMain.handle('p0:windows-startup:read',(event,...args:unknown[])=>{
+    assertSender(event,window.webContents,url);
+    if(args.length)throw Error('Invalid startup request');
+    return startup.read();
+  });
+  ipcMain.handle('p0:windows-startup:set',(event,enabled:unknown,...args:unknown[])=>{
+    assertSender(event,window.webContents,url);
+    if(quitting||typeof enabled!=='boolean'||args.length)throw Error('Invalid startup request');
+    return startup.set(enabled);
+  });
   let quitGuardReady=false;
   let installingRequest=false;
   let approvedInstallOwner:BrowserWindow|null=null;
@@ -170,7 +190,7 @@ else {
       window.webContents.send('p0:quit:request',id);
     });
   };
-  const openUpdate=()=>{if(updateWindow&&!updateWindow.isDestroyed()){if(updateWindow.isMinimized())updateWindow.restore();updateWindow.show();updateWindow.focus();return;}
+  const openUpdate=()=>{if(quitting)return;if(updateWindow&&!updateWindow.isDestroyed()){if(updateWindow.isMinimized())updateWindow.restore();updateWindow.show();updateWindow.focus();return;}
     updateWindow=new BrowserWindow({title:'BOGUNON DESK 업데이트',icon:join(app.getAppPath(),'app-icon.png'),width:520,height:410,minWidth:360,minHeight:330,show:false,autoHideMenuBar:true,webPreferences:{preload:join(app.getAppPath(),'preload','update-preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,webviewTag:false,session:updateSession,webSecurity:true}});
     const current=updateWindow;current.on('closed',()=>{if(updateWindow===current){updateConsent.cancel();updateWindow=null;}});
     current.webContents.on('render-process-gone',()=>{if(updateWindow===current)updateConsent.cancel();});
@@ -492,13 +512,15 @@ else {
   for(const action of PROJECT_ACTIONS)ipcMain.handle(`p2:newsletter:projects:${action}`,createProjectHandler(action,window.webContents,url,projects,async _info=>(await dialog.showMessageBox(window,{type:'warning',message:'미리 본 원고와 디자인으로 복구할까요?',detail:'현재 편집 내용은 선택한 저장 이력으로 바뀝니다. 다른 저장 이력은 남습니다. 이전 출력 승인은 복구되지 않으므로 출력 전 내용을 다시 확인해 주세요.',buttons:['취소','복구하기'],defaultId:0,cancelId:0})).response===1,projectId=>newsletterAiAuthority.grant(newsletterAiOwnerId,`newsletter-${newsletterAiOwnerId}`,projectId)));
   // A prevented close only hides this live window. Terminal service cleanup
   // observes 'closed' (or quit/security disposal), never a tray-hide request.
-  const show=()=>{if(desktopSurface.isSettingsPresented()){window.webContents.send('p0:settings:close-requested',true);return;}if(desktopSurface.isToolPresented()){window.webContents.send('p0:tool:close-requested');return;}if(window.isMinimized())window.restore();window.show();window.focus();};
+  const show=()=>{if(quitting||window.isDestroyed())return;if(desktopSurface.isSettingsPresented()){window.webContents.send('p0:settings:close-requested',true);return;}if(desktopSurface.isToolPresented()){window.webContents.send('p0:tool:close-requested');return;}if(window.isMinimized())window.restore();window.show();window.focus();};
   const persist=async()=>{
     try{await desktopStore.write(desktop);return true;}
     catch{desktop.closeBehavior='quit';refreshMenu();return false;}
   };
   const capture=()=>{if(!window.isDestroyed()&&!window.isMinimized()&&!desktopSurface.isSettingsPresented()&&!desktopSurface.isToolPresented()){desktop.bounds=fitBounds(window.getNormalBounds(),screen.getAllDisplays().map(d=>d.workArea));desktop.maximized=window.isMaximized();}};
-  const quit=()=>{if(quitting)return;quitting=true;clearInterval(updateCheckTimer);activeNotification?.close();desktopSurface.beginQuit();instructorFiles.dispose();accountHandlers.dispose();fileDrop.dispose();workFolderHandlers.dispose();recordHandlers.dispose();finderCompat.dispose();finderV2Export.dispose();finderSearch.dispose();purchaseAi?.dispose();chatgptService.dispose();aiService.dispose();inventoryQa.close();imageImport.dispose();schoolHandlers.dispose();adminHandlers.dispose();officialFiles.dispose();educationVideoExport.dispose();specialOutputs.forEach(o=>o.dispose());purchaseExport.dispose();excelHandlers.dispose();pdfHandlers.dispose();clearTimeout(timer);capture();void persist().then(()=>Promise.all([instructorFiles.flush(),accountHandlers.flush(),fileDrop.flush(),workFoldersStore.flush(),recordHandlers.flush(),finderSearch.flush(),finderV2Export.flush(),chatgptService.flush(),imageImport.flush(),adminStore.flush(),smartLauncherStore.flush(),schoolStore.flush(),financeService.close(),store.flush(),onlineHealthRoomStore.flush(),purchaseSettingsStore.flush(),desktopStore.flush(),desktopSurfaceStore.flush(),memoStore.flush(),taskStore.flush(),eventStore.flush(),educationVideoStore.flush(),educationVideoExport.flush(),inventoryStore.flush(),projects.flush(),excelService.flush(),officialService.flush(),purchaseExport.flush(),...specialOutputs.map(o=>o.flush())])).finally(()=>workspaceProduct.dispose()).finally(()=>{tray?.destroy();app.quit();});};
+  const quit=()=>{if(quitting)return;quitting=true;updateConsent.cancel();quitConsent.cancel();updates.cancel();clearInterval(updateCheckTimer);activeNotification?.close();desktopSurface.beginQuit();instructorFiles.dispose();accountHandlers.dispose();fileDrop.dispose();workFolderHandlers.dispose();recordHandlers.dispose();finderCompat.dispose();finderV2Export.dispose();finderSearch.dispose();purchaseAi?.dispose();chatgptService.dispose();aiService.dispose();inventoryQa.close();imageImport.dispose();schoolHandlers.dispose();adminHandlers.dispose();officialFiles.dispose();educationVideoExport.dispose();specialOutputs.forEach(o=>o.dispose());purchaseExport.dispose();excelHandlers.dispose();pdfHandlers.dispose();clearTimeout(timer);capture();void persist().then(()=>Promise.allSettled([instructorFiles.flush(),accountHandlers.flush(),fileDrop.flush(),workFoldersStore.flush(),recordHandlers.flush(),finderSearch.flush(),finderV2Export.flush(),chatgptService.flush(),imageImport.flush(),adminStore.flush(),smartLauncherStore.flush(),schoolStore.flush(),financeService.close(),store.flush(),onlineHealthRoomStore.flush(),purchaseSettingsStore.flush(),desktopStore.flush(),desktopSurfaceStore.flush(),memoStore.flush(),taskStore.flush(),eventStore.flush(),educationVideoStore.flush(),educationVideoExport.flush(),inventoryStore.flush(),projects.flush(),excelService.flush(),officialService.flush(),purchaseExport.flush(),...specialOutputs.map(o=>o.flush())])).then(results=>{
+    if(results.some(result=>result.status==='rejected'))console.error('A data store failed to flush during shutdown');
+  }).finally(()=>workspaceProduct.dispose()).finally(()=>{tray?.destroy();app.quit();}).catch(()=>console.error('Shutdown cleanup failed'));};
   const requestQuit=()=>{
     if(quitting||quitConsent.id||installingRequest)return;
     void protectNewsletter().then(approved=>{if(approved)quit();});
@@ -531,6 +553,14 @@ else {
   window.once('ready-to-show',()=>{if(desktop.maximized)window.maximize();if(!desktopSurface.isPaletteMode())window.show();});
   window.on('close',event=>{if(quitting)return;event.preventDefault();if(desktopSurface.isSettingsPresented()){window.webContents.send('p0:settings:close-requested');return;}if(desktopSurface.isToolPresented()){window.webContents.send('p0:tool:close-requested');return;}if(desktopSurface.isPaletteMode()){capture();window.hide();void persist().then(ok=>{if(!ok)show();});}else if(desktop.closeBehavior==='tray'&&tray){capture();window.hide();void persist().then(ok=>{if(!ok)show();});}else requestQuit();});
   app.on('before-quit',event=>{if(!quitting){event.preventDefault();requestQuit();}});
+  if(process.platform==='win32'){
+    window.on('query-session-end',event=>{
+      if(event.reasons.includes('critical')||(!newsletterPending&&!quitConsent.id&&!installingRequest))return;
+      event.preventDefault();
+      requestQuit();
+    });
+    window.on('session-end',quit);
+  }
   app.on('window-all-closed',quit);
   await window.loadURL(url);
   await desktopSurface.start().catch(()=>{if(!window.isDestroyed()){window.show();window.focus();}});

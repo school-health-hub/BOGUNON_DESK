@@ -1,7 +1,7 @@
 // Source: newsletter-studio 7e7336b0bf1bd8adf75710e85290e4cdfc7a8813. Electron host I/O only; design/editor/renderer remain unchanged.
 import {NewsletterProjectControls} from "../../electron-p0/renderer/adapters/NewsletterProjectControls"
 import type {NewsletterHead,NewsletterPreview,NewsletterProjectRecord} from "../../electron-p0/protocol"
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { NewsletterDesignEditor } from "./rendering/NewsletterDesignEditor"
 import { addStudioAssetFiles, createStudioAssetResolver, parseStudioDocument, serializeStudioDocument, type StudioDocument } from "./studioDocument"
 import "./rendering/fonts/pretendard.css"
@@ -12,7 +12,7 @@ import {UserImageImportPanel} from "./UserImageImportPanel"
 import "./newsletter-studio.css"
 import {SurfaceDialog} from "../../electron-p0/renderer/SurfaceDialog"
 
-export function NewsletterStudio({ onClose,closeRequest,onCloseRequestResolved,exitingApp=false,renderAiTools,onOpenAiSettings }: { readonly onClose: () => void;readonly closeRequest?:number;readonly exitingApp?:boolean;readonly onCloseRequestResolved?:(closed:boolean)=>void;readonly renderAiTools?:(text:string)=>ReactNode;readonly onOpenAiSettings?:()=>void }) {
+export function NewsletterStudio({ onClose,closeRequest,onCloseRequestResolved,onPendingChange,exitingApp=false,renderAiTools,onOpenAiSettings }: { readonly onClose: () => void;readonly closeRequest?:number;readonly exitingApp?:boolean;readonly onPendingChange?:(pending:boolean)=>void;readonly onCloseRequestResolved?:(closed:boolean)=>void;readonly renderAiTools?:(text:string)=>ReactNode;readonly onOpenAiSettings?:()=>void }) {
   const [creating,setCreating]=useState(false)
   const [month,setMonth]=useState(()=>{const now=new Date();return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`})
   const [schoolType,setSchoolType]=useState<NewsletterSchoolType>('coed-high')
@@ -27,7 +27,8 @@ export function NewsletterStudio({ onClose,closeRequest,onCloseRequestResolved,e
   const [unapplied, setUnapplied] = useState(false)
   const [confirmClose, setConfirmClose] = useState(false)
   const [closeError, setCloseError] = useState("")
-  const pendingDrafts=exitingApp&&drafts.some(draft=>JSON.stringify(draft.document)!==draft.saved);
+  const hasArchivedEdits=drafts.some(draft=>JSON.stringify(draft.document)!==draft.saved);
+  const pendingDrafts=exitingApp&&hasArchivedEdits;
   const currentJson = useMemo(() => document === undefined ? null : JSON.stringify(document), [document])
   const [session, setSession] = useState(0)
   const [images, setImages] = useState<ReadonlyMap<string, Uint8Array>>(new Map())
@@ -58,6 +59,8 @@ export function NewsletterStudio({ onClose,closeRequest,onCloseRequestResolved,e
   },[document?.project.projectId,document?.design.designRevision])
   const [busy, setBusy] = useState(false)
   const [projectBusy,setProjectBusy]=useState(false)
+  const pending = busy || projectBusy || hasArchivedEdits || unapplied || (currentJson !== null && currentJson !== saved)
+  useLayoutEffect(()=>{onPendingChange?.(pending)},[pending,onPendingChange])
   const handledCloseRequest=useRef(0)
   const [fontReady, setFontReady] = useState(typeof window.document.fonts === "undefined")
   useEffect(() => {

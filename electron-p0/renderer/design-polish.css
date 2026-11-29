@@ -316,3 +316,14 @@ body.electron-soft-rose.design-07-candidate .workspace-shell .desktop-widget-gri
     height: auto !important;
   }
 }
+
+.rose-settings-content .windows-startup-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 32px;
+}
+
+.windows-startup-toggle .workspace-switch {
+  flex: none;
+}

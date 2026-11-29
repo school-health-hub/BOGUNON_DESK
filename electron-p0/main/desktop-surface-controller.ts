@@ -78,21 +78,23 @@ export class DesktopSurfaceController{
     return this.read();
   }
   private async activatePalette():Promise<void>{
-    try{await this.reconcile();await this.waitUntilReady();this.ports.workspace.hide();}
+    try{await this.reconcile();await this.waitUntilReady();if(!this.ports.quitting())this.ports.workspace.hide();}
     catch(error){this.ports.workspace.show();this.ports.workspace.focus();throw error;}
   }
   private async waitUntilReady():Promise<void>{
     const deadline=Date.now()+10000;
-    while(Date.now()<deadline){const entries=[...this.entries.values()];if(entries.length>0&&entries.every(entry=>entry.ready&&!entry.window.isDestroyed()))return;await new Promise(resolve=>setTimeout(resolve,50));}
-    throw new Error('Desktop Palette did not become ready');
+    while(Date.now()<deadline&&!this.ports.quitting()){const entries=[...this.entries.values()];if(entries.length>0&&entries.every(entry=>entry.ready&&!entry.window.isDestroyed()))return;await new Promise(resolve=>setTimeout(resolve,50));}
+    if(!this.ports.quitting())throw new Error('Desktop Palette did not become ready');
   }
   private activateWindow():void{for(const entry of this.entries.values())entry.lifecycle.hide();if(!this.ports.workspace.isDestroyed()){this.ports.workspace.show();this.ports.workspace.focus();}}
   private async reconcile():Promise<void>{
     const displays=screen.getAllDisplays(),ids=new Set(displays.map(display=>display.id)),primaryId=screen.getPrimaryDisplay().id;
     const settings=await this.ports.layout.read();
+    if(this.ports.quitting())return;
     const snapshots:readonly DisplaySnapshot[]=displays.map(display=>({id:display.id,label:display.label||`Display ${display.id}`,primary:display.id===primaryId,workArea:{...display.workArea},scaleFactor:display.scaleFactor}));
     const reconciled=reconcileDesktopProfiles(this.document,snapshots,settings?.dashboard??null,new Date().toISOString());
     if(JSON.stringify(reconciled.document)!==JSON.stringify(this.document)){await this.ports.mode.write(reconciled.document);this.document=reconciled.document;}
+    if(this.ports.quitting())return;
     for(const [id,entry] of this.entries)if(!ids.has(id)){entry.lifecycle.beginQuit();this.entries.delete(id);}
     if(this.ports.failureGate?.consume())throw new Error('QA-injected Desktop Palette creation failure');
     const placement = this.document.boardPlacement;

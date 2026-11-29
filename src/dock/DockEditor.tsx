@@ -99,6 +99,7 @@ export function DockEditor({ dockLayout, onClose, onUpdate, managedVisibilityIds
                 <span aria-hidden="true">{item.visible ? "표시" : "숨김"}</span>
                 <input
                   type="checkbox"
+                  className="workspace-switch"
                   role="switch"
                   aria-label={`${label} Dock에 표시`}
                   checked={item.visible}
