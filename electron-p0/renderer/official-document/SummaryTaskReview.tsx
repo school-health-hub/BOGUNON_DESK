@@ -1,7 +1,9 @@
+import {useWorkConfirmation} from '../WorkConfirmation';
 import {useEffect,useRef,useState} from 'react';
 import {useLocalWorkspace} from '../local-tasks/LocalWorkspaceProvider';
 import {reviewedSummaryTask,sameSummaryTask,type SummaryTaskCandidate} from './summaryTasks';
 export function SummaryTaskReview({initial,onClose,onBusyChange}:{initial:readonly SummaryTaskCandidate[];onClose:()=>void;onBusyChange:(busy:boolean)=>void}){
+ const confirmWork=useWorkConfirmation();
  const data=useLocalWorkspace(),[rows,setRows]=useState(initial),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),locked=useRef(false),live=useRef(true);
  useEffect(()=>{live.current=true;return()=>{live.current=false;onBusyChange(false);};},[onBusyChange]);
  const change=(id:string,patch:Partial<SummaryTaskCandidate>)=>setRows(current=>current.map(row=>row.id===id?{...row,...patch}:row));
@@ -9,7 +11,7 @@ export function SummaryTaskReview({initial,onClose,onBusyChange}:{initial:readon
   if(locked.current||data.busy||data.recovered||!data.document)return;
   const selected=rows.filter(row=>row.selected);if(!selected.length){setNotice('검토한 업무를 개별 선택해 주세요.');return;}
   let tasks;try{tasks=selected.map(reviewedSummaryTask);}catch{setNotice('제목·날짜·마감·분류를 확인해 주세요. 기존 업무는 변경하지 않았습니다.');return;}
-  if(!window.confirm(`검토한 ${tasks.length}개 업무를 이 PC의 로컬 업무로 등록할까요? 서버 일정은 생성하지 않습니다.`))return;
+  if(!(await confirmWork({title:"업무 후보 등록",message:`검토한 ${tasks.length}개 업무를 이 PC의 로컬 업무로 등록할까요? 서버 일정은 생성하지 않습니다.`,action:"등록"})))return;
   locked.current=true;setBusy(true);onBusyChange(true);
   try{
    const next=[...data.document.tasks];

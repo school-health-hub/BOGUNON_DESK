@@ -1,7 +1,7 @@
 import {useEffect,useId,useRef,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import {X} from 'lucide-react';
-export function SurfaceDialog({title,onClose,children,modal=true,shouldRestoreFocus=()=>true,closeDisabled=false,overlayClassName='',restoreScroll=false}:{title:string;onClose:()=>void;children:ReactNode;modal?:boolean;shouldRestoreFocus?:()=>boolean;closeDisabled?:boolean;overlayClassName?:string;restoreScroll?:boolean}){
+export function SurfaceDialog({title,onClose,children,modal=true,shouldRestoreFocus=()=>true,closeDisabled=false,overlayClassName='',restoreScroll=false,initialFocus}:{title:string;onClose:()=>void;children:ReactNode;modal?:boolean;shouldRestoreFocus?:()=>boolean;closeDisabled?:boolean;overlayClassName?:string;restoreScroll?:boolean;initialFocus?:string}){
  const cannotClose=useRef(closeDisabled);cannotClose.current=closeDisabled;
  const ref=useRef<HTMLElement>(null),close=useRef(onClose),restore=useRef(shouldRestoreFocus),id=useId();close.current=onClose;restore.current=shouldRestoreFocus;
  useEffect(()=>{
@@ -12,7 +12,7 @@ export function SurfaceDialog({title,onClose,children,modal=true,shouldRestoreFo
   const visible=(el:HTMLElement)=>{for(let node:HTMLElement|null=el;node;node=node.parentElement){if(node.hidden||node.inert||getComputedStyle(node).display==='none'||getComputedStyle(node).visibility==='hidden')return false;}return true;};
   const focusables=()=>[...dialog.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),a[href],[tabindex="0"]')].filter(visible);
   const isActive=()=>{const modals=[...document.querySelectorAll('.rose-overlay:not(.is-nonmodal)')];return modals.length===0||modals[modals.length-1]===dialog.parentElement;};
-  focusables()[0]?.focus();
+  (initialFocus?dialog.querySelector<HTMLElement>(initialFocus)??focusables()[0]:focusables()[0])?.focus();
   const key=(event:KeyboardEvent)=>{
    if(!isActive())return;
    if(event.key==='Escape'&&(modal||dialog.contains(document.activeElement))){event.preventDefault();event.stopPropagation();if(!cannotClose.current)close.current();}
@@ -22,6 +22,6 @@ export function SurfaceDialog({title,onClose,children,modal=true,shouldRestoreFo
   document.addEventListener('keydown',key,true);
   document.addEventListener('focusin',containFocus);
   return()=>{document.removeEventListener('keydown',key,true);document.removeEventListener('focusin',containFocus);states.forEach(([el,value])=>{el.inert=value});if(restore.current()&&previous?.isConnected&&visible(previous)&&(modal||document.activeElement===document.body||dialog.contains(document.activeElement)))previous.focus(restoreScroll?{preventScroll:true}:undefined);for(const s of scrollParents)if(s.element.isConnected){s.element.scrollTop=s.top;s.element.scrollLeft=s.left;}};
- },[modal,restoreScroll]);
+ },[modal,restoreScroll,initialFocus]);
  return createPortal(<div className={`rose-overlay${modal?'':' is-nonmodal'}${overlayClassName?' '+overlayClassName:''}`}><section ref={ref} className={`rose-dialog${overlayClassName.includes('quick-memo-surface')||overlayClassName.includes('instructor-preview-overlay')?'':' td2-dialog'}`} role="dialog" aria-modal={modal?true:undefined} aria-labelledby={id} tabIndex={-1}><header className="rose-dialog-header"><h1 id={id}>{title}</h1><button type="button" disabled={closeDisabled} aria-label={`${title} 닫기`} onClick={onClose}><X size={20}/></button></header><div className="rose-dialog-content">{children}</div></section></div>,document.body);
 }

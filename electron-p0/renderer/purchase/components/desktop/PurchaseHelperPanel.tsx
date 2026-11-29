@@ -1,3 +1,4 @@
+import {useWorkConfirmation} from '../../../WorkConfirmation';
 import {PurchaseSettlementEditor} from './PurchaseSettlementEditor';
 import {PurchaseOutputPreviewDialog} from './PurchaseOutputPreviewDialog';
 import {usePurchaseOutputPreview} from '../../purchase/usePurchaseOutputPreview';
@@ -44,6 +45,7 @@ const signedMoney = (value: number): string => `${value > 0 ? "+" : ""}${value.t
 const issueLabels: Readonly<Record<string, string>> = { missingName: "품명 필요", invalidQuantity: "수량 확인", invalidUnitPrice: "단가 확인", amountMismatch: "금액 불일치" };
 const reviewFilterLabels: Readonly<Record<PurchaseReviewFilter, string>> = { all: "전체", error: "오류", mismatch: "불일치", needsReview: "확인 필요" };
 export function PurchaseHelperPanel({ fileControls, importSettings, settingsStatus, settingsBusy=false, settlement,onSettlementChange, editing, columns, draft, draftTemplates, onAddItem, onEdit, onColumnsChange, onDraftChange, onDraftTemplatesChange, onClose, onNotice }: Props) {
+ const confirmWork=useWorkConfirmation();
   const { items } = editing;
   const [bulkOpen, setBulkOpen] = useState(false);
   const bulkTriggerRef = useRef<HTMLButtonElement>(null);
@@ -108,7 +110,7 @@ export function PurchaseHelperPanel({ fileControls, importSettings, settingsStat
   };
   const edufinePreview=usePurchaseOutputPreview({items,columns,revision:editing.revision,format:'edufine',onNotice,output:async()=>exportEdufine()});
   const startNew = async () => {
-    if (items.length > 0 && !window.confirm("현재 품목내역과 품의문 초안을 비우고 새 작업을 시작할까요?")) return;
+    if (items.length > 0 && !(await confirmWork({title:"구매 도우미",message:"현재 품목내역과 품의문 초안을 비우고 새 작업을 시작할까요?",action:"변경 내용 버리기",danger:true}))) return;
     onEdit({ type: "reset" }); onDraftChange(null); onSettlementChange(null); setActiveView("items"); setRowFilter("all");
   };
   const moveColumn = (column: PurchaseOutputColumnId, delta: number) => {

@@ -1,8 +1,10 @@
+import {useWorkConfirmation} from '../WorkConfirmation';
 import {useEffect,useRef,useState} from 'react';
 import type {PurchaseCsvSelection} from '../../protocol';
 import type {PurchaseColumnMapping,PurchaseItem,PurchaseImportTemplate} from './purchase/types';
 import {purchaseImportFieldIds,purchaseImportFieldLabels} from './purchase/types';
 export function PurchaseImportControls({items,onApply,onNotice,format="csv",templates=[],onTemplatesChange,settingsBusy=false,dropRequest,onDropSettled}:{readonly dropRequest?:{token:string;sourceId:string;requestId:string};readonly onDropSettled?:(consumed:boolean)=>void;readonly templates?:readonly PurchaseImportTemplate[];readonly onTemplatesChange?:(templates:readonly PurchaseImportTemplate[])=>Promise<boolean>;readonly settingsBusy?:boolean;readonly format?:"csv"|"excel"|"pdf";readonly items:readonly PurchaseItem[];readonly onApply:(items:readonly PurchaseItem[],replace:boolean)=>void;readonly onNotice:(message:string)=>void}){
+ const confirmWork=useWorkConfirmation();
  const label=format==='csv'?"CSV":format==='pdf'?'PDF':'Excel';
  const api=window.electronWork.purchase;
  const bridge=format==='csv'?{pick:()=>api.pickCsv(),cancel:()=>api.cancelCsv(),map:api.mapCsv}:format==='pdf'?{pick:()=>api.pickPdf(),cancel:()=>api.cancelPdf(),map:api.mapPdf}:{pick:()=>api.pickExcel(),cancel:()=>api.cancelExcel(),map:api.mapExcel};
@@ -13,7 +15,7 @@ export function PurchaseImportControls({items,onApply,onNotice,format="csv",temp
  const cancel=()=>{++sequence.current;setSelection(null);setRemember(false);setTemplateName('');setBusy(false);void bridge.cancel().catch(()=>{});};
  useEffect(()=>()=>{++sequence.current;void bridge.cancel().catch(()=>{});},[]);
  const pick=async(request?:typeof dropRequest)=>{
-  if(request&&selection&&!window.confirm('현재 파일 검토를 새 드롭 파일로 바꿀까요? 기존 구매 품목·품의 원고는 유지합니다.')){onDropSettled?.(false);return;}
+  if(request&&selection&&!(await confirmWork({title:"구매 품목 가져오기",message:'현재 파일 검토를 새 드롭 파일로 바꿀까요? 기존 구매 품목·품의 원고는 유지합니다.',action:"변경 적용",danger:true}))){onDropSettled?.(false);return;}
   const token=++sequence.current;snapshot.current=JSON.stringify(live.current);setBusy(true);setSelection(null);setReplace(false);setRemember(false);setTemplateName('');
   try{
    const reply=request?await window.electronWork.fileDrop!.purchase({token:request.token,sourceId:request.sourceId}):await bridge.pick();
@@ -38,7 +40,7 @@ export function PurchaseImportControls({items,onApply,onNotice,format="csv",temp
     if(!option||!name||name.length>40){onNotice('템플릿 이름은 1~40자로 입력해 주세요.');return;}
     const existing=templates.find(t=>JSON.stringify(t.headerSignature)===JSON.stringify(option.signature));
     if(!existing&&templates.length>=20){onNotice('가져오기 템플릿은 최대 20개까지 저장할 수 있습니다.');return;}
-    if(existing&&!window.confirm('같은 형식의 저장된 열 설정이 있습니다. 현재 설정으로 바꿀까요?'))return;
+    if(existing&&!(await confirmWork({title:"구매 품목 가져오기",message:'같은 형식의 저장된 열 설정이 있습니다. 현재 설정으로 바꿀까요?',action:"변경 적용",danger:true})))return;
     const next:PurchaseImportTemplate={id:existing?.id??`import-template-${crypto.randomUUID()}`,name,headerSignature:option.signature,mapping};
     if(!onTemplatesChange||!await onTemplatesChange(existing?templates.map(t=>t.id===existing.id?next:t):[...templates,next]))return;
     if(token!==sequence.current)return;
@@ -49,10 +51,10 @@ export function PurchaseImportControls({items,onApply,onNotice,format="csv",temp
   }catch{if(token===sequence.current)onNotice('열 연결에 실패했습니다. 기존 품목은 보존됩니다.');}
   finally{if(token===sequence.current)setBusy(false);}
  };
- const apply=()=>{
+ const apply=async ()=>{
   if(!selection||!selection.result.items.length)return;
   if(snapshot.current!==JSON.stringify(live.current)){cancel();onNotice(`분석 후 품목이 변경되었습니다. 덮어쓰지 않았습니다. ${label}를 다시 선택해 주세요.`);return;}
-  if(replace&&live.current.length&&!window.confirm(`현재 수동 품목과 품의문 초안을 ${label} 품목으로 교체할까요? 취소하면 기존 내용을 유지합니다.`))return;
+  if(replace&&live.current.length&&!(await confirmWork({title:"구매 품목 가져오기",message:`현재 수동 품목과 품의문 초안을 ${label} 품목으로 교체할까요? 취소하면 기존 내용을 유지합니다.`,action:"변경 적용",danger:true})))return;
   onApply(selection.result.items,replace);cancel();onNotice(replace?`${label} 품목으로 교체했습니다.`:`기존 품목을 유지하고 ${label} 품목을 추가했습니다.`);
  };
  const candidate=selection?.result.candidates[0];const option=candidate?.headerOptions.find(o=>o.rowIndex===header);

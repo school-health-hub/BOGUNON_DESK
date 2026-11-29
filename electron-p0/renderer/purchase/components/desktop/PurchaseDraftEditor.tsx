@@ -1,3 +1,4 @@
+import {useWorkConfirmation} from '../../../WorkConfirmation';
 import { writePurchaseClipboard } from "../../clipboard";
 import { ArrowDown, ArrowUp, ClipboardCopy, FileText, Save, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -42,6 +43,7 @@ const createRuntimeTemplate = (draft: PurchaseDraft): PurchaseDraftTemplate => (
 const writeClipboard = (content: {readonly text:string;readonly html:string}, rich:boolean) => writePurchaseClipboard({text:content.text, html:rich?content.html:""});
 
 export function PurchaseDraftEditor({ settingsBusy=false, columns, draft, items, outputReady, templates, onChange, onNotice, onTemplatesChange }: Props) {
+ const confirmWork=useWorkConfirmation();
   const [templateName, setTemplateName] = useState("");
   const [isSavingTemplate, setIsSavingTemplate] = useState(false);
   const hasSelectedItems = items.some((item) => item.selected);
@@ -128,8 +130,8 @@ export function PurchaseDraftEditor({ settingsBusy=false, columns, draft, items,
         </div>
         {isSavingTemplate && <div className="purchase-draft-template-save"><input aria-label="품의문 템플릿 이름" maxLength={40} placeholder="예: 행정실 기본 양식" value={templateName} onChange={(event) => setTemplateName(event.target.value)} /><button type="button" disabled={settingsBusy} onClick={()=>void saveTemplate()}>저장</button><button type="button" onClick={()=>setIsSavingTemplate(false)}>취소</button></div>}
         {isSavingTemplate && <div className="purchase-draft-patterns"><label>제목 형식<input aria-label="품의문 제목 형식" maxLength={160} value={draft.titlePattern} onChange={(event) => update({ titlePattern: event.target.value })} /><small>{"{{title}}"} 위치에 현재 품의 제목이 들어갑니다.</small></label><label>도입 문구 형식<textarea aria-label="품의문 도입 문구 형식" rows={2} maxLength={160} value={draft.introPattern} onChange={(event) => update({ introPattern: event.target.value })} /><small>{"{{purpose}}"} 위치에 현재 구매 목적이 들어갑니다.</small></label></div>}
-        {templates.some(t=>t.id===draft.templateId)&&<button type="button" disabled={settingsBusy} onClick={async()=>{const selected=templates.find(t=>t.id===draft.templateId);if(!selected||!window.confirm(`'${selected.name}' 템플릿을 현재 원고 형식으로 수정할까요? 원고 내용은 변경하지 않습니다.`))return;const name=templateName.trim()||selected.name;if(name.length>40){onNotice('템플릿 이름은 1~40자로 입력해 주세요.');return;}if(await onTemplatesChange(templates.map(t=>t.id===selected.id?{...createRuntimeTemplate(draft),id:selected.id,name}:t))!==false)onNotice('품의문 템플릿을 수정했습니다.');}}>선택 템플릿 수정 저장</button>}
-        {templates.length > 0 && <div className="purchase-draft-template-list" aria-label="저장된 품의문 템플릿">{templates.map((entry) => <span key={entry.id}><b>{entry.name}</b><button type="button" disabled={settingsBusy} aria-label={`${entry.name} 템플릿 삭제`} onClick={async () => { if (window.confirm(`'${entry.name}' 품의문 템플릿을 삭제할까요?`)) { await onTemplatesChange(templates.filter((templateEntry) => templateEntry.id !== entry.id)); } }}><Trash2 size={13} /></button></span>)}</div>}
+        {templates.some(t=>t.id===draft.templateId)&&<button type="button" disabled={settingsBusy} onClick={async()=>{const selected=templates.find(t=>t.id===draft.templateId);if(!selected||!(await confirmWork({title:"품의문 템플릿",message:`'${selected.name}' 템플릿을 현재 원고 형식으로 수정할까요? 원고 내용은 변경하지 않습니다.`,action:"확인"})))return;const name=templateName.trim()||selected.name;if(name.length>40){onNotice('템플릿 이름은 1~40자로 입력해 주세요.');return;}if(await onTemplatesChange(templates.map(t=>t.id===selected.id?{...createRuntimeTemplate(draft),id:selected.id,name}:t))!==false)onNotice('품의문 템플릿을 수정했습니다.');}}>선택 템플릿 수정 저장</button>}
+        {templates.length > 0 && <div className="purchase-draft-template-list" aria-label="저장된 품의문 템플릿">{templates.map((entry) => <span key={entry.id}><b>{entry.name}</b><button type="button" disabled={settingsBusy} aria-label={`${entry.name} 템플릿 삭제`} onClick={async () => { if ((await confirmWork({title:"품의문 템플릿",message:`'${entry.name}' 품의문 템플릿을 삭제할까요?`,action:"삭제",danger:true}))) { await onTemplatesChange(templates.filter((templateEntry) => templateEntry.id !== entry.id)); } }}><Trash2 size={13} /></button></span>)}</div>}
         <label>품의 제목<input value={draft.title} onChange={(event) => update({ title: event.target.value })} /></label>
         <label>구매 목적<textarea rows={3} value={draft.purpose} onChange={(event) => update({ purpose: event.target.value })} /></label>
         <label>구매내용<input value={draft.purchaseSummary} onChange={(event) => update({ purchaseSummary: event.target.value })} /></label>

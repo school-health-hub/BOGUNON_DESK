@@ -7,7 +7,7 @@ export type OfficialWorkflowContext={
  readonly draft:OfficialDocumentDraft|null;
  readonly input:OfficialDocumentInput;
  readonly busy:boolean;
- readonly apply:(version:string,title:string,body:string,append:boolean)=>boolean;
+ readonly apply:(version:string,title:string,body:string,append:boolean)=>boolean|Promise<boolean>;
  readonly onBusyChange:(busy:boolean)=>void;
  readonly onDirtyChange:(dirty:boolean)=>void;
 };

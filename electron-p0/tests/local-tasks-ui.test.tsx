@@ -33,3 +33,9 @@ it('shows read errors rather than an empty success list, and does not save witho
 it('keeps a recovered backup read-only and does not overwrite a damaged primary',async()=>{
  const save=vi.fn();vi.stubGlobal('electronWork',{tasks:{load:async()=>({ok:true,data:{document:{version:1,revision:3,tasks:[]},recovered:true}}),save}});render(<Host/>);await screen.findByText(/손상된 원본 대신 백업/);expect((screen.getByRole('button',{name:'업무 저장'}).closest('fieldset') as HTMLFieldSetElement).disabled).toBe(true);expect(save).not.toHaveBeenCalled()
 })
+
+// These workflow tests supply decisions directly; work-confirmation.test covers the modal itself.
+vi.mock('../renderer/WorkConfirmation',async importOriginal=>({
+  ...(await importOriginal<typeof import('../renderer/WorkConfirmation')>()),
+  useWorkConfirmation:()=>({message}:{message:string})=>Promise.resolve(window.confirm(message)),
+}));

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import {act} from '@testing-library/react';
 import {afterEach,it,expect,vi} from 'vitest';
 import {render,screen,fireEvent,cleanup,waitFor,within} from '@testing-library/react';
 import {OfficialDocumentWorkspace} from '../../src/official-document/OfficialDocumentWorkspace';
@@ -27,13 +28,13 @@ it('reuses the revision prompt, keeps original/draft/proposal separate, and send
  expect(outbound.value).toBe(buildRevisionPrompt({original:'현재 합성 원고\n\n교사 편집 본문. 끝.',request:'합성 표현 다듬기'}));expect(c.chatgpt.generate).not.toHaveBeenCalled();expect(c.ai.generate).not.toHaveBeenCalled();
  fireEvent.change(outbound,{target:{value:'이름: 합성명 연락처: 010-0000-0000'}});expect((within(dialog).getByRole('button',{name:'확인 후 전송'}) as HTMLButtonElement).disabled).toBe(true);expect(c.chatgpt.generate).not.toHaveBeenCalled();
  fireEvent.change(outbound,{target:{value:'교사가 검토한 합성 수정 요청'}});fireEvent.click(within(dialog).getByRole('button',{name:'확인 후 전송'}));await screen.findByDisplayValue('합성 AI 제안 본문. 끝.');expect(c.chatgpt.generate).toHaveBeenCalledExactlyOnceWith({tool:'official-document',prompt:'교사가 검토한 합성 수정 요청'});expect((screen.getByLabelText('본문') as HTMLTextAreaElement).value).toBe('교사 편집 본문. 끝.');
- fireEvent.click(screen.getByRole('button',{name:'검토한 제목·본문 적용'}));expect((screen.getByLabelText('본문') as HTMLTextAreaElement).value).toBe('합성 AI 제안 본문. 끝.');fireEvent.click(screen.getByRole('button',{name:'공문 핵심정리'}));expect((screen.getByLabelText('받은 공문 원문') as HTMLTextAreaElement).value).toBe('가져온 합성 원문. 끝.');expect(c.files.save).not.toHaveBeenCalled();
+ await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'검토한 제목·본문 적용'}));});expect((screen.getByLabelText('본문') as HTMLTextAreaElement).value).toBe('합성 AI 제안 본문. 끝.');fireEvent.click(screen.getByRole('button',{name:'공문 핵심정리'}));expect((screen.getByLabelText('받은 공문 원문') as HTMLTextAreaElement).value).toBe('가져온 합성 원문. 끝.');expect(c.files.save).not.toHaveBeenCalled();
 });
 it('requires selection/confirmation for partial append and preserves the manuscript on rejected application',async()=>{
  setup();draft();fireEvent.change(screen.getByLabelText('수정 요청 사항'),{target:{value:'다듬기'}});await send();const output=await screen.findByLabelText('검토·수정할 제안') as HTMLTextAreaElement;
  fireEvent.click(screen.getByRole('button',{name:'선택 부분을 본문 끝에 추가'}));expect(screen.getByText('AI 제안에서 적용할 문구를 먼저 선택해 주세요.')).toBeTruthy();
- vi.mocked(window.confirm).mockReturnValueOnce(false);fireEvent.click(screen.getByRole('button',{name:'검토한 제목·본문 적용'}));expect((screen.getByLabelText('본문') as HTMLTextAreaElement).value).toBe('교사 편집 본문. 끝.');
- output.setSelectionRange(0,5);fireEvent.click(screen.getByRole('button',{name:'선택 부분을 본문 끝에 추가'}));expect((screen.getByLabelText('본문') as HTMLTextAreaElement).value).toBe('교사 편집 본문. 끝.\n합성 AI');
+ vi.mocked(window.confirm).mockReturnValueOnce(false);await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'검토한 제목·본문 적용'}));});expect((screen.getByLabelText('본문') as HTMLTextAreaElement).value).toBe('교사 편집 본문. 끝.');
+ output.setSelectionRange(0,5);await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'선택 부분을 본문 끝에 추가'}));});expect((screen.getByLabelText('본문') as HTMLTextAreaElement).value).toBe('교사 편집 본문. 끝.\n합성 AI');
 });
 it('invalidates a late response after a new edit and cancels only its owned ChatGPT request',async()=>{
  const c=setup();let finish!:(v:any)=>void;c.chatgpt.generate.mockImplementationOnce(()=>new Promise(r=>{finish=r;}));draft();fireEvent.change(screen.getByLabelText('수정 요청 사항'),{target:{value:'다듬기'}});await send();fireEvent.change(screen.getByLabelText('본문'),{target:{value:'더 최근의 합성 원고. 끝.'}});finish(ok({text:'오래된 제안'}));await waitFor(()=>expect(c.chatgpt.cancel).toHaveBeenCalledOnce());expect(c.ai.cancel).not.toHaveBeenCalled();expect(screen.queryByDisplayValue('오래된 제안')).toBeNull();expect((screen.getByLabelText('본문') as HTMLTextAreaElement).value).toBe('더 최근의 합성 원고. 끝.');
@@ -56,9 +57,15 @@ it('cancels owned requests on explicit cancel/unmount and ignores late results',
 });
 it('marks existing results stale when document changes and protects close/new-work with a discard confirmation',async()=>{
  const c=setup();draft();fireEvent.change(screen.getByLabelText('수정 요청 사항'),{target:{value:'다듬기'}});await send();await screen.findByLabelText('검토·수정할 제안');fireEvent.change(screen.getByLabelText('본문'),{target:{value:'새로운 원고. 끝.'}});expect((screen.getByRole('button',{name:'검토한 제목·본문 적용'}) as HTMLButtonElement).disabled).toBe(true);
- vi.mocked(window.confirm).mockReturnValueOnce(false);fireEvent.click(screen.getByRole('button',{name:'보건 업무로'}));expect(c.close).not.toHaveBeenCalled();vi.mocked(window.confirm).mockReturnValueOnce(false);fireEvent.click(screen.getByRole('button',{name:'새 작업'}));expect(screen.getByLabelText('검토·수정할 제안')).toBeTruthy();fireEvent.click(screen.getByRole('button',{name:'새 작업'}));expect(screen.queryByLabelText('검토·수정할 제안')).toBeNull();expect((screen.getByLabelText('수정 요청 사항') as HTMLTextAreaElement).value).toBe('');
+ vi.mocked(window.confirm).mockReturnValueOnce(false);await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'보건 업무로'}));});expect(c.close).not.toHaveBeenCalled();vi.mocked(window.confirm).mockReturnValueOnce(false);await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'새 작업'}));});expect(screen.getByLabelText('검토·수정할 제안')).toBeTruthy();await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'새 작업'}));});expect(screen.queryByLabelText('검토·수정할 제안')).toBeNull();expect((screen.getByLabelText('수정 요청 사항') as HTMLTextAreaElement).value).toBe('');
 });
 it('does not send with unknown permission/model and clears a cancelled review without any request',async()=>{
  const c=setup();c.chatgpt.status.mockResolvedValue(ok({supported:true,phase:'permission-required',planUsageEnabled:false,busy:false,model:'synthetic-model',models:[]}) as any);draft();fireEvent.change(screen.getByLabelText('수정 요청 사항'),{target:{value:'다듬기'}});fireEvent.click(screen.getByRole('button',{name:'연결 상태 확인'}));await waitFor(()=>expect((screen.getByRole('button',{name:'전송 전 내용 검토'}) as HTMLButtonElement).disabled).toBe(true));expect(c.chatgpt.generate).not.toHaveBeenCalled();
  fireEvent.change(screen.getByLabelText('공문 AI 연결'),{target:{value:'api'}});const dialog=await review();fireEvent.keyDown(dialog,{key:'Escape'});expect(screen.queryByRole('dialog')).toBeNull();expect(c.ai.generate).not.toHaveBeenCalled();
 });
+
+// These workflow tests supply decisions directly; work-confirmation.test covers the modal itself.
+vi.mock('../renderer/WorkConfirmation',async importOriginal=>({
+  ...(await importOriginal<typeof import('../renderer/WorkConfirmation')>()),
+  useWorkConfirmation:()=>({message}:{message:string})=>Promise.resolve(window.confirm(message)),
+}));

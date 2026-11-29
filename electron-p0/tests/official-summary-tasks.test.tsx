@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import {act} from '@testing-library/react';
 import {afterEach,it,expect,vi} from 'vitest';
 import {render,screen,fireEvent,cleanup,waitFor,within} from '@testing-library/react';
 import {mkdtemp,readFile,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';
@@ -24,7 +25,7 @@ async function setup(){
  return {root,store,handlers,save,load};
 }
 function host(children:React.ReactNode){return <WidgetSessionProvider><LocalWorkspaceProvider>{children}<TodayTasksWidget/></LocalWorkspaceProvider></WidgetSessionProvider>;}
-async function selectAndSave(){await waitFor(()=>expect((screen.getByRole('button',{name:'선택 업무 저장 확인'}) as HTMLButtonElement).disabled).toBe(false));fireEvent.click(screen.getByRole('checkbox'));fireEvent.click(screen.getByRole('button',{name:'선택 업무 저장 확인'}));}
+async function selectAndSave(){await waitFor(()=>expect((screen.getByRole('button',{name:'선택 업무 저장 확인'}) as HTMLButtonElement).disabled).toBe(false));fireEvent.click(screen.getByRole('checkbox'));await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'선택 업무 저장 확인'}));});}
 it('reuses original action/date mapping without inventing ambiguous deadlines or independent event fields',()=>{
  const candidate=rows()[0]!;expect(candidate.selected).toBe(false);expect(candidate.title).toContain('합성 점검');expect(candidate.due).toBe('2026-11-30');expect(reviewedSummaryTask(candidate)).toMatchObject({id,scheduledDate:day,dueDate:'2026-11-30',category:'보고',completed:false});
  const uncertain=summaryTaskCandidates('제출기한: 11월 30일\n합성 자료를 제출하여 주시기 바랍니다.',day,[id])[0]!;expect(uncertain.due).toBe('');expect(summaryTaskCandidates('명시된 업무 없음',day,[id])[0]!.title).toBe('');expect(()=>reviewedSummaryTask({...candidate,title:''})).toThrow();expect(()=>reviewedSummaryTask({...candidate,date:'2026-02-30'})).toThrow();
@@ -34,23 +35,29 @@ it('registers reviewed summary candidates through real local storage, updates Da
  const view=render(renderWorkspace());fireEvent.click(screen.getByRole('button',{name:'PDF/HWPX/ODT 가져오기'}));await waitFor(()=>expect((screen.getByLabelText('받은 공문 원문') as HTMLTextAreaElement).value).toBe(text));fireEvent.change(screen.getByLabelText('분석할 문서'),{target:{value:'source'}});fireEvent.click(screen.getByRole('button',{name:'선택 문서 로컬 핵심정리'}));fireEvent.click(screen.getByRole('button',{name:'요약 업무 후보 검토'}));expect(c.save).not.toHaveBeenCalled();
  const review=screen.getByRole('region',{name:'요약 업무 검토'});fireEvent.click(within(review).getByRole('button',{name:'선택 업무 저장 확인'}));expect(c.save).not.toHaveBeenCalled();
  await selectAndSave();await screen.findByText(/선택 업무를 로컬에 저장했습니다/);expect(c.save).toHaveBeenCalledOnce();const persisted=JSON.parse(await readFile(join(c.root,'tasks.json'),'utf8'));expect(persisted.tasks).toHaveLength(1);expect(persisted.tasks[0].title).toContain('합성 점검');expect(document.querySelector('.today-tasks-widget')?.textContent??document.body.textContent).toContain('합성 점검');
- fireEvent.click(screen.getByRole('button',{name:'선택 업무 저장 확인'}));await waitFor(()=>expect(c.save).toHaveBeenCalledOnce());fireEvent.click(screen.getByRole('button',{name:'업무 전달 닫기'}));fireEvent.click(screen.getByRole('button',{name:'요약 업무 후보 검토'}));expect(screen.getByText(/업무 후보 1 · 이미 등록됨/)).toBeTruthy();
+ await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'선택 업무 저장 확인'}));});await waitFor(()=>expect(c.save).toHaveBeenCalledOnce());fireEvent.click(screen.getByRole('button',{name:'업무 전달 닫기'}));fireEvent.click(screen.getByRole('button',{name:'요약 업무 후보 검토'}));expect(screen.getByText(/업무 후보 1 · 이미 등록됨/)).toBeTruthy();
  view.unmount();render(host(<p>합성 재실행</p>));await waitFor(()=>expect(document.body.textContent).toContain(persisted.tasks[0].title));expect((await c.store.load()).document.tasks).toHaveLength(1);
 });
 it('preserves review/current data on cancel or write failure and retries with the same ID',async()=>{
  const c=await setup(),close=vi.fn();c.save.mockResolvedValueOnce({ok:false,error:{code:'IO',message:'synthetic write denied'}} as any);render(host(<SummaryTaskReview initial={rows()} onClose={close} onBusyChange={vi.fn()}/>));
- vi.mocked(window.confirm).mockReturnValueOnce(false);await selectAndSave();expect(c.save).not.toHaveBeenCalled();expect((await c.store.load()).document.tasks).toHaveLength(0);fireEvent.click(screen.getByRole('button',{name:'선택 업무 저장 확인'}));await screen.findByText(/저장하지 못했거나 기존 업무와 충돌/);expect((screen.getByLabelText('업무 제목') as HTMLInputElement).value).toContain('합성 점검');expect((await c.store.load()).document.tasks).toHaveLength(0);
- fireEvent.click(screen.getByRole('button',{name:'선택 업무 저장 확인'}));await screen.findByText(/선택 업무를 로컬에 저장했습니다/);expect((await c.store.load()).document.tasks[0]!.id).toBe(id);fireEvent.click(screen.getByRole('button',{name:'업무 전달 닫기'}));expect(close).toHaveBeenCalledOnce();
+ vi.mocked(window.confirm).mockReturnValueOnce(false);await selectAndSave();expect(c.save).not.toHaveBeenCalled();expect((await c.store.load()).document.tasks).toHaveLength(0);await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'선택 업무 저장 확인'}));});await screen.findByText(/저장하지 못했거나 기존 업무와 충돌/);expect((screen.getByLabelText('업무 제목') as HTMLInputElement).value).toContain('합성 점검');expect((await c.store.load()).document.tasks).toHaveLength(0);
+ await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'선택 업무 저장 확인'}));});await screen.findByText(/선택 업무를 로컬에 저장했습니다/);expect((await c.store.load()).document.tasks[0]!.id).toBe(id);fireEvent.click(screen.getByRole('button',{name:'업무 전달 닫기'}));expect(close).toHaveBeenCalledOnce();
 });
 it('does not duplicate an already committed task when its acknowledgement was lost',async()=>{
  const c=await setup();c.save.mockImplementationOnce(async(doc,revision)=>{await c.handlers.save(doc,revision);return {ok:false,error:{code:'IO',message:'synthetic acknowledgement lost'}} as any;});render(host(<SummaryTaskReview initial={rows()} onClose={vi.fn()} onBusyChange={vi.fn()}/>));await selectAndSave();await screen.findByText(/저장하지 못했거나 기존 업무와 충돌/);expect((await c.store.load()).document.tasks).toHaveLength(1);
- fireEvent.click(screen.getByRole('button',{name:'업무 다시 불러오기'}));await screen.findByText(/이미 등록됨/);fireEvent.click(screen.getByRole('button',{name:'선택 업무 저장 확인'}));await screen.findByText(/선택 업무를 로컬에 저장했습니다/);expect(c.save).toHaveBeenCalledOnce();expect((await c.store.load()).document.tasks).toHaveLength(1);
+ fireEvent.click(screen.getByRole('button',{name:'업무 다시 불러오기'}));await screen.findByText(/이미 등록됨/);await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'선택 업무 저장 확인'}));});await screen.findByText(/선택 업무를 로컬에 저장했습니다/);expect(c.save).toHaveBeenCalledOnce();expect((await c.store.load()).document.tasks).toHaveLength(1);
 });
 it('blocks duplicate submits and close while the atomic batch is in flight',async()=>{
- const c=await setup();let finish!:(v:any)=>void;c.save.mockImplementationOnce(()=>new Promise(r=>{finish=r;}));const onBusy=vi.fn(),close=vi.fn();render(host(<SummaryTaskReview initial={rows()} onClose={close} onBusyChange={onBusy}/>));await selectAndSave();fireEvent.click(screen.getByRole('button',{name:'선택 업무 저장 확인'}));expect(c.save).toHaveBeenCalledOnce();expect((screen.getByRole('button',{name:'업무 전달 닫기'}) as HTMLButtonElement).disabled).toBe(true);expect(onBusy).toHaveBeenCalledWith(true);
+ const c=await setup();let finish!:(v:any)=>void;c.save.mockImplementationOnce(()=>new Promise(r=>{finish=r;}));const onBusy=vi.fn(),close=vi.fn();render(host(<SummaryTaskReview initial={rows()} onClose={close} onBusyChange={onBusy}/>));await selectAndSave();await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'선택 업무 저장 확인'}));});expect(c.save).toHaveBeenCalledOnce();expect((screen.getByRole('button',{name:'업무 전달 닫기'}) as HTMLButtonElement).disabled).toBe(true);expect(onBusy).toHaveBeenCalledWith(true);
  finish(await c.handlers.save({version:1,revision:0,tasks:[reviewedSummaryTask(rows()[0]!)]},0));await screen.findByText(/선택 업무를 로컬에 저장했습니다/);expect(onBusy).toHaveBeenLastCalledWith(false);expect(close).not.toHaveBeenCalled();
 });
 it('keeps backup-recovered storage read-only and never silently overwrites a conflicting existing ID',async()=>{
  const c=await setup();c.load.mockResolvedValueOnce(ok({document:{version:1,revision:0,tasks:[]},recovered:true}));const view=render(host(<SummaryTaskReview initial={rows()} onClose={vi.fn()} onBusyChange={vi.fn()}/>));await screen.findByText('백업 읽기 전용 상태에서는 등록할 수 없습니다.');expect((screen.getByRole('button',{name:'선택 업무 저장 확인'}) as HTMLButtonElement).disabled).toBe(true);expect(c.save).not.toHaveBeenCalled();view.unmount();
- await c.handlers.save({version:1,revision:0,tasks:[{...reviewedSummaryTask(rows()[0]!),title:'다른 기존 업무'}]},0);render(host(<SummaryTaskReview initial={[{...rows()[0]!,selected:true}]} onClose={vi.fn()} onBusyChange={vi.fn()}/>));await screen.findByText(/이미 등록됨/);fireEvent.click(screen.getByRole('button',{name:'선택 업무 저장 확인'}));await screen.findByText(/저장하지 못했거나 기존 업무와 충돌/);expect((await c.store.load()).document.tasks[0]!.title).toBe('다른 기존 업무');expect(c.save).not.toHaveBeenCalled();
+ await c.handlers.save({version:1,revision:0,tasks:[{...reviewedSummaryTask(rows()[0]!),title:'다른 기존 업무'}]},0);render(host(<SummaryTaskReview initial={[{...rows()[0]!,selected:true}]} onClose={vi.fn()} onBusyChange={vi.fn()}/>));await screen.findByText(/이미 등록됨/);await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'선택 업무 저장 확인'}));});await screen.findByText(/저장하지 못했거나 기존 업무와 충돌/);expect((await c.store.load()).document.tasks[0]!.title).toBe('다른 기존 업무');expect(c.save).not.toHaveBeenCalled();
 });
+
+// These workflow tests supply decisions directly; work-confirmation.test covers the modal itself.
+vi.mock('../renderer/WorkConfirmation',async importOriginal=>({
+  ...(await importOriginal<typeof import('../renderer/WorkConfirmation')>()),
+  useWorkConfirmation:()=>({message}:{message:string})=>Promise.resolve(window.confirm(message)),
+}));

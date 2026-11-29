@@ -1,3 +1,4 @@
+import {useWorkConfirmation} from '../WorkConfirmation';
 import {useState,type FormEvent} from 'react'
 import {SurfaceDialog} from '../SurfaceDialog'
 import {useLocalWorkspace} from './LocalWorkspaceProvider'
@@ -16,13 +17,14 @@ export function LocalTasksPanel({request,onClose}:{request:LocalTaskRequest;onCl
  </SurfaceDialog>
 }
 function TaskEditor({request}:{request:LocalTaskRequest}){
+ const confirmWork=useWorkConfirmation();
  const data=useLocalWorkspace(),{now}=useWidgetSession(),today=formatWorkspaceDate(now)
  const empty=():LocalTask=>({id:crypto.randomUUID(),title:request.title??'',scheduledDate:request.date??today,dueDate:null,completed:false,priority:'normal',category:'보고',dday:true})
  const [form,setForm]=useState<LocalTask>(()=>data.document?.tasks.find(t=>t.id===request.id)??empty()),[message,setMessage]=useState(''),[view,setView]=useState('all')
  const tasks=data.document!.tasks,range=createWorkspaceDateRange(now),disabled=data.busy||data.recovered
  const visible=tasks.filter(t=>view==='all'||[t.scheduledDate,t.dueDate].some(d=>d!==null&&(view==='today'?d===today:view==='week'?d>=range.weekStart&&d<=range.weekEnd:d>=range.monthStart&&d<=range.monthEnd))).slice().sort((a,b)=>a.scheduledDate.localeCompare(b.scheduledDate)||a.title.localeCompare(b.title))
  const save=async(event:FormEvent)=>{event.preventDefault();const task={...form,title:form.title.trim()},next=tasks.some(t=>t.id===task.id)?tasks.map(t=>t.id===task.id?task:t):[...tasks,task];if(await data.commit(next,task.id)){setForm(task);setMessage('업무를 저장했습니다. Dashboard에도 반영됐습니다.')}else setMessage('저장하지 못했습니다. 입력을 유지합니다.')}
- const remove=async(task:LocalTask)=>{if(!window.confirm(`“${task.title}” 업무를 삭제할까요?`))return;if(await data.commit(tasks.filter(t=>t.id!==task.id),task.id)){if(form.id===task.id)setForm(empty());setMessage('업무를 삭제했습니다.')}else setMessage('삭제하지 못했습니다. 기존 업무를 유지합니다.')}
+ const remove=async(task:LocalTask)=>{if(!(await confirmWork({title:"할 일 관리",message:`“${task.title}” 업무를 삭제할까요?`,action:"삭제",danger:true})))return;if(await data.commit(tasks.filter(t=>t.id!==task.id),task.id)){if(form.id===task.id)setForm(empty());setMessage('업무를 삭제했습니다.')}else setMessage('삭제하지 못했습니다. 기존 업무를 유지합니다.')}
  return <>
   <form onSubmit={event=>void save(event)}><fieldset className="td2-task-fields" disabled={disabled} style={{border:0,minWidth:0}}><legend>{tasks.some(t=>t.id===form.id)?'업무 수정':'업무 등록'}</legend>
    <label className="td2-wide">업무 제목<input aria-label="로컬 업무 제목" required maxLength={120} value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>

@@ -209,3 +209,9 @@
 
 /* Optional school workspace overlay; existing dashboard remains mounted. */
 .s05-overlay{position:fixed;inset:0;z-index:1100;overflow-y:auto;background:#f5f3f7;padding:8px;overscroll-behavior:contain}
+
+.electron-soft-rose .work-confirmation .rose-dialog { width: min(460px, 100%); }
+.work-confirmation-message { margin: 0 0 20px; white-space: pre-wrap; word-break: keep-all; }
+.work-confirmation-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.electron-soft-rose .work-confirmation .rose-dialog .work-confirmation-actions button.is-danger { background: #982f3e; border-color: #982f3e; color: white; }
+.electron-soft-rose .work-confirmation .rose-dialog .work-confirmation-actions button.is-danger:hover { background: #762332; }

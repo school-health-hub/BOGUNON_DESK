@@ -1,3 +1,4 @@
+import {useWorkConfirmation} from '../../electron-p0/renderer/WorkConfirmation';
 import {buildCreatePrompt,buildSummaryPrompt} from './promptBuilder';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {Clipboard,FileText,RefreshCw} from 'lucide-react';
@@ -15,6 +16,7 @@ import {WorkspaceHeader} from '../components/workspace/WorkspaceHeader';
 
 type Mode='create'|'summary';
 export function OfficialDocumentWorkspace({onClose,renderAiTools,renderAiWorkflow,dropped,onDropDone}:{readonly onClose:()=>void;readonly renderAiTools?:(text:string)=>ReactNode;readonly renderAiWorkflow?:(context:OfficialWorkflowContext)=>ReactNode;readonly dropped?:import('../../electron-p0/file-drop-protocol').DropDelivery;readonly onDropDone?:()=>void}){
+ const confirm=useWorkConfirmation();
  const generation=useRef(0);
  const [session,setSession]=useState(0),[handoffBusy,setHandoffBusy]=useState(false),[aiDirty,setAiDirty]=useState(false);
  const [busy,setBusy]=useState(false);
@@ -31,7 +33,7 @@ export function OfficialDocumentWorkspace({onClose,renderAiTools,renderAiWorkflo
  useEffect(()=>()=>{generation.current++;void files?.cancel();},[files]);
  const importFile=async()=>{
   if(!files||busy)return;
-  if(source.trim()&&!window.confirm('현재 원문을 가져온 텍스트로 바꿀까요?'))return;
+  if(source.trim()&&!(await confirm({title:'공문 작업실',message:'현재 원문을 가져온 텍스트로 바꿀까요?',action:'계속 진행',danger:true})))return;
   const token=++generation.current;setBusy(true);
   try{const r=dropped?await work!.fileDrop!.official({token:dropped.token}):await files.pick();if(token!==generation.current)return;if(!r.ok){setNotice(r.error.message);return;}if(r.data){setSource(r.data.text);setSourceName(r.data.sourceName);setMode('summary');setNotice(`${r.data.sourceName} 텍스트를 가져왔습니다. 원본 서식·표 구조는 보존하지 않습니다. 편집하려면 ‘가져온 원문으로 편집’을 눌러 주세요.`);}else setNotice('가져오기를 취소했습니다. 기존 원문과 원고는 유지했습니다.');}
   catch{setNotice('가져오지 못했습니다. 기존 원문은 유지했습니다.');}finally{setBusy(false);if(dropped)onDropDone?.();}
@@ -44,17 +46,16 @@ export function OfficialDocumentWorkspace({onClose,renderAiTools,renderAiWorkflo
    if(!r.ok)setNotice(r.error.message);else if(r.data){setLastSaved({snapshot,fileName:r.data.fileName});setNotice(`${r.data.fileName} 저장 완료`);}else setNotice('저장을 취소했습니다. 원고는 유지했습니다.');
   }catch{if(token===generation.current)setNotice('저장하지 못했습니다. 원고는 유지했습니다.');}finally{setBusy(false);setSaving(false);}
  };
- const replaceDraft=(value:OfficialDocumentDraft)=>{
-  if(draft&&!window.confirm('현재 편집 원고를 새 원고로 바꿀까요? 기존 저장 파일은 변경하지 않습니다.'))return false;
-  setDraft(value);setLastSaved(null);setMode('create');return true;
- };
+ const confirmReplace=()=>confirm({title:'공문 작업실',message:'현재 편집 원고를 새 원고로 바꿀까요? 기존 저장 파일은 변경하지 않습니다.',action:'원고 바꾸기',danger:true});
+ const replaceDraft=(value:OfficialDocumentDraft)=>{setDraft(value);setLastSaved(null);setMode('create');};
  const hasInput=officialDocumentFieldDefinitions.some(field=>input[field.name].trim());
- const close=()=>{if(busy||handoffBusy)return;if((aiDirty||source.trim()||hasInput||(draft&&officialDraftSnapshot(draft)!==lastSaved?.snapshot))&&!window.confirm('저장하지 않은 입력이나 가져온 원문이 있습니다. 작업실을 닫으면 임시 입력은 사라집니다. 닫을까요?'))return;onClose();};
+ const close=async()=>{if(busy||handoffBusy)return;if((aiDirty||source.trim()||hasInput||(draft&&officialDraftSnapshot(draft)!==lastSaved?.snapshot))&&!(await confirm({title:'공문 작업실',message:'저장하지 않은 입력이나 가져온 원문이 있습니다. 작업실을 닫으면 임시 입력은 사라집니다. 닫을까요?',action:'작업실 닫기',danger:true})))return;onClose();};
  const version=JSON.stringify([session,mode,input,source,draft]);
  const current=useRef(version);current.current=version;
- const workflow:OfficialWorkflowContext={version,sessionId:session,source,draft,input,busy:busy||handoffBusy,onBusyChange:setHandoffBusy,onDirtyChange:setAiDirty,apply:(expected,title,body,append)=>{
+ const workflow:OfficialWorkflowContext={version,sessionId:session,source,draft,input,busy:busy||handoffBusy,onBusyChange:setHandoffBusy,onDirtyChange:setAiDirty,apply:async(expected,title,body,append)=>{
   if(current.current!==expected||busy||handoffBusy)return false;
-  if(!window.confirm(append?'선택한 AI 문구를 현재 본문 끝에 추가할까요? 원문과 기존 파일은 변경하지 않습니다.':'검토한 AI 제안을 현재 편집 원고에 적용할까요? 원문과 기존 파일은 변경하지 않습니다.'))return false;
+  if(!(await confirm({title:'공문 작업실',message:append?'선택한 AI 문구를 현재 본문 끝에 추가할까요? 원문과 기존 파일은 변경하지 않습니다.':'검토한 AI 제안을 현재 편집 원고에 적용할까요? 원문과 기존 파일은 변경하지 않습니다.',action:'원고에 적용',danger:false})))return false;
+  if(current.current!==expected)return false;
   const base=draft??blankOfficialDraft();setDraft(editOfficialDocumentBody({...base,title:append?base.title:title},append?base.body+'\n'+body:body));setMode('create');setNotice('AI 제안을 임시 원고에 반영했습니다. 사실·서식·붙임을 검토한 뒤 별도로 저장하세요.');return true;
  }};
  const saveIssues=draft?officialDraftSaveIssues(draft):[];
@@ -73,8 +74,8 @@ export function OfficialDocumentWorkspace({onClose,renderAiTools,renderAiWorkflo
   {mode==='create'?<div className="od-grid"><section className="od-form"><div className="od-section-title"><FileText size={18}/><h2>작성 정보</h2></div>
    <div className="od-fields" inert={busy||handoffBusy}><label>문서 목적<select value={input.purpose} onChange={e=>setInput({...input,purpose:e.target.value as OfficialDocumentInput['purpose']})}>{officialDocumentPurposes.map(value=><option key={value}>{value}</option>)}</select></label><label>업무 영역<select value={input.workArea} onChange={e=>setInput({...input,workArea:e.target.value as OfficialDocumentInput['workArea']})}>{officialDocumentWorkAreas.map(value=><option key={value}>{value}</option>)}</select></label>
    {officialDocumentFieldDefinitions.map(field=>{const multiline='multiline' in field&&field.multiline;return <label className={multiline?'is-wide':''} key={field.name}>{field.label}{multiline?<textarea rows={3} value={input[field.name]} placeholder={field.placeholder} onChange={e=>update(field.name,e.target.value)}/>:<input value={input[field.name]} placeholder={field.placeholder} onChange={e=>update(field.name,e.target.value)}/>}</label>;})}</div>
-   <div className="od-actions"><button type="button" disabled={busy||handoffBusy} onClick={()=>{if((aiDirty||draft||source.trim()||hasInput)&&!window.confirm('현재 임시 원고와 원문을 지우고 새 작업을 시작할까요? 기존 저장 파일은 변경하지 않습니다.'))return;setSession(v=>v+1);setInput(createEmptyOfficialDocumentInput());setDraft(null);setSource('');setSourceName('가져온 공문');setLastSaved(null);setNotice('새 작업을 시작합니다.');}}><RefreshCw size={15}/>새 작업</button><button type="button" disabled={busy||handoffBusy} onClick={()=>{if(replaceDraft(blankOfficialDraft()))setNotice('빈 문서를 만들었습니다. 제목과 본문을 직접 입력해 주세요.');}}>빈 문서 작성</button><button className="is-primary" type="button" disabled={busy||handoffBusy} onClick={()=>{if(!replaceDraft(generateOfficialDocumentDraft(input)))return;setNotice('기본 초안을 만들었습니다. 저장·발송 전 직접 검토해 주세요.');}}>기본 초안 만들기</button></div>
+   <div className="od-actions"><button type="button" disabled={busy||handoffBusy} onClick={async()=>{if((aiDirty||draft||source.trim()||hasInput)&&!(await confirm({title:'공문 작업실',message:'현재 임시 원고와 원문을 지우고 새 작업을 시작할까요? 기존 저장 파일은 변경하지 않습니다.',action:'새 작업 시작',danger:true})))return;setSession(v=>v+1);setInput(createEmptyOfficialDocumentInput());setDraft(null);setSource('');setSourceName('가져온 공문');setLastSaved(null);setNotice('새 작업을 시작합니다.');}}><RefreshCw size={15}/>새 작업</button><button type="button" disabled={busy||handoffBusy} onClick={async()=>{if(draft&&!await confirmReplace())return;replaceDraft(blankOfficialDraft());setNotice('빈 문서를 만들었습니다. 제목과 본문을 직접 입력해 주세요.');}}>빈 문서 작성</button><button className="is-primary" type="button" disabled={busy||handoffBusy} onClick={async()=>{if(draft&&!await confirmReplace())return;replaceDraft(generateOfficialDocumentDraft(input));setNotice('기본 초안을 만들었습니다. 저장·발송 전 직접 검토해 주세요.');}}>기본 초안 만들기</button></div>
   </section><section className="od-paper"><h2>문서 미리보기</h2>{draft?<><label>제목<input disabled={saving||handoffBusy} value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></label><label>본문<textarea disabled={saving||handoffBusy} rows={18} value={draft.body} onChange={e=>setDraft(editOfficialDocumentBody(draft,e.target.value))}/></label><label>붙임 (본문 연동)<textarea aria-label="본문 연동 붙임" rows={4} value={draft.attachments} readOnly/></label><p>붙임은 본문에서 수정하면 함께 갱신됩니다. 원본 표·서식은 보존하지 않습니다.</p><details><summary>저장 내용 미리보기</summary><pre aria-label="ODT 저장 내용 미리보기">{draft.title+'\n\n'+draft.body}</pre></details><p role="status" data-od-save-state>{lastSaved?.snapshot===officialDraftSnapshot(draft)?`파일 저장 완료 · ${lastSaved.fileName}`:lastSaved?'저장 후 수정됨 · 현재 원고는 아직 저장하지 않았습니다.':'임시 원고 · 아직 파일로 저장하지 않았습니다.'}</p>{saveIssues.length>0&&<ul aria-label="ODT 저장 전 확인">{saveIssues.map(issue=><li key={issue}>{issue}</li>)}</ul>}<div className="od-actions">{files&&<button type="button" disabled={busy||handoffBusy||saveIssues.length>0} onClick={()=>void saveFile()}>ODT 새 파일 저장</button>}<button type="button" onClick={()=>void copy(draft.title)}><Clipboard size={15}/>제목 복사</button><button type="button" onClick={()=>void copy(draft.body)}><Clipboard size={15}/>본문 복사</button><button type="button" onClick={()=>void copy(composeOfficialDocumentDraft(draft))}><Clipboard size={15}/>전체 복사</button></div></>:<div className="od-empty">왼쪽 정보를 확인하고 기본 초안을 만드세요.</div>}</section></div>
-  :<div className="od-grid"><section className="od-form"><h2>받은 공문 원문</h2><p>합성 또는 비식별 자료만 붙여넣으세요. PDF/HWPX/ODT에서 텍스트를 가져옵니다. 스캔 PDF OCR은 지원하지 않습니다. 기본 핵심정리는 로컬 규칙으로 동작합니다.</p><button type="button" disabled={busy||handoffBusy||!source.trim()} onClick={()=>{if(replaceDraft(importedOfficialDraft(source,sourceName)))setNotice('가져온 텍스트를 편집 원고로 반영했습니다. 내용은 자동으로 고치지 않았습니다.');}}>가져온 원문으로 편집</button><textarea disabled={handoffBusy} aria-label="받은 공문 원문" rows={24} value={source} onChange={e=>setSource(e.target.value)} placeholder="핵심을 정리할 합성 공문 원문을 붙여넣으세요."/></section><section className="od-paper"><h2>로컬 핵심정리</h2>{summary?<><pre>{formatOfficialDocumentSummary(summary)}</pre><button type="button" onClick={()=>void copy(formatOfficialDocumentSummary(summary))}><Clipboard size={15}/>정리 복사</button></>:<div className="od-empty">원문을 입력하면 대상·일정·제출 항목을 로컬에서 정리합니다.</div>}</section></div>}
+  :<div className="od-grid"><section className="od-form"><h2>받은 공문 원문</h2><p>합성 또는 비식별 자료만 붙여넣으세요. PDF/HWPX/ODT에서 텍스트를 가져옵니다. 스캔 PDF OCR은 지원하지 않습니다. 기본 핵심정리는 로컬 규칙으로 동작합니다.</p><button type="button" disabled={busy||handoffBusy||!source.trim()} onClick={async()=>{if(draft&&!await confirmReplace())return;replaceDraft(importedOfficialDraft(source,sourceName));setNotice('가져온 텍스트를 편집 원고로 반영했습니다. 내용은 자동으로 고치지 않았습니다.');}}>가져온 원문으로 편집</button><textarea disabled={handoffBusy} aria-label="받은 공문 원문" rows={24} value={source} onChange={e=>setSource(e.target.value)} placeholder="핵심을 정리할 합성 공문 원문을 붙여넣으세요."/></section><section className="od-paper"><h2>로컬 핵심정리</h2>{summary?<><pre>{formatOfficialDocumentSummary(summary)}</pre><button type="button" onClick={()=>void copy(formatOfficialDocumentSummary(summary))}><Clipboard size={15}/>정리 복사</button></>:<div className="od-empty">원문을 입력하면 대상·일정·제출 항목을 로컬에서 정리합니다.</div>}</section></div>}
  </main>;
 }

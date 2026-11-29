@@ -1,8 +1,10 @@
+import {useWorkConfirmation} from '../WorkConfirmation';
 import {useEffect,useRef,useState} from 'react';
 import type {ImageSelection,ImageBox,ImageImportApi} from '../../purchase-image-protocol';
 import type {ImageAiConnection,ImageAiPrepared,ImageAiAnalysis,ImageAiProvider} from '../../purchase-ai-protocol';
 const read=<T,>(r:import('../../protocol').IpcResult<T>)=>{if(!r.ok)throw Error(r.error.message);return r.data;};
 export function PurchaseAiControls({api,selection,busy,onBusy,onInvalidate,onResult,onNotice,hasReview}:{api:ImageImportApi;selection:ImageSelection;busy:boolean;onBusy:(busy:boolean)=>void;onInvalidate:()=>void;onResult:(r:ImageAiAnalysis)=>void;onNotice:(text:string)=>void;hasReview:boolean}){
+ const confirmWork=useWorkConfirmation();
  const ai=api.ai!;
  const [connections,setConnections]=useState<readonly ImageAiConnection[]>([]),[provider,setProvider]=useState<ImageAiProvider|''>(''),[model,setModel]=useState(''),[included,setIncluded]=useState<Record<string,boolean>>({}),[masks,setMasks]=useState<Record<string,ImageBox[]>>({}),[prepared,setPrepared]=useState<ImageAiPrepared|null>(null),[consent,setConsent]=useState(false);
  const [redacting,setRedacting]=useState<{id:string;url:string}|null>(null),[box,setBox]=useState(['0','0','0','0']);
@@ -11,7 +13,7 @@ export function PurchaseAiControls({api,selection,busy,onBusy,onInvalidate,onRes
  const invalidate=()=>{seq.current++;setPrepared(null);setConsent(false);void ai.cancel().catch(()=>{});onInvalidate();};
  const refresh=async()=>{try{const list=read(await ai.connections());if(active.current)setConnections(list);}catch(e){if(active.current)onNotice(e instanceof Error?e.message:'AI 상태를 확인하지 못했습니다.');}};
  useEffect(()=>{void refresh();},[ai]);
- const prepare=async()=>{if(busy||!provider||!model)return;if(hasReview&&!window.confirm('새 AI 결과가 도착하면 현재 이미지 검토를 대체합니다. 실패하면 기존 검토를 유지합니다. 계속할까요?'))return;const epoch=++seq.current;onBusy(true);onNotice('전송본을 준비합니다. 아직 외부 전송하지 않습니다.');
+ const prepare=async()=>{if(busy||!provider||!model)return;if(hasReview&&!(await confirmWork({title:"이미지 검토",message:'새 AI 결과가 도착하면 현재 이미지 검토를 대체합니다. 실패하면 기존 검토를 유지합니다. 계속할까요?',action:"변경 적용",danger:true})))return;const epoch=++seq.current;onBusy(true);onNotice('전송본을 준비합니다. 아직 외부 전송하지 않습니다.');
   try{const result=read(await ai.prepare({token:selection.token,provider,model,sources:selection.sources.filter(s=>included[s.id]!==false).map(s=>({sourceId:s.id,redactions:masks[s.id]??[]}))}));if(active.current&&epoch===seq.current){setPrepared(result);setConsent(false);onNotice('가림이 반영된 실제 전송본·제공자·모델을 확인하세요.');}}catch(e){if(active.current&&epoch===seq.current)onNotice(e instanceof Error?e.message:'전송본을 준비하지 못했습니다.');}finally{if(active.current&&epoch===seq.current)onBusy(false);}
  };
  const execute=async()=>{if(busy||!prepared||!consent)return;const epoch=seq.current;onBusy(true);onNotice('외부 전송 목록과 예상 요금을 최종 확인해 주세요.');try{const result=read(await ai.execute({preparedId:prepared.id}));if(!active.current||epoch!==seq.current)return;if(result){onResult(result);setPrepared(null);}else onNotice('외부 전송을 취소했습니다. 기존 목록과 검토 수정은 유지됩니다.');}catch(e){if(active.current&&epoch===seq.current){setPrepared(null);onNotice(e instanceof Error?e.message:'AI 분석에 실패했습니다. 로컬 OCR은 직접 선택할 수 있습니다.');}}finally{if(active.current&&epoch===seq.current){onBusy(false);setConsent(false);}}};

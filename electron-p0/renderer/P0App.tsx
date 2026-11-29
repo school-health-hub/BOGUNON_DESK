@@ -1,3 +1,4 @@
+import {useWorkConfirmation,WorkConfirmationProvider} from './WorkConfirmation';
 import {WorkspaceShell,WorkspaceDisclosure} from './ui/WorkspaceShell';
 import{WorkspaceBoundary}from'./WorkspaceBoundary';
 import {LocalCalendarProvider,LocalCalendarStatus} from './local-calendar/LocalCalendarProvider';
@@ -77,9 +78,10 @@ export function P0App() {
   },[]);
   if(error)return <main role="alert">앱 설정을 읽지 못했습니다. 기존 파일을 보존하고 앱을 다시 열어 주세요.</main>;
   if(!initial)return <main role="status">BOGUNON DESK를 불러오는 중입니다…</main>;
-  return <SchoolProfileProvider><P0Dashboard initial={initial}/></SchoolProfileProvider>;
+  return <SchoolProfileProvider><WorkConfirmationProvider><P0Dashboard initial={initial}/></WorkConfirmationProvider></SchoolProfileProvider>;
 }
 function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:DockLayout;info:P0Info}}) {
+ const confirmWork=useWorkConfirmation();
   const folders=useWorkFolders();
   const [dropped,setDropped]=useState<DropDelivery>();
   const [utility,setUtility]=useState<UtilityRequest|null>(null),utilityRef=useRef<UtilityRequest|null>(null),utilityCaller=useRef<HTMLElement|null>(null);
@@ -238,13 +240,13 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
       {!School04Entry&&!School03Entry&&School02Entry&&<Suspense fallback={null}><School02Entry/></Suspense>}
       {!School04Entry&&!School03Entry&&!School02Entry&&SchoolWorkspaceDevEntry&&<Suspense fallback={null}><SchoolWorkspaceDevEntry/></Suspense>}
       <LocalWorkspaceStatus onOpen={()=>openTasks()}/><LocalCalendarStatus onOpen={()=>openUtility('calendar')}/>
-      <DashboardToolbar activePanel={panel} isEditing={editing} onOpenPanel={p=>setPanel(panel===p?null:p)} onOpenQuickAdd={()=>openUtility('quick-add')} onReset={()=>{if(window.confirm('현재 화면 배치만 기본값으로 되돌릴까요?'))setLayout(createDefaultDashboardLayout())}} onToggleEdit={()=>{setEditing(!editing);setPanel(null);setSelected(null);setActive('home')}}/>
+      <DashboardToolbar activePanel={panel} isEditing={editing} onOpenPanel={p=>setPanel(panel===p?null:p)} onOpenQuickAdd={()=>openUtility('quick-add')} onReset={async ()=>{if((await confirmWork({title:"화면 배치",message:'현재 화면 배치만 기본값으로 되돌릴까요?',action:"기본값 복원",danger:true})))setLayout(createDefaultDashboardLayout())}} onToggleEdit={()=>{setEditing(!editing);setPanel(null);setSelected(null);setActive('home')}}/>
       <main ref={ref} aria-label="보건실 업무 위젯 작업 공간" className={`dashboard workspace-dashboard${metrics.requiresScroll?' is-scrollable':''}${geometry.dense?' is-dense-desk':''}`}>
         {width!==null&&<DesktopWidgetLayout widgets={geometry.widgets} width={Math.max(320,width)} compact={width<900} editing={editing} selectedId={selected} metrics={metrics} onSelect={setSelected} onHide={id=>setLayout(hideWidget({...layout,widgets:geometry.widgets},id))} onLayoutChange={next=>{if(editing&&width>=900)setLayout(current=>mergeRenderedGridLayout(current,resolveDeskGeometry(current,vw).widgets,next))}}/>}
       </main>
       {editing&&panel==='library'&&<WidgetLibraryDrawer widgets={layout.widgets} onClose={()=>setPanel(null)} onHide={hideWidgetType} onRestore={type=>setLayout(restoreWidget({...layout,widgets:geometry.widgets},type))}/>}
       {editing&&panel==='appearance'&&<AppearancePanel appearance={layout.appearance} onClose={()=>setPanel(null)} onUpdate={appearance=>setLayout({...layout,appearance})}/>}
-      {editing&&panel==='presets'&&<PresetSelector currentPresetId={layout.presetId} onClose={()=>setPanel(null)} onApply={id=>setLayout(applyPreset(layout,id,window.confirm))}/>}
+      {editing&&panel==='presets'&&<PresetSelector currentPresetId={layout.presetId} onClose={()=>setPanel(null)} onApply={async id=>{if(await confirmWork({title:'화면 배치',message:'현재 화면 배치를 이 프리셋으로 변경할까요?',action:'프리셋 적용'}))setLayout(current=>applyPreset(current,id,()=>true));}}/>}
       {editing&&panel==='dock'&&<DockEditor dockLayout={dock} onClose={()=>setPanel(null)} onUpdate={setDock}/>}
       {active==='quick-memo'&&<QuickMemoSurface onClose={()=>navigate('home')}><MemoWidget/></QuickMemoSurface>}
       {active!=='home'&&active!=='quick-memo'&&<SurfaceDialog key={active} modal={active==='settings'||active==='work-folder'} overlayClassName={active==='settings'?'settings-window-surface':''} shouldRestoreFocus={()=>active!=='settings'||!settingsHandoffRef.current} title={active==='settings'?'설정':active==='work-folder'?'업무 폴더':'업무 도구'} onClose={active==='settings'?closeSettings:()=>navigate('home')}>

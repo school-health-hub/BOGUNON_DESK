@@ -1,3 +1,4 @@
+import {useWorkConfirmation} from '../WorkConfirmation';
 import {ChatGptSettings} from './ChatGptSettings';
 import {useEffect,useRef,useState} from 'react';
 import type {AiBridge,AiProvider,AiStatus,AiTool,IpcResult} from '../../protocol';
@@ -28,6 +29,7 @@ export function AiSettings(){
  </section>;
 }
 export function AiAssistant({tool,source,onSettings,active=true}:{tool:AiTool;source:string;onSettings:()=>void;active?:boolean}){
+ const confirmWork=useWorkConfirmation();
  const api:AiBridge|undefined=window.electronWork?.ai;
  const [route,setRoute]=useState<'api'|'chatgpt'>('api');
  const chatgpt=window.electronWork?.chatgpt;
@@ -46,7 +48,7 @@ export function AiAssistant({tool,source,onSettings,active=true}:{tool:AiTool;so
  };
  if(!api)return null;
  return <details className="electron-ai"><summary>AI 작성 보조 · 외부 전송 전 확인</summary>{chatgpt&&<label>텍스트 AI 연결<select aria-label="텍스트 AI 연결" disabled={busy} value={route} onChange={e=>{setRoute(e.target.value as 'api'|'chatgpt');setConfirmed(false);}}><option value="api">OpenAI / Gemini API Key</option><option value="chatgpt">ChatGPT 계정·요금제</option></select></label>}<button type="button" disabled={busy} onClick={onSettings}>공통 AI 연결 설정</button><p>자동 전송·자동 저장·원고 자동 교체는 하지 않습니다. 실제 학생·학교 개인정보를 넣지 마세요.</p>
-  <button type="button" disabled={busy||!source.trim()} onClick={()=>{if(prompt&&!window.confirm('작성 중인 전송 내용을 현재 원고로 바꿀까요?'))return;setPrompt(source);setConfirmed(false);}}>현재 작업 내용 검토용으로 가져오기</button>
+  <button type="button" disabled={busy||!source.trim()} onClick={async ()=>{if(prompt&&!(await confirmWork({title:"전송 내용 검토",message:'작성 중인 전송 내용을 현재 원고로 바꿀까요?',action:"변경 적용",danger:true})))return;setPrompt(source);setConfirmed(false);}}>현재 작업 내용 검토용으로 가져오기</button>
   <label>AI 전송 내용<textarea aria-label="AI 전송 내용" rows={8} maxLength={60000} disabled={busy} value={prompt} onChange={e=>{setPrompt(e.target.value);setConfirmed(false);}}/></label><p>{evaluation.bytes.toLocaleString()} / 65,536 bytes · {officialDocumentPrivacyNotice}</p>
   {!evaluation.canConfirm&&prompt&&<p role="alert">{evaluation.findings.length?'개인정보 가능 항목: '+evaluation.findings.join(', '):'빈 내용 또는 전송 크기 제한을 확인해 주세요.'}</p>}
   <label><input type="checkbox" checked={confirmed} disabled={busy||!evaluation.canConfirm} onChange={e=>setConfirmed(e.target.checked)}/>내용을 검토했고 개인정보가 없으며 선택한 외부 제공자에게 전송하는 데 동의합니다.</label>

@@ -86,3 +86,9 @@ it('confirms mapping template replacement/deletion and retains the old mapping w
  if(screen.queryByRole('button',{name:'열 지정 닫기'}))fireEvent.click(screen.getByRole('button',{name:'열 지정 닫기'}));else if(screen.queryByRole('button',{name:'CSV 분석 취소'}))fireEvent.click(screen.getByRole('button',{name:'CSV 분석 취소'}));
  expect(screen.queryByLabelText('1행 품명')).toBeNull();fireEvent.click(screen.getByRole('button',{name:'가져오기 설정'}));fireEvent.click(screen.getByLabelText('합성 수정 열 열 설정 삭제'));await waitFor(()=>expect(api.document.importTemplates).toEqual([]));
 });
+
+// These workflow tests supply decisions directly; work-confirmation.test covers the modal itself.
+vi.mock('../renderer/WorkConfirmation',async importOriginal=>({
+  ...(await importOriginal<typeof import('../renderer/WorkConfirmation')>()),
+  useWorkConfirmation:()=>({message}:{message:string})=>Promise.resolve(window.confirm(message)),
+}));

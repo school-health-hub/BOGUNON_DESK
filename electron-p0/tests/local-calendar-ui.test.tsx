@@ -59,3 +59,9 @@ it('shows corrupt and backup-recovered stores explicitly and blocks mutation wit
  const c=await setup();await c.store.save({event:{id:'11111111-1111-4111-8111-111111111111',title:'백업 일정',startDate:'2026-11-05',endDate:'2026-11-05',allDay:true,startTime:null,endTime:null,description:'',location:'',category:'행사'},expectedRevision:0,expectedUpdatedAt:null});
  const saved=(await c.store.load()).document.events[0]!,{createdAt:_created,updatedAt:_updated,...draft}=saved;await c.store.save({event:{...draft,title:'두 번째'},expectedRevision:1,expectedUpdatedAt:saved.updatedAt});await writeFile(join(c.eventsRoot,'events.json'),'unknown original');c.view();await screen.findByText('백업을 읽기 전용으로 표시합니다. 원본을 덮어쓰지 않습니다.');expect((screen.getByRole('button',{name:'일정 추가'}) as HTMLButtonElement).disabled).toBe(true);expect(c.api.save).not.toHaveBeenCalled();expect(await readFile(join(c.eventsRoot,'events.json'),'utf8')).toBe('unknown original');
 });
+
+// These workflow tests supply decisions directly; work-confirmation.test covers the modal itself.
+vi.mock('../renderer/WorkConfirmation',async importOriginal=>({
+  ...(await importOriginal<typeof import('../renderer/WorkConfirmation')>()),
+  useWorkConfirmation:()=>({message}:{message:string})=>Promise.resolve(window.confirm(message)),
+}));

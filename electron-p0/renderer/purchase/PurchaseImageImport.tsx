@@ -1,3 +1,4 @@
+import {useWorkConfirmation} from '../WorkConfirmation';
 import {PurchaseAiControls} from './PurchaseAiControls';
 import {aiImageReview} from './aiImageReview';
 import {useEffect,useRef,useState} from 'react';
@@ -9,6 +10,7 @@ import {ImageEvidenceView,type EvidenceRequest} from './ImageEvidenceView';
 import {similarImages,reorderedSelection,duplicateCandidates} from './imageSimilarity';
 import './image-import.css';
 export function PurchaseImageImport({items,onApply,onNotice,dropRequest,onDropSettled}:{readonly dropRequest?:{token:string;requestId:string};readonly onDropSettled?:(consumed:boolean)=>void;readonly items:readonly PurchaseItem[];readonly onApply:(items:readonly PurchaseItem[],replace:boolean)=>void;readonly onNotice:(message:string)=>void}){
+ const confirmWork=useWorkConfirmation();
  const api=window.electronWork?.purchase.images;
  const [selection,setSelection]=useState<ImageSelection|null>(null),[analysis,setAnalysis]=useState<ImageAnalysis|null>(null),[rows,setRows]=useState<ImageReviewRow[]>([]),[charges,setCharges]=useState<ImageCharge[]>([]),[busy,setBusy]=useState(false),[replace,setReplace]=useState(false),[status,setStatus]=useState('');
  const [settings,setSettings]=useState<Record<string,ImageOcrOptions>>({}),[evidence,setEvidence]=useState<EvidenceRequest|null>(null);const opener=useRef<HTMLElement|null>(null);
@@ -17,24 +19,24 @@ export function PurchaseImageImport({items,onApply,onNotice,dropRequest,onDropSe
  const seq=useRef(0),snapshot=useRef(''),live=useRef(items);live.current=items;
  const cancel=()=>{seq.current++;setAiResult(null);setAiStale(false);setEvidence(null);setSettings({});setSelection(null);setAnalysis(null);setRows([]);setCharges([]);setBusy(false);setStatus('이미지 검토를 취소했습니다. 기존 품목은 유지합니다.');void api?.cancel().catch(()=>{});};
  useEffect(()=>()=>{seq.current++;void api?.cancel().catch(()=>{});},[api]);
- const pick=async(request?:typeof dropRequest)=>{if(!api||busy){if(request)onDropSettled?.(false);return;}if(rows.length&&!window.confirm('새 이미지를 선택하면 현재 이미지 검토 수정·승인을 초기화합니다. 계속할까요?')){if(request)onDropSettled?.(false);return;}const token=++seq.current;snapshot.current=JSON.stringify(live.current);setAiResult(null);setAiStale(false);setBusy(true);setEvidence(null);setSettings({});setSelection(null);setAnalysis(null);setRows([]);setCharges([]);setReplace(false);setStatus('이미지 선택 중…');
+ const pick=async(request?:typeof dropRequest)=>{if(!api||busy){if(request)onDropSettled?.(false);return;}if(rows.length&&!(await confirmWork({title:"이미지 검토",message:'새 이미지를 선택하면 현재 이미지 검토 수정·승인을 초기화합니다. 계속할까요?',action:"변경 내용 버리기",danger:true}))){if(request)onDropSettled?.(false);return;}const token=++seq.current;snapshot.current=JSON.stringify(live.current);setAiResult(null);setAiStale(false);setBusy(true);setEvidence(null);setSettings({});setSelection(null);setAnalysis(null);setRows([]);setCharges([]);setReplace(false);setStatus('이미지 선택 중…');
   try{const r=request?await window.electronWork.fileDrop!.images({token:request.token}):await api.pick();if(token!==seq.current)return;if(!r.ok){setStatus(r.error.message);return;}if(!r.data){setStatus('이미지 선택을 취소했습니다. 기존 품목을 유지합니다.');return;}setSelection(r.data);setStatus(`${r.data.sources.length}장 선택됨 · 순서와 원본을 확인한 후 OCR을 실행하세요.`);}
   catch{if(token===seq.current)setStatus('이미지를 선택하지 못했습니다. 기존 품목은 유지합니다.');}finally{if(token===seq.current)setBusy(false);if(request)onDropSettled?.(true);}
  };
  const seenDrop=useRef('');useEffect(()=>{if(dropRequest&&seenDrop.current!==dropRequest.requestId){seenDrop.current=dropRequest.requestId;void pick(dropRequest);}},[dropRequest?.requestId]);
- const analyze=async()=>{if(!api||!selection)return;if(analysis&&rows.length&&!window.confirm('다시 분석하면 현재 이미지 검토 수정·승인을 새 OCR 결과로 바꿉니다. 계속할까요?'))return;setEvidence(null);const token=seq.current;setBusy(true);setStatus('오프라인 OCR 분석 중… 이미지별 최대 60초, 전체 4분입니다.');
+ const analyze=async()=>{if(!api||!selection)return;if(analysis&&rows.length&&!(await confirmWork({title:"이미지 검토",message:'다시 분석하면 현재 이미지 검토 수정·승인을 새 OCR 결과로 바꿉니다. 계속할까요?',action:"확인"})))return;setEvidence(null);const token=seq.current;setBusy(true);setStatus('오프라인 OCR 분석 중… 이미지별 최대 60초, 전체 4분입니다.');
   try{const r=await api.analyze({token:selection.token,settings:selection.sources.map(source=>({...DEFAULT_IMAGE_OCR,...settings[source.id],sourceId:source.id}))});if(token!==seq.current)return;if(!r.ok){setStatus(r.error.message);return;}if(!r.data){setStatus('분석이 취소되었습니다.');return;}const parsed=parseImageReview(selection,r.data);setAiResult(null);setAiStale(false);setAnalysis(r.data);setRows(parsed.rows);setCharges(parsed.charges);setStatus('OCR은 임시 제안입니다. 원본 근거·옵션·금액·중복을 검토하고 품목별로 승인하세요.');}
   catch(error){if(token===seq.current)setStatus(error instanceof RangeError&&error.message==='검토 품목이 200개를 초과했습니다. 이미지를 나누어 분석해 주세요.'?error.message:'OCR 연결에 실패했습니다. 기존 품목을 유지합니다.');}finally{if(token===seq.current)setBusy(false);}
  };
  const patch=(id:string,key:keyof ImageReviewRow,value:string)=>{if(busy)return;setRows(old=>old.map(r=>r.id===id?{...r,[key]:value,approved:false,edited:true}:['name','option','specification'].includes(key)?{...r,approved:false}:r));};
- const apply=()=>{if(!selection||busy||aiStale)return;if(snapshot.current!==JSON.stringify(live.current)){cancel();onNotice('이미지 선택 이후 구매 목록이 변경되었습니다. 최신 목록을 보존했습니다. 이미지를 다시 선택해 주세요.');return;}
+ const apply=async ()=>{if(!selection||busy||aiStale)return;if(snapshot.current!==JSON.stringify(live.current)){cancel();onNotice('이미지 선택 이후 구매 목록이 변경되었습니다. 최신 목록을 보존했습니다. 이미지를 다시 선택해 주세요.');return;}
   const approved=rows.filter(r=>r.approved),converted=approved.map(r=>reviewRowItem(r,selection));if(!approved.length||converted.some(i=>i===null)){setStatus('유효한 품목을 검토·승인해 주세요.');return;}
-  if(!window.confirm(replace?`현재 ${live.current.length}개 품목과 품의문·정산 초안을 승인한 ${approved.length}개 이미지 품목으로 교체할까요?`:`승인한 ${approved.length}개 이미지 품목을 기존 목록 뒤에 추가할까요? 중복 후보도 선택한 대로 추가됩니다.`))return;
+  if(!(await confirmWork({title:"이미지 검토",message:replace?`현재 ${live.current.length}개 품목과 품의문·정산 초안을 승인한 ${approved.length}개 이미지 품목으로 교체할까요?`:`승인한 ${approved.length}개 이미지 품목을 기존 목록 뒤에 추가할까요? 중복 후보도 선택한 대로 추가됩니다.`,action:"변경 적용",danger:true})))return;
   onApply(converted as PurchaseItem[],replace);cancel();onNotice('사용자가 승인한 이미지 품목을 적용했습니다. 기존 계산·출력의 금액 검토를 계속 사용합니다.');
  };
  const duplicates=duplicateReviewIds(rows,items),candidates=duplicateCandidates(rows,items);
  const showEvidence=(sourceId:string,boxes:readonly ImageBox[],element:HTMLElement)=>{opener.current=element;setEvidence({sourceId,boxes});};
- const changeSetting=(sourceId:string,change:Partial<ImageOcrOptions>)=>{if(rows.length&&!window.confirm('전처리 설정을 바꾸면 현재 이미지 검토 수정·승인을 초기화합니다. 계속할까요?'))return;seq.current++;setEvidence(null);setAnalysis(null);setAiResult(null);setAiStale(true);setRows([]);setCharges([]);setSettings(old=>({...old,[sourceId]:{...DEFAULT_IMAGE_OCR,...old[sourceId],...change}}));setStatus('원본은 유지했습니다. 변경한 설정으로 OCR을 다시 실행해 주세요.');};
+ const changeSetting=async (sourceId:string,change:Partial<ImageOcrOptions>)=>{if(rows.length&&!(await confirmWork({title:"이미지 검토",message:'전처리 설정을 바꾸면 현재 이미지 검토 수정·승인을 초기화합니다. 계속할까요?',action:"변경 내용 버리기",danger:true})))return;seq.current++;setEvidence(null);setAnalysis(null);setAiResult(null);setAiStale(true);setRows([]);setCharges([]);setSettings(old=>({...old,[sourceId]:{...DEFAULT_IMAGE_OCR,...old[sourceId],...change}}));setStatus('원본은 유지했습니다. 변경한 설정으로 OCR을 다시 실행해 주세요.');};
  const reorder=(sourceId:string,direction:-1|1)=>{if(!selection)return;const next=reorderedSelection(selection,sourceId,direction);if(next===selection)return;setSelection(next);if(aiResult)setAiStale(true);setRows(old=>[...old].sort((a,b)=>next.sources.findIndex(s=>s.id===a.sourceId)-next.sources.findIndex(s=>s.id===b.sourceId)).map(r=>({...r,approved:false})));setStatus('이미지 순서를 변경했습니다. 수정 내용은 유지하며 승인은 다시 확인해 주세요.');};
  return <section className={`purchase-image-import${selection||busy?' is-open':''}`} aria-label="장바구니 이미지 가져오기">
   <button type="button" disabled={busy||!api} onClick={()=>void pick()}><ImagePlus size={16}/>장바구니 이미지 선택</button>

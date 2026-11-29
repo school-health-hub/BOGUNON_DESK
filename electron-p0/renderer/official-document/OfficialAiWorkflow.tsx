@@ -1,3 +1,4 @@
+import {useWorkConfirmation} from '../WorkConfirmation';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type {OfficialWorkflowContext} from '../../../src/official-document/electronWorkflow';
 import type {OfficialDocumentMode} from '../../../src/official-document/types';
@@ -17,6 +18,7 @@ type Result={mode:OfficialDocumentMode;text:string;title:string;version:string;i
 type Review={text:string;version:string;mode:OfficialDocumentMode;providerLabel:string};
 const read=<T,>(r:IpcResult<T>):T=>{if(!r.ok)throw Error('AI 연결·권한 또는 요청 상태를 확인해 주세요.');return r.data;};
 export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflowContext;onSettings:()=>void}){
+ const confirmWork=useWorkConfirmation();
  const {now}=useWidgetSession(),api=window.electronWork?.ai,chatgpt=window.electronWork?.chatgpt;
  const [mode,setMode]=useState<OfficialDocumentMode>('revision'),[target,setTarget]=useState<'source'|'draft'>('draft'),[route,setRoute]=useState<'chatgpt'|'api'>(chatgpt?'chatgpt':'api');
  const [request,setRequest]=useState(''),[review,setReview]=useState<Review|null>(null),[result,setResult]=useState<Result|null>(null),[candidates,setCandidates]=useState<SummaryTaskCandidate[]|null>(null);
@@ -62,14 +64,14 @@ export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflo
   finally{if(live.current&&epoch.current===token){owned.current=null;locked.current=false;setBusy(false);}}
  };
  const copy=async(text:string)=>{try{await navigator.clipboard.writeText(text);if(live.current)setNotice('검토 내용을 복사했습니다.');}catch{if(live.current)setNotice('복사하지 못했습니다. 내용을 직접 선택해 주세요.');}};
- const apply=(append:boolean)=>{
+ const apply=async(append:boolean)=>{
   if(!result||result.stale||result.version!==current.current.version||context.busy||busy)return;
   let text=result.text;
   if(append){const field=document.querySelector<HTMLTextAreaElement>('[data-od-ai-result]');text=field?.value.slice(field.selectionStart,field.selectionEnd)??'';if(!text.trim()){setNotice('AI 제안에서 적용할 문구를 먼저 선택해 주세요.');return;}}
-  if(context.apply(result.version,result.title,text,append))setNotice('검토한 제안을 편집 원고에 반영했습니다. 파일 저장은 별도입니다.');
+  if(await context.apply(result.version,result.title,text,append))setNotice('검토한 제안을 편집 원고에 반영했습니다. 파일 저장은 별도입니다.');
  };
- const taskReview=(text:string,key:string)=>{
-  if(candidates&&!window.confirm('현재 업무 후보 검토를 바꿀까요? 이미 저장한 업무는 유지됩니다.'))return;
+ const taskReview=async (text:string,key:string)=>{
+  if(candidates&&!(await confirmWork({title:"공문 작업실",message:'현재 업무 후보 검토를 바꿀까요? 이미 저장한 업무는 유지됩니다.',action:"변경 적용",danger:true})))return;
   if(!ids.current.has(key))ids.current.set(key,Array.from({length:10},()=>crypto.randomUUID()));
   setCandidates(summaryTaskCandidates(text,formatWorkspaceDate(now),ids.current.get(key)!));
  };
@@ -92,7 +94,7 @@ export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflo
    <p>원문에 없는 사실·날짜를 확정하지 마세요. AI 출력의 제목·요약·체크리스트를 그대로 본문으로 저장하지 말고 필요한 내용을 직접 정리하세요.</p>
    <div className="od-ai-actions"><button onClick={()=>void copy(result.text)}>제안 복사</button>
     {result.mode!=='summary'?<><button disabled={busy||context.busy||result.stale||!result.text.trim()} onClick={()=>apply(false)}>검토한 제목·본문 적용</button><button disabled={busy||context.busy||result.stale} onClick={()=>apply(true)}>선택 부분을 본문 끝에 추가</button></>:<button disabled={busy||context.busy||result.stale||!result.text.trim()} onClick={()=>taskReview(result.text,result.id)}>요약 업무 후보 검토</button>}
-    <button disabled={busy||context.busy} onClick={()=>{if(!window.confirm('AI 제안과 미저장 업무 후보를 버릴까요? 원고와 저장한 업무는 유지됩니다.'))return;setResult(null);setCandidates(null);}}>제안 취소</button>
+    <button disabled={busy||context.busy} onClick={async ()=>{if(!(await confirmWork({title:"공문 작업실",message:'AI 제안과 미저장 업무 후보를 버릴까요? 원고와 저장한 업무는 유지됩니다.',action:"변경 내용 버리기",danger:true})))return;setResult(null);setCandidates(null);}}>제안 취소</button>
    </div>
   </section>}
   {candidates&&<SummaryTaskReview key={result?.id} initial={candidates} onClose={()=>setCandidates(null)} onBusyChange={context.onBusyChange}/>}
