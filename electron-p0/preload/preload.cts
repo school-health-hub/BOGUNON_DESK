@@ -87,6 +87,28 @@ const work: WorkBridge = Object.freeze({account:Object.freeze({status:()=>projec
   write:async(document:MemoDocument)=>{try{return await ipcRenderer.invoke('p2:memo:write',document);}catch{return {ok:false as const,error:{code:'STORAGE_ERROR' as const,message:'메모 연결을 완료하지 못했습니다.',retryable:true}};}},
 })});
 contextBridge.exposeInMainWorld('electronWork',work);
+const googleCalendar = Object.freeze({
+  status: () => ipcRenderer.invoke('p2:google-calendar:status'),
+  connect: () => ipcRenderer.invoke('p2:google-calendar:connect'),
+  cancel: () => ipcRenderer.invoke('p2:google-calendar:cancel'),
+  disconnect: () => ipcRenderer.invoke('p2:google-calendar:disconnect'),
+  reconnect: () => ipcRenderer.invoke('p2:google-calendar:reconnect'),
+  switchAccount: () => ipcRenderer.invoke('p2:google-calendar:switchAccount'),
+  refreshStatus: () => ipcRenderer.invoke('p2:google-calendar:refreshStatus'),
+} satisfies import('../google-calendar-protocol.js').GoogleCalendarBridge);
+contextBridge.exposeInMainWorld('electronGoogleCalendar', googleCalendar);
+contextBridge.exposeInMainWorld('electronGoogleCalendarWrite', Object.freeze({
+  submit: (command: import('../renderer/google-calendar/write-model.js').GoogleWriteCommand) =>
+    ipcRenderer.invoke('p2:google-calendar:write', command),
+}));
+contextBridge.exposeInMainWorld('electronGoogleCalendarRead', Object.freeze({
+  calendars: () => ipcRenderer.invoke('p2:google-calendar-read:calendars'),
+  events: (calendarId: string, range: import('../renderer/google-calendar/read-model.js').CalendarRange) =>
+    ipcRenderer.invoke('p2:google-calendar-read:events', calendarId, range),
+  instances: (calendarId: string, range: import('../renderer/google-calendar/read-model.js').CalendarRange, masterId: string) =>
+    ipcRenderer.invoke('p2:google-calendar-read:events', calendarId, range, masterId),
+  event: (calendarId: string, eventId: string) => ipcRenderer.invoke('p2:google-calendar-read:event', calendarId, eventId),
+}));
 
 // File paths never cross the main-world bridge. Only trusted native File drops enter this private channel.
 if(typeof window!=='undefined'&&typeof document!=='undefined'&&process.isMainFrame!==false&&webUtils){

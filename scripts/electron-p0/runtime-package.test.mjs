@@ -67,6 +67,17 @@ test('builder selection archives the complete Main/Preload relative runtime grap
   assert(graph.has('inventory-qa-protocol.js'),'Main must use the Inventory protocol');
   assert(graph.has('protocol.js'));
   assert(graph.has('local-tasks.js'),'Task contract must ship with its Main store');
+  assert(graph.has('google-calendar-protocol.js'),'Google Calendar IPC contract must ship');
+  assert(graph.has('main/google-calendar/service.js'),'Google Calendar service must ship');
+  assert.match(read('main/main.mjs'), /new GoogleCalendarService\(googleCalendarVault, undefined, id => googleCache\.remove\(id\)\)/u,
+    'Unconfigured production Main must not provide OAuth transport or client configuration');
+  assert(![...files].some(file=>/google-calendar.+(?:\.test\.|fixture|mock)/iu.test(file)),
+    'Google Calendar test modules and fixtures must stay out of the archive');
+  for(const file of files){
+   if(!/\.(?:js|mjs|cjs)$/u.test(file))continue;
+   assert.doesNotMatch(read(file), /synthetic-code|desk-google-atomic-|desk-google-delayed-exchange-/u,
+     'Google Calendar test credentials or entry points in '+file);
+  }
   for(const missing of graph){
    const broken=new Set(files);broken.delete(missing);
    assert.throws(()=>verifyRuntime(broken,read),/Missing packaged runtime module:/,`Missing ${missing} must fail`);

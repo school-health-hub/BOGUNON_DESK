@@ -7,6 +7,7 @@ type DesktopPanelContextValue = {
   readonly openInbox: () => void;
   readonly openBogunonTask: (taskId: string, date: string | null) => Promise<void>;
   readonly openQuickAddEventForDate: (date: string) => void;
+  readonly openCalendarEvent?: (date: string, id: string) => void;
   readonly openQuickAddFromMemo: (title: string) => void;
   readonly openQuickMemoUrl: (url: string) => Promise<void>;
   readonly runDesktopAction: (actionId: DesktopActionId) => Promise<void>;
@@ -18,9 +19,11 @@ const DesktopPanelContext = createContext<DesktopPanelContextValue | null>(null)
 
 type DesktopPanelProviderProps = DesktopPanelContextValue & { readonly children: ReactNode };
 
-export function DesktopPanelProvider({ children, notify, openBogunonTask, openInbox, openQuickAddEventForDate, openQuickAddFromMemo, openQuickMemoUrl, runDesktopAction, workFolderFavorites, openWorkFolderFavorite }: DesktopPanelProviderProps) {
-  return <DesktopPanelContext.Provider value={{ notify, openBogunonTask, openInbox, openQuickAddEventForDate, openQuickAddFromMemo, openQuickMemoUrl, runDesktopAction, workFolderFavorites, openWorkFolderFavorite }}>{children}</DesktopPanelContext.Provider>;
+export function DesktopPanelProvider({ children, notify, openBogunonTask, openInbox, openQuickAddEventForDate, openCalendarEvent, openQuickAddFromMemo, openQuickMemoUrl, runDesktopAction, workFolderFavorites, openWorkFolderFavorite }: DesktopPanelProviderProps) {
+  return <DesktopPanelContext.Provider value={{ notify, openBogunonTask, openInbox, openQuickAddEventForDate, openCalendarEvent, openQuickAddFromMemo, openQuickMemoUrl, runDesktopAction, workFolderFavorites, openWorkFolderFavorite }}>{children}</DesktopPanelContext.Provider>;
 }
+
+export const useOptionalDesktopPanels = () => useContext(DesktopPanelContext);
 
 export const useDesktopPanels = (): DesktopPanelContextValue => {
   const value = useContext(DesktopPanelContext);

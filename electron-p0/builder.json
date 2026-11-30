@@ -24,6 +24,7 @@
     "school-protocol.js",
     "school-launcher.js",
     "account-protocol.js",
+    "google-calendar-protocol.js",
     "account-config.json",
     "renderer/**",
     "build-meta.json",
