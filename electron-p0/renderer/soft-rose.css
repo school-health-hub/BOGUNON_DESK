@@ -1,5 +1,5 @@
 /* Electron-only theme: no layout IDs, persisted appearance enums or business styles changed. */
-.electron-soft-rose{--rose-glass:linear-gradient(145deg,rgb(255 255 255 / 82%),rgb(255 246 250 / 68%));--rose-rim:rgb(255 255 255 / 70%);--rose-blur:18px;--rose-opaque:#fff9fb;--rose-top:64px;--rose-gap:12px;--rose-contact-shadow:0 2px 5px rgb(77 41 58 / 12%);--rose-float-shadow:0 18px 42px rgb(75 40 62 / 20%);--rose-top-highlight:inset 0 1px 0 rgb(255 255 255 / 88%);--rose-desktop:radial-gradient(circle at 12% 8%,rgb(255 223 232 / 72%) 0,transparent 34%),radial-gradient(circle at 88% 86%,rgb(180 130 158 / 32%) 0,transparent 38%),linear-gradient(138deg,#d9a9b8 0%,#bd8299 48%,#8f6078 100%)}
+.electron-soft-rose{--rose-action:#8a3f5b;--rose-action-hover:#713149;--rose-action-height:44px;--rose-action-radius:10px;--rose-dialog-border:#e9dde2;--rose-dialog-surface:#fffdfd;--rose-glass:linear-gradient(145deg,rgb(255 255 255 / 82%),rgb(255 246 250 / 68%));--rose-rim:rgb(255 255 255 / 70%);--rose-blur:18px;--rose-opaque:#fff9fb;--rose-top:64px;--rose-gap:12px;--rose-contact-shadow:0 2px 5px rgb(77 41 58 / 12%);--rose-float-shadow:0 18px 42px rgb(75 40 62 / 20%);--rose-top-highlight:inset 0 1px 0 rgb(255 255 255 / 88%);--rose-desktop:radial-gradient(circle at 12% 8%,rgb(255 223 232 / 72%) 0,transparent 34%),radial-gradient(circle at 88% 86%,rgb(180 130 158 / 32%) 0,transparent 38%),linear-gradient(138deg,#d9a9b8 0%,#bd8299 48%,#8f6078 100%)}
 .electron-soft-rose .workspace-shell,.electron-soft-rose .rose-dialog{--desk-bg:#c991a5;--workspace-bg:#c991a5;--widget-bg:#fff9fb;--text-primary:#243246;--text-secondary:#626874;--text-muted:#626874;--border:rgb(255 255 255 / 62%);--divider:rgb(128 83 104 / 18%);--accent:#8a3f5b;--accent-hover:#713149;--accent-soft:#f7dce4;--control-border:#8a7680;--accent-border:#8a7680;color:#243246}
 .electron-soft-rose .workspace-shell.bg-blue-gray{background:var(--rose-desktop)}
 .electron-soft-rose .workspace-shell{padding-top:76px;padding-bottom:120px}
@@ -18,7 +18,7 @@
 .electron-soft-rose .dock button{color:#243246}
 .electron-soft-rose .dock button.is-active{background:#f7dce4;color:#8a3f5b}
 .electron-soft-rose .dock button:hover{background:#fff0f5;color:#713149}
-.electron-soft-rose :is(.workspace-shell,.rose-dialog) :is(button,input,select,textarea,a):focus-visible{outline:3px solid #8a3f5b;outline-offset:3px}
+.electron-soft-rose :is(.workspace-shell,.rose-dialog) :is(button,input,select,textarea,a):focus-visible{outline:3px solid var(--rose-action);outline-offset:3px}
 .electron-soft-rose .rose-overlay{position:fixed;inset:0;z-index:600;display:grid;place-items:center;padding:24px;background:rgb(36 50 70 / 24%);overflow:auto}
 .electron-soft-rose .rose-dialog{box-sizing:border-box;width:min(800px,100%);max-height:calc(100dvh - 48px);display:flex;flex-direction:column;min-height:0;border:1px solid #e9dde2;border-radius:20px;background:#fffdfd;color:#243246;box-shadow:0 16px 48px #24324624}
 .electron-soft-rose .rose-dialog-header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 24px;border-bottom:1px solid #e9dde2;flex-shrink:0}
@@ -28,7 +28,7 @@
 .electron-soft-rose .settings-window-surface .rose-dialog{width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none;background:#fff9f5}
 .electron-soft-rose .settings-window-surface .rose-dialog-header{background:#fffdfd}
 .electron-soft-rose .settings-window-surface .rose-dialog-content{flex:1;overflow:auto}
-.electron-soft-rose .rose-dialog button{font:inherit;min-height:44px;border:1px solid #8a7680;border-radius:10px;background:#fffdfd;color:#243246;padding:8px 12px;cursor:pointer}
+.electron-soft-rose .rose-dialog button{font:inherit;min-height:var(--rose-action-height);border:1px solid #8a7680;border-radius:var(--rose-action-radius);background:var(--rose-dialog-surface);color:#243246;padding:8px 12px;cursor:pointer}
 .electron-soft-rose .rose-dialog button:hover:not(:disabled){background:#fff0f5}
 .electron-soft-rose .rose-dialog button:disabled{background:#e2e8ed;color:#475569;cursor:not-allowed;opacity:1}
 .electron-soft-rose .product-update{margin:20px 0;padding:18px;border:1px solid #e9dde2;border-radius:16px;background:#fff9fb}

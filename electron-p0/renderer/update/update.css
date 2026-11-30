@@ -1,5 +1,35 @@
 @import "@fontsource/pretendard/400.css";
 @import "@fontsource/pretendard/700.css";
-:root{font-family:Pretendard,system-ui,"Malgun Gothic",sans-serif;color:#403c43;background:#fff9f5}*{box-sizing:border-box}body{margin:0;min-width:320px}.update-card{display:flex;flex-direction:column;height:100vh;background:#fff9f5}header{display:flex;align-items:center;gap:14px;padding:22px 24px;border-bottom:1px solid #ecdce2;background:#fffdfd;flex:none}.update-mark{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:14px;background:#f6e5e9;color:#8a3f5b;font-size:25px;font-weight:700}h1{margin:0;font-size:19px}header p{margin:4px 0 0;color:#626874;font-size:13px;word-break:keep-all}.update-body{flex:1;min-height:0;overflow:auto;padding:22px 24px}.update-body h2{margin:0 0 12px;color:#713149;font-size:21px}.update-body p{line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}.update-version{font-weight:600}.update-notes{padding:12px;border:1px solid #ecdce2;border-radius:12px;background:#fffdfd;white-space:pre-wrap}.update-safety{font-size:13px;color:#626874}progress{display:block;width:100%;height:12px;accent-color:#8a3f5b}footer{display:flex;flex-wrap:wrap;gap:10px;padding:16px 24px;border-top:1px solid #ecdce2;background:#fffdfd;flex:none}button{min-height:44px;padding:9px 16px;border:1px solid #8a7680;border-radius:10px;background:#fffdfd;color:#403c43;font:inherit;cursor:pointer}button:hover{background:#fff0f5}button:focus-visible{outline:3px solid #8a3f5b;outline-offset:2px}button.primary{background:#8a3f5b;border-color:#8a3f5b;color:#fff}button.primary:hover{background:#713149}@media(max-width:440px){header,.update-body,footer{padding-inline:16px}footer button{flex:1}}
+@import "../soft-rose.css";
 
-.update-confirm{display:flex;flex:1;min-height:0;flex-direction:column}.update-confirm footer button{white-space:normal;word-break:keep-all}
+:root{font-family:Pretendard,system-ui,"Malgun Gothic",sans-serif;background:#fff9f5;color:#243246}
+*{box-sizing:border-box}
+body{margin:0}
+.update-card{display:flex;flex-direction:column;min-block-size:100dvh;background:#fff9f5}
+.update-header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--rose-dialog-border);background:var(--rose-dialog-surface)}
+.update-mark{display:grid;place-items:center;inline-size:42px;block-size:42px;flex:none;border-radius:12px;background:#f7dce4}
+.update-header h1{margin:0;font-size:1.17rem}
+.update-header p{margin:3px 0 0;color:#626874;font-size:.84rem}
+.update-body{flex:1;padding:14px 20px}
+.update-body h2{margin:0 0 5px;font-size:1.25rem;color:var(--rose-action-hover)}
+.update-body p,.update-install-overlay p{margin:0 0 7px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.update-version{font-weight:700}
+.update-version span{padding-inline:4px;color:var(--rose-action)}
+.update-highlights{margin-top:9px;padding:7px 12px 9px;border:1px solid var(--rose-dialog-border);border-radius:12px;background:var(--rose-dialog-surface)}
+.update-highlights-heading{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:0 10px}
+.update-highlights h3{font-size:.94rem;margin:0}
+.update-highlights ul{margin:3px 0 0;padding-inline-start:20px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere;font-size:.89rem}
+.update-highlights li+li{margin-top:3px}
+.update-highlights p:last-child{margin-bottom:0}
+.update-body progress{display:block;width:100%;height:12px;accent-color:var(--rose-action)}
+.update-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:11px 20px;border-top:1px solid var(--rose-dialog-border);background:var(--rose-dialog-surface)}
+.update-actions button{min-block-size:var(--rose-action-height);max-inline-size:100%;padding:7px 13px;border:1px solid #8a7680;border-radius:var(--rose-action-radius);background:var(--rose-dialog-surface);color:#243246;font:inherit;cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}
+.update-actions button:hover{background:#fff0f5}
+:is(.update-card,.update-install-overlay .rose-dialog) .update-actions .update-primary{background:var(--rose-action);border-color:var(--rose-action);color:white}
+:is(.update-card,.update-install-overlay .rose-dialog) .update-actions .update-primary:hover:not(:disabled){background:var(--rose-action-hover)}
+.update-actions button:disabled{opacity:.6;cursor:default}
+.update-link{background:transparent;border:0;color:var(--rose-action-hover);text-decoration:underline;text-underline-offset:3px;min-block-size:30px;padding:2px 0;font:inherit;font-size:.84rem;cursor:pointer}
+.update-card button:focus-visible{outline:3px solid var(--rose-action);outline-offset:2px}
+.electron-soft-rose .update-install-overlay .rose-dialog{width:min(420px,100%)}
+.update-install-overlay .update-actions{margin-top:12px;padding:12px 0 0}
+@media(max-width:420px){.update-header,.update-body,.update-card>.update-actions{padding-inline:14px}}

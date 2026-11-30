@@ -90,7 +90,11 @@ describe('isolated update lifecycle',()=>{
       throw Error('Unexpected release URL');
     }) as typeof fetch;
     const service=new UpdateService({currentVersion:current,feed:catalogFeed,cacheDir:root,enabled:true,emit:()=>{},fetcher});
+    expect(service.releaseDetailsUrl()).toBeNull();
     expect((await service.check()).phase).toBe('available');
+    expect(service.releaseDetailsUrl()).toBe('https://github.com/school-health-hub/BOGUNON_DESK/releases/tag/v2.0.0-beta.6');
+    const now=vi.spyOn(Date,'now').mockReturnValue(Date.parse(signed.expiresAt));
+    try{expect(()=>service.releaseDetailsUrl()).toThrow(/만료/);}finally{now.mockRestore();}
     expect((await service.download()).phase).toBe('ready');
     expect(visited).toEqual([`${catalogFeed.manifestUrl}?per_page=100`,githubManifest,githubInstaller]);
   });

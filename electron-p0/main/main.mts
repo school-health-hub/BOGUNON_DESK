@@ -191,7 +191,9 @@ else {
     });
   };
   const openUpdate=()=>{if(quitting)return;if(updateWindow&&!updateWindow.isDestroyed()){if(updateWindow.isMinimized())updateWindow.restore();updateWindow.show();updateWindow.focus();return;}
-    updateWindow=new BrowserWindow({title:'BOGUNON DESK 업데이트',icon:join(app.getAppPath(),'app-icon.png'),width:520,height:410,minWidth:360,minHeight:330,show:false,autoHideMenuBar:true,webPreferences:{preload:join(app.getAppPath(),'preload','update-preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,webviewTag:false,session:updateSession,webSecurity:true}});
+    const area=screen.getDisplayMatching(window.getBounds()).workArea;
+    const width=Math.min(504,area.width),height=Math.min(400,area.height);
+    updateWindow=new BrowserWindow({title:'BOGUNON DESK 업데이트',icon:join(app.getAppPath(),'app-icon.png'),width,height,x:area.x+Math.floor((area.width-width)/2),y:area.y+Math.floor((area.height-height)/2),minWidth:Math.min(360,width),minHeight:Math.min(330,height),show:false,autoHideMenuBar:true,webPreferences:{preload:join(app.getAppPath(),'preload','update-preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,webviewTag:false,session:updateSession,webSecurity:true}});
     const current=updateWindow;current.on('closed',()=>{if(updateWindow===current){updateConsent.cancel();updateWindow=null;}});
     current.webContents.on('render-process-gone',()=>{if(updateWindow===current)updateConsent.cancel();});
     current.webContents.setWindowOpenHandler(()=>({action:'deny'}));current.webContents.on('will-navigate',event=>event.preventDefault());
@@ -227,6 +229,13 @@ else {
     return true;
   },launchInstaller:async(path,manifest)=>{if(!approvedInstallOwner||approvedInstallOwner.isDestroyed()||quitting)throw Error('Update consent window unavailable');await startVerifiedUpdateInstaller({installerPath:path,applicationPath:app.getPath('exe'),resultPath:join(userData,'update-downloads','last-install-result.txt'),parentPid:process.pid,currentVersion:app.getVersion(),nextVersion:manifest.version,size:manifest.size,sha256:manifest.sha256});quit();}});
   for(const action of ['status','check','download','cancel','install'] as const)ipcMain.handle(`p0:update:${action}`,(event,...args:unknown[])=>{if(event.sender===window.webContents)assertSender(event,window.webContents,url);else if(updateWindow&&!updateWindow.isDestroyed())assertSender(event,updateWindow.webContents,updateUrl);else throw new Error('Update IPC caller denied');if(args.length)throw new Error('Invalid update request');if(action==='status'&&event.sender===updateWindow?.webContents)return {...updates.status(),confirmationId:updateConsent.id};if(action!=='install')return updates[action]();if(quitting||quitConsent.id||installingRequest)return updates.status();installingRequest=true;return updates.install().finally(()=>{installingRequest=false;approvedInstallOwner=null;});});
+  ipcMain.handle('p0:update:release-details',(event,...args:unknown[])=>{
+    if(quitting||!updateWindow||updateWindow.isDestroyed()||args.length)throw Error('Update details unavailable');
+    assertSender(event,updateWindow.webContents,updateUrl);
+    const target=updates.releaseDetailsUrl();
+    if(!target)throw Error('Verified release details unavailable');
+    return shell.openExternal(target,{activate:true});
+  });
   ipcMain.handle('p0:update:confirm-install',(event,...args:unknown[])=>{
     if(!updateWindow||updateWindow.isDestroyed())throw Error('Update confirmation window unavailable');
     assertSender(event,updateWindow.webContents,updateUrl);

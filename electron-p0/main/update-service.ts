@@ -133,6 +133,14 @@ export class UpdateService{
     }catch(error){return this.set({phase:controller.signal.aborted?'available':'failed',currentVersion,nextVersion:candidate.version,notes:candidate.notes,message:controller.signal.aborted?'다운로드를 취소했습니다.':error instanceof Error?error.message:'다운로드에 실패했습니다.'});}
     finally{await rm(temporary,{force:true}).catch(()=>{});this.pending=null;}
   }
+  releaseDetailsUrl():string|null {
+    const {feed,currentVersion}=this.options;
+    if(!feed||!this.candidate)return null;
+    const repo=githubUpdateRepository(feed);
+    if(!repo)return null;
+    const manifest=verifyUpdateManifest(this.candidate,feed,currentVersion);
+    return new URL(`/${repo.owner}/${repo.repo}/releases/tag/v${manifest.version}`,'https://github.com').href;
+  }
   cancel():UpdateState{this.pending?.abort();return this.state;}
   async install():Promise<UpdateState>{
     const {feed,currentVersion,verifySignature,confirmClose,launchInstaller}=this.options;
