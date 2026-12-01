@@ -14,7 +14,8 @@ import {LocalCalendarPanel} from '../local-calendar/LocalCalendarPanel';
 import {WorkConfirmationProvider} from '../WorkConfirmation';
 import {LocalCalendarProvider} from '../local-calendar/LocalCalendarProvider';
 import {LocalWorkspaceProvider} from '../adapters/workspace';
-import {PersistentMemoProvider} from '../adapters/PersistentMemo';
+import {MemoWidget,PersistentMemoProvider} from '../adapters/PersistentMemo';
+import {QuickMemoSurface} from '../QuickMemoSurface';
 import {AppDock} from '../../../src/dock/AppDock';
 import {createDefaultDockLayout,parseDockLayoutValue} from '../../../src/dock/storage';
 import {onlineHealthRoomDock} from '../online-health-room-dock';
@@ -42,6 +43,7 @@ export function PaletteApp(){
   finally{navigatingCalendar.current=false;}
  };
  const [linkNotice,setLinkNotice]=useState<string|null>(null);
+ const [memoOpen,setMemoOpen]=useState(false);
  const [menuPosition,setMenuPosition]=useState<Readonly<{left:number;top:number}>|null>(null);
  const load=useCallback(async()=>{const [settings,readSurface,online]=await Promise.all([window.electronPalette.readSettings(),window.electronPalette.readSurface(),window.electronPalette.readOnlineHealthRoom()]);const fallback=settings?parseDashboardLayoutValue(settings.dashboard):createDefaultDashboardLayout(),stored=parseDashboardLayoutValue(readSurface.layout),nextDock=settings?parseDockLayoutValue(settings.dock):createDefaultDockLayout();if(!fallback||!nextDock)throw new Error('Desktop Palette settings unavailable');const nextSurface=readSurface.dockVisible&&readSurface.ownedWidgetIds.length===0&&!stored?await window.electronPalette.writeLayout(fallback):readSurface;setSurface(nextSurface);setLayout(withOwnership(parseDashboardLayoutValue(nextSurface.layout)??fallback,nextSurface.ownedWidgetIds));setDock(nextDock);setOnlineHealthRoom(online);},[]);
  useEffect(()=>{let active=true;void load().catch(()=>{if(active)setError(true);});const dispose=window.electronPalette.onSurfaceChanged(()=>{if(active)void load().catch(()=>setError(true));});return()=>{active=false;dispose();};},[load]);
@@ -57,7 +59,38 @@ export function PaletteApp(){
  const updateLayout=(rendered:Parameters<typeof mergeRenderedGridLayout>[2])=>{if(!editing||settingsActive)return;void persist(mergeRenderedGridLayout(layout,projected,rendered));};
  const resizeSelected=(w:number,h:number)=>{if(!selected)return;void persist(resizePaletteWidget(layout,selected,{w,h},maxRows));};
  const selectedWidget=layout.widgets.find(widget=>widget.id===selected);
- const runAction=async(id:import('../../../src/desktop/types').DesktopActionId)=>{if(id==='settings'){await window.electronPalette.openSettings();return;}if(id==='online-health-room'){setLinkNotice(null);try{const result=await window.electronPalette.openOnlineHealthRoom();if(result==='needs-configuration')await window.electronPalette.openSettings('onlineHealthRoom');else if(result==='disabled')setLinkNotice('설정에서 온라인 보건실 사용을 켜 주세요.');}catch{setLinkNotice('온라인 보건실을 열지 못했습니다. 주소와 기본 브라우저를 확인해 주세요.');}return;}if(id==='toolbox'){setToolboxOpen(value=>!value);return;}const tool=id==='official-document'||id==='purchase-helper'||id==='record-helper'?id:id==='newsletter'?'newsletter':null;if(tool){setToolboxOpen(false);await window.electronPalette.openTool(tool);return;}await window.electronPalette.openWorkspace();};
+ const runAction=async(id:import('../../../src/desktop/types').DesktopActionId)=>{
+  const bridge=window.electronPalette;
+  setLinkNotice(null);
+  try{
+   switch(id){
+    case 'home':
+     if(calendarGuard.current&&!await calendarGuard.current())return;
+     setCalendar(null);setToolboxOpen(false);setMemoOpen(false);return;
+    case 'bogunon':
+     if(!await bridge.openBogunon())setLinkNotice('BOGUNON 연결 설정을 확인해 주세요.');
+     return;
+    case 'work-folder': {
+     const result=await bridge.openWorkFolder();
+     if(result==='unconfigured')setLinkNotice('등록된 업무 폴더가 없습니다. 업무 폴더를 먼저 등록해 주세요.');
+     if(result==='unavailable')setLinkNotice('업무 폴더를 열 수 없습니다. 폴더 위치를 확인하고 다시 등록해 주세요.');
+     return;
+    }
+    case 'quick-memo':setMemoOpen(true);return;
+    case 'settings':await bridge.openSettings();return;
+    case 'online-health-room': {
+     const result=await bridge.openOnlineHealthRoom();
+     if(result==='needs-configuration')await bridge.openSettings('onlineHealthRoom');
+     if(result==='disabled')setLinkNotice('설정에서 온라인 보건실 사용을 켜 주세요.');
+     return;
+    }
+    case 'toolbox':setToolboxOpen(value=>!value);return;
+    case 'official-document':case 'purchase-helper':case 'record-helper':case 'newsletter':
+     setToolboxOpen(false);await bridge.openTool(id);return;
+    default:setLinkNotice('이 기능은 Desktop Palette의 빠른 실행에서 지원하지 않습니다.');
+   }
+  }catch{setLinkNotice('기능을 열지 못했습니다. 연결 상태를 확인한 뒤 다시 시도해 주세요.');}
+ };
  const edit=async()=>{await window.electronPalette.beginEdit();setEditing(true);setSelected(null);};
  const finish=async(commit:boolean)=>{setSaving(true);try{const updated=await window.electronPalette.finishEdit(commit);setEditing(false);setLibraryOpen(false);setSettingsWidgetId(null);setSelected(null);setSurface(updated);await load();}catch{setError(true);}finally{setSaving(false);}};
  const action=async(input:Parameters<typeof window.electronPalette.updateWidget>[0])=>{setSaving(true);try{const updated=await window.electronPalette.updateWidget(input);setSurface(updated);await load();}catch{setError(true);}finally{setSaving(false);}};
@@ -65,7 +98,7 @@ export function PaletteApp(){
  const settingsWidget=settingsWidgetId===null?undefined:layout.widgets.find(widget=>widget.id===settingsWidgetId);
  const closeWidgetSettings=()=>{setSettingsWidgetId(null);requestAnimationFrame(()=>{if(settingsTrigger.current?.isConnected)settingsTrigger.current.focus();else document.querySelector<HTMLButtonElement>('.palette-edit-controls button')?.focus();});};
  const saveWidgetSettings=async(draft:WidgetSettingsDraft)=>{if(!settingsWidget)throw new Error('설정할 위젯을 찾지 못했습니다.');const owner=ownerOf(settingsWidget.id);let updated=surface;if(owner?.profileKey!==draft.targetProfileKey)updated=await window.electronPalette.updateWidget({action:owner?'move':'claim',widgetId:settingsWidget.id,targetProfileKey:draft.targetProfileKey});if(draft.visible!==settingsWidget.visible)updated=await window.electronPalette.updateWidget({action:draft.visible?'show':'hide',widgetId:settingsWidget.id});setSurface(updated);await load();};
- return <WidgetSessionProvider><GoogleCalendarRuntime><WorkConfirmationProvider><LocalCalendarProvider><LocalWorkspaceProvider><PersistentMemoProvider><DesktopPanelProvider notify={()=>undefined} openInbox={open} openBogunonTask={open} openQuickAddEventForDate={date=>void openCalendar({date,compact:true})}
+ return <WidgetSessionProvider><GoogleCalendarRuntime><WorkConfirmationProvider><LocalCalendarProvider><LocalWorkspaceProvider><PersistentMemoProvider><DesktopPanelProvider notify={setLinkNotice} openInbox={open} openBogunonTask={open} openQuickAddEventForDate={date=>void openCalendar({date,compact:true})}
    openCalendarDay={(date,anchor)=>void openCalendar({date,anchor,compact:true})}
    openCalendarEvent={(date,eventKey,anchor)=>void openCalendar({date,eventKey,anchor,compact:true})}
    openCalendarSettings={anchor=>void openCalendar({anchor,settings:true,compact:true})} openQuickAddFromMemo={open} openQuickMemoUrl={open} runDesktopAction={runAction} workFolderFavorites={[]} openWorkFolderFavorite={open}>
@@ -77,6 +110,7 @@ export function PaletteApp(){
   {!settingsActive&&toolboxOpen&&<section className="palette-toolbox" data-palette-interactive aria-label="업무 도구 선택"><header><strong>업무 도구</strong><button type="button" aria-label="업무 도구 닫기" onClick={()=>setToolboxOpen(false)}><X size={16}/></button></header><button type="button" onClick={()=>{setToolboxOpen(false);void openCalendar({});}}>일정 관리 열기</button>{([['official-document','공문작업실'],['purchase-helper','품의 도우미'],['record-helper','Record Helper'],['inventory-local','물품 관리'],['education-video','교육영상 Finder'],['newsletter','보건소식지 제작소']] as const).map(([id,title])=><button key={id} type="button" onClick={()=>{setToolboxOpen(false);void window.electronPalette.openTool(id);}}>{title} 열기</button>)}</section>}
   {!settingsActive&&linkNotice&&<div className="palette-link-notice" role="alert" data-palette-interactive>{linkNotice}<button type="button" aria-label="안내 닫기" onClick={()=>setLinkNotice(null)}><X size={14}/></button></div>}
   {surface.dockVisible&&!settingsActive&&<div className="palette-dock-region" data-palette-interactive><AppDock dockLayout={onlineHealthRoomDock(dock,onlineHealthRoom.enabled)} activeActionId="home" onAction={value=>void runAction(value)}/></div>}</main>
+  {memoOpen&&!settingsActive&&<QuickMemoSurface onClose={()=>setMemoOpen(false)}><MemoWidget/></QuickMemoSurface>}
   {calendar&&<LocalCalendarPanel key={JSON.stringify([calendar.date,calendar.eventKey,calendar.settings,calendar.compact])} date={calendar.date} initialEventKey={calendar.eventKey}
     palette navigationGuard={calendarGuard} compact={calendar.compact} initialSettings={calendar.settings} anchor={calendar.anchor} onClose={()=>setCalendar(null)}/>}
  </DesktopPanelProvider></PersistentMemoProvider></LocalWorkspaceProvider></LocalCalendarProvider></WorkConfirmationProvider></GoogleCalendarRuntime></WidgetSessionProvider>;

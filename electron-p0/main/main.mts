@@ -15,7 +15,7 @@ import {registerWorkspaceProduct} from './workspace-product.js';
 import {LocalEventStore,createLocalEventHandlers} from './local-events.js';
 import {DropSelections,createFileDropHandlers} from './file-drop.js';
 import {RecordHelperProcess} from './record-helper-process.js';
-import {WorkFoldersStore} from './work-folders.js';
+import {inspectLocalFolder,WorkFoldersStore} from './work-folders.js';
 import {createWorkFolderHandlers} from './work-folders-ipc.js';
 import {createRecordHelperHandlers} from './record-helper-ipc.js';
 import {createFinderCompatHandlers} from './finder-compat-ipc.js';
@@ -145,7 +145,20 @@ else {
     webPreferences:{ preload:join(app.getAppPath(),'preload','preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,webviewTag:false,session:isolated,webSecurity:true } });
   const onlineHealthRoomStore=new SettingsStore<OnlineHealthRoomSettings>(join(userData,'poc-settings'),'online-health-room.json',validateOnlineHealthRoomSettings,4096);
   const onlineHealthRoom=new OnlineHealthRoomService(onlineHealthRoomStore,target=>shell.openExternal(target,{activate:true}));
-  const desktopSurface=new DesktopSurfaceController({renderer,dev,workspace:window,layout:store,mode:desktopSurfaceStore,events:eventStore,tasks:taskStore,memo:memoStore,onlineHealthRoom,failureGate:createPaletteFailureGate({qa:qaPaths.qa,value:process.env.ELECTRON_P0_QA_FAIL_PALETTE}),onboardingComplete:()=>onboardingComplete,quitting:()=>quitting});
+  const desktopSurface=new DesktopSurfaceController({renderer,dev,workspace:window,layout:store,mode:desktopSurfaceStore,events:eventStore,tasks:taskStore,memo:memoStore,onlineHealthRoom,
+    // Same BOGUNON web origin as the existing Tauri launcher.
+    openBogunon:async()=>{await shell.openExternal('https://bogunon.vercel.app',{activate:true});return true;},
+    openWorkFolder:async fresh=>{
+      try{
+        const {document}=await workFoldersStore.load();
+        const folder=document.favorites[0];
+        if(!folder)return 'unconfigured';
+        const target=await inspectLocalFolder(folder.path);
+        fresh();
+        return await shell.openPath(target)?'unavailable':'opened';
+      }catch{return 'unavailable';}
+    },
+    failureGate:createPaletteFailureGate({qa:qaPaths.qa,value:process.env.ELECTRON_P0_QA_FAIL_PALETTE}),onboardingComplete:()=>onboardingComplete,quitting:()=>quitting});
   const updateFeed=await readUpdateFeed(join(app.getAppPath(),'update-config.json'));
   const updateUrl=dev?`${dev}update/index.html`:pathToFileURL(join(renderer,'update','index.html')).href;
   let updateWindow:BrowserWindow|null=null;

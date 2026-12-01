@@ -22,6 +22,8 @@ export interface PaletteBridge{
   setHitRegions(regions:readonly PaletteRect[]):Promise<void>;
   setInteractive(interactive:boolean):Promise<void>;
   openWorkspace():Promise<void>;
+  openBogunon():Promise<boolean>;
+  openWorkFolder():Promise<'opened'|'unconfigured'|'unavailable'>;
   openSettings(category?:'onlineHealthRoom'):Promise<void>;
   openTool(tool:PaletteToolId):Promise<void>;
   readMemo():Promise<IpcResult<MemoDocument>>;
