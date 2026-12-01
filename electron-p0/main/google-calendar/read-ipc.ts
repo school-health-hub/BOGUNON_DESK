@@ -5,7 +5,8 @@ import type { GoogleCalendarService } from './service.js';
 import type { GoogleCalendarCache } from './calendar-cache.js';
 
 export function registerCalendarRead(contents: Parameters<typeof assertSender>[1], url: string,
-  service: GoogleCalendarService, send: typeof fetch, cache?: GoogleCalendarCache) {
+  service: GoogleCalendarService, send: typeof fetch, cache?: GoogleCalendarCache,
+  authorize = (event: Parameters<typeof assertSender>[0]) => assertSender(event, contents, url)) {
   const handlers = {
     calendars: (api: GoogleCalendarApi, args: unknown[]) => {
       if (args.length) throw new CalendarApiError(400);
@@ -34,7 +35,7 @@ export function registerCalendarRead(contents: Parameters<typeof assertSender>[1
   };
   for (const [method, handle] of Object.entries(handlers)) {
     ipcMain.handle('p2:google-calendar-read:' + method, async (event, ...args: unknown[]) => {
-      assertSender(event, contents, url);
+      authorize(event);
       const key = method === 'calendars' && !args.length ? 'calendars' :
         method === 'events' && args.length === 2 && typeof args[0] === 'string'
           ? JSON.stringify([segment(args[0]), parseRange(args[1])]) : undefined;
@@ -62,7 +63,7 @@ export function registerCalendarRead(contents: Parameters<typeof assertSender>[1
         }
         if (!(error instanceof CalendarApiError) || error.status !== 401 || !attemptedAccount ||
             !await service.refreshCalendarAuthorization(attemptedAccount)) throw error;
-        assertSender(event, contents, url);
+        authorize(event);
         return read();
       }
     });

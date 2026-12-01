@@ -61,3 +61,15 @@ it('sorts by KST instants and handles cross-midnight and exclusive ends', () => 
   expect(merged.filter(event => displayEventOnDate(event, '2026-12-02'))).toHaveLength(2);
   expect(merged.filter(event => displayEventOnDate(event, '2026-12-03'))).toHaveLength(0);
 });
+
+it('opens the event inspector within the Palette calendar and returns to the list', async () => {
+  const close = vi.fn();
+  render(<GoogleCalendarReadProvider source={source}>
+    <LocalCalendarPanel palette date="2026-12-01" onClose={close}/>
+  </GoogleCalendarReadProvider>);
+  fireEvent.click(await screen.findByRole('button', { name: /^Google · .*Synthetic all-day$/ }));
+  expect(screen.getByText(/detail (editable|readonly)/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '일정 목록으로' }));
+  expect(screen.queryByText(/detail (editable|readonly)/)).toBeNull();
+  expect(close).not.toHaveBeenCalled();
+});

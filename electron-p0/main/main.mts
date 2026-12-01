@@ -331,9 +331,13 @@ else {
     },
   } : undefined;
   const googleCalendar = new GoogleCalendarService(googleCalendarVault, googlePorts, id => googleCache.remove(id));
-  const unregisterGoogleCalendar = registerGoogleCalendarIpc(window.webContents, url, googleCalendar);
-  const unregisterCalendarRead = registerCalendarRead(window.webContents, url, googleCalendar, fetch, googleCache);
-  const unregisterCalendarWrite = registerCalendarWrite(window.webContents, url, googleCalendar, fetch);
+  const authorizeCalendarSender = (event: Parameters<typeof assertSender>[0]) => {
+    if (event.sender === window.webContents) assertSender(event, window.webContents, url);
+    else desktopSurface.assertPaletteSender(event);
+  };
+  const unregisterGoogleCalendar = registerGoogleCalendarIpc(window.webContents, url, googleCalendar, authorizeCalendarSender);
+  const unregisterCalendarRead = registerCalendarRead(window.webContents, url, googleCalendar, fetch, googleCache, authorizeCalendarSender);
+  const unregisterCalendarWrite = registerCalendarWrite(window.webContents, url, googleCalendar, fetch, authorizeCalendarSender);
   const disposeGoogleCalendar = () => {
     app.removeListener('will-quit', disposeGoogleCalendar);
     googleCalendar.dispose();
@@ -506,7 +510,7 @@ else {
   ipcMain.handle('p2:purchase:csv:map',purchaseImport.map);
   ipcMain.handle('p2:purchase:copy',createPurchaseClipboardHandler(window.webContents,url,content=>clipboard.write([new ClipboardItem({'text/plain':content.text,...(content.html?{'text/html':content.html}:{})})])));
   const taskHandlers=createLocalTaskHandlers(window.webContents,url,taskStore);
-  const eventHandlers=createLocalEventHandlers(window.webContents,url,eventStore);
+  const eventHandlers=createLocalEventHandlers(window.webContents,url,eventStore,authorizeCalendarSender);
   for(const [action,handler] of Object.entries(eventHandlers))ipcMain.handle(`p2:events:${action}`,handler);
   ipcMain.handle('p2:tasks:load',taskHandlers.load);ipcMain.handle('p2:tasks:save',taskHandlers.save);
   ipcMain.handle(SAMPLE_SUMMARY_CHANNEL,createSampleHandler(window.webContents,url));

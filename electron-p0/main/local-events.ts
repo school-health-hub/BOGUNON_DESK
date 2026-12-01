@@ -43,9 +43,10 @@ export class LocalEventStore{
  }
  flush(){return this.queue;}
 }
-export function createLocalEventHandlers(contents:Parameters<typeof assertSender>[1],url:string,store:LocalEventStore){
+export function createLocalEventHandlers(contents:Parameters<typeof assertSender>[1],url:string,store:LocalEventStore,
+  authorize = (event: Parameters<typeof assertSender>[0]) => assertSender(event, contents, url)){
  const call=(name:'load'|'save'|'remove')=>async(event:Parameters<typeof assertSender>[0],...args:unknown[]):Promise<IpcResult<EventLoad>>=>{
-  try{assertSender(event,contents,url);}catch{return {ok:false,error:{code:'FORBIDDEN',message:'허용되지 않은 일정 요청입니다.',retryable:false}};}
+  try{authorize(event);}catch{return {ok:false,error:{code:'FORBIDDEN',message:'허용되지 않은 일정 요청입니다.',retryable:false}};}
   if(args.length!==(name==='load'?0:1))return {ok:false,error:{code:'INVALID_INPUT',message:'일정 요청 형식을 확인해 주세요.',retryable:false}};
   try{return {ok:true,data:await (name==='load'?store.load():store[name](args[0]))};}
   catch(e){return {ok:false,error:{code:e instanceof EventConflict?'CONFLICT':'STORAGE_ERROR',message:e instanceof EventConflict?'일정이 다른 요청에서 변경됐습니다. 입력을 유지하고 다시 불러와 확인해 주세요.':'일정을 저장하거나 불러오지 못했습니다. 기존 파일과 입력을 유지합니다.',retryable:true}};}

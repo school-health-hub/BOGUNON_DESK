@@ -16,3 +16,32 @@ const bridge:PaletteBridge=Object.freeze({
   readMemo:()=>call<IpcResult<MemoDocument>>('p0:palette:memo:read'),writeMemo:(document:MemoDocument)=>call<IpcResult<MemoDocument>>('p0:palette:memo:write',document),readEvents:()=>call<IpcResult<EventLoad>>('p0:palette:events:load'),readTasks:()=>call<IpcResult<LocalTaskLoad>>('p0:palette:tasks:load'),
 });
 contextBridge.exposeInMainWorld('electronPalette',bridge);
+
+const googleCalendar = Object.freeze({
+  status: () => ipcRenderer.invoke('p2:google-calendar:status'),
+  connect: () => ipcRenderer.invoke('p2:google-calendar:connect'),
+  cancel: () => ipcRenderer.invoke('p2:google-calendar:cancel'),
+  disconnect: () => ipcRenderer.invoke('p2:google-calendar:disconnect'),
+  reconnect: () => ipcRenderer.invoke('p2:google-calendar:reconnect'),
+  switchAccount: () => ipcRenderer.invoke('p2:google-calendar:switchAccount'),
+  refreshStatus: () => ipcRenderer.invoke('p2:google-calendar:refreshStatus'),
+} satisfies import('../google-calendar-protocol.js').GoogleCalendarBridge);
+contextBridge.exposeInMainWorld('electronGoogleCalendar', googleCalendar);
+contextBridge.exposeInMainWorld('electronGoogleCalendarWrite', Object.freeze({
+  submit: (command: import('../renderer/google-calendar/write-model.js').GoogleWriteCommand) =>
+    ipcRenderer.invoke('p2:google-calendar:write', command),
+}));
+contextBridge.exposeInMainWorld('electronGoogleCalendarRead', Object.freeze({
+  calendars: () => ipcRenderer.invoke('p2:google-calendar-read:calendars'),
+  events: (calendarId: string, range: import('../renderer/google-calendar/read-model.js').CalendarRange) =>
+    ipcRenderer.invoke('p2:google-calendar-read:events', calendarId, range),
+  instances: (calendarId: string, range: import('../renderer/google-calendar/read-model.js').CalendarRange, masterId: string) =>
+    ipcRenderer.invoke('p2:google-calendar-read:events', calendarId, range, masterId),
+  event: (calendarId: string, eventId: string) => ipcRenderer.invoke('p2:google-calendar-read:event', calendarId, eventId),
+}));
+
+contextBridge.exposeInMainWorld('electronPaletteCalendarEvents', Object.freeze({
+  load: () => ipcRenderer.invoke('p2:events:load'),
+  save: (input: import('../local-events.js').EventSave) => ipcRenderer.invoke('p2:events:save', input),
+  remove: (input: import('../local-events.js').EventRemove) => ipcRenderer.invoke('p2:events:remove', input),
+} satisfies import('../local-events.js').LocalEventsBridge));

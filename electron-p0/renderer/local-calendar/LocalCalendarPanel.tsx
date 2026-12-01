@@ -9,6 +9,7 @@ import {SurfaceDialog} from '../SurfaceDialog';
 import {useLocalCalendar} from './LocalCalendarProvider';
 import {useGoogleCalendarRead} from '../google-calendar/GoogleCalendarReadProvider';
 import {googleTimingLabel} from '../google-calendar/dashboard-projection';
+import {GoogleCalendarSettings} from '../google-calendar/GoogleCalendarSettings';
 import {GoogleEventEditor} from '../google-calendar/GoogleEventEditor';
 import type {GoogleEvent,UnifiedEvent} from '../google-calendar/read-model';
 import {displayEventOnDate,displayInterval,eventKey,mergeDisplayEvents,shiftDate} from '../google-calendar/read-model';
@@ -18,9 +19,10 @@ const dayKey=(year:number,month:number,day:number)=>`${String(year).padStart(4,'
 const blank=(date:string):LocalEventDraft=>({id:crypto.randomUUID(),title:'',startDate:date,endDate:date,startTime:null,endTime:null,allDay:true,description:'',location:'',category:'행사'});
 type Editor={draft:LocalEventDraft;original:string;expected:string|null};
 const draftOf=({createdAt:_created,updatedAt:_updated,...draft}:LocalEvent)=>draft;
-export function LocalCalendarPanel({date,initialEventKey,onClose}:{date?:string;initialEventKey?:string;onClose:()=>void}){
+export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false}:{date?:string;initialEventKey?:string;onClose:()=>void;palette?:boolean}){
  const confirmWork=useWorkConfirmation();
  const data=useLocalCalendar(),{now}=useWidgetSession(),today=kstDate(now),initial=date&&validTaskDate(date)?date:today;
+ const [calendarSettings,setCalendarSettings]=useState(false);
  const [destination,setDestination]=useState('');
  const [destinationAccount,setDestinationAccount]=useState<string>();
  const [selectedDate,setSelectedDate]=useState(initial),[month,setMonth]=useState(initial.slice(0,7)),[selected,setSelected]=useState<string|null>(null),[editor,setEditor]=useState<Editor|null>(null),[pending,setPending]=useState(false),[notice,setNotice]=useState('');const locked=useRef(false),live=useRef(true);
@@ -111,13 +113,20 @@ export function LocalCalendarPanel({date,initialEventKey,onClose}:{date?:string;
   return <>{local?eventTimeLabel(local):googleTimingLabel(event)} · {event.title}</>;
  };
  const stale=google.stale||todayRead.stale;
- return <SurfaceDialog title={google.available?'일정':'독립 로컬 일정'} closeDisabled={pending} onClose={close}><div className="local-calendar">
+ const bridge=palette?window.electronGoogleCalendar:undefined;
+ const hasDetail=!!(detail||editor||googleDetail);
+ const back=async()=>{if((!dirty||await confirmDiscard())&&discard())setSelected(null);};
+ return <SurfaceDialog title={google.available?'일정':'독립 로컬 일정'} closeDisabled={pending} onClose={close}><div className={`local-calendar${palette?' lc-palette':''}`}>
   <p>{google.available?'DESK 로컬 일정 및 Google Calendar 일정':'개인 로컬 일정'} · 한국 표준시(KST). 학생 이름·질병·상담·투약 기록은 입력하지 마세요.</p>
   {Intl.DateTimeFormat().resolvedOptions().timeZone!=='Asia/Seoul'&&<p>이 PC의 시간대는 {Intl.DateTimeFormat().resolvedOptions().timeZone}입니다. 이 일정창의 오늘·시간은 KST이며, 기존 Dashboard 날짜 위젯은 PC 날짜 기준을 유지합니다.</p>}
   {!data.available&&<p role="alert">이 실행본에는 일정 저장 연결이 없습니다.</p>}{data.error&&<p role="alert">{data.error}</p>}{data.recovered&&<p role="alert">백업을 읽기 전용으로 표시합니다. 원본을 덮어쓰지 않습니다.</p>}
-  <button type="button" disabled={pending} onClick={()=>{void data.refresh();google.refresh?.();}}>일정 다시 불러오기</button><p role="status">{notice}</p>
+  <div className="lc-toolbar"><button type="button" disabled={pending} onClick={()=>{void data.refresh();google.refresh?.();}}>일정 다시 불러오기</button>
+  {bridge&&<button type="button" disabled={pending} aria-pressed={calendarSettings} onClick={async()=>{
+    if((!dirty||await confirmDiscard())&&discard()){setSelected(null);setCalendarSettings(value=>!value);}
+  }}>캘린더 연결</button>}</div><p role="status">{notice}</p>
+  {calendarSettings&&bridge?<GoogleCalendarSettings bridge={bridge}/>:<>
   <nav className="lc-toolbar" aria-label="일정 월 이동"><button disabled={pending||month==='1000-01'} aria-label="이전 달" onClick={()=>move(-1)}><ChevronLeft size={18}/></button><strong>{year}년 {monthNumber}월</strong><button disabled={pending||month==='9999-12'} aria-label="다음 달" onClick={()=>move(1)}><ChevronRight size={18}/></button><button disabled={pending} onClick={async ()=>{if(((!dirty||await confirmDiscard())&&discard())){setMonth(today.slice(0,7));setSelectedDate(today);setSelected(null);}}}>오늘로 이동</button><button disabled={pending||data.busy||data.recovered||!data.document} onClick={()=>start()}><CalendarDays size={18}/>일정 추가</button></nav>
-  <div className="lc-columns"><section><h2>월간 달력</h2><div className="lc-grid" aria-label={`${month} 달력`}>
+  <div className={`lc-columns${hasDetail?' lc-has-detail':''}`}><section className="lc-browser"><h2>월간 달력</h2><div className="lc-grid" aria-label={`${month} 달력`}>
    {['일','월','화','수','목','금','토'].map(value=><span className="lc-weekday" key={value}>{value}</span>)}
    {cells.map((day,index)=>day===null?<span key={`empty-${index}`}/>:<button disabled={pending} key={day} aria-label={`${dayKey(year!,monthNumber!,day)} 일정 ${(counts.get(dayKey(year!,monthNumber!,day))??0)}개`} aria-pressed={selectedDate===dayKey(year!,monthNumber!,day)} aria-current={dayKey(year!,monthNumber!,day)===today?'date':undefined} onClick={()=>selectDate(dayKey(year!,monthNumber!,day))}><strong>{day}</strong><small>{counts.get(dayKey(year!,monthNumber!,day))||''}</small></button>)}
   </div><h2>{selectedDate} 일정</h2>
@@ -134,7 +143,8 @@ export function LocalCalendarPanel({date,initialEventKey,onClose}:{date?:string;
     {kstDate(new Date(displayInterval(event)[0]))} · {label(event)}
    </button>
   </li>)}</ul>:<p>{todayRead.pending?'다가오는 일정을 불러오는 중입니다.':'다가오는 일정이 없습니다.'}</p>}
-  </section><section aria-label="일정 상세 편집">
+  </section><section className="lc-inspector" aria-label="일정 상세 편집">
+   {palette&&hasDetail&&<button type="button" className="lc-back" disabled={pending} onClick={()=>void back()}>일정 목록으로</button>}
    {googleDetail&&<GoogleEventEditor key={JSON.stringify([googleDetail.calendarId,googleDetail.eventId])}
     event={googleDetail} calendars={google.calendars} readOnly={stale||google.pending||todayRead.pending}
     onChange={()=>{setGoogleSelected(null);setNotice('Google 일정 변경이 완료되었습니다.');}}/>}
@@ -151,6 +161,6 @@ export function LocalCalendarPanel({date,initialEventKey,onClose}:{date?:string;
     {overlaps.length>0&&<aside role="status">시간이 겹치는 일정 {overlaps.length}개: {overlaps.map(event=>event.title).join(', ')}. 저장 전에 확인하세요.</aside>}
     <div className="lc-actions"><button type="submit" disabled={data.busy||data.recovered||!data.document}>일정 저장</button><button type="button" onClick={discard}>일정 편집 취소</button></div>
    </fieldset></form>:detail?<><h2>{detail.title}</h2><p>{detail.startDate} ~ {detail.endDate} · {eventTimeLabel(detail)}</p><p>{detail.category} · {detail.location||'장소 없음'}</p><pre>{detail.description||'설명 없음'}</pre><p>생성 {detail.createdAt} / 수정 {detail.updatedAt} (UTC)</p><div className="lc-actions"><button disabled={pending||data.busy||data.recovered} onClick={()=>start(detail)}>일정 수정</button><button disabled={pending||data.busy||data.recovered} onClick={()=>void remove()}>일정 삭제</button></div></>:<p>일정을 선택하면 상세 내용을 보고 수정할 수 있습니다.</p>}
-  </section></div>
+  </section></div></>}
  </div></SurfaceDialog>;
 }

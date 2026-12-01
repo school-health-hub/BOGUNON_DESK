@@ -124,7 +124,8 @@ export class DesktopSurfaceController{
     }));
     if(!this.timer)this.timer=setInterval(()=>this.routePointer(),50);
   }
-  private resolve(event:IpcMainInvokeEvent):Entry{const entry=[...this.entries.values()].find(candidate=>candidate.window.webContents===event.sender&&!candidate.window.isDestroyed());if(!entry)throw new Error('Unknown Desktop Palette');assertSender(event,entry.window.webContents,this.paletteUrl);return entry;}
+  assertPaletteSender(event:Parameters<typeof assertSender>[0]):void{this.resolve(event);}
+  private resolve(event:Parameters<typeof assertSender>[0]):Entry{const entry=[...this.entries.values()].find(candidate=>candidate.window.webContents===event.sender&&!candidate.window.isDestroyed());if(!entry)throw new Error('Unknown Desktop Palette');assertSender(event,entry.window.webContents,this.paletteUrl);return entry;}
   private surface(entry:Entry):PaletteSurface{const current=this.document.profiles[entry.profileKey];if(!current)throw new Error('Desktop Palette profile unavailable');const connected=new Set([...this.entries.values()].map(value=>value.profileKey));return{profileKey:entry.profileKey,layout:structuredClone(current.layout),ownedWidgetIds:[...current.ownedWidgetIds],dockVisible:entry.dockVisible,profiles:Object.entries(this.document.profiles).map(([profileKey,value])=>({profileKey,label:value.monitor.label,connected:connected.has(profileKey),ownedWidgetIds:[...value.ownedWidgetIds]}))};}
   private broadcast():void{for(const entry of this.entries.values())if(!entry.window.isDestroyed())entry.window.webContents.send('p0:palette:surface-changed');}
   private setSettingsActive(active:boolean):void{for(const entry of this.entries.values())if(!entry.window.isDestroyed())entry.window.webContents.send('p0:palette:settings-active',active);}

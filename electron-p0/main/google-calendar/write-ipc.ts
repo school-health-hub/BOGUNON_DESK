@@ -5,10 +5,11 @@ import { mutateGoogleEvent } from './mutations.js';
 import type { GoogleCalendarService } from './service.js';
 
 export function registerCalendarWrite(contents: Parameters<typeof assertSender>[1], url: string,
-  service: GoogleCalendarService, send: typeof fetch) {
+  service: GoogleCalendarService, send: typeof fetch,
+  authorize = (event: Parameters<typeof assertSender>[0]) => assertSender(event, contents, url)) {
   const channel = 'p2:google-calendar:write';
   ipcMain.handle(channel, async (event, ...args: unknown[]) => {
-    assertSender(event, contents, url);
+    authorize(event);
     if (args.length !== 1) return { ok: false, status: 400 };
     try {
       return await service.withCalendarSession(async (accountId, token, signal) => ({
