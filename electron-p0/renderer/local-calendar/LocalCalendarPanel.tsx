@@ -1,6 +1,6 @@
 import {useWorkConfirmation} from '../WorkConfirmation';
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {CalendarDays,ChevronLeft,ChevronRight} from 'lucide-react';
+import {CalendarDays,ChevronLeft,ChevronRight,RefreshCw,Settings2} from 'lucide-react';
 import {getCalendarMonthCells} from '../../../src/widgets/CalendarWidget';
 import {useWidgetSession} from '../../../src/dashboard/WidgetSessionContext';
 import {validTaskDate} from '../../local-tasks';
@@ -9,6 +9,7 @@ import {SurfaceDialog} from '../SurfaceDialog';
 import {useLocalCalendar} from './LocalCalendarProvider';
 import {useGoogleCalendarRead} from '../google-calendar/GoogleCalendarReadProvider';
 import {googleTimingLabel} from '../google-calendar/dashboard-projection';
+import {useGoogleCalendarRuntime} from '../google-calendar/GoogleCalendarRuntime';
 import {GoogleCalendarSettings} from '../google-calendar/GoogleCalendarSettings';
 import {GoogleEventEditor} from '../google-calendar/GoogleEventEditor';
 import type {GoogleEvent,UnifiedEvent} from '../google-calendar/read-model';
@@ -23,12 +24,14 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false}:
  const confirmWork=useWorkConfirmation();
  const data=useLocalCalendar(),{now}=useWidgetSession(),today=kstDate(now),initial=date&&validTaskDate(date)?date:today;
  const [calendarSettings,setCalendarSettings]=useState(false);
+ const [calendarView,setCalendarView]=useState<'month'|'week'>('month');
  const [destination,setDestination]=useState('');
  const [destinationAccount,setDestinationAccount]=useState<string>();
  const [selectedDate,setSelectedDate]=useState(initial),[month,setMonth]=useState(initial.slice(0,7)),[selected,setSelected]=useState<string|null>(null),[editor,setEditor]=useState<Editor|null>(null),[pending,setPending]=useState(false),[notice,setNotice]=useState('');const locked=useRef(false),live=useRef(true);
  const monthStart=month+'-01';
- const monthEnd=shiftDate(monthStart,32);
- const google=useGoogleCalendarRead({start:monthStart,endExclusive:monthEnd});
+ const monthEnd=shiftDate(monthStart,palette?38:32);
+ const runtime=useGoogleCalendarRuntime();
+ const google=useGoogleCalendarRead({start:palette&&month!=='1000-01'?shiftDate(monthStart,-6):monthStart,endExclusive:monthEnd});
  const upcomingEnd=shiftDate(today,38);
  const todayRead=useGoogleCalendarRead({start:today,endExclusive:upcomingEnd});
  const [googleSelected,setGoogleSelected]=useState<GoogleEvent|null>(null);
@@ -54,17 +57,17 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false}:
  const events=data.document?.events??[],[year,monthNumber]=month.split('-').map(Number),cells=useMemo(()=>getCalendarMonthCells(year!,monthNumber!-1),[month]);
  const monthEvents=mergeDisplayEvents(events,google.events);
  const todayEvents=mergeDisplayEvents(events,[...google.events,...todayRead.events]);
- const counts=new Map(cells.filter((d):d is number=>d!==null).map(day=>{
-  const key=dayKey(year!,monthNumber!,day);
-  return [key,monthEvents.filter(event=>displayEventOnDate(event,key)).length];
- }));
  const dayEvents=monthEvents.filter(event=>displayEventOnDate(event,selectedDate));
+ const weekOffset=new Date(selectedDate+'T00:00:00Z').getUTCDay();
+ const displayDates=palette&&calendarView==='week'
+  ? Array.from({length:7},(_,index)=>shiftDate(selectedDate,index-weekOffset))
+  : cells.map(day=>day===null?null:dayKey(year!,monthNumber!,day));
  const detail=events.find(event=>event.id===selected);
  const dirty=!!editor&&JSON.stringify(editor.draft)!==editor.original;
  const confirmDiscard=()=>confirmWork({title:'일정 관리',message:'저장하지 않은 일정 입력을 닫을까요? 기존 저장 일정과 업무는 유지됩니다.',action:'편집 닫기',danger:true});
  const discard=()=>{if(locked.current)return false;pendingEvent.current=undefined;setEditor(null);setGoogleSelected(null);return true;};
  const close=async ()=>{if(((!dirty||await confirmDiscard())&&discard())){live.current=false;onClose();}};
- const selectDate=async (value:string)=>{if(!((!dirty||await confirmDiscard())&&discard()))return;setSelectedDate(value);setSelected(null);};
+ const selectDate=async (value:string)=>{if(!((!dirty||await confirmDiscard())&&discard()))return false;setSelectedDate(value);setSelected(null);return true;};
  const move=async (delta:number)=>{if(!((!dirty||await confirmDiscard())&&discard()))return;const next=new Date(Date.UTC(year!,monthNumber!-1+delta,1));const key=dayKey(next.getUTCFullYear(),next.getUTCMonth()+1,1);if(!validTaskDate(key))return;setMonth(key.slice(0,7));setSelectedDate(key);setSelected(null);};
  const start=async (event?:LocalEvent)=>{if(!((!dirty||await confirmDiscard())&&discard()))return;const draft=event?draftOf(event):blank(selectedDate);setDestination('');setSelected(event?.id??null);setEditor({draft,original:JSON.stringify(draft),expected:event?.updatedAt??null});setNotice('');};
  const update=(patch:Partial<LocalEventDraft>)=>setEditor(current=>current?{...current,draft:{...current.draft,...patch}}:null);
@@ -96,7 +99,8 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false}:
   if(!detail||locked.current||data.busy||data.recovered||!(await confirmWork({title:"일정 관리",message:`'${detail.title}' 일정을 삭제할까요? 기존 업무는 삭제하지 않습니다.`,action:"일정 삭제",danger:true})))return;
   locked.current=true;setPending(true);try{if(await data.remove(detail.id,detail.updatedAt)&&live.current){setSelected(null);setEditor(null);setNotice('일정을 삭제했습니다. 기존 업무는 유지됩니다.');}}finally{locked.current=false;if(live.current)setPending(false);}
  };
- const upcoming=todayEvents.filter(event=>displayInterval(event)[1]>now.getTime()).slice(0,5);
+ const upcoming=todayEvents.filter(event=>displayInterval(event)[1]>now.getTime() &&
+  (!palette||!displayEventOnDate(event,selectedDate))).slice(0,5);
  const selectEvent=async (event:UnifiedEvent, jump=false)=>{
   if(!((!dirty||await confirmDiscard())&&discard()))return;
   if(jump){
@@ -115,35 +119,123 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false}:
  const stale=google.stale||todayRead.stale;
  const bridge=palette?window.electronGoogleCalendar:undefined;
  const hasDetail=!!(detail||editor||googleDetail);
+ const inspector=useRef<HTMLElement>(null);
+ useEffect(()=>{
+  if(palette&&hasDetail)inspector.current?.focus({preventScroll:true});
+ },[palette,hasDetail]);
  const back=async()=>{if((!dirty||await confirmDiscard())&&discard())setSelected(null);};
- return <SurfaceDialog title={google.available?'일정':'독립 로컬 일정'} closeDisabled={pending} onClose={close}><div className={`local-calendar${palette?' lc-palette':''}`}>
-  <p>{google.available?'DESK 로컬 일정 및 Google Calendar 일정':'개인 로컬 일정'} · 한국 표준시(KST). 학생 이름·질병·상담·투약 기록은 입력하지 마세요.</p>
-  {Intl.DateTimeFormat().resolvedOptions().timeZone!=='Asia/Seoul'&&<p>이 PC의 시간대는 {Intl.DateTimeFormat().resolvedOptions().timeZone}입니다. 이 일정창의 오늘·시간은 KST이며, 기존 Dashboard 날짜 위젯은 PC 날짜 기준을 유지합니다.</p>}
+ const openCalendarSettings=async()=>{
+  if((!dirty||await confirmDiscard())&&discard()){setSelected(null);setCalendarSettings(value=>!value);}
+ };
+ const refresh=()=>{void data.refresh();if(runtime?.phase==='failed')runtime.refresh();else google.refresh?.();};
+ const goToday=async()=>{
+  if((!dirty||await confirmDiscard())&&discard()){
+   setMonth(today.slice(0,7));setSelectedDate(today);setSelected(null);
+  }
+ };
+ const time=google.loadedAt??todayRead.loadedAt;
+ const loading=google.pending||runtime?.phase==='loading';
+ const failed=google.failed||runtime?.phase==='failed';
+ const todayLoading=todayRead.pending||runtime?.phase==='loading';
+ const todayFailed=todayRead.failed||runtime?.phase==='failed';
+ const connected=runtime?.status?.phase==='connected'||google.available;
+ const reauth=runtime?.status?.phase==='reauth-required';
+ const monthUnknown=loading||failed||!data.document;
+ const todayUnknown=todayLoading||todayFailed||!data.document;
+ const visibleCalendars=google.calendars.filter(calendar=>!google.hidden.includes(calendar.id)).length;
+ const dateLabel=(date:string)=>new Intl.DateTimeFormat('ko-KR',{
+  month:'long',day:'numeric',weekday:'long',timeZone:'UTC',
+ }).format(new Date(date+'T00:00:00Z'));
+ const renderEntry=(event:UnifiedEvent,jump=false)=>{
+  if(!palette)return <button type="button" disabled={pending} onClick={()=>void selectEvent(event,jump)}>
+    {jump&&kstDate(new Date(displayInterval(event)[0]))+' · '}{label(event)}
+  </button>;
+  const tint=event.color&&/^#[0-9a-f]{6}$/i.test(event.color)?event.color:undefined;
+  return <button type="button" className="lc-entry" disabled={pending} onClick={()=>void selectEvent(event,jump)}>
+   <i className={event.source==='GOOGLE_CALENDAR'?'lc-dot lc-google':'lc-dot'} style={{backgroundColor:tint}}/>
+   <span><strong>{event.title}</strong><small>{jump&&kstDate(new Date(displayInterval(event)[0]))+' · '}
+    {googleTimingLabel(event)} · {event.source==='GOOGLE_CALENDAR'?'Google':'DESK 로컬'}</small></span>
+   <ChevronRight size={16} aria-hidden="true"/>
+  </button>;
+ };
+ return <SurfaceDialog title={palette?'일정 관리':google.available?'일정':'독립 로컬 일정'} closeDisabled={pending} onClose={close}>
+ <div className={`local-calendar${palette?' lc-palette lc-bento':''}`}>
+  {!palette&&<p>{google.available?'DESK 로컬 일정 및 Google Calendar 일정':'개인 로컬 일정'} · 한국 표준시(KST). 학생 이름·질병·상담·투약 기록은 입력하지 마세요.</p>}
+  {!palette&&Intl.DateTimeFormat().resolvedOptions().timeZone!=='Asia/Seoul'&&<p>이 일정창의 오늘과 시간은 KST입니다. Dashboard 날짜 위젯은 PC 날짜 기준을 유지합니다.</p>}
   {!data.available&&<p role="alert">이 실행본에는 일정 저장 연결이 없습니다.</p>}{data.error&&<p role="alert">{data.error}</p>}{data.recovered&&<p role="alert">백업을 읽기 전용으로 표시합니다. 원본을 덮어쓰지 않습니다.</p>}
-  <div className="lc-toolbar"><button type="button" disabled={pending} onClick={()=>{void data.refresh();google.refresh?.();}}>일정 다시 불러오기</button>
-  {bridge&&<button type="button" disabled={pending} aria-pressed={calendarSettings} onClick={async()=>{
-    if((!dirty||await confirmDiscard())&&discard()){setSelected(null);setCalendarSettings(value=>!value);}
-  }}>캘린더 연결</button>}</div><p role="status">{notice}</p>
-  {calendarSettings&&bridge?<GoogleCalendarSettings bridge={bridge}/>:<>
-  <nav className="lc-toolbar" aria-label="일정 월 이동"><button disabled={pending||month==='1000-01'} aria-label="이전 달" onClick={()=>move(-1)}><ChevronLeft size={18}/></button><strong>{year}년 {monthNumber}월</strong><button disabled={pending||month==='9999-12'} aria-label="다음 달" onClick={()=>move(1)}><ChevronRight size={18}/></button><button disabled={pending} onClick={async ()=>{if(((!dirty||await confirmDiscard())&&discard())){setMonth(today.slice(0,7));setSelectedDate(today);setSelected(null);}}}>오늘로 이동</button><button disabled={pending||data.busy||data.recovered||!data.document} onClick={()=>start()}><CalendarDays size={18}/>일정 추가</button></nav>
-  <div className={`lc-columns${hasDetail?' lc-has-detail':''}`}><section className="lc-browser"><h2>월간 달력</h2><div className="lc-grid" aria-label={`${month} 달력`}>
-   {['일','월','화','수','목','금','토'].map(value=><span className="lc-weekday" key={value}>{value}</span>)}
-   {cells.map((day,index)=>day===null?<span key={`empty-${index}`}/>:<button disabled={pending} key={day} aria-label={`${dayKey(year!,monthNumber!,day)} 일정 ${(counts.get(dayKey(year!,monthNumber!,day))??0)}개`} aria-pressed={selectedDate===dayKey(year!,monthNumber!,day)} aria-current={dayKey(year!,monthNumber!,day)===today?'date':undefined} onClick={()=>selectDate(dayKey(year!,monthNumber!,day))}><strong>{day}</strong><small>{counts.get(dayKey(year!,monthNumber!,day))||''}</small></button>)}
-  </div><h2>{selectedDate} 일정</h2>
-  {dayEvents.length?<ul>{dayEvents.map(event=><li key={eventKey(event)}>
-   <button type="button" disabled={pending} onClick={()=>void selectEvent(event)}>{label(event)}</button>
-  </li>)}</ul>:google.pending||!data.document?<p>일정을 불러오지 못했거나 불러오는 중입니다.</p>
-   :google.failed?<p role="alert">Google 일정을 불러오지 못했습니다.</p>
-   :<p>선택한 날짜에 일정이 없습니다. 업무 마감과 별도로 일정을 추가하세요.</p>}
-  {stale&&<p role="status">Google 일정은 마지막 동기화 기준이며 읽기 전용입니다. {(google.loadedAt??todayRead.loadedAt)&&
-   <time dateTime={google.loadedAt??todayRead.loadedAt}>{new Date(google.loadedAt??todayRead.loadedAt??'').toLocaleString('ko-KR')}</time>}</p>}
-  <h3>오늘 일정 · {today} KST</h3><p>{todayEvents.filter(event=>displayEventOnDate(event,today)).length}개</p>
-  <h3>다가오는 일정</h3>{upcoming.length?<ul>{upcoming.map(event=><li key={eventKey(event)}>
-   <button type="button" disabled={pending} onClick={()=>void selectEvent(event,true)}>
-    {kstDate(new Date(displayInterval(event)[0]))} · {label(event)}
-   </button>
-  </li>)}</ul>:<p>{todayRead.pending?'다가오는 일정을 불러오는 중입니다.':'다가오는 일정이 없습니다.'}</p>}
-  </section><section className="lc-inspector" aria-label="일정 상세 편집">
+  {!palette&&<button type="button" disabled={pending} onClick={refresh}>일정 다시 불러오기</button>}
+  {notice&&<p role="status">{notice}</p>}
+  {calendarSettings&&bridge?<section className="lc-card lc-settings">
+   <button type="button" onClick={()=>void openCalendarSettings()}>일정 목록으로</button>
+   <GoogleCalendarSettings bridge={bridge}/>
+  </section>:<div className={`lc-columns${hasDetail?' lc-has-detail':''}`}>
+   <section className="lc-browser lc-card">
+    <nav className="lc-toolbar" aria-label="일정 월 이동">
+     <div className="lc-controls">
+      <button disabled={pending||month==='1000-01'} aria-label="이전 달" onClick={()=>move(-1)}><ChevronLeft size={18}/></button>
+      <h2>{year}년 {monthNumber}월</h2>
+      <button disabled={pending||month==='9999-12'} aria-label="다음 달" onClick={()=>move(1)}><ChevronRight size={18}/></button>
+     </div>
+     <div className="lc-controls">
+      <button disabled={pending} onClick={()=>void goToday()}>오늘로 이동</button>
+      <button className="lc-primary" disabled={pending||data.busy||data.recovered||!data.document} onClick={()=>start()}><CalendarDays size={17}/>일정 추가</button>
+     </div>
+    </nav>
+    {palette&&<div className="lc-view" aria-label="달력 보기">
+     <button type="button" aria-pressed={calendarView==='month'} onClick={()=>setCalendarView('month')}>월간</button>
+     <button type="button" aria-pressed={calendarView==='week'} onClick={()=>setCalendarView('week')}>주간</button>
+     {calendarView==='week'&&[-7,7].map(offset=><button type="button" key={offset} disabled={pending} onClick={async()=>{
+       const date=shiftDate(selectedDate,offset);
+       if(validTaskDate(date)&&await selectDate(date))setMonth(date.slice(0,7));
+     }}>{offset<0?'이전 주':'다음 주'}</button>)}
+    </div>}
+    <div className="lc-grid" aria-label={`${month} 달력`}>
+     {['일','월','화','수','목','금','토'].map(value=><span className="lc-weekday" key={value}>{value}</span>)}
+     {displayDates.map((date,index)=>{
+      if(!date)return <span className="lc-spacer" key={`empty-${index}`}/>;
+      const entries=monthEvents.filter(event=>displayEventOnDate(event,date));
+      return <button className="lc-day" disabled={pending} key={date} aria-label={`${date} 일정 ${palette&&monthUnknown?(loading?'조회 중':'확인 불가'):`${entries.length}개`}`}
+       aria-pressed={selectedDate===date} aria-current={date===today?'date':undefined} onClick={()=>{
+        if(date.slice(0,7)!==month){void selectDate(date).then(accepted=>{if(accepted)setMonth(date.slice(0,7));});}
+        else void selectDate(date);
+       }}>
+       <strong>{Number(date.slice(-2))}</strong>
+       {palette?entries.slice(0,2).map(event=><span className={`lc-chip${event.source==='GOOGLE_CALENDAR'?' lc-google':''}`} key={eventKey(event)}>
+        <i className="lc-dot" style={{backgroundColor:event.color&&/^#[0-9a-f]{6}$/i.test(event.color)?event.color:undefined}}/>{event.title}
+       </span>):<small>{entries.length||''}</small>}
+       {palette&&entries.length>2&&<small className="lc-more">+{entries.length-2}개</small>}
+      </button>;
+     })}
+    </div>
+    {palette&&<footer className="lc-footer">
+     <span><i className="lc-dot"/> DESK 로컬</span><span><i className="lc-dot lc-google"/> Google 일정</span>
+     <span className="lc-sync" role="status">{loading?'동기화 중…':failed?'동기화 실패':time?<>마지막 동기화 <time dateTime={time}>{new Date(time).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit'})}</time></>:'동기화 기록 없음'}</span>
+     <button type="button" disabled={pending||loading} aria-label="일정 다시 불러오기" onClick={refresh}><RefreshCw size={15}/></button>
+    </footer>}
+   </section>
+   <div className="lc-agenda">
+    {palette&&bridge&&<section className="lc-card lc-connection">
+     <div><strong>Google Calendar {connected?'연결됨':''}</strong>
+      {runtime?.status?.email&&<small>{runtime.status.email}</small>}
+      <small>{loading?'캘린더 조회 중…':failed?'캘린더 조회 실패':google.available?`표시 중인 캘린더 ${visibleCalendars}개`:reauth?'다시 연결해야 함':'연결된 계정 없음'}</small></div>
+     <button type="button" disabled={pending} onClick={()=>void openCalendarSettings()}><Settings2 size={15}/>캘린더 연결</button>
+    </section>}
+    {stale&&<p role="status">Google 일정은 마지막 동기화 기준이며 읽기 전용입니다.</p>}
+    <section className="lc-card lc-agenda-card">
+     <div className="lc-card-header"><h2>{palette?dateLabel(selectedDate):`${selectedDate} 일정`}</h2>{palette&&<small>{monthUnknown?(loading?'조회 중':'확인 불가'):`${dayEvents.length}건`}</small>}</div>
+     {dayEvents.length?<ul>{dayEvents.map(event=><li key={eventKey(event)}>{renderEntry(event)}</li>)}</ul>
+      :loading?<p role="status">일정을 불러오는 중입니다.</p>
+      :failed?<p role="alert">Google 일정을 불러오지 못했습니다.</p>
+      :!data.document?<p>DESK 일정을 확인할 수 없습니다.</p>
+      :<p>선택한 날짜에 일정이 없습니다. 업무 마감과 별도로 일정을 추가하세요.</p>}
+    </section>
+    <section className="lc-card lc-agenda-card"><div className="lc-card-header"><h3>다가오는 일정</h3></div>
+     {upcoming.length?<ul>{upcoming.map(event=><li key={eventKey(event)}>{renderEntry(event,true)}</li>)}</ul>
+      :<p>{todayLoading?'다가오는 일정을 불러오는 중입니다.':todayFailed?'다가오는 Google 일정을 불러오지 못했습니다.':'다가오는 일정이 없습니다.'}</p>}
+    </section>
+    <h3 className="lc-today">오늘 일정 · {today} KST</h3><p>{todayUnknown?(todayLoading?'조회 중':'확인 불가'):`${todayEvents.filter(event=>displayEventOnDate(event,today)).length}개`}</p>
+   </div>
+   <section className="lc-inspector lc-card" aria-label="일정 상세 편집" ref={inspector} tabIndex={palette?-1:undefined}>
    {palette&&hasDetail&&<button type="button" className="lc-back" disabled={pending} onClick={()=>void back()}>일정 목록으로</button>}
    {googleDetail&&<GoogleEventEditor key={JSON.stringify([googleDetail.calendarId,googleDetail.eventId])}
     event={googleDetail} calendars={google.calendars} readOnly={stale||google.pending||todayRead.pending}
@@ -161,6 +253,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false}:
     {overlaps.length>0&&<aside role="status">시간이 겹치는 일정 {overlaps.length}개: {overlaps.map(event=>event.title).join(', ')}. 저장 전에 확인하세요.</aside>}
     <div className="lc-actions"><button type="submit" disabled={data.busy||data.recovered||!data.document}>일정 저장</button><button type="button" onClick={discard}>일정 편집 취소</button></div>
    </fieldset></form>:detail?<><h2>{detail.title}</h2><p>{detail.startDate} ~ {detail.endDate} · {eventTimeLabel(detail)}</p><p>{detail.category} · {detail.location||'장소 없음'}</p><pre>{detail.description||'설명 없음'}</pre><p>생성 {detail.createdAt} / 수정 {detail.updatedAt} (UTC)</p><div className="lc-actions"><button disabled={pending||data.busy||data.recovered} onClick={()=>start(detail)}>일정 수정</button><button disabled={pending||data.busy||data.recovered} onClick={()=>void remove()}>일정 삭제</button></div></>:<p>일정을 선택하면 상세 내용을 보고 수정할 수 있습니다.</p>}
-  </section></div></>}
+  </section></div>}
+  {palette&&<p className="lc-privacy">학생 이름·질병·상담·투약 기록 등 민감한 개인정보를 입력하지 마세요.</p>}
  </div></SurfaceDialog>;
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useGoogleCalendarRuntime } from './GoogleCalendarRuntime';
 import { GoogleCalendarVisibility } from './GoogleCalendarVisibility';
 import './google-calendar.css';
 import type { GoogleCalendarBridge, GoogleCalendarStatus } from '../../google-calendar-protocol';
@@ -27,11 +28,15 @@ const messages: Record<NonNullable<GoogleCalendarStatus['reason']>, string> = {
 };
 
 export function GoogleCalendarSettings({ bridge }: Readonly<{ bridge: GoogleCalendarBridge }>) {
-  const [status, setStatus] = useState<GoogleCalendarStatus>();
+  const runtime = useGoogleCalendarRuntime();
+  const [standaloneStatus, setStatus] = useState<GoogleCalendarStatus>();
+  const status = runtime ? runtime.status : standaloneStatus;
   const [pending, setPending] = useState<keyof GoogleCalendarBridge>();
   const [failed, setFailed] = useState(false);
   const ticket = useRef(0);
+  const managed = runtime !== null;
   useEffect(() => {
+    if (managed) return;
     const request = ++ticket.current;
     void bridge.refreshStatus().then(result => {
       if (ticket.current === request) setStatus(result);
@@ -39,7 +44,7 @@ export function GoogleCalendarSettings({ bridge }: Readonly<{ bridge: GoogleCale
       if (ticket.current === request) setFailed(true);
     });
     return () => { ticket.current += 1; };
-  }, [bridge]);
+  }, [bridge, managed]);
 
   async function run(method: keyof GoogleCalendarBridge) {
     const request = ++ticket.current;
@@ -48,7 +53,7 @@ export function GoogleCalendarSettings({ bridge }: Readonly<{ bridge: GoogleCale
     try {
       const result = await bridge[method]();
       if (ticket.current === request) {
-        setStatus(result);
+        if (!managed) setStatus(result);
         window.dispatchEvent(new Event('google-calendar-session-change'));
       }
     } catch { if (ticket.current === request) setFailed(true); }
@@ -68,6 +73,9 @@ export function GoogleCalendarSettings({ bridge }: Readonly<{ bridge: GoogleCale
     {status?.email && <p>{status.email}</p>}
     {status?.reason && <p>{messages[status.reason]}</p>}
     {failed && <p role="alert">캘린더 연결 요청을 완료하지 못했습니다.</p>}
+    {runtime?.phase === 'loading' && status?.phase === 'connected' && <p role="status">캘린더를 불러오는 중입니다.</p>}
+    {runtime?.phase === 'failed' && <div><p role="alert">Google 캘린더를 불러오지 못했습니다.</p>
+      <button type="button" onClick={runtime.refresh}>다시 불러오기</button></div>}
     <div className="gc-actions">
     {connecting ? <button type="button" onClick={() => void run('cancel')}>연결 취소</button> : <>
       {!connected && !reauth && <button className="rose-primary" type="button" disabled={!status || unavailable || !!pending}

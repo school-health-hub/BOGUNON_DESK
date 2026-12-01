@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { GoogleCalendarRuntime } from '../renderer/google-calendar/GoogleCalendarRuntime';
 import { LocalCalendarPanel } from '../renderer/local-calendar/LocalCalendarPanel';
 import { GoogleCalendarReadProvider, useGoogleCalendarRead } from '../renderer/google-calendar/GoogleCalendarReadProvider';
 import { emptyEvents } from '../local-events';
@@ -19,7 +20,7 @@ vi.mock('../../src/dashboard/WidgetSessionContext', () => ({
 vi.mock('../renderer/google-calendar/GoogleEventEditor', () => ({
   GoogleEventEditor: ({ readOnly }: { readOnly: boolean }) => <p>{readOnly ? 'detail readonly' : 'detail editable'}</p>,
 }));
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const occurrence: GoogleEvent = { source: 'GOOGLE_CALENDAR', accountId: 'account', calendarId: 'qa', eventId: 'instance',
   title: 'Synthetic all-day', timeZone: 'Asia/Seoul', recurringEventId: 'series',
@@ -67,9 +68,38 @@ it('opens the event inspector within the Palette calendar and returns to the lis
   render(<GoogleCalendarReadProvider source={source}>
     <LocalCalendarPanel palette date="2026-12-01" onClose={close}/>
   </GoogleCalendarReadProvider>);
-  fireEvent.click(await screen.findByRole('button', { name: /^Google · .*Synthetic all-day$/ }));
+  const day = await screen.findByRole('button', { name: '2026-12-01 일정 1개' });
+  expect(day.textContent).toContain('Synthetic all-day');
+  fireEvent.click(screen.getByRole('button', { name: '주간' }));
+  expect(screen.getByRole('button', { name: '2026-12-02 일정 1개' })).toBeTruthy();
+  fireEvent.click(screen.getAllByRole('button', { name: /Synthetic all-day/ })[0]!);
   expect(screen.getByText(/detail (editable|readonly)/)).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '일정 목록으로' }));
   expect(screen.queryByText(/detail (editable|readonly)/)).toBeNull();
   expect(close).not.toHaveBeenCalled();
+});
+
+it('keeps the restored account visible after a failed first read and recovers on refresh', async () => {
+  const calendars = vi.fn().mockRejectedValueOnce(new Error('synthetic read failure')).mockResolvedValue({
+    accountId: 'account', loadedAt: '2026-12-01T01:00:00Z',
+    data: [{ id: 'qa', title: 'Synthetic', timeZone: 'Asia/Seoul', accessRole: 'owner' }],
+  });
+  const status = vi.fn().mockResolvedValue({ phase: 'reauth-required', reason: 'expired', email: 'fixture@example.test' });
+  const refreshStatus = vi.fn().mockResolvedValue({ phase: 'connected', reason: null, email: 'fixture@example.test' });
+  vi.stubGlobal('electronGoogleCalendar', { status, refreshStatus });
+  vi.stubGlobal('electronGoogleCalendarRead', { calendars,
+    events: vi.fn().mockResolvedValue({ accountId: 'account', data: [occurrence], loadedAt: '2026-12-01T01:00:00Z' }),
+  });
+  render(<GoogleCalendarRuntime><LocalCalendarPanel palette onClose={vi.fn()}/></GoogleCalendarRuntime>);
+  expect(screen.getAllByText(/조회 중|동기화 중/).length).toBeGreaterThan(0);
+  expect(await screen.findByText('캘린더 조회 실패')).toBeTruthy();
+  expect(screen.getByText('Google Calendar 연결됨')).toBeTruthy();
+  expect(screen.getByText('fixture@example.test')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: '2026-12-01 일정 0개' })).toBeNull();
+  expect(screen.queryByText(/선택한 날짜에 일정이 없습니다/)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '일정 다시 불러오기' }));
+  expect(await screen.findByRole('button', { name: '2026-12-01 일정 1개' })).toBeTruthy();
+  expect(screen.getByText('표시 중인 캘린더 1개')).toBeTruthy();
+  expect(screen.getByText(/마지막 동기화/)).toBeTruthy();
+  expect(status).not.toHaveBeenCalled();
 });

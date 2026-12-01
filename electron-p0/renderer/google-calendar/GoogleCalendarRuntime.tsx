@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import type { GoogleCalendarStatus } from '../../google-calendar-protocol';
 import type { ReactNode } from 'react';
 import { GoogleCalendarReadProvider } from './GoogleCalendarReadProvider';
 import type { CalendarRange, GoogleCalendar, GoogleEvent, GoogleReadSource } from './read-model';
@@ -14,25 +15,41 @@ declare global {
   interface Window { readonly electronGoogleCalendarRead?: CalendarReadBridge }
 }
 
+type RuntimeState = Readonly<{
+  status?: GoogleCalendarStatus;
+  phase: 'loading' | 'inactive' | 'ready' | 'failed';
+  refresh(): void;
+}>;
+const RuntimeContext = createContext<RuntimeState | null>(null);
+export const useGoogleCalendarRuntime = () => useContext(RuntimeContext);
+
 export function GoogleCalendarRuntime({ children }: Readonly<{ children: ReactNode }>) {
   const [source, setSource] = useState<GoogleReadSource | null>(null);
+  const [status, setStatus] = useState<GoogleCalendarStatus>();
+  const [phase, setPhase] = useState<RuntimeState['phase']>('loading');
+  const retry = useRef<() => void>(() => undefined);
   useEffect(() => {
     let closed = false;
     let revision = 0;
     const authentication = window.electronGoogleCalendar;
     const read = window.electronGoogleCalendarRead;
-    if (!authentication || !read) return;
+    if (!authentication || !read) { setPhase('inactive'); return; }
     async function update() {
       if (!authentication || !read) return;
       const ticket = ++revision;
+      const current = () => !closed && ticket === revision;
+      setPhase('loading');
       try {
-        const status = await authentication.status();
-        if (status.phase !== 'connected' && !(status.phase === 'reauth-required' && status.reason === 'expired')) {
-          if (!closed && ticket === revision) setSource(null);
+        const next = await authentication.refreshStatus();
+        if (!current()) return;
+        setStatus(next);
+        if (next.phase !== 'connected' && !(next.phase === 'reauth-required' && next.reason === 'expired')) {
+          setSource(null);
+          setPhase('inactive');
           return;
         }
         const initial = await read.calendars();
-        if (closed || ticket !== revision) return;
+        if (!current()) return;
         const checked = <T extends object,>(reply: Reply<T>, signal: AbortSignal) => {
           signal.throwIfAborted();
           if (reply.accountId !== initial.accountId) throw new Error('Google 계정이 변경되었습니다.');
@@ -44,12 +61,25 @@ export function GoogleCalendarRuntime({ children }: Readonly<{ children: ReactNo
           listCalendars: signal => read.calendars().then(reply => checked(reply, signal)),
           listEvents: (id, range, signal) => read.events(id, range).then(reply => checked(reply, signal)),
         });
-      } catch { if (!closed && ticket === revision) setSource(null); }
+        setPhase('ready');
+      } catch {
+        if (current()) { setSource(null); setPhase('failed'); }
+      }
     }
-    const changed = () => { setSource(null); void update(); };
+    const changed = () => { setSource(null); setStatus(undefined); void update(); };
+    const online = () => { void update(); };
+    retry.current = online;
     void update();
     window.addEventListener('google-calendar-session-change', changed);
-    return () => { closed = true; window.removeEventListener('google-calendar-session-change', changed); };
+    window.addEventListener('online', online);
+    return () => {
+      closed = true;
+      retry.current = () => undefined;
+      window.removeEventListener('google-calendar-session-change', changed);
+      window.removeEventListener('online', online);
+    };
   }, []);
-  return <GoogleCalendarReadProvider source={source}>{children}</GoogleCalendarReadProvider>;
+  return <RuntimeContext.Provider value={{status,phase,refresh:()=>retry.current()}}>
+    <GoogleCalendarReadProvider source={source}>{children}</GoogleCalendarReadProvider>
+  </RuntimeContext.Provider>;
 }
