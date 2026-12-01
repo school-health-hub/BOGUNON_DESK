@@ -225,13 +225,13 @@ it('does not mount the dashboard when the first-run write fails', async () => {
 it('writes a later user reset through the existing bridge', async () => {
   // Given
   const writeSettings = setup(async () => validSettings());
-  vi.spyOn(window, 'confirm').mockReturnValue(true);
   render(<P0App />);
   fireEvent.click(await screen.findByRole('button', { name: '화면 꾸미기' }));
   const reset = await screen.findByRole('button', { name: '기본 데스크형으로 초기화' });
 
   // When
   fireEvent.click(reset);
+  fireEvent.click(await screen.findByRole('button', { name: '기본값 복원' }));
 
   // Then
   await waitFor(() => expect(writeSettings).toHaveBeenCalledTimes(1));

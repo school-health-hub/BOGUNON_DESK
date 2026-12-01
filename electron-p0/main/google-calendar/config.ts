@@ -49,7 +49,7 @@ const desktopId = /^[0-9]{3,24}-[a-z0-9]{8,100}\.apps\.googleusercontent\.com$/;
 
 export function parseProductOAuthConfig(value: unknown) {
   if (!value || typeof value !== 'object' ||
-      Object.keys(value).sort().join(',') !== 'clientId,clientSecret,channel,version' ||
+      Object.keys(value).sort().join(',') !== 'channel,clientId,clientSecret,version' ||
       !('version' in value) || value.version !== 1 ||
       !('channel' in value) || value.channel !== 'product' ||
       !('clientId' in value) || typeof value.clientId !== 'string' || !desktopId.test(value.clientId) ||

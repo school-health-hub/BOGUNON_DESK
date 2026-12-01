@@ -12,7 +12,10 @@ import {TodaySummaryWidget} from '../../src/widgets/TodaySummaryWidget';import {
 import {formatWorkspaceDate} from '../../src/workspace-data/workspaceDataAdapter';
 import {kstDate} from '../local-events';
 vi.mock('../../src/workspace-data/WorkspaceDataContext',async()=>await import('../renderer/adapters/workspace'));
-vi.mock('../../src/components/desktop/DesktopPanelContext',()=>({useDesktopPanels:()=>({openQuickAddEventForDate:vi.fn()})}));
+vi.mock('../../src/components/desktop/DesktopPanelContext',async importOriginal=>({
+ ...(await importOriginal<typeof import('../../src/components/desktop/DesktopPanelContext')>()),
+ useDesktopPanels:()=>({openQuickAddEventForDate:vi.fn()}),
+}));
 const roots:string[]=[];afterEach(async()=>{cleanup();vi.restoreAllMocks();vi.unstubAllGlobals();for(const path of roots.splice(0))await rm(path,{recursive:true,force:true});});
 async function setup(){
  const root=await mkdtemp(join(tmpdir(),'local-calendar-ui-'));roots.push(root);const eventsRoot=join(root,'events'),store=new LocalEventStore(eventsRoot),taskRoot=join(root,'tasks'),tasks=new LocalTaskStore(taskRoot);

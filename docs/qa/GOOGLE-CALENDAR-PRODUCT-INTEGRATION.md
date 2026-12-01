@@ -35,3 +35,19 @@ Actual product credentials, publication in Google Cloud, installed and Portable
 launch verification, and live product OAuth are separate approval steps.
 GC-07 live edits/deletion, reverse sync and offline verification retain their
 previous status. The prior limited ASAR result applies to the GC-07 revision.
+
+## Candidate verification
+
+Main/Preload and Renderer type checks passed. The first focused run passed
+13 files and identified a release-schema field-order defect and two old UI test
+fixtures that did not supply the optional Desktop Panel context or confirm the
+shared confirmation dialog. After correcting them, all three affected files
+passed (22 tests). Together these runs cover all 16 selected files and 67
+distinct tests, including the local calendar, settings, Dashboard routes and
+synthetic profile protection.
+
+The production runtime build was held at 1,007 MiB available RAM against the
+1,024 MiB Vite start gate. End-to-end release injection, this candidate's ASAR
+and Windows GUI were not run. The existing GC-07 runtime and isolated profile
+remain separate. No actual product credentials or external calendar writes were
+used by this candidate.
