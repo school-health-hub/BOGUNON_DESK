@@ -1,0 +1,72 @@
+name: Windows product QA candidates
+
+on:
+  push:
+    branches:
+      - codex/windows-product-qa-01
+    paths: [.github/workflows/windows-product-qa-01.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK'
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      PRODUCT_SOURCE_SHA: 1d2069bd7d5379e16b2c6305d06d95e5f049dae2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 1d2069bd7d5379e16b2c6305d06d95e5f049dae2
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Verify isolated source
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD).Trim() -cne $env:PRODUCT_SOURCE_SHA) { throw 'Source SHA mismatch' }
+          if (git status --porcelain) { throw 'Source checkout is dirty' }
+          $version = (Get-Content electron-p0/package.json -Raw | ConvertFrom-Json).version
+          if ($version -cne '2.0.0-beta.16') { throw 'Unexpected product version' }
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build native product helpers
+        shell: pwsh
+        run: |
+          foreach ($script in @('build-record','build-chatgpt','build-excel','build-official-document','build-finance')) {
+            node "scripts/electron-p0/$script.mjs" --release
+            if ($LASTEXITCODE -ne 0) { throw "Native build failed: $script" }
+          }
+      - name: Build Electron product
+        run: npm run electron:p0:build
+      - name: Package Windows x64 NSIS and Portable without publishing
+        run: npx electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
+      - name: Verify candidate and write checksum
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          node -e "const a=require('@electron/asar'); const root='release-electron-p0/win-unpacked/resources/app.asar'; const meta=JSON.parse(a.extractFile(root,'build-meta.json').toString()); const entries=a.listPackage(root).map(x=>x.replaceAll(String.fromCharCode(92),'/')); if(entries.some(x=>/google-calendar-(product-)?oauth\.json$/i.test(x)))process.exit(2); const pkg=JSON.parse(a.extractFile(root,'package.json').toString()); if(meta.sourceSha!==process.env.PRODUCT_SOURCE_SHA||meta.dirty||pkg.version!=='2.0.0-beta.16')process.exit(1)"
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged version or Source SHA mismatch' }
+          $files = @(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe')
+          if ($files.Count -ne 2 -or @($files | Where-Object Name -Like '*Setup*').Count -ne 1) { throw 'Expected NSIS and Portable' }
+          $results = foreach ($file in $files) {
+          $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToUpperInvariant()
+          "$hash  $($file.Name)" | Add-Content release-electron-p0/SHA256SUMS.txt
+          @{sourceSha=$env:PRODUCT_SOURCE_SHA;version='2.0.0-beta.16';architecture='x64';file=$file.Name;bytes=$file.Length;sha256=$hash;scope='uninstalled RC candidate';published=$false}
+          }
+          ConvertTo-Json -InputObject @($results) | Set-Content release-electron-p0/RC-BUILD-RESULT.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-product-qa-x64-${{ github.run_id }}
+          path: |
+            release-electron-p0/BOGUNON-DESK-*.exe
+            release-electron-p0/SHA256SUMS.txt
+            release-electron-p0/RC-BUILD-RESULT.json
+          retention-days: 7
+          if-no-files-found: error
