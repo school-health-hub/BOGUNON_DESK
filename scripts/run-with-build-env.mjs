@@ -38,7 +38,7 @@ env.BOGUNON_GUARDIAN_TASK = inferred === 'package' || options.includes('--heavy'
   ? 'package'
   : inferred === 'playwright' && requestedTask === 'gui' ? 'gui' : inferred ?? requestedTask ?? 'rust';
 if (localWindows && tool === 'playwright') env.BOGUNON_PLAYWRIGHT = '1';
-if (localWindows && tool === 'vite') {
+if (localWindows && ['vite','frontend','package','unit'].includes(tool === 'vite' ? tool : env.BOGUNON_GUARDIAN_TASK)) {
   const config = readFileSync(join(cwd, 'vite.config.ts'), 'utf8');
   if (!config.includes('cacheDir: guardedViteCache()')) {
     throw new Error('Vite HOLD: this checkout must support the Guardian cache setting');

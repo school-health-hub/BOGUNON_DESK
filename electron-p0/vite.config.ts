@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 const local=(path:string)=>normalizePath(fileURLToPath(new URL(path,import.meta.url)));
 const root=local('./renderer');
 const fixture=(name:string)=>local(`./renderer/adapters/${name}.ts`);
-export default defineConfig({root,base:'./',envDir:root,envPrefix:'ELECTRON_P0_PUBLIC_',publicDir:false,plugins:[react(),{
+export default defineConfig({root,cacheDir:process.env.BOGUNON_VITE_CACHE_DIR ? process.env.BOGUNON_VITE_CACHE_DIR + '/renderer' : undefined,base:'./',envDir:root,envPrefix:'ELECTRON_P0_PUBLIC_',publicDir:false,plugins:[react(),{
   name:'p0-closed-renderer',enforce:'pre',
   resolveId(source,importer){if(source==='./repository'&&importer?.replaceAll('\\','/').includes('/src/my-finance/'))return local('./renderer/finance/repository.ts');if(/(?:^|\/)WorkspaceDataNotice$/.test(source))return local('./renderer/local-tasks/LocalNotices.tsx');if(source==='./NewsletterOutputControls'&&importer?.endsWith('/newsletter/rendering/NewsletterDesignEditor.tsx'))return local('./renderer/adapters/NewsletterOutputControls.tsx');if(/(?:^|\/)MemoWidget(?:\.tsx)?$/.test(source))return local('./renderer/adapters/PersistentMemo.tsx');if(source==='react-grid-layout'&&importer?.replaceAll('\\','/').endsWith('/src/components/dashboard/DesktopWidgetLayout.tsx'))return local('./renderer/adapters/GridLayout.tsx');},
   generateBundle(){

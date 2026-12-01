@@ -1,0 +1,39 @@
+name: Final integration focused Windows QA
+on:
+  push:
+    branches: [codex/integration-final-qa-01]
+    paths:
+      - .github/workflows/final-qa-resume-windows.yml
+      - package.json
+      - scripts/**
+      - electron-p0/**
+      - vite.config.ts
+
+permissions:
+  contents: read
+
+jobs:
+  focused:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Electron TypeScript
+        shell: pwsh
+        run: |
+          foreach ($config in 'tsconfig.json','tsconfig.renderer.json','tsconfig.tests.json') {
+            node node_modules/typescript/bin/tsc -p "electron-p0/$config" --noEmit
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Guardian and Dock
+        run: node --test scripts/build-environment.test.mjs scripts/electron-p0/palette-dock.test.mjs
+      - name: Calendar and updater
+        run: npx --no-install vitest run google-calendar update-service update-window update-notice --no-file-parallelism --maxWorkers=1
+      - name: Electron production build
+        run: npm run electron:p0:build
