@@ -103,3 +103,14 @@ it('keeps the restored account visible after a failed first read and recovers on
   expect(screen.getByText(/마지막 동기화/)).toBeTruthy();
   expect(status).not.toHaveBeenCalled();
 });
+
+it('opens a date-only Palette panel without a modal backdrop and uses the existing add form', async () => {
+  render(<GoogleCalendarReadProvider source={source}>
+    <LocalCalendarPanel palette compact date="2026-12-01" onClose={vi.fn()}/>
+  </GoogleCalendarReadProvider>);
+  expect(await screen.findByRole('button', {name:/Synthetic all-day/})).toBeTruthy();
+  expect(screen.queryByRole('navigation', {name:'일정 월 이동'})).toBeNull();
+  expect(screen.queryByRole('heading', {name:'다가오는 일정'})).toBeNull();
+  fireEvent.click(screen.getByRole('button', {name:'일정 추가'}));
+  expect(screen.getByLabelText('시작 날짜')).toHaveProperty('value','2026-12-01');
+});

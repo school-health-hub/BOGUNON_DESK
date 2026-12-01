@@ -1,4 +1,5 @@
-import { CalendarRange } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { CalendarRange, ChevronLeft, ChevronRight, Link2, Settings2 } from "lucide-react";
 import { scheduleCategories, type ScheduleCategory } from "../types/dashboard";
 import { Panel } from "../components/Panel";
 import { useDesktopPanels } from "../components/desktop/DesktopPanelContext";
@@ -44,56 +45,97 @@ export const selectCalendarDate = (
 ): void => openQuickAddEventForDate(date);
 
 export function CalendarWidget() {
-  const { openQuickAddEventForDate } = useDesktopPanels();
+  const panels = useDesktopPanels();
   const { now } = useWidgetSession();
-  const { state } = useWorkspaceData();
-  const year = now.getFullYear();
-  const monthIndex = now.getMonth();
+  const [month, setMonth] = useState<Date>();
+  const [selected, setSelected] = useState<string>();
+  const [density, setDensity] = useState(1);
+  const grid = useRef<HTMLDivElement>(null);
+  const viewed = month ?? now;
+  const { state, calendarStatus } = useWorkspaceData(month);
+  const year = viewed.getFullYear();
+  const monthIndex = viewed.getMonth();
   const cells = getCalendarMonthCells(year, monthIndex);
   const weekCount = cells.length / 7;
   const events = state.status === "ready" ? state.data.calendarEvents : [];
+  useEffect(() => {
+    const node = grid.current;
+    if (!panels.openCalendarDay || !node || !window.ResizeObserver) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      const {width,height} = entry.contentRect;
+      const rowHeight = (height-20)/weekCount;
+      setDensity(width<420||rowHeight<38 ? 0 : width>=720&&rowHeight>=74 ? 3 : 1);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [panels.openCalendarDay, weekCount]);
+  const move = (offset: number) => setMonth(new Date(year,monthIndex+offset,1,12));
+  const openDay = (date: string, anchor?: DOMRect) => {
+    setSelected(date);
+    if (panels.openCalendarDay) panels.openCalendarDay(date,anchor);
+    else selectCalendarDate(date,panels.openQuickAddEventForDate);
+  };
 
   return (
     <Panel
       title="월간 실무일정"
       icon={CalendarRange}
-      className="calendar-panel"
-      action={<div className="calendar-nav"><strong>{year}년 {monthIndex + 1}월</strong></div>}
+      className={panels.openCalendarDay?"calendar-panel has-day-panel":"calendar-panel"}
+      action={<div className="calendar-nav">
+        {panels.openCalendarDay&&<button type="button" aria-label="이전 달" onClick={()=>move(-1)}><ChevronLeft size={14}/></button>}
+        <strong>{year}년 {monthIndex + 1}월</strong>
+        {panels.openCalendarDay&&<>
+          <button type="button" aria-label="다음 달" onClick={()=>move(1)}><ChevronRight size={14}/></button>
+          <button type="button" onClick={()=>{setMonth(undefined);setSelected(formatWorkspaceDate(now));}}>오늘</button>
+          <button type="button" aria-label="Google Calendar 연결 설정" title={calendarStatus?.connected?'Google Calendar 연결됨':'Google Calendar 연결 설정'}
+            onClick={e=>panels.openCalendarSettings?.(e.currentTarget.getBoundingClientRect())}>
+            <Link2 size={15}/>{calendarStatus?.connected&&<span className="calendar-connected-dot"/>}
+          </button>
+          <button type="button" aria-label="캘린더 표시 설정" onClick={e=>panels.openCalendarSettings?.(e.currentTarget.getBoundingClientRect())}><Settings2 size={14}/></button>
+        </>}
+      </div>}
     >
-      {state.status !== "ready" ? <WorkspaceDataNotice state={state} /> : events.length === 0 && (
-        <WorkspaceDataEmpty>이번 달 등록된 일정이 없습니다.</WorkspaceDataEmpty>
+      {state.status !== "ready" ? <WorkspaceDataNotice state={state} /> : (calendarStatus?.pending||calendarStatus?.failed||events.length===0) && (
+        <WorkspaceDataEmpty>{calendarStatus?.pending?'Google 일정을 불러오는 중입니다.':calendarStatus?.failed?'Google 일정을 확인할 수 없습니다.':'이번 달 등록된 일정이 없습니다.'}</WorkspaceDataEmpty>
       )}
       <div className="calendar-legend" aria-label="일정 카테고리">
         {scheduleCategories.map((category) => <span key={category}><i className={categoryClass[category]} />{category}</span>)}
       </div>
-      <div className={`calendar-grid has-${weekCount}-weeks`}>
+      <div ref={grid} className={`calendar-grid has-${weekCount}-weeks density-${density}`}>
         {weekdays.map((day) => <div className="calendar-weekday" key={day}>{day}</div>)}
         {cells.map((day, index) => {
           const date = day === null ? null : new Date(year, monthIndex, day);
           const dateKey = day === null ? null : getCalendarDateKey(year, monthIndex, day);
           const dateEvents = dateKey === null ? [] : events.filter((event) => event.targetDate === dateKey);
-          const eventPreview = getCalendarEventPreview(dateEvents);
+          const preview = dateEvents.slice(0,density||3);
+          const overflow = dateEvents.length-preview.length;
           return (
-            <div className={`calendar-cell${date !== null && isSameLocalDate(now, date) ? " is-today" : ""}`} key={`widget-cell-${index}`}>
+            <div className={`calendar-cell${date !== null && isSameLocalDate(now, date) ? " is-today" : ""}${dateKey!==null&&dateKey===selected?" is-selected":""}`} key={`widget-cell-${index}`}>
               {day !== null && <>
                 <button
                   type="button"
                   className="calendar-date calendar-date-action"
                   aria-label={`${year}년 ${monthIndex + 1}월 ${day}일 일정 추가`}
                   title={`${monthIndex + 1}월 ${day}일 일정 추가`}
-                  onClick={() => selectCalendarDate(dateKey!, openQuickAddEventForDate)}
+                  onClick={e=>{if(dateKey)openDay(dateKey,e.currentTarget.getBoundingClientRect());}}
                 >
                   {day}
                 </button>
                 <div className="calendar-events">
-                  {eventPreview.firstEvent !== null && (
-                    <span className={`calendar-event ${categoryClass[eventPreview.firstEvent.category]}`} title={eventPreview.firstEvent.title}>{eventPreview.firstEvent.title}</span>
-                  )}
-                  {eventPreview.overflowCount > 0 && (
-                    <span className="calendar-event-overflow" title={dateEvents.slice(1).map((event) => event.title).join(" · ")} aria-label={`${eventPreview.overflowCount}개 일정 더 있음`}>
-                      +{eventPreview.overflowCount}
-                    </span>
-                  )}
+                  {preview.map(event=>{
+                    const id=event.id.slice(0,-event.targetDate.length-1);
+                    const linked=id.startsWith('local-event:')||id.startsWith('["GOOGLE_CALENDAR",');
+                    const style=event.calendarColor&&/^#[0-9a-f]{6}$/i.test(event.calendarColor)?{borderInlineStartColor:event.calendarColor,color:density===0?event.calendarColor:undefined}:undefined;
+                    const className=`calendar-event ${categoryClass[event.category]}`;
+                    const label=<>{density>=3&&event.timingLabel&&<small>{event.timingLabel.replace(' KST','')} </small>}{event.title}</>;
+                    return panels.openCalendarDay&&panels.openCalendarEvent&&linked&&dateKey
+                      ? <button key={event.id} type="button" className={className} title={event.title} style={style}
+                          onClick={e=>panels.openCalendarEvent?.(dateKey,id,e.currentTarget.getBoundingClientRect())}>{label}</button>
+                      : <span key={event.id} className={className} style={style} title={event.title}>{label}</span>;
+                  })}
+                  {density===0&&dateEvents.length>0&&<span className="calendar-event-overflow">{dateEvents.length}건</span>}
+                  {density>0&&overflow>0&&<span className="calendar-event-overflow" aria-label={`${overflow}개 일정 더 있음`}>+{overflow}</span>}
                 </div>
               </>}
             </div>

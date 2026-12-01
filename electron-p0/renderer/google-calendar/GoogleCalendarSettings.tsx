@@ -90,5 +90,6 @@ export function GoogleCalendarSettings({ bridge }: Readonly<{ bridge: GoogleCale
     </div>
     </section>
     <GoogleCalendarVisibility/>
+    <p>선택한 Google 캘린더를 DESK에서 확인하고, 편집 권한이 있는 일정은 추가·수정·삭제할 수 있습니다. DESK 로컬 일정은 Google Calendar로 자동 복제되지 않습니다.</p>
   </div>;
 }

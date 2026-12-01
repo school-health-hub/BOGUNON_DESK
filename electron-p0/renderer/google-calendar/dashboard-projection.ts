@@ -46,10 +46,14 @@ export function withGoogleEvents(state: WorkspaceDataState, events: readonly Goo
       start_date: start, end_date: end, is_all_day: timing.allDay, start_time: null, end_time: null,
       color_key: categoryColor(event.color) }];
   });
+  const byId = new Map(events.map(event=>[eventKey(event),event]));
   const projection = adaptWorkspaceData({ tasks: [], events: rows, ddayTasks: [], ddayEvents: [], notificationTasks: [] },
     now, ['healthWork']);
   const base = state.data;
-  return { status: 'ready', data: { ...base, calendarEvents: [...base.calendarEvents, ...projection.calendarEvents],
+  return { status: 'ready', data: { ...base, calendarEvents: [...base.calendarEvents, ...projection.calendarEvents.map(cell=>{
+     const source=byId.get(cell.id.slice(0,-cell.targetDate.length-1));
+     return source?{...cell,title:source.title,calendarColor:source.color,timingLabel:googleTimingLabel(source)}:cell;
+    })],
     weekSchedule: base.weekSchedule.map(day => ({ ...day,
       items: [...day.items, ...(projection.weekSchedule.find(row => row.date === day.date)?.items ?? [])] })),
     upcomingEvents: [...base.upcomingEvents, ...projection.upcomingEvents]

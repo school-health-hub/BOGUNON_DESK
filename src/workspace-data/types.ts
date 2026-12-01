@@ -59,6 +59,8 @@ export type WorkspaceTask = {
 };
 
 export type WorkspaceCalendarEvent = {
+  readonly calendarColor?: string;
+  readonly timingLabel?: string;
   readonly id: string;
   readonly targetDate: string;
   readonly title: string;

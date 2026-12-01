@@ -14,3 +14,33 @@
 .desktop-palette .newsletter-shortcut p{margin:0;color:#514b55;line-height:1.4}
 .desktop-palette .newsletter-shortcut__open{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:auto;border:1px solid var(--d07-rose-500);border-radius:10px;background:var(--d07-rose-100);color:var(--d07-navy-900);padding:7px 10px;font:700 13px Pretendard,sans-serif}
 .desktop-palette .workspace-grid.is-editing{background:none!important;box-shadow:none!important}
+
+/* Keep calendar-only overlays transparent in the existing desktop surface. */
+.electron-soft-rose.desktop-palette-root .rose-overlay.palette-calendar-overlay {
+  background: transparent;
+  backdrop-filter: none;
+}
+.electron-soft-rose.desktop-palette-root .rose-overlay.palette-day-overlay .rose-dialog {
+  width: min(390px, calc(100vw - 24px));
+  max-height: min(490px, 75vh);
+  background: var(--d07-cream-50, #fffdf9);
+}
+.palette-day-overlay .rose-dialog-header { padding-block: 10px; }
+.palette-day-overlay .rose-dialog-content { padding: 12px; }
+.palette-day-overlay .lc-day-panel .lc-columns { grid-template-columns: minmax(0,1fr); }
+.palette-day-overlay .lc-day-panel .lc-inspector { grid-column: 1; grid-row: auto; }
+.palette-day-overlay .lc-day-panel .lc-agenda-card { border: 0; box-shadow: none; padding: 0; }
+.palette-day-overlay .lc-day-panel .lc-entry { border: 0; border-radius: 0; border-bottom: 1px solid var(--lc-line); padding: 6px 2px; }
+.palette-day-overlay .lc-day-panel .lc-agenda-card > .lc-primary { margin-top: 8px; }
+.desktop-palette .has-day-panel .calendar-nav { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+.desktop-palette .has-day-panel .calendar-nav button {
+  display: inline-grid; place-items: center; position: relative; min-width: 24px; min-height: 24px;
+  border: 0; border-radius: 5px; background: transparent; color: inherit; padding: 2px 4px;
+}
+.desktop-palette .has-day-panel .calendar-nav button:hover { background: var(--d07-rose-100); }
+.desktop-palette .calendar-connected-dot { position:absolute; right:2px; top:2px; width:5px; height:5px; border-radius:50%; background:#458064; }
+.desktop-palette .has-day-panel .calendar-cell.is-selected { box-shadow: inset 0 0 0 1px var(--d07-rose-500); }
+.desktop-palette .has-day-panel .calendar-event { text-align:left; min-width:0; border:0; border-inline-start:2px solid currentColor; cursor:pointer; }
+.desktop-palette .has-day-panel .density-0 .calendar-events { display:flex; align-items:center; flex-wrap:wrap; gap:3px; }
+.desktop-palette .has-day-panel .density-0 .calendar-event { width:6px; height:6px; padding:0; border:0; border-radius:50%; background:currentColor; font-size:0; overflow:hidden; }
+.desktop-palette .has-day-panel .density-0 .calendar-event-overflow { font-size:10px; }

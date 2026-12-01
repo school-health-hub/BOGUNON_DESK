@@ -9,7 +9,8 @@ import { formatWorkspaceDate } from "../workspace-data/workspaceDataAdapter";
 export function TodaySummaryWidget() {
   const { now } = useWidgetSession();
   const { state } = useWorkspaceData();
-  const openEvent = useOptionalDesktopPanels()?.openCalendarEvent;
+  const panels = useOptionalDesktopPanels();
+  const openEvent = panels?.openCalendarEvent;
   const date = formatWorkspaceDate(now);
   const today = state.status === "ready" && openEvent ? state.data.calendarEvents.filter(event =>
     event.targetDate === date && (event.id.startsWith('local-event:') || event.id.startsWith('["GOOGLE_CALENDAR",'))) : [];
@@ -21,7 +22,8 @@ export function TodaySummaryWidget() {
         <Sparkles size={15} />
         <h1 id="widget-today-summary-title">오늘의 보건실</h1>
       </div>
-      {openEvent && today.length > 0 && <details className="summary-calendar-links">
+      {panels?.openCalendarDay && <button type="button" className="agenda-event-link" onClick={e=>panels.openCalendarDay?.(date,e.currentTarget.getBoundingClientRect())}>오늘 일정 목록</button>}
+      {!panels?.openCalendarDay && openEvent && today.length > 0 && <details className="summary-calendar-links">
         <summary>오늘 일정 보기</summary>
         {today.map(event => <button type="button" className="agenda-event-link" key={event.id}
           onClick={() => openEvent(date, event.id.slice(0, -date.length - 1))}>{event.title}</button>)}
