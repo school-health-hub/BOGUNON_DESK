@@ -1,6 +1,6 @@
 param(
   [Parameter(Mandatory = $true)]
-  [ValidateSet('SourceGit', 'StaticWeb', 'Dependencies', 'TypeScriptLint', 'UnitTest', 'WebBuild', 'BrowserGui', 'FirebaseEmulator', 'CargoBuild', 'MultiBrowserGui', 'ElectronPackage')]
+  [ValidateSet('SourceGit', 'StaticWeb', 'ExistingApp', 'DesktopApp', 'LimitedAsar', 'Dependencies', 'TypeScriptLint', 'UnitTest', 'WebBuild', 'BrowserGui', 'FirebaseEmulator', 'CargoBuild', 'MultiBrowserGui', 'ElectronPackage')]
   [string]$Task
 )
 
@@ -8,11 +8,14 @@ $ErrorActionPreference = 'Stop'
 
 $minimumRamGiB = @{
   SourceGit = 0.0
-  StaticWeb = 0.5
+  StaticWeb = 0.0
+  ExistingApp = 0.0
+  DesktopApp = 0.75
+  LimitedAsar = 0.75
   Dependencies = 1.0
-  TypeScriptLint = 1.0
-  UnitTest = 1.0
-  WebBuild = 1.5
+  TypeScriptLint = 0.75
+  UnitTest = 0.75
+  WebBuild = 1.0
   BrowserGui = 1.5
   FirebaseEmulator = 2.0
   CargoBuild = 2.5
