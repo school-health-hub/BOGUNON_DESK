@@ -15,6 +15,13 @@
 
 PowerShell Guardian은 UnitTest HOLD를 반환했다. 신규 빌드 출력은 생성하지 않았다. 기존 Electron 프로세스는 유지했다.
 
+## 2026-12-02 KST 재점검
+
+- C: **7.44 GiB**, F: **115.10 GiB**. C:는 전일 4.65 GiB보다 약 2.79 GiB 회복했으며, 최소 10 GiB까지 약 2.56 GiB 남았다.
+- PowerShell Guardian 가용 RAM **0.37 GiB**, 별도 빠른 표본 **0.18 GiB**, commit 여유 **14.66 GiB**. UnitTest **HOLD**. 이번 프로세스 이름 조회에서 Electron·Cargo·rustc·Vitest가 검출되지 않았다. 다른 이름으로 실행되는 앱의 상태는 확인되지 않았다.
+- Guardian 루트는 F:로 설정되어 있다. 작업공간의 build/dist/release-electron-p0 및 node_modules는 목록에 없으며, 현재 셸 TEMP/TMP는 C:이고 npm·Electron 캐시 override는 미설정이다. 보호 빌드 경로의 실제 연결은 여전히 미검증이다.
+- 원격 제품 기준과 기존 QA 체크포인트 일치 확인, `git diff --check d74d668 HEAD` PASS. 제품 수정 없음. TypeScript·집중 테스트·빌드·Windows GUI·설치형 및 Portable은 계속 **NOT RUN**이다. 전체 판정 **CONDITIONAL**, 배포 **HOLD**.
+
 ## 실행 결과
 
 | 영역 | 상태 및 근거 |
