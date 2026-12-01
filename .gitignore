@@ -16,6 +16,7 @@ release-output/
 .env
 .env.*
 !.env.example
+google-calendar-oauth.json
 
 # Internal agent/work artifacts
 .omo/
@@ -61,3 +62,6 @@ release-output/
 /build/school05-qa/
 /build/school05-local/
 /build/school05-web/
+
+# Injected Desktop OAuth release configuration
+google-calendar-product-oauth.json

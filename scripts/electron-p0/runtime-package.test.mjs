@@ -37,6 +37,29 @@ function verifyRuntime(files,read){
  }
  return seen;
 }
+function verifyGoogleCalendarExclusions(files, read) {
+  assert(![...files].some(file=>/google-calendar.+(?:\.test\.|fixture|mock)/iu.test(file)),
+    'Google Calendar test modules and fixtures must stay out of the archive');
+  for(const file of files){
+   if(!/\.(?:js|mjs|cjs)$/u.test(file))continue;
+   assert.doesNotMatch(read(file), /synthetic-code|desk-google-atomic-|desk-google-delayed-exchange-/u,
+     'Google Calendar test credentials or entry points in '+file);
+  }
+}
+
+test('Google Calendar exclusion audit rejects a contaminated ASAR', async () => {
+  const temp = await mkdtemp(join(tmpdir(), 'desk-calendar-asar-negative-'));
+  try {
+    const staging = join(temp, 'app');
+    const archive = join(temp, 'contaminated.asar');
+    await mkdir(staging);
+    await writeFile(join(staging, 'google-calendar-mock.js'), 'export const fixture = true;');
+    await createPackage(staging, archive);
+    const files = new Set(listPackage(archive).map(file => file.replaceAll('\\','/').replace(/^\//,'')));
+    assert.throws(() => verifyGoogleCalendarExclusions(files, () => ''), /test modules and fixtures/);
+  } finally { await rm(temp, { recursive: true, force: true }); }
+});
+
 test('builder selection archives the complete Main/Preload relative runtime graph',async()=>{
  const temp=await mkdtemp(join(tmpdir(),'desk-runtime-package-'));
  try{
@@ -52,6 +75,15 @@ test('builder selection archives the complete Main/Preload relative runtime grap
   const archive=join(temp,'app.asar');await createPackage(staging,archive);
   const files=new Set(listPackage(archive).map(file=>file.replaceAll('\\','/').replace(/^\//,'')));
   const read=file=>extractFile(archive,normalize(file)).toString('utf8');
+  assert(!files.has('google-calendar-oauth.json'), 'QA OAuth configuration must not ship');
+  const productFile = 'google-calendar-product-oauth.json';
+  if (process.env.BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG) assert(files.has(productFile));
+  if (files.has(productFile)) {
+    const { parseProductOAuthConfig } = await import('../../build/electron-p0-app/main/google-calendar/config.js');
+    assert(parseProductOAuthConfig(JSON.parse(read(productFile))), 'Invalid packaged product OAuth configuration');
+  }
+  assert(![...files].some(file => /(?:^|\/)(?:user-data|test-runs|credentials\.bin|cache\.bin)(?:$|\/)/u.test(file)),
+    'User profile and encrypted account files must not ship');
   const graph=verifyRuntime(files,read);
   const testFiles=[...files].filter(file=>/^main\/.*\.test\.(?:js|mjs|cjs)$/.test(file));
   const evidence=process.env.ELECTRON_P0_PACKAGE_EVIDENCE;
@@ -67,6 +99,13 @@ test('builder selection archives the complete Main/Preload relative runtime grap
   assert(graph.has('inventory-qa-protocol.js'),'Main must use the Inventory protocol');
   assert(graph.has('protocol.js'));
   assert(graph.has('local-tasks.js'),'Task contract must ship with its Main store');
+  assert(graph.has('google-calendar-protocol.js'),'Google Calendar IPC contract must ship');
+  assert(graph.has('main/google-calendar/service.js'),'Google Calendar service must ship');
+  assert(graph.has('main/google-calendar/config.js'));
+  assert.match(read('main/main.mjs'), /googleConfig && googleCalendarCipher\.available/u);
+  assert.match(read('main/main.mjs'), /transport: createGoogleTransport\(fetch, googleConfig\.clientId, googleProductConfig\?\.clientSecret \?\? googleQaClientSecret\)/u);
+  assert.match(read('main/main.mjs'), /qaPaths\.qa && !app\.isPackaged \? process\.env\.ELECTRON_P0_GOOGLE_QA_CLIENT_FILE/u);
+  verifyGoogleCalendarExclusions(files, read);
   for(const missing of graph){
    const broken=new Set(files);broken.delete(missing);
    assert.throws(()=>verifyRuntime(broken,read),/Missing packaged runtime module:/,`Missing ${missing} must fail`);

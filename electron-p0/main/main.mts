@@ -58,6 +58,14 @@ import { ExcelService } from './purchase-excel.js';
 import { createExcelHandlers } from './purchase-excel-ipc.js';
 import { createPurchaseImportHandlers } from './purchase-import.js';
 import { createPurchaseClipboardHandler } from './purchase-clipboard.js';
+import { GoogleCalendarVault } from './google-calendar/vault.js';
+import { GoogleCalendarService } from './google-calendar/service.js';
+import { productOAuthFilename, readGoogleCalendarConfig, readProductOAuthConfig, readQaDesktopClientSecret } from './google-calendar/config.js';
+import { createGoogleTransport } from './google-calendar/network.js';
+import { registerGoogleCalendarIpc } from './google-calendar/ipc.js';
+import { registerCalendarRead } from './google-calendar/read-ipc.js';
+import { GoogleCalendarCache } from './google-calendar/calendar-cache.js';
+import { registerCalendarWrite } from './google-calendar/write-ipc.js';
 import { app, BrowserWindow, ipcMain, session, Menu, Tray, Notification, nativeImage, screen, dialog, clipboard, ClipboardItem, safeStorage, shell, type IpcMainEvent } from 'electron';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -296,6 +304,45 @@ else {
     });
   };
   const accountHandlers=createAccountHandlers(window.webContents,url,accountService,schoolStore,reviewAccount);
+  const googleCalendarCipher = {
+    available: process.platform === 'win32' && safeStorage.isEncryptionAvailable(),
+    encrypt: (value: string) => safeStorage.encryptString(value),
+    decrypt: (value: Buffer) => safeStorage.decryptString(value),
+  };
+  const googleCalendarVault = new GoogleCalendarVault(userData, googleCalendarCipher);
+  const googleCache = new GoogleCalendarCache(userData, googleCalendarCipher);
+  const googleProductConfig = app.isPackaged
+    ? await readProductOAuthConfig(join(app.getAppPath(), productOAuthFilename)) : undefined;
+  const googleConfig = app.isPackaged ? googleProductConfig
+    : qaPaths.qa ? await readGoogleCalendarConfig(app.getAppPath()) : undefined;
+  const googleQaClientFile = qaPaths.qa && !app.isPackaged ? process.env.ELECTRON_P0_GOOGLE_QA_CLIENT_FILE : undefined;
+  const googleQaClientSecret = googleConfig && googleQaClientFile
+    ? await readQaDesktopClientSecret(googleQaClientFile, googleConfig.clientId) : undefined;
+  const googlePorts = googleConfig && googleCalendarCipher.available && (!googleQaClientFile || googleQaClientSecret) ? {
+    clientId: googleConfig.clientId,
+    requireClientBinding: app.isPackaged,
+    transport: createGoogleTransport(fetch, googleConfig.clientId, googleProductConfig?.clientSecret ?? googleQaClientSecret),
+    openBrowser: async (target: string) => {
+      const authorization = new URL(target);
+      if (authorization.origin !== 'https://accounts.google.com' ||
+          authorization.pathname !== '/o/oauth2/v2/auth' || authorization.username ||
+          authorization.password || authorization.hash) throw new Error('Invalid Google authorization destination');
+      await shell.openExternal(authorization.href);
+    },
+  } : undefined;
+  const googleCalendar = new GoogleCalendarService(googleCalendarVault, googlePorts, id => googleCache.remove(id));
+  const unregisterGoogleCalendar = registerGoogleCalendarIpc(window.webContents, url, googleCalendar);
+  const unregisterCalendarRead = registerCalendarRead(window.webContents, url, googleCalendar, fetch, googleCache);
+  const unregisterCalendarWrite = registerCalendarWrite(window.webContents, url, googleCalendar, fetch);
+  const disposeGoogleCalendar = () => {
+    app.removeListener('will-quit', disposeGoogleCalendar);
+    googleCalendar.dispose();
+    unregisterGoogleCalendar();
+    unregisterCalendarRead();
+    unregisterCalendarWrite();
+  };
+  window.once('closed', disposeGoogleCalendar);
+  app.once('will-quit', disposeGoogleCalendar);
   for(const [action,handler] of Object.entries(accountHandlers))if(action!=='dispose'&&action!=='flush'&&action!=='invalidate')ipcMain.handle(`p2:account:${action}`,handler);
   window.on('closed',accountHandlers.dispose);window.webContents.on('will-navigate',accountHandlers.invalidate);window.webContents.on('render-process-gone',accountHandlers.invalidate);
   const aiSession=session.fromPartition('ai-api-egress');

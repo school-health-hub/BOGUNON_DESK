@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdir,copyFile,writeFile,readFile } from 'node:fs/promises';
+import { mkdir,copyFile,writeFile,readFile,lstat } from 'node:fs/promises';
 const run=(args)=>execFileSync(process.execPath,args,{stdio:'inherit'});
 run(['scripts/electron-p0/build-ocr.mjs']);
 run(['node_modules/typescript/bin/tsc','-p','electron-p0/tsconfig.json']);
@@ -10,6 +10,29 @@ run(['node_modules/vite/bin/vite.js','build','--config','electron-p0/vite.instru
 run(['node_modules/vite/bin/vite.js','build','--config','electron-p0/vite.config.ts']);
 await mkdir('build/electron-p0-app',{recursive:true});
 await copyFile('electron-p0/package.json','build/electron-p0-app/package.json');
+const { productOAuthFilename, readProductOAuthConfig } = await import('../../build/electron-p0-app/main/google-calendar/config.js');
+const oauthDestination = 'build/electron-p0-app/' + productOAuthFilename;
+const oauthInput = process.env.BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG;
+if (oauthInput) {
+  const config = await readProductOAuthConfig(oauthInput);
+  if (!config) throw new Error('Invalid Google Calendar product OAuth release configuration');
+  const serialized = JSON.stringify(config);
+  try {
+    await writeFile(oauthDestination, serialized, { flag: 'wx' });
+  } catch (error) {
+    if (error?.code !== 'EEXIST' || !await readProductOAuthConfig(oauthDestination) ||
+        JSON.stringify(await readProductOAuthConfig(oauthDestination)) !== serialized) {
+      throw new Error('Google Calendar OAuth output already exists or cannot be safely written. Use a fresh release output.');
+    }
+  }
+} else {
+  const existing = await lstat(oauthDestination).catch(error => {
+    if (error?.code !== 'ENOENT') throw error;
+    return undefined;
+  });
+  if (existing) throw new Error('Unexpected Google Calendar product OAuth configuration. Use a fresh release output.');
+}
+
 await copyFile('config/production-electron-update.json','build/electron-p0-app/update-config.json');
 const {parseAccountConfig}=await import('../../build/electron-p0-app/main/account-network.js');
 const production=JSON.parse(await readFile('config/production-supabase.json','utf8'));
