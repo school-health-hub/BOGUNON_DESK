@@ -114,7 +114,7 @@ export class UpdateService{
     const filename=`BOGUNON-DESK-Setup-${candidate.version}-${candidate.sha256.slice(0,12)}-x64.exe`;
     const destination=join(this.options.cacheDir,filename);
     const temporary=join(this.options.cacheDir,`${filename}.${randomUUID()}.partial`);
-    this.set({phase:'downloading',currentVersion,nextVersion:candidate.version,notes:candidate.notes,progress:0});
+    this.set({phase:'downloading',currentVersion,nextVersion:candidate.version,notes:candidate.notes,progress:0,receivedBytes:0,totalBytes:candidate.size});
     try{
       await mkdir(this.options.cacheDir,{recursive:true});
       try{if((await stat(destination)).size===candidate.size&&await this.hashFile(destination)===candidate.sha256){this.downloadedPath=destination;return this.ready(candidate);}}catch{}
@@ -123,8 +123,21 @@ export class UpdateService{
       const response=await request(candidate.url,feed,AbortSignal.any([controller.signal,AbortSignal.timeout(10*60*1000)]),this.options.fetcher??fetch);
       const reader=response.body!.getReader(),file=await open(temporary,'wx');
       const hash=createHash('sha256');let total=0;
+      const transferStarted=performance.now();
       try{
-        for(;;){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>candidate.size)throw new Error('다운로드 크기가 업데이트 정보와 다릅니다.');hash.update(value);let offset=0;while(offset<value.byteLength){const written=await file.write(value,offset,value.byteLength-offset,null);offset+=written.bytesWritten;}this.set({phase:'downloading',currentVersion,nextVersion:candidate.version,notes:candidate.notes,progress:Math.floor(total/candidate.size*100)});}
+        for(;;){
+          const {done,value}=await reader.read();
+          if(done)break;
+          total+=value.byteLength;
+          if(total>candidate.size)throw new Error('다운로드 크기가 업데이트 정보와 다릅니다.');
+          hash.update(value);
+          let offset=0;
+          while(offset<value.byteLength){const written=await file.write(value,offset,value.byteLength-offset,null);offset+=written.bytesWritten;}
+          const seconds=(performance.now()-transferStarted)/1000;
+          this.set({phase:'downloading',currentVersion,nextVersion:candidate.version,notes:candidate.notes,
+            progress:Math.floor(total/candidate.size*100),receivedBytes:total,totalBytes:candidate.size,
+            ...(seconds>=1&&total>0?{bytesPerSecond:total/seconds}:{})});
+        }
       }finally{await file.close();}
       if(total!==candidate.size||hash.digest('hex')!==candidate.sha256)throw new Error('다운로드 파일의 무결성을 확인하지 못했습니다.');
       await rename(temporary,destination);

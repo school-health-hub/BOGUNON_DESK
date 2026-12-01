@@ -5,7 +5,7 @@
 :root{font-family:Pretendard,system-ui,"Malgun Gothic",sans-serif;background:#fff9f5;color:#243246}
 *{box-sizing:border-box}
 body{margin:0}
-.update-card{display:flex;flex-direction:column;min-block-size:100dvh;background:#fff9f5}
+.update-card{display:flex;flex-direction:column;min-block-size:100dvh;background:#fff9f5;border:1px solid var(--rose-dialog-border)}
 .update-header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--rose-dialog-border);background:var(--rose-dialog-surface)}
 .update-mark{display:grid;place-items:center;inline-size:42px;block-size:42px;flex:none;border-radius:12px;background:#f7dce4}
 .update-header h1{margin:0;font-size:1.17rem}

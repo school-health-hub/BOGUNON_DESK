@@ -211,22 +211,39 @@ else {
       window.webContents.send('p0:quit:request',id);
     });
   };
-  const openUpdate=()=>{if(quitting)return;if(updateWindow&&!updateWindow.isDestroyed()){if(updateWindow.isMinimized())updateWindow.restore();updateWindow.show();updateWindow.focus();return;}
-    const area=screen.getDisplayMatching(window.getBounds()).workArea;
-    const width=Math.min(504,area.width),height=Math.min(400,area.height);
-    updateWindow=new BrowserWindow({title:'BOGUNON DESK 업데이트',icon:join(app.getAppPath(),'app-icon.png'),width,height,x:area.x+Math.floor((area.width-width)/2),y:area.y+Math.floor((area.height-height)/2),minWidth:Math.min(360,width),minHeight:Math.min(330,height),show:false,autoHideMenuBar:true,webPreferences:{preload:join(app.getAppPath(),'preload','update-preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,webviewTag:false,session:updateSession,webSecurity:true}});
-    const current=updateWindow;current.on('closed',()=>{if(updateWindow===current){updateConsent.cancel();updateWindow=null;}});
+  const updateBounds=()=>{
+    const display=screen.getAllDisplays().find(item=>item.id===desktopSurface.dockDisplayId())??screen.getDisplayMatching(window.getBounds());
+    const area=display.workArea;
+    const insetX=area.width>=400?16:0,insetY=area.height>=500?88:0;
+    const width=Math.min(376,area.width-2*insetX),height=Math.min(420,area.height-insetY);
+    return {width,height,x:area.x+area.width-width-insetX,y:area.y+area.height-height-insetY};
+  };
+  const openUpdate=(focus=true)=>{
+    if(quitting)return;
+    if(updateWindow&&!updateWindow.isDestroyed()){
+      if(focus){updateWindow.setBounds(updateBounds());updateWindow.show();updateWindow.focus();}
+      return;
+    }
+    updateWindow=new BrowserWindow({title:'BOGUNON DESK 업데이트',icon:join(app.getAppPath(),'app-icon.png'),...updateBounds(),frame:false,skipTaskbar:true,resizable:false,maximizable:false,show:false,webPreferences:{preload:join(app.getAppPath(),'preload','update-preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,webviewTag:false,session:updateSession,webSecurity:true}});
+    const current=updateWindow;
+    const reflow=()=>{if(!current.isDestroyed())current.setBounds(updateBounds());};
+    screen.on('display-added',reflow);screen.on('display-removed',reflow);screen.on('display-metrics-changed',reflow);
+    current.on('closed',()=>{
+      screen.removeListener('display-added',reflow);screen.removeListener('display-removed',reflow);screen.removeListener('display-metrics-changed',reflow);
+      if(updateWindow===current){updateConsent.cancel();updateWindow=null;}
+    });
     current.webContents.on('render-process-gone',()=>{if(updateWindow===current)updateConsent.cancel();});
     current.webContents.setWindowOpenHandler(()=>({action:'deny'}));current.webContents.on('will-navigate',event=>event.preventDefault());
-    void current.loadURL(updateUrl).then(()=>{if(!current.isDestroyed()){current.show();current.focus();}}).catch(()=>{if(!current.isDestroyed())current.close();});
+    void current.loadURL(updateUrl).then(()=>{if(!current.isDestroyed()){if(focus)current.show();else current.showInactive();}}).catch(()=>{if(!current.isDestroyed())current.close();});
   };
   let updates:UpdateService;
   let refreshUpdateMenu=()=>{};
   let menuPhase='idle';
   const notice=new UpdateNotice(join(userData,'update-downloads','last-notified.json'),version=>{
+    if(process.platform==='win32')openUpdate(false);
     if(process.platform!=='win32'||!Notification.isSupported())return false;
-    try{const notification=new Notification({id:`bogunon-update-${version}`,title:'BOGUNON DESK 업데이트',body:`새로운 버전 ${version}이 준비됐어요. 클릭하면 업데이트를 시작할 수 있습니다.`,icon:nativeImage.createFromPath(join(app.getAppPath(),'app-icon.png'))});
-      notification.on('click',()=>{openUpdate();const state=updates.status();if(state.phase==='available')void updates.download();});
+    try{const notification=new Notification({id:`bogunon-update-${version}`,title:'BOGUNON DESK 업데이트',body:`새로운 버전 ${version}이 준비됐어요. 클릭하면 업데이트 카드를 열 수 있습니다.`,icon:nativeImage.createFromPath(join(app.getAppPath(),'app-icon.png'))});
+      notification.on('click',()=>openUpdate());
       activeNotification=notification;
       return new Promise<boolean>(resolve=>{
         const finish=(shown:boolean)=>{clearTimeout(timeout);notification.removeListener('show',onShow);notification.removeListener('failed',onFailed);if(!shown)activeNotification=null;resolve(shown);};
@@ -604,8 +621,8 @@ else {
       {label:'바탕화면 다시 표시',click:()=>{void desktopSurface.setMode('palette').catch(show);}},
       {label:'일반 창으로 복구',click:()=>{void desktopSurface.setMode('window').then(show).catch(show);}},
       {type:'separator'},
-      {label:'업데이트 확인',click:()=>{openUpdate();const phase=updates.status().phase;if(phase!=='downloading'&&phase!=='ready'&&phase!=='installing')void updates.check();}},
-      ...(updates.status().phase==='available'||updates.status().phase==='ready'?[{label:'새 버전 설치하기',click:()=>{openUpdate();if(updates.status().phase==='available')void updates.download();}} satisfies Electron.MenuItemConstructorOptions]:[]),
+      {label:'업데이트 확인',click:()=>{openUpdate();const phase=updates.status().phase;if(phase!=='available'&&phase!=='downloading'&&phase!=='ready'&&phase!=='installing')void updates.check();}},
+      ...(updates.status().phase==='available'||updates.status().phase==='ready'?[{label:'새 버전 보기',click:()=>openUpdate()} satisfies Electron.MenuItemConstructorOptions]:[]),
       {label:'최소화',click:()=>window.minimize()},
       {label:'닫을 때 트레이로 숨기기',type:'checkbox',checked:desktop.closeBehavior==='tray',enabled:tray!==null,click:async item=>{desktop.closeBehavior=item.checked?'tray':'quit';await persist();refreshMenu();}},
       {type:'separator'},{label:'완전 종료',click:requestQuit}

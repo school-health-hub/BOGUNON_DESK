@@ -5,6 +5,9 @@ export type UpdateState = Readonly<{
   nextVersion?:string;
   notes?:string;
   progress?:number;
+  receivedBytes?:number;
+  totalBytes?:number;
+  bytesPerSecond?:number;
   installSupported?:boolean;
   message?:string;
 }>;

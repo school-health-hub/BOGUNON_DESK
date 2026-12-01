@@ -37,6 +37,12 @@ export function UpdateWindow(){
   const wasConfirming=useRef(false);
   const confirmationId=state?.confirmationId;
   useEffect(()=>{
+    if(confirmationId)return;
+    const dismiss=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!event.defaultPrevented)window.electronUpdate.dismiss();};
+    window.addEventListener('keydown',dismiss);
+    return()=>window.removeEventListener('keydown',dismiss);
+  },[confirmationId]);
+  useEffect(()=>{
     let active=true;
     let received=false;
     const dispose=window.electronUpdate.onState(value=>{
@@ -85,9 +91,14 @@ export function UpdateWindow(){
         <div><h1>BOGUNON DESK 업데이트</h1><p role="status">{phase?descriptions[phase]:'업데이트 상태 확인 중…'}</p></div>
       </header>
       <section className="update-body">
-        <h2>{phase==='available'?'새 업데이트가 있어요!':phase==='ready'?'설치할 준비가 됐어요':phase==='current'?'최신 버전입니다':'앱 업데이트'}</h2>
+        <h2>{phase==='available'?'새 업데이트가 있어요':phase==='ready'?'다운로드 완료':phase==='current'?'최신 버전입니다':'앱 업데이트'}</h2>
         <p className="update-version">현재 {state?.currentVersion??'확인 중'}{hasCandidate&&<> <span aria-hidden="true">→</span> 새 버전 {state?.nextVersion}</>}</p>
-        {phase==='downloading'&&<div className="update-progress"><p>{state?.progress??0}%</p><progress aria-label="다운로드 진행률" max="100" value={state?.progress??0}/></div>}
+        {phase==='downloading'&&<div className="update-progress">
+          {state?.progress!==undefined&&<p>{state.progress}%</p>}
+          {state?.receivedBytes!==undefined&&state.totalBytes!==undefined&&<p>{(state.receivedBytes/2**20).toFixed(2)} / {(state.totalBytes/2**20).toFixed(2)} MiB</p>}
+          {state?.bytesPerSecond!==undefined&&<p>평균 {(state.bytesPerSecond/2**10).toLocaleString('ko-KR',{maximumFractionDigits:1})} KiB/s</p>}
+          <progress aria-label="다운로드 진행률" max="100" value={state?.progress}/>
+        </div>}
         {hasCandidate&&phase!=='downloading'&&phase!=='installing'&&<section className="update-highlights" aria-label="주요 변경 사항">
           <div className="update-highlights-heading">
             <h3>주요 변경 사항</h3>
@@ -100,7 +111,7 @@ export function UpdateWindow(){
         {error&&!confirmationId&&<p role="alert">{error}</p>}
       </section>
       <footer className="update-actions">
-        <button type="button" onClick={()=>window.electronUpdate.dismiss()}>나중에 하기</button>
+        <button type="button" onClick={()=>window.electronUpdate.dismiss()}>{phase==='downloading'?'계속 작업':phase==='failed'?'닫기':'나중에 하기'}</button>
         {(phase==='idle'||phase==='current'||phase==='failed'||(!phase&&error))&&<button type="button" className="update-primary" disabled={submitting} onClick={()=>void run('check')}>{phase==='failed'||error?'다시 시도':'업데이트 확인'}</button>}
         {phase==='available'&&<button type="button" className="update-primary" disabled={submitting} onClick={()=>void run('download')}>업데이트 받기</button>}
         {phase==='downloading'&&<button type="button" onClick={()=>void window.electronUpdate.cancel().then(setState).catch(()=>setError('다운로드를 취소하지 못했습니다. 다시 시도해 주세요.'))}>다운로드 취소</button>}
