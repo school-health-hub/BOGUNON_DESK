@@ -9,8 +9,9 @@ import { emptyEvents } from '../local-events';
 import { displayEventOnDate, mergeDisplayEvents } from '../renderer/google-calendar/read-model';
 import type { GoogleEvent, GoogleReadSource } from '../renderer/google-calendar/read-model';
 
-vi.mock('../renderer/WorkConfirmation', () => ({ useWorkConfirmation: () => vi.fn() }));
-vi.mock('../renderer/SurfaceDialog', () => ({ SurfaceDialog: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
+const { confirmDraft } = vi.hoisted(() => ({ confirmDraft: vi.fn<() => Promise<boolean>>() }));
+vi.mock('../renderer/WorkConfirmation', () => ({ useWorkConfirmation: () => confirmDraft }));
+vi.mock('../renderer/SurfaceDialog', () => ({ SurfaceDialog: ({ children, headerAction }: { children: ReactNode; headerAction?: ReactNode }) => <div>{headerAction}{children}</div> }));
 vi.mock('../renderer/local-calendar/LocalCalendarProvider', () => ({
   useLocalCalendar: () => ({ document: emptyEvents(), available: true, refresh: vi.fn() }),
 }));
@@ -20,7 +21,7 @@ vi.mock('../../src/dashboard/WidgetSessionContext', () => ({
 vi.mock('../renderer/google-calendar/GoogleEventEditor', () => ({
   GoogleEventEditor: ({ readOnly }: { readOnly: boolean }) => <p>{readOnly ? 'detail readonly' : 'detail editable'}</p>,
 }));
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); confirmDraft.mockReset(); });
 
 const occurrence: GoogleEvent = { source: 'GOOGLE_CALENDAR', accountId: 'account', calendarId: 'qa', eventId: 'instance',
   title: 'Synthetic all-day', timeZone: 'Asia/Seoul', recurringEventId: 'series',
@@ -113,4 +114,20 @@ it('opens a date-only Palette panel without a modal backdrop and uses the existi
   expect(screen.queryByRole('heading', {name:'다가오는 일정'})).toBeNull();
   fireEvent.click(screen.getByRole('button', {name:'일정 추가'}));
   expect(screen.getByLabelText('시작 날짜')).toHaveProperty('value','2026-12-01');
+});
+
+it('retains a compact calendar draft when the user cancels a date change', async () => {
+  const navigationGuard: {current:(()=>Promise<boolean>)|null} = {current:null};
+  confirmDraft.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  render(<GoogleCalendarReadProvider source={source}>
+    <LocalCalendarPanel palette compact date="2026-12-01" navigationGuard={navigationGuard} onClose={vi.fn()}/>
+  </GoogleCalendarReadProvider>);
+  await screen.findByRole('button',{name:/Synthetic all-day/});
+  fireEvent.click(screen.getByRole('button',{name:'일정 추가'}));
+  const title=screen.getByLabelText('일정 제목');
+  fireEvent.change(title,{target:{value:'Unsaved fixture'}});
+  expect(await navigationGuard.current?.()).toBe(false);
+  expect(title).toHaveProperty('value','Unsaved fixture');
+  expect(await navigationGuard.current?.()).toBe(true);
+  expect(confirmDraft).toHaveBeenCalledTimes(2);
 });

@@ -7,8 +7,9 @@ import type { GoogleDraft, GoogleWriteCommand } from './write-model';
 const draftOf = (event: GoogleEvent): GoogleDraft => ({ title: event.title, description: event.description ?? '',
   location: event.location ?? '', ...event.timing, colorId: event.colorId });
 
-export function GoogleEventEditor({ event, calendars, readOnly, onChange }: Readonly<{
+export function GoogleEventEditor({ event, calendars, readOnly, onChange, onDraftState }: Readonly<{
   event: GoogleEvent; calendars: readonly GoogleCalendar[]; readOnly: boolean; onChange(): void;
+  onDraftState?: (state: {dirty:boolean;busy:boolean}) => void;
 }>) {
   const confirm = useWorkConfirmation();
   const [draft, setDraft] = useState(() => draftOf(event));
@@ -20,6 +21,9 @@ export function GoogleEventEditor({ event, calendars, readOnly, onChange }: Read
   const locked = useRef(false);
   const live = useRef(true);
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
+  const dirty=JSON.stringify(draft)!==JSON.stringify(draftOf(target))||destination!=='';
+  useEffect(()=>{onDraftState?.({dirty,busy:pending});},[onDraftState,dirty,pending]);
+  useEffect(()=>()=>onDraftState?.({dirty:false,busy:false}),[onDraftState]);
   const calendar = calendars.find(item => item.id === event.calendarId);
   const blocked = readOnly || !calendar || calendar.accessRole === 'reader' || event.writeRestricted ||
     target.writeRestricted || !target.etag;

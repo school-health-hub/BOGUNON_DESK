@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { CalendarRange, GoogleCalendar, GoogleEvent, GoogleReadSource } from './read-model';
-import { acquireCalendarRead } from './read-requests';
+import { acquireCalendarRead, previousCalendarRead } from './read-requests';
 
 const SourceContext = createContext<GoogleReadSource | null>(null);
 const VisibilityContext = createContext<Readonly<{
@@ -71,13 +71,16 @@ export function useGoogleCalendarRead(range: CalendarRange, revision = 0) {
     return () => { active = false; pending.release(); };
   }, [source, start, endExclusive, key]);
   const current = source && result?.source === source && result.key === key ? result : null;
-  return { available: source !== null, pending: source !== null && current === null,
+  const previous = source && (!current || (current.failed && !current.loadedAt))
+    ? previousCalendarRead(source, { start, endExclusive }) : undefined;
+  const displayed = current?.loadedAt ? current : previous;
+  return { retained: !!previous, available: source !== null, pending: source !== null && current === null,
     accountId: source?.accountId,
     refresh: visibility?.refresh,
-    stale: current?.stale === true || (current?.failed === true && !!current.loadedAt),
-    failed: current?.failed ?? false, calendars: current?.calendars ?? [],
-    loadedAt: current?.loadedAt,
+    stale: displayed?.stale === true || (current?.failed === true && !!current.loadedAt),
+    failed: current?.failed ?? false, calendars: displayed?.calendars ?? [],
+    loadedAt: displayed?.loadedAt,
     toggle: visibility?.toggle,
     hidden: visibility?.hidden ?? [],
-    events: current?.events.filter(event => !visibility?.hidden.includes(event.calendarId)) ?? [] };
+    events: displayed?.events.filter(event => !visibility?.hidden.includes(event.calendarId)) ?? [] };
 }

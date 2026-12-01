@@ -1,6 +1,6 @@
 import {useWorkConfirmation} from '../WorkConfirmation';
-import {useEffect,useMemo,useRef,useState} from 'react';
-import {CalendarDays,ChevronLeft,ChevronRight,RefreshCw,Settings2} from 'lucide-react';
+import {useEffect,useMemo,useRef,useState,type RefObject} from 'react';
+import {CalendarDays,ChevronLeft,ChevronRight,Plus,RefreshCw,Settings2} from 'lucide-react';
 import {getCalendarMonthCells} from '../../../src/widgets/CalendarWidget';
 import {useWidgetSession} from '../../../src/dashboard/WidgetSessionContext';
 import {validTaskDate} from '../../local-tasks';
@@ -20,7 +20,7 @@ const dayKey=(year:number,month:number,day:number)=>`${String(year).padStart(4,'
 const blank=(date:string):LocalEventDraft=>({id:crypto.randomUUID(),title:'',startDate:date,endDate:date,startTime:null,endTime:null,allDay:true,description:'',location:'',category:'행사'});
 type Editor={draft:LocalEventDraft;original:string;expected:string|null};
 const draftOf=({createdAt:_created,updatedAt:_updated,...draft}:LocalEvent)=>draft;
-export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,compact=false,initialSettings=false,anchor}:{date?:string;initialEventKey?:string;onClose:()=>void;palette?:boolean;compact?:boolean;initialSettings?:boolean;anchor?:DOMRect}){
+export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,compact=false,initialSettings=false,anchor,navigationGuard}:{date?:string;initialEventKey?:string;onClose:()=>void;palette?:boolean;compact?:boolean;initialSettings?:boolean;anchor?:DOMRect;navigationGuard?:RefObject<(()=>Promise<boolean>)|null>}){
  const confirmWork=useWorkConfirmation();
  const data=useLocalCalendar(),{now}=useWidgetSession(),today=kstDate(now),initial=date&&validTaskDate(date)?date:today;
  const [calendarSettings,setCalendarSettings]=useState(initialSettings);
@@ -63,9 +63,15 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
   ? Array.from({length:7},(_,index)=>shiftDate(selectedDate,index-weekOffset))
   : cells.map(day=>day===null?null:dayKey(year!,monthNumber!,day));
  const detail=events.find(event=>event.id===selected);
- const dirty=!!editor&&JSON.stringify(editor.draft)!==editor.original;
+ const [googleEditing,setGoogleEditing]=useState({dirty:false,busy:false});
+ const dirty=(!!editor&&JSON.stringify(editor.draft)!==editor.original)||googleEditing.dirty;
  const confirmDiscard=()=>confirmWork({title:'일정 관리',message:'저장하지 않은 일정 입력을 닫을까요? 기존 저장 일정과 업무는 유지됩니다.',action:'편집 닫기',danger:true});
- const discard=()=>{if(locked.current)return false;pendingEvent.current=undefined;setEditor(null);setGoogleSelected(null);return true;};
+ useEffect(()=>{
+  if(!navigationGuard)return;
+  navigationGuard.current=async()=>!locked.current&&!googleEditing.busy&&(!dirty||await confirmDiscard());
+  return()=>{navigationGuard.current=null;};
+ });
+ const discard=()=>{if(locked.current||googleEditing.busy)return false;pendingEvent.current=undefined;setEditor(null);setGoogleSelected(null);return true;};
  const close=async ()=>{if(((!dirty||await confirmDiscard())&&discard())){live.current=false;onClose();}};
  const selectDate=async (value:string)=>{if(!((!dirty||await confirmDiscard())&&discard()))return false;setSelectedDate(value);setSelected(null);return true;};
  const move=async (delta:number)=>{if(!((!dirty||await confirmDiscard())&&discard()))return;const next=new Date(Date.UTC(year!,monthNumber!-1+delta,1));const key=dayKey(next.getUTCFullYear(),next.getUTCMonth()+1,1);if(!validTaskDate(key))return;setMonth(key.slice(0,7));setSelectedDate(key);setSelected(null);};
@@ -117,6 +123,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
   return <>{local?eventTimeLabel(local):googleTimingLabel(event)} · {event.title}</>;
  };
  const stale=google.stale||todayRead.stale;
+ const panelLeft=anchor&&anchor.right+398>window.innerWidth&&anchor.left>=398?anchor.left-398:(anchor?.right??0)+8;
  const bridge=palette?window.electronGoogleCalendar:undefined;
  const hasDetail=!!(detail||editor||googleDetail);
  const inspector=useRef<HTMLElement>(null);
@@ -140,7 +147,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
  const todayFailed=todayRead.failed||runtime?.phase==='failed';
  const connected=runtime?.status?.phase==='connected'||google.available;
  const reauth=runtime?.status?.phase==='reauth-required';
- const monthUnknown=loading||failed||!data.document;
+ const monthUnknown=(loading||failed)&&!google.loadedAt||!data.document;
  const todayUnknown=todayLoading||todayFailed||!data.document;
  const visibleCalendars=google.calendars.filter(calendar=>!google.hidden.includes(calendar.id)).length;
  const dateLabel=(date:string)=>new Intl.DateTimeFormat('ko-KR',{
@@ -161,7 +168,9 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
   </button>;
  };
  return <SurfaceDialog title={compact?(calendarSettings?'캘린더 연결':dateLabel(selectedDate)):palette?'일정 관리':google.available?'일정':'독립 로컬 일정'} modal={!compact} overlayClassName={palette?(compact?'palette-calendar-overlay palette-day-overlay':'palette-calendar-overlay'):''}
-  overlayStyle={compact&&anchor?{justifyItems:'start',alignItems:'start',paddingLeft:`clamp(12px, ${anchor.right+8}px, calc(100vw - min(390px, 100vw - 24px) - 12px))`,paddingTop:`clamp(12px, ${anchor.top}px, calc(100vh - min(490px, 75vh) - 12px))`}:undefined} closeDisabled={pending} onClose={close}>
+  overlayStyle={compact&&anchor?{justifyItems:'start',alignItems:'start',paddingLeft:`clamp(12px, ${panelLeft}px, max(12px, calc(100vw - 402px)))`,paddingTop:`clamp(12px, ${anchor.top}px, max(12px, calc(100vh - min(490px, 75vh) - 12px)))`}:undefined} headerAction={compact&&!calendarSettings&&!hasDetail?<button type="button" className="lc-header-add"
+    aria-label="일정 추가" title="일정 추가" disabled={pending||data.busy||data.recovered||!data.document}
+    onClick={()=>void start()}><Plus size={18}/></button>:undefined} closeDisabled={pending} onClose={close}>
  <div className={`local-calendar${palette?' lc-palette lc-bento':''}${compact?' lc-day-panel':''}`}>
   {!palette&&<p>{google.available?'DESK 로컬 일정 및 Google Calendar 일정':'개인 로컬 일정'} · 한국 표준시(KST). 학생 이름·질병·상담·투약 기록은 입력하지 마세요.</p>}
   {!palette&&Intl.DateTimeFormat().resolvedOptions().timeZone!=='Asia/Seoul'&&<p>이 일정창의 오늘과 시간은 KST입니다. Dashboard 날짜 위젯은 PC 날짜 기준을 유지합니다.</p>}
@@ -223,7 +232,8 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
       <small>{loading?'캘린더 조회 중…':failed?'캘린더 조회 실패':google.available?`표시 중인 캘린더 ${visibleCalendars}개`:reauth?'다시 연결해야 함':'연결된 계정 없음'}</small></div>
      <button type="button" disabled={pending} onClick={()=>void openCalendarSettings()}><Settings2 size={15}/>캘린더 연결</button>
     </section>}
-    {stale&&<p role="status">Google 일정은 마지막 동기화 기준이며 읽기 전용입니다.</p>}
+    {stale?<p role="status">Google 일정은 마지막 동기화 기준이며 읽기 전용입니다.</p>
+     :compact&&google.retained&&<p role="status">{google.failed?'지난 조회 결과 · 새로고침 실패':'지난 조회 결과 · 새로고침 중'}</p>}
     <section className="lc-card lc-agenda-card">
      <div className="lc-card-header"><h2>{compact?(selectedDate===today?'오늘 일정':'선택한 날 일정'):palette?dateLabel(selectedDate):`${selectedDate} 일정`}</h2>{palette&&<small>{monthUnknown?(loading?'조회 중':'확인 불가'):`${dayEvents.length}건`}</small>}</div>
      {dayEvents.length?<ul>{dayEvents.map(event=><li key={eventKey(event)}>{renderEntry(event)}</li>)}</ul>
@@ -231,7 +241,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
       :failed?<p role="alert">Google 일정을 불러오지 못했습니다.</p>
       :!data.document?<p>DESK 일정을 확인할 수 없습니다.</p>
       :<p>선택한 날짜에 일정이 없습니다. 업무 마감과 별도로 일정을 추가하세요.</p>}
-     {compact&&<button className="lc-primary" disabled={pending||data.busy||data.recovered||!data.document} onClick={()=>void start()}>일정 추가</button>}
+
     </section>
     <section className="lc-card lc-agenda-card" hidden={compact}><div className="lc-card-header"><h3>다가오는 일정</h3></div>
      {upcoming.length?<ul>{upcoming.map(event=><li key={eventKey(event)}>{renderEntry(event,true)}</li>)}</ul>
@@ -242,7 +252,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
    <section className="lc-inspector lc-card" aria-label="일정 상세 편집" ref={inspector} tabIndex={palette?-1:undefined}>
    {palette&&hasDetail&&<button type="button" className="lc-back" disabled={pending} onClick={()=>void back()}>일정 목록으로</button>}
    {googleDetail&&<GoogleEventEditor key={JSON.stringify([googleDetail.calendarId,googleDetail.eventId])}
-    event={googleDetail} calendars={google.calendars} readOnly={stale||google.pending||todayRead.pending}
+    onDraftState={setGoogleEditing} event={googleDetail} calendars={google.calendars} readOnly={stale||google.pending||google.failed||todayRead.pending}
     onChange={()=>{setGoogleSelected(null);setNotice('Google 일정 변경이 완료되었습니다.');}}/>}
    {editor?<form onSubmit={e=>{e.preventDefault();void save();}}><fieldset disabled={pending}><legend>{editor.expected?'일정 수정':'새 일정'}</legend>
     {!editor.expected&&(destination||writable.length>0)&&<label>저장 대상<select value={destination} onChange={e=>{setDestination(e.target.value);setDestinationAccount(google.accountId);}}>

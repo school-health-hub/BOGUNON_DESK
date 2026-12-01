@@ -44,3 +44,15 @@
 .desktop-palette .has-day-panel .density-0 .calendar-events { display:flex; align-items:center; flex-wrap:wrap; gap:3px; }
 .desktop-palette .has-day-panel .density-0 .calendar-event { width:6px; height:6px; padding:0; border:0; border-radius:50%; background:currentColor; font-size:0; overflow:hidden; }
 .desktop-palette .has-day-panel .density-0 .calendar-event-overflow { font-size:10px; }
+
+.desktop-palette .has-day-panel .calendar-nav { flex-wrap: nowrap; white-space: nowrap; }
+.desktop-palette .has-day-panel .calendar-nav button { flex: none; white-space: nowrap; }
+.desktop-palette .has-day-panel .calendar-legend { position: static; clear: both; flex-wrap: wrap; margin-block: 4px; }
+.electron-soft-rose.desktop-palette-root .palette-day-overlay .rose-dialog-header { gap: 6px; }
+.electron-soft-rose.desktop-palette-root .palette-day-overlay .rose-dialog-header h1 { flex: 1; min-width: 0; }
+.electron-soft-rose.desktop-palette-root .palette-day-overlay .rose-dialog-header button {
+  flex: none; display: grid; place-items: center; width: 30px; height: 30px; min-height: 0;
+  border: 0; background: transparent; padding: 0; border-radius: 7px;
+}
+.electron-soft-rose.desktop-palette-root .palette-day-overlay .rose-dialog-header button:hover { background: var(--d07-rose-100); }
+.electron-soft-rose.desktop-palette-root .palette-day-overlay .rose-dialog-header .lc-header-add { color: var(--d07-rose-700); }

@@ -128,7 +128,7 @@ export function CalendarWidget() {
                     const linked=id.startsWith('local-event:')||id.startsWith('["GOOGLE_CALENDAR",');
                     const style=event.calendarColor&&/^#[0-9a-f]{6}$/i.test(event.calendarColor)?{borderInlineStartColor:event.calendarColor,color:density===0?event.calendarColor:undefined}:undefined;
                     const className=`calendar-event ${categoryClass[event.category]}`;
-                    const label=<>{density>=3&&event.timingLabel&&<small>{event.timingLabel.replace(' KST','')} </small>}{event.title}</>;
+                    const label=<>{density>=3&&event.timingLabel&&event.timingLabel!=='종일'&&<small>{event.timingLabel.replace(' KST','')} </small>}{event.title}</>;
                     return panels.openCalendarDay&&panels.openCalendarEvent&&linked&&dateKey
                       ? <button key={event.id} type="button" className={className} title={event.title} style={style}
                           onClick={e=>panels.openCalendarEvent?.(dateKey,id,e.currentTarget.getBoundingClientRect())}>{label}</button>
