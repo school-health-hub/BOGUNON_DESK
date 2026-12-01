@@ -34,6 +34,13 @@ jobs:
       - name: Guardian and Dock
         run: node --test scripts/build-environment.test.mjs scripts/electron-p0/palette-dock.test.mjs
       - name: Calendar and updater
-        run: npx --no-install vitest run google-calendar update-service update-window update-notice --no-file-parallelism --maxWorkers=1
+        shell: pwsh
+        run: |
+          $env:UPDATE_QA_TEMP = Join-Path $env:RUNNER_TEMP 'isolated-updater-tests'
+          New-Item -ItemType Directory -Path $env:UPDATE_QA_TEMP -Force | Out-Null
+          npx --no-install vitest run google-calendar update-service update-window update-notice --no-file-parallelism --maxWorkers=1
+          exit $LASTEXITCODE
       - name: Electron production build
         run: npm run electron:p0:build
+      - name: Limited ASAR runtime inventory
+        run: node --test scripts/electron-p0/runtime-package.test.mjs
