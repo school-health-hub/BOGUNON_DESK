@@ -4,14 +4,15 @@ on:
   push:
     branches:
       - codex/windows-product-qa-01
-    paths: [.github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs, scripts/qa/release-gate-01.mjs]
+      - codex/google-oauth-product-final-01
+    paths: [.github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs, scripts/qa/release-gate-01.mjs, scripts/qa/google-oauth-product-final-01.mjs, scripts/qa/google-oauth-product-final-01.test.mjs]
 
 permissions:
   contents: read
 
 jobs:
   package:
-    if: github.repository == 'school-health-hub/BOGUNON_DESK' && !contains(github.event.head_commit.message, '[cloud-gui-only]') && !contains(github.event.head_commit.message, '[release-gate-only]') && !contains(github.event.head_commit.message, '[release-signature-only]')
+    if: github.ref == 'refs/heads/codex/windows-product-qa-01' && github.repository == 'school-health-hub/BOGUNON_DESK' && !contains(github.event.head_commit.message, '[cloud-gui-only]') && !contains(github.event.head_commit.message, '[release-gate-only]') && !contains(github.event.head_commit.message, '[release-signature-only]')
     runs-on: windows-2022
     timeout-minutes: 120
     env:
@@ -333,4 +334,120 @@ jobs:
           name: release-gate-01-signature-${{ github.run_id }}
           path: ${{ env.RELEASE_SIGNATURE_EVIDENCE }}
           retention-days: 90
+          if-no-files-found: error
+
+
+  google-oauth-contract:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/codex/google-oauth-product-final-01'
+    runs-on: windows-2022
+    timeout-minutes: 10
+    outputs:
+      ready: ${{ steps.readiness.outputs.ready }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Test only new configuration and private artifact plumbing
+        run: node --test scripts/qa/google-oauth-product-final-01.test.mjs
+      - name: Check private input availability without printing values
+        id: readiness
+        shell: pwsh
+        env:
+          GC09_JSON: ${{ secrets.BOGUNON_GOOGLE_GC09_DESKTOP_JSON }}
+          GC09_FINGERPRINT: ${{ secrets.BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256 }}
+          PRIVATE_ARTIFACT_PASSWORD: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $ready= -not [string]::IsNullOrWhiteSpace($env:GC09_JSON) -and $env:GC09_FINGERPRINT -match '^[a-fA-F0-9]{64}$' -and $env:PRIVATE_ARTIFACT_PASSWORD.Length -ge 32
+          "ready=$($ready.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          if(-not $ready){'Packaging BLOCKED: existing GC-09 private configuration/reference fingerprint/private artifact passphrase not supplied.' >> $env:GITHUB_STEP_SUMMARY}
+          else{'Private input presence PASS; actual input validity is checked before installation/build.' >> $env:GITHUB_STEP_SUMMARY}
+
+  google-oauth-package:
+    needs: google-oauth-contract
+    if: needs.google-oauth-contract.outputs.ready == 'true'
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      PRODUCT_SOURCE_SHA: 1d2069bd7d5379e16b2c6305d06d95e5f049dae2
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: product
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          path: qa
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 1d2069bd7d5379e16b2c6305d06d95e5f049dae2
+          path: product
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: product/package-lock.json
+      - name: Validate approved private configuration before any build
+        env:
+          BOGUNON_GOOGLE_GC09_DESKTOP_JSON: ${{ secrets.BOGUNON_GOOGLE_GC09_DESKTOP_JSON }}
+          BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256: ${{ secrets.BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256 }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $ErrorActionPreference='Stop'
+          if((git rev-parse HEAD).Trim() -cne $env:PRODUCT_SOURCE_SHA -or (git status --porcelain)){throw 'Immutable product checkout mismatch'}
+          $root=Join-Path $env:RUNNER_TEMP "google-product-$env:GITHUB_RUN_ID"
+          New-Item -ItemType Directory "$root/private","$root/export"|Out-Null
+          "GOOGLE_PRODUCT_ROOT=$root" >> $env:GITHUB_ENV
+          node ../qa/scripts/qa/google-oauth-product-final-01.mjs prepare . "$root/private/google-calendar-product-oauth.json"
+          if($LASTEXITCODE -ne 0){throw 'Private configuration rejected; values withheld'}
+          "BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG=$root/private/google-calendar-product-oauth.json" >> $env:GITHUB_ENV
+      - name: Install existing lockfile
+        run: |
+          npm ci
+          if($LASTEXITCODE -ne 0){throw 'Locked installation failed'}
+      - name: Build unchanged native helpers
+        run: |
+          foreach($script in @('build-record','build-chatgpt','build-excel','build-official-document','build-finance')){
+            node "scripts/electron-p0/$script.mjs" --release
+            if($LASTEXITCODE -ne 0){throw 'Native helper build failed'}
+          }
+      - name: Build original product with approved configuration path
+        run: |
+          npm run electron:p0:build
+          if($LASTEXITCODE -ne 0){throw 'Product build failed'}
+      - name: Package new NSIS and Portable without publishing
+        run: |
+          npx electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
+          if($LASTEXITCODE -ne 0){throw 'Product packaging failed'}
+      - name: Verify ASAR private input and record sanitized checksums
+        run: |
+          node ../qa/scripts/qa/google-oauth-product-final-01.mjs verify . $env:BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG "$env:GOOGLE_PRODUCT_ROOT/export/PRODUCT-CONFIG-RESULT.json"
+          if($LASTEXITCODE -ne 0){throw 'ASAR product binding failed'}
+          $files=@(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe')
+          if($files.Count -ne 2 -or @($files|Where-Object Name -like '*Setup*').Count -ne 1){throw 'Missing NSIS or Portable'}
+          $records=@($files|ForEach-Object{
+            @{file=$_.Name;bytes=$_.Length;sha256=(Get-FileHash $_.FullName).Hash;sourceSha=$env:PRODUCT_SOURCE_SHA;controllerSha=$env:GITHUB_SHA;liveOAuth='NOT RUN'}
+          })
+          $records|ConvertTo-Json|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/CANDIDATES.json"
+          $records|ForEach-Object{$_.sha256+'  '+$_.file}|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/SHA256SUMS.txt"
+          Compress-Archive -Path $files.FullName -DestinationPath "$env:GOOGLE_PRODUCT_ROOT/private/candidates.zip"
+      - name: Encrypt private candidates and verify decryption in memory
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          node ../qa/scripts/qa/google-oauth-product-final-01.mjs seal "$env:GOOGLE_PRODUCT_ROOT/private/candidates.zip" "$env:GOOGLE_PRODUCT_ROOT/export/candidates.zip.bogc"
+          if($LASTEXITCODE -ne 0){throw 'Private candidate encryption failed; no executable upload'}
+          (Get-FileHash "$env:GOOGLE_PRODUCT_ROOT/export/candidates.zip.bogc").Hash+'  candidates.zip.bogc'|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/ENCRYPTED-SHA256SUMS.txt"
+      - name: Export encrypted candidates and sanitized summaries only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: google-oauth-product-private-${{ github.run_id }}
+          path: ${{ env.GOOGLE_PRODUCT_ROOT }}/export/
+          retention-days: 14
           if-no-files-found: error
