@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   package:
-    if: github.repository == 'school-health-hub/BOGUNON_DESK' && !contains(github.event.head_commit.message, '[cloud-gui-only]') && !contains(github.event.head_commit.message, '[release-gate-only]')
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && !contains(github.event.head_commit.message, '[cloud-gui-only]') && !contains(github.event.head_commit.message, '[release-gate-only]') && !contains(github.event.head_commit.message, '[release-signature-only]')
     runs-on: windows-2022
     timeout-minutes: 120
     env:
@@ -299,3 +299,38 @@ jobs:
           path: ${{ env.CLOUD_GUI_ROOT }}/evidence/
           retention-days: 90
           if-no-files-found: warn
+
+  release-signature:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && contains(github.event.head_commit.message, '[release-signature-only]')
+    runs-on: windows-2022
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Inspect existing candidate signature without installation or GUI replay
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=Join-Path $env:RUNNER_TEMP "release-signature-$env:GITHUB_RUN_ID"
+          New-Item -ItemType Directory "$root/evidence"|Out-Null
+          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/15554375057/zip > "$root/package.zip"
+          if($LASTEXITCODE -ne 0 -or (Get-FileHash "$root/package.zip").Hash -cne '865142C1C38A9F0EA397B8C871D5A14F9BCED48EC769EB108757F40ED8EEA664'){throw 'Archive hash failure'}
+          Expand-Archive "$root/package.zip" "$root/package"
+          $candidate=@(Get-ChildItem "$root/package" -File -Filter '*Setup*.exe')
+          if($candidate.Count -ne 1 -or (Get-FileHash $candidate[0].FullName).Hash -cne '7FE84F31DB4F94439B3A4CA6E76CB9B820AE6AA3163DD3B8B56BD6E89793CA7A'){throw 'Candidate hash failure'}
+          $signature=@(Get-AuthenticodeSignature -LiteralPath $candidate[0].FullName)
+          if($signature.Count -ne 1 -or $null -eq $signature[0].Status){throw 'Authenticode status not obtained'}
+          $result=@{controllerSha=$env:GITHUB_SHA;sourceSha='1d2069bd7d5379e16b2c6305d06d95e5f049dae2';nsisSha256=(Get-FileHash $candidate[0].FullName).Hash;status=$signature[0].Status.ToString();hasSigner=($null -ne $signature[0].SignerCertificate);scope='actual Windows Authenticode diagnostic; no installer execution';publicReleaseApproval='NOT GRANTED'}
+          $result|ConvertTo-Json|Set-Content "$root/evidence/SIGNATURE-RESULT.json"
+          $result|ConvertTo-Json -Compress|Write-Host
+          (Get-FileHash "$root/evidence/SIGNATURE-RESULT.json").Hash+'  SIGNATURE-RESULT.json'|Set-Content "$root/evidence/SHA256SUMS.txt"
+          "RELEASE_SIGNATURE_EVIDENCE=$root/evidence" >> $env:GITHUB_ENV
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-gate-01-signature-${{ github.run_id }}
+          path: ${{ env.RELEASE_SIGNATURE_EVIDENCE }}
+          retention-days: 90
+          if-no-files-found: error
