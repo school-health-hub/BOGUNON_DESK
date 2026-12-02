@@ -4,14 +4,14 @@ on:
   push:
     branches:
       - codex/windows-product-qa-01
-    paths: [.github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs]
+    paths: [.github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs, scripts/qa/release-gate-01.mjs]
 
 permissions:
   contents: read
 
 jobs:
   package:
-    if: github.repository == 'school-health-hub/BOGUNON_DESK' && !contains(github.event.head_commit.message, '[cloud-gui-only]')
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && !contains(github.event.head_commit.message, '[cloud-gui-only]') && !contains(github.event.head_commit.message, '[release-gate-only]')
     runs-on: windows-2022
     timeout-minutes: 120
     env:
@@ -153,4 +153,142 @@ jobs:
           name: cloud-gui-qa-01-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ env.CLOUD_GUI_ROOT }}/evidence/
           retention-days: 14
+          if-no-files-found: warn
+
+  release-gate:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && contains(github.event.head_commit.message, '[release-gate-only]')
+    runs-on: windows-2022
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify immutable product and prepare cloud-only profile
+        run: |
+          $ErrorActionPreference='Stop'
+          git diff --exit-code 1d2069bd7d5379e16b2c6305d06d95e5f049dae2 HEAD -- electron-p0 src src-tauri tools config package.json package-lock.json
+          if ($LASTEXITCODE -ne 0 -or (git status --porcelain)) { throw 'Product changed or checkout dirty' }
+          $root=Join-Path $env:RUNNER_TEMP "cloud-gui-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          New-Item -ItemType Directory "$root/evidence","$root/download","$root/outer","$root/runtime","$root/tools"|Out-Null
+          "CLOUD_GUI_ROOT=$root" >> $env:GITHUB_ENV
+          "CLOUD_GUI_RUNTIME=$root/runtime" >> $env:GITHUB_ENV
+      - name: Download existing verified Portable without rebuilding
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $zip=Join-Path $env:CLOUD_GUI_ROOT 'download/artifact.zip'
+          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/15554375057/zip > $zip
+          if ($LASTEXITCODE -ne 0) { throw 'Existing artifact unavailable; no automatic rebuild' }
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -cne '865142C1C38A9F0EA397B8C871D5A14F9BCED48EC769EB108757F40ED8EEA664') { throw 'Artifact ZIP digest mismatch' }
+          Expand-Archive -LiteralPath $zip -DestinationPath "$env:CLOUD_GUI_ROOT/download/package"
+          $portable=@(Get-ChildItem "$env:CLOUD_GUI_ROOT/download/package" -Recurse -File -Filter '*.exe' | Where-Object {$_.Name -notlike '*Setup*'})
+          if ($portable.Count -ne 1 -or (Get-FileHash $portable[0].FullName -Algorithm SHA256).Hash -cne '8348A3162D764397165ED45C1AA3D985BF87D02336C21D1B4CCF71EBA0494C92') { throw 'Portable hash mismatch' }
+          "CLOUD_GUI_PORTABLE=$($portable[0].FullName)" >> $env:GITHUB_ENV
+          & 7z x $portable[0].FullName "-o$env:CLOUD_GUI_ROOT/outer" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Portable extraction failed' }
+          $inner=@(Get-ChildItem "$env:CLOUD_GUI_ROOT/outer" -Recurse -File -Filter '*.7z')
+          if ($inner.Count -ne 1) { throw 'Expected one embedded Portable payload' }
+          & 7z x $inner[0].FullName "-o$env:CLOUD_GUI_ROOT/runtime" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Portable payload extraction failed' }
+          $asar=@(Get-ChildItem "$env:CLOUD_GUI_ROOT/runtime" -Recurse -File -Filter app.asar)
+          if ($asar.Count -ne 1) { throw 'Expected one app.asar' }
+          $appRoot=Split-Path (Split-Path $asar[0].FullName -Parent) -Parent
+          $exe=@(Get-ChildItem $appRoot -File -Filter '*.exe' | Where-Object {$_.Name -notlike '*Uninstall*'})
+          if ($exe.Count -ne 1) { throw 'Expected one product executable' }
+          "CLOUD_GUI_ASAR=$($asar[0].FullName)" >> $env:GITHUB_ENV
+          "CLOUD_GUI_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
+
+      - name: Preserve allowlisted prior GUI evidence with hashes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $archive=Join-Path $env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }} 'preserved-gui'
+          New-Item -ItemType Directory $archive | Out-Null
+          $sources=@(
+            @{id='15557654825';run='46782531333';sha='9A5D2AAB55FA345E3B62E24616FFB7984D852CAAC8A5EFF330167A1B1628575C';png=13},
+            @{id='15557253000';run='46782907248';sha='0608740844E9B82B6B4F01D36197A8CE035CA7548AF94DB98A277B000218DF0E';png=4}
+          )
+          foreach($s in $sources){
+            $zip=Join-Path $env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }} ($s.id+'.zip')
+            gh api "repos/school-health-hub/BOGUNON_DESK/actions/artifacts/$($s.id)/zip" > $zip
+            if($LASTEXITCODE -ne 0 -or (Get-FileHash $zip).Hash -cne $s.sha){throw 'GUI archive integrity failure'}
+            $extract=Join-Path $env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }} ('extract-'+$s.id)
+            Expand-Archive $zip $extract
+            $files=@(Get-ChildItem $extract -File)
+            $png=@($files|Where-Object Extension -eq '.png')
+            if($png.Count -ne $s.png){throw 'Unexpected screenshot count'}
+            foreach($line in Get-Content (Join-Path $extract 'SHA256SUMS.txt')){
+              if($line -notmatch '^([a-fA-F0-9]{64})  ([A-Za-z0-9_.-]+\.png)$'){throw 'Unsafe evidence checksum entry'}
+              if((Get-FileHash (Join-Path $extract $Matches[2])).Hash -ine $Matches[1]){throw 'Screenshot hash mismatch'}
+            }
+            $dest=Join-Path $archive $s.run
+            New-Item -ItemType Directory $dest|Out-Null
+            foreach($file in $files){
+              if($file.Extension -eq '.png' -or $file.Name -in @('RESULT.json','SHA256SUMS.txt')){
+                if($file.Extension -ne '.png'){
+                  $text=Get-Content $file.FullName -Raw
+                  if($text -match 'ya29\.|1//[A-Za-z0-9_-]{20}|AIza[A-Za-z0-9_-]{30}|eyJ[A-Za-z0-9_-]{20,}\.eyJ|-----BEGIN.*PRIVATE KEY-----'){throw 'Sensitive evidence content blocked'}
+                }
+                Copy-Item $file.FullName $dest
+              }
+            }
+          }
+          $manifest=@(Get-ChildItem $archive -File -Recurse|ForEach-Object{
+            @{file=[IO.Path]::GetRelativePath($archive,$_.FullName);bytes=$_.Length;sha256=(Get-FileHash $_.FullName).Hash}
+          })
+          @{sourceSha='1d2069bd7d5379e16b2c6305d06d95e5f049dae2';preservedAt=(Get-Date).ToUniversalTime().ToString('o');pngCount=17;files=$manifest}|ConvertTo-Json -Depth 5|Set-Content "$archive/PRESERVATION-MANIFEST.json"
+      - name: Preserve GUI evidence before further installation checks
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-gate-01-preserved-gui-${{ github.run_id }}
+          path: ${{ env.CLOUD_GUI_ROOT }}/preserved-gui/
+          retention-days: 90
+          if-no-files-found: error
+      - name: Inspect signature and install existing NSIS in isolated runner
+        run: |
+          $ErrorActionPreference='Stop'
+          $existing=@(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue|Where-Object {$_.DisplayName -like 'BOGUNON*'})
+          if($existing.Count -ne 0){throw 'Existing installation detected; refusing changes'}
+          $installer=@(Get-ChildItem "$env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }}/download/package" -Recurse -File -Filter '*Setup*.exe')
+          if($installer.Count -ne 1 -or (Get-FileHash $installer[0].FullName).Hash -cne '7FE84F31DB4F94439B3A4CA6E76CB9B820AE6AA3163DD3B8B56BD6E89793CA7A'){throw 'NSIS integrity mismatch'}
+          $target=Join-Path $env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }} 'installed'
+          $p=Start-Process -FilePath $installer[0].FullName -ArgumentList @('/S',"/D=$target") -PassThru
+          if(-not $p.WaitForExit(180000)){throw 'Isolated installer timeout; no unrelated process cleanup'}
+          if($p.ExitCode -ne 0){throw 'NSIS install failure'}
+          $asar=@(Get-ChildItem $target -Recurse -File -Filter app.asar)
+          $exe=@(Get-ChildItem $target -File -Filter '*.exe'|Where-Object {$_.Name -notlike '*Uninstall*'})
+          if($asar.Count -ne 1 -or $exe.Count -ne 1){throw 'Installed layout missing'}
+          "RELEASE_GATE_INSTALLER=$($installer[0].FullName)" >> $env:GITHUB_ENV
+          "RELEASE_GATE_INSTALL_${{ env.CLOUD_GUI_ROOT }}=$target" >> $env:GITHUB_ENV
+          "RELEASE_GATE_ASAR=$($asar[0].FullName)" >> $env:GITHUB_ENV
+          "RELEASE_GATE_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
+      - name: Prepare only pinned installed-runtime automation
+        run: |
+          npm install --prefix "$env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }}/tools" --ignore-scripts --no-audit --no-fund --no-package-lock @playwright/test@1.64.1 @electron/asar@4.0.1
+          if($LASTEXITCODE -ne 0){throw 'Automation dependency failure'}
+          Copy-Item scripts/qa/release-gate-01.mjs "$env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }}/tools/release-gate-01.mjs"
+          Copy-Item electron-p0/main/update-signature.ts "$env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }}/tools/update-signature.ts"
+      - name: Actual installed NSIS runtime and Windows signature boundary
+        run: |
+          node "$env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }}/tools/release-gate-01.mjs"
+          if($LASTEXITCODE -ne 0){throw 'Release gate installation/runtime checks failed'}
+      - name: Upload sanitized release evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-gate-01-results-${{ github.run_id }}
+          path: ${{ env.CLOUD_GUI_ROOT }}/evidence/
+          retention-days: 90
           if-no-files-found: warn
