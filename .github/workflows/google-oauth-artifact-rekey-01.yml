@@ -1,0 +1,106 @@
+name: Google OAuth candidate artifact rekey
+on:
+  push:
+    branches: [codex/google-oauth-product-final-01]
+    paths: [.github/workflows/google-oauth-artifact-rekey-01.yml]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  rekey:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify original encrypted artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=Join-Path $env:RUNNER_TEMP "oauth-rekey-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          New-Item -ItemType Directory -Path $root | Out-Null
+          $acl=Get-Acl -LiteralPath $root
+          $acl.SetAccessRuleProtection($true,$false)
+          foreach($rule in @($acl.Access)){$acl.RemoveAccessRuleSpecific($rule)}
+          foreach($sid in ([Security.Principal.WindowsIdentity]::GetCurrent().User.Value),'S-1-5-18','S-1-5-32-544'){
+            $rule=[Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new($sid),'FullControl','ContainerInherit,ObjectInherit','None','Allow')
+            $acl.AddAccessRule($rule)
+          }
+          Set-Acl -LiteralPath $root -AclObject $acl
+          "REKEY_ROOT=$root" >> $env:GITHUB_ENV
+          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/15565247801/zip > "$root/preserved.zip"
+          if($LASTEXITCODE -or (Get-FileHash "$root/preserved.zip").Hash -ine '3e164c2e64b1e61f49e32fd249383e1c10d8555acaf8d23be7a44e430fa4d24f'){throw 'Preservation digest mismatch'}
+          Expand-Archive "$root/preserved.zip" "$root/preserved"
+          $inner="$root/preserved/original-encrypted-artifact.zip"
+          if((Get-FileHash $inner).Hash -ine '13f32077510ec98f2b52b26976589163e1d76eb8af784fdd2d29a057817efb52'){throw 'Original envelope digest mismatch'}
+          Expand-Archive $inner "$root/envelope"
+      - name: Authenticate with existing secret
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $r=$env:REKEY_ROOT
+          node scripts/qa/google-oauth-stream-decrypt-01.mjs "$r/envelope/candidates.zip.bogc" "$r/original.zip" --expected-sha256=4502f191c2819b312e6145ee8528dc130234437b367ed6bae3b5f5d0d4e67482
+          if($LASTEXITCODE){throw 'Original authentication failed'}
+          if((Get-FileHash "$r/original.zip").Hash -ine '7b28202465d960937683c5cc2b130623ce9bb55abb15ea43ad91e8d6b97865cc'){throw 'Original plaintext digest mismatch'}
+          Write-Host 'Existing secret authenticates the original artifact'
+      - name: Seal and verify the new ciphertext
+        id: seal
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_REKEY_PASSPHRASE }}
+        run: |
+          $ErrorActionPreference='Stop'
+          if($env:BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE -cnotmatch '\A[A-Za-z0-9]{48,}\z'){throw 'Register the separate rekey secret (at least 48 alphanumeric characters)'}
+          $r=$env:REKEY_ROOT
+          New-Item -ItemType Directory -Path "$r/export" | Out-Null
+          $cipher="$r/export/candidates.zip.bogc"
+          node scripts/qa/google-oauth-product-final-01.mjs seal "$r/original.zip" $cipher
+          if($LASTEXITCODE){throw 'Rekey seal failed'}
+          $hash=(Get-FileHash $cipher).Hash.ToLowerInvariant()
+          node scripts/qa/google-oauth-stream-decrypt-01.mjs $cipher "$r/roundtrip.zip" "--expected-sha256=$hash"
+          if($LASTEXITCODE){throw 'New ciphertext authentication failed'}
+          if((Get-FileHash "$r/roundtrip.zip").Hash -ne (Get-FileHash "$r/original.zip").Hash){throw 'Roundtrip digest mismatch'}
+          Expand-Archive "$r/roundtrip.zip" "$r/verified"
+          $expected=@{
+            'BOGUNON-DESK-2.0.0-beta.16-win-x64.exe'='7E619C76350BC2E6345AE5406E1303EFFA389C9184F09B99C9C58F32566CF025'
+            'BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe'='DFF5C8BCBAC2D8AA593D2EC8FB084613E000656C1C4A013C5A81C17916E50DCA'
+          }
+          $files=@(Get-ChildItem "$r/verified" -File -Recurse)
+          if($files.Count -ne 2){throw 'Unexpected candidate inventory'}
+          foreach($name in $expected.Keys){
+            if((Get-FileHash -LiteralPath (Join-Path "$r/verified" $name)).Hash -cne $expected[$name]){throw 'Approved EXE digest mismatch'}
+          }
+          "$hash  candidates.zip.bogc" | Set-Content "$r/export/ENCRYPTED-SHA256SUMS.txt" -Encoding ascii
+          $expected.GetEnumerator() | Sort-Object Name | ForEach-Object {"$($_.Value)  $($_.Name)"} | Set-Content "$r/export/APPROVED-EXE-SHA256SUMS.txt" -Encoding ascii
+          Write-Host 'New ciphertext two-pass authentication and both EXE hashes: PASS'
+      - name: Dispose only this runner attempt plaintext
+        if: always()
+        run: |
+          $ErrorActionPreference='Stop'
+          if(!$env:REKEY_ROOT){return}
+          $expected=Join-Path $env:RUNNER_TEMP "oauth-rekey-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          if($env:REKEY_ROOT -cne $expected){throw 'Unexpected cleanup root'}
+          foreach($name in 'original.zip','roundtrip.zip','verified'){
+            $target=Join-Path $expected $name
+            if(Test-Path -LiteralPath $target){Remove-Item -LiteralPath $target -Force -Recurse}
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: google-oauth-rekey-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.REKEY_ROOT }}/export/candidates.zip.bogc
+            ${{ env.REKEY_ROOT }}/export/ENCRYPTED-SHA256SUMS.txt
+            ${{ env.REKEY_ROOT }}/export/APPROVED-EXE-SHA256SUMS.txt
+          retention-days: 90
+          if-no-files-found: error
