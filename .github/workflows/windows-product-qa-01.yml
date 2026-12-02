@@ -375,6 +375,7 @@ jobs:
           "ready=$($ready.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
           if(-not $ready){'Packaging BLOCKED: existing GC-09 private configuration/reference fingerprint/private artifact passphrase not supplied.' >> $env:GITHUB_STEP_SUMMARY}
           else{'Private input presence PASS; actual input validity is checked before installation/build.' >> $env:GITHUB_STEP_SUMMARY}
+          if(-not $ready){throw 'Private input requirements not met; packaging is BLOCKED, not PASS'}
 
   google-oauth-package:
     needs: google-oauth-contract
