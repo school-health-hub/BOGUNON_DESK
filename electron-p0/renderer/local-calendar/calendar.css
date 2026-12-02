@@ -79,3 +79,7 @@
   .lc-bento .lc-inspector { grid-column:1; grid-row:auto; }
   .lc-bento .lc-day { min-height:55px; padding:2px; }
 }
+
+/* Creation destination is a form control, independent of the sticky save actions. */
+.local-calendar .lc-destinations{display:flex;flex-wrap:wrap;gap:8px;min-width:0;margin-bottom:12px}
+.local-calendar .lc-destinations button[aria-pressed=true]{border-color:var(--rose-accent,#a74f6a);font-weight:700}

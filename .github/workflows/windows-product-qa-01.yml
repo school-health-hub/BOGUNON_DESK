@@ -387,7 +387,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 120
     env:
-      PRODUCT_SOURCE_SHA: 1d2069bd7d5379e16b2c6305d06d95e5f049dae2
+      PRODUCT_SOURCE_SHA: ${{ contains(github.event.head_commit.message, '[google-create-fix-only]') && github.sha || '1d2069bd7d5379e16b2c6305d06d95e5f049dae2' }}
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     defaults:
       run:
@@ -401,7 +401,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 1d2069bd7d5379e16b2c6305d06d95e5f049dae2
+          ref: ${{ contains(github.event.head_commit.message, '[google-create-fix-only]') && github.sha || '1d2069bd7d5379e16b2c6305d06d95e5f049dae2' }}
           path: product
           fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -434,13 +434,18 @@ jobs:
         run: |
           npm ci
           if($LASTEXITCODE -ne 0){throw 'Locked installation failed'}
+      - name: Windows focused Google creation and OAuth-state regressions
+        if: contains(github.event.head_commit.message, '[google-create-fix-only]')
+        run: |
+          npx vitest run electron-p0/tests/google-calendar-create-fix.test.tsx electron-p0/tests/google-calendar-status-fix.test.tsx electron-p0/tests/local-calendar-ui.test.tsx electron-p0/tests/google-calendar-ui.test.tsx electron-p0/tests/google-calendar-display.test.tsx electron-p0/tests/google-calendar-mutations.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:GOOGLE_PRODUCT_ROOT/export/FOCUSED-TESTS.json"
+          if($LASTEXITCODE -ne 0){throw 'Focused Google/local calendar regressions failed; packaging stopped'}
       - name: Build unchanged native helpers
         run: |
           foreach($script in @('build-record','build-chatgpt','build-excel','build-official-document','build-finance')){
             node "scripts/electron-p0/$script.mjs" --release
             if($LASTEXITCODE -ne 0){throw 'Native helper build failed'}
           }
-      - name: Build original product with approved configuration path
+      - name: Build selected immutable product with approved configuration path
         run: |
           npm run electron:p0:build
           if($LASTEXITCODE -ne 0){throw 'Product build failed'}
@@ -476,6 +481,16 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
+
+      - name: Clean sensitive temporary files on every outcome
+        if: always()
+        run: |
+          if($env:GOOGLE_PRODUCT_ROOT){
+            $private=Join-Path $env:GOOGLE_PRODUCT_ROOT 'private'
+            if(Test-Path $private){Remove-Item $private -Recurse -Force}
+          }
+          $oauth='build/electron-p0-app/google-calendar-product-oauth.json'
+          if(Test-Path $oauth){Remove-Item $oauth -Force}
 
   google-oauth-runtime:
     if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/codex/google-oauth-product-final-01' && contains(github.event.head_commit.message, '[oauth-runtime-only]')

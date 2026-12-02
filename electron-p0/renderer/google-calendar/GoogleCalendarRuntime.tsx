@@ -31,11 +31,13 @@ export function GoogleCalendarRuntime({ children }: Readonly<{ children: ReactNo
   useEffect(() => {
     let closed = false;
     let revision = 0;
+    let poll: ReturnType<typeof setTimeout> | undefined;
     const authentication = window.electronGoogleCalendar;
     const read = window.electronGoogleCalendarRead;
     if (!authentication || !read) { setPhase('inactive'); return; }
     async function update() {
       if (!authentication || !read) return;
+      clearTimeout(poll);
       const ticket = ++revision;
       const current = () => !closed && ticket === revision;
       setPhase('loading');
@@ -46,6 +48,7 @@ export function GoogleCalendarRuntime({ children }: Readonly<{ children: ReactNo
         if (next.phase !== 'connected' && !(next.phase === 'reauth-required' && next.reason === 'expired')) {
           setSource(null);
           setPhase('inactive');
+          if (next.phase === 'connecting') poll = setTimeout(() => { void update(); }, 1000);
           return;
         }
         const initial = await read.calendars();
@@ -72,11 +75,14 @@ export function GoogleCalendarRuntime({ children }: Readonly<{ children: ReactNo
     void update();
     window.addEventListener('google-calendar-session-change', changed);
     window.addEventListener('online', online);
+    window.addEventListener('focus', online);
     return () => {
       closed = true;
+      clearTimeout(poll);
       retry.current = () => undefined;
       window.removeEventListener('google-calendar-session-change', changed);
       window.removeEventListener('online', online);
+      window.removeEventListener('focus', online);
     };
   }, []);
   return <RuntimeContext.Provider value={{status,phase,refresh:()=>retry.current()}}>

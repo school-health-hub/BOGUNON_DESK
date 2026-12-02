@@ -30,37 +30,69 @@ const messages: Record<NonNullable<GoogleCalendarStatus['reason']>, string> = {
 export function GoogleCalendarSettings({ bridge }: Readonly<{ bridge: GoogleCalendarBridge }>) {
   const runtime = useGoogleCalendarRuntime();
   const [standaloneStatus, setStatus] = useState<GoogleCalendarStatus>();
-  const status = runtime ? runtime.status : standaloneStatus;
+  const status = standaloneStatus ?? runtime?.status;
   const [pending, setPending] = useState<keyof GoogleCalendarBridge>();
   const [failed, setFailed] = useState(false);
   const ticket = useRef(0);
-  const managed = runtime !== null;
+  const currentStatus = useRef<GoogleCalendarStatus | undefined>(undefined);
+  const authPending = pending === 'connect' || pending === 'reconnect' || pending === 'switchAccount';
+  const apply = (next: GoogleCalendarStatus) => { currentStatus.current = next; setStatus(next); };
+  const publish = () => window.dispatchEvent(new Event('google-calendar-session-change'));
   useEffect(() => {
-    if (managed) return;
     const request = ++ticket.current;
     void bridge.refreshStatus().then(result => {
-      if (ticket.current === request) setStatus(result);
-    }, () => {
-      if (ticket.current === request) setFailed(true);
-    });
+      if (ticket.current === request) apply(result);
+    }, () => { if (ticket.current === request) setFailed(true); });
     return () => { ticket.current += 1; };
-  }, [bridge, managed]);
+  }, [bridge]);
+
+  useEffect(() => {
+    let closed = false;
+    let reading = false;
+    async function sync() {
+      if (reading) return;
+      const request = ticket.current;
+      reading = true;
+      try {
+        const next = await bridge.status();
+        if (closed || request !== ticket.current) return;
+        const terminalAttempt = (authPending || currentStatus.current?.phase === 'connecting') &&
+          next.phase !== 'connecting' && next.phase !== 'refreshing';
+        if (terminalAttempt) {
+          ticket.current += 1; // Ignore a delayed connect response after authoritative Main status settled.
+          setPending(undefined);
+        }
+        apply(next);
+        if (terminalAttempt) publish();
+      } catch { if (!closed && request === ticket.current) setFailed(true); }
+      finally { reading = false; }
+    }
+    const focused = () => { void sync(); };
+    window.addEventListener('focus', focused);
+    const poll = authPending || status?.phase === 'connecting' ? setInterval(focused, 1000) : undefined;
+    return () => { closed = true; clearInterval(poll); window.removeEventListener('focus', focused); };
+  }, [bridge, authPending, status?.phase]);
 
   async function run(method: keyof GoogleCalendarBridge) {
     const request = ++ticket.current;
+    const before = currentStatus.current ?? runtime?.status;
     setPending(method);
     setFailed(false);
+    if (method === 'connect' || method === 'reconnect' || method === 'switchAccount') {
+      apply({ phase: 'connecting', reason: null, email: before?.email ?? null });
+    }
     try {
-      const result = await bridge[method]();
-      if (ticket.current === request) {
-        if (!managed) setStatus(result);
-        window.dispatchEvent(new Event('google-calendar-session-change'));
-      }
-    } catch { if (ticket.current === request) setFailed(true); }
-    finally { if (ticket.current === request) setPending(undefined); }
+      const response = bridge[method]();
+      if (method === 'connect' || method === 'reconnect' || method === 'switchAccount') publish();
+      const result = await response;
+      if (ticket.current === request) { apply(result); publish(); }
+    } catch {
+      if (ticket.current === request) { if (before) apply(before); setFailed(true); publish(); }
+    } finally { if (ticket.current === request) setPending(undefined); }
   }
-  const connecting = pending === 'connect' || pending === 'reconnect' || pending === 'switchAccount' ||
-    (!pending && status?.phase === 'connecting');
+  const connecting = authPending || status?.phase === 'connecting';
+  // Cancel stops only a login attempt; a surviving connected session is not an error or a logout.
+  const reason = status?.phase === 'connected' && status.reason === 'cancelled' ? null : status?.reason;
   const unavailable = status?.phase === 'unavailable';
   const connected = status?.phase === 'connected';
   const reauth = status?.phase === 'reauth-required';
@@ -71,13 +103,13 @@ export function GoogleCalendarSettings({ bridge }: Readonly<{ bridge: GoogleCale
     <p className="gc-status" role="status">{connecting ? labels.connecting : pending === 'disconnect' ? labels.disconnecting :
       status ? labels[status.phase] : '연결 상태 확인 중'}</p>
     {status?.email && <p>{status.email}</p>}
-    {status?.reason && <p>{messages[status.reason]}</p>}
+    {reason && <p>{messages[reason]}</p>}
     {failed && <p role="alert">캘린더 연결 요청을 완료하지 못했습니다.</p>}
     {runtime?.phase === 'loading' && status?.phase === 'connected' && <p role="status">캘린더를 불러오는 중입니다.</p>}
     {runtime?.phase === 'failed' && <div><p role="alert">Google 캘린더를 불러오지 못했습니다.</p>
       <button type="button" onClick={runtime.refresh}>다시 불러오기</button></div>}
     <div className="gc-actions">
-    {connecting ? <button type="button" onClick={() => void run('cancel')}>연결 취소</button> : <>
+    {connecting ? <><button type="button" onClick={() => void run('cancel')}>연결 취소</button><p>로그인 시도만 취소합니다. 기존 계정의 연결 해제와 다릅니다.</p></> : <>
       {!connected && !reauth && <button className="rose-primary" type="button" disabled={!status || unavailable || !!pending}
         onClick={() => void run('connect')}>Google 계정 연결</button>}
       {(connected || reauth) && <button type="button" disabled={!!pending}

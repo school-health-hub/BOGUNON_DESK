@@ -26,6 +26,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
  const [calendarSettings,setCalendarSettings]=useState(initialSettings);
  const [calendarView,setCalendarView]=useState<'month'|'week'>('month');
  const [destination,setDestination]=useState('');
+ const [creationTarget,setCreationTarget]=useState<'local'|'google'>('local');
  const [destinationAccount,setDestinationAccount]=useState<string>();
  const [selectedDate,setSelectedDate]=useState(initial),[month,setMonth]=useState(initial.slice(0,7)),[selected,setSelected]=useState<string|null>(null),[editor,setEditor]=useState<Editor|null>(null),[pending,setPending]=useState(false),[notice,setNotice]=useState('');const locked=useRef(false),live=useRef(true);
  const monthStart=month+'-01';
@@ -51,7 +52,11 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
  },[data.document,google.available,google.pending,google.events]);
  const googleDetail=googleSelected?.accountId===google.accountId &&
   !google.hidden.includes(googleSelected?.calendarId ?? '')?googleSelected:null;
- const writable=google.stale?[]:google.calendars.filter(calendar=>calendar.accessRole!=='reader');
+ const googleConnected=runtime?runtime.status?.phase==='connected':google.available;
+ const writable=google.stale?[]:google.calendars.filter(calendar=>calendar.accessRole==='owner'||calendar.accessRole==='writer');
+ const googleCanCreate=googleConnected&&google.available&&!google.stale&&!google.pending&&!google.failed&&!!google.accountId;
+ const localCanCreate=!!data.document&&!data.busy&&!data.recovered;
+ const currentGoogleAccount=useRef(google.accountId);currentGoogleAccount.current=google.accountId;
  useEffect(()=>{live.current=true;return()=>{live.current=false;};},[]);
  // The provider rejects stale writes even if a refresh occurs while this form is open.
  const events=data.document?.events??[],[year,monthNumber]=month.split('-').map(Number),cells=useMemo(()=>getCalendarMonthCells(year!,monthNumber!-1),[month]);
@@ -71,27 +76,30 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
   navigationGuard.current=async()=>!locked.current&&!googleEditing.busy&&(!dirty||await confirmDiscard());
   return()=>{navigationGuard.current=null;};
  });
- const discard=()=>{if(locked.current||googleEditing.busy)return false;pendingEvent.current=undefined;setEditor(null);setGoogleSelected(null);return true;};
+ const discard=()=>{if(locked.current||googleEditing.busy)return false;pendingEvent.current=undefined;setEditor(null);setGoogleSelected(null);setCreationTarget('local');setDestination('');setDestinationAccount(undefined);return true;};
  const close=async ()=>{if(((!dirty||await confirmDiscard())&&discard())){live.current=false;onClose();}};
  const selectDate=async (value:string)=>{if(!((!dirty||await confirmDiscard())&&discard()))return false;setSelectedDate(value);setSelected(null);return true;};
  const move=async (delta:number)=>{if(!((!dirty||await confirmDiscard())&&discard()))return;const next=new Date(Date.UTC(year!,monthNumber!-1+delta,1));const key=dayKey(next.getUTCFullYear(),next.getUTCMonth()+1,1);if(!validTaskDate(key))return;setMonth(key.slice(0,7));setSelectedDate(key);setSelected(null);};
- const start=async (event?:LocalEvent)=>{if(!((!dirty||await confirmDiscard())&&discard()))return;const draft=event?draftOf(event):blank(selectedDate);setDestination('');setSelected(event?.id??null);setEditor({draft,original:JSON.stringify(draft),expected:event?.updatedAt??null});setNotice('');};
+ const start=async (event?:LocalEvent)=>{if(!((!dirty||await confirmDiscard())&&discard()))return;const draft=event?draftOf(event):blank(selectedDate);setDestination('');setDestinationAccount(undefined);setCreationTarget('local');setSelected(event?.id??null);setEditor({draft,original:JSON.stringify(draft),expected:event?.updatedAt??null});setNotice('');};
  const update=(patch:Partial<LocalEventDraft>)=>setEditor(current=>current?{...current,draft:{...current.draft,...patch}}:null);
  let overlaps:readonly LocalEvent[]=[];if(editor){try{overlaps=conflictingEvents(validateEventDraft({...editor.draft,title:editor.draft.title.trim(),location:editor.draft.location.trim()}),events);}catch{/* Validation is reported on submit; no guessed times. */}}
  const save=async()=>{
-  if(!editor||locked.current||data.busy||data.recovered||!data.document)return;
+  if(!editor||locked.current)return;
+  if(creationTarget==='local'&&!localCanCreate)return;
   let draft;try{draft=validateEventDraft({...editor.draft,title:editor.draft.title.trim(),location:editor.draft.location.trim()});}catch(e){setNotice(e instanceof Error?e.message:'일정 입력을 확인해 주세요.');return;}
-  if(destination){
+  if(creationTarget==='google'){
    const calendar=writable.find(item=>item.id===destination);
-   if(editor.expected||!google.accountId||google.accountId!==destinationAccount||!calendar){setNotice('Google 연결과 캘린더 권한을 확인해 주세요.');return;}
+   if(editor.expected||!googleCanCreate||!destination||!google.accountId||google.accountId!==destinationAccount||!calendar){setNotice('Google 연결과 캘린더 권한을 확인해 주세요.');return;}
    locked.current=true;setPending(true);
    try {
-    await submitGoogleWrite({action:'insert',accountId:google.accountId,calendarId:calendar.id,
+    const created=await submitGoogleWrite({action:'insert',accountId:google.accountId,calendarId:calendar.id,
      requestId:draft.id.replaceAll('-',''),draft:{title:draft.title,description:draft.description,
       location:draft.location,allDay:draft.allDay,
       start:draft.allDay?draft.startDate:`${draft.startDate}T${draft.startTime}:00+09:00`,
       endExclusive:draft.allDay?shiftDate(draft.endDate,1):`${draft.endDate}T${draft.endTime}:00+09:00`}});
-    if(live.current){setEditor(null);setNotice('Google 일정에 저장했습니다.');}
+    if(!created||created.source!=='GOOGLE_CALENDAR'||created.accountId!==google.accountId||created.calendarId!==calendar.id||!created.eventId)throw new Error('Google 저장 결과를 확인하지 못했습니다. 같은 요청으로 다시 확인해 주세요.');
+    if(live.current&&currentGoogleAccount.current!==created.accountId){setNotice('Google 계정이 변경되었습니다. 현재 계정에서 저장 결과를 표시하지 않습니다.');return;}
+    if(live.current){setEditor(null);setSelected(null);setSelectedDate(draft.startDate);setMonth(draft.startDate.slice(0,7));setGoogleSelected(created);setCreationTarget('local');setNotice('Google 일정에 저장했습니다.');}
    } catch(error){if(live.current)setNotice(error instanceof Error?error.message:'Google 일정 저장 실패');}
    finally{locked.current=false;if(live.current)setPending(false);}
    return;
@@ -169,7 +177,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
  };
  return <SurfaceDialog title={compact?(calendarSettings?'캘린더 연결':dateLabel(selectedDate)):palette?'일정 관리':google.available?'일정':'독립 로컬 일정'} modal={!compact} overlayClassName={palette?(compact?'palette-calendar-overlay palette-day-overlay':'palette-calendar-overlay'):''}
   overlayStyle={compact&&anchor?{justifyItems:'start',alignItems:'start',paddingLeft:`clamp(12px, ${panelLeft}px, max(12px, calc(100vw - 402px)))`,paddingTop:`clamp(12px, ${anchor.top}px, max(12px, calc(100vh - min(490px, 75vh) - 12px)))`}:undefined} headerAction={compact&&!calendarSettings&&!hasDetail?<button type="button" className="lc-header-add"
-    aria-label="일정 추가" title="일정 추가" disabled={pending||data.busy||data.recovered||!data.document}
+    aria-label="일정 추가" title="일정 추가" disabled={pending||(!localCanCreate&&!googleCanCreate)}
     onClick={()=>void start()}><Plus size={18}/></button>:undefined} closeDisabled={pending} onClose={close}>
  <div className={`local-calendar${palette?' lc-palette lc-bento':''}${compact?' lc-day-panel':''}`}>
   {!palette&&<p>{google.available?'DESK 로컬 일정 및 Google Calendar 일정':'개인 로컬 일정'} · 한국 표준시(KST). 학생 이름·질병·상담·투약 기록은 입력하지 마세요.</p>}
@@ -190,7 +198,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
      </div>
      <div className="lc-controls">
       <button disabled={pending} onClick={()=>void goToday()}>오늘로 이동</button>
-      <button className="lc-primary" disabled={pending||data.busy||data.recovered||!data.document} onClick={()=>start()}><CalendarDays size={17}/>일정 추가</button>
+      <button className="lc-primary" disabled={pending||(!localCanCreate&&!googleCanCreate)} onClick={()=>start()}><CalendarDays size={17}/>일정 추가</button>
      </div>
     </nav>
     {palette&&<div className="lc-view" aria-label="달력 보기">
@@ -254,18 +262,28 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
    {googleDetail&&<GoogleEventEditor key={JSON.stringify([googleDetail.calendarId,googleDetail.eventId])}
     onDraftState={setGoogleEditing} event={googleDetail} calendars={google.calendars} readOnly={stale||google.pending||google.failed||todayRead.pending}
     onChange={()=>{setGoogleSelected(null);setNotice('Google 일정 변경이 완료되었습니다.');}}/>}
-   {editor?<form onSubmit={e=>{e.preventDefault();void save();}}><fieldset disabled={pending}><legend>{editor.expected?'일정 수정':'새 일정'}</legend>
-    {!editor.expected&&(destination||writable.length>0)&&<label>저장 대상<select value={destination} onChange={e=>{setDestination(e.target.value);setDestinationAccount(google.accountId);}}>
-     <option value="">DESK 로컬 일정</option>{writable.map(calendar=><option key={calendar.id} value={calendar.id}>Google · {calendar.title}</option>)}
-    </select></label>}
+   {editor?<form onSubmit={e=>{e.preventDefault();void save();}}><fieldset disabled={pending}><legend>{editor.expected?'일정 수정':creationTarget==='google'?'새 Google 일정':'새 일정'}</legend>
+    {!editor.expected&&<>
+     <div className="lc-destinations" role="group" aria-label="일정 저장 위치 선택">
+      <button type="button" aria-pressed={creationTarget==='local'} disabled={!localCanCreate} onClick={()=>{setCreationTarget('local');setDestination('');setDestinationAccount(undefined);setNotice('');}}>DESK 로컬 일정</button>
+      <button type="button" aria-pressed={creationTarget==='google'} disabled={!googleConnected} onClick={()=>{setCreationTarget('google');setDestination('');setDestinationAccount(google.accountId);setNotice('');}}>Google Calendar 일정</button>
+     </div>
+     {!googleConnected&&<p role="status">Google 일정을 저장하려면 캘린더 연결에서 Google 계정을 연결해 주세요.</p>}
+     {creationTarget==='google'&&<>
+      <label>Google 저장 캘린더<select value={destination} disabled={!googleCanCreate} onChange={e=>{setDestination(e.target.value);setDestinationAccount(google.accountId);setNotice('');}}>
+       <option value="">저장할 Google 캘린더를 선택하세요</option>{writable.map(calendar=><option key={calendar.id} value={calendar.id}>{calendar.title}</option>)}
+      </select></label>
+      <p role="status">{!googleConnected?'Google 연결이 해제되었습니다. 연결을 확인해 주세요.':google.pending?'저장 가능한 캘린더를 불러오는 중입니다.':google.failed||google.stale?'최신 Google 연결과 캘린더 권한을 다시 확인해 주세요.':writable.length===0?'쓰기 권한이 있는 Google 캘린더가 없습니다.':'선택한 Google 캘린더에만 저장합니다. 실패 시 로컬 일정으로 저장하지 않습니다.'}</p>
+     </>}
+    </>}
     <label>일정 제목<input required maxLength={120} value={editor.draft.title} onChange={e=>update({title:e.target.value})}/></label>
     <label className="lc-check"><input type="checkbox" checked={editor.draft.allDay} onChange={e=>update({allDay:e.target.checked,startTime:e.target.checked?null:'09:00',endTime:e.target.checked?null:'10:00'})}/>종일 일정</label>
     <div className="lc-fields"><label>시작 날짜<input required type="date" min="1000-01-01" max="9999-12-31" value={editor.draft.startDate} onChange={e=>update({startDate:e.target.value})}/></label><label>종료 날짜<input required type="date" min="1000-01-01" max="9999-12-31" value={editor.draft.endDate} onChange={e=>update({endDate:e.target.value})}/></label>
     {!editor.draft.allDay&&<><label>시작 시간 KST<input required type="time" value={editor.draft.startTime??''} onChange={e=>update({startTime:e.target.value})}/></label><label>종료 시간 KST<input required type="time" value={editor.draft.endTime??''} onChange={e=>update({endTime:e.target.value})}/></label></>}</div>
     <p>종일 종료 날짜는 포함합니다. 시간 일정은 종료 시각을 포함하지 않습니다. 최대 366일.</p><label>분류<select value={editor.draft.category} onChange={e=>update({category:e.target.value as LocalEventDraft['category']})}>{EVENT_CATEGORIES.map(value=><option key={value}>{value}</option>)}</select></label>
     <label>장소<input maxLength={200} value={editor.draft.location} onChange={e=>update({location:e.target.value})}/></label><label>설명·메모<textarea rows={5} maxLength={4000} value={editor.draft.description} onChange={e=>update({description:e.target.value})}/></label>
-    {overlaps.length>0&&<aside role="status">시간이 겹치는 일정 {overlaps.length}개: {overlaps.map(event=>event.title).join(', ')}. 저장 전에 확인하세요.</aside>}
-    <div className="lc-actions"><button type="submit" disabled={data.busy||data.recovered||!data.document}>일정 저장</button><button type="button" onClick={discard}>일정 편집 취소</button></div>
+    {creationTarget==='local'&&overlaps.length>0&&<aside role="status">시간이 겹치는 일정 {overlaps.length}개: {overlaps.map(event=>event.title).join(', ')}. 저장 전에 확인하세요.</aside>}
+    <div className="lc-actions"><button type="submit" disabled={creationTarget==='google'?(!googleCanCreate||!destination||destinationAccount!==google.accountId):!localCanCreate}>{creationTarget==='google'?'Google 일정 생성':'일정 저장'}</button><button type="button" onClick={discard}>일정 편집 취소</button></div>
    </fieldset></form>:detail?<><h2>{detail.title}</h2><p>{detail.startDate} ~ {detail.endDate} · {eventTimeLabel(detail)}</p><p>{detail.category} · {detail.location||'장소 없음'}</p><pre>{detail.description||'설명 없음'}</pre><p>생성 {detail.createdAt} / 수정 {detail.updatedAt} (UTC)</p><div className="lc-actions"><button disabled={pending||data.busy||data.recovered} onClick={()=>start(detail)}>일정 수정</button><button disabled={pending||data.busy||data.recovered} onClick={()=>void remove()}>일정 삭제</button></div></>:<p>일정을 선택하면 상세 내용을 보고 수정할 수 있습니다.</p>}
   </section></div>}
   {palette&&<p className="lc-privacy">학생 이름·질병·상담·투약 기록 등 민감한 개인정보를 입력하지 마세요.</p>}
