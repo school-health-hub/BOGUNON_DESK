@@ -5,7 +5,7 @@ on:
     branches:
       - codex/windows-product-qa-01
       - codex/google-oauth-product-final-01
-    paths: [.github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs, scripts/qa/release-gate-01.mjs, scripts/qa/google-oauth-product-final-01.mjs, scripts/qa/google-oauth-product-final-01.test.mjs, scripts/qa/google-oauth-runtime-qa-01.mjs]
+    paths: [.github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs, scripts/qa/release-gate-01.mjs, scripts/qa/google-oauth-product-final-01.mjs, scripts/qa/google-oauth-product-final-01.test.mjs, scripts/qa/google-oauth-runtime-qa-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.test.mjs, scripts/qa/google-oauth-stream-large-qa-01.mjs, scripts/qa/Invoke-GoogleOAuthStreamDecrypt.ps1]
 
 permissions:
   contents: read
@@ -338,7 +338,7 @@ jobs:
 
 
   google-oauth-contract:
-    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/codex/google-oauth-product-final-01' && !contains(github.event.head_commit.message, '[oauth-runtime-only]')
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/codex/google-oauth-product-final-01' && !contains(github.event.head_commit.message, '[oauth-runtime-only]') && !contains(github.event.head_commit.message, '[oauth-stream-only]')
     runs-on: windows-2022
     timeout-minutes: 10
     outputs:
@@ -587,3 +587,114 @@ jobs:
           path: ${{ env.GOOGLE_RUNTIME_ROOT }}/evidence/
           retention-days: 90
           if-no-files-found: warn
+
+
+  google-oauth-stream:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/codex/google-oauth-product-final-01' && contains(github.event.head_commit.message, '[oauth-stream-only]')
+    runs-on: windows-2022
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Prepare new isolated private directory and ACL
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=Join-Path $env:RUNNER_TEMP "google-stream-$env:GITHUB_RUN_ID"
+          New-Item -ItemType Directory "$root/private","$root/evidence"|Out-Null
+          $private=Join-Path $root 'private'
+          $security=New-Object Security.AccessControl.DirectorySecurity
+          $security.SetAccessRuleProtection($true,$false)
+          foreach($sid in @([Security.Principal.WindowsIdentity]::GetCurrent().User.Value,'S-1-5-18','S-1-5-32-544')){
+            $rule=New-Object Security.AccessControl.FileSystemAccessRule([Security.Principal.SecurityIdentifier]$sid,'FullControl','ContainerInherit,ObjectInherit','None','Allow')
+            $security.AddAccessRule($rule)
+          }
+          Set-Acl -LiteralPath $private -AclObject $security
+          (Get-Acl $private).Sddl|Set-Content "$root/acl-before.txt"
+          "STREAM_ROOT=$root" >> $env:GITHUB_ENV
+          "STREAM_PRIVATE_ROOT=$private" >> $env:GITHUB_ENV
+          "STREAM_EVIDENCE_ROOT=$root/evidence" >> $env:GITHUB_ENV
+      - name: Run only new two-pass streaming security tests
+        run: |
+          $tokens=$null;$parseErrors=$null
+          [void][Management.Automation.Language.Parser]::ParseFile((Join-Path $env:GITHUB_WORKSPACE 'scripts/qa/Invoke-GoogleOAuthStreamDecrypt.ps1'),[ref]$tokens,[ref]$parseErrors)
+          if($parseErrors.Count -ne 0){throw 'School handoff PowerShell syntax failure'}
+          node --test scripts/qa/google-oauth-stream-decrypt-01.test.mjs
+          if($LASTEXITCODE -ne 0){throw 'Streaming boundary test failure'}
+      - name: Download existing preserved encrypted artifact and validate both envelopes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/15565247801/zip > "$env:STREAM_ROOT/preserved.zip"
+          if($LASTEXITCODE -ne 0 -or (Get-FileHash "$env:STREAM_ROOT/preserved.zip").Hash -cne '3E164C2E64B1E61F49E32FD249383E1C10D8555ACAF8D23BE7A44E430FA4D24F'){throw 'Preserved artifact digest mismatch'}
+          Expand-Archive "$env:STREAM_ROOT/preserved.zip" "$env:STREAM_PRIVATE_ROOT/preserved"
+          $inner="$env:STREAM_PRIVATE_ROOT/preserved/original-encrypted-artifact.zip"
+          if((Get-FileHash $inner).Hash -cne '13F32077510EC98F2B52B26976589163E1D76EB8AF784FDD2D29A057817EFB52'){throw 'Original encrypted envelope digest mismatch'}
+          Expand-Archive $inner "$env:STREAM_PRIVATE_ROOT/envelope"
+          $sum=Get-Content "$env:STREAM_PRIVATE_ROOT/envelope/ENCRYPTED-SHA256SUMS.txt" -Raw
+          if($sum -notmatch '^([a-fA-F0-9]{64})  candidates\.zip\.bogc\s*$'){throw 'Invalid ciphertext checksum manifest'}
+          $expected=$Matches[1]
+          if((Get-FileHash "$env:STREAM_PRIVATE_ROOT/envelope/candidates.zip.bogc").Hash -ine $expected){throw 'Ciphertext digest mismatch'}
+          "STREAM_CIPHER_SHA256=$expected" >> $env:GITHUB_ENV
+      - name: Actual large bundle two-pass decryption and external memory measurement
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $tool=Join-Path $env:GITHUB_WORKSPACE 'scripts/qa/google-oauth-stream-large-qa-01.mjs'
+          $nodeArgs=@('--max-old-space-size=96',$tool)
+          $process=Start-Process -FilePath (Get-Command node).Source -ArgumentList $nodeArgs -PassThru -NoNewWindow -RedirectStandardOutput "$env:STREAM_EVIDENCE_ROOT/large-stdout.log" -RedirectStandardError "$env:STREAM_EVIDENCE_ROOT/large-stderr.log"
+          $peakWorking=[long]0;$peakPrivate=[long]0
+          while(-not $process.HasExited){
+            $process.Refresh()
+            try{$peakWorking=[math]::Max($peakWorking,$process.WorkingSet64);$peakPrivate=[math]::Max($peakPrivate,$process.PrivateMemorySize64)}catch{}
+            Start-Sleep -Milliseconds 50
+          }
+          $process.WaitForExit()
+          @{pid=$process.Id;processExited=$process.HasExited;exitCode=$process.ExitCode;sampledPeakWorkingSetBytes=$peakWorking;sampledPeakPrivateBytes=$peakPrivate;pollIntervalMs=50}|ConvertTo-Json|Set-Content "$env:STREAM_EVIDENCE_ROOT/PROCESS-MEMORY.json"
+          Get-Content "$env:STREAM_EVIDENCE_ROOT/large-stdout.log"
+          Get-Content "$env:STREAM_EVIDENCE_ROOT/large-stderr.log"
+          if($process.ExitCode -ne 0){throw 'Actual large streaming validation failed'}
+      - name: Extract only authenticated final ZIP and verify actual candidate hashes
+        run: |
+          $ErrorActionPreference='Stop'
+          $r=Get-Content "$env:STREAM_EVIDENCE_ROOT/LARGE-STREAM-RESULT.json" -Raw|ConvertFrom-Json
+          if($r.status -ne 'PASS' -or $r.actualBundle.authenticatedPasses -ne 2 -or -not $r.actualBundle.committed){throw 'Final ZIP not authenticated twice'}
+          if((Get-FileHash "$env:STREAM_PRIVATE_ROOT/candidates-verified.zip").Hash -ine $r.actualBundle.plaintextSha256){throw 'Final plaintext ZIP digest mismatch'}
+          Expand-Archive "$env:STREAM_PRIVATE_ROOT/candidates-verified.zip" "$env:STREAM_PRIVATE_ROOT/verified"
+          $files=@(
+            @{file='BOGUNON-DESK-2.0.0-beta.16-win-x64.exe';sha256='7E619C76350BC2E6345AE5406E1303EFFA389C9184F09B99C9C58F32566CF025'},
+            @{file='BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe';sha256='DFF5C8BCBAC2D8AA593D2EC8FB084613E000656C1C4A013C5A81C17916E50DCA'}
+          )
+          foreach($f in $files){$p=Join-Path $env:STREAM_PRIVATE_ROOT ('verified/'+$f.file);if((Get-FileHash $p).Hash -cne $f.sha256){throw 'Candidate hash mismatch'};$f.result='PASS';$f.bytes=(Get-Item $p).Length}
+          $files|ConvertTo-Json|Set-Content "$env:STREAM_EVIDENCE_ROOT/CANDIDATE-HASHES.json"
+      - name: Inspect cleanup and remove only this run private generated files
+        if: always()
+        run: |
+          $ErrorActionPreference='Stop'
+          if(-not $env:STREAM_PRIVATE_ROOT){throw 'Private cleanup root unavailable'}
+          $partials=@(Get-ChildItem $env:STREAM_PRIVATE_ROOT -Directory -Recurse -Filter '.bogc-auth-*')
+          $aclSame=(Get-Acl $env:STREAM_PRIVATE_ROOT).Sddl -ceq (Get-Content "$env:STREAM_ROOT/acl-before.txt" -Raw).Trim()
+          $memoryPath="$env:STREAM_EVIDENCE_ROOT/PROCESS-MEMORY.json"
+          $exited=if(Test-Path $memoryPath){(Get-Content $memoryPath -Raw|ConvertFrom-Json).processExited}else{$false}
+          Remove-Item -LiteralPath $env:STREAM_PRIVATE_ROOT -Recurse -Force
+          @{partialDirectoryCountBeforeCleanup=$partials.Count;ownedDecryptionProcessExited=$exited;privateAclUnchanged=$aclSame;privateGeneratedDirectoryAbsent= -not (Test-Path $env:STREAM_PRIVATE_ROOT);productExecution='NOT RUN';schoolPcAcl='NOT RUN: no school PC access'}|ConvertTo-Json|Set-Content "$env:STREAM_EVIDENCE_ROOT/CLEANUP.json"
+          if($partials.Count -ne 0 -or -not $exited -or -not $aclSame){throw 'Private temporary/process cleanup verification failed'}
+      - name: Upload only sanitized stream results and memory evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: google-oauth-stream-evidence-${{ github.run_id }}
+          path: ${{ env.STREAM_EVIDENCE_ROOT }}/
+          retention-days: 90
+          if-no-files-found: error
