@@ -25,6 +25,7 @@ check(meta.sourceSha===source&&!meta.dirty,'Immutable ASAR source mismatch');
 report.portableSha256='8348A3162D764397165ED45C1AA3D985BF87D02336C21D1B4CCF71EBA0494C92';
 const id=randomUUID(),profile=join(root,'profile');
 await mkdir(join(root,'synthetic-folder'),{recursive:true});
+await mkdir(profile,{recursive:true});
 const env={};
 for(const k of ['PATH','SystemRoot','WINDIR','COMSPEC','PATHEXT','USERPROFILE','HOMEDRIVE','HOMEPATH','PROCESSOR_ARCHITECTURE','NUMBER_OF_PROCESSORS'])if(process.env[k])env[k]=process.env[k];
 Object.assign(env,{APPDATA:join(root,'appdata'),LOCALAPPDATA:join(root,'localappdata'),TEMP:join(root,'temp'),TMP:join(root,'temp'),
@@ -32,8 +33,8 @@ Object.assign(env,{APPDATA:join(root,'appdata'),LOCALAPPDATA:join(root,'localapp
  PORTABLE_EXECUTABLE_FILE:process.env.CLOUD_GUI_PORTABLE,NODE_ENV:'production'});
 await Promise.all(['appdata','localappdata','temp'].map(p=>mkdir(join(root,p),{recursive:true})));
 try{
- report.launchMode='lockfile Electron 45.2.1 + unchanged packaged app.asar; not Portable GUI PASS';
- app=await _electron.launch({executablePath:process.env.CLOUD_GUI_FALLBACK_EXE,args:[process.env.CLOUD_GUI_ASAR],env,chromiumSandbox:true,timeout:60000});
+ report.launchMode='original packaged executable extracted byte-for-byte from verified Portable';
+ app=await _electron.launch({executablePath:process.env.CLOUD_GUI_EXE,env,chromiumSandbox:true,timeout:60000});
  report.processPid=app.process().pid;
  const paths=await app.evaluate(({app,BrowserWindow})=>({userData:app.getPath('userData'),appData:app.getPath('appData'),sessionData:app.getPath('sessionData'),temp:app.getPath('temp'),
   windows:BrowserWindow.getAllWindows().map(w=>({visible:w.isVisible(),url:w.webContents.getURL().split('/').slice(-3).join('/'),nativeHandle:w.getNativeWindowHandle().toString('hex')}))}));
@@ -165,7 +166,7 @@ try{
  const desktop=spawnSync('powershell.exe',['-NoProfile','-Command','Add-Type -AssemblyName System.Windows.Forms; Add-Type -AssemblyName System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap($b.Width,$b.Height); $g=[Drawing.Graphics]::FromImage($i); $g.CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size); $i.Save($env:CLOUD_DESKTOP_SHOT); $g.Dispose(); $i.Dispose()'],{env:process.env});
  report.osDesktopCapture=desktop.status===0?'PASS':'NOT RUN: interactive desktop capture unavailable';
  report.nativeWindows=await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().map(w=>({visible:w.isVisible(),nativeHandle:w.getNativeWindowHandle().toString('hex'),url:w.webContents.getURL().split('/').slice(-3).join('/')})));
-}catch(e){report.environmentOrLaunchError=String(e.message).slice(0,800);console.log(JSON.stringify({environmentOrLaunchError:report.environmentOrLaunchError}));process.exitCode=1;}
+}catch(e){report.environmentOrLaunchError=String(e.message).slice(-6000);console.log(JSON.stringify({environmentOrLaunchError:report.environmentOrLaunchError}));process.exitCode=1;}
 finally{
  if(app){try{await app.close();report.cleanup='normal app.close requested';}catch{report.cleanup='FAIL normal close';process.exitCode=1;}}
  if(app?.process()?.pid){

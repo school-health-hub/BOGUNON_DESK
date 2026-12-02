@@ -137,12 +137,8 @@ jobs:
           }
       - name: Install only pinned automation dependencies
         run: |
-          npm install --prefix "$env:CLOUD_GUI_ROOT/tools" --ignore-scripts --no-audit --no-fund --no-package-lock @playwright/test@1.64.1 @electron/asar@4.0.1 electron@45.2.1
+          npm install --prefix "$env:CLOUD_GUI_ROOT/tools" --ignore-scripts --no-audit --no-fund --no-package-lock @playwright/test@1.64.1 @electron/asar@4.0.1
           if ($LASTEXITCODE -ne 0) { throw 'Automation tool installation failed' }
-          Remove-Item Env:ELECTRON_SKIP_BINARY_DOWNLOAD -ErrorAction SilentlyContinue
-          node "$env:CLOUD_GUI_ROOT/tools/node_modules/electron/install.js"
-          if ($LASTEXITCODE -ne 0) { throw 'Pinned fallback Electron unavailable; no product build' }
-          "CLOUD_GUI_FALLBACK_EXE=$env:CLOUD_GUI_ROOT/tools/node_modules/electron/dist/electron.exe" >> $env:GITHUB_ENV
           Copy-Item scripts/qa/cloud-gui-qa-01.mjs "$env:CLOUD_GUI_ROOT/tools/cloud-gui-qa-01.mjs"
       - name: Actual immutable Windows Electron GUI with isolated synthetic fixtures
         run: |
