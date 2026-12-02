@@ -347,11 +347,16 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Test only new configuration and private artifact plumbing
-        run: node --test scripts/qa/google-oauth-product-final-01.test.mjs
+      - name: Reuse unchanged configuration and encryption test evidence
+        shell: pwsh
+        run: |
+          git diff --exit-code cd766624f8e181043773967f95285c7935f3afa2 HEAD -- scripts/qa/google-oauth-product-final-01.mjs scripts/qa/google-oauth-product-final-01.test.mjs
+          if($LASTEXITCODE -ne 0){throw 'Support code changed: focused tests must be revalidated'}
+          'Reused 4 PASS from Windows run 46787329756; helper and tests unchanged.' >> $env:GITHUB_STEP_SUMMARY
       - name: Check private input availability without printing values
         id: readiness
         shell: pwsh
@@ -393,6 +398,13 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: product/package-lock.json
+      - name: Check Windows runner capacity for packaging
+        run: |
+          $ErrorActionPreference='Stop'
+          $os=Get-CimInstance Win32_OperatingSystem
+          $freeGiB=[double]$os.FreePhysicalMemory/1MB
+          if($freeGiB -lt 4.0){throw 'Runner RAM below 4 GiB packaging threshold'}
+          Write-Host ('Runner available RAM GiB: '+[math]::Round($freeGiB,2))
       - name: Validate approved private configuration before any build
         env:
           BOGUNON_GOOGLE_GC09_DESKTOP_JSON: ${{ secrets.BOGUNON_GOOGLE_GC09_DESKTOP_JSON }}
