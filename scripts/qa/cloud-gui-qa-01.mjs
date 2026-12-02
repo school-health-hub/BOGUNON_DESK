@@ -14,8 +14,8 @@ await mkdir(out,{recursive:true});
 const check=(v,m)=>{if(!v)throw Error(m);};
 const contained=(base,p)=>{const r=relative(base,p);return r&&!r.startsWith('..')&&!isAbsolute(r);};
 async function shot(page,name){await page.screenshot({path:join(out,name+'.png')});}
-async function step(name,fn){try{await fn();report.steps.push({name,result:'PASS'});}catch(e){
- report.steps.push({name,result:'FAIL',detail:String(e.message).slice(0,500)});
+async function step(name,fn){try{await fn();report.steps.push({name,result:'PASS'});console.log(JSON.stringify({step:name,result:'PASS'}));}catch(e){
+ report.steps.push({name,result:'FAIL',detail:String(e.message).slice(0,500)});console.log(JSON.stringify(report.steps.at(-1)));
  if(workspace&&!workspace.isClosed())await shot(workspace,'failure-'+name).catch(()=>{});
 }}
 const portable=await readFile(process.env.CLOUD_GUI_PORTABLE);
@@ -120,6 +120,7 @@ try{
    const labels=await articles.allTextContents();report.widgetLibraryLabels=labels.map(x=>x.slice(0,100));
    const card=articles.filter({hasText:/월간|월별/}).first();await expect(card).toBeVisible();
    await card.getByRole('button',{name:'추가',exact:true}).click();
+   await palette.getByRole('button',{name:'위젯 목록 닫기'}).click();
    await palette.getByRole('button',{name:'완료',exact:true}).click();
   }
   const month=palette.locator('[data-widget-type="monthly-calendar"]');await expect(month).toBeVisible();
@@ -169,8 +170,8 @@ try{
 }catch(e){report.environmentOrLaunchError=String(e.message).slice(-6000);console.log(JSON.stringify({environmentOrLaunchError:report.environmentOrLaunchError}));process.exitCode=1;}
 finally{
  if(app){try{await app.close();report.cleanup='normal app.close requested';}catch{report.cleanup='FAIL normal close';process.exitCode=1;}}
- if(app?.process()?.pid){
-  const ps=spawnSync('powershell.exe',['-NoProfile','-Command',"$p=Get-CimInstance Win32_Process | Where-Object {$_.ExecutablePath -and $_.ExecutablePath.StartsWith($env:CLOUD_GUI_RUNTIME,[StringComparison]::OrdinalIgnoreCase)}; @($p).Count"],{env:process.env});
+ if(report.processPid){
+  const ps=spawnSync('powershell.exe',['-NoProfile','-Command',"$root=[IO.Path]::GetFullPath($env:CLOUD_GUI_RUNTIME).TrimEnd([char]92)+[char]92; for($i=0;$i -lt 20;$i++){ $p=@(Get-CimInstance Win32_Process | Where-Object {$_.ExecutablePath -and $_.ExecutablePath.StartsWith($root,[StringComparison]::OrdinalIgnoreCase)}); if($p.Count -eq 0){break}; Start-Sleep -Milliseconds 100 }; $p.Count"],{env:process.env});
   report.residualProcesses=Number(ps.stdout?.toString().trim());
   if(report.residualProcesses!==0){report.cleanup='FAIL: QA processes remain; no unrelated processes touched';process.exitCode=1;}
  }

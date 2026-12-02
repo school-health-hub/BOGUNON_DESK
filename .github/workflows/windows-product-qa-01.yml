@@ -129,11 +129,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/15555464102/zip > "$env:CLOUD_GUI_ROOT/prior.zip"
+          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/15557462009/zip > "$env:CLOUD_GUI_ROOT/prior.zip"
           if ($LASTEXITCODE -eq 0) {
             Expand-Archive "$env:CLOUD_GUI_ROOT/prior.zip" "$env:CLOUD_GUI_ROOT/prior"
-            $prior=Get-Content "$env:CLOUD_GUI_ROOT/prior/RESULT.json" -Raw|ConvertFrom-Json
-            $prior|Select-Object status,environmentOrLaunchError|ConvertTo-Json -Depth 5
+            if(Test-Path "$env:CLOUD_GUI_ROOT/prior/RESULT.json") { $prior=Get-Content "$env:CLOUD_GUI_ROOT/prior/RESULT.json" -Raw|ConvertFrom-Json; $prior|Select-Object status,environmentOrLaunchError|ConvertTo-Json -Depth 5 }
+            Get-ChildItem "$env:CLOUD_GUI_ROOT/prior" -File | Select-Object -ExpandProperty Name
           }
       - name: Install only pinned automation dependencies
         run: |
