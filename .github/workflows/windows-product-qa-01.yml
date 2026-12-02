@@ -214,17 +214,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference='Stop'
-          $archive=Join-Path $env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }} 'preserved-gui'
+          $archive=Join-Path $env:CLOUD_GUI_ROOT 'preserved-gui'
           New-Item -ItemType Directory $archive | Out-Null
           $sources=@(
             @{id='15557654825';run='46782531333';sha='9A5D2AAB55FA345E3B62E24616FFB7984D852CAAC8A5EFF330167A1B1628575C';png=13},
             @{id='15557253000';run='46782907248';sha='0608740844E9B82B6B4F01D36197A8CE035CA7548AF94DB98A277B000218DF0E';png=4}
           )
           foreach($s in $sources){
-            $zip=Join-Path $env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }} ($s.id+'.zip')
+            $zip=Join-Path $env:CLOUD_GUI_ROOT ($s.id+'.zip')
             gh api "repos/school-health-hub/BOGUNON_DESK/actions/artifacts/$($s.id)/zip" > $zip
             if($LASTEXITCODE -ne 0 -or (Get-FileHash $zip).Hash -cne $s.sha){throw 'GUI archive integrity failure'}
-            $extract=Join-Path $env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }} ('extract-'+$s.id)
+            $extract=Join-Path $env:CLOUD_GUI_ROOT ('extract-'+$s.id)
             Expand-Archive $zip $extract
             $files=@(Get-ChildItem $extract -File)
             $png=@($files|Where-Object Extension -eq '.png')
@@ -261,28 +261,35 @@ jobs:
           $ErrorActionPreference='Stop'
           $existing=@(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue|Where-Object {$_.DisplayName -like 'BOGUNON*'})
           if($existing.Count -ne 0){throw 'Existing installation detected; refusing changes'}
-          $installer=@(Get-ChildItem "$env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }}/download/package" -Recurse -File -Filter '*Setup*.exe')
+          $installer=@(Get-ChildItem "$env:CLOUD_GUI_ROOT/download/package" -Recurse -File -Filter '*Setup*.exe')
           if($installer.Count -ne 1 -or (Get-FileHash $installer[0].FullName).Hash -cne '7FE84F31DB4F94439B3A4CA6E76CB9B820AE6AA3163DD3B8B56BD6E89793CA7A'){throw 'NSIS integrity mismatch'}
-          $target=Join-Path $env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }} 'installed'
+          $target=Join-Path $env:CLOUD_GUI_ROOT 'installed'
           $p=Start-Process -FilePath $installer[0].FullName -ArgumentList @('/S',"/D=$target") -PassThru
           if(-not $p.WaitForExit(180000)){throw 'Isolated installer timeout; no unrelated process cleanup'}
           if($p.ExitCode -ne 0){throw 'NSIS install failure'}
+          if(-not (Test-Path $target)){
+            $entry=@(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue|Where-Object {$_.DisplayName -eq 'BOGUNON DESK'})
+            if($entry.Count -ne 1 -or -not $entry[0].InstallLocation){throw 'Cannot identify isolated new installation'}
+            $target=[IO.Path]::GetFullPath($entry[0].InstallLocation)
+            $allowed=[IO.Path]::GetFullPath($env:LOCALAPPDATA).TrimEnd([char]92)+[char]92
+            if(-not $target.StartsWith($allowed,[StringComparison]::OrdinalIgnoreCase)){throw 'Installer location outside fresh runner local profile'}
+          }
           $asar=@(Get-ChildItem $target -Recurse -File -Filter app.asar)
           $exe=@(Get-ChildItem $target -File -Filter '*.exe'|Where-Object {$_.Name -notlike '*Uninstall*'})
           if($asar.Count -ne 1 -or $exe.Count -ne 1){throw 'Installed layout missing'}
           "RELEASE_GATE_INSTALLER=$($installer[0].FullName)" >> $env:GITHUB_ENV
-          "RELEASE_GATE_INSTALL_${{ env.CLOUD_GUI_ROOT }}=$target" >> $env:GITHUB_ENV
+          "RELEASE_GATE_INSTALL_ROOT=$target" >> $env:GITHUB_ENV
           "RELEASE_GATE_ASAR=$($asar[0].FullName)" >> $env:GITHUB_ENV
           "RELEASE_GATE_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
       - name: Prepare only pinned installed-runtime automation
         run: |
-          npm install --prefix "$env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }}/tools" --ignore-scripts --no-audit --no-fund --no-package-lock @playwright/test@1.64.1 @electron/asar@4.0.1
+          npm install --prefix "$env:CLOUD_GUI_ROOT/tools" --ignore-scripts --no-audit --no-fund --no-package-lock @playwright/test@1.64.1 @electron/asar@4.0.1
           if($LASTEXITCODE -ne 0){throw 'Automation dependency failure'}
-          Copy-Item scripts/qa/release-gate-01.mjs "$env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }}/tools/release-gate-01.mjs"
-          Copy-Item electron-p0/main/update-signature.ts "$env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }}/tools/update-signature.ts"
+          Copy-Item scripts/qa/release-gate-01.mjs "$env:CLOUD_GUI_ROOT/tools/release-gate-01.mjs"
+          Copy-Item electron-p0/main/update-signature.ts "$env:CLOUD_GUI_ROOT/tools/update-signature.ts"
       - name: Actual installed NSIS runtime and Windows signature boundary
         run: |
-          node "$env:CLOUD_GUI_${{ env.CLOUD_GUI_ROOT }}/tools/release-gate-01.mjs"
+          node "$env:CLOUD_GUI_ROOT/tools/release-gate-01.mjs"
           if($LASTEXITCODE -ne 0){throw 'Release gate installation/runtime checks failed'}
       - name: Upload sanitized release evidence only
         if: always()
