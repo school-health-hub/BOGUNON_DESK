@@ -125,10 +125,24 @@ jobs:
           if ($exe.Count -ne 1) { throw 'Expected one product executable' }
           "CLOUD_GUI_ASAR=$($asar[0].FullName)" >> $env:GITHUB_ENV
           "CLOUD_GUI_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
+      - name: Read prior packaged-launch diagnostics without rerunning a build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/15555464102/zip > "$env:CLOUD_GUI_ROOT/prior.zip"
+          if ($LASTEXITCODE -eq 0) {
+            Expand-Archive "$env:CLOUD_GUI_ROOT/prior.zip" "$env:CLOUD_GUI_ROOT/prior"
+            $prior=Get-Content "$env:CLOUD_GUI_ROOT/prior/RESULT.json" -Raw|ConvertFrom-Json
+            $prior|Select-Object status,environmentOrLaunchError|ConvertTo-Json -Depth 5
+          }
       - name: Install only pinned automation dependencies
         run: |
-          npm install --prefix "$env:CLOUD_GUI_ROOT/tools" --ignore-scripts --no-audit --no-fund --no-package-lock @playwright/test@1.64.1 @electron/asar@4.0.1
+          npm install --prefix "$env:CLOUD_GUI_ROOT/tools" --ignore-scripts --no-audit --no-fund --no-package-lock @playwright/test@1.64.1 @electron/asar@4.0.1 electron@45.2.1
           if ($LASTEXITCODE -ne 0) { throw 'Automation tool installation failed' }
+          Remove-Item Env:ELECTRON_SKIP_BINARY_DOWNLOAD -ErrorAction SilentlyContinue
+          node "$env:CLOUD_GUI_ROOT/tools/node_modules/electron/install.js"
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned fallback Electron unavailable; no product build' }
+          "CLOUD_GUI_FALLBACK_EXE=$env:CLOUD_GUI_ROOT/tools/node_modules/electron/dist/electron.exe" >> $env:GITHUB_ENV
           Copy-Item scripts/qa/cloud-gui-qa-01.mjs "$env:CLOUD_GUI_ROOT/tools/cloud-gui-qa-01.mjs"
       - name: Actual immutable Windows Electron GUI with isolated synthetic fixtures
         run: |

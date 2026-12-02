@@ -32,7 +32,8 @@ Object.assign(env,{APPDATA:join(root,'appdata'),LOCALAPPDATA:join(root,'localapp
  PORTABLE_EXECUTABLE_FILE:process.env.CLOUD_GUI_PORTABLE,NODE_ENV:'production'});
 await Promise.all(['appdata','localappdata','temp'].map(p=>mkdir(join(root,p),{recursive:true})));
 try{
- app=await _electron.launch({executablePath:process.env.CLOUD_GUI_EXE,env,chromiumSandbox:true,timeout:60000});
+ report.launchMode='lockfile Electron 45.2.1 + unchanged packaged app.asar; not Portable GUI PASS';
+ app=await _electron.launch({executablePath:process.env.CLOUD_GUI_FALLBACK_EXE,args:[process.env.CLOUD_GUI_ASAR],env,chromiumSandbox:true,timeout:60000});
  report.processPid=app.process().pid;
  const paths=await app.evaluate(({app,BrowserWindow})=>({userData:app.getPath('userData'),appData:app.getPath('appData'),sessionData:app.getPath('sessionData'),temp:app.getPath('temp'),
   windows:BrowserWindow.getAllWindows().map(w=>({visible:w.isVisible(),url:w.webContents.getURL().split('/').slice(-3).join('/'),nativeHandle:w.getNativeWindowHandle().toString('hex')}))}));
@@ -72,11 +73,16 @@ try{
   check(palette,'Palette unavailable');
   const dock=palette.locator('.palette-dock-region');await expect(dock).toBeVisible();
   report.dockButtons=await dock.getByRole('button').evaluateAll(b=>b.map(x=>({id:x.dataset.dockItem,label:x.getAttribute('aria-label')??x.title??x.textContent})));
+  await app.evaluate(({shell})=>{globalThis.__cloudExternal=[];shell.openExternal=async url=>{globalThis.__cloudExternal.push(url);};});
   await dock.locator('[data-dock-item="bogunon"]').click();
-  await expect(workspace.getByRole('navigation',{name:'주요 기능'})).toBeVisible();
-  await shot(workspace,'06-dock-workspace');
+  await shot(palette,'06-dock-bogunon');
+  report.bogunonExternal=await app.evaluate(()=>globalThis.__cloudExternal);
+  const folder=dock.locator('[data-dock-item="work-folder"]');await expect(folder).toBeVisible();await folder.click();
+  await expect(palette.getByText(/등록된 업무 폴더가 없습니다/)).toBeVisible();
+  await shot(palette,'06b-dock-folder-unconfigured');
   await dock.locator('[data-dock-item="settings"]').click();
   const settings=workspace.getByRole('dialog',{name:'설정',exact:true});await expect(settings).toBeVisible();
+  check(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().some(w=>w.isVisible()&&!w.webContents.getURL().includes('/palette/'))),'Native settings window not visible');
   await shot(workspace,'07-dock-settings');
   await settings.getByRole('button',{name:'설정 닫기'}).click();
   await expect(dock).toBeVisible();
@@ -120,6 +126,7 @@ try{
   let day=month.getByRole('button',{name:new RegExp(today)});
   if(!await day.count()){day=month.locator('button').filter({hasText:new RegExp('^'+Number(today.slice(-2))+'$')});}
   await day.first().click();
+  await expect(palette.locator('.rose-overlay.is-nonmodal')).toBeVisible();
   await expect(palette.getByText('합성 Google 일정',{exact:false}).first()).toBeVisible();
   await shot(palette,'11-calendar-day-panel');
   report.calendarFixture={today,liveOAuth:false,transport:'synthetic in-memory Main IPC',ui:'original packaged Electron Renderer and Preload'};
@@ -158,7 +165,7 @@ try{
  const desktop=spawnSync('powershell.exe',['-NoProfile','-Command','Add-Type -AssemblyName System.Windows.Forms; Add-Type -AssemblyName System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap($b.Width,$b.Height); $g=[Drawing.Graphics]::FromImage($i); $g.CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size); $i.Save($env:CLOUD_DESKTOP_SHOT); $g.Dispose(); $i.Dispose()'],{env:process.env});
  report.osDesktopCapture=desktop.status===0?'PASS':'NOT RUN: interactive desktop capture unavailable';
  report.nativeWindows=await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().map(w=>({visible:w.isVisible(),nativeHandle:w.getNativeWindowHandle().toString('hex'),url:w.webContents.getURL().split('/').slice(-3).join('/')})));
-}catch(e){report.environmentOrLaunchError=String(e.message).slice(0,800);process.exitCode=1;}
+}catch(e){report.environmentOrLaunchError=String(e.message).slice(0,800);console.log(JSON.stringify({environmentOrLaunchError:report.environmentOrLaunchError}));process.exitCode=1;}
 finally{
  if(app){try{await app.close();report.cleanup='normal app.close requested';}catch{report.cleanup='FAIL normal close';process.exitCode=1;}}
  if(app?.process()?.pid){
