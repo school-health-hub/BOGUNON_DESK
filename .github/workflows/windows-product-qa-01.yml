@@ -4,14 +4,14 @@ on:
   push:
     branches:
       - codex/windows-product-qa-01
-    paths: [.github/workflows/windows-product-qa-01.yml]
+    paths: [.github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs]
 
 permissions:
   contents: read
 
 jobs:
   package:
-    if: github.repository == 'school-health-hub/BOGUNON_DESK'
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && !contains(github.event.head_commit.message, '[cloud-gui-only]')
     runs-on: windows-2022
     timeout-minutes: 120
     env:
@@ -70,3 +70,75 @@ jobs:
             release-electron-p0/RC-BUILD-RESULT.json
           retention-days: 7
           if-no-files-found: error
+
+
+  cloud-gui:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && contains(github.event.head_commit.message, '[cloud-gui-only]')
+    runs-on: windows-2022
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify immutable product and prepare cloud-only profile
+        run: |
+          $ErrorActionPreference='Stop'
+          git diff --exit-code 1d2069bd7d5379e16b2c6305d06d95e5f049dae2 HEAD -- electron-p0 src src-tauri tools config package.json package-lock.json
+          if ($LASTEXITCODE -ne 0 -or (git status --porcelain)) { throw 'Product changed or checkout dirty' }
+          $root=Join-Path $env:RUNNER_TEMP "cloud-gui-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          New-Item -ItemType Directory "$root/evidence","$root/download","$root/outer","$root/runtime","$root/tools"|Out-Null
+          "CLOUD_GUI_ROOT=$root" >> $env:GITHUB_ENV
+          "CLOUD_GUI_RUNTIME=$root/runtime" >> $env:GITHUB_ENV
+      - name: Download existing verified Portable without rebuilding
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $zip=Join-Path $env:CLOUD_GUI_ROOT 'download/artifact.zip'
+          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/15554375057/zip > $zip
+          if ($LASTEXITCODE -ne 0) { throw 'Existing artifact unavailable; no automatic rebuild' }
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -cne '865142C1C38A9F0EA397B8C871D5A14F9BCED48EC769EB108757F40ED8EEA664') { throw 'Artifact ZIP digest mismatch' }
+          Expand-Archive -LiteralPath $zip -DestinationPath "$env:CLOUD_GUI_ROOT/download/package"
+          $portable=@(Get-ChildItem "$env:CLOUD_GUI_ROOT/download/package" -Recurse -File -Filter '*.exe' | Where-Object {$_.Name -notlike '*Setup*'})
+          if ($portable.Count -ne 1 -or (Get-FileHash $portable[0].FullName -Algorithm SHA256).Hash -cne '8348A3162D764397165ED45C1AA3D985BF87D02336C21D1B4CCF71EBA0494C92') { throw 'Portable hash mismatch' }
+          "CLOUD_GUI_PORTABLE=$($portable[0].FullName)" >> $env:GITHUB_ENV
+          & 7z x $portable[0].FullName "-o$env:CLOUD_GUI_ROOT/outer" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Portable extraction failed' }
+          $inner=@(Get-ChildItem "$env:CLOUD_GUI_ROOT/outer" -Recurse -File -Filter '*.7z')
+          if ($inner.Count -ne 1) { throw 'Expected one embedded Portable payload' }
+          & 7z x $inner[0].FullName "-o$env:CLOUD_GUI_ROOT/runtime" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Portable payload extraction failed' }
+          $asar=@(Get-ChildItem "$env:CLOUD_GUI_ROOT/runtime" -Recurse -File -Filter app.asar)
+          if ($asar.Count -ne 1) { throw 'Expected one app.asar' }
+          $appRoot=Split-Path (Split-Path $asar[0].FullName -Parent) -Parent
+          $exe=@(Get-ChildItem $appRoot -File -Filter '*.exe' | Where-Object {$_.Name -notlike '*Uninstall*'})
+          if ($exe.Count -ne 1) { throw 'Expected one product executable' }
+          "CLOUD_GUI_ASAR=$($asar[0].FullName)" >> $env:GITHUB_ENV
+          "CLOUD_GUI_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
+      - name: Install only pinned automation dependencies
+        run: |
+          npm install --prefix "$env:CLOUD_GUI_ROOT/tools" --ignore-scripts --no-audit --no-fund --no-package-lock @playwright/test@1.64.1 @electron/asar@4.0.1
+          if ($LASTEXITCODE -ne 0) { throw 'Automation tool installation failed' }
+          Copy-Item scripts/qa/cloud-gui-qa-01.mjs "$env:CLOUD_GUI_ROOT/tools/cloud-gui-qa-01.mjs"
+      - name: Actual immutable Windows Electron GUI with isolated synthetic fixtures
+        run: |
+          node "$env:CLOUD_GUI_ROOT/tools/cloud-gui-qa-01.mjs"
+          if ($LASTEXITCODE -ne 0) { throw 'See independent GUI results; do not claim Windows PASS' }
+      - name: Upload synthetic screenshots and sanitized results only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cloud-gui-qa-01-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.CLOUD_GUI_ROOT }}/evidence/
+          retention-days: 14
+          if-no-files-found: warn
