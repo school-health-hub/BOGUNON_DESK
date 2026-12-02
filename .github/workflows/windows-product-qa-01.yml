@@ -5,7 +5,7 @@ on:
     branches:
       - codex/windows-product-qa-01
       - codex/google-oauth-product-final-01
-    paths: [.github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs, scripts/qa/release-gate-01.mjs, scripts/qa/google-oauth-product-final-01.mjs, scripts/qa/google-oauth-product-final-01.test.mjs]
+    paths: [.github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs, scripts/qa/release-gate-01.mjs, scripts/qa/google-oauth-product-final-01.mjs, scripts/qa/google-oauth-product-final-01.test.mjs, scripts/qa/google-oauth-runtime-qa-01.mjs]
 
 permissions:
   contents: read
@@ -338,7 +338,7 @@ jobs:
 
 
   google-oauth-contract:
-    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/codex/google-oauth-product-final-01'
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/codex/google-oauth-product-final-01' && !contains(github.event.head_commit.message, '[oauth-runtime-only]')
     runs-on: windows-2022
     timeout-minutes: 10
     outputs:
@@ -475,3 +475,115 @@ jobs:
           path: ${{ env.GOOGLE_PRODUCT_ROOT }}/export/
           retention-days: 14
           if-no-files-found: error
+
+
+  google-oauth-runtime:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/codex/google-oauth-product-final-01' && contains(github.event.head_commit.message, '[oauth-runtime-only]')
+    runs-on: windows-2022
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Prepare isolated runtime inspection with no product build
+        run: |
+          $ErrorActionPreference='Stop'
+          if(([double](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 1.5){throw 'Runner RAM below single Electron QA threshold'}
+          $root=Join-Path $env:RUNNER_TEMP "google-runtime-$env:GITHUB_RUN_ID"
+          New-Item -ItemType Directory "$root/private","$root/preserve","$root/evidence","$root/tools"|Out-Null
+          "GOOGLE_RUNTIME_ROOT=$root" >> $env:GITHUB_ENV
+      - name: Download and preserve the exact encrypted artifact envelope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $zip=Join-Path $env:GOOGLE_RUNTIME_ROOT 'preserve/original-encrypted-artifact.zip'
+          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/15565121432/zip > $zip
+          if($LASTEXITCODE -ne 0){throw 'Approved artifact unavailable'}
+          $hash=(Get-FileHash $zip).Hash
+          if($hash -cne '13F32077510EC98F2B52B26976589163E1D76EB8AF784FDD2D29A057817EFB52'){throw 'Original encrypted artifact digest mismatch'}
+          @{originalArtifactId=15565121432;originalRunId=46790952665;sourceSha='1d2069bd7d5379e16b2c6305d06d95e5f049dae2';sha256=$hash;bytes=(Get-Item $zip).Length;originalExpiresUtc='2026-12-16T02:53:23Z';copiedAtUtc=(Get-Date).ToUniversalTime().ToString('o');contents='original encrypted envelope only; no decrypted EXE/config/profile'}|ConvertTo-Json|Set-Content "$env:GOOGLE_RUNTIME_ROOT/preserve/PRESERVATION.json"
+      - name: Extend encrypted evidence retention without exposing installers
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: google-oauth-runtime-preserved-${{ github.run_id }}
+          path: ${{ env.GOOGLE_RUNTIME_ROOT }}/preserve/
+          retention-days: 90
+          compression-level: 0
+          if-no-files-found: error
+      - name: Decrypt existing candidates with approved secret and check exact hashes
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $ErrorActionPreference='Stop'
+          Expand-Archive "$env:GOOGLE_RUNTIME_ROOT/preserve/original-encrypted-artifact.zip" "$env:GOOGLE_RUNTIME_ROOT/private/envelope"
+          $enc=Join-Path $env:GOOGLE_RUNTIME_ROOT 'private/envelope/candidates.zip.bogc'
+          $sum=Get-Content "$env:GOOGLE_RUNTIME_ROOT/private/envelope/ENCRYPTED-SHA256SUMS.txt" -Raw
+          if($sum -notmatch '^([a-fA-F0-9]{64})  candidates\.zip\.bogc\s*$'){throw 'Invalid ciphertext checksum manifest'}
+          if((Get-FileHash $enc).Hash -ine $Matches[1]){throw 'Ciphertext checksum mismatch'}
+          node scripts/qa/google-oauth-product-final-01.mjs decrypt $enc "$env:GOOGLE_RUNTIME_ROOT/private/candidates.zip"
+          if($LASTEXITCODE -ne 0){throw 'Authenticated decryption failed; no bypass'}
+          Expand-Archive "$env:GOOGLE_RUNTIME_ROOT/private/candidates.zip" "$env:GOOGLE_RUNTIME_ROOT/private/candidates"
+          $expected=@(
+            @{file='BOGUNON-DESK-2.0.0-beta.16-win-x64.exe';bytes=196067068;sha256='7E619C76350BC2E6345AE5406E1303EFFA389C9184F09B99C9C58F32566CF025';kind='PORTABLE'},
+            @{file='BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe';bytes=214972617;sha256='DFF5C8BCBAC2D8AA593D2EC8FB084613E000656C1C4A013C5A81C17916E50DCA';kind='NSIS'}
+          )
+          if(@(Get-ChildItem "$env:GOOGLE_RUNTIME_ROOT/private/candidates" -File).Count -ne 2){throw 'Unexpected candidate file count'}
+          foreach($item in $expected){
+            $path=Join-Path $env:GOOGLE_RUNTIME_ROOT ('private/candidates/'+$item.file)
+            if((Get-Item $path).Length -ne $item.bytes -or (Get-FileHash $path).Hash -cne $item.sha256){throw 'Approved candidate hash/size mismatch'}
+            $item.result='PASS'
+            "GOOGLE_RUNTIME_$($item.kind)=$path" >> $env:GITHUB_ENV
+          }
+          $expected|ConvertTo-Json|Set-Content "$env:GOOGLE_RUNTIME_ROOT/evidence/CANDIDATE-VERIFY.json"
+          $expected|ConvertTo-Json -Compress|Write-Host
+      - name: Inspect both actual embedded payloads without executing the installer
+        run: |
+          $ErrorActionPreference='Stop'
+          foreach($kind in @('PORTABLE','NSIS')){
+            $file=[Environment]::GetEnvironmentVariable("GOOGLE_RUNTIME_$kind")
+            $outer=Join-Path $env:GOOGLE_RUNTIME_ROOT "private/$kind-outer"
+            $payload=Join-Path $env:GOOGLE_RUNTIME_ROOT "private/$kind-payload"
+            & 7z x $file "-o$outer" -y|Out-Null
+            if($LASTEXITCODE -ne 0){throw 'Existing EXE extraction failed'}
+            $inner=@(Get-ChildItem $outer -Recurse -File -Filter '*.7z')
+            if($inner.Count -ne 1){throw 'Expected exactly one x64 embedded application archive'}
+            & 7z x $inner[0].FullName "-o$payload" -y|Out-Null
+            if($LASTEXITCODE -ne 0){throw 'Embedded application extraction failed'}
+            $asar=@(Get-ChildItem $payload -Recurse -File -Filter app.asar)
+            if($asar.Count -ne 1){throw 'Expected one embedded ASAR'}
+            "GOOGLE_RUNTIME_$($kind)_ASAR=$($asar[0].FullName)" >> $env:GITHUB_ENV
+            if($kind -eq 'PORTABLE'){
+              $appRoot=Split-Path (Split-Path $asar[0].FullName -Parent) -Parent
+              $exe=@(Get-ChildItem $appRoot -File -Filter '*.exe'|Where-Object {$_.Name -notlike '*Uninstall*'})
+              if($exe.Count -ne 1){throw 'Expected one original packaged application executable'}
+              "GOOGLE_RUNTIME_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
+              "GOOGLE_RUNTIME_PORTABLE_ROOT=$payload" >> $env:GITHUB_ENV
+            }
+          }
+      - name: Install only pinned inspection automation dependencies
+        run: |
+          npm install --prefix "$env:GOOGLE_RUNTIME_ROOT/tools" --ignore-scripts --no-audit --no-fund --no-package-lock @playwright/test@1.64.1 @electron/asar@4.0.1
+          if($LASTEXITCODE -ne 0){throw 'Inspection tools unavailable'}
+          Copy-Item scripts/qa/google-oauth-runtime-qa-01.mjs "$env:GOOGLE_RUNTIME_ROOT/tools/google-oauth-runtime-qa-01.mjs"
+      - name: Inspect real payload ASAR and actual isolated product configuration startup
+        run: |
+          node "$env:GOOGLE_RUNTIME_ROOT/tools/google-oauth-runtime-qa-01.mjs"
+          if($LASTEXITCODE -ne 0){throw 'See isolated runtime result; no live OAuth PASS claimed'}
+      - name: Upload only sanitized runtime evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: google-oauth-runtime-evidence-${{ github.run_id }}
+          path: ${{ env.GOOGLE_RUNTIME_ROOT }}/evidence/
+          retention-days: 90
+          if-no-files-found: warn
