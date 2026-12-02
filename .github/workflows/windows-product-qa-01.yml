@@ -355,8 +355,12 @@ jobs:
         shell: pwsh
         run: |
           git diff --exit-code cd766624f8e181043773967f95285c7935f3afa2 HEAD -- scripts/qa/google-oauth-product-final-01.mjs scripts/qa/google-oauth-product-final-01.test.mjs
-          if($LASTEXITCODE -ne 0){throw 'Support code changed: focused tests must be revalidated'}
-          'Reused 4 PASS from Windows run 46787329756; helper and tests unchanged.' >> $env:GITHUB_STEP_SUMMARY
+          if($LASTEXITCODE -eq 0){
+            'Reused 4 PASS from Windows run 46787329756; helper and tests unchanged.' >> $env:GITHUB_STEP_SUMMARY
+          }else{
+            node --test scripts/qa/google-oauth-product-final-01.test.mjs
+            if($LASTEXITCODE -ne 0){throw 'Changed private-input support tests failed'}
+          }
       - name: Check private input availability without printing values
         id: readiness
         shell: pwsh
@@ -454,6 +458,7 @@ jobs:
             @{file=$_.Name;bytes=$_.Length;sha256=(Get-FileHash $_.FullName).Hash;sourceSha=$env:PRODUCT_SOURCE_SHA;controllerSha=$env:GITHUB_SHA;liveOAuth='NOT RUN'}
           })
           $records|ConvertTo-Json|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/CANDIDATES.json"
+          $records|ConvertTo-Json -Compress|Write-Host
           $records|ForEach-Object{$_.sha256+'  '+$_.file}|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/SHA256SUMS.txt"
           Compress-Archive -Path $files.FullName -DestinationPath "$env:GOOGLE_PRODUCT_ROOT/private/candidates.zip"
       - name: Encrypt private candidates and verify decryption in memory
