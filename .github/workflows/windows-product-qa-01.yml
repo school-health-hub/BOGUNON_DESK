@@ -129,10 +129,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/15557462009/zip > "$env:CLOUD_GUI_ROOT/prior.zip"
+          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/15557654825/zip > "$env:CLOUD_GUI_ROOT/prior.zip"
           if ($LASTEXITCODE -eq 0) {
             Expand-Archive "$env:CLOUD_GUI_ROOT/prior.zip" "$env:CLOUD_GUI_ROOT/prior"
-            if(Test-Path "$env:CLOUD_GUI_ROOT/prior/RESULT.json") { $prior=Get-Content "$env:CLOUD_GUI_ROOT/prior/RESULT.json" -Raw|ConvertFrom-Json; $prior|Select-Object status,environmentOrLaunchError|ConvertTo-Json -Depth 5 }
+            if(Test-Path "$env:CLOUD_GUI_ROOT/prior/RESULT.json") { $prior=Get-Content "$env:CLOUD_GUI_ROOT/prior/RESULT.json" -Raw|ConvertFrom-Json; $prior|Select-Object controllerSha,status,steps,cleanup,residualProcesses,environmentOrLaunchError|ConvertTo-Json -Depth 8 }
             Get-ChildItem "$env:CLOUD_GUI_ROOT/prior" -File | Select-Object -ExpandProperty Name
           }
       - name: Install only pinned automation dependencies
@@ -141,6 +141,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Automation tool installation failed' }
           Copy-Item scripts/qa/cloud-gui-qa-01.mjs "$env:CLOUD_GUI_ROOT/tools/cloud-gui-qa-01.mjs"
       - name: Actual immutable Windows Electron GUI with isolated synthetic fixtures
+        env:
+          CLOUD_GUI_FOCUS: update-card
         run: |
           node "$env:CLOUD_GUI_ROOT/tools/cloud-gui-qa-01.mjs"
           if ($LASTEXITCODE -ne 0) { throw 'See independent GUI results; do not claim Windows PASS' }

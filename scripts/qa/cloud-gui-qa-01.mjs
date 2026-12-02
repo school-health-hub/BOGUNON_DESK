@@ -9,12 +9,13 @@ const root=resolve(process.env.CLOUD_GUI_ROOT),out=join(root,'evidence');
 const source='1d2069bd7d5379e16b2c6305d06d95e5f049dae2';
 const report={controllerSha:process.env.GITHUB_SHA,productSourceSha:source,runner:process.platform,
   realElectron:true,packageRebuilt:false,liveGoogleOAuth:'NOT RUN',schoolPcPid39536:'NOT RUN: no school-PC connection',steps:[],fixtures:'Main in-memory synthetic Calendar/Update IPC; original Renderer/Preload, no tokens',cleanup:'NOT RUN'};
+const updateOnly=process.env.CLOUD_GUI_FOCUS==='update-card';
 let app,workspace,palette;
 await mkdir(out,{recursive:true});
 const check=(v,m)=>{if(!v)throw Error(m);};
 const contained=(base,p)=>{const r=relative(base,p);return r&&!r.startsWith('..')&&!isAbsolute(r);};
 async function shot(page,name){await page.screenshot({path:join(out,name+'.png')});}
-async function step(name,fn){try{await fn();report.steps.push({name,result:'PASS'});console.log(JSON.stringify({step:name,result:'PASS'}));}catch(e){
+async function step(name,fn){if(updateOnly&&name!=='update-card'){report.steps.push({name,result:'NOT RUN',reason:'Reused original product GUI PASS from run46782531333'});return;}try{await fn();report.steps.push({name,result:'PASS'});console.log(JSON.stringify({step:name,result:'PASS'}));}catch(e){
  report.steps.push({name,result:'FAIL',detail:String(e.message).slice(0,500)});console.log(JSON.stringify(report.steps.at(-1)));
  if(workspace&&!workspace.isClosed())await shot(workspace,'failure-'+name).catch(()=>{});
 }}
@@ -26,6 +27,7 @@ report.portableSha256='8348A3162D764397165ED45C1AA3D985BF87D02336C21D1B4CCF71EBA
 const id=randomUUID(),profile=join(root,'profile');
 await mkdir(join(root,'synthetic-folder'),{recursive:true});
 await mkdir(profile,{recursive:true});
+if(updateOnly){const settings=join(profile,'test-runs',id,'user-data','poc-settings');await mkdir(settings,{recursive:true});await writeFile(join(settings,'onboarding.json'),JSON.stringify({version:1,completed:true}));report.reusedGuiRun=46782531333;}
 const env={};
 for(const k of ['PATH','SystemRoot','WINDIR','COMSPEC','PATHEXT','USERPROFILE','HOMEDRIVE','HOMEPATH','PROCESSOR_ARCHITECTURE','NUMBER_OF_PROCESSORS'])if(process.env[k])env[k]=process.env[k];
 Object.assign(env,{APPDATA:join(root,'appdata'),LOCALAPPDATA:join(root,'localappdata'),TEMP:join(root,'temp'),TMP:join(root,'temp'),
@@ -135,9 +137,10 @@ try{
   await palette.keyboard.press('Escape');
  });
  await step('update-card',async()=>{
+  const original=await workspace.evaluate(()=>window.electronP0.updates.status());report.originalPortableUpdatePhase=original.phase;check(original.phase==='unavailable','Portable update gate was not disabled');
   await app.evaluate(async({app,BrowserWindow,ipcMain})=>{
-   const {join}=await import('node:path');const{pathToFileURL}=await import('node:url');
-   const w=new BrowserWindow({width:440,height:650,show:true,title:'CLOUD-GUI-QA-01 update fixture',webPreferences:{preload:join(app.getAppPath(),'preload','update-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});
+   
+   const w=new BrowserWindow({width:440,height:650,show:true,title:'CLOUD-GUI-QA-01 update fixture',webPreferences:{preload:app.getAppPath()+'/preload/update-preload.cjs',sandbox:true,contextIsolation:true,nodeIntegration:false}});
    globalThis.__cloudUpdateWindow=w;
    let state={phase:'available',currentVersion:'2.0.0-beta.16',nextVersion:'2.0.0-beta.17',notes:'- 합성 업데이트 카드 검증',installSupported:false};
    const publish=()=>{w.webContents.send('p0:update:state',state);return state;};
@@ -147,7 +150,7 @@ try{
    handle('cancel',()=>{state={...state,phase:'available',progress:undefined};return publish();});
    handle('install',()=>{throw Error('Installer forbidden in fixture');});
    ipcMain.on('p0:update:dismiss',e=>{if(e.sender===w.webContents)w.hide();});
-   await w.loadURL(pathToFileURL(join(app.getAppPath(),'renderer','update','index.html')).href);
+   await w.loadFile(app.getAppPath()+'/renderer/update/index.html');
   });
   const update=await app.waitForEvent('window',{predicate:p=>p.url().includes('/update/'),timeout:15000}).catch(()=>app.windows().find(p=>p.url().includes('/update/')));
   check(update,'Update fixture window unavailable');
@@ -160,6 +163,7 @@ try{
   await expect(update.getByRole('button',{name:'업데이트 받기',exact:true})).toBeVisible();
   await shot(update,'14-update-cancelled');
   await update.getByRole('button',{name:'나중에 하기'}).click();
+  check(await app.evaluate(()=>globalThis.__cloudUpdateWindow.isVisible())===false,'Update fixture did not hide');
   report.updateFixture={download:'simulated state only; no external download',install:'NOT RUN / blocked',renderer:'original package'};
  });
  // Capture the real runner desktop as distinct evidence from renderer screenshots.
