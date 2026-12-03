@@ -445,7 +445,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 120
     env:
-      PRODUCT_SOURCE_SHA: ${{ contains(github.event.head_commit.message, '[work-folder-candidate-only]') && 'd24cbb6db6ca3772de0f66748429ec2f2b89998b' || ((contains(github.event.head_commit.message, '[google-create-fix-only]') || contains(github.event.head_commit.message, '[official-calendar-only]') || contains(github.event.head_commit.message, '[bogunon-calendar-only]')) && github.sha || '1d2069bd7d5379e16b2c6305d06d95e5f049dae2') }}
+      PRODUCT_SOURCE_SHA: ${{ contains(github.event.head_commit.message, '[work-folder-candidate-only]') && github.sha || ((contains(github.event.head_commit.message, '[google-create-fix-only]') || contains(github.event.head_commit.message, '[official-calendar-only]') || contains(github.event.head_commit.message, '[bogunon-calendar-only]')) && github.sha || '1d2069bd7d5379e16b2c6305d06d95e5f049dae2') }}
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
@@ -461,7 +461,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: ${{ contains(github.event.head_commit.message, '[work-folder-candidate-only]') && 'd24cbb6db6ca3772de0f66748429ec2f2b89998b' || ((contains(github.event.head_commit.message, '[google-create-fix-only]') || contains(github.event.head_commit.message, '[official-calendar-only]') || contains(github.event.head_commit.message, '[bogunon-calendar-only]')) && github.sha || '1d2069bd7d5379e16b2c6305d06d95e5f049dae2') }}
+          ref: ${{ contains(github.event.head_commit.message, '[work-folder-candidate-only]') && github.sha || ((contains(github.event.head_commit.message, '[google-create-fix-only]') || contains(github.event.head_commit.message, '[official-calendar-only]') || contains(github.event.head_commit.message, '[bogunon-calendar-only]')) && github.sha || '1d2069bd7d5379e16b2c6305d06d95e5f049dae2') }}
           path: product
           fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020

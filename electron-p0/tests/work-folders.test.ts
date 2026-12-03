@@ -1,15 +1,15 @@
 import {afterEach,it,expect,vi} from 'vitest';
-import {mkdtemp,mkdir,readFile,writeFile,rm,symlink,chmod,readdir} from 'node:fs/promises';
+import {mkdtemp,mkdir,readFile,writeFile,rm,symlink,chmod,readdir,realpath} from 'node:fs/promises';
 import {join} from 'node:path';import {tmpdir} from 'node:os';
 import {readFileSync} from 'node:fs';import {runInNewContext} from 'node:vm';import ts from 'typescript';
 import {WorkFoldersStore,validateWorkFolders,inspectLocalFolder,localFolderPath,FolderError} from '../main/work-folders';
 import {createWorkFolderHandlers,validateMemoUrl} from '../main/work-folders-ipc';
 const roots:string[]=[];
-async function root(){const p=await mkdtemp(join(tmpdir(),'desk-folders-'));roots.push(p);return p;}
+async function root(){const p=await mkdtemp(join(await realpath(tmpdir()),'desk-folders-'));roots.push(p);return p;}
 afterEach(async()=>{vi.restoreAllMocks();for(const path of roots.splice(0))await rm(path,{recursive:true,force:true});});
 const url='file:///renderer/index.html',frame={},contents={mainFrame:frame,getURL:()=>url},event={sender:contents,senderFrame:frame};
 async function setup(){const d=await root(),a=join(d,'합성 업무'),b=join(d,'합성 활동'),storage=join(d,'store');await mkdir(a);await mkdir(b);const store=new WorkFoldersStore(storage),pick=vi.fn(async():Promise<string|undefined>=>a),openPath=vi.fn(async()=>''),openExternal=vi.fn(async(_url:string)=>{}),confirmRemove=vi.fn(async()=>true);const h=createWorkFolderHandlers(contents,url,store,{pick,openPath,openExternal,confirmRemove});return {d,a,b,storage,store,pick,openPath,openExternal,confirmRemove,h};}
-async function data<T>(result:Promise<{ok:true;data:T}|{ok:false;error:unknown}>){const r=await result;expect(r.ok).toBe(true);if(!r.ok)throw Error();return r.data;}
+async function data<T>(result:Promise<{ok:true;data:T}|{ok:false;error:unknown}>){const r=await result;expect(r.ok,r.ok?'success':JSON.stringify(r.error)).toBe(true);if(!r.ok)throw Error();return r.data;}
 it('preserves the original twelve favorites/name/order contract through CRUD, restart and confirmed removal',async()=>{
  const c=await setup();expect((await data(c.h.load(event))).favorites).toEqual([]);let state=await data(c.h.pick(event,{expectedRevision:0}));expect(state!.revision).toBe(1);const id=state!.favorites[0].id;expect(state!.favorites[0]).toMatchObject({path:c.a,name:'합성 업무',available:true});
  c.pick.mockResolvedValue(c.b);state=await data(c.h.pick(event,{expectedRevision:1}));const second=state!.favorites[1].id;state=await data(c.h.rename(event,{id,name:'  검진 업무  ',expectedRevision:2}));expect(state!.favorites[0].name).toBe('검진 업무');state=await data(c.h.reorder(event,{ids:[second,id],expectedRevision:3}));expect(state!.favorites.map(f=>f.id)).toEqual([second,id]);
