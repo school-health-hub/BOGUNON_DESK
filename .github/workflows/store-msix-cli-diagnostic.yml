@@ -1,0 +1,30 @@
+name: MSIX remaining CLI exit-code diagnosis
+on:
+  push:
+    branches: [feature/msix-store-no-finance-01]
+    paths: [.github/workflows/store-msix-cli-diagnostic.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  remaining-cli:
+    runs-on: windows-11-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: ./scripts/qa/store-msix-cli-diagnostic.ps1
+      - if: always() && env.STORE_CLI_DIAG_ROOT != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: store-msix-cli-diagnostic-${{ github.run_id }}
+          path: ${{ env.STORE_CLI_DIAG_ROOT }}/evidence/
+          retention-days: 90
