@@ -130,7 +130,9 @@ it('preserves existing Google edit/delete ETags and explicit confirmation', asyn
   expect(submit.mock.calls[0]![0]).toMatchObject({ action: 'patch', calendarId: 'qa-calendar', eventId: 'server-event', etag: '"server-v1"', draft: { title: 'Edited synthetic' } });
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Google 일정 저장' })).toBeNull());
   fireEvent.click(screen.getAllByRole('button', { name: /Google · .*Synthetic event/ })[0]!);
-  fireEvent.click(screen.getByRole('button', { name: 'Google 일정 삭제' }));
+  const deleteButton = await screen.findByRole('button', { name: 'Google 일정 삭제' });
+  fixture.confirm.mockClear();
+  fireEvent.click(deleteButton);
   await waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
   expect(submit.mock.calls[1]![0]).toMatchObject({ action: 'delete', calendarId: 'qa-calendar', eventId: 'server-event', etag: '"server-v1"' });
   expect(fixture.confirm).toHaveBeenCalledOnce(); expect(fixture.save).not.toHaveBeenCalled();

@@ -4,6 +4,9 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { GoogleCalendarSettings } from '../renderer/google-calendar/GoogleCalendarSettings';
 import { GoogleCalendarRuntime } from '../renderer/google-calendar/GoogleCalendarRuntime';
 import type { GoogleCalendarStatus } from '../google-calendar-protocol';
+vi.mock('../../src/dashboard/WidgetSessionContext', () => ({
+  useWidgetSession: () => ({ now: new Date('2026-12-01T00:00:00Z') }),
+}));
 const state = (phase: GoogleCalendarStatus['phase'], reason: GoogleCalendarStatus['reason'] = null): GoogleCalendarStatus =>
   ({ phase, reason, email: phase === 'connected' ? 'synthetic@example.test' : null });
 function fixture() {
