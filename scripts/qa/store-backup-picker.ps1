@@ -2,26 +2,33 @@ param([Parameter(Mandatory=$true)][string]$Title,[Parameter(Mandatory=$true)][st
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
-$deadline=(Get-Date).AddSeconds(35)
-$dialog=$null
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type @'
+using System;using System.Runtime.InteropServices;
+public static class BackupPickerFocus{
+ [DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();
+ [DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);
+}
+'@
+$deadline=(Get-Date).AddSeconds(35);$dialog=$null
 while((Get-Date) -lt $deadline){
  $condition=[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,$Title)
  $dialog=[Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
- if($dialog){break}
+ if($dialog -and $dialog.Current.NativeWindowHandle -ne 0){break}
  Start-Sleep -Milliseconds 250
 }
-if(!$dialog){throw 'QA file dialog not found'}
-$controlDeadline=(Get-Date).AddSeconds(15)
-$chosen=$null
-while((Get-Date) -lt $controlDeadline){
-$edits=$dialog.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Edit))
-foreach($edit in $edits){if($edit.Current.AutomationId -eq '1001' -or $edit.Current.Name -match 'File name'){$chosen=$edit;break}}
-if($chosen){break};Start-Sleep -Milliseconds 250
-}
-if(!$chosen){throw 'QA file-name control not found'}
-$value=$chosen.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
-$value.SetValue($FilePath)
-$button=$dialog.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'1'))
-if(!$button){throw 'QA file dialog primary button not found'}
-$button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
-@{status='PASS';scope='ACTUAL WINDOWS FILE PICKER UI AUTOMATION';title=$Title}|ConvertTo-Json -Compress
+if(!$dialog -or $dialog.Current.NativeWindowHandle -eq 0){throw 'QA exact file dialog not identified'}
+$handle=[IntPtr]$dialog.Current.NativeWindowHandle
+[BackupPickerFocus]::SetForegroundWindow($handle)|Out-Null
+Start-Sleep -Milliseconds 300
+if([BackupPickerFocus]::GetForegroundWindow() -ne $handle){throw 'QA file dialog is not foreground; no keyboard input sent'}
+# The common Windows file dialog exposes the File name mnemonic even when its
+# editable shell host is not enumerated by UIAutomation ValuePattern.
+[Windows.Forms.SendKeys]::SendWait('%n')
+[Windows.Forms.SendKeys]::SendWait('^a')
+if($FilePath -match '[+^%~(){}\[\]]'){throw 'QA fixture path needs unsupported SendKeys escaping'}
+[Windows.Forms.SendKeys]::SendWait($FilePath)
+Start-Sleep -Milliseconds 250
+if([BackupPickerFocus]::GetForegroundWindow() -ne $handle){throw 'QA file dialog focus changed'}
+[Windows.Forms.SendKeys]::SendWait('{ENTER}')
+@{status='PASS';scope='ACTUAL IDENTIFIED WINDOWS FILE DIALOG KEYBOARD INPUT';title=$Title}|ConvertTo-Json -Compress
