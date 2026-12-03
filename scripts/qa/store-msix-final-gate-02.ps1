@@ -13,6 +13,8 @@ Set-Acl -LiteralPath $private -AclObject $acl
 $thumb=$null;$registered=$false;$packageFullName=$null
 $result=@{verdict='HOLD';controllerSha=$env:GITHUB_SHA;productSource='19816a6f13ff3e0659b0ce8f301ee0f93a5ce522';signing='NOT RUN';install='NOT RUN';runtime='NOT RUN';reinstall='NOT RUN';versionUpdate='NOT RUN';nativeCliExecution='NOT RUN';ocrExecution='NOT RUN'}
 try{
+ # Appx on Server2022 requires Windows PowerShell; use the supported compatibility bridge.
+ Import-Module Appx -UseWindowsPowerShell -ErrorAction Stop
  $existing=@(Get-AppxPackage -Name BogunonDesk.StoreNoFinanceTrial -ErrorAction Stop)
  if($existing.Count){throw 'Preexisting package not owned by this run'}
  $normalProfile=Join-Path $env:APPDATA 'BOGUNON-DESK-ELECTRON-P0'
@@ -129,6 +131,10 @@ try{
  $cleanup.ownedProcesses=@(Get-CimInstance Win32_Process|Where-Object {$_.ExecutablePath -and ($_.ExecutablePath.StartsWith($private,[StringComparison]::OrdinalIgnoreCase) -or ($packageFullName -and $_.ExecutablePath.Contains($packageFullName)))}).Count
  if($cleanup.ownedProcesses -eq 0){Remove-Item -LiteralPath $private -Recurse -Force;$cleanup.privateFilesRemoved=!(Test-Path $private)}
  if(!$cleanup.ownedRegistrationRemoved -or !$cleanup.certificateRemoved -or !$cleanup.trustRemoved -or !$cleanup.privateFilesRemoved -or $cleanup.ownedProcesses){$result.verdict='FAIL';$result.cleanup='FAIL'}else{$result.cleanup='PASS'}
+ $compat=@(Get-PSSession|Where-Object Name -eq 'WinPSCompatSession')
+ if($compat.Count){$compat|Remove-PSSession -ErrorAction Stop}
+ $cleanup.compatSessionsRemaining=@(Get-PSSession|Where-Object Name -eq 'WinPSCompatSession').Count
+ if($cleanup.compatSessionsRemaining){$result.verdict='FAIL';$result.cleanup='FAIL'}
  $result|ConvertTo-Json -Depth 5|Set-Content (Join-Path $export 'RESULT.json')
  $cleanup|ConvertTo-Json|Set-Content (Join-Path $export 'CLEANUP.json')
  $result|ConvertTo-Json -Depth 5|Write-Host
