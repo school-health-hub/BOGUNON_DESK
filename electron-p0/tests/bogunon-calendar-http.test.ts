@@ -16,6 +16,8 @@ it('permits only owner-filtered fixed events requests, never a generic URL/RPC p
 });
 it('validates owned DTOs and nullable end times without inventing persisted times',()=>{
  expect(parseBogunonRow(row(),owner)).toMatchObject({memo:'별도 메모 보존'});
+ expect(parseBogunonRow({...row(),access_token:'synthetic-unexpected-server-field',user_metadata:{role:'admin'}},owner)).not.toHaveProperty('access_token');
+ expect(parseBogunonRow({...row(),user_metadata:{role:'admin'}},owner)).not.toHaveProperty('user_metadata');
  expect(()=>parseBogunonRow(row({user_id:other}),owner)).toThrow();
  expect(validateBogunonDraft({...draft,allDay:false,startTime:'09:00',endTime:null})).toMatchObject({endTime:null});
  expect(()=>validateBogunonDraft({...draft,allDay:false,startTime:'10:00',endTime:'09:00'})).toThrow();

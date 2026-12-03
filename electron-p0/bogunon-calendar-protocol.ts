@@ -41,7 +41,9 @@ export function parseBogunonRow(v:unknown,owner:string):BogunonRow{
  (r.is_all_day?(r.start_time!==null||r.end_time!==null):(!time(r.start_time)||(r.end_time!==null&&!time(r.end_time)))))throw Error('서버 일정 필드를 확인하지 못했습니다.');
  if(r.memo!==null&&!text(r.memo,60000))throw Error('서버 메모 형식을 확인하지 못했습니다.');
  for(const k of ['recurrence_frequency','recurrence_source_id','project_id','practical_schedule_id','event_type'])if(r[k]!==null&&typeof r[k]!=='string')throw Error('서버 연결 형식을 확인하지 못했습니다.');
- return {...r} as unknown as BogunonRow;
+ // Copy only the declared calendar DTO; never forward an unexpected server field into a Renderer.
+ const fields=['id','user_id','title','area','start_date','end_date','is_all_day','start_time','end_time','location','description','memo','updated_at','recurrence_frequency','recurrence_source_id','project_id','practical_schedule_id','event_type'];
+ return Object.fromEntries(fields.map(key=>[key,r[key]])) as unknown as BogunonRow;
 }
 export function bogunonDraftOf(r:BogunonRow):BogunonDraft{return {title:r.title,area:r.area,startDate:r.start_date,endDate:r.end_date,allDay:r.is_all_day,startTime:r.start_time,endTime:r.end_time,location:r.location??'',description:r.description??''};}
 export function bogunonRestricted(r:BogunonRow){return !!(r.recurrence_frequency||r.recurrence_source_id||r.project_id||r.practical_schedule_id||r.area==='exercise'||r.event_type==='workout'||r.event_type==='tournament');}
