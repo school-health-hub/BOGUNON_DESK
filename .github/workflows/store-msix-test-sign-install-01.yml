@@ -1,0 +1,33 @@
+name: MSIX disposable client test-sign installation QA
+on:
+  push:
+    branches: [feature/msix-store-no-finance-01]
+    paths: [scripts/qa/store-msix-test-sign-*, .github/workflows/store-msix-test-sign-install-01.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test-signed-copy:
+    runs-on: windows-11-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Test-sign copy, verify trust, install and exercise owned package only
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: ./scripts/qa/store-msix-test-sign-01.ps1
+      - name: Sanitized evidence only
+        if: always() && env.STORE_TEST_SIGN_ROOT != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: store-msix-test-sign-evidence-${{ github.run_id }}
+          path: ${{ env.STORE_TEST_SIGN_ROOT }}/evidence/
+          retention-days: 90
+          if-no-files-found: error
