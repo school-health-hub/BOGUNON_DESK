@@ -10,8 +10,9 @@ for(const path of [join(qaRoot,'store-channel','app-data'),join(userData,'chromi
 const result={scope:'WINDOWS ELECTRON UNPACKED STORE BUILD, NOT INSTALLED MSIX',installedMsix:'NOT RUN',liveAuth:'NOT RUN'};
 let app;
 try{
- const runtimeEnv=Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.startsWith('BOGUNON_GOOGLE_')&&!['GH_TOKEN','GITHUB_TOKEN'].includes(key)));
- app=await electron.launch({executablePath:exe,chromiumSandbox:true,env:{...runtimeEnv,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:qaRoot,ELECTRON_P0_TEST_RUN:runId,APPDATA:join(qaRoot,'store-channel','app-data'),LOCALAPPDATA:join(privateRoot,'localappdata'),TEMP:join(privateRoot,'temp'),TMP:join(privateRoot,'temp')},timeout:60000});
+ const runtimeEnv={};
+ for(const key of ['PATH','SystemRoot','WINDIR','COMSPEC','PATHEXT','USERPROFILE','HOMEDRIVE','HOMEPATH','PROCESSOR_ARCHITECTURE','NUMBER_OF_PROCESSORS'])if(process.env[key])runtimeEnv[key]=process.env[key];
+ app=await electron.launch({executablePath:exe,chromiumSandbox:true,env:{...runtimeEnv,RUNNER_TEMP:privateRoot,NODE_ENV:'production',ELECTRON_P0_DEV_URL:'',ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:qaRoot,ELECTRON_P0_TEST_RUN:runId,APPDATA:join(qaRoot,'store-channel','app-data'),LOCALAPPDATA:join(privateRoot,'localappdata'),TEMP:join(privateRoot,'temp'),TMP:join(privateRoot,'temp')},timeout:60000});
  const page=await app.firstWindow();await page.waitForFunction(()=>Boolean(window.electronWork&&window.electronP0),{timeout:30000});
  const checks=await page.evaluate(async()=>{
   const w=window;

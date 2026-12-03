@@ -70,10 +70,18 @@ try {
   if($LASTEXITCODE -ne 0){throw 'BOGUNON public config missing or unsafe'}
   node scripts/electron-p0/store-audit.mjs build/electron-p0-app (Join-Path $export 'STORE-AUDIT.json')
   if($LASTEXITCODE -ne 0){throw 'Store payload or bridge audit failed'}
-  node scripts/qa/store-no-finance-prepare.mjs $appRoot $export
+  node scripts/qa/store-no-finance-prepare.mjs $appRoot $export $private
   if($LASTEXITCODE -ne 0){throw 'Store payload replacement failed'}
+  $appRoot=Join-Path $private 'store-electron/win-unpacked'
+  $asars=@(Get-ChildItem $appRoot -Recurse -File -Filter app.asar)
+  $exes=@(Get-ChildItem $appRoot -File -Filter '*.exe'|Where-Object Name -NotLike '*Uninstall*')
+  if($asars.Count -ne 1 -or $exes.Count -ne 1){throw 'Fresh Store package layout invalid'}
   node scripts/qa/store-no-finance-runtime.mjs $exes[0].FullName $private $export
-  if($LASTEXITCODE -ne 0){throw 'Actual Windows Electron runtime boundary failed'}
+  $runtimePassed=$LASTEXITCODE -eq 0
+  if(-not $runtimePassed){Write-Host 'Windows runtime BLOCKED; preserving independent packaging evidence, not GUI PASS'}
+  $remaining=@(Get-CimInstance Win32_Process|Where-Object {$_.ExecutablePath -and $_.ExecutablePath.StartsWith($appRoot,[StringComparison]::OrdinalIgnoreCase)})
+  @{ownedApplicationProcessCount=$remaining.Count;runtimePassed=$runtimePassed}|ConvertTo-Json|Set-Content (Join-Path $export 'STORE-PROCESSES.json')
+  if($remaining.Count -ne 0){throw 'Owned QA application processes remain'}
   foreach($cli in @('purchase-excel-cli','official-document-cli','chatgpt-auth-cli','record-helper-cli')){
     if(-not (Test-Path (Join-Path $appRoot "resources/$cli/$cli.exe"))){throw 'Required native CLI absent'}
   }
@@ -144,13 +152,14 @@ try {
     makeappxVersion=(Get-Item $makeappx).VersionInfo.FileVersion;payloadFilesCompared=$count
     payloadByteIdentical=$true;nativeCliCount=4;ocrIncluded=$true
     signature='UNSIGNED';identity='PLACEHOLDER PRIVATE TRIAL';storeSubmission='NOT RUN'
-    installation='NOT RUN';windowsGui='NOT RUN';storeReadiness='BLOCKED: placeholder identity and installed MSIX lifecycle QA pending'
+    installation='NOT RUN';windowsGui=$(if($runtimePassed){'UNPACKED STORE ELECTRON PASS; installed MSIX NOT RUN'}else{'BLOCKED'});storeReadiness='BLOCKED: placeholder identity and installed MSIX lifecycle QA pending'
   }
   $result|ConvertTo-Json|Set-Content (Join-Path $export 'MSIX-RESULT.json')
   node scripts/qa/google-oauth-product-final-01.mjs seal $msix (Join-Path $export 'msix-trial.bogc')
   if($LASTEXITCODE -ne 0){throw 'Encrypted trial preservation failed'}
   (Get-FileHash (Join-Path $export 'msix-trial.bogc')).Hash+'  msix-trial.bogc'|Set-Content (Join-Path $export 'ENCRYPTED-SHA256SUMS.txt')
   $result|ConvertTo-Json -Compress|Write-Host
+  if(-not $runtimePassed){throw 'Packaging completed but Windows runtime remains BLOCKED'}
 } catch {
   @{status='FAIL';scope='WINDOWS PACKAGING ONLY';controllerSha=$env:GITHUB_SHA;installation='NOT RUN';storeSubmission='NOT RUN'}|ConvertTo-Json|Set-Content (Join-Path $export 'FAILURE.json')
   throw
