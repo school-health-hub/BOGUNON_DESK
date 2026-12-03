@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, act } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { GoogleCalendarSettings } from '../renderer/google-calendar/GoogleCalendarSettings';
-import { GoogleCalendarRuntime } from '../renderer/google-calendar/GoogleCalendarRuntime';
+import { GoogleCalendarRuntime, useGoogleCalendarRuntime } from '../renderer/google-calendar/GoogleCalendarRuntime';
 import type { GoogleCalendarStatus } from '../google-calendar-protocol';
 vi.mock('../../src/dashboard/WidgetSessionContext', () => ({
   useWidgetSession: () => ({ now: new Date('2026-12-01T00:00:00Z') }),
@@ -64,4 +64,20 @@ it('settles a failed login and keeps cancellation distinct from disconnection', 
   await screen.findByText('로그인 시간이 초과되었습니다. 다시 시도해 주세요.');
   expect(screen.queryByRole('button', { name: '연결 취소' })).toBeNull();
   expect(f.bridge.disconnect).not.toHaveBeenCalled();
+});
+
+it('reflects a runtime session change from another screen without a local pending operation', async () => {
+  const f = fixture(); f.set(state('connected'));
+  vi.stubGlobal('electronGoogleCalendar', f.bridge);
+  vi.stubGlobal('electronGoogleCalendarRead', { calendars: vi.fn(async () => ({ accountId: 'synthetic-account', data: [] })), events: vi.fn() });
+  function RefreshFromElsewhere() {
+    const runtime = useGoogleCalendarRuntime();
+    return <button onClick={() => runtime?.refresh()}>synthetic external session refresh</button>;
+  }
+  render(<GoogleCalendarRuntime><RefreshFromElsewhere/><GoogleCalendarSettings bridge={f.bridge}/></GoogleCalendarRuntime>);
+  await screen.findByText('연결됨');
+  f.set(state('disconnected'));
+  fireEvent.click(screen.getByRole('button', { name: 'synthetic external session refresh' }));
+  await screen.findByText('연결되지 않음');
+  expect(screen.queryByRole('button', { name: '연결 해제' })).toBeNull();
 });

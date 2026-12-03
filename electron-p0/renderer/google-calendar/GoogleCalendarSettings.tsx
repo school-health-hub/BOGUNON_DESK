@@ -46,6 +46,11 @@ export function GoogleCalendarSettings({ bridge }: Readonly<{ bridge: GoogleCale
     return () => { ticket.current += 1; };
   }, [bridge]);
 
+  // Runtime changes from other account actions remain authoritative when this screen has no operation.
+  useEffect(() => {
+    if (runtime?.status && !pending) apply(runtime.status);
+  }, [runtime?.status, pending]);
+
   useEffect(() => {
     let closed = false;
     let reading = false;
