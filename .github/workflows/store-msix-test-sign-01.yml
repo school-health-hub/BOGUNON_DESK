@@ -1,0 +1,55 @@
+name: MSIX test-sign environment gate
+on:
+  push:
+    branches: [feature/msix-store-no-finance-01]
+    paths: [.github/workflows/store-msix-test-sign-01.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  environment:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - name: Read-only AppX and interactive desktop gate
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $os = Get-CimInstance Win32_OperatingSystem
+          $result = [ordered]@{
+            runnerLabel = '${{ matrix.os }}'
+            runnerEnvironment = $env:RUNNER_ENVIRONMENT
+            imageVersion = $env:ImageVersion
+            caption = $os.Caption
+            version = $os.Version
+            productType = $os.ProductType
+            architecture = $os.OSArchitecture
+            processArchitecture = $env:PROCESSOR_ARCHITECTURE
+            userInteractive = [Environment]::UserInteractive
+            processSessionId = [Diagnostics.Process]::GetCurrentProcess().SessionId
+            addAvailable = [bool](Get-Command Add-AppxPackage -ErrorAction SilentlyContinue)
+            mutationsPerformed = $false
+          }
+          try {
+            $null = @(Get-AppxPackage -Name BogunonDesk.StoreNoFinanceTrial -ErrorAction Stop)
+            $result.querySucceeded = $true
+          } catch {
+            $result.querySucceeded = $false
+            $result.queryErrorHresult = $_.Exception.HResult
+            $result.queryErrorType = $_.Exception.GetType().FullName
+          }
+          $result.services = @(Get-Service AppXSvc,ClipSVC,StateRepository -ErrorAction SilentlyContinue | ForEach-Object { @{name=$_.Name;status=[string]$_.Status} })
+          $result.clientCandidate = ($os.ProductType -eq 1 -and $result.querySucceeded -and $result.addAvailable)
+          $result | ConvertTo-Json -Depth 6
+          $dir = Join-Path $env:RUNNER_TEMP 'store-msix-test-sign-environment'
+          New-Item -ItemType Directory -Path $dir | Out-Null
+          $result | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $dir 'ENVIRONMENT.json') -Encoding UTF8
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: store-msix-test-sign-environment-${{ matrix.os }}
+          path: ${{ runner.temp }}/store-msix-test-sign-environment/
+          retention-days: 90
