@@ -11,10 +11,11 @@ const id='b927e50e-0823-4d53-9cb5-80e54f674e2f';
 const draft={id,title:'SYNTHETIC STORE BACKUP QA',startDate:'2026-12-03',endDate:'2026-12-03',startTime:'09:00',endTime:'10:00',allDay:false,description:'Synthetic private description',location:'QA only',category:'행사'};
 let app,browser;
 async function picker(title,path){
+ const helper=join(root,'picker-'+phase+'-'+Date.now()+'.ps1');await writeFile(helper,'\uFEFF'+await readFile('scripts/qa/store-backup-picker.ps1','utf8'),{flag:'wx'});
  return new Promise((resolve,reject)=>{
   const pickerEnv={};for(const k of ['PATH','SystemRoot','WINDIR','USERPROFILE','TEMP','TMP'])if(process.env[k])pickerEnv[k]=process.env[k];
-  const child=spawn('powershell.exe',['-NoProfile','-File','scripts/qa/store-backup-picker.ps1','-Title',title,'-FilePath',path],{env:pickerEnv,windowsHide:true,stdio:['ignore','pipe','pipe']});let output='';
-  child.stdout.on('data',b=>{output+=b});child.once('error',reject);child.once('exit',code=>code===0?resolve(output):reject(Error('NATIVE_PICKER_FAILED')));
+  const child=spawn('powershell.exe',['-NoProfile','-File',helper,'-Title',title,'-FilePath',path],{env:pickerEnv,windowsHide:true,stdio:['ignore','pipe','pipe']});let output='',errors='';
+  child.stdout.on('data',b=>{output+=b});child.stderr.on('data',b=>{errors+=b});child.once('error',reject);child.once('exit',code=>code===0?resolve(output):reject(Error('NATIVE_PICKER_FAILED '+code+' '+errors.replace(/[A-Z]:\\\\[^\\n]+/gi,'[QA_PATH]').slice(0,500))));
  });
 }
 async function waitFor(action,ms=30000){const until=Date.now()+ms;let last;while(Date.now()<until){try{return await action()}catch(e){last=e;await new Promise(r=>setTimeout(r,250));}}throw last??Error('Timeout');}

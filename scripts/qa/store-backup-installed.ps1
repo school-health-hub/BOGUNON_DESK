@@ -4,8 +4,9 @@ if($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:PROCESSOR_ARCHITECTURE -
 if(([double](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 1.5){throw 'Guardian GUI RAM threshold'}
 $private=Join-Path $PrivateRoot 'installed-backup-qa';New-Item -ItemType Directory $private|Out-Null
 $export=$Evidence;$msix=$Msix;$hash=(Get-FileHash $msix).Hash
+$source=if($env:BOGUNON_QA_PRODUCT_SOURCE){$env:BOGUNON_QA_PRODUCT_SOURCE}else{$env:GITHUB_SHA}
 $thumb=$null;$registered=$false;$packageFullName=$null
-$result=@{status='FAIL';sourceSha=$env:GITHUB_SHA;originalMsixSha256=$hash;nativePicker='NOT RUN';backupRestore='NOT RUN';corruptProtection='NOT RUN';versionUpdate='NOT RUN'}
+$result=@{status='FAIL';sourceSha=$source;originalMsixSha256=$hash;nativePicker='NOT RUN';backupRestore='NOT RUN';corruptProtection='NOT RUN';versionUpdate='NOT RUN'}
 try{
  Import-Module Appx -UseWindowsPowerShell -ErrorAction Stop
  if(@(Get-AppxPackage -Name BogunonDesk.StoreNoFinanceTrial).Count){throw 'Unowned existing package'}
@@ -38,7 +39,7 @@ try{
  $registered=$true;$pkg=Get-AppxPackage -Name BogunonDesk.StoreNoFinanceTrial;$packageFullName=$pkg.PackageFullName
  if(!$pkg -or $pkg.Publisher -cne 'CN=BOGUNON-PRIVATE-QA'){throw 'Installed identity mismatch'}
  $runtime=Join-Path $private 'runtime'
- & node scripts/qa/store-backup-installed-runtime.mjs (Join-Path $pkg.InstallLocation 'app/BOGUNON DESK.exe') $runtime $export export $env:GITHUB_SHA
+ & node scripts/qa/store-backup-installed-runtime.mjs (Join-Path $pkg.InstallLocation 'app/BOGUNON DESK.exe') $runtime $export export $source
  if($LASTEXITCODE -ne 0){throw 'Backup export UI failed'}
  $backup=Join-Path $runtime 'external/data.bogbackup'
  $backupHash=(Get-FileHash $backup).Hash
@@ -48,7 +49,7 @@ try{
  if((Get-FileHash $backup).Hash -cne $backupHash){throw 'External backup changed during uninstall'}
  Add-AppxPackage -Path $copy -ErrorAction Stop;$registered=$true
  $pkg=Get-AppxPackage -Name BogunonDesk.StoreNoFinanceTrial;$packageFullName=$pkg.PackageFullName
- & node scripts/qa/store-backup-installed-runtime.mjs (Join-Path $pkg.InstallLocation 'app/BOGUNON DESK.exe') $runtime $export restore $env:GITHUB_SHA
+ & node scripts/qa/store-backup-installed-runtime.mjs (Join-Path $pkg.InstallLocation 'app/BOGUNON DESK.exe') $runtime $export restore $source
  if($LASTEXITCODE -ne 0){throw 'Backup restore UI failed'}
  $runtimeResult=Get-Content (Join-Path $export 'BACKUP-restore.json') -Raw|ConvertFrom-Json
  if(!$runtimeResult.eventValuesMatch -or !$runtimeResult.corruptRejectedAndDataUnchanged -or !$runtimeResult.automaticRelaunch){throw 'Incomplete live backup restore checks'}
