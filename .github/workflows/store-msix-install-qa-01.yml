@@ -1,0 +1,35 @@
+name: Existing MSIX install readiness QA
+on:
+  push:
+    branches: [feature/msix-store-no-finance-01]
+    paths: [scripts/qa/store-msix-install-*, .github/workflows/store-msix-install-qa-01.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect-existing-msix:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact existing MSIX, native trust gate and installation environment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: ./scripts/qa/store-msix-install-qa-01.ps1
+      - name: Preserve sanitized trust and package evidence only
+        if: always() && env.STORE_INSTALL_ROOT != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: store-msix-install-evidence-${{ github.run_id }}
+          path: ${{ env.STORE_INSTALL_ROOT }}/evidence/
+          retention-days: 90
+          if-no-files-found: error
