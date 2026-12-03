@@ -66,6 +66,8 @@ try {
   $env:BOGUNON_DISTRIBUTION='store'
   npm run electron:p0:build
   if($LASTEXITCODE -ne 0){throw 'Store typechecks or production build failed'}
+  node scripts/qa/bogunon-calendar-config-check.mjs build/electron-p0-app/account-config.json
+  if($LASTEXITCODE -ne 0){throw 'BOGUNON public config missing or unsafe'}
   node scripts/electron-p0/store-audit.mjs build/electron-p0-app (Join-Path $export 'STORE-AUDIT.json')
   if($LASTEXITCODE -ne 0){throw 'Store payload or bridge audit failed'}
   node scripts/qa/store-no-finance-prepare.mjs $appRoot $export
