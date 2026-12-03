@@ -1,7 +1,7 @@
 import {useBogunonCalendar,submitBogunonWrite} from '../bogunon-calendar/BogunonCalendarRuntime';
 import {BogunonEventEditor} from '../bogunon-calendar/BogunonEventEditor';
 import {projectBogunon} from '../bogunon-calendar/model';
-import type {BogunonRow,BogunonArea} from '../../bogunon-calendar-protocol';
+import {bogunonRestricted,type BogunonRow,type BogunonArea} from '../../bogunon-calendar-protocol';
 import {useWorkConfirmation} from '../WorkConfirmation';
 import {useEffect,useMemo,useRef,useState,type RefObject} from 'react';
 import {CalendarDays,ChevronLeft,ChevronRight,Plus,RefreshCw,Settings2} from 'lucide-react';
@@ -185,11 +185,11 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
  const time=google.loadedAt??todayRead.loadedAt;
  const loading=google.pending||runtime?.phase==='loading';
  const failed=google.failed||runtime?.phase==='failed';
- const todayLoading=todayRead.pending||runtime?.phase==='loading';
- const todayFailed=todayRead.failed||runtime?.phase==='failed';
+ const todayLoading=todayRead.pending||runtime?.phase==='loading'||bogunonToday.pending;
+ const todayFailed=todayRead.failed||runtime?.phase==='failed'||bogunonToday.failed;
  const connected=runtime?.status?.phase==='connected'||google.available;
  const reauth=runtime?.status?.phase==='reauth-required';
- const monthUnknown=(loading||failed)&&!google.loadedAt||!data.document;
+ const monthUnknown=(loading||failed)&&!google.loadedAt||bogunon.pending||bogunon.failed||!data.document;
  const todayUnknown=todayLoading||todayFailed||!data.document;
  const visibleCalendars=google.calendars.filter(calendar=>!google.hidden.includes(calendar.id)).length;
  const dateLabel=(date:string)=>new Intl.DateTimeFormat('ko-KR',{
@@ -200,7 +200,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
     {jump&&kstDate(new Date(displayInterval(event)[0]))+' · '}{label(event)}
   </button>;
   const tint=event.color&&/^#[0-9a-f]{6}$/i.test(event.color)?event.color:undefined;
-  const restricted=event.source==='GOOGLE_CALENDAR'&&(stale||event.writeRestricted||
+  const restricted=event.source==='BOGUNON'?(bogunon.stale||bogunon.failed||bogunon.pending||bogunonRestricted(event.row)):event.source==='GOOGLE_CALENDAR'&&(stale||event.writeRestricted||
    google.calendars.find(item=>item.id===event.calendarId)?.accessRole==='reader');
   return <button type="button" className="lc-entry" disabled={pending} onClick={()=>void selectEvent(event,jump)}>
    <i className={event.source!=='DESK_LOCAL'?'lc-dot lc-google':'lc-dot'} style={{backgroundColor:tint}}/>
@@ -292,7 +292,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
     </section>
     <section className="lc-card lc-agenda-card" hidden={compact}><div className="lc-card-header"><h3>다가오는 일정</h3></div>
      {upcoming.length?<ul>{upcoming.map(event=><li key={eventKey(event)}>{!palette&&event.source==='DESK_LOCAL'&&<small>DESK 로컬</small>}{renderEntry(event,true)}</li>)}</ul>
-      :<p>{todayLoading?'다가오는 일정을 불러오는 중입니다.':todayFailed?'다가오는 Google 일정을 불러오지 못했습니다.':'다가오는 일정이 없습니다.'}</p>}
+      :<p>{todayLoading?'다가오는 일정을 불러오는 중입니다.':todayFailed?'다가오는 온라인 일정을 불러오지 못했습니다.':'다가오는 일정이 없습니다.'}</p>}
     </section>
     <h3 className="lc-today" hidden={compact}>오늘 일정 · {today} KST</h3><p hidden={compact}>{todayUnknown?(todayLoading?'조회 중':'확인 불가'):`${todayEvents.filter(event=>displayEventOnDate(event,today)).length}개`}</p>
    </div>

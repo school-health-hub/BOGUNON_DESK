@@ -10,7 +10,7 @@ import {emptyEvents} from '../local-events';
 import {projectBogunon} from '../renderer/bogunon-calendar/model';
 import {mergeDisplayEvents,eventKey} from '../renderer/google-calendar/read-model';
 import type {BogunonRow,BogunonCommand} from '../bogunon-calendar-protocol';
-const f=vi.hoisted(()=>({save:vi.fn(),confirm:vi.fn()}));
+const f=vi.hoisted(()=>({save:vi.fn(),confirm:vi.fn(),busy:vi.fn()}));
 vi.mock('../renderer/WorkConfirmation',()=>({useWorkConfirmation:()=>f.confirm}));
 vi.mock('../renderer/SurfaceDialog',()=>({SurfaceDialog:({children,headerAction}:{children:ReactNode;headerAction?:ReactNode})=><div>{headerAction}{children}</div>}));
 vi.mock('../renderer/local-calendar/LocalCalendarProvider',()=>({useLocalCalendar:()=>({document:emptyEvents(),available:true,refresh:vi.fn(),save:f.save})}));
@@ -27,7 +27,7 @@ beforeEach(()=>{
 });
 afterEach(()=>{cleanup();vi.unstubAllGlobals();vi.restoreAllMocks();});
 function App({official=false}:{official?:boolean}){
- return <BogunonCalendarRuntime><GoogleCalendarReadProvider source={null}>{official?<OfficialCalendarHandoff text={'1. 내가 해야 할 일\n- 합성 제출\n2. 대상\n합성 교사\n3. 제출기한\n2026-12-04\n4. 제출방법\n승인된 제출 경로\n5. 제출자료\n합성 점검표'}/>:<LocalCalendarPanel date="2026-12-04" onClose={vi.fn()}/>}</GoogleCalendarReadProvider></BogunonCalendarRuntime>;
+ return <BogunonCalendarRuntime><GoogleCalendarReadProvider source={null}>{official?<OfficialCalendarHandoff onBusyChange={f.busy} text={'1. 내가 해야 할 일\n- 합성 제출\n2. 대상\n합성 교사\n3. 제출기한\n2026-12-04\n4. 제출방법\n승인된 제출 경로\n5. 제출자료\n합성 점검표'}/>:<LocalCalendarPanel date="2026-12-04" onClose={vi.fn()}/>}</GoogleCalendarReadProvider></BogunonCalendarRuntime>;
 }
 async function open(){render(<App/>);await waitFor(()=>expect(list).toHaveBeenCalled());fireEvent.click(screen.getByRole('button',{name:'일정 추가'}));fireEvent.change(await screen.findByLabelText('일정 제목'),{target:{value:'합성 온라인'}});}
 async function target(){fireEvent.click(screen.getByRole('button',{name:'BOGUNON 온라인 일정'}));await waitFor(()=>expect(screen.getByRole('button',{name:'BOGUNON 일정 생성'})).toHaveProperty('disabled',false));}
@@ -68,4 +68,27 @@ it('deduplicates by service/account/event and preserves online source and unspec
  const a=projectBogunon(makeRow(other)),b=projectBogunon({...makeRow(other),user_id:other});
  expect(mergeDisplayEvents([],[],[a,a,b])).toHaveLength(2);expect(eventKey(a)).not.toBe(eventKey(b));
  expect(projectBogunon({...makeRow(other),is_all_day:false,start_time:'09:00:00',end_time:null}).endUnspecified).toBe(true);
+});
+
+it('edits and deletes only the selected online event with its server version and explicit confirmation',async()=>{
+ rows=[makeRow(other)];render(<App/>);
+ const entry=(await screen.findAllByRole('button',{name:/BOGUNON · 종일 · 합성 온라인/}))[0]!;
+ fireEvent.click(entry);fireEvent.change(await screen.findByLabelText('BOGUNON 일정 제목'),{target:{value:'온라인 수정'}});
+ fireEvent.click(screen.getByRole('button',{name:'BOGUNON 일정 저장'}));await waitFor(()=>expect(write).toHaveBeenCalledOnce());
+ expect(write.mock.calls[0]![0]).toMatchObject({action:'patch',eventId:other,expectedUpdatedAt:rows[0]!.updated_at,accountId:owner,draft:{title:'온라인 수정'}});
+ await waitFor(()=>expect(screen.queryByRole('button',{name:'BOGUNON 일정 저장'})).toBeNull());
+ fireEvent.click(screen.getAllByRole('button',{name:/BOGUNON · 종일 · 합성 온라인/})[0]!);
+ f.confirm.mockResolvedValueOnce(false);fireEvent.click(screen.getByRole('button',{name:'BOGUNON 일정 삭제'}));await waitFor(()=>expect(f.confirm).toHaveBeenCalled());expect(write).toHaveBeenCalledOnce();
+ f.confirm.mockResolvedValue(true);await waitFor(()=>expect(screen.getByRole('button',{name:'BOGUNON 일정 삭제'}).closest('fieldset')).toHaveProperty('disabled',false));
+ fireEvent.click(screen.getByRole('button',{name:'BOGUNON 일정 삭제'}));await waitFor(()=>expect(write).toHaveBeenCalledTimes(2));
+ expect(write.mock.calls[1]![0]).toMatchObject({action:'delete',eventId:other,expectedUpdatedAt:rows[0]!.updated_at});
+ expect(f.save).not.toHaveBeenCalled();expect(google).not.toHaveBeenCalled();
+});
+it('keeps a failed refresh visibly stale and blocks mutations instead of treating it as empty/synchronized',async()=>{
+ rows=[makeRow(other)];render(<App/>);await screen.findAllByRole('button',{name:/BOGUNON · 종일 · 합성 온라인/});
+ list.mockRejectedValue(Error('synthetic offline'));fireEvent(window,new Event('focus'));
+ await screen.findByText(/온라인 조회 실패 또는 지난 결과/);
+ fireEvent.click(screen.getAllByRole('button',{name:/BOGUNON · 종일 · 합성 온라인/})[0]!);
+ expect((await screen.findByRole('button',{name:'BOGUNON 일정 저장'})).closest('fieldset')).toHaveProperty('disabled',true);
+ fireEvent.submit(screen.getByRole('button',{name:'BOGUNON 일정 저장'}).closest('form')!);expect(write).not.toHaveBeenCalled();
 });

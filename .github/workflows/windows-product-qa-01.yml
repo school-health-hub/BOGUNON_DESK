@@ -356,6 +356,8 @@ jobs:
         run: |
           npm ci
           npx tsc -p electron-p0/tsconfig.json
+          npx tsc -p electron-p0/tsconfig.renderer.json
+          npx tsc -p electron-p0/tsconfig.tests.json
       - name: Prepare isolated synthetic credentials without values in output
         run: |
           python3 - <<'PY'
