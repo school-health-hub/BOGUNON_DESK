@@ -99,7 +99,7 @@ it('cancel writes nothing and reopening retains the same request identity',async
  fireEvent.click(screen.getByRole('button',{name:'일정 저장'}));
  await screen.findByRole('button',{name:'일정 등록 완료'});
  expect(c.save).toHaveBeenCalledOnce();
- expect(c.save.mock.calls[0]![0].event.id).toBe(id);
+ expect(c.save.mock.calls[0]![0]).toMatchObject({event:{id}});
 });
 it('uses the unchanged explicit Google destination and existing insert IPC, with failure/retry UUID and no local fallback',async()=>{
  const c=await setup(makeSource());c.submit.mockResolvedValueOnce({ok:false,status:403});
