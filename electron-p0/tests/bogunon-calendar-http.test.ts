@@ -83,8 +83,8 @@ it('aborts a transport timeout and never reports synchronized',async()=>{
 });
 
 it('protects workout/tournament relation edits and refuses creating incomplete exercise bundles',async()=>{
- for(const event_type of ['workout','tournament']){
- const api=new BogunonCalendarHttp(config,vi.fn(async()=>Response.json([row({event_type})])) as typeof fetch);
+ for(const event_type of ['workout','tournament',null]){
+ const api=new BogunonCalendarHttp(config,vi.fn(async()=>Response.json([row({event_type,...(event_type===null?{area:'exercise' as const}:{})})])) as typeof fetch);
  await expect(api.write(context(),{accountId:owner,epoch:1,action:'delete',eventId:id,expectedUpdatedAt:row().updated_at})).rejects.toMatchObject({code:403});
  }
  const fetcher=vi.fn();await expect(new BogunonCalendarHttp(config,fetcher).write(context(),{...command(),draft:{...draft,area:'exercise'}})).rejects.toMatchObject({code:400});expect(fetcher).not.toHaveBeenCalled();

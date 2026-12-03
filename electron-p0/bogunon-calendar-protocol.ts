@@ -44,4 +44,4 @@ export function parseBogunonRow(v:unknown,owner:string):BogunonRow{
  return {...r} as unknown as BogunonRow;
 }
 export function bogunonDraftOf(r:BogunonRow):BogunonDraft{return {title:r.title,area:r.area,startDate:r.start_date,endDate:r.end_date,allDay:r.is_all_day,startTime:r.start_time,endTime:r.end_time,location:r.location??'',description:r.description??''};}
-export function bogunonRestricted(r:BogunonRow){return !!(r.recurrence_frequency||r.recurrence_source_id||r.project_id||r.practical_schedule_id||r.event_type==='workout'||r.event_type==='tournament');}
+export function bogunonRestricted(r:BogunonRow){return !!(r.recurrence_frequency||r.recurrence_source_id||r.project_id||r.practical_schedule_id||r.area==='exercise'||r.event_type==='workout'||r.event_type==='tournament');}
