@@ -6,6 +6,7 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {LocalEventStore,createLocalEventHandlers} from '../main/local-events';
+import {LocalCalendarPanel} from '../renderer/local-calendar/LocalCalendarPanel';
 import {LocalCalendarProvider} from '../renderer/local-calendar/LocalCalendarProvider';
 import {OfficialCalendarHandoff} from '../renderer/official-document/OfficialCalendarHandoff';
 import {OfficialAiWorkflow} from '../renderer/official-document/OfficialAiWorkflow';
@@ -150,4 +151,31 @@ it('leaves uncertain prefilled dates empty and refuses save until the user suppl
  fireEvent.submit(screen.getByRole('button',{name:'일정 저장'}).closest('form')!);
  await screen.findByText(/날짜|형식/, {selector:'p[role=status]'});
  expect(c.save).not.toHaveBeenCalled();expect(c.submit).not.toHaveBeenCalled();
+});
+
+it('returns to the document on editor cancel without any save',async()=>{
+ const c=await setup();
+ fireEvent.click(screen.getByRole('button',{name:'할 일로 등록'}));
+ await screen.findByLabelText('일정 제목');
+ fireEvent.click(screen.getByRole('button',{name:'일정 편집 취소'}));
+ expect(screen.queryByLabelText('일정 제목')).toBeNull();
+ expect(screen.getByRole('button',{name:'할 일로 등록'})).toHaveProperty('disabled',false);
+ expect(c.save).not.toHaveBeenCalled();expect(c.submit).not.toHaveBeenCalled();
+ expect(c.busy).toHaveBeenLastCalledWith(false);
+});
+it('does not mark an unrelated calendar save as completion of the document handoff',async()=>{
+ const c=await setup();cleanup();
+ const saved=vi.fn();
+ render(<LocalCalendarProvider><LocalCalendarPanel initialDraft={officialCalendarPrefill(resultText,id)} date="2026-12-21" onSaved={saved} onClose={vi.fn()}/></LocalCalendarProvider>);
+ await screen.findByLabelText('일정 제목');
+ fireEvent.click(screen.getByRole('button',{name:'2026-12-22 일정 0개'}));
+ await waitFor(()=>expect(screen.queryByLabelText('일정 제목')).toBeNull());
+ await waitFor(()=>expect(screen.getByRole('button',{name:'일정 추가'})).toHaveProperty('disabled',false));
+ fireEvent.click(screen.getByRole('button',{name:'일정 추가'}));
+ fireEvent.change(await screen.findByLabelText('일정 제목'),{target:{value:'다른 합성 일정'}});
+ fireEvent.click(screen.getByRole('button',{name:'일정 저장'}));
+ await screen.findByText(/독립 로컬 일정을 저장했습니다/);
+ expect(c.save).toHaveBeenCalledOnce();
+ expect(c.save.mock.calls[0]![0]).not.toMatchObject({event:{id}});
+ expect(saved).not.toHaveBeenCalled();
 });

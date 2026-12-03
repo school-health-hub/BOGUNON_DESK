@@ -100,14 +100,14 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
       endExclusive:draft.allDay?shiftDate(draft.endDate,1):`${draft.endDate}T${draft.endTime}:00+09:00`}});
     if(!created||created.source!=='GOOGLE_CALENDAR'||created.accountId!==google.accountId||created.calendarId!==calendar.id||!created.eventId)throw new Error('Google 저장 결과를 확인하지 못했습니다. 같은 요청으로 다시 확인해 주세요.');
     if(live.current&&currentGoogleAccount.current!==created.accountId){setNotice('Google 계정이 변경되었습니다. 현재 계정에서 저장 결과를 표시하지 않습니다.');return;}
-    if(live.current){setEditor(null);setSelected(null);setSelectedDate(draft.startDate);setMonth(draft.startDate.slice(0,7));setGoogleSelected(created);setCreationTarget('local');setNotice('Google 일정에 저장했습니다.');onSaved?.();}
+    if(live.current){setEditor(null);setSelected(null);setSelectedDate(draft.startDate);setMonth(draft.startDate.slice(0,7));setGoogleSelected(created);setCreationTarget('local');setNotice('Google 일정에 저장했습니다.');if(!initialDraft||draft.id===initialDraft.id)onSaved?.();}
    } catch(error){if(live.current)setNotice(error instanceof Error?error.message:'Google 일정 저장 실패');}
    finally{locked.current=false;if(live.current)setPending(false);}
    return;
   }
   if(overlaps.length&&!(await confirmWork({title:"일정 관리",message:`시간이 겹치는 일정 ${overlaps.length}개가 있습니다. 검토한 일정을 저장할까요?`,action:"저장"})))return;
   locked.current=true;setPending(true);
-  try{if(await data.save(draft,editor.expected)){if(live.current){setSelected(draft.id);setSelectedDate(draft.startDate);setMonth(draft.startDate.slice(0,7));setEditor(null);setNotice('독립 로컬 일정을 저장했습니다. Dashboard에 반영됐습니다. 서버로 전송하지 않았습니다.');onSaved?.();}}else if(live.current)setNotice('저장하지 못했습니다. 기존 자료와 입력을 유지합니다.');}
+  try{if(await data.save(draft,editor.expected)){if(live.current){setSelected(draft.id);setSelectedDate(draft.startDate);setMonth(draft.startDate.slice(0,7));setEditor(null);setNotice('독립 로컬 일정을 저장했습니다. Dashboard에 반영됐습니다. 서버로 전송하지 않았습니다.');if(!initialDraft||draft.id===initialDraft.id)onSaved?.();}}else if(live.current)setNotice('저장하지 못했습니다. 기존 자료와 입력을 유지합니다.');}
   finally{locked.current=false;if(live.current)setPending(false);}
  };
  const remove=async()=>{
@@ -139,7 +139,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
  useEffect(()=>{
   if(palette&&hasDetail)inspector.current?.focus({preventScroll:true});
  },[palette,hasDetail]);
- const back=async()=>{if((!dirty||await confirmDiscard())&&discard())setSelected(null);};
+ const back=async()=>{if((!dirty||await confirmDiscard())&&discard()){if(initialDraft){live.current=false;onClose();}else setSelected(null);}};
  const openCalendarSettings=async()=>{
   if((!dirty||await confirmDiscard())&&discard()){setSelected(null);setCalendarSettings(value=>!value);}
  };
@@ -285,7 +285,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
     <p>종일 종료 날짜는 포함합니다. 시간 일정은 종료 시각을 포함하지 않습니다. 최대 366일.</p><label>분류<select value={editor.draft.category} onChange={e=>update({category:e.target.value as LocalEventDraft['category']})}>{EVENT_CATEGORIES.map(value=><option key={value}>{value}</option>)}</select></label>
     <label>장소<input maxLength={200} value={editor.draft.location} onChange={e=>update({location:e.target.value})}/></label><label>설명·메모<textarea rows={5} maxLength={4000} value={editor.draft.description} onChange={e=>update({description:e.target.value})}/></label>
     {creationTarget==='local'&&overlaps.length>0&&<aside role="status">시간이 겹치는 일정 {overlaps.length}개: {overlaps.map(event=>event.title).join(', ')}. 저장 전에 확인하세요.</aside>}
-    <div className="lc-actions"><button type="submit" disabled={creationTarget==='google'?(!googleCanCreate||!destination||destinationAccount!==google.accountId):!localCanCreate}>{creationTarget==='google'?'Google 일정 생성':'일정 저장'}</button><button type="button" onClick={discard}>일정 편집 취소</button></div>
+    <div className="lc-actions"><button type="submit" disabled={creationTarget==='google'?(!googleCanCreate||!destination||destinationAccount!==google.accountId):!localCanCreate}>{creationTarget==='google'?'Google 일정 생성':'일정 저장'}</button><button type="button" onClick={()=>{if(discard()&&initialDraft){live.current=false;onClose();}}}>일정 편집 취소</button></div>
    </fieldset></form>:detail?<><h2>{detail.title}</h2><p>{detail.startDate} ~ {detail.endDate} · {eventTimeLabel(detail)}</p><p>{detail.category} · {detail.location||'장소 없음'}</p><pre>{detail.description||'설명 없음'}</pre><p>생성 {detail.createdAt} / 수정 {detail.updatedAt} (UTC)</p><div className="lc-actions"><button disabled={pending||data.busy||data.recovered} onClick={()=>start(detail)}>일정 수정</button><button disabled={pending||data.busy||data.recovered} onClick={()=>void remove()}>일정 삭제</button></div></>:<p>일정을 선택하면 상세 내용을 보고 수정할 수 있습니다.</p>}
   </section></div>}
   {palette&&<p className="lc-privacy">학생 이름·질병·상담·투약 기록 등 민감한 개인정보를 입력하지 마세요.</p>}
