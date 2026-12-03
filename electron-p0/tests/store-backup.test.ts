@@ -66,6 +66,22 @@ describe('Store encrypted backup security and atomic restore',()=>{
   const s=new StoreBackupService({root:profile,protectedRoots:[profile],chooseExport:async()=>undefined,chooseImport:async()=>path,confirm:async()=>true,requestShutdown:()=>{},restart:()=>{},notifyFailure:async()=>{}});
   expect((await s.prepare({password})).ok).toBe(false);expect(JSON.parse(await readFile(join(profile,memoPath),'utf8')).text).toBe('keep');
  }));
+ it('aborts a reviewed restore on shutdown flush failure and keeps existing bytes',()=>fixture(async root=>{
+  const profile=join(root,'profile');await put(profile,memoPath,{version:1,text:'preserve'});
+  const path=join(root,'review.bogbackup');await writeFile(path,await sealBackup(document(),password));
+  let restarted=0,notified=0;
+  const service=new StoreBackupService({root:profile,protectedRoots:[profile],chooseExport:async()=>undefined,chooseImport:async()=>path,confirm:async()=>true,requestShutdown:()=>{},restart:()=>{restarted++;},notifyFailure:async()=>{notified++;}});
+  const preview=await service.prepare({password});if(!preview.ok)throw Error('preview');
+  expect((await service.restore({token:preview.data.token,moduleId:'memo'})).ok).toBe(true);
+  const before=await readFile(join(profile,memoPath));await service.finish(false);
+  expect((await readFile(join(profile,memoPath))).equals(before)).toBe(true);expect(restarted).toBe(1);expect(notified).toBe(1);expect(service.hasPending()).toBe(false);
+ }));
+ it('does not publish an encrypted output after the owner cancels before publication',()=>fixture(async root=>{
+  const profile=join(root,'profile');await put(profile,memoPath,{version:1,text:'preserve'});
+  const path=join(root,'cancelled.bogbackup');
+  await expect(exportEncrypted(profile,path,password,[profile],()=>{throw Error('cancelled');})).rejects.toThrow();
+  await expect(readFile(path)).rejects.toThrow();
+ }));
  it('has no credential or Finance destinations in its immutable catalog',()=>{
   expect(BACKUP_MODULES).toHaveLength(10);expect(BACKUP_MODULES.map(m=>m.path).join(' ')).not.toMatch(/finance|vault|oauth|credential|token|google-calendar|bogunon-account|youtube-search|chromium/i);
  });
