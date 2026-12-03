@@ -64,7 +64,40 @@ LocalEventStore 시험은 합성 임시 파일과 기존 Main 핸들러를 사�
 
 ## Windows 패키징 상태
 
-이 기록 보존 시점에는 최종 Actions에서 native helper 빌드가 진행 중이다. 실행 파일 해시·ASAR·암호화 Artifact는 아직 확정하지 않으며 PASS로 표시하지 않는다. 완료 결과를 이 보고서에 갱신한다.
+최종 [Actions 47010807344](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/47010807344)는 **SUCCESS**다. Windows Server 2022 x64 / Node 24에서 고정 Source 3412d33b2cccb6e04569baac792f368b2714c01e를 빌드했다. 보고서 commit과 제품 Source는 다르다.
+
+| 항목 | 결과 |
+| --- | --- |
+| 집중 회귀 | 43 PASS / 0 FAIL |
+| Renderer/tests strict | PASS. native 빌드 전에 검사 |
+| Electron Main/Renderer/tests 및 production build | PASS. 기존 build.mjs 사용 |
+| native CLI 5개 | Windows release build·beforePack PASS. 기존 소스 보존 |
+| OCR | 기존 패키징 runtime integrity PASS. 새 GUI OCR 시험 아님 |
+| NSIS·Portable | 생성 PASS. 설치/GUI 실행 아님 |
+| 실제 ASAR | Source 일치, dirty=false, beta.16, 승인 product OAuth 설정 일치 및 QA OAuth 파일 제외 PASS |
+| 암호화 | 기존 BOGC01 AES-256-GCM 복호화 roundtrip PASS |
+| 실제 새 공문 기점 Google 서버 등록·Windows GUI | NOT RUN |
+
+전체 테스트/로그인/GUI를 반복한 것이 아니다. beforePack이 요구하는 기존 자원 감사는 패키징 과정에서 수행했다. 테스트 fixture 선택자 및 타입 보완 2회, 공문 취소/완료 경계 보완 1회를 기록했다. 중간 소스의 빌드 결과는 최종 Source의 증거로 승계하지 않는다.
+
+### 최종 후보
+
+| 후보 | 파일명 | bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| Portable | BOGUNON-DESK-2.0.0-beta.16-win-x64.exe | 196,066,805 | A52ED52A9072EE3362760F7306D33A34794D869237B244A031DF76F35AF072D6 |
+| NSIS | BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe | 214,973,197 | C61A4196232722EF8CCA54675542C8062A2EA14C84AB78076DF755F5092D0FCD |
+
+[암호화 Artifact 15675169790](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/47010807344/artifacts/15675169790)
+
+- 이름: google-oauth-product-private-47010807344.
+- 다운로드 ZIP: 411,218,574 bytes.
+- ZIP SHA-256: 339d54d79270c80d11a84ac274067ce64ab057836c23e1afa122830b5c9aecf5.
+- 만료: **2026-12-17 10:37:57 KST**. 12월 18일 출시 목표보다 먼저 만료되므로 사용 시 승인된 비공개 F: 경로에 미리 보존한다. 공개 재업로드하지 않는다.
+- EXE는 candidates.zip.bogc 안에만 있다. 공개 Artifact에는 암호문 및 비밀정보 없는 CANDIDATES.json·체크섬·ASAR 결과·집중 테스트 요약만 올렸다.
+- 기존 Secret/Client ID/지문/암호/사용자 토큰을 출력하거나 Git에 넣지 않았다. 최종 job 로그의 실제 Google client ID·client secret·access/refresh token·private-key 패턴 검색 0건. 모든 비밀정보 검출의 완전한 보증은 아니다.
+- private config/ZIP 정리 step PASS. runner의 나머지 패키징 디렉터리는 일회용 작업 공간이며 평문 업로드하지 않았다. GUI 앱을 실행하지 않았으므로 새 앱 종료/잔여 프로세스 0개는 주장하지 않는다.
+
+Source 3412d33b2cccb6e04569baac792f368b2714c01e와 위 해시의 실행본이 최종 후보다. 중간 f9e6d9d 후보와 파일명이 같더라도 해시가 다르므로 혼용하지 않는다.
 
 ## 현장 검증·보호
 
@@ -75,3 +108,16 @@ LocalEventStore 시험은 합성 임시 파일과 기존 Main 핸들러를 사�
 학교 PC 빌드·Playwright·NSIS 설치·운영 설치본 교체·프로필/Vault 초기화/복사·실제 학교 자료·운영 DB 접근은 하지 않는다. 새 Artifact의 새 해시를 사용하고 이전 Artifact 전용 복호화 wrapper를 그대로 실행하지 않는다.
 
 후보 브랜치만 보존하며 원본 QA·integration/main 병합·공개 Release·배포는 수행하지 않는다. 로컬 executor가 없어 로컬 clean/upstream 0/0은 주장하지 않는다. 보고서 HEAD와 검증 제품 Source는 구분한다.
+
+
+## 최종 판정과 인계
+
+**CONDITIONAL** — 요청한 기존 기능 연결 구현·43개 집중 회귀·타입/빌드·Windows 비공개 후보 패키징은 PASS다. 실제 Google OAuth/기본 CRUD는 기존 현장 PASS를 재사용한다. 새 공문 진입점에서 실서버에 한 건 등록하는 경로 및 새 Source의 Windows 실화면은 NOT RUN이다.
+
+후보를 확인할 때는 기존 QA 앱을 정상 종료한 뒤 기존 QA root/TEST_RUN/Windows 사용자와 DPAPI 프로필을 유지한다. 프로필을 복사·초기화하지 않는다. 승인 F: 비공개 폴더에 새 Artifact를 내려받아 위 ZIP 해시를 대조한다. 직접 envelope 안의 ENCRYPTED-SHA256SUMS.txt와 실제 candidates.zip.bogc 해시를 확인한 뒤, 기존 google-oauth-stream-decrypt-01.mjs의 두 번 인증 CLI 및 사용자 보안 프롬프트를 사용한다. 기존 큰 메모리 decrypt 명령이나 옛 Artifact 전용 wrapper를 그대로 쓰지 않는다. 두 GCM 인증·최종 ZIP·새 Portable 해시가 모두 맞아야 실행한다. 이 새 번들의 현장 복호화는 NOT RUN이다.
+
+기존 [GOOGLE-CALENDAR-CREATE-FIX-01](GOOGLE-CALENDAR-CREATE-FIX-01.md)의 비공개 복호화/단일 실행 계약을 재사용하되 **그 문서의 옛 고정 해시 대신 이 보고서의 새 Artifact/EXE 해시**를 사용한다. 암호는 인수·Git·채팅·로그에 넣지 않는다.
+
+새로운 현장 확인은 합성 분석 결과에서 이 버튼으로 기존 QA Calendar 또는 로컬 대상에 등록하는 한 경로만 대상으로 한다. 원문 대조·필드 수정·저장 전 취소가 정상인지 확인하고, Google에 저장했다면 방금 만든 합성 일정만 정리한다. 기존 Google Cloud 설정·OAuth 클라이언트·계정·Calendar 생성·로그인/CRUD 전체 시험을 반복하지 않는다.
+
+후보 브랜치만 일반 fast-forward ref 갱신으로 보존했다. 보고서 추가/갱신은 docs-only이며 제품 Source를 바꾸거나 패키징을 재실행하지 않는다. 원본 QA 브랜치와 integration/main·운영 설치본·사용자 데이터는 보존한다. 공개 Release·배포는 수행하지 않는다.
