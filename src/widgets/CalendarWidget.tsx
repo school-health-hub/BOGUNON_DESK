@@ -96,8 +96,8 @@ export function CalendarWidget() {
         </>}
       </div>}
     >
-      {state.status !== "ready" ? <WorkspaceDataNotice state={state} /> : (calendarStatus?.pending||calendarStatus?.failed||events.length===0) && (
-        <WorkspaceDataEmpty>{calendarStatus?.pending?'Google 일정을 불러오는 중입니다.':calendarStatus?.failed?'Google 일정을 확인할 수 없습니다.':'이번 달 등록된 일정이 없습니다.'}</WorkspaceDataEmpty>
+      {state.status !== "ready" ? <WorkspaceDataNotice state={state} /> : (calendarStatus?.pending||calendarStatus?.failed||calendarStatus?.bogunonPending||calendarStatus?.bogunonFailed||events.length===0) && (
+        <WorkspaceDataEmpty>{calendarStatus?.bogunonPending?'BOGUNON 온라인 일정을 불러오는 중입니다.':calendarStatus?.bogunonFailed?'BOGUNON 온라인 일정을 확인할 수 없습니다.':calendarStatus?.pending?'Google 일정을 불러오는 중입니다.':calendarStatus?.failed?'Google 일정을 확인할 수 없습니다.':'이번 달 등록된 일정이 없습니다.'}</WorkspaceDataEmpty>
       )}
       <div className="calendar-legend" aria-label="일정 카테고리">
         {scheduleCategories.map((category) => <span key={category}><i className={categoryClass[category]} />{category}</span>)}
@@ -125,7 +125,7 @@ export function CalendarWidget() {
                 <div className="calendar-events">
                   {preview.map(event=>{
                     const id=event.id.slice(0,-event.targetDate.length-1);
-                    const linked=id.startsWith('local-event:')||id.startsWith('["GOOGLE_CALENDAR",');
+                    const linked=id.startsWith('local-event:')||id.startsWith('["GOOGLE_CALENDAR",')||id.startsWith('["BOGUNON",');
                     const style=event.calendarColor&&/^#[0-9a-f]{6}$/i.test(event.calendarColor)?{borderInlineStartColor:event.calendarColor,color:density===0?event.calendarColor:undefined}:undefined;
                     const className=`calendar-event ${categoryClass[event.category]}`;
                     const label=<>{density>=3&&event.timingLabel&&event.timingLabel!=='종일'&&<small>{event.timingLabel.replace(' KST','')} </small>}{event.title}</>;

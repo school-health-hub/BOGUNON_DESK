@@ -14,7 +14,7 @@ import type { TaskActionStateInput } from "./types";
 
 type WorkspaceDataContextValue = {
   readonly state: WorkspaceDataState;
-  readonly calendarStatus?: {readonly connected: boolean; readonly pending: boolean; readonly failed: boolean; readonly loadedAt?: string};
+  readonly calendarStatus?: {readonly connected: boolean; readonly pending: boolean; readonly failed: boolean; readonly loadedAt?: string; readonly bogunonPending?:boolean; readonly bogunonFailed?:boolean};
   readonly refresh: () => void;
   readonly setTaskCompleted: (taskId: string, completed: boolean) => Promise<TaskCompletionOutcome>;
   readonly setTaskActionState: (input: TaskActionStateInput) => Promise<TaskActionStateOutcome>;

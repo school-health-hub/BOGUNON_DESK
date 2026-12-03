@@ -47,3 +47,12 @@ contextBridge.exposeInMainWorld('electronPaletteCalendarEvents', Object.freeze({
   save: (input: import('../local-events.js').EventSave) => ipcRenderer.invoke('p2:events:save', input),
   remove: (input: import('../local-events.js').EventRemove) => ipcRenderer.invoke('p2:events:remove', input),
 } satisfies import('../local-events.js').LocalEventsBridge));
+
+const bogunonCalendar=Object.freeze({
+ status:()=>ipcRenderer.invoke('p2:bogunon-calendar:status'),
+ list:(input:import('../bogunon-calendar-protocol.js').BogunonIdentity&{start:string;endExclusive:string})=>ipcRenderer.invoke('p2:bogunon-calendar:list',input),
+ write:(input:import('../bogunon-calendar-protocol.js').BogunonCommand)=>ipcRenderer.invoke('p2:bogunon-calendar:write',input),
+ onChange:(listener:()=>void)=>{const callback=()=>listener();ipcRenderer.on('p2:bogunon-calendar:changed',callback);return()=>ipcRenderer.removeListener('p2:bogunon-calendar:changed',callback);},
+ onData:(listener:()=>void)=>{const callback=()=>listener();ipcRenderer.on('p2:bogunon-calendar:data-changed',callback);return()=>ipcRenderer.removeListener('p2:bogunon-calendar:data-changed',callback);},
+} satisfies import('../bogunon-calendar-protocol.js').BogunonCalendarBridge);
+contextBridge.exposeInMainWorld('electronBogunonCalendar',bogunonCalendar);

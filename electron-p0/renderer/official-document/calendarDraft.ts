@@ -41,6 +41,6 @@ export function officialCalendarPrefill(text:string,id:string,titleHint=''):Cale
  ].join('\n\n');
  return {id,title,date,description:description.slice(0,4000),
   review:(date?'분석된 기한을 채웠습니다. 원문과 날짜·시각을 확인하세요.':'기한이 없거나 불확실합니다. 시작·종료 날짜를 직접 확인해 입력하세요.')+
-   ' Google 선택 시 제목·설명이 외부 캘린더에 저장됩니다. 개인정보를 제거하고 저장 대상을 확인하세요.'+
+   ' BOGUNON 온라인 또는 Google 선택 시 제목·설명이 해당 온라인 서비스에 저장됩니다. 개인정보를 제거하고 저장 대상을 확인하세요.'+
    (description.length>4000?' 설명이 4,000자로 제한됐습니다. 원문에서 누락 부분을 확인하세요.':'')};
 }

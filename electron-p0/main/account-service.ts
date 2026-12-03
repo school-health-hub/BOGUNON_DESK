@@ -14,9 +14,10 @@ async function withDeadline<T>(operation:Promise<T>,milliseconds=LOGOUT_DEADLINE
 }
 const userDto=(value:unknown):AccountUser=>{const u=value as {id:unknown;email?:unknown;user_metadata?:Record<string,unknown>};if(!u||typeof u.id!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(u.id))throw Error();const label=(v:unknown)=>typeof v==='string'&&v.length<=256&&!/[\x00-\x1f\x7f]/.test(v)?v:null;return {id:u.id,email:label(u.email),displayName:label(u.user_metadata?.full_name??u.user_metadata?.name)};};
 export class AccountService{
+ private calendarListeners=new Set<()=>void>();
  private state:AccountState;private epoch=0;private client:AccountClient|null=null;private items:AccountEntries={};private revocationItems:AccountEntries|undefined;private network:AbortController|null=null;private revocation:AbortController|null=null;private loopback:AccountLoopback|null=null;private timer:ReturnType<typeof setTimeout>|undefined;private initial:Promise<void>|undefined;private pending:Promise<void>|undefined;private logoutJob:Promise<void>|undefined;private disposed=false;
  constructor(private ports:Ports){this.state={status:'signedOut',configured:!!ports.config,secureStorage:ports.vault.available,revision:0,user:null,school:null,schoolStatus:'none',message:!ports.config?'기존 Supabase 공개 클라이언트 빌드 설정이 필요합니다.':!ports.vault.available?'Windows 보안 저장소를 사용할 수 없습니다.':''};}
- private publish(patch:Partial<AccountState>){this.state={...this.state,...patch,revision:this.state.revision+1};}
+ private publish(patch:Partial<AccountState>){this.state={...this.state,...patch,revision:this.state.revision+1};for(const listener of this.calendarListeners){try{listener();}catch{}}}
  private fresh(ticket:number){if(this.disposed||ticket!==this.epoch)throw Error('Canceled account operation');}
  private reset(){this.epoch++;clearTimeout(this.timer);this.loopback?.close();this.loopback=null;this.network?.abort();this.network=null;this.revocation?.abort();this.revocation=null;void this.client?.stop();this.client=null;this.items={};this.revocationItems=undefined;}
  private async makeClient(){const ticket=this.epoch;this.items=await this.ports.vault.read();this.fresh(ticket);this.network=new AbortController();
@@ -58,9 +59,30 @@ export class AccountService{
    finally{void client.stop().catch(()=>{});clearTimeout(timer);if(this.revocation===controller)this.revocation=null;}
   })();try{await this.logoutJob;}finally{this.logoutJob=undefined;}return structuredClone(this.state);
  }
+ subscribeCalendar(listener:()=>void){this.calendarListeners.add(listener);return()=>this.calendarListeners.delete(listener);}
+ async calendarStatus(){await this.initialize();return {configured:this.state.configured,status:this.state.status,identity:this.state.status==='signedIn'&&this.state.user?{accountId:this.state.user.id,epoch:this.epoch}:null};}
+ async withCalendarSession<T>(identity:{accountId:string;epoch:number},action:(context:{userId:string;accessToken:string;signal:AbortSignal})=>Promise<T>):Promise<T>{
+  await this.initialize();
+  const deny=()=>Object.assign(Error('BOGUNON 계정 연결을 다시 확인해 주세요.'),{code:401});
+  if(identity.epoch!==this.epoch||this.state.status!=='signedIn'||this.state.user?.id!==identity.accountId||!this.client||!this.network)throw deny();
+  const ticket=this.epoch,client=this.client;
+  let session=await client.session();this.fresh(ticket);
+  if(session.error||!session.data.session)throw deny();
+  if((session.data.session.expires_at??0)*1000<=(this.ports.now??Date.now)()+30000){
+   await this.renew();this.fresh(ticket);session=await client.session();this.fresh(ticket);
+  }
+  const current=session.data.session;
+  const verified=await client.user();this.fresh(ticket);
+  if(session.error||!current||verified.error||!verified.data.user||current.user.id!==identity.accountId||
+   userDto(verified.data.user).id!==identity.accountId||this.state.status!=='signedIn'||
+   (current.expires_at??0)*1000<=(this.ports.now??Date.now)()||typeof current.access_token!=='string'||!current.access_token||this.network.signal.aborted)throw deny();
+  const reply=await action({userId:identity.accountId,accessToken:current.access_token,signal:this.network.signal});
+  this.fresh(ticket);if(this.state.user?.id!==identity.accountId||this.state.status!=='signedIn')throw deny();
+  return reply;
+ }
  schoolSnapshot(revision:number){if(this.state.status!=='signedIn'||this.state.revision!==revision||!this.state.user||!this.state.school)throw Error('Account school is not current');return {userId:this.state.user.id,school:structuredClone(this.state.school)};}
  guardSchool(revision:number,userId:string,school:SchoolInfo){const current=this.schoolSnapshot(revision);if(current.userId!==userId||JSON.stringify(current.school)!==JSON.stringify(school))throw Error();}
  suspend(){if(this.disposed)return;this.reset();this.initial=undefined;this.publish({status:'signedOut',user:null,school:null,schoolStatus:'none',message:'화면 연결이 바뀌어 계정 상태를 다시 확인합니다.'});}
- dispose(){this.disposed=true;this.reset();this.state={...this.state,user:null,school:null,status:'signedOut'};}
+ dispose(){this.disposed=true;this.calendarListeners.clear();this.reset();this.state={...this.state,user:null,school:null,status:'signedOut'};}
  async flush(){try{await withDeadline(Promise.allSettled([this.pending,this.logoutJob,this.ports.vault.flush()]),this.ports.logoutDeadlineMs??LOGOUT_DEADLINE_MS);}catch(error){if(!(error instanceof AccountDeadlineError))throw error;}}
 }

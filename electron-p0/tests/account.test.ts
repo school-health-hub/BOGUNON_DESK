@@ -69,3 +69,23 @@ it('keeps the original local school file if account-school persistence fails',as
 it('can recreate account state after renderer invalidation without treating tray hide or a blocked navigation as logout',async()=>{
  const h=await setup();await login(h);const before=await h.service.status(),bytes=await readFile(join(h.root,'account','session.bin'));h.service.suspend();expect(()=>h.service.schoolSnapshot(before.revision)).toThrow();const restored=await h.service.status();expect(restored.user?.id).toBe(id1);expect(restored.school).toEqual(school);expect(await readFile(join(h.root,'account','session.bin'))).toEqual(bytes);expect(restored.revision).toBeGreaterThan(before.revision);
 });
+
+it('calendar bridge uses a server-verified current UUID, exposes no credentials, and invalidates pending work on logout',async()=>{
+ const h=await setup();await login(h);
+ const status=await h.service.calendarStatus();expect(status.identity?.accountId).toBe(id1);
+ expect(JSON.stringify(status)).not.toMatch(/access_token|refresh_token|synthetic_signature/);
+ const identity=status.identity!;
+ let finish!:(value:string)=>void;let signal:AbortSignal|undefined;
+ const pending=h.service.withCalendarSession(identity,async context=>{signal=context.signal;expect(context.userId).toBe(id1);expect(context.accessToken).toContain('synthetic_signature');return new Promise<string>(resolve=>{finish=resolve;});});
+ await vi.waitFor(()=>expect(finish).toBeTypeOf('function'));
+ await h.service.signOut();expect(signal?.aborted).toBe(true);finish('late-result');
+ await expect(pending).rejects.toThrow();
+ expect((await h.service.calendarStatus()).identity).toBeNull();
+ await expect(h.service.withCalendarSession(identity,async()=>true)).rejects.toMatchObject({code:401});
+});
+it('calendar reads reject a changed server identity instead of trusting a cached session',async()=>{
+ const h=await setup();await login(h);const identity=(await h.service.calendarStatus()).identity!;
+ h.changeUser();const action=vi.fn(async()=>true);
+ await expect(h.service.withCalendarSession(identity,action)).rejects.toMatchObject({code:401});
+ expect(action).not.toHaveBeenCalled();
+});

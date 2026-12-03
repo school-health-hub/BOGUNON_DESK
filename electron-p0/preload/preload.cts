@@ -132,3 +132,12 @@ activity:Object.freeze({selectSchool:(i:Record<string,unknown>={})=>ipcRenderer.
 }));
 
 contextBridge.exposeInMainWorld('electronInstructorFiles',Object.freeze(Object.fromEntries(['stampRead','stampPick','stampRemove','workbookPick','workbookSave','print'].map(a=>[a,(i:Record<string,unknown>)=>ipcRenderer.invoke('p2:instructor-files:'+a,i)]))));
+
+const bogunonCalendar=Object.freeze({
+ status:()=>ipcRenderer.invoke('p2:bogunon-calendar:status'),
+ list:(input:import('../bogunon-calendar-protocol.js').BogunonIdentity&{start:string;endExclusive:string})=>ipcRenderer.invoke('p2:bogunon-calendar:list',input),
+ write:(input:import('../bogunon-calendar-protocol.js').BogunonCommand)=>ipcRenderer.invoke('p2:bogunon-calendar:write',input),
+ onChange:(listener:()=>void)=>{const callback=()=>listener();ipcRenderer.on('p2:bogunon-calendar:changed',callback);return()=>ipcRenderer.removeListener('p2:bogunon-calendar:changed',callback);},
+ onData:(listener:()=>void)=>{const callback=()=>listener();ipcRenderer.on('p2:bogunon-calendar:data-changed',callback);return()=>ipcRenderer.removeListener('p2:bogunon-calendar:data-changed',callback);},
+} satisfies import('../bogunon-calendar-protocol.js').BogunonCalendarBridge);
+contextBridge.exposeInMainWorld('electronBogunonCalendar',bogunonCalendar);

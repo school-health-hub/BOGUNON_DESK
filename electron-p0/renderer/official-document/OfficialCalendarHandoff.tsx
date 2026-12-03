@@ -17,7 +17,7 @@ export function OfficialCalendarHandoff({text,titleHint='',disabled=false,onBusy
    id.current??=crypto.randomUUID();
    setDraft(officialCalendarPrefill(text,id.current,titleHint));onBusyChange(true);
   }}>{saved?'일정 등록 완료':'할 일로 등록'}</button>
-  <p>일정 등록 화면에서 내용을 검토한 뒤 DESK 로컬(BOGUNON) 또는 Google Calendar를 선택해 저장합니다. 이 버튼만으로 등록하거나 AI를 호출하지 않습니다.</p>
+  <p>일정 등록 화면에서 내용을 검토한 뒤 BOGUNON 온라인, Google Calendar 또는 DESK 로컬를 선택해 저장합니다. 이 버튼만으로 등록하거나 AI를 호출하지 않습니다.</p>
   {saved&&<p role="status">선택한 일정 시스템에 등록했습니다. 기존 공문과 로컬 업무는 변경하지 않았습니다.</p>}
   {draft&&<LocalCalendarPanel initialDraft={draft} date={draft.date??undefined} onClose={close}
    onSaved={()=>{setSaved(true);close();}}/>}

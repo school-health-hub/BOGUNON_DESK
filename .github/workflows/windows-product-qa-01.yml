@@ -6,7 +6,8 @@ on:
       - codex/windows-product-qa-01
       - codex/google-oauth-product-final-01
       - feature/official-document-to-calendar-01
-    paths: [electron-p0/renderer/official-document/OfficialAiWorkflow.tsx, electron-p0/renderer/official-document/OfficialCalendarHandoff.tsx, electron-p0/renderer/official-document/calendarDraft.ts, electron-p0/renderer/local-calendar/calendarPrefill.ts, electron-p0/tests/official-calendar-handoff.test.tsx, electron-p0/renderer/local-calendar/LocalCalendarPanel.tsx, electron-p0/renderer/local-calendar/calendar.css, electron-p0/renderer/google-calendar/GoogleCalendarRuntime.tsx, electron-p0/renderer/google-calendar/GoogleCalendarSettings.tsx, electron-p0/tests/google-calendar-create-fix.test.tsx, electron-p0/tests/google-calendar-status-fix.test.tsx, .github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs, scripts/qa/release-gate-01.mjs, scripts/qa/google-oauth-product-final-01.mjs, scripts/qa/google-oauth-product-final-01.test.mjs, scripts/qa/google-oauth-runtime-qa-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.test.mjs, scripts/qa/google-oauth-stream-large-qa-01.mjs, scripts/qa/Invoke-GoogleOAuthStreamDecrypt.ps1]
+      - feature/bogunon-calendar-integration-final-01
+    paths: [electron-p0/bogunon-calendar-protocol.ts, electron-p0/main/bogunon-calendar-*.ts, electron-p0/renderer/bogunon-calendar/**, electron-p0/tests/bogunon-calendar-*, scripts/qa/bogunon-calendar-*, electron-p0/renderer/official-document/OfficialAiWorkflow.tsx, electron-p0/renderer/official-document/OfficialCalendarHandoff.tsx, electron-p0/renderer/official-document/calendarDraft.ts, electron-p0/renderer/local-calendar/calendarPrefill.ts, electron-p0/tests/official-calendar-handoff.test.tsx, electron-p0/renderer/local-calendar/LocalCalendarPanel.tsx, electron-p0/renderer/local-calendar/calendar.css, electron-p0/renderer/google-calendar/GoogleCalendarRuntime.tsx, electron-p0/renderer/google-calendar/GoogleCalendarSettings.tsx, electron-p0/tests/google-calendar-create-fix.test.tsx, electron-p0/tests/google-calendar-status-fix.test.tsx, .github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs, scripts/qa/release-gate-01.mjs, scripts/qa/google-oauth-product-final-01.mjs, scripts/qa/google-oauth-product-final-01.test.mjs, scripts/qa/google-oauth-runtime-qa-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.test.mjs, scripts/qa/google-oauth-stream-large-qa-01.mjs, scripts/qa/Invoke-GoogleOAuthStreamDecrypt.ps1]
 
 permissions:
   contents: read
@@ -338,8 +339,61 @@ jobs:
           if-no-files-found: error
 
 
+
+  bogunon-calendar-db:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/feature/bogunon-calendar-integration-final-01' && contains(github.event.head_commit.message, '[bogunon-calendar-only]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Compile changed Main and Preload before native packaging
+        run: |
+          npm ci
+          npx tsc -p electron-p0/tsconfig.json
+      - name: Prepare isolated synthetic credentials without values in output
+        run: |
+          python3 - <<'PY'
+          import secrets, os
+          with open(os.environ['GITHUB_ENV'], 'a') as f:
+            for name in ['BOGUNON_LOCAL_JWT_SECRET', 'BOGUNON_LOCAL_DB_PASSWORD']:
+              value=secrets.token_hex(32)
+              print('::add-mask::'+value)
+              f.write(name+'='+value+'\n')
+          PY
+      - name: Start only isolated PostgreSQL and actual PostgREST
+        run: |
+          set -euo pipefail
+          docker network create bogunon-calendar-qa
+          docker run -d --name bogunon-calendar-pg --network bogunon-calendar-qa -e POSTGRES_PASSWORD="$BOGUNON_LOCAL_DB_PASSWORD" postgres:17.6
+          for attempt in {1..60}; do if docker exec bogunon-calendar-pg pg_isready -U postgres > /dev/null; then break; fi; sleep 1; done
+          docker exec -i bogunon-calendar-pg psql -v ON_ERROR_STOP=1 -U postgres -v authenticator_password="$BOGUNON_LOCAL_DB_PASSWORD" < scripts/qa/bogunon-calendar-fixture.sql
+          docker run -d --name bogunon-calendar-rest --network bogunon-calendar-qa -p 127.0.0.1:33001:3000 -e PGRST_DB_URI="postgres://authenticator:$BOGUNON_LOCAL_DB_PASSWORD@bogunon-calendar-pg:5432/postgres" -e PGRST_DB_SCHEMAS=public -e PGRST_DB_ANON_ROLE=anon -e PGRST_JWT_SECRET="$BOGUNON_LOCAL_JWT_SECRET" postgrest/postgrest:v16.6
+          for attempt in {1..60}; do if curl -fsS http://127.0.0.1:33001/ > /dev/null; then break; fi; sleep 1; done
+      - name: Real HTTP JWT RLS and two-client calendar contract
+        run: node scripts/qa/bogunon-calendar-postgrest-qa.mjs
+      - name: Record isolated container versions and cleanup only owned resources
+        if: always()
+        run: |
+          mkdir -p qa-results
+          docker inspect --format '{{.Config.Image}} {{.Image}}' bogunon-calendar-pg bogunon-calendar-rest > qa-results/CONTAINER-IMAGES.txt || true
+          docker rm -f bogunon-calendar-rest bogunon-calendar-pg || true
+          docker network rm bogunon-calendar-qa || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: bogunon-calendar-local-http-${{ github.run_id }}
+          path: qa-results/
+          retention-days: 30
+          if-no-files-found: warn
+
   google-oauth-contract:
-    if: github.repository == 'school-health-hub/BOGUNON_DESK' && (github.ref == 'refs/heads/codex/google-oauth-product-final-01' || (github.ref == 'refs/heads/feature/official-document-to-calendar-01' && contains(github.event.head_commit.message, '[official-calendar-only]'))) && !contains(github.event.head_commit.message, '[oauth-runtime-only]') && !contains(github.event.head_commit.message, '[oauth-stream-only]')
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && ((github.ref == 'refs/heads/feature/bogunon-calendar-integration-final-01' && contains(github.event.head_commit.message, '[bogunon-calendar-only]')) || github.ref == 'refs/heads/codex/google-oauth-product-final-01' || (github.ref == 'refs/heads/feature/official-document-to-calendar-01' && contains(github.event.head_commit.message, '[official-calendar-only]'))) && !contains(github.event.head_commit.message, '[oauth-runtime-only]') && !contains(github.event.head_commit.message, '[oauth-stream-only]')
     runs-on: windows-2022
     timeout-minutes: 10
     outputs:
@@ -383,13 +437,15 @@ jobs:
           if(-not $ready){throw 'Private input requirements not met; packaging is BLOCKED, not PASS'}
 
   google-oauth-package:
-    needs: google-oauth-contract
-    if: needs.google-oauth-contract.outputs.ready == 'true'
+    needs: [google-oauth-contract, bogunon-calendar-db]
+    if: always() && (needs.bogunon-calendar-db.result == 'success' || needs.bogunon-calendar-db.result == 'skipped') && needs.google-oauth-contract.outputs.ready == 'true'
     runs-on: windows-2022
     timeout-minutes: 120
     env:
-      PRODUCT_SOURCE_SHA: ${{ (contains(github.event.head_commit.message, '[google-create-fix-only]') || contains(github.event.head_commit.message, '[official-calendar-only]')) && github.sha || '1d2069bd7d5379e16b2c6305d06d95e5f049dae2' }}
+      PRODUCT_SOURCE_SHA: ${{ (contains(github.event.head_commit.message, '[google-create-fix-only]') || contains(github.event.head_commit.message, '[official-calendar-only]') || contains(github.event.head_commit.message, '[bogunon-calendar-only]')) && github.sha || '1d2069bd7d5379e16b2c6305d06d95e5f049dae2' }}
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
     defaults:
       run:
         shell: pwsh
@@ -402,7 +458,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: ${{ (contains(github.event.head_commit.message, '[google-create-fix-only]') || contains(github.event.head_commit.message, '[official-calendar-only]')) && github.sha || '1d2069bd7d5379e16b2c6305d06d95e5f049dae2' }}
+          ref: ${{ (contains(github.event.head_commit.message, '[google-create-fix-only]') || contains(github.event.head_commit.message, '[official-calendar-only]') || contains(github.event.head_commit.message, '[bogunon-calendar-only]')) && github.sha || '1d2069bd7d5379e16b2c6305d06d95e5f049dae2' }}
           path: product
           fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -449,6 +505,17 @@ jobs:
           if($LASTEXITCODE -ne 0){throw 'Renderer typecheck failed before native build'}
           npx tsc -p electron-p0/tsconfig.tests.json
           if($LASTEXITCODE -ne 0){throw 'Test typecheck failed before native build'}
+      - name: Focused three-service calendar regression and strict typechecks
+        if: contains(github.event.head_commit.message, '[bogunon-calendar-only]')
+        run: |
+          npx vitest run electron-p0/tests/bogunon-calendar-http.test.ts electron-p0/tests/bogunon-calendar-ipc.test.ts electron-p0/tests/bogunon-calendar-ui.test.tsx electron-p0/tests/account.test.ts electron-p0/tests/desktop-palette-preload.test.ts electron-p0/tests/official-calendar-handoff.test.tsx electron-p0/tests/google-calendar-create-fix.test.tsx electron-p0/tests/local-calendar-ui.test.tsx electron-p0/tests/google-calendar-display.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:GOOGLE_PRODUCT_ROOT/export/BOGUNON-CALENDAR-TESTS.json"
+          if($LASTEXITCODE -ne 0){throw 'Focused calendar regression failure; no package'}
+          npx tsc -p electron-p0/tsconfig.json
+          if($LASTEXITCODE -ne 0){throw 'Main/Preload typecheck failure'}
+          npx tsc -p electron-p0/tsconfig.renderer.json
+          if($LASTEXITCODE -ne 0){throw 'Renderer typecheck failure'}
+          npx tsc -p electron-p0/tsconfig.tests.json
+          if($LASTEXITCODE -ne 0){throw 'Tests typecheck failure'}
       - name: Build unchanged native helpers
         run: |
           foreach($script in @('build-record','build-chatgpt','build-excel','build-official-document','build-finance')){
@@ -459,6 +526,10 @@ jobs:
         run: |
           npm run electron:p0:build
           if($LASTEXITCODE -ne 0){throw 'Product build failed'}
+          if($env:GITHUB_REF -eq 'refs/heads/feature/bogunon-calendar-integration-final-01'){
+            node scripts/qa/bogunon-calendar-config-check.mjs build/electron-p0-app/account-config.json
+            if($LASTEXITCODE -ne 0){throw 'Public BOGUNON account configuration missing or unsafe'}
+          }
       - name: Package new NSIS and Portable without publishing
         run: |
           npx electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
@@ -467,6 +538,10 @@ jobs:
         run: |
           node ../qa/scripts/qa/google-oauth-product-final-01.mjs verify . $env:BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG "$env:GOOGLE_PRODUCT_ROOT/export/PRODUCT-CONFIG-RESULT.json"
           if($LASTEXITCODE -ne 0){throw 'ASAR product binding failed'}
+          if($env:GITHUB_REF -eq 'refs/heads/feature/bogunon-calendar-integration-final-01'){
+            node scripts/qa/bogunon-calendar-config-check.mjs release-electron-p0/win-unpacked/resources/app.asar
+            if($LASTEXITCODE -ne 0){throw 'ASAR BOGUNON account configuration invalid'}
+          }
           $files=@(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe')
           if($files.Count -ne 2 -or @($files|Where-Object Name -like '*Setup*').Count -ne 1){throw 'Missing NSIS or Portable'}
           $records=@($files|ForEach-Object{

@@ -1,3 +1,4 @@
+import type {BogunonDisplayEvent} from '../bogunon-calendar/model';
 import { adaptWorkspaceData, formatWorkspaceDate } from '../../../src/workspace-data/workspaceDataAdapter';
 import type { WorkspaceDataState } from '../../../src/workspace-data/types';
 import { displayEventOnDate, eventKey, mergeDisplayEvents, shiftDate } from './read-model';
@@ -14,6 +15,7 @@ export const googleEventOnDate = displayEventOnDate;
 
 export function googleTimingLabel(event: UnifiedEvent) {
   if (event.timing.allDay) return '종일';
+  if(event.source==='BOGUNON'&&event.endUnspecified)return event.row.start_time!.slice(0,5)+' KST · 종료 미지정';
   const time = Date.parse(event.timing.start);
   return Number.isFinite(time) ? new Date(time + 9 * 3600000).toISOString().slice(11, 16) + ' KST' : '';
 }
@@ -35,14 +37,14 @@ export function googleDashboardRange(now: Date) {
   return { start: shiftDate(first, -7), endExclusive: shiftDate(today, 38) };
 }
 
-export function withGoogleEvents(state: WorkspaceDataState, events: readonly GoogleEvent[], now: Date): WorkspaceDataState {
+export function withGoogleEvents(state: WorkspaceDataState, events: readonly (GoogleEvent|BogunonDisplayEvent)[], now: Date): WorkspaceDataState {
   if (state.status !== 'ready' || events.length === 0) return state;
-  const rows = mergeDisplayEvents([], events).flatMap(event => {
+  const rows = mergeDisplayEvents([], events.filter((event):event is GoogleEvent=>event.source==='GOOGLE_CALENDAR'),events.filter((event):event is BogunonDisplayEvent=>event.source==='BOGUNON')).flatMap(event => {
     const { timing } = event;
     const start = timing.allDay ? timing.start : koreanDate(timing.start);
     const end = timing.allDay ? shiftDate(timing.endExclusive, -1) : koreanDate(timing.endExclusive, true);
     if (!start || !end || end < start || timing.endExclusive === timing.start) return [];
-    return [{ id: eventKey(event), title: 'Google · ' + googleTimingLabel(event) + ' · ' + event.title, area: 'healthWork' as const,
+    return [{ id: eventKey(event), title: (event.source==='BOGUNON'?'BOGUNON · ':'Google · ') + googleTimingLabel(event) + ' · ' + event.title, area: 'healthWork' as const,
       start_date: start, end_date: end, is_all_day: timing.allDay, start_time: null, end_time: null,
       color_key: categoryColor(event.color) }];
   });

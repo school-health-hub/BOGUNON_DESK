@@ -1,9 +1,10 @@
+import type {BogunonDisplayEvent} from '../bogunon-calendar/model';
 import type { LocalEvent } from '../../local-events.js';
 
 type Timing = Readonly<{ allDay: true; start: string; endExclusive: string }> |
   Readonly<{ allDay: false; start: string; endExclusive: string }>;
 
-export type UnifiedEvent = Readonly<{
+type OriginalEvent = Readonly<{
   title: string;
   timeZone: string;
   timing: Timing;
@@ -15,6 +16,7 @@ export type UnifiedEvent = Readonly<{
     etag?: string; recurringEventId?: string; originalStartTime?: string;
     colorId?: string; writeRestricted?: boolean; movable?: boolean }>);
 
+export type UnifiedEvent = OriginalEvent | BogunonDisplayEvent;
 export type GoogleEvent = Extract<UnifiedEvent, { source: 'GOOGLE_CALENDAR' }>;
 export type GoogleCalendar = Readonly<{ id: string; title: string; timeZone: string;
   color?: string;
@@ -55,8 +57,8 @@ export function displayEventOnDate(event: UnifiedEvent, date: string) {
   return start < midnight + 86400000 && end > midnight;
 }
 
-export function mergeDisplayEvents(local: readonly LocalEvent[], google: readonly GoogleEvent[]) {
-  const events = [...local.map(projectDeskEvent), ...google];
+export function mergeDisplayEvents(local: readonly LocalEvent[], google: readonly GoogleEvent[], bogunon: readonly BogunonDisplayEvent[] = []) {
+  const events = [...local.map(projectDeskEvent), ...google, ...bogunon];
   return [...new Map(events.map(event => [eventKey(event), event])).values()].sort((a, b) =>
     displayInterval(a)[0] - displayInterval(b)[0] || a.title.localeCompare(b.title));
 }

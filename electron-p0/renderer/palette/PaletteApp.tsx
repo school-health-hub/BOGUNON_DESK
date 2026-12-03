@@ -1,3 +1,4 @@
+import {BogunonCalendarRuntime} from '../bogunon-calendar/BogunonCalendarRuntime';
 import {AlignStartVertical,Check,MonitorUp,Plus,Undo2,X} from 'lucide-react';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {DesktopWidgetLayout} from '../../../src/components/dashboard/DesktopWidgetLayout';
@@ -98,7 +99,7 @@ export function PaletteApp(){
  const settingsWidget=settingsWidgetId===null?undefined:layout.widgets.find(widget=>widget.id===settingsWidgetId);
  const closeWidgetSettings=()=>{setSettingsWidgetId(null);requestAnimationFrame(()=>{if(settingsTrigger.current?.isConnected)settingsTrigger.current.focus();else document.querySelector<HTMLButtonElement>('.palette-edit-controls button')?.focus();});};
  const saveWidgetSettings=async(draft:WidgetSettingsDraft)=>{if(!settingsWidget)throw new Error('설정할 위젯을 찾지 못했습니다.');const owner=ownerOf(settingsWidget.id);let updated=surface;if(owner?.profileKey!==draft.targetProfileKey)updated=await window.electronPalette.updateWidget({action:owner?'move':'claim',widgetId:settingsWidget.id,targetProfileKey:draft.targetProfileKey});if(draft.visible!==settingsWidget.visible)updated=await window.electronPalette.updateWidget({action:draft.visible?'show':'hide',widgetId:settingsWidget.id});setSurface(updated);await load();};
- return <WidgetSessionProvider><GoogleCalendarRuntime><WorkConfirmationProvider><LocalCalendarProvider><LocalWorkspaceProvider><PersistentMemoProvider><DesktopPanelProvider notify={setLinkNotice} openInbox={open} openBogunonTask={open} openQuickAddEventForDate={date=>void openCalendar({date,compact:true})}
+ return <WidgetSessionProvider><GoogleCalendarRuntime><BogunonCalendarRuntime><WorkConfirmationProvider><LocalCalendarProvider><LocalWorkspaceProvider><PersistentMemoProvider><DesktopPanelProvider notify={setLinkNotice} openInbox={open} openBogunonTask={open} openQuickAddEventForDate={date=>void openCalendar({date,compact:true})}
    openCalendarDay={(date,anchor)=>void openCalendar({date,anchor,compact:true})}
    openCalendarEvent={(date,eventKey,anchor)=>void openCalendar({date,eventKey,anchor,compact:true})}
    openCalendarSettings={anchor=>void openCalendar({anchor,settings:true,compact:true})} openQuickAddFromMemo={open} openQuickMemoUrl={open} runDesktopAction={runAction} workFolderFavorites={[]} openWorkFolderFavorite={open}>
@@ -113,5 +114,5 @@ export function PaletteApp(){
   {memoOpen&&!settingsActive&&<QuickMemoSurface onClose={()=>setMemoOpen(false)}><MemoWidget/></QuickMemoSurface>}
   {calendar&&<LocalCalendarPanel key={JSON.stringify([calendar.date,calendar.eventKey,calendar.settings,calendar.compact])} date={calendar.date} initialEventKey={calendar.eventKey}
     palette navigationGuard={calendarGuard} compact={calendar.compact} initialSettings={calendar.settings} anchor={calendar.anchor} onClose={()=>setCalendar(null)}/>}
- </DesktopPanelProvider></PersistentMemoProvider></LocalWorkspaceProvider></LocalCalendarProvider></WorkConfirmationProvider></GoogleCalendarRuntime></WidgetSessionProvider>;
+ </DesktopPanelProvider></PersistentMemoProvider></LocalWorkspaceProvider></LocalCalendarProvider></WorkConfirmationProvider></BogunonCalendarRuntime></GoogleCalendarRuntime></WidgetSessionProvider>;
 }

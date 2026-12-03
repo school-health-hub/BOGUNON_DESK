@@ -1,3 +1,5 @@
+import {registerBogunonCalendar} from './bogunon-calendar-ipc.js';
+import {allowedBogunonCalendarRequest} from './bogunon-calendar-http.js';
 import {createNewsletterAiHandler,NEWSLETTER_AI_ACTIONS,NewsletterAiProjectAuthority} from './newsletter-ai-ipc.js';
 import {NewsletterAiCandidateStore} from './newsletter-ai-candidate-store.js';
 import {NewsletterAiAssetStorage} from './newsletter-ai-asset-storage.js';
@@ -365,12 +367,24 @@ else {
     if (event.sender === window.webContents) assertSender(event, window.webContents, url);
     else desktopSurface.assertPaletteSender(event);
   };
+  const bogunonCalendarSession=session.fromPartition('bogunon-calendar-egress');
+  bogunonCalendarSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
+  bogunonCalendarSession.setPermissionCheckHandler(()=>false);
+  bogunonCalendarSession.on('will-download',event=>event.preventDefault());
+  bogunonCalendarSession.allowNTLMCredentialsForDomains('');
+  bogunonCalendarSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!accountConfig||!allowedBogunonCalendarRequest(details.url,details.method,accountConfig.origin)}));
+  const unregisterBogunonCalendar=registerBogunonCalendar(accountService,accountConfig,
+    (input,init)=>bogunonCalendarSession.fetch(input instanceof URL?input.href:input,init),authorizeCalendarSender,
+    ()=>BrowserWindow.getAllWindows().flatMap(candidate=>{
+      try{authorizeCalendarSender({sender:candidate.webContents,senderFrame:candidate.webContents.mainFrame} as Parameters<typeof assertSender>[0]);return [candidate.webContents];}catch{return [];}
+    }));
   const unregisterGoogleCalendar = registerGoogleCalendarIpc(window.webContents, url, googleCalendar, authorizeCalendarSender);
   const unregisterCalendarRead = registerCalendarRead(window.webContents, url, googleCalendar, fetch, googleCache, authorizeCalendarSender);
   const unregisterCalendarWrite = registerCalendarWrite(window.webContents, url, googleCalendar, fetch, authorizeCalendarSender);
   const disposeGoogleCalendar = () => {
     app.removeListener('will-quit', disposeGoogleCalendar);
     googleCalendar.dispose();
+    unregisterBogunonCalendar();
     unregisterGoogleCalendar();
     unregisterCalendarRead();
     unregisterCalendarWrite();
