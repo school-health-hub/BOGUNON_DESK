@@ -29,6 +29,7 @@ async function mainEval(expression){
 }
 const electronExpr="process.getBuiltinModule('module').createRequire(process.resourcesPath+'/app.asar/package.json')('electron')";
 async function showBackup(page,send){
+ await page.waitForSelector('.app-shell',{state:'attached',timeout:30000});
  const skip=page.getByRole('button',{name:'건너뛰고 업무 창 열기',exact:true});if(await skip.isVisible().catch(()=>false))await skip.click();
  await send();
  await page.getByRole('button',{name:'데이터 백업·복원',exact:true}).click({timeout:20000});
@@ -89,7 +90,7 @@ try{
   result.normalExit=true;await browser.close().catch(()=>{});browser=null;
  }
  result.status='PASS';
-}catch(e){result.reason=String(e.message).slice(0,300);}
+}catch(e){result.reason=String(e.message).slice(0,300);if(app){for(const p of app.windows()){if(await p.evaluate(()=>!!window.electronWork?.storeBackup).catch(()=>false)){await p.screenshot({path:join(out,'failure-'+phase+'.png')}).catch(()=>{});result.visibleCopy=(await p.locator('body').innerText().catch(()=>'' )).slice(0,500);break;}}}}
 finally{
  if(app)await app.close().catch(()=>{});
  if(browser){await mainEval("(()=>{const a="+electronExpr+".app;setTimeout(()=>a.quit(),100);return true;})()").catch(()=>{});await browser.close().catch(()=>{});}
