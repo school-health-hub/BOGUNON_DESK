@@ -6,13 +6,13 @@ const runId='7346da22-130c-4879-9ad4-d20f995c40f4';
 const qaRoot=join(privateRoot,'profile');
 const userData=join(qaRoot,'store-channel','test-runs',runId,'user-data');
 await mkdir(join(userData,'work-data'),{recursive:true});
-for(const path of [join(qaRoot,'store-channel','app-data'),join(userData,'chromium'),join(privateRoot,'temp'),join(privateRoot,'localappdata')])await mkdir(path,{recursive:true});
+for(const path of [join(qaRoot,'store-channel','app-data'),join(userData,'chromium'),join(privateRoot,'temp'),join(privateRoot,'localappdata'),join(privateRoot,'appdata')])await mkdir(path,{recursive:true});
 const result={scope:'WINDOWS ELECTRON UNPACKED STORE BUILD, NOT INSTALLED MSIX',installedMsix:'NOT RUN',liveAuth:'NOT RUN'};
 let app;
 try{
  const runtimeEnv={};
  for(const key of ['PATH','SystemRoot','WINDIR','COMSPEC','PATHEXT','USERPROFILE','HOMEDRIVE','HOMEPATH','PROCESSOR_ARCHITECTURE','NUMBER_OF_PROCESSORS'])if(process.env[key])runtimeEnv[key]=process.env[key];
- app=await electron.launch({executablePath:exe,chromiumSandbox:true,env:{...runtimeEnv,RUNNER_TEMP:privateRoot,NODE_ENV:'production',ELECTRON_P0_DEV_URL:'',ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:qaRoot,ELECTRON_P0_TEST_RUN:runId,APPDATA:join(qaRoot,'store-channel','app-data'),LOCALAPPDATA:join(privateRoot,'localappdata'),TEMP:join(privateRoot,'temp'),TMP:join(privateRoot,'temp')},timeout:60000});
+ app=await electron.launch({executablePath:exe,chromiumSandbox:true,env:{...runtimeEnv,RUNNER_TEMP:privateRoot,NODE_ENV:'production',ELECTRON_P0_DEV_URL:'',ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:qaRoot,ELECTRON_P0_TEST_RUN:runId,APPDATA:join(privateRoot,'appdata'),LOCALAPPDATA:join(privateRoot,'localappdata'),TEMP:join(privateRoot,'temp'),TMP:join(privateRoot,'temp')},timeout:60000});
  const page=await app.firstWindow();await page.waitForFunction(()=>Boolean(window.electronWork&&window.electronP0),{timeout:30000});
  const checks=await page.evaluate(async()=>{
   const w=window;
