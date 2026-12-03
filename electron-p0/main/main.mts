@@ -1,3 +1,4 @@
+import {StoreBackupService} from './store-backup-service.js';
 import {STORE_BUILD,distributionProfileName,assertDistributionAction,storeUpdateMessage} from '../distribution.js';
 import {registerBogunonCalendar} from './bogunon-calendar-ipc.js';
 import {allowedBogunonCalendarRequest} from './bogunon-calendar-http.js';
@@ -624,8 +625,28 @@ else {
     catch{desktop.closeBehavior='quit';refreshMenu();return false;}
   };
   const capture=()=>{if(!window.isDestroyed()&&!window.isMinimized()&&!desktopSurface.isSettingsPresented()&&!desktopSurface.isToolPresented()){desktop.bounds=fitBounds(window.getNormalBounds(),screen.getAllDisplays().map(d=>d.workArea));desktop.maximized=window.isMaximized();}};
-  const quit=()=>{if(quitting)return;quitting=true;updateConsent.cancel();quitConsent.cancel();updates.cancel();clearInterval(updateCheckTimer);activeNotification?.close();desktopSurface.beginQuit();instructorFiles.dispose();accountHandlers.dispose();fileDrop.dispose();workFolderHandlers.dispose();recordHandlers.dispose();finderCompat.dispose();finderV2Export.dispose();finderSearch.dispose();purchaseAi?.dispose();chatgptService.dispose();aiService.dispose();inventoryQa.close();imageImport.dispose();schoolHandlers.dispose();adminHandlers.dispose();officialFiles.dispose();educationVideoExport.dispose();specialOutputs.forEach(o=>o.dispose());purchaseExport.dispose();excelHandlers.dispose();pdfHandlers.dispose();clearTimeout(timer);capture();void persist().then(()=>Promise.allSettled([instructorFiles.flush(),accountHandlers.flush(),fileDrop.flush(),workFoldersStore.flush(),recordHandlers.flush(),finderSearch.flush(),finderV2Export.flush(),chatgptService.flush(),imageImport.flush(),adminStore.flush(),smartLauncherStore.flush(),schoolStore.flush(),financeService.close(),store.flush(),onlineHealthRoomStore.flush(),purchaseSettingsStore.flush(),desktopStore.flush(),desktopSurfaceStore.flush(),memoStore.flush(),taskStore.flush(),eventStore.flush(),educationVideoStore.flush(),educationVideoExport.flush(),inventoryStore.flush(),projects.flush(),excelService.flush(),officialService.flush(),purchaseExport.flush(),...specialOutputs.map(o=>o.flush())])).then(results=>{
-    if(results.some(result=>result.status==='rejected'))console.error('A data store failed to flush during shutdown');
+  const storeBackup=STORE_BUILD?new StoreBackupService({
+    root:userData,protectedRoots:[userData,join(app.getPath('home'),'AppData','Local','Packages')],
+    chooseExport:async()=>{const r=await dialog.showSaveDialog(window,{title:'Store 암호화 백업 내보내기',defaultPath:'BOGUNON-DESK.bogbackup',filters:[{name:'BOGUNON 암호화 백업',extensions:['bogbackup']}],properties:['dontAddToRecent']});return r.canceled?undefined:r.filePath;},
+    chooseImport:async()=>{const r=await dialog.showOpenDialog(window,{title:'Store 암호화 백업 선택',filters:[{name:'BOGUNON 암호화 백업',extensions:['bogbackup']}],properties:['openFile','dontAddToRecent']});return r.canceled?undefined:r.filePaths[0];},
+    confirm:async(label)=>{if(!await protectNewsletter()||quitting||window.isDestroyed())return false;return showRoseConfirmation(window,{title:'선택한 모듈을 복원할까요?',message:label+' 문서를 백업 내용으로 교체합니다. 나머지 모듈·인증정보는 유지하며 앱을 정상 종료한 뒤 복원·재시작합니다.',action:'복원하고 재시작',danger:true});},
+    requestShutdown:()=>quit(),restart:()=>app.relaunch(),
+    notifyFailure:async()=>{await dialog.showMessageBox({type:'error',title:'백업 복원 미완료',message:'선택한 문서를 복원하지 못했습니다. 기존 데이터는 유지하며 앱을 다시 시작합니다.'});}
+  }):null;
+  let restoreFlushOk=true;
+  if(storeBackup){
+    for(const action of ['status','exportBackup','prepare','restore','cancel'] as const)ipcMain.handle('p2:store-backup:'+action,async(event,...args:unknown[])=>{
+      assertSender(event,window.webContents,url);
+      if(quitting||args.length!==(action==='status'||action==='cancel'?0:1))throw Error('Backup request denied');
+      if(action==='status')return storeBackup.status();if(action==='cancel')return storeBackup.cancel();
+      return storeBackup[action](args[0]);
+    });
+    window.webContents.on('will-navigate',()=>storeBackup.cancel());window.webContents.on('render-process-gone',()=>storeBackup.cancel());window.on('closed',()=>storeBackup.cancel());
+    // Commit only after the established shutdown flush AND Renderer destruction.
+    app.on('will-quit',event=>{if(!storeBackup.hasPending())return;event.preventDefault();void storeBackup.finish(restoreFlushOk).finally(()=>app.quit());});
+  }
+  const quit=()=>{if(quitting)return;quitting=true;updateConsent.cancel();quitConsent.cancel();updates.cancel();clearInterval(updateCheckTimer);activeNotification?.close();desktopSurface.beginQuit();instructorFiles.dispose();accountHandlers.dispose();fileDrop.dispose();workFolderHandlers.dispose();recordHandlers.dispose();finderCompat.dispose();finderV2Export.dispose();finderSearch.dispose();purchaseAi?.dispose();chatgptService.dispose();aiService.dispose();inventoryQa.close();imageImport.dispose();schoolHandlers.dispose();adminHandlers.dispose();officialFiles.dispose();educationVideoExport.dispose();specialOutputs.forEach(o=>o.dispose());purchaseExport.dispose();excelHandlers.dispose();pdfHandlers.dispose();clearTimeout(timer);capture();void persist().then(saved=>{if(saved===false)restoreFlushOk=false;return Promise.allSettled([instructorFiles.flush(),accountHandlers.flush(),fileDrop.flush(),workFoldersStore.flush(),recordHandlers.flush(),finderSearch.flush(),finderV2Export.flush(),chatgptService.flush(),imageImport.flush(),adminStore.flush(),smartLauncherStore.flush(),schoolStore.flush(),financeService.close(),store.flush(),onlineHealthRoomStore.flush(),purchaseSettingsStore.flush(),desktopStore.flush(),desktopSurfaceStore.flush(),memoStore.flush(),taskStore.flush(),eventStore.flush(),educationVideoStore.flush(),educationVideoExport.flush(),inventoryStore.flush(),projects.flush(),excelService.flush(),officialService.flush(),purchaseExport.flush(),...specialOutputs.map(o=>o.flush())]);}).then(results=>{
+    if(results.some(result=>result.status==='rejected')){restoreFlushOk=false;console.error('A data store failed to flush during shutdown');}
   }).finally(()=>workspaceProduct.dispose()).finally(()=>{tray?.destroy();app.quit();}).catch(()=>console.error('Shutdown cleanup failed'));};
   const requestQuit=()=>{
     if(quitting||quitConsent.id||installingRequest)return;

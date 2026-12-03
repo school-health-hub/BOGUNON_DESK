@@ -8,7 +8,8 @@ permissions:
   actions: read
 jobs:
   store-candidate:
-    runs-on: windows-2022
+    if: contains(github.event.head_commit.message, '[store-backup-package]')
+    runs-on: windows-2025
     timeout-minutes: 45
     defaults:
       run:

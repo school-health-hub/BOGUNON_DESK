@@ -58,6 +58,7 @@ export type OfficialDocumentSave=Readonly<{title:string;body:string;attachments:
 export type OfficialDocumentImported=Readonly<{sourceName:string;format:"pdf"|"hwpx"|"odt";text:string}>;
 export type InventoryQaStatus = { mode: "local-qa"; authGateway: "reachable" | "unavailable"; inventoryConnection: "blocked"; persisted: false };
 export interface WorkBridge {
+ readonly storeBackup?:import('./store-backup-protocol.js').StoreBackupBridge;
  readonly account?:import('./account-protocol.js').AccountBridge;
  readonly fileDrop?:import('./file-drop-protocol.js').FileDropBridge;
  readonly workFolders?:import('./work-folders-protocol.js').WorkFoldersBridge;
