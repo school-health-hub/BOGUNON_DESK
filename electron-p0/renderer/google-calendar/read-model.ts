@@ -1,4 +1,4 @@
-import type {BogunonDisplayEvent} from '../bogunon-calendar/model';
+import type {BogunonDisplayEvent} from '../bogunon-calendar/model.js';
 import type { LocalEvent } from '../../local-events.js';
 
 type Timing = Readonly<{ allDay: true; start: string; endExclusive: string }> |

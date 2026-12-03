@@ -1,5 +1,5 @@
-import type {BogunonRow} from '../../bogunon-calendar-protocol';
-import {shiftDate} from '../google-calendar/read-model';
+import type {BogunonRow} from '../../bogunon-calendar-protocol.js';
+import {shiftDate} from '../google-calendar/read-model.js';
 export type BogunonDisplayEvent=Readonly<{source:'BOGUNON';accountId:string;calendarId:'bogunon';eventId:string;title:string;description?:string;location?:string;color?:string;timeZone:string;
  timing:Readonly<{allDay:true;start:string;endExclusive:string}>|Readonly<{allDay:false;start:string;endExclusive:string}>;row:BogunonRow;endUnspecified:boolean}>;
 export function projectBogunon(row:BogunonRow):BogunonDisplayEvent{
