@@ -1,0 +1,13 @@
+import {createPackage} from '@electron/asar';
+import {rm,readFile,writeFile,readdir,copyFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {auditStore} from '../electron-p0/store-audit.mjs';
+const [appRoot,exportRoot]=process.argv.slice(2),root='build/electron-p0-app';
+for(const name of await readdir(join(root,'main')))if(/\.test\.js$/.test(name))await rm(join(root,'main',name));
+await auditStore(root);
+const source=JSON.parse(await readFile(join(root,'build-meta.json'),'utf8'));
+if(source.sourceSha!==process.env.GITHUB_SHA||source.dirty)throw Error('Immutable source metadata mismatch');
+await rm(join(appRoot,'resources/app.asar'));
+await createPackage(root,join(appRoot,'resources/app.asar'));
+await rm(join(appRoot,'resources/my-finance-cli'),{recursive:true});
+await writeFile(join(exportRoot,'STORE-SOURCE.json'),JSON.stringify({sourceSha:source.sourceSha,dirty:false,channel:'store',finance:false,nativeCliCount:4,automaticMigration:false,storeIdentity:'placeholder'},null,2));

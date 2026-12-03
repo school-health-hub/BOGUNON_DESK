@@ -1,3 +1,4 @@
+import {STORE_BUILD} from '../../distribution';
 import {
   BriefcaseBusiness,
   Calculator,
@@ -75,7 +76,7 @@ export const toolDefinitions: readonly ToolDefinition[] = [
   { id: "work-folder", group: "schedule", title: "업무 폴더", description: "자주 쓰는 폴더를 등록하고 바로 엽니다.", keywords: ["즐겨찾기", "탐색기"], icon: FolderOpen },
   { id: "calculator", group: "quick", title: "업무 계산기", description: "퍼센트, 날짜와 단위를 빠르게 계산합니다.", keywords: ["계산", "변환"], icon: Calculator },
   { id: "command-palette", group: "quick", title: "빠른 명령", description: "이름을 검색해 지원 기능을 바로 실행합니다.", keywords: ["명령", "검색", "ctrl k"], icon: Command },
-  { id: "finance", group: "personal", title: "MY FINANCE", description: "개인 수입과 자산 정보를 암호화해 관리합니다.", keywords: ["금융", "자산", "세금"], icon: Wallet },
+  ...(!STORE_BUILD ? [{ id: "finance" as const, group: "personal" as const, title: "MY FINANCE", description: "개인 수입과 자산 정보를 암호화해 관리합니다.", keywords: ["금융", "자산", "세금"], icon: Wallet }] : []),
 ];
 
 export function getVisibleToolDefinitions(isDevelopment: boolean): readonly ToolDefinition[] {

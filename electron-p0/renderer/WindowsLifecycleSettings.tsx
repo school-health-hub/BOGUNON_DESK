@@ -1,3 +1,4 @@
+import {STORE_BUILD} from '../distribution';
 import {useEffect,useState} from 'react';
 import type {P0Bridge,WindowsStartupStatus} from '../protocol';
 
@@ -35,7 +36,7 @@ export function WindowsLifecycleSettings({bridge}:{readonly bridge:P0Bridge}) {
       <span>Windows 시작 시 자동 실행</span>
     </label>
     <p id="windows-startup-description">Windows에 로그인하면 BOGUNON DESK가 자동으로 실행됩니다.</p>
-    {status?.available===false&&<p role="status">설치된 Windows 앱에서 설정할 수 있습니다.</p>}
+    {status?.available===false&&<p role="status">{STORE_BUILD?'Store 버전의 자동 실행은 아직 지원하지 않습니다.':'설치된 Windows 앱에서 설정할 수 있습니다.'}</p>}
     {status?.available&&!status.writable&&<p role="status">이 PC의 Windows 설정에서 관리합니다.</p>}
     {error&&<p role="alert">{error}</p>}
     <h4>Windows 종료 시 함께 종료</h4>

@@ -1,3 +1,4 @@
+import {STORE_BUILD} from '../distribution';
 import {useEffect,useState} from 'react';
 import type { P0Info } from '../protocol';
 import type { P0UpdateState } from '../protocol';
@@ -15,13 +16,14 @@ export function ProductAbout({ info }: ProductAboutProps) {
     <h2>BOGUNON DESK 2.0</h2>
     <p>내부 베타 · 버전 {info.version}</p>
     <p>보건교사의 업무를 한곳에서 정리하는 Windows 데스크톱 작업 공간입니다.</p>
+    {STORE_BUILD&&<p role="note">Store 버전은 별도 저장소를 사용하며 기존 설치본의 자료를 자동으로 가져오지 않습니다. 앱 제거·초기화 시 자료가 삭제될 수 있으므로 필요한 자료를 별도로 보관하세요.</p>}
     <section className="product-update" aria-label="앱 업데이트">
       <h3>{update?.phase==='available'&&update.nextVersion!==dismissedVersion?'새 업데이트가 있어요!':'앱 업데이트'}</h3>
       <p>현재 버전 {info.version}{update?.nextVersion?` · 새 버전 ${update.nextVersion}`:''}</p>
       {update?.notes&&update.nextVersion!==dismissedVersion&&<p className="product-update-notes">{update.notes}</p>}
       <p role="status">{update?.phase==='checking'?'업데이트 확인 중…':update?.phase==='current'?'최신 버전을 사용 중입니다.':update?.phase==='available'&&update.nextVersion!==dismissedVersion?'새 버전을 다운로드할 수 있습니다.':update?.phase==='downloading'?`다운로드 중… ${update.progress??0}%`:update?.message??'업데이트 상태를 확인할 수 있습니다.'}</p>
       <div className="product-update-actions">
-        {update?.phase!=='unavailable'&&<button type="button" disabled={update?.phase==='checking'||update?.phase==='downloading'||update?.phase==='installing'} onClick={()=>run('check')}>{update?.phase==='failed'?'다시 시도':'업데이트 확인'}</button>}
+        {!STORE_BUILD&&update?.phase!=='unavailable'&&<button type="button" disabled={update?.phase==='checking'||update?.phase==='downloading'||update?.phase==='installing'} onClick={()=>run('check')}>{update?.phase==='failed'?'다시 시도':'업데이트 확인'}</button>}
         {update?.phase==='available'&&update.nextVersion!==dismissedVersion&&<><button type="button" className="product-update-primary" onClick={()=>run('download')}>업데이트 받기</button><button type="button" onClick={()=>setDismissedVersion(update.nextVersion??null)}>나중에 하기</button></>}
         {update?.phase==='downloading'&&<button type="button" onClick={()=>run('cancel')}>다운로드 취소</button>}
         {update?.phase==='ready'&&update.installSupported&&<button type="button" className="product-update-primary" onClick={()=>run('install')}>업데이트 설치하기</button>}

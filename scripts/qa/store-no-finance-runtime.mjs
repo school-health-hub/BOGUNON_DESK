@@ -1,0 +1,44 @@
+import { _electron as electron } from '@playwright/test';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+const [exe,privateRoot,exportRoot]=process.argv.slice(2);
+const runId='7346da22-130c-4879-9ad4-d20f995c40f4';
+const qaRoot=join(privateRoot,'profile');
+const userData=join(qaRoot,'store-channel','test-runs',runId,'user-data');
+await mkdir(join(userData,'work-data'),{recursive:true});
+const result={scope:'WINDOWS ELECTRON UNPACKED STORE BUILD, NOT INSTALLED MSIX',installedMsix:'NOT RUN',liveAuth:'NOT RUN'};
+let app;
+try{
+ const runtimeEnv=Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.startsWith('BOGUNON_GOOGLE_')&&!['GH_TOKEN','GITHUB_TOKEN'].includes(key)));
+ app=await electron.launch({executablePath:exe,env:{...runtimeEnv,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:qaRoot,ELECTRON_P0_TEST_RUN:runId,TEMP:privateRoot,TMP:privateRoot},timeout:60000});
+ const page=await app.firstWindow();await page.waitForFunction(()=>Boolean(window.electronWork&&window.electronP0),{timeout:30000});
+ const checks=await page.evaluate(async()=>{
+  const w=window;
+  const info=await w.electronP0.info();
+  const update=await w.electronP0.updates.status();
+  let blocked=false;try{await w.electronP0.updates.download();}catch{blocked=true;}
+  return {financeAbsent:!Object.hasOwn(w.electronWork,'finance'),updateUnavailable:update.phase==='unavailable',downloadBlocked:blocked,
+   calendar:!!w.electronGoogleCalendar&&!!w.electronBogunonCalendar,folders:!!w.electronWork.workFolders,documents:!!w.electronWork.officialDocument,
+   profileIsolated:info.userData.includes('store-channel'),sourceSha:info.sourceSha};
+ });
+ if(!checks.financeAbsent||!checks.updateUnavailable||!checks.downloadBlocked||!checks.calendar||!checks.folders||!checks.documents||!checks.profileIsolated||checks.sourceSha!==process.env.GITHUB_SHA)throw Error('Store runtime boundary failure');
+ Object.assign(result,checks,{sourceMatches:true});
+ result.financeHandlersAbsent=await app.evaluate(({ipcMain})=>![...ipcMain._invokeHandlers.keys()].some(k=>k.startsWith('p2:finance:')));
+ if(!result.financeHandlersAbsent)throw Error('Finance Main handlers registered');
+ await page.setViewportSize({width:900,height:680});
+ const toolbox=page.locator('[data-dock-item="toolbox"]').first();
+ if(await toolbox.isVisible()){
+  await toolbox.click();
+  await page.waitForTimeout(300);
+  if(await page.getByText('MY FINANCE',{exact:true}).count())throw Error('Finance UI exposed');
+  result.toolbox='PASS: actual UI click; Finance absent';
+ }else result.toolbox='NOT RUN: toolbox button not visible';
+ await page.screenshot({path:join(exportRoot,'store-900x680.png')});
+ result.status='PASS';
+ const closed=app.waitForEvent('close',{timeout:15000});
+ await app.evaluate(({app})=>app.quit()).catch(error=>{if(!/closed|destroyed|Target/i.test(error.message))throw error;});
+ await closed;result.normalExit=true;app=null;
+}finally{
+ if(app){await app.close();result.normalExit=false;}
+ await writeFile(join(exportRoot,'STORE-RUNTIME.json'),JSON.stringify(result,null,2));
+}

@@ -52,3 +52,8 @@ await copyFile('src-tauri/icons/128x128@2x.png','build/electron-p0-app/app-icon.
 
 // Retain the license for the bundled instructor XLSX worker in the existing ASAR main glob.
 await copyFile('school-workspace/instructors/SHEETJS-LICENSE.txt','build/electron-p0-app/main/instructor-sheetjs-license.txt');
+
+if(process.env.BOGUNON_DISTRIBUTION==='store'){
+ const {specializeStoreOutput}=await import('./store-specialize.mjs');
+ await specializeStoreOutput('build/electron-p0-app');
+}

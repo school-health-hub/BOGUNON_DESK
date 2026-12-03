@@ -1,3 +1,4 @@
+import {STORE_BUILD,assertDistributionAction} from '../distribution';
 import {BogunonCalendarRuntime} from './bogunon-calendar/BogunonCalendarRuntime';
 import {useWorkConfirmation,WorkConfirmationProvider} from './WorkConfirmation';
 import {WorkspaceShell,WorkspaceDisclosure} from './ui/WorkspaceShell';
@@ -61,7 +62,7 @@ const RecordHelperHost=lazy(()=>import('./record-helper/RecordHelperHost').then(
 const EducationVideoFinder=lazy(()=>import('../../src/education-video/EducationVideoFinder').then(m=>({default:m.EducationVideoFinder})));
 const OfficialDocumentWorkspace=lazy(()=>import('../../src/official-document/OfficialDocumentWorkspace').then(m=>({default:m.OfficialDocumentWorkspace})));
 const SchoolAdmin=lazy(()=>import('./school-admin/SchoolAdmin').then(m=>({default:m.SchoolAdmin})));
-const FinanceHost=lazy(()=>import('./finance/FinanceHost').then(m=>({default:m.FinanceHost})));
+const FinanceHost=STORE_BUILD?null:lazy(()=>import('./finance/FinanceHost').then(m=>({default:m.FinanceHost})));
 const InventoryHost=lazy(()=>import('./inventory-preview/InventoryHost').then(m=>({default:m.InventoryHost})));
 function SurfaceDate(){const {now}=useWidgetSession();return <time dateTime={now.toISOString()}>{new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'long'}).format(now)}</time>;}
 export function P0App() {
@@ -214,6 +215,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
     return target===undefined?current:hideWidget({...current,widgets:rendered},target.id);
   });
   const runTool=(id:ToolId)=>{
+    assertDistributionAction(id);
     switch(id){
       case 'school-health-room':setWorkspaceOpen(true);return;
       case 'newsletter':openNewsletter();return;
@@ -269,7 +271,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
     {onboardingOpen&&<FirstRunOnboarding onComplete={async(mode,openAccount)=>{if(!window.electronP0.completeOnboarding)throw Error('시작 안내를 저장할 수 없습니다.');await window.electronP0.completeOnboarding(mode);setOnboardingOpen(false);if(openAccount){setSettingsStartCategory('school');setActive('settings');}}}/>}
     {aiSettingsOpen&&<SurfaceDialog title="AI 연결" onClose={()=>setAiSettingsOpen(false)}><AiSettings/></SurfaceDialog>}
     {adminOpen&&<Suspense fallback={<p role="status">학교 행정 업무를 불러오는 중…</p>}><WorkspaceShell name="school-admin"><SchoolAdmin onClose={()=>setAdminOpen(false)}/></WorkspaceShell></Suspense>}
-    {financeOpen&&<Suspense fallback={<p role="status">MY FINANCE를 불러오는 중…</p>}><WorkspaceShell name="finance"><FinanceHost onClose={()=>setFinanceOpen(false)}/></WorkspaceShell></Suspense>}
+    {!STORE_BUILD&&financeOpen&&FinanceHost&&<Suspense fallback={<p role="status">MY FINANCE를 불러오는 중…</p>}><WorkspaceShell name="finance"><FinanceHost onClose={()=>setFinanceOpen(false)}/></WorkspaceShell></Suspense>}
     {taskRequest&&<LocalTasksPanel request={taskRequest} onClose={()=>setTaskRequest(null)}/>}
     <WorkspaceShell name="purchase" overlay><PurchaseSession dropped={dropped?.target==='purchase-helper'?dropped:undefined} onDropFilesDone={ids=>{if(!dropped)return;const files=dropped.files.filter(f=>!ids.includes(f.id));if(!files.length)void window.electronWork.fileDrop?.cancel({token:dropped.token});setDropped(current=>current?.token===dropped.token?(files.length?{...current,files}:undefined):current);}} incoming={purchaseIncoming} onIncomingApplied={id=>setPurchaseIncoming(current=>current?.id===id?null:current)} open={purchaseOpen} onClose={()=>{if(dropped?.target==='purchase-helper')clearDropped();setPurchaseOpen(false);}}/></WorkspaceShell>
     <div hidden={!newsletterOpen} inert={!newsletterOpen} style={{display:newsletterOpen?undefined:"none"}}>{newsletterLoaded&&<Suspense fallback={<p role="status">소식지 불러오는 중…</p>}><WorkspaceShell name="newsletter"><NewsletterStudio onPendingChange={window.electronP0.reportNewsletterPending} closeRequest={newsletterCloseRequest} exitingApp={appQuitId!==null} onCloseRequestResolved={resolveAppQuit} renderAiTools={text=><AiAssistant active={newsletterOpen} tool="newsletter" source={text} onSettings={()=>setAiSettingsOpen(true)}/>} onOpenAiSettings={()=>setAiSettingsOpen(true)} onClose={()=>setNewsletterOpen(false)}/></WorkspaceShell></Suspense>}</div>

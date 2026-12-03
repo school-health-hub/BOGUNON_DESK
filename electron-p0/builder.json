@@ -37,7 +37,9 @@
     "purchase-ai-protocol.js",
     "ai-image-capabilities.json",
     "admin-connection.js",
-    "workspace-protocol.js"
+    "workspace-protocol.js",
+    "distribution.js",
+    "distribution.json"
   ],
   "asar": true,
   "npmRebuild": false,

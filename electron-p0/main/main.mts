@@ -1,3 +1,4 @@
+import {STORE_BUILD,distributionProfileName,assertDistributionAction,storeUpdateMessage} from '../distribution.js';
 import {registerBogunonCalendar} from './bogunon-calendar-ipc.js';
 import {allowedBogunonCalendarRequest} from './bogunon-calendar-http.js';
 import {createNewsletterAiHandler,NEWSLETTER_AI_ACTIONS,NewsletterAiProjectAuthority} from './newsletter-ai-ipc.js';
@@ -41,8 +42,6 @@ import {allowedSchoolUrl} from './school-network.js';
 import {AdminStore} from './admin-store.js';
 import {SmartLauncherStore} from './smart-launcher-store.js';
 import {createAdminHandlers} from './admin-ipc.js';
-import {FinanceProcess} from './finance-process.js';
-import {FinanceService,createFinanceHandlers} from './finance-ipc.js';
 import {AiService,createAiHandlers} from './ai-service.js';
 import {EncryptedAiVault} from './ai-vault.js';
 import {allowedAiUrl} from './ai-network.js';
@@ -102,7 +101,7 @@ if (app.commandLine.hasSwitch('no-sandbox') || app.commandLine.hasSwitch('disabl
 app.setName(PRODUCT_NAME);
 const testRun = process.env.ELECTRON_P0_TEST_RUN;
 if (testRun && !/^[a-f0-9-]{36}$/.test(testRun)) throw new Error('Invalid PoC test run');
-const qaPaths=qaProfilePaths({enabled:process.env.ELECTRON_P0_QA_PROFILE,root:process.env.ELECTRON_P0_QA_ROOT,runId:testRun,tempRoot:process.env.RUNNER_TEMP??tmpdir(),defaultAppData:app.getPath('appData'),profileName:PROFILE_NAME});
+const qaPaths=qaProfilePaths({enabled:process.env.ELECTRON_P0_QA_PROFILE,root:STORE_BUILD&&process.env.ELECTRON_P0_QA_ROOT?join(process.env.ELECTRON_P0_QA_ROOT,'store-channel'):process.env.ELECTRON_P0_QA_ROOT,runId:testRun,tempRoot:process.env.RUNNER_TEMP??tmpdir(),defaultAppData:app.getPath('appData'),profileName:distributionProfileName(PROFILE_NAME)});
 if(qaPaths.qa){if(realpathSync(qaPaths.root!).toLowerCase()!==qaPaths.root!.toLowerCase())throw Error('QA root must not use a redirected filesystem path');app.setPath('appData',qaPaths.appData);}
 const userData=qaPaths.userData;
 app.setPath('userData',userData);
@@ -165,7 +164,7 @@ else {
       }catch{return 'unavailable';}
     },
     failureGate:createPaletteFailureGate({qa:qaPaths.qa,value:process.env.ELECTRON_P0_QA_FAIL_PALETTE}),onboardingComplete:()=>onboardingComplete,quitting:()=>quitting});
-  const updateFeed=await readUpdateFeed(join(app.getAppPath(),'update-config.json'));
+  const updateFeed=STORE_BUILD?null:await readUpdateFeed(join(app.getAppPath(),'update-config.json'));
   const updateUrl=dev?`${dev}update/index.html`:pathToFileURL(join(renderer,'update','index.html')).href;
   let updateWindow:BrowserWindow|null=null;
   let activeNotification:Notification|null=null;
@@ -184,7 +183,7 @@ else {
     } catch { /* Ignore reports from outside the workspace. */ }
   });
   const startup=createWindowsStartup(app,app.getPath('exe'),APP_ID,
-    process.platform==='win32'&&app.isPackaged&&!qaPaths.qa&&!testRun&&!process.env.PORTABLE_EXECUTABLE_FILE);
+    !STORE_BUILD&&process.platform==='win32'&&app.isPackaged&&!qaPaths.qa&&!testRun&&!process.env.PORTABLE_EXECUTABLE_FILE);
   ipcMain.handle('p0:windows-startup:read',(event,...args:unknown[])=>{
     assertSender(event,window.webContents,url);
     if(args.length)throw Error('Invalid startup request');
@@ -260,7 +259,7 @@ else {
     }catch{return false;}
   });
   await notice.load();
-  updates=new UpdateService({currentVersion:app.getVersion(),feed:updateFeed,cacheDir:join(userData,'update-downloads'),enabled:app.isPackaged&&process.platform==='win32'&&!process.env.PORTABLE_EXECUTABLE_FILE,emit:state=>{if(!window.isDestroyed())window.webContents.send('p0:update:state',state);if(updateWindow&&!updateWindow.isDestroyed())updateWindow.webContents.send('p0:update:state',state);if(menuPhase!==state.phase){menuPhase=state.phase;refreshUpdateMenu();}void notice.observe(state).catch(()=>{});},verifySignature:verifyWindowsUpdateSignature,confirmClose:async()=>{
+  updates=new UpdateService({currentVersion:app.getVersion(),feed:updateFeed,cacheDir:join(userData,'update-downloads'),enabled:!STORE_BUILD&&app.isPackaged&&process.platform==='win32'&&!process.env.PORTABLE_EXECUTABLE_FILE,emit:state=>{if(!window.isDestroyed())window.webContents.send('p0:update:state',state);if(updateWindow&&!updateWindow.isDestroyed())updateWindow.webContents.send('p0:update:state',state);if(menuPhase!==state.phase){menuPhase=state.phase;refreshUpdateMenu();}void notice.observe(state).catch(()=>{});},verifySignature:verifyWindowsUpdateSignature,confirmClose:async()=>{
     if(quitting||quitConsent.id)return false;
     openUpdate();
     const owner=updateWindow;
@@ -272,8 +271,9 @@ else {
     approvedInstallOwner=owner;
     return true;
   },launchInstaller:async(path,manifest)=>{if(!approvedInstallOwner||approvedInstallOwner.isDestroyed()||quitting)throw Error('Update consent window unavailable');await startVerifiedUpdateInstaller({installerPath:path,applicationPath:app.getPath('exe'),resultPath:join(userData,'update-downloads','last-install-result.txt'),parentPid:process.pid,currentVersion:app.getVersion(),nextVersion:manifest.version,size:manifest.size,sha256:manifest.sha256});quit();}});
-  for(const action of ['status','check','download','cancel','install'] as const)ipcMain.handle(`p0:update:${action}`,(event,...args:unknown[])=>{if(event.sender===window.webContents)assertSender(event,window.webContents,url);else if(updateWindow&&!updateWindow.isDestroyed())assertSender(event,updateWindow.webContents,updateUrl);else throw new Error('Update IPC caller denied');if(args.length)throw new Error('Invalid update request');if(action==='status'&&event.sender===updateWindow?.webContents)return {...updates.status(),confirmationId:updateConsent.id};if(action!=='install')return updates[action]();if(quitting||quitConsent.id||installingRequest)return updates.status();installingRequest=true;return updates.install().finally(()=>{installingRequest=false;approvedInstallOwner=null;});});
+  for(const action of ['status','check','download','cancel','install'] as const)ipcMain.handle(`p0:update:${action}`,(event,...args:unknown[])=>{if(event.sender===window.webContents)assertSender(event,window.webContents,url);else if(updateWindow&&!updateWindow.isDestroyed())assertSender(event,updateWindow.webContents,updateUrl);else throw new Error('Update IPC caller denied');if(args.length)throw new Error('Invalid update request');assertDistributionAction('p0:update:'+action);if(STORE_BUILD)return {phase:'unavailable',currentVersion:app.getVersion(),installSupported:false,message:storeUpdateMessage};if(action==='status'&&event.sender===updateWindow?.webContents)return {...updates.status(),confirmationId:updateConsent.id};if(action!=='install')return updates[action]();if(quitting||quitConsent.id||installingRequest)return updates.status();installingRequest=true;return updates.install().finally(()=>{installingRequest=false;approvedInstallOwner=null;});});
   ipcMain.handle('p0:update:release-details',(event,...args:unknown[])=>{
+    assertDistributionAction('p0:update:release-details');
     if(quitting||!updateWindow||updateWindow.isDestroyed()||args.length)throw Error('Update details unavailable');
     assertSender(event,updateWindow.webContents,updateUrl);
     const target=updates.releaseDetailsUrl();
@@ -281,6 +281,7 @@ else {
     return shell.openExternal(target,{activate:true});
   });
   ipcMain.handle('p0:update:confirm-install',(event,...args:unknown[])=>{
+    assertDistributionAction('p0:update:confirm-install');
     if(!updateWindow||updateWindow.isDestroyed())throw Error('Update confirmation window unavailable');
     assertSender(event,updateWindow.webContents,updateUrl);
     if(args.length!==2||!updateConsent.answer(args[0],args[1]))throw Error('Invalid or expired installation response');
@@ -439,19 +440,12 @@ else {
   for(const action of NEWSLETTER_AI_ACTIONS)ipcMain.handle(`p2:newsletter:ai:${action}`,createNewsletterAiHandler({action,contents:window.webContents,url,service:newsletterAiPort,store:newsletterAiCandidates,assets:newsletterAiAssets,authority:newsletterAiAuthority,sessionId:`newsletter-${newsletterAiOwnerId}`}));
   window.on('closed',()=>{newsletterAiCandidates.dispose();newsletterAiAuthority.disposeOwner(newsletterAiOwnerId);});window.webContents.on('will-navigate',()=>{newsletterAiCandidates.dispose();newsletterAiAuthority.disposeOwner(newsletterAiOwnerId);});window.webContents.on('render-process-gone',()=>{newsletterAiCandidates.dispose();newsletterAiAuthority.disposeOwner(newsletterAiOwnerId);});app.on('will-quit',()=>newsletterAiCandidates.dispose());
   window.on('closed',()=>aiService.dispose());window.webContents.on('will-navigate',()=>aiService.dispose());window.webContents.on('render-process-gone',()=>aiService.dispose());app.on('will-quit',()=>aiService.dispose());
-  const financeWorker=new FinanceProcess(app.isPackaged?join(process.resourcesPath,'my-finance-cli','my-finance-cli.exe'):join(app.getAppPath(),'../../tools/my-finance-cli/target/debug/my-finance-cli.exe'),join(userData,'work-data','my-finance'));
-  const financeService=new FinanceService({worker:financeWorker,protectedRoot:userData,
-   pickBackup:async()=>{const r=await dialog.showOpenDialog(window,{title:'MY FINANCE 암호화 백업 선택',properties:['openFile','dontAddToRecent'],filters:[{name:'암호화 백업',extensions:['bgfnbk']}]});return r.canceled?undefined:r.filePaths[0];},
-   saveBackup:async()=>{const r=await dialog.showSaveDialog(window,{title:'MY FINANCE 암호화 백업 새 파일 저장',defaultPath:'my-finance.bgfnbk',properties:['dontAddToRecent'],filters:[{name:'암호화 백업',extensions:['bgfnbk']}]});return r.canceled?undefined:r.filePath;},
-   reviewRestore:async()=>(await showRoseConfirmation(window,{title:'검사한 암호화 백업을 Electron 금융 저장소에 복원할까요?',message:'기존 Tauri 저장소는 변경하지 않습니다. 현재 상태와 이력이 다시 검사되며 복구 실패 시 원본을 보존합니다.',action:'확인 후 복원'}))});
-  const financeHandlers=createFinanceHandlers(window.webContents,url,financeService);
-  for(const [action,handler] of Object.entries(financeHandlers))ipcMain.handle(`p2:finance:${action}`,handler);
-  window.on('closed',()=>{void financeService.close();});window.webContents.on('will-navigate',()=>{void financeService.close();});window.webContents.on('render-process-gone',()=>{void financeService.close();});
+  const financeService=STORE_BUILD?{close:async()=>{}}:(await import('./finance-feature.js')).registerFinance(window,url,userData);
   const meta = JSON.parse(await readFile(join(app.getAppPath(),'build-meta.json'),'utf8')) as {sourceSha:string};
   for (const channel of ['p0:info','p0:read-settings','p0:write-settings']) ipcMain.handle(channel,async(event,...args: unknown[])=>{
     assertSender(event,window.webContents,url);
     if (args.length !== (channel === 'p0:write-settings' ? 1 : 0)) throw new Error('Invalid PoC IPC arguments');
-    if (channel === 'p0:info') return {appId:APP_ID,productName:PRODUCT_NAME,version:app.getVersion(),userData,sourceSha:meta.sourceSha,electron:process.versions.electron,onboardingComplete,...(qaPaths.qa?{qaProfile:{root:qaPaths.root,appData:app.getPath('appData'),sessionData:app.getPath('sessionData'),stores:['poc-settings','work-data/local-tasks','work-data/local-events','work-data/purchase-settings','work-data/quick-memo','work-data/work-folders','work-data/drop-import-tmp','work-data/education-video','work-data/school-profile','work-data/bogunon-account','work-data/school-admin','work-data/smart-launcher','work-data/inventory','work-data/ai','work-data/chatgpt','work-data/my-finance','work-data/youtube-search','work-data/newsletter-projects','work-data/newsletter-ai-assets','work-data/official-import-tmp','work-data/purchase-import-tmp'].map(p=>join(userData,p))}}:{})};
+    if (channel === 'p0:info') return {appId:APP_ID,productName:PRODUCT_NAME,version:app.getVersion(),userData,sourceSha:meta.sourceSha,electron:process.versions.electron,onboardingComplete,...(qaPaths.qa?{qaProfile:{root:qaPaths.root,appData:app.getPath('appData'),sessionData:app.getPath('sessionData'),stores:['poc-settings','work-data/local-tasks','work-data/local-events','work-data/purchase-settings','work-data/quick-memo','work-data/work-folders','work-data/drop-import-tmp','work-data/education-video','work-data/school-profile','work-data/bogunon-account','work-data/school-admin','work-data/smart-launcher','work-data/inventory','work-data/ai','work-data/chatgpt',...(!STORE_BUILD?['work-data/my-finance']:[]),'work-data/youtube-search','work-data/newsletter-projects','work-data/newsletter-ai-assets','work-data/official-import-tmp','work-data/purchase-import-tmp'].map(p=>join(userData,p))}}:{})};
     if (channel === 'p0:read-settings') return store.read();
     await store.write(args[0]);
     desktopSurface.notifySettingsChanged();
@@ -643,7 +637,7 @@ else {
       {label:'바탕화면 다시 표시',click:()=>{void desktopSurface.setMode('palette').catch(show);}},
       {label:'일반 창으로 복구',click:()=>{void desktopSurface.setMode('window').then(show).catch(show);}},
       {type:'separator'},
-      {label:'업데이트 확인',click:()=>{openUpdate();const phase=updates.status().phase;if(phase!=='available'&&phase!=='downloading'&&phase!=='ready'&&phase!=='installing')void updates.check();}},
+      ...(!STORE_BUILD?[{label:'업데이트 확인',click:()=>{openUpdate();const phase=updates.status().phase;if(phase!=='available'&&phase!=='downloading'&&phase!=='ready'&&phase!=='installing')void updates.check();}}]:[]),
       ...(updates.status().phase==='available'||updates.status().phase==='ready'?[{label:'새 버전 보기',click:()=>openUpdate()} satisfies Electron.MenuItemConstructorOptions]:[]),
       {label:'최소화',click:()=>window.minimize()},
       {label:'닫을 때 트레이로 숨기기',type:'checkbox',checked:desktop.closeBehavior==='tray',enabled:tray!==null,click:async item=>{desktop.closeBehavior=item.checked?'tray':'quit';await persist();refreshMenu();}},
