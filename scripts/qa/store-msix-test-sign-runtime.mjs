@@ -31,13 +31,15 @@ try {
   const api=window.electronWork.events;const loaded=await api.load();if(!loaded.ok)return {ok:false};
   const id='7bb36341-76cc-4ae6-bc28-79ba73c08f65';
   if(phase==='first'){
-   const saved=await api.save({event:{id,title:'SYNTHETIC MSIX QA',startDate:'2026-12-03',endDate:'2026-12-03',startTime:null,endTime:null,allDay:true,description:'QA only',location:'',category:'행사'},expectedRevision:loaded.value.document.revision,expectedUpdatedAt:null});
+   const saved=await api.save({event:{id,title:'SYNTHETIC MSIX QA',startDate:'2026-12-03',endDate:'2026-12-03',startTime:null,endTime:null,allDay:true,description:'QA only',location:'',category:'행사'},expectedRevision:loaded.data.document.revision,expectedUpdatedAt:null});
    return {ok:saved.ok};
   }
-  return {ok:loaded.value.document.events.some(e=>e.id===id)};
+  return {ok:loaded.data.document.events.some(e=>e.id===id)};
  },phase);
  assert(persisted.ok,'Synthetic persistence failed');result.syntheticSaveOrRestore=true;
  await page.screenshot({path:join(out,'installed-'+phase+'.png')});
  const closed=app.waitForEvent('close',{timeout:15000});await app.evaluate(({app})=>app.quit()).catch(()=>{});await closed;app=null;result.normalExit=true;result.status='PASS';
-} catch(error){result.reason=String(error.message).replace(/[A-Z]:\\[^\n]+/gi,'[private path]').slice(0,350);throw error;}
+} catch(error){result.reason=String(error.message).replace(/[A-Z]:\\[^\n]+/gi,'[private path]').slice(0,350);}
 finally {if(app)await app.close().catch(()=>{});await writeFile(join(out,'RUNTIME-'+phase+'.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));}
+
+if(result.status!=='PASS')process.exitCode=1;

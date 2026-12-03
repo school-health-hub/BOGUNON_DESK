@@ -75,6 +75,9 @@ try{
  node scripts/qa/store-msix-test-sign-runtime.mjs $tools $exe $profileRoot $export restart
  if($LASTEXITCODE -ne 0){throw 'Installed runtime restart failed'}
  $result.runtime='PASS'
+ node scripts/qa/store-msix-test-sign-native.mjs (Join-Path $pkg.InstallLocation 'app/resources') $private $export (Join-Path $env:GITHUB_WORKSPACE 'electron-p0/tests/fixtures/purchase-image/synthetic-cart.png')
+ $smoke=Get-Content (Join-Path $export 'NATIVE-OCR.json') -Raw|ConvertFrom-Json
+ $result.nativeCliExecution=$smoke.status;$result.ocrExecution=$smoke.ocr
  Remove-AppxPackage -Package $packageFullName -ErrorAction Stop
  $registered=$false
  if(@(Get-AppxPackage -Name BogunonDesk.StoreNoFinanceTrial).Count){throw 'Owned package removal failed'}
@@ -89,6 +92,7 @@ try{
 }catch{
  $result.errorType=$_.Exception.GetType().FullName;$result.errorHresult=$_.Exception.HResult
  $result.errorCode=($_.FullyQualifiedErrorId -split ',')[0]
+ $result.errorSummary=$_.Exception.Message.Replace($root,'[QA_ROOT]')
  Write-Host ('QA stopped safely: '+$result.errorType+' HRESULT='+$result.errorHresult)
 }finally{
  $cleanup=@{certificateCreated=($null -ne $thumb);ownedRegistrationRemoved=$true;certificateRemoved=$true;trustRemoved=$true;privateFilesRemoved=$false;ownedProcesses=0}
