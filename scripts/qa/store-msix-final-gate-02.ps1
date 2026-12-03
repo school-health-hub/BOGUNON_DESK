@@ -93,11 +93,13 @@ try{
  $files=@($files|Sort-Object FullName -Unique|Where-Object {(Get-FileHash -LiteralPath $_.FullName).Hash -ieq $runtime.eventSha256})
  $before=@($files|ForEach-Object {@{path=$_.FullName;sha256=(Get-FileHash -LiteralPath $_.FullName).Hash;bytes=$_.Length;insidePackageContainer=$_.FullName.StartsWith($container,[StringComparison]::OrdinalIgnoreCase)}})
  @{logicalPaths=$runtime.paths;physicalMatches=$before;eventVisibleInsideAppHash=$runtime.eventSha256;packageContainer=$container}|ConvertTo-Json -Depth 6|Set-Content (Join-Path $export 'DATA-BEFORE-REMOVE.json')
+ Get-Content (Join-Path $export 'DATA-BEFORE-REMOVE.json') -Raw|Write-Host
  Remove-AppxPackage -Package $packageFullName -ErrorAction Stop
  $registered=$false
  if(@(Get-AppxPackage -Name BogunonDesk.StoreNoFinanceTrial).Count){throw 'Owned package removal failed'}
  $after=@($before|ForEach-Object {@{path=$_.path;exists=(Test-Path -LiteralPath $_.path);insidePackageContainer=$_.insidePackageContainer}})
  @{files=$after;containerExists=(Test-Path $container);normalProfileCreated=(Test-Path $normalProfile)}|ConvertTo-Json -Depth 5|Set-Content (Join-Path $export 'DATA-AFTER-REMOVE.json')
+ Get-Content (Join-Path $export 'DATA-AFTER-REMOVE.json') -Raw|Write-Host
  Add-AppxPackage -Path $copy -ErrorAction Stop
  $registered=$true
  $pkg=Get-AppxPackage -Name BogunonDesk.StoreNoFinanceTrial
