@@ -73,7 +73,7 @@ export class AccountService{
   }
   const current=session.data.session;
   const verified=await client.user();this.fresh(ticket);
-  if(session.error||!current||verified.error||!verified.data.user||current.user.id!==identity.accountId||
+  if(session.error||!current||!Number.isFinite(current.expires_at)||verified.error||!verified.data.user||current.user.id!==identity.accountId||
    userDto(verified.data.user).id!==identity.accountId||this.state.status!=='signedIn'||
    (current.expires_at??0)*1000<=(this.ports.now??Date.now)()||typeof current.access_token!=='string'||!current.access_token||this.network.signal.aborted)throw deny();
   const reply=await action({userId:identity.accountId,accessToken:current.access_token,signal:this.network.signal});

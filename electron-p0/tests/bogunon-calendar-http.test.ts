@@ -81,3 +81,11 @@ it('aborts a transport timeout and never reports synchronized',async()=>{
  const assertion=expect(promise).rejects.toMatchObject({code:0});await vi.advanceTimersByTimeAsync(10001);await assertion;
  }finally{vi.useRealTimers();}
 });
+
+it('protects workout/tournament relation edits and refuses creating incomplete exercise bundles',async()=>{
+ for(const event_type of ['workout','tournament']){
+ const api=new BogunonCalendarHttp(config,vi.fn(async()=>Response.json([row({event_type})])) as typeof fetch);
+ await expect(api.write(context(),{accountId:owner,epoch:1,action:'delete',eventId:id,expectedUpdatedAt:row().updated_at})).rejects.toMatchObject({code:403});
+ }
+ const fetcher=vi.fn();await expect(new BogunonCalendarHttp(config,fetcher).write(context(),{...command(),draft:{...draft,area:'exercise'}})).rejects.toMatchObject({code:400});expect(fetcher).not.toHaveBeenCalled();
+});

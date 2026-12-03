@@ -315,8 +315,8 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
       <p role="status">현재 연결된 BOGUNON 계정의 온라인 일정에만 저장합니다. DESK 로컬과 별도이며 실패 시 대체 저장하지 않습니다.</p>
       {bogunonChoice!==bogunonKey&&<p role="alert">계정이 변경됐습니다. 저장 대상을 다시 선택하세요.</p>}
       <label>BOGUNON 일정 영역<select value={bogunonArea} onChange={e=>setBogunonArea(e.target.value as BogunonArea)}>
-       <option value="healthWork">보건 업무</option><option value="schoolSchedule">학교 일정</option><option value="personal">개인</option><option value="exercise">운동</option>
-      </select></label>
+       <option value="healthWork">보건 업무</option><option value="schoolSchedule">학교 일정</option><option value="personal">개인</option>
+      </select></label><small>반복·프로젝트·실무·운동·대회 연결 일정은 기존 BOGUNON 앱에서 관리하세요.</small>
      </>}
      {!googleConnected&&<p role="status">Google 일정을 저장하려면 캘린더 연결에서 Google 계정을 연결해 주세요.</p>}
      {creationTarget==='google'&&<>

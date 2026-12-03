@@ -61,7 +61,7 @@ export class BogunonCalendarHttp{
  private same(row:BogunonRow,draft:BogunonDraft){const value=bogunonDraftOf(row),time=(s:string|null)=>{if(s===null)return null;const [base,fraction='']=s.split('.'),parts=base!.split(':'),tail=fraction.replace(/0+$/,'');return parts[0]+':'+parts[1]+':'+(parts[2]??'00')+(tail?'.'+tail:'');};return value.title===draft.title&&value.area===draft.area&&value.startDate===draft.startDate&&value.endDate===draft.endDate&&value.allDay===draft.allDay&&time(value.startTime)===time(draft.startTime)&&time(value.endTime)===time(draft.endTime)&&value.location===draft.location.trim()&&value.description===draft.description.trim();}
  async write(context:BogunonSession,command:BogunonCommand){
   if(command.action==='insert'){
-   const draft=validateBogunonDraft(command.draft);if(draft.area==='project'||!bogunonUuid(command.requestId))throw new BogunonCalendarError(400);
+   const draft=validateBogunonDraft(command.draft);if((draft.area==='project'||draft.area==='exercise')||!bogunonUuid(command.requestId))throw new BogunonCalendarError(400);
    const body={id:command.requestId,user_id:context.userId,...this.fields(draft),area:draft.area,event_type:({healthWork:'work',schoolSchedule:'school',exercise:'workout',personal:'personal'} as const)[draft.area]};
    try{const rows=await this.request(context,'POST',new URLSearchParams({select:BOGUNON_COLUMNS}),body);if(rows.length!==1||parseBogunonRow(rows[0],context.userId).id!==command.requestId)throw new BogunonCalendarError(0);}
    catch(error){if(!(error instanceof BogunonCalendarError)||![0,409].includes(error.code))throw error;const replay=await this.one(context,command.requestId);if(!replay||!this.same(replay,draft))throw new BogunonCalendarError(409);return replay;}

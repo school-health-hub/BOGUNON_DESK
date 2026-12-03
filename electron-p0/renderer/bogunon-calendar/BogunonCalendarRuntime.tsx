@@ -38,7 +38,8 @@ export function useBogunonCalendar(range:CalendarRange){
  const key=JSON.stringify([identityKey,range.start,range.endExclusive,runtime?.revision??0]);
  const [snapshot,setSnapshot]=useState<{identityKey:string;rangeKey:string;key:string;rows:readonly BogunonRow[];loadedAt:string;failed:boolean}|null>(null);
  useEffect(()=>{
-  const bridge=window.electronBogunonCalendar;if(!identity||!bridge)return;
+  const bridge=window.electronBogunonCalendar;if(!identity||!bridge){setSnapshot(null);return;}
+  setSnapshot(old=>old?.identityKey===identityKey?old:null);
   let closed=false;
   if(!navigator.onLine){setSnapshot(old=>old?.identityKey===identityKey&&old.rangeKey===rangeKey?{...old,key,failed:true}:{identityKey,rangeKey,key,rows:[],loadedAt:'',failed:true});return;}
   void bridge.list({...identity,start:range.start,endExclusive:range.endExclusive}).then(reply=>{

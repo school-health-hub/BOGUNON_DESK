@@ -24,7 +24,7 @@ export function BogunonEventEditor({row,identity,readOnly,onChange,onDraftState}
  }
  return <form onSubmit={event=>{event.preventDefault();void write('patch');}}>
   <h2>{row.title} · BOGUNON 온라인</h2>
-  {blocked&&<p role="status">{bogunonRestricted(row)?'반복·프로젝트·실무 일정과 연결된 항목입니다. 연결 관계 보호를 위해 BOGUNON 앱에서 수정·삭제하세요.':'계정·권한·서버 버전 또는 연결 상태가 바뀌었습니다. 다시 조회하고 열어 주세요.'}</p>}
+  {blocked&&<p role="status">{bogunonRestricted(row)?'반복·프로젝트·실무·운동·대회 연결을 보호해야 하는 일정입니다. 연결 관계 보호를 위해 BOGUNON 앱에서 수정·삭제하세요.':'계정·권한·서버 버전 또는 연결 상태가 바뀌었습니다. 다시 조회하고 열어 주세요.'}</p>}
   {message&&<p role="alert">{message}</p>}
   <fieldset disabled={blocked||pending}><legend>BOGUNON 온라인 일정</legend>
    <label>BOGUNON 일정 제목<input required maxLength={120} value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></label>

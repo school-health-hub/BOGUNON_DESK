@@ -384,7 +384,7 @@ jobs:
         run: |
           mkdir -p qa-results
           docker inspect --format '{{.Config.Image}} {{.Image}}' bogunon-calendar-pg bogunon-calendar-rest > qa-results/CONTAINER-IMAGES.txt || true
-          docker rm -f bogunon-calendar-rest bogunon-calendar-pg || true
+          docker rm -fv bogunon-calendar-rest bogunon-calendar-pg || true
           docker network rm bogunon-calendar-qa || true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
