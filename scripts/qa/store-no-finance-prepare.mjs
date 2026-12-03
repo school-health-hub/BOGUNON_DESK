@@ -7,7 +7,7 @@ for(const name of await readdir(join(root,'main')))if(/\.test\.js$/.test(name))a
 await auditStore(root);
 const source=JSON.parse(await readFile(join(root,'build-meta.json'),'utf8'));
 if(source.sourceSha!==process.env.GITHUB_SHA||source.dirty)throw Error('Immutable source metadata mismatch');
-for(const name of ['purchase-excel-cli','official-document-cli','chatgpt-auth-cli','record-helper-cli','purchase-ocr']){
+for(const name of ['purchase-excel-cli','official-document-cli','chatgpt-auth-cli','record-helper-cli']){
  await mkdir('build',{recursive:true});
  await cp(join(oldAppRoot,'resources',name),join('build',name),{recursive:true,errorOnExist:true,force:false});
 }
