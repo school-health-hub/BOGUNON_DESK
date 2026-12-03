@@ -13,6 +13,7 @@ import type {ChatGptStatus} from '../../chatgpt-protocol';
 import {SurfaceDialog} from '../SurfaceDialog';
 import {SummaryTaskReview} from './SummaryTaskReview';
 import {summaryTaskCandidates,type SummaryTaskCandidate} from './summaryTasks';
+import {OfficialCalendarHandoff} from './OfficialCalendarHandoff';
 import './workflow.css';
 type Result={mode:OfficialDocumentMode;text:string;title:string;version:string;id:string;stale:boolean};
 type Review={text:string;version:string;mode:OfficialDocumentMode;providerLabel:string};
@@ -92,6 +93,7 @@ export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflo
    {result.mode!=='summary'&&<label>제안 제목<input maxLength={500} disabled={busy||context.busy} value={result.title} onChange={e=>setResult({...result,title:e.target.value})}/></label>}
    <label>검토·수정할 제안<textarea data-od-ai-result aria-label="검토·수정할 제안" rows={10} maxLength={60000} disabled={busy||context.busy||!!candidates} value={result.text} onChange={e=>setResult({...result,text:e.target.value})}/></label>
    <p>원문에 없는 사실·날짜를 확정하지 마세요. AI 출력의 제목·요약·체크리스트를 그대로 본문으로 저장하지 말고 필요한 내용을 직접 정리하세요.</p>
+   {result.mode==='summary'&&<OfficialCalendarHandoff key={result.id} text={result.text} titleHint={context.input.workName||context.draft?.title||''} disabled={busy||context.busy||result.stale||!!candidates} onBusyChange={context.onBusyChange}/>}
    <div className="od-ai-actions"><button onClick={()=>void copy(result.text)}>제안 복사</button>
     {result.mode!=='summary'?<><button disabled={busy||context.busy||result.stale||!result.text.trim()} onClick={()=>apply(false)}>검토한 제목·본문 적용</button><button disabled={busy||context.busy||result.stale} onClick={()=>apply(true)}>선택 부분을 본문 끝에 추가</button></>:<button disabled={busy||context.busy||result.stale||!result.text.trim()} onClick={()=>taskReview(result.text,result.id)}>요약 업무 후보 검토</button>}
     <button disabled={busy||context.busy} onClick={async ()=>{if(!(await confirmWork({title:"공문 작업실",message:'AI 제안과 미저장 업무 후보를 버릴까요? 원고와 저장한 업무는 유지됩니다.',action:"변경 내용 버리기",danger:true})))return;setResult(null);setCandidates(null);}}>제안 취소</button>

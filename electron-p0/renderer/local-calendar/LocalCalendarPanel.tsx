@@ -15,12 +15,13 @@ import {GoogleEventEditor} from '../google-calendar/GoogleEventEditor';
 import type {GoogleEvent,UnifiedEvent} from '../google-calendar/read-model';
 import {displayEventOnDate,displayInterval,eventKey,mergeDisplayEvents,shiftDate} from '../google-calendar/read-model';
 import {submitGoogleWrite} from '../google-calendar/write-model';
+import type {CalendarPrefill} from './calendarPrefill';
 import './calendar.css';
 const dayKey=(year:number,month:number,day:number)=>`${String(year).padStart(4,'0')}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
 const blank=(date:string):LocalEventDraft=>({id:crypto.randomUUID(),title:'',startDate:date,endDate:date,startTime:null,endTime:null,allDay:true,description:'',location:'',category:'행사'});
 type Editor={draft:LocalEventDraft;original:string;expected:string|null};
 const draftOf=({createdAt:_created,updatedAt:_updated,...draft}:LocalEvent)=>draft;
-export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,compact=false,initialSettings=false,anchor,navigationGuard}:{date?:string;initialEventKey?:string;onClose:()=>void;palette?:boolean;compact?:boolean;initialSettings?:boolean;anchor?:DOMRect;navigationGuard?:RefObject<(()=>Promise<boolean>)|null>}){
+export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,compact=false,initialSettings=false,anchor,navigationGuard,initialDraft,onSaved}:{initialDraft?:CalendarPrefill;onSaved?:()=>void;date?:string;initialEventKey?:string;onClose:()=>void;palette?:boolean;compact?:boolean;initialSettings?:boolean;anchor?:DOMRect;navigationGuard?:RefObject<(()=>Promise<boolean>)|null>}){
  const confirmWork=useWorkConfirmation();
  const data=useLocalCalendar(),{now}=useWidgetSession(),today=kstDate(now),initial=date&&validTaskDate(date)?date:today;
  const [calendarSettings,setCalendarSettings]=useState(initialSettings);
@@ -28,7 +29,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
  const [destination,setDestination]=useState('');
  const [creationTarget,setCreationTarget]=useState<'local'|'google'>('local');
  const [destinationAccount,setDestinationAccount]=useState<string>();
- const [selectedDate,setSelectedDate]=useState(initial),[month,setMonth]=useState(initial.slice(0,7)),[selected,setSelected]=useState<string|null>(null),[editor,setEditor]=useState<Editor|null>(null),[pending,setPending]=useState(false),[notice,setNotice]=useState('');const locked=useRef(false),live=useRef(true);
+ const [selectedDate,setSelectedDate]=useState(initial),[month,setMonth]=useState(initial.slice(0,7)),[selected,setSelected]=useState<string|null>(null),[editor,setEditor]=useState<Editor|null>(()=>{if(!initialDraft)return null;const draft={...blank(initialDraft.date??initial),id:initialDraft.id,title:initialDraft.title,startDate:initialDraft.date??'',endDate:initialDraft.date??'',description:initialDraft.description};return {draft,original:'',expected:null};}),[pending,setPending]=useState(false),[notice,setNotice]=useState('');const locked=useRef(false),live=useRef(true);
  const monthStart=month+'-01';
  const monthEnd=shiftDate(monthStart,palette?38:32);
  const runtime=useGoogleCalendarRuntime();
@@ -99,14 +100,14 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
       endExclusive:draft.allDay?shiftDate(draft.endDate,1):`${draft.endDate}T${draft.endTime}:00+09:00`}});
     if(!created||created.source!=='GOOGLE_CALENDAR'||created.accountId!==google.accountId||created.calendarId!==calendar.id||!created.eventId)throw new Error('Google 저장 결과를 확인하지 못했습니다. 같은 요청으로 다시 확인해 주세요.');
     if(live.current&&currentGoogleAccount.current!==created.accountId){setNotice('Google 계정이 변경되었습니다. 현재 계정에서 저장 결과를 표시하지 않습니다.');return;}
-    if(live.current){setEditor(null);setSelected(null);setSelectedDate(draft.startDate);setMonth(draft.startDate.slice(0,7));setGoogleSelected(created);setCreationTarget('local');setNotice('Google 일정에 저장했습니다.');}
+    if(live.current){setEditor(null);setSelected(null);setSelectedDate(draft.startDate);setMonth(draft.startDate.slice(0,7));setGoogleSelected(created);setCreationTarget('local');setNotice('Google 일정에 저장했습니다.');onSaved?.();}
    } catch(error){if(live.current)setNotice(error instanceof Error?error.message:'Google 일정 저장 실패');}
    finally{locked.current=false;if(live.current)setPending(false);}
    return;
   }
   if(overlaps.length&&!(await confirmWork({title:"일정 관리",message:`시간이 겹치는 일정 ${overlaps.length}개가 있습니다. 검토한 일정을 저장할까요?`,action:"저장"})))return;
   locked.current=true;setPending(true);
-  try{if(await data.save(draft,editor.expected)){if(live.current){setSelected(draft.id);setSelectedDate(draft.startDate);setMonth(draft.startDate.slice(0,7));setEditor(null);setNotice('독립 로컬 일정을 저장했습니다. Dashboard에 반영됐습니다. 서버로 전송하지 않았습니다.');}}else if(live.current)setNotice('저장하지 못했습니다. 기존 자료와 입력을 유지합니다.');}
+  try{if(await data.save(draft,editor.expected)){if(live.current){setSelected(draft.id);setSelectedDate(draft.startDate);setMonth(draft.startDate.slice(0,7));setEditor(null);setNotice('독립 로컬 일정을 저장했습니다. Dashboard에 반영됐습니다. 서버로 전송하지 않았습니다.');onSaved?.();}}else if(live.current)setNotice('저장하지 못했습니다. 기존 자료와 입력을 유지합니다.');}
   finally{locked.current=false;if(live.current)setPending(false);}
  };
  const remove=async()=>{
@@ -262,6 +263,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
    {googleDetail&&<GoogleEventEditor key={JSON.stringify([googleDetail.calendarId,googleDetail.eventId])}
     onDraftState={setGoogleEditing} event={googleDetail} calendars={google.calendars} readOnly={stale||google.pending||google.failed||todayRead.pending}
     onChange={()=>{setGoogleEditing({dirty:false,busy:false});setGoogleSelected(null);setNotice('Google 일정 변경이 완료되었습니다.');}}/>}
+   {initialDraft&&editor&&<aside role="note" className="lc-card"><strong>공문 분석 결과에서 가져온 일정 초안</strong><p>{initialDraft.review}</p><p>분석된 기한: {initialDraft.date??'확인 필요 · 날짜 자동 지정 없음'}</p></aside>}
    {editor?<form onSubmit={e=>{e.preventDefault();void save();}}><fieldset disabled={pending}><legend>{editor.expected?'일정 수정':creationTarget==='google'?'새 Google 일정':'새 일정'}</legend>
     {!editor.expected&&<>
      <div className="lc-destinations" role="group" aria-label="일정 저장 위치 선택">
