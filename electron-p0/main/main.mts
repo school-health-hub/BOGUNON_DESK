@@ -626,7 +626,7 @@ else {
   };
   const capture=()=>{if(!window.isDestroyed()&&!window.isMinimized()&&!desktopSurface.isSettingsPresented()&&!desktopSurface.isToolPresented()){desktop.bounds=fitBounds(window.getNormalBounds(),screen.getAllDisplays().map(d=>d.workArea));desktop.maximized=window.isMaximized();}};
   const storeBackup=STORE_BUILD?new StoreBackupService({
-    root:userData,protectedRoots:[userData,join(app.getPath('home'),'AppData','Local','Packages')],
+    root:userData,protectedRoots:[userData,join(app.getPath('home'),'AppData')],
     chooseExport:async()=>{const r=await dialog.showSaveDialog(window,{title:'Store 암호화 백업 내보내기',defaultPath:'BOGUNON-DESK.bogbackup',filters:[{name:'BOGUNON 암호화 백업',extensions:['bogbackup']}],properties:['dontAddToRecent']});return r.canceled?undefined:r.filePath;},
     chooseImport:async()=>{const r=await dialog.showOpenDialog(window,{title:'Store 암호화 백업 선택',filters:[{name:'BOGUNON 암호화 백업',extensions:['bogbackup']}],properties:['openFile','dontAddToRecent']});return r.canceled?undefined:r.filePaths[0];},
     confirm:async(label)=>{if(!await protectNewsletter()||quitting||window.isDestroyed())return false;return showRoseConfirmation(window,{title:'선택한 모듈을 복원할까요?',message:label+' 문서를 백업 내용으로 교체합니다. 나머지 모듈·인증정보는 유지하며 앱을 정상 종료한 뒤 복원·재시작합니다.',action:'복원하고 재시작',danger:true});},

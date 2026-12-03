@@ -1,6 +1,6 @@
 import {createCipheriv,createDecipheriv,createHash,randomBytes,scrypt} from 'node:crypto';
 import {lstat,readFile,realpath,open,unlink} from 'node:fs/promises';
-import {dirname,join,relative,isAbsolute,parse,sep} from 'node:path';
+import {dirname,join,relative,isAbsolute,parse,sep,basename} from 'node:path';
 import {SettingsStore,validateSettings} from './settings.js';
 import {validateEvents} from '../local-events.js';
 import {validateLocalTasks} from '../local-tasks.js';
@@ -78,8 +78,10 @@ export async function externalPath(path:string,protectedRoots:string[],mustExist
  if(!isAbsolute(path)||!path.toLowerCase().endsWith('.bogbackup'))throw Error('BACKUP_EXTENSION');
  await safePath(path,!mustExist);
  const parent=await realpath(dirname(path));
- if(parent.toLowerCase()!==dirname(path).toLowerCase())throw Error('REDIRECTED_PARENT');
- for(const root of protectedRoots){const rel=relative(root,path);if(!rel||!(rel==='..'||rel.startsWith('..'+sep)||isAbsolute(rel)))throw Error('APP_DATA_DESTINATION');}
+ const canonical=join(parent,basename(path));
+ // safePath already rejects junctions/symlinks; realpath may legitimately expand
+ // Windows 8.3 names. Check both logical and canonical roots rather than rejecting aliases.
+ for(const root of protectedRoots){const canonicalRoot=await realpath(root).catch(()=>root);for(const base of [root,canonicalRoot])for(const target of [path,canonical]){const rel=relative(base,target);if(!rel||!(rel==='..'||rel.startsWith('..'+sep)||isAbsolute(rel)))throw Error('APP_DATA_DESTINATION');}}
  if(!mustExist){try{await lstat(path);throw Error('EXISTS');}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}}
 }
 export async function exportEncrypted(root:string,path:string,password:string,protectedRoots:string[],beforePublish:()=>void=()=>{}){
