@@ -8,7 +8,7 @@ import {BogunonCalendarRuntime} from '../renderer/bogunon-calendar/BogunonCalend
 import {OfficialCalendarHandoff} from '../renderer/official-document/OfficialCalendarHandoff';
 import {emptyEvents} from '../local-events';
 import {projectBogunon} from '../renderer/bogunon-calendar/model';
-import {mergeDisplayEvents,eventKey} from '../renderer/google-calendar/read-model';
+import {mergeDisplayEvents,eventKey,displayEventOnDate} from '../renderer/google-calendar/read-model';
 import type {BogunonRow,BogunonCommand} from '../bogunon-calendar-protocol';
 const f=vi.hoisted(()=>({save:vi.fn(),confirm:vi.fn(),busy:vi.fn()}));
 vi.mock('../renderer/WorkConfirmation',()=>({useWorkConfirmation:()=>f.confirm}));
@@ -91,4 +91,11 @@ it('keeps a failed refresh visibly stale and blocks mutations instead of treatin
  fireEvent.click(screen.getAllByRole('button',{name:/BOGUNON · 종일 · 합성 온라인/})[0]!);
  expect((await screen.findByRole('button',{name:'BOGUNON 일정 저장'})).closest('fieldset')).toHaveProperty('disabled',true);
  fireEvent.submit(screen.getByRole('button',{name:'BOGUNON 일정 저장'}).closest('form')!);expect(write).not.toHaveBeenCalled();
+});
+
+it('retains every stored date of an event with an unspecified end without persisting a made-up time',()=>{
+ const row={...makeRow(other),end_date:'2026-12-06',is_all_day:false,start_time:'09:00:00',end_time:null};
+ const event=projectBogunon(row);expect(event.endUnspecified).toBe(true);
+ expect(displayEventOnDate(event,'2026-12-04')).toBe(true);expect(displayEventOnDate(event,'2026-12-06')).toBe(true);expect(displayEventOnDate(event,'2026-12-07')).toBe(false);
+ expect(row.end_time).toBeNull();
 });
