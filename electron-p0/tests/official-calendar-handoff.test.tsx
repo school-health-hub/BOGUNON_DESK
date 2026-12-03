@@ -129,7 +129,7 @@ it('shows the handoff on actual existing analysis output and does not initiate n
  vi.stubGlobal('electronWork',{ai:{status:async()=>({ok:true,data:{connected:false,busy:false}}),generate}});
  const view=render(<OfficialAiWorkflow context={context} onSettings={vi.fn()}/>);
  expect(screen.queryByRole('button',{name:'할 일로 등록'})).toBeNull();
- fireEvent.change(screen.getByLabelText('공문 AI 작업'),{target:{value:'summary'}});
+ fireEvent.change(screen.getByRole('combobox',{name:'공문 AI 작업'}),{target:{value:'summary'}});
  fireEvent.change(screen.getByLabelText('분석할 문서'),{target:{value:'source'}});
  fireEvent.click(screen.getByRole('button',{name:'선택 문서 로컬 핵심정리'}));
  const result=screen.getByRole('region',{name:'공문 AI 제안'});
