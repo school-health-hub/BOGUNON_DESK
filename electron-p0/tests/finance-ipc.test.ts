@@ -1,5 +1,5 @@
 import {it,expect,vi} from 'vitest';
-import {mkdtemp,writeFile,readFile,rm,mkdir} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';
+import {mkdtemp,writeFile,readFile,rm,mkdir,realpath} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {FinanceService,createFinanceHandlers,validateFinanceInput} from '../main/finance-ipc';
 import {FINANCE_FAILURE,type FinanceWorker} from '../main/finance-process';
 const id='00000000-0000-4000-8000-000000000001',token='00000000-0000-4000-8000-000000000002';
@@ -25,14 +25,14 @@ it('keeps cancel safe: no picker result means no worker request; unsupported hos
  const ctx=setup();expect(await ctx.service.execute('exportBackup',{expected,password:'synthetic-password-123'})).toBe(false);expect(await ctx.service.execute('selectBackup')).toBeNull();expect(ctx.worker.call).not.toHaveBeenCalled();vi.mocked(ctx.worker.available).mockResolvedValue(false);await expect(ctx.service.execute('selectBackup')).rejects.toThrow('Windows');expect(ctx.pickBackup).toHaveBeenCalledTimes(1);
 });
 it('allows only picker-selected encrypted backups outside protected storage and never overwrites',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'finance-picker-')),privateRoot=join(dir,'private');await mkdir(privateRoot);const ctx=setup(privateRoot);
+ const dir=await mkdtemp(join(await realpath(tmpdir()),'finance-picker-')),privateRoot=join(dir,'private');await mkdir(privateRoot);const ctx=setup(privateRoot);
  try{const original=join(dir,'existing.bgfnbk');await writeFile(original,'SYNTHETIC ENCRYPTED FILE');ctx.saveBackup.mockResolvedValue(original);await expect(ctx.service.execute('exportBackup',{expected,password:'synthetic-password-123'})).rejects.toThrow();expect(await readFile(original,'utf8')).toBe('SYNTHETIC ENCRYPTED FILE');expect(ctx.worker.call).not.toHaveBeenCalled();await ctx.service.execute('load');
   ctx.saveBackup.mockResolvedValue(join(privateRoot,'forbidden.bgfnbk'));await expect(ctx.service.execute('exportBackup',{expected,password:'synthetic-password-123'})).rejects.toThrow();await ctx.service.execute('load');ctx.saveBackup.mockResolvedValue(join(dir,'plaintext.json'));await expect(ctx.service.execute('exportBackup',{expected,password:'synthetic-password-123'})).rejects.toThrow();
   await ctx.service.execute('load');const next=join(dir,'new.bgfnbk');ctx.saveBackup.mockResolvedValue(next);vi.mocked(ctx.worker.call).mockResolvedValueOnce(true);expect(await ctx.service.execute('exportBackup',{expected,password:'synthetic-password-123'})).toBe(true);expect(ctx.worker.call).toHaveBeenLastCalledWith({operation:'exportBackup',path:next,expected,password:'synthetic-password-123'});
  }finally{await ctx.service.close();await rm(dir,{recursive:true,force:true});}
 });
 it('binds restore to the selected token and current engine; preserves explicit dataset confirmation',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'finance-restore-')),path=join(dir,'source.bgfnbk');await writeFile(path,'SYNTHETIC ENCRYPTED BACKUP');const ctx=setup(join(dir,'private'));
+ const dir=await mkdtemp(join(await realpath(tmpdir()),'finance-restore-')),path=join(dir,'source.bgfnbk');await writeFile(path,'SYNTHETIC ENCRYPTED BACKUP');const ctx=setup(join(dir,'private'));
  try{ctx.pickBackup.mockResolvedValue(path);vi.mocked(ctx.worker.call).mockResolvedValueOnce(token);expect(await ctx.service.execute('selectBackup')).toBe(token);
   await expect(ctx.service.execute('inspectBackup',{token:id,password:'synthetic-password-123'})).rejects.toThrow();
   const preview={token,eligible:true,reason:'합성 검사',requiresDatasetConfirmation:true,currentDatasetId:id,backupDatasetId:token,currentRevision:1,backupRevision:2,recordCount:1};vi.mocked(ctx.worker.call).mockResolvedValueOnce(preview);expect(await ctx.service.execute('inspectBackup',{token,password:'synthetic-password-123'})).toEqual(preview);
