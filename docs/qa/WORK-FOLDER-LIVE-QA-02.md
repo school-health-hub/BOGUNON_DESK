@@ -38,22 +38,24 @@ Portable 승인 SHA-256: `1E98121F93670DE4806DD29B05DC76C74E82DB32F834B8E980E7DD
 NSIS 기존 SHA-256: `5D3FAEBEBC3D99766D32A9C4C540607390917292827461A49200E75DE0D4B26E`. NSIS를 설치하지 않았다.
 기존 Artifact 만료: 2026-12-17 13:50:01 KST. 암호화 ZIP은 학교 PC 비공개 root에 다운로드됐다는 사용자 증거가 있으며 별도 장기보관처 복제는 실행하지 않았다.
 
-## LOCAL QA REQUIRED
+## LOCAL QA REQUIRED — 2026-12-03 KST 학교 PC 실행 결과
 
-[로컬 Codex 지시문](WORK-FOLDER-LIVE-QA-02-LOCAL-CODEX.md)에 따라 로컬 에이전트가 직접 실행한다. 사용자는 로그인·비밀 입력·최종 육안 확인만 담당한다.
+기준 원격 HEAD `602beb844d4ab8bfea174aa865dd77b5cefdc283`, 제품 Source `0d3082963fa3914cfc605220a832f189cab0fbf4`. 기존 F: Portable을 실행하기 직전 승인 SHA-256을 대조했다. 복호화·다운로드·빌드는 기존 증거를 재사용했다.
 
-| 현장 항목 | 현재 |
+| 항목 | 실제 관찰 |
 | --- | --- |
-| 기존 QA root/TEST_RUN/Windows 사용자 식별 및 실제 저장 경로 확인 | LOCAL QA REQUIRED |
-| 등록 0개일 때 Dock → 관리창 | LOCAL QA REQUIRED; 기존 목록 초기화 금지 |
-| 실제 Windows picker 등록, 목록·Dock 이름 | LOCAL QA REQUIRED |
-| Dock → 실제 Explorer 열기 | LOCAL QA REQUIRED |
-| 설정 → 업무 폴더 관리 | LOCAL QA REQUIRED |
-| 900×680 잘림·겹침·접근성 | LOCAL QA REQUIRED |
-| 같은 프로필 정상 재실행 후 등록 보존 | LOCAL QA REQUIRED |
-| 이번 합성 항목 등록 해제 및 실제 폴더 보존 | LOCAL QA REQUIRED |
-| 새 후보 정상 종료 후 소유 프로세스 잔여 0 | LOCAL QA REQUIRED |
-| 승인 코드서명 인증서·기존 서명키의 존재/사용 권한 | LOCAL QA REQUIRED; 비밀값 열람·복호화·게시 금지 |
+| 실행 및 격리 | 성공. 시작 가용 RAM 1.98 GiB, 재실행 1.97 GiB. C: 약 54 GiB, F: 약 105 GiB. 기존 사용자·QA root·TEST_RUN·환경을 재사용했다. 비공개 경로 ACL과 비재분석 지점, 기존 userData 및 Chromium 경로를 대조했다. appData 목적지는 기존 설정과 같으며 실행 전 별도 디렉터리는 아직 없었다. 등록 후 QA userData의 기존 스토어 파일 생성·갱신을 파일 메타데이터로 확인했다. |
+| 등록 0개 → Dock → 관리 | 성공. Desktop Palette의 업무 폴더 버튼으로 관리 창이 표시됐고, 등록 0개 안내와 폴더 추가 버튼을 확인했다. 기존 항목을 제거해 빈 상태를 만들지 않았다. |
+| Windows 기본 선택창 등록 | 성공. 제품이 연 로컬 업무 폴더 등록 대화상자에서 빈 합성 폴더 한 개만 선택했다. 관리 목록과 Workspace의 빠른 실행 접근성 트리에 합성 폴더 이름이 나타났다. |
+| Dock → Explorer | 성공. Dock 접근성 레이블은 업무 폴더였다. 조작 후 Windows Shell의 Explorer 창에서 현재 경로가 이번 합성 폴더와 정확히 일치했다. |
+| 설정 → 업무 폴더 관리 | 성공. 설정의 업무 폴더 카테고리에서 업무 폴더 관리 열기를 실행했고 같은 합성 폴더가 표시됐다. |
+| 900×680 실제 Windows 창 | 제한 검증 성공. 창의 외곽 크기 900×680과 닫기, 다시 불러오기, 폴더 추가, 폴더 열기, 이름 변경, 등록 해제 6개 버튼이 접근성 트리에서 보이고 창 경계 안에 있음을 확인했다. 스크린샷 기반 픽셀 잘림·겹침과 긴 목록 스크롤은 LOCAL QA REQUIRED. |
+| 같은 프로필 정상 재실행 | 성공. 첫 실행을 트레이 완전 종료로 닫고 같은 승인 바이너리와 동일 프로필로 재실행했다. 설정에서 관리 화면을 열어 합성 폴더가 보존된 것을 확인했다. |
+| 등록 해제 취소·승인 | 성공. 정확한 합성 항목의 확인창에서 취소 후 항목 유지, 다시 확인 후 빈 목록 복원, 실제 합성 디렉터리 존속을 확인했다. |
+| 최종 정상 종료 | 성공. 트레이 완전 종료 후 두 번의 실행에 해당하는 런처 및 앱 소유 프로세스와 비공개 QA 경로의 BOGUNON 프로세스를 재조회해 잔여 0개를 확인했다. |
+| 코드 서명 | Portable의 실제 Authenticode 상태는 NotSigned. 승인 게시자·키 담당자의 확인 근거가 없어 인증서 또는 서명키 권한 확인은 BLOCKED. |
+
+위 표는 실제 Windows UI Automation, QA 창 크기 및 접근성 경계, Windows Shell의 대상 경로 일치, 익명화한 프로세스 상태를 근거로 한다. 실제 개인 경로·프로필·원본 화면은 게시하지 않았다. 별도 픽셀 캡처를 확보하지 않았다.
 
 ## BLOCKED — 정식 출시 서명·업데이트 게이트
 
@@ -79,4 +81,4 @@ NSIS 기존 SHA-256: `5D3FAEBEBC3D99766D32A9C4C540607390917292827461A49200E75DE0
 
 ## Git 보존·검사
 
-이 보고서와 로컬 Codex 지시문만 동일 기능 브랜치에 forward-only 보존한다. main/integration/Release/운영 DB/기존 설치본은 변경하지 않는다. 보고서 작성 시 개인정보·토큰·암호·OAuth 설정값·프로필 DB·DPAPI 파일은 첨부하지 않는다. 원격 업데이트 후 동일 문서와 변경 파일 범위를 GitHub에서 다시 확인한다. 로컬 checkout을 사용하지 않아 학교 PC worktree clean을 주장하지 않는다.
+이 보고서와 로컬 Codex 지시문만 동일 기능 브랜치에 forward-only 보존한다. main/integration/Release/운영 DB/기존 설치본은 변경하지 않는다. 보고서 작성 시 개인정보·토큰·암호·OAuth 설정값·프로필 DB·DPAPI 파일은 첨부하지 않는다. 원격 업데이트 후 동일 문서와 변경 파일 범위를 GitHub에서 다시 확인한다. 최초 Cloud 기록은 로컬 checkout을 사용하지 않았다. 학교 PC 후속 보고는 격리 checkout에서 이 QA 문서만 갱신했다.
