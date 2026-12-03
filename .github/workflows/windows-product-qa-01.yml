@@ -7,7 +7,8 @@ on:
       - codex/google-oauth-product-final-01
       - feature/official-document-to-calendar-01
       - feature/bogunon-calendar-integration-final-01
-    paths: [electron-p0/builder.json, scripts/electron-p0/runtime-package.test.mjs, electron-p0/main/account-service.ts, electron-p0/main/main.mts, electron-p0/preload/*.cts, electron-p0/tests/account.test.ts, electron-p0/renderer/P0App.tsx, electron-p0/renderer/palette/PaletteApp.tsx, electron-p0/renderer/adapters/workspace.ts, electron-p0/renderer/google-calendar/read-model.ts, electron-p0/renderer/google-calendar/dashboard-projection.ts, src/widgets/CalendarWidget.tsx, src/workspace-data/WorkspaceDataContext.tsx, electron-p0/bogunon-calendar-protocol.ts, electron-p0/main/bogunon-calendar-*.ts, electron-p0/renderer/bogunon-calendar/**, electron-p0/tests/bogunon-calendar-*, scripts/qa/bogunon-calendar-*, electron-p0/renderer/official-document/OfficialAiWorkflow.tsx, electron-p0/renderer/official-document/OfficialCalendarHandoff.tsx, electron-p0/renderer/official-document/calendarDraft.ts, electron-p0/renderer/local-calendar/calendarPrefill.ts, electron-p0/tests/official-calendar-handoff.test.tsx, electron-p0/renderer/local-calendar/LocalCalendarPanel.tsx, electron-p0/renderer/local-calendar/calendar.css, electron-p0/renderer/google-calendar/GoogleCalendarRuntime.tsx, electron-p0/renderer/google-calendar/GoogleCalendarSettings.tsx, electron-p0/tests/google-calendar-create-fix.test.tsx, electron-p0/tests/google-calendar-status-fix.test.tsx, .github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs, scripts/qa/release-gate-01.mjs, scripts/qa/google-oauth-product-final-01.mjs, scripts/qa/google-oauth-product-final-01.test.mjs, scripts/qa/google-oauth-runtime-qa-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.test.mjs, scripts/qa/google-oauth-stream-large-qa-01.mjs, scripts/qa/Invoke-GoogleOAuthStreamDecrypt.ps1]
+      - codex/work-folder-registration-ux
+    paths: [electron-p0/main/desktop-surface-controller.ts, electron-p0/palette-protocol.ts, electron-p0/renderer/SurfaceSettings.tsx, electron-p0/tests/work-folders*.ts*, src/work-folders/**, src/components/desktop/WorkFoldersPanel.tsx, src/components/desktop/DesktopPanelContext.tsx, src/widgets/QuickLauncherWidget.tsx, electron-p0/builder.json, scripts/electron-p0/runtime-package.test.mjs, electron-p0/main/account-service.ts, electron-p0/main/main.mts, electron-p0/preload/*.cts, electron-p0/tests/account.test.ts, electron-p0/renderer/P0App.tsx, electron-p0/renderer/palette/PaletteApp.tsx, electron-p0/renderer/adapters/workspace.ts, electron-p0/renderer/google-calendar/read-model.ts, electron-p0/renderer/google-calendar/dashboard-projection.ts, src/widgets/CalendarWidget.tsx, src/workspace-data/WorkspaceDataContext.tsx, electron-p0/bogunon-calendar-protocol.ts, electron-p0/main/bogunon-calendar-*.ts, electron-p0/renderer/bogunon-calendar/**, electron-p0/tests/bogunon-calendar-*, scripts/qa/bogunon-calendar-*, electron-p0/renderer/official-document/OfficialAiWorkflow.tsx, electron-p0/renderer/official-document/OfficialCalendarHandoff.tsx, electron-p0/renderer/official-document/calendarDraft.ts, electron-p0/renderer/local-calendar/calendarPrefill.ts, electron-p0/tests/official-calendar-handoff.test.tsx, electron-p0/renderer/local-calendar/LocalCalendarPanel.tsx, electron-p0/renderer/local-calendar/calendar.css, electron-p0/renderer/google-calendar/GoogleCalendarRuntime.tsx, electron-p0/renderer/google-calendar/GoogleCalendarSettings.tsx, electron-p0/tests/google-calendar-create-fix.test.tsx, electron-p0/tests/google-calendar-status-fix.test.tsx, .github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs, scripts/qa/release-gate-01.mjs, scripts/qa/google-oauth-product-final-01.mjs, scripts/qa/google-oauth-product-final-01.test.mjs, scripts/qa/google-oauth-runtime-qa-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.test.mjs, scripts/qa/google-oauth-stream-large-qa-01.mjs, scripts/qa/Invoke-GoogleOAuthStreamDecrypt.ps1]
 
 permissions:
   contents: read
@@ -395,7 +396,7 @@ jobs:
           if-no-files-found: warn
 
   google-oauth-contract:
-    if: github.repository == 'school-health-hub/BOGUNON_DESK' && ((github.ref == 'refs/heads/feature/bogunon-calendar-integration-final-01' && contains(github.event.head_commit.message, '[bogunon-calendar-only]')) || github.ref == 'refs/heads/codex/google-oauth-product-final-01' || (github.ref == 'refs/heads/feature/official-document-to-calendar-01' && contains(github.event.head_commit.message, '[official-calendar-only]'))) && !contains(github.event.head_commit.message, '[oauth-runtime-only]') && !contains(github.event.head_commit.message, '[oauth-stream-only]')
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && ((github.ref == 'refs/heads/codex/work-folder-registration-ux' && contains(github.event.head_commit.message, '[work-folder-candidate-only]')) || (github.ref == 'refs/heads/feature/bogunon-calendar-integration-final-01' && contains(github.event.head_commit.message, '[bogunon-calendar-only]')) || github.ref == 'refs/heads/codex/google-oauth-product-final-01' || (github.ref == 'refs/heads/feature/official-document-to-calendar-01' && contains(github.event.head_commit.message, '[official-calendar-only]'))) && !contains(github.event.head_commit.message, '[oauth-runtime-only]') && !contains(github.event.head_commit.message, '[oauth-stream-only]')
     runs-on: windows-2022
     timeout-minutes: 10
     outputs:
@@ -444,7 +445,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 120
     env:
-      PRODUCT_SOURCE_SHA: ${{ (contains(github.event.head_commit.message, '[google-create-fix-only]') || contains(github.event.head_commit.message, '[official-calendar-only]') || contains(github.event.head_commit.message, '[bogunon-calendar-only]')) && github.sha || '1d2069bd7d5379e16b2c6305d06d95e5f049dae2' }}
+      PRODUCT_SOURCE_SHA: ${{ contains(github.event.head_commit.message, '[work-folder-candidate-only]') && 'd24cbb6db6ca3772de0f66748429ec2f2b89998b' || ((contains(github.event.head_commit.message, '[google-create-fix-only]') || contains(github.event.head_commit.message, '[official-calendar-only]') || contains(github.event.head_commit.message, '[bogunon-calendar-only]')) && github.sha || '1d2069bd7d5379e16b2c6305d06d95e5f049dae2') }}
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
@@ -460,7 +461,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: ${{ (contains(github.event.head_commit.message, '[google-create-fix-only]') || contains(github.event.head_commit.message, '[official-calendar-only]') || contains(github.event.head_commit.message, '[bogunon-calendar-only]')) && github.sha || '1d2069bd7d5379e16b2c6305d06d95e5f049dae2' }}
+          ref: ${{ contains(github.event.head_commit.message, '[work-folder-candidate-only]') && 'd24cbb6db6ca3772de0f66748429ec2f2b89998b' || ((contains(github.event.head_commit.message, '[google-create-fix-only]') || contains(github.event.head_commit.message, '[official-calendar-only]') || contains(github.event.head_commit.message, '[bogunon-calendar-only]')) && github.sha || '1d2069bd7d5379e16b2c6305d06d95e5f049dae2') }}
           path: product
           fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -518,16 +519,33 @@ jobs:
           if($LASTEXITCODE -ne 0){throw 'Renderer typecheck failure'}
           npx tsc -p electron-p0/tsconfig.tests.json
           if($LASTEXITCODE -ne 0){throw 'Tests typecheck failure'}
+      - name: Focused work-folder UX and affected Palette boundary regression
+        if: contains(github.event.head_commit.message, '[work-folder-candidate-only]')
+        run: |
+          git merge-base --is-ancestor 81898e9a86c792e7e98cc0899ffc3bd3b23a2bf9 HEAD
+          if($LASTEXITCODE -ne 0){throw 'Calendar source is not an ancestor'}
+          git diff --exit-code 81898e9a86c792e7e98cc0899ffc3bd3b23a2bf9 HEAD -- electron-p0/main/account-service.ts electron-p0/main/account-network.ts electron-p0/main/account-vault.ts electron-p0/main/bogunon-calendar-http.ts electron-p0/main/bogunon-calendar-ipc.ts electron-p0/main/google-calendar electron-p0/renderer/google-calendar electron-p0/renderer/bogunon-calendar electron-p0/renderer/local-calendar electron-p0/renderer/official-document electron-p0/main/work-folders.ts electron-p0/main/work-folders-ipc.ts electron-p0/work-folders-protocol.ts
+          if($LASTEXITCODE -ne 0){throw 'Protected calendar/auth/document/storage implementation changed'}
+          npx tsc -p electron-p0/tsconfig.json
+          if($LASTEXITCODE -ne 0){throw 'Main/Preload strict typecheck failed'}
+          npx tsc -p electron-p0/tsconfig.renderer.json
+          if($LASTEXITCODE -ne 0){throw 'Renderer strict typecheck failed'}
+          npx tsc -p electron-p0/tsconfig.tests.json
+          if($LASTEXITCODE -ne 0){throw 'Tests strict typecheck failed'}
+          npx vitest run electron-p0/tests/work-folders.test.ts electron-p0/tests/work-folders-ui.test.tsx src/work-folders/workFolderService.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:GOOGLE_PRODUCT_ROOT/export/WORK-FOLDER-TESTS.json"
+          if($LASTEXITCODE -ne 0){throw 'Work-folder focused regression failed'}
+          npx vitest run electron-p0/tests/desktop-palette-lifecycle.test.ts electron-p0/tests/desktop-palette-preload.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:GOOGLE_PRODUCT_ROOT/export/PALETTE-BOUNDARY-TESTS.json"
+          if($LASTEXITCODE -ne 0){throw 'Affected Palette boundary regression failed'}
       - name: Build selected immutable product with approved configuration path
         run: |
           npm run electron:p0:build
           if($LASTEXITCODE -ne 0){throw 'Product build failed'}
-          if($env:GITHUB_REF -eq 'refs/heads/feature/bogunon-calendar-integration-final-01'){
+          if($env:GITHUB_REF -in @('refs/heads/feature/bogunon-calendar-integration-final-01','refs/heads/codex/work-folder-registration-ux')){
             node scripts/qa/bogunon-calendar-config-check.mjs build/electron-p0-app/account-config.json
             if($LASTEXITCODE -ne 0){throw 'Public BOGUNON account configuration missing or unsafe'}
           }
       - name: Verify selected ASAR runtime graph before expensive native compilation
-        if: contains(github.event.head_commit.message, '[bogunon-calendar-only]')
+        if: contains(github.event.head_commit.message, '[bogunon-calendar-only]') || contains(github.event.head_commit.message, '[work-folder-candidate-only]')
         run: |
           node --test scripts/electron-p0/runtime-package.test.mjs
           if($LASTEXITCODE -ne 0){throw 'ASAR runtime contract failure before native compilation'}
@@ -545,9 +563,17 @@ jobs:
         run: |
           node ../qa/scripts/qa/google-oauth-product-final-01.mjs verify . $env:BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG "$env:GOOGLE_PRODUCT_ROOT/export/PRODUCT-CONFIG-RESULT.json"
           if($LASTEXITCODE -ne 0){throw 'ASAR product binding failed'}
-          if($env:GITHUB_REF -eq 'refs/heads/feature/bogunon-calendar-integration-final-01'){
+          if($env:GITHUB_REF -in @('refs/heads/feature/bogunon-calendar-integration-final-01','refs/heads/codex/work-folder-registration-ux')){
             node scripts/qa/bogunon-calendar-config-check.mjs release-electron-p0/win-unpacked/resources/app.asar
             if($LASTEXITCODE -ne 0){throw 'ASAR BOGUNON account configuration invalid'}
+          }
+          if($env:GITHUB_REF -eq 'refs/heads/codex/work-folder-registration-ux'){
+            $signatures=@(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe' | ForEach-Object {
+              $signature=Get-AuthenticodeSignature -LiteralPath $_.FullName
+              @{file=$_.Name;status=$signature.Status.ToString();scope='QA candidate only; public release blocked'}
+            })
+            $signatures|ConvertTo-Json|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/AUTHENTICODE.json"
+            $signatures|ConvertTo-Json -Compress|Write-Host
           }
           $files=@(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe')
           if($files.Count -ne 2 -or @($files|Where-Object Name -like '*Setup*').Count -ne 1){throw 'Missing NSIS or Portable'}
