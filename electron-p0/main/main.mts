@@ -150,6 +150,10 @@ else {
   const desktopSurface=new DesktopSurfaceController({renderer,dev,workspace:window,layout:store,mode:desktopSurfaceStore,events:eventStore,tasks:taskStore,memo:memoStore,onlineHealthRoom,
     // Same BOGUNON web origin as the existing Tauri launcher.
     openBogunon:async()=>{await shell.openExternal('https://bogunon.vercel.app',{activate:true});return true;},
+    readPrimaryWorkFolderName:async()=>{
+      try{return (await workFoldersStore.load()).document.favorites[0]?.name;}
+      catch{return undefined;}
+    },
     openWorkFolder:async fresh=>{
       try{
         const {document}=await workFoldersStore.load();
@@ -564,7 +568,11 @@ else {
    openPath:path=>shell.openPath(path),openExternal:target=>shell.openExternal(target),
    confirmRemove:async name=>showRoseConfirmation(window,{title:'즐겨찾기 해제',message:`${name} 즐겨찾기를 등록 목록에서 해제할까요? 실제 폴더와 파일은 삭제되지 않습니다.`,action:'등록 해제'}),
   });
-  for(const action of ['load','pick','rename','remove','reorder','open'] as const)ipcMain.handle(`p2:work-folders:${action}`,workFolderHandlers[action]);
+  for(const action of ['load','pick','rename','remove','reorder','open'] as const)ipcMain.handle(`p2:work-folders:${action}`,async(event,...args:unknown[])=>{
+    const result=await workFolderHandlers[action](event,...args);
+    if(action!=='load'&&action!=='open'&&result.ok&&result.data)desktopSurface.notifySettingsChanged();
+    return result;
+  });
   ipcMain.handle('p2:memo:open-url',workFolderHandlers.openMemoUrl);
   window.on('closed',()=>workFolderHandlers.dispose());window.webContents.on('will-navigate',()=>workFolderHandlers.dispose());window.webContents.on('render-process-gone',()=>workFolderHandlers.dispose());
   ipcMain.handle('p2:memo:read',memoHandlers.read);

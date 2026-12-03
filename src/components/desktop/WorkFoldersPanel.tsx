@@ -39,7 +39,7 @@ export function WorkFoldersPanel({ favorites, isLoading, onAdd, onClose, onOpen,
         </header>
         <div className="work-folders-panel__list">
           {isLoading && <p className="desktop-panel-state">업무 폴더를 불러오는 중입니다.</p>}
-          {!isLoading && favorites.length === 0 && <p className="desktop-panel-state">등록된 업무 폴더가 없습니다.</p>}
+          {!isLoading && favorites.length === 0 && <p className="desktop-panel-state">등록된 업무 폴더가 없습니다. 폴더 추가를 눌러 첫 업무 폴더를 선택하세요.</p>}
           {!isLoading && favorites.map((favorite, index) => (
             <div className={`work-folder-row${favorite.available ? "" : " is-unavailable"}`} key={favorite.id}>
               <FolderOpen aria-hidden="true" />

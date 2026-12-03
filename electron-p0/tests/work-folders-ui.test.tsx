@@ -2,6 +2,7 @@
 import {useState} from 'react';import {afterEach,it,expect,vi} from 'vitest';import {render,screen,fireEvent,waitFor,cleanup} from '@testing-library/react';
 import {useWorkFolders,WorkFoldersContent,openMemoUrl} from '../renderer/work-folders/WorkFolders';
 import {SurfaceDialog} from '../renderer/SurfaceDialog';
+import {SurfaceSettings} from '../renderer/SurfaceSettings';
 import {PersistentMemoProvider,MemoWidget} from '../renderer/adapters/PersistentMemo';
 import {DesktopPanelProvider} from '../../src/components/desktop/DesktopPanelContext';
 import {QuickLauncherWidget} from '../../src/widgets/QuickLauncherWidget';
@@ -31,4 +32,22 @@ it('reuses the existing Quick Launcher favorite list and passes only the selecte
 it('opens memo URLs only on explicit click while keeping the exact saved memo and restart restoration',async()=>{
  const c=setup(),notify=vi.fn();function Memo(){return <DesktopPanelProvider notify={notify} openInbox={vi.fn()} openBogunonTask={vi.fn()} openQuickAddEventForDate={vi.fn()} openQuickAddFromMemo={vi.fn()} openQuickMemoUrl={async url=>{try{await openMemoUrl(url);}catch(e){notify((e as Error).message);}}} runDesktopAction={vi.fn()} workFolderFavorites={[]} openWorkFolderFavorite={vi.fn()}><PersistentMemoProvider><MemoWidget/></PersistentMemoProvider></DesktopPanelProvider>;}
  const view=render(<Memo/>);await screen.findByRole('button',{name:'https://example.test/report 열기'});expect(c.open).not.toHaveBeenCalled();const text='합성 메모 원본\nhttps://example.test/report\njavascript:alert(1)';fireEvent.change(screen.getByRole('textbox',{name:'빠른 메모 입력'}),{target:{value:text}});expect(c.open).not.toHaveBeenCalled();expect(screen.queryByRole('button',{name:'javascript:alert(1) 열기'})).toBeNull();fireEvent.click(screen.getByRole('button',{name:'메모 저장'}));await waitFor(()=>expect(c.write).toHaveBeenCalledExactlyOnceWith({version:1,text}));fireEvent.click(screen.getByRole('button',{name:'https://example.test/report 열기'}));await waitFor(()=>expect(c.open).toHaveBeenCalledExactlyOnceWith({url:'https://example.test/report'}));c.open.mockResolvedValueOnce({ok:false,error:{code:'INTERNAL_ERROR',message:'합성 브라우저 실행 실패'}} as never);fireEvent.click(screen.getByRole('button',{name:'https://example.test/report 열기'}));await waitFor(()=>expect(notify).toHaveBeenCalledWith('합성 브라우저 실행 실패'));view.unmount();render(<Memo/>);await waitFor(()=>expect((screen.getByRole('textbox',{name:'빠른 메모 입력'}) as HTMLTextAreaElement).value).toBe(text));expect(c.write).toHaveBeenCalledTimes(1);
+});
+
+it('shows the first Palette folder immediately when the existing shortcut becomes configured',()=>{
+ const run=vi.fn();
+ const widget=(primaryWorkFolderName?:string)=><DesktopPanelProvider notify={vi.fn()} openInbox={vi.fn()} openBogunonTask={vi.fn()} openQuickAddEventForDate={vi.fn()} openQuickAddFromMemo={vi.fn()} openQuickMemoUrl={vi.fn()} runDesktopAction={run} primaryWorkFolderName={primaryWorkFolderName} workFolderFavorites={[]} openWorkFolderFavorite={vi.fn()}><QuickLauncherWidget/></DesktopPanelProvider>;
+ const view=render(widget());
+ fireEvent.click(screen.getByRole('button',{name:'업무 폴더 등록하기'}));
+ view.rerender(widget('합성 업무 폴더'));
+ fireEvent.click(screen.getByRole('button',{name:'합성 업무 폴더 폴더 열기'}));
+ expect(run.mock.calls).toEqual([['work-folder'],['work-folder']]);
+});
+
+it('offers the existing folder manager from the Settings navigation',()=>{
+ const openManager=vi.fn();
+ render(<SurfaceSettings appearance={null} widgets={null} dock={null} about={null} saveStatus="" workFolders={<button onClick={openManager}>업무 폴더 관리 열기</button>}/>);
+ fireEvent.click(screen.getByRole('button',{name:'업무 폴더'}));
+ fireEvent.click(screen.getByRole('button',{name:'업무 폴더 관리 열기'}));
+ expect(openManager).toHaveBeenCalledOnce();
 });

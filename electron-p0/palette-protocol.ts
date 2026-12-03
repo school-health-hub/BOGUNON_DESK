@@ -3,9 +3,9 @@ import type {EventLoad} from './local-events.js';
 import type {LocalTaskLoad} from './local-tasks.js';
 export type PaletteRect=Readonly<{x:number;y:number;width:number;height:number}>;
 export type PaletteProfileSummary=Readonly<{profileKey:string;label:string;connected:boolean;ownedWidgetIds:readonly string[]}>;
-export type PaletteSurface=Readonly<{profileKey:string;layout:unknown|null;ownedWidgetIds:readonly string[];dockVisible:boolean;profiles:readonly PaletteProfileSummary[]}>;
+export type PaletteSurface=Readonly<{profileKey:string;layout:unknown|null;ownedWidgetIds:readonly string[];dockVisible:boolean;primaryWorkFolderName?:string;profiles:readonly PaletteProfileSummary[]}>;
 export type PaletteWidgetAction=Readonly<{action:'claim'|'move'|'hide'|'show';widgetId:string;targetProfileKey?:string}>;
-export type PaletteToolId='official-document'|'purchase-helper'|'record-helper'|'inventory-local'|'education-video'|'newsletter';
+export type PaletteToolId='official-document'|'purchase-helper'|'record-helper'|'inventory-local'|'education-video'|'newsletter'|'work-folder';
 export interface PaletteBridge{
   readOnlineHealthRoom():Promise<import('./online-health-room-protocol.js').OnlineHealthRoomSettings>;
   openOnlineHealthRoom():Promise<import('./online-health-room-protocol.js').OnlineHealthRoomOpenResult>;
@@ -23,9 +23,9 @@ export interface PaletteBridge{
   setInteractive(interactive:boolean):Promise<void>;
   openWorkspace():Promise<void>;
   openBogunon():Promise<boolean>;
-  openWorkFolder():Promise<'opened'|'unconfigured'|'unavailable'>;
+  openWorkFolder():Promise<'opened'|'manage'|'unconfigured'|'unavailable'>;
   openSettings(category?:'onlineHealthRoom'):Promise<void>;
-  openTool(tool:PaletteToolId):Promise<void>;
+  openTool(tool:Exclude<PaletteToolId,'work-folder'>):Promise<void>;
   readMemo():Promise<IpcResult<MemoDocument>>;
   writeMemo(document:MemoDocument):Promise<IpcResult<MemoDocument>>;
   readEvents():Promise<IpcResult<EventLoad>>;

@@ -23,7 +23,7 @@ export const selectQuickLauncherFolders = (
 ): readonly WorkFolderFavorite[] => favorites.slice(0, 4);
 
 export function QuickLauncherWidget() {
-  const { runDesktopAction, workFolderFavorites, openWorkFolderFavorite } = useDesktopPanels();
+  const { runDesktopAction, primaryWorkFolderName, workFolderFavorites, openWorkFolderFavorite } = useDesktopPanels();
   const folders = selectQuickLauncherFolders(workFolderFavorites);
 
   return (
@@ -51,7 +51,7 @@ export function QuickLauncherWidget() {
         <header><Folder size={13} aria-hidden="true" /><strong>업무 폴더</strong><small><Monitor size={10} aria-hidden="true" /> 이 기기</small></header>
         {folders.length === 0 ? (
           <button className="quick-launcher__empty" type="button" onClick={() => void runDesktopAction("work-folder")}>
-            등록된 폴더가 없습니다. 폴더 열기
+            {primaryWorkFolderName ? `${primaryWorkFolderName} 폴더 열기` : '업무 폴더 등록하기'}
           </button>
         ) : (
           <ul>
