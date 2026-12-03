@@ -7,7 +7,7 @@ on:
       - codex/google-oauth-product-final-01
       - feature/official-document-to-calendar-01
       - feature/bogunon-calendar-integration-final-01
-    paths: [electron-p0/main/account-service.ts, electron-p0/main/main.mts, electron-p0/preload/*.cts, electron-p0/tests/account.test.ts, electron-p0/renderer/P0App.tsx, electron-p0/renderer/palette/PaletteApp.tsx, electron-p0/renderer/adapters/workspace.ts, electron-p0/renderer/google-calendar/read-model.ts, electron-p0/renderer/google-calendar/dashboard-projection.ts, src/widgets/CalendarWidget.tsx, src/workspace-data/WorkspaceDataContext.tsx, electron-p0/bogunon-calendar-protocol.ts, electron-p0/main/bogunon-calendar-*.ts, electron-p0/renderer/bogunon-calendar/**, electron-p0/tests/bogunon-calendar-*, scripts/qa/bogunon-calendar-*, electron-p0/renderer/official-document/OfficialAiWorkflow.tsx, electron-p0/renderer/official-document/OfficialCalendarHandoff.tsx, electron-p0/renderer/official-document/calendarDraft.ts, electron-p0/renderer/local-calendar/calendarPrefill.ts, electron-p0/tests/official-calendar-handoff.test.tsx, electron-p0/renderer/local-calendar/LocalCalendarPanel.tsx, electron-p0/renderer/local-calendar/calendar.css, electron-p0/renderer/google-calendar/GoogleCalendarRuntime.tsx, electron-p0/renderer/google-calendar/GoogleCalendarSettings.tsx, electron-p0/tests/google-calendar-create-fix.test.tsx, electron-p0/tests/google-calendar-status-fix.test.tsx, .github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs, scripts/qa/release-gate-01.mjs, scripts/qa/google-oauth-product-final-01.mjs, scripts/qa/google-oauth-product-final-01.test.mjs, scripts/qa/google-oauth-runtime-qa-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.test.mjs, scripts/qa/google-oauth-stream-large-qa-01.mjs, scripts/qa/Invoke-GoogleOAuthStreamDecrypt.ps1]
+    paths: [electron-p0/builder.json, scripts/electron-p0/runtime-package.test.mjs, electron-p0/main/account-service.ts, electron-p0/main/main.mts, electron-p0/preload/*.cts, electron-p0/tests/account.test.ts, electron-p0/renderer/P0App.tsx, electron-p0/renderer/palette/PaletteApp.tsx, electron-p0/renderer/adapters/workspace.ts, electron-p0/renderer/google-calendar/read-model.ts, electron-p0/renderer/google-calendar/dashboard-projection.ts, src/widgets/CalendarWidget.tsx, src/workspace-data/WorkspaceDataContext.tsx, electron-p0/bogunon-calendar-protocol.ts, electron-p0/main/bogunon-calendar-*.ts, electron-p0/renderer/bogunon-calendar/**, electron-p0/tests/bogunon-calendar-*, scripts/qa/bogunon-calendar-*, electron-p0/renderer/official-document/OfficialAiWorkflow.tsx, electron-p0/renderer/official-document/OfficialCalendarHandoff.tsx, electron-p0/renderer/official-document/calendarDraft.ts, electron-p0/renderer/local-calendar/calendarPrefill.ts, electron-p0/tests/official-calendar-handoff.test.tsx, electron-p0/renderer/local-calendar/LocalCalendarPanel.tsx, electron-p0/renderer/local-calendar/calendar.css, electron-p0/renderer/google-calendar/GoogleCalendarRuntime.tsx, electron-p0/renderer/google-calendar/GoogleCalendarSettings.tsx, electron-p0/tests/google-calendar-create-fix.test.tsx, electron-p0/tests/google-calendar-status-fix.test.tsx, .github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs, scripts/qa/release-gate-01.mjs, scripts/qa/google-oauth-product-final-01.mjs, scripts/qa/google-oauth-product-final-01.test.mjs, scripts/qa/google-oauth-runtime-qa-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.test.mjs, scripts/qa/google-oauth-stream-large-qa-01.mjs, scripts/qa/Invoke-GoogleOAuthStreamDecrypt.ps1]
 
 permissions:
   contents: read
@@ -518,12 +518,6 @@ jobs:
           if($LASTEXITCODE -ne 0){throw 'Renderer typecheck failure'}
           npx tsc -p electron-p0/tsconfig.tests.json
           if($LASTEXITCODE -ne 0){throw 'Tests typecheck failure'}
-      - name: Build unchanged native helpers
-        run: |
-          foreach($script in @('build-record','build-chatgpt','build-excel','build-official-document','build-finance')){
-            node "scripts/electron-p0/$script.mjs" --release
-            if($LASTEXITCODE -ne 0){throw 'Native helper build failed'}
-          }
       - name: Build selected immutable product with approved configuration path
         run: |
           npm run electron:p0:build
@@ -531,6 +525,17 @@ jobs:
           if($env:GITHUB_REF -eq 'refs/heads/feature/bogunon-calendar-integration-final-01'){
             node scripts/qa/bogunon-calendar-config-check.mjs build/electron-p0-app/account-config.json
             if($LASTEXITCODE -ne 0){throw 'Public BOGUNON account configuration missing or unsafe'}
+          }
+      - name: Verify selected ASAR runtime graph before expensive native compilation
+        if: contains(github.event.head_commit.message, '[bogunon-calendar-only]')
+        run: |
+          node --test scripts/electron-p0/runtime-package.test.mjs
+          if($LASTEXITCODE -ne 0){throw 'ASAR runtime contract failure before native compilation'}
+      - name: Build unchanged native helpers
+        run: |
+          foreach($script in @('build-record','build-chatgpt','build-excel','build-official-document','build-finance')){
+            node "scripts/electron-p0/$script.mjs" --release
+            if($LASTEXITCODE -ne 0){throw 'Native helper build failed'}
           }
       - name: Package new NSIS and Portable without publishing
         run: |

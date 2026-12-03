@@ -99,6 +99,9 @@ test('builder selection archives the complete Main/Preload relative runtime grap
   assert(graph.has('inventory-qa-protocol.js'),'Main must use the Inventory protocol');
   assert(graph.has('protocol.js'));
   assert(graph.has('local-tasks.js'),'Task contract must ship with its Main store');
+  assert(graph.has('bogunon-calendar-protocol.js'),'BOGUNON calendar IPC contract must ship');
+  assert(graph.has('main/bogunon-calendar-http.js'),'BOGUNON calendar HTTP adapter must ship');
+  assert(graph.has('main/bogunon-calendar-ipc.js'),'BOGUNON calendar authorized IPC must ship');
   assert(graph.has('google-calendar-protocol.js'),'Google Calendar IPC contract must ship');
   assert(graph.has('main/google-calendar/service.js'),'Google Calendar service must ship');
   assert(graph.has('main/google-calendar/config.js'));

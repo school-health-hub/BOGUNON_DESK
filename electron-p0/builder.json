@@ -24,6 +24,7 @@
     "school-protocol.js",
     "school-launcher.js",
     "account-protocol.js",
+    "bogunon-calendar-protocol.js",
     "google-calendar-protocol.js",
     "account-config.json",
     "google-calendar-product-oauth.json",
