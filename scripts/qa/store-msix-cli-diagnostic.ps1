@@ -31,7 +31,7 @@ try{
  $unpacked=Join-Path $private 'unpacked'
  & $packer unpack /p $msix /d $unpacked | Out-Null
  if($LASTEXITCODE -ne 0){throw 'Unpack failed'}
- node scripts/qa/store-msix-test-sign-cli-diagnostic.mjs (Join-Path $unpacked 'app/resources') $private $export unused
+ node scripts/qa/store-msix-cli-diagnostic.mjs (Join-Path $unpacked 'app/resources') $private $export unused
 }finally{
  Remove-Item -LiteralPath $private -Recurse -Force
  @{privateRemoved=!(Test-Path $private);trustModified=$false;installationAttempted=$false}|ConvertTo-Json|Set-Content (Join-Path $export 'CLEANUP.json')

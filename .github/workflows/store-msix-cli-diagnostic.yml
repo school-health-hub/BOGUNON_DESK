@@ -2,7 +2,7 @@ name: MSIX remaining CLI exit-code diagnosis
 on:
   push:
     branches: [feature/msix-store-no-finance-01]
-    paths: [.github/workflows/store-msix-cli-diagnostic.yml]
+    paths: [.github/workflows/store-msix-cli-diagnostic.yml, scripts/qa/store-msix-cli-diagnostic.*]
 permissions:
   contents: read
   actions: read
