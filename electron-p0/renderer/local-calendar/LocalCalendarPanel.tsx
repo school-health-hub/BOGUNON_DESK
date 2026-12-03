@@ -261,7 +261,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
    {palette&&hasDetail&&<button type="button" className="lc-back" disabled={pending} onClick={()=>void back()}>일정 목록으로</button>}
    {googleDetail&&<GoogleEventEditor key={JSON.stringify([googleDetail.calendarId,googleDetail.eventId])}
     onDraftState={setGoogleEditing} event={googleDetail} calendars={google.calendars} readOnly={stale||google.pending||google.failed||todayRead.pending}
-    onChange={()=>{setGoogleSelected(null);setNotice('Google 일정 변경이 완료되었습니다.');}}/>}
+    onChange={()=>{setGoogleEditing({dirty:false,busy:false});setGoogleSelected(null);setNotice('Google 일정 변경이 완료되었습니다.');}}/>}
    {editor?<form onSubmit={e=>{e.preventDefault();void save();}}><fieldset disabled={pending}><legend>{editor.expected?'일정 수정':creationTarget==='google'?'새 Google 일정':'새 일정'}</legend>
     {!editor.expected&&<>
      <div className="lc-destinations" role="group" aria-label="일정 저장 위치 선택">
