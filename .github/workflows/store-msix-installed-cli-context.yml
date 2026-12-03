@@ -2,7 +2,7 @@ name: Installed MSIX Main native CLI boundary
 on:
   push:
     branches: [feature/msix-store-no-finance-01]
-    paths: [.github/workflows/store-msix-installed-cli-context.yml]
+    paths: [.github/workflows/store-msix-installed-cli-context.yml, scripts/qa/store-msix-installed-cli-context.*]
 permissions:
   contents: read
   actions: read

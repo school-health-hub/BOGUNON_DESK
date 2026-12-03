@@ -8,7 +8,7 @@ try{
  app=await _electron.launch({executablePath:exe,chromiumSandbox:true,env:{...env,RUNNER_TEMP:root,NODE_ENV:'production',ELECTRON_P0_DEV_URL:'',ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:qaRoot,ELECTRON_P0_TEST_RUN:run,APPDATA:join(root,'appdata'),LOCALAPPDATA:join(root,'localappdata'),TEMP:join(root,'temp'),TMP:join(root,'temp')},timeout:60000});
  Object.assign(result,await app.evaluate(async({app},root)=>{
   if(!process.windowsStore)throw Error('Package identity absent');
-  const {spawnSync}=await import('node:child_process'),{join}=await import('node:path'),{mkdirSync}=await import('node:fs');
+  const {spawnSync}=process.getBuiltinModule('child_process'),{join}=process.getBuiltinModule('path'),{mkdirSync}=process.getBuiltinModule('fs');
   const chatRoot=join(root,'chat');mkdirSync(chatRoot,{recursive:true});
   const checks={};const env={};for(const k of ['SystemRoot','WINDIR','PATH','TEMP','TMP'])if(process.env[k])env[k]=process.env[k];
   function check(name,input,args=[],guard=false){
