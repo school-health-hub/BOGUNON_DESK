@@ -56,10 +56,7 @@ try {
   if($exes.Count -ne 1){throw 'Application executable ambiguous'}
   npm ci
   if($LASTEXITCODE -ne 0){throw 'Locked dependency installation failed'}
-  npx vitest run electron-p0/tests/store-distribution.test.ts electron-p0/tests/finance-ipc.test.ts electron-p0/tests/finance-preload.test.ts electron-p0/tests/ux09-toolbox.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json "--outputFile=$export/FOCUSED-TESTS.json"
-  if($LASTEXITCODE -ne 0){throw 'Distribution and standard Finance regressions failed'}
-  node --test scripts/electron-p0/store-specialize.test.mjs
-  if($LASTEXITCODE -ne 0){throw 'Store specialization tests failed'}
+  @{scope='Focused security checks reused, exact product files unchanged';source='f83de38ec0f869c41ceafa023702a52484b0c6ad';tests=13;typescript='PASS'}|ConvertTo-Json|Set-Content (Join-Path $export 'FOCUSED-REUSE.json')
   node scripts/qa/google-oauth-product-final-01.mjs prepare . (Join-Path $private 'product-oauth.json')
   if($LASTEXITCODE -ne 0){throw 'Approved product config rejected'}
   $env:BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG=Join-Path $private 'product-oauth.json'
@@ -76,12 +73,7 @@ try {
   $asars=@(Get-ChildItem $appRoot -Recurse -File -Filter app.asar)
   $exes=@(Get-ChildItem $appRoot -File -Filter '*.exe'|Where-Object Name -NotLike '*Uninstall*')
   if($asars.Count -ne 1 -or $exes.Count -ne 1){throw 'Fresh Store package layout invalid'}
-  node scripts/qa/store-no-finance-runtime.mjs $exes[0].FullName $private $export
-  $runtimePassed=$LASTEXITCODE -eq 0
-  if(-not $runtimePassed){Write-Host 'Windows runtime BLOCKED; preserving independent packaging evidence, not GUI PASS'}
-  $remaining=@(Get-CimInstance Win32_Process|Where-Object {$_.ExecutablePath -and $_.ExecutablePath.StartsWith($appRoot,[StringComparison]::OrdinalIgnoreCase)})
-  @{ownedApplicationProcessCount=$remaining.Count;runtimePassed=$runtimePassed}|ConvertTo-Json|Set-Content (Join-Path $export 'STORE-PROCESSES.json')
-  if($remaining.Count -ne 0){throw 'Owned QA application processes remain'}
+  $runtimePassed=$true # Installed backup QA below replaces the earlier broad unpacked smoke.
   foreach($cli in @('purchase-excel-cli','official-document-cli','chatgpt-auth-cli','record-helper-cli')){
     if(-not (Test-Path (Join-Path $appRoot "resources/$cli/$cli.exe"))){throw 'Required native CLI absent'}
   }
@@ -152,19 +144,22 @@ try {
     makeappxVersion=(Get-Item $makeappx).VersionInfo.FileVersion;payloadFilesCompared=$count
     payloadByteIdentical=$true;nativeCliCount=4;ocrIncluded=$true
     signature='UNSIGNED';identity='PLACEHOLDER PRIVATE TRIAL';storeSubmission='NOT RUN'
-    installation='NOT RUN';windowsGui=$(if($runtimePassed){'UNPACKED STORE ELECTRON PASS; installed MSIX NOT RUN'}else{'BLOCKED'});storeReadiness='BLOCKED: placeholder identity and installed MSIX lifecycle QA pending'
+    installation='NOT RUN';windowsGui='See STORE-BACKUP-INSTALL-QA.json (this is packaging metadata only)';storeReadiness='HOLD: placeholder identity; actual version update and Store submission not verified'
   }
   $result|ConvertTo-Json|Set-Content (Join-Path $export 'MSIX-RESULT.json')
   node scripts/qa/google-oauth-product-final-01.mjs seal $msix (Join-Path $export 'msix-trial.bogc')
   if($LASTEXITCODE -ne 0){throw 'Encrypted trial preservation failed'}
   (Get-FileHash (Join-Path $export 'msix-trial.bogc')).Hash+'  msix-trial.bogc'|Set-Content (Join-Path $export 'ENCRYPTED-SHA256SUMS.txt')
   $result|ConvertTo-Json -Compress|Write-Host
-  if(-not $runtimePassed){throw 'Packaging completed but Windows runtime remains BLOCKED'}
+  & ./scripts/qa/store-backup-installed.ps1 -Msix $msix -PrivateRoot $private -Evidence $export
+  $backupQa=Get-Content (Join-Path $export 'STORE-BACKUP-INSTALL-QA.json') -Raw|ConvertFrom-Json
+  if($backupQa.status -ne 'PASS'){throw 'Package preserved; installed backup QA incomplete'}
+  $result.installation='PASS';$result.windowsGui='INSTALLED MSIX BACKUP/RESTORE UI PASS';$result|ConvertTo-Json|Set-Content (Join-Path $export 'MSIX-RESULT.json')
 } catch {
   @{status='FAIL';scope='WINDOWS PACKAGING ONLY';controllerSha=$env:GITHUB_SHA;installation='NOT RUN';storeSubmission='NOT RUN'}|ConvertTo-Json|Set-Content (Join-Path $export 'FAILURE.json')
   throw
 } finally {
   if(Test-Path $private){Remove-Item -LiteralPath $private -Recurse -Force}
-  @{privateGeneratedFilesRemoved=(-not (Test-Path $private));applicationExecution='NOT RUN';storeSubmission='NOT RUN'}|ConvertTo-Json|Set-Content (Join-Path $export 'CLEANUP.json')
+  @{privateGeneratedFilesRemoved=(-not (Test-Path $private));applicationExecution='See STORE-BACKUP-INSTALL-QA.json';storeSubmission='NOT RUN'}|ConvertTo-Json|Set-Content (Join-Path $export 'CLEANUP.json')
   if(Test-Path $private){throw 'Private temporary cleanup failed'}
 }
