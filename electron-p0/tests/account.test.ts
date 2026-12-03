@@ -89,3 +89,10 @@ it('calendar reads reject a changed server identity instead of trusting a cached
  await expect(h.service.withCalendarSession(identity,action)).rejects.toMatchObject({code:401});
  expect(action).not.toHaveBeenCalled();
 });
+
+it('same-user account verification preserves calendar drafts while logout still invalidates the identity',async()=>{
+ const h=await setup();await login(h);const listener=vi.fn(),unsubscribe=h.service.subscribeCalendar(listener);
+ const before=await h.service.calendarStatus();await h.service.refresh();
+ expect((await h.service.calendarStatus()).identity).toEqual(before.identity);expect(listener).not.toHaveBeenCalled();
+ await h.service.signOut();expect(listener).toHaveBeenCalled();unsubscribe();
+});

@@ -17,7 +17,10 @@ export class AccountService{
  private calendarListeners=new Set<()=>void>();
  private state:AccountState;private epoch=0;private client:AccountClient|null=null;private items:AccountEntries={};private revocationItems:AccountEntries|undefined;private network:AbortController|null=null;private revocation:AbortController|null=null;private loopback:AccountLoopback|null=null;private timer:ReturnType<typeof setTimeout>|undefined;private initial:Promise<void>|undefined;private pending:Promise<void>|undefined;private logoutJob:Promise<void>|undefined;private disposed=false;
  constructor(private ports:Ports){this.state={status:'signedOut',configured:!!ports.config,secureStorage:ports.vault.available,revision:0,user:null,school:null,schoolStatus:'none',message:!ports.config?'기존 Supabase 공개 클라이언트 빌드 설정이 필요합니다.':!ports.vault.available?'Windows 보안 저장소를 사용할 수 없습니다.':''};}
- private publish(patch:Partial<AccountState>){this.state={...this.state,...patch,revision:this.state.revision+1};for(const listener of this.calendarListeners){try{listener();}catch{}}}
+ private publish(patch:Partial<AccountState>){const previous=this.state;this.state={...this.state,...patch,revision:this.state.revision+1};
+  // School/display updates and a successful same-user token refresh must not discard an open calendar draft.
+  if(previous.status!==this.state.status||previous.user?.id!==this.state.user?.id)for(const listener of this.calendarListeners){try{listener();}catch{}}
+ }
  private fresh(ticket:number){if(this.disposed||ticket!==this.epoch)throw Error('Canceled account operation');}
  private reset(){this.epoch++;clearTimeout(this.timer);this.loopback?.close();this.loopback=null;this.network?.abort();this.network=null;this.revocation?.abort();this.revocation=null;void this.client?.stop();this.client=null;this.items={};this.revocationItems=undefined;}
  private async makeClient(){const ticket=this.epoch;this.items=await this.ports.vault.read();this.fresh(ticket);this.network=new AbortController();
