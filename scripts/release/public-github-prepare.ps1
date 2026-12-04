@@ -80,7 +80,7 @@ Images unchanged; no UI compositing or personal data added.
  Copy-Item docs/release/beta16/INSTALL-KO.md $export
  Copy-Item docs/release/beta16/RELEASE-NOTES.md $export
  $releases=gh api repos/school-health-hub/BOGUNON_DESK/releases?per_page=100|ConvertFrom-Json
- if($LASTEXITCODE -ne 0 -or @($releases|Where-Object tag_name -CEQ 'v2.0.0-beta.16').Count){throw 'Existing release; no overwrite'}
+ if($LASTEXITCODE -ne 0 -or @($releases|Where-Object {$_.tag_name -in @('v2.0.0-beta.16','desktop-v2.0.0-beta.16')}).Count){throw 'Existing release; no overwrite'}
  $inputFile=Join-Path $private 'draft-input.json'
  @{tag_name='v2.0.0-beta.16';target_commitish='0d3082963fa3914cfc605220a832f189cab0fbf4';name='DRAFT — BOGUNON DESK 2.0 beta.16 — 공개 승인 대기';body=(Get-Content docs/release/beta16/RELEASE-NOTES.md -Raw);draft=$true;prerelease=$true;make_latest='false';generate_release_notes=$false}|ConvertTo-Json -Depth 5|Set-Content $inputFile
  $draft=gh api --method POST repos/school-health-hub/BOGUNON_DESK/releases --input $inputFile|ConvertFrom-Json

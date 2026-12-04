@@ -1,6 +1,6 @@
 # BOGUNON DESK beta.16 설치 안내
 
-이 파일은 일반판 Windows x64 후보용입니다. Store MSIX가 아니며 MY FINANCE를 포함합니다. 공개 전 검토용으로, 현재 공개 다운로드는 [GitHub Releases](https://github.com/school-health-hub/BOGUNON_DESK/releases)에서 실제 게시된 버전을 선택하세요. 미게시 beta.16 URL을 다운로드 가능하다고 안내하지 않습니다.
+일반판 Windows x64 무료 시험판 안내입니다. Store MSIX가 아니며 MY FINANCE를 포함합니다. [GitHub Releases](https://github.com/school-health-hub/BOGUNON_DESK/releases)에서 실제 게시된 파일을 선택하세요. 미게시 Draft는 저장소의 권한 있는 검토자만 확인할 수 있습니다.
 
 ## 어떤 파일을 받을까요?
 
@@ -43,7 +43,7 @@
 
 이 beta.16 후보에 대응하는 승인된 Ed25519 bogunon-update.json은 아직 준비되지 않았습니다. **자동 업데이트 제공 완료로 안내하지 않습니다.** 공개 시 업데이트 배포 방식이 확정된 경우에만 Release Notes의 안내를 따르세요. 설치형 수동 업데이트는 문서 저장·정상 종료·백업 후 승인된 새 설치 파일을 사용하는 방식입니다. Portable은 기존 앱 종료 후 새 파일을 별도 이름/폴더로 받아 검증하며 프로필을 초기화하지 않습니다.
 
-현재 앱은 beta Release catalog에서 업데이트를 찾습니다. 따라서 매니페스트 없는 새 beta Release를 먼저 공개하면 구버전의 업데이트 확인이 오류로 끝날 수 있습니다. 게시자는 이 문서만으로 자동 업데이트를 활성화하지 않습니다.
+이 배포는 desktop-v2.0.0-beta.16 태그의 수동 다운로드 전용으로 분리합니다. 검토한 beta.15 및 이번 후보 업데이터는 v로 시작하지 않는 이 태그를 자동 업데이트 대상으로 선택하지 않습니다. 기존 v2.0.0-beta.15와 운영 피드는 바꾸지 않습니다. 향후 자동 업데이트는 별도 승인된 서명 매니페스트와 배포 절차가 준비된 경우에만 제공합니다.
 
 ## 문제 신고
 

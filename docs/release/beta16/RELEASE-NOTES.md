@@ -1,6 +1,6 @@
-# BOGUNON DESK 2.0.0-beta.16 — 일반판 배포 후보
+# BOGUNON DESK 2.0.0-beta.16 — Windows 무료 시험판
 
-> 공개 전 검토용입니다. 자동 업데이트 매니페스트와 Google 공개 OAuth 조건이 확정되기 전에는 게시하지 마세요. 정식 안정판 승인이나 Store 배포본이 아닙니다.
+> 일반판 Windows x64용 무료 사전 릴리스입니다. Store 배포본이나 정식 안정판이 아닙니다. 다운로드 전 미서명·계정 연동·백업 제한을 확인해 주세요.
 
 보건교사의 일정·문서 업무를 한곳에서 정리하는 Windows x64 데스크톱 작업 공간입니다. 기존 Soft Rose Glass · Bento Workspace를 유지합니다.
 
@@ -10,7 +10,7 @@
 - 공동 SCHOOL WORKSPACE 운영 기능은 일반 사용자에게 제공하지 않습니다.
 - Google Calendar는 기존 QA 실연동 기록이 있지만 일반 사용자 공개 OAuth 상태가 미확정입니다. 누구나 연결할 수 있는 기능으로 광고하지 않습니다.
 
-## 다운로드 후보
+## 다운로드
 
 | 파일 | bytes | SHA-256 |
 |---|---:|---|
@@ -26,7 +26,7 @@
 
 일반판 Finance·기존 저장 스키마는 유지합니다. 제거·업데이트 전 원고·프로젝트를 저장하고 지원되는 도구별 백업을 보관하세요. 모든 이전 버전 업그레이드나 다른 PC/사용자 자료 이동을 보장하지 않습니다. Store 전용 백업/프로필은 이 후보와 다릅니다.
 
-이 후보의 자동 업데이트 매니페스트는 미준비입니다. Ed25519 매니페스트 서명과 Windows Authenticode는 별개입니다. 게시 전 제공 범위를 확정하고 현재 운영 업데이트 피드는 변경하지 않습니다.
+수동 다운로드 전용 태그 desktop-v2.0.0-beta.16을 사용합니다. 기존 beta 업데이터의 v 태그 검색과 분리되어 자동 업데이트로 제공되지 않습니다. 기존 공개 beta.15와 운영 피드는 유지합니다. 향후 자동 업데이트에는 승인된 Ed25519 매니페스트가 별도로 필요합니다. Windows Authenticode 서명과는 다른 검증입니다.
 
 [설치 안내](https://github.com/school-health-hub/BOGUNON_DESK/blob/release/public-github-beta16-prep/docs/release/beta16/INSTALL-KO.md) · [문제 신고](https://github.com/school-health-hub/BOGUNON_DESK/issues/new)
 

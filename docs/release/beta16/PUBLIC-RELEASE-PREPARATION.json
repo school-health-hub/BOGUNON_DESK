@@ -1,0 +1,84 @@
+{
+  "task": "PUBLIC-GITHUB-RELEASE-01",
+  "dateKst": "2026-12-04",
+  "branch": "release/public-github-beta16-prep",
+  "mainSha": "b44c6c64995738af13a969352b4ccdac87af16e9",
+  "latestPublicVersion": "2.0.0-beta.15",
+  "latestPublicTag": "v2.0.0-beta.15",
+  "latestStableRelease": null,
+  "generalBranch": "codex/work-folder-registration-ux",
+  "generalHead": "ade42c42e0b87413444a86f2c111af80c44c3acf",
+  "recommendedVersion": "2.0.0-beta.16 (manual prerelease only; not stable)",
+  "sourceSha": "0d3082963fa3914cfc605220a832f189cab0fbf4",
+  "dirty": false,
+  "draftReleaseId": 468583871,
+  "plannedTag": "desktop-v2.0.0-beta.16",
+  "draft": true,
+  "prerelease": true,
+  "makeLatest": false,
+  "preparationRun": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/47247368545",
+  "productRebuilt": false,
+  "testsRepeated": false,
+  "storeBranchChanged": false,
+  "financeIncluded": true,
+  "compatibilityEvidence": {
+    "financeFilesIdenticalToBeta15": 36,
+    "localTaskEventModelsIdentical": true,
+    "accountVaultIdentical": true,
+    "appIdIdentical": true,
+    "deleteAppDataOnUninstall": false,
+    "allPriorVersionsUpgradeTested": false,
+    "notes": "File identity is source evidence, not an actual signed upgrade/uninstall/reinstall data-preservation test."
+  },
+  "files": [
+    {
+      "name": "BOGUNON-DESK-2.0.0-beta.16-win-x64.exe",
+      "bytes": 196078151,
+      "sha256": "1e98121f93670de4806dd29b05dc76c74e82db32f834b8e980e7dde8edd7ec0b",
+      "authenticode": "NotSigned"
+    },
+    {
+      "name": "BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe",
+      "bytes": 214985074,
+      "sha256": "5d3faebebc3d99766d32a9c4c540607390917292827461a49200e75de0d4b26e",
+      "authenticode": "NotSigned"
+    }
+  ],
+  "publicConditions": [
+    "Final user approval of exact unsigned manual prerelease, scope and hashes is required.",
+    "Public Google OAuth audience/verification is unconfirmed. Existing UI still includes its connection entry; it is NOT disabled. Do not advertise general Google access.",
+    "If Google entry must be technically disabled before public release, produce one new cloud configuration-only candidate and new hashes; do not patch existing ASAR or claim old hashes. No new build performed now.",
+    "Manual desktop-v tag separates the inspected beta.15 and candidate updater catalogs; no unsigned/forged update manifest or new signing key is generated.",
+    "Existing production user data and profile paths remain; no universal upgrade, cross-PC Vault migration or full-profile backup guarantee."
+  ],
+  "approvalAction": {
+    "releaseId": 468583871,
+    "requireDraft": true,
+    "tag": "desktop-v2.0.0-beta.16",
+    "publishFields": {
+      "draft": false,
+      "prerelease": true,
+      "make_latest": "false"
+    },
+    "targetCommit": "0d3082963fa3914cfc605220a832f189cab0fbf4",
+    "newBuild": false,
+    "mainMerge": false,
+    "changeExistingBeta15": false,
+    "updateFeedPublish": false,
+    "note": "Only execute after the user approves this exact scope and Google limitation. Use staged asset bytes and notes; no repeated QA."
+  },
+  "homepage": {
+    "existingAppLink": "https://bogunon.vercel.app",
+    "source": "electron-p0/main/main.mts openBogunon",
+    "introPageVerified": false,
+    "repoHomepage": null
+  },
+  "support": "https://github.com/school-health-hub/BOGUNON_DESK/issues/new",
+  "screenshotScope": "SCREENSHOTS.zip contains two actual Windows GUI PNGs from Source 1d2069... with provenance; no new GUI/live service claim.",
+  "encryptedPreservation": {
+    "artifactId": 15793577637,
+    "bytes": 411535822,
+    "sha256": "2c150e1e590c5df2cd4deb3921ebdceb0fb483cfb0fdad01180ebc6058c69496",
+    "expiresKst": "2027-03-04 10:54:05"
+  }
+}
