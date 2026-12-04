@@ -10,7 +10,7 @@ import type {DesktopSurfaceModeStore} from './desktop-surface-mode.js';
 import type {LocalEventStore} from './local-events.js';
 import type {LocalTaskStore} from './local-tasks.js';
 import type {MemoStore} from './memo-ipc.js';
-import {moveWidgetOwnership,reconcileDesktopProfiles,setWidgetVisible,writeProfileLayout,type DisplaySnapshot} from './desktop-surface-domain.js';
+import {applyPaletteStarter,moveWidgetOwnership,reconcileDesktopProfiles,setWidgetVisible,writeProfileLayout,type DisplaySnapshot} from './desktop-surface-domain.js';
 import type {OnlineHealthRoomService} from './online-health-room.js';
 
 import { desktopBoardBounds } from './desktop-board-bounds.js';
@@ -19,7 +19,7 @@ import type { BoardPlacement } from '../desktop-surface-protocol.js';
 type Entry={displayId:number;profileKey:string;dockVisible:boolean;window:BrowserWindow;lifecycle:DesktopPaletteLifecycle;ready:boolean;regions:readonly PaletteRect[]};
 type SettingsHandoff={returnToPalette:boolean;displayId?:number;restore?:{bounds:Electron.Rectangle;maximized:boolean;menuVisible:boolean;title:string}};
 type ToolHandoff={tool:PaletteToolId;displayId:number;restore?:SettingsHandoff['restore']};
-const paletteTools:readonly PaletteToolId[]=['official-document','purchase-helper','record-helper','inventory-local','education-video','newsletter'];
+const paletteTools:readonly PaletteToolId[]=['official-document','purchase-helper','record-helper','inventory-local','education-video','newsletter','local-tasks'];
 type Ports={renderer:string;dev?:string;workspace:BrowserWindow;layout:{read():Promise<P0Settings|null>};mode:DesktopSurfaceModeStore;events:LocalEventStore;tasks:LocalTaskStore;memo:MemoStore;onlineHealthRoom:Pick<OnlineHealthRoomService,'read'|'open'>;openBogunon?:()=>Promise<boolean>;readPrimaryWorkFolderName?:()=>Promise<string|undefined>;openWorkFolder?:(fresh:()=>void)=>Promise<'opened'|'unconfigured'|'unavailable'>;failureGate?:PaletteFailureGate;onboardingComplete:()=>boolean;quitting:()=>boolean};
 const ok=<T>(data:T):IpcResult<T>=>({ok:true,data});
 const storageError=<T>(message:string):IpcResult<T>=>({ok:false,error:{code:'STORAGE_ERROR',message,retryable:true}});
@@ -182,6 +182,14 @@ export class DesktopSurfaceController{
     handle('update-widget',async(_event,args,entry)=>{if(args.length!==1||!args[0]||typeof args[0]!=='object')throw new Error('Invalid widget action');const action=args[0] as PaletteWidgetAction;if(typeof action.widgetId!=='string'||!['claim','move','hide','show'].includes(action.action))throw new Error('Invalid widget action');let next=this.document;if(action.action==='hide'||action.action==='show')next=setWidgetVisible(next,entry.profileKey,action.widgetId,action.action==='show',new Date().toISOString());else{const target=action.targetProfileKey??entry.profileKey;next=moveWidgetOwnership(next,action.widgetId,target,new Date().toISOString());}await this.ports.mode.write(next);this.document=next;this.broadcast();return this.surface(entry);});
     handle('set-dock-monitor',async(_event,args,entry)=>{if(args.length)throw new Error('Invalid arguments');const next={...this.document,dockProfileKey:entry.profileKey};await this.ports.mode.write(next);this.document=next;for(const value of this.entries.values())value.dockVisible=value.profileKey===entry.profileKey;this.broadcast();return this.surface(entry);});
     handle('begin-edit',(event,args)=>{if(args.length)throw new Error('Invalid arguments');this.editCheckpoints.set(event.sender.id,structuredClone(this.document));});
+    handle('apply-starter',async(event,args,entry)=>{
+      if(args.length||!this.editCheckpoints.has(event.sender.id))throw new Error('Starter preset requires edit mode');
+      const next=applyPaletteStarter(this.document,entry.profileKey,new Date().toISOString());
+      await this.ports.mode.write(next);
+      this.document=next;
+      this.broadcast();
+      return this.surface(entry);
+    });
     handle('finish-edit',async(event,args,entry)=>{if(args.length!==1||typeof args[0]!=='boolean')throw new Error('Invalid edit completion');const checkpoint=this.editCheckpoints.get(event.sender.id);this.editCheckpoints.delete(event.sender.id);if(args[0]===false&&checkpoint){await this.ports.mode.write(checkpoint);this.document=checkpoint;await this.reconcile();this.broadcast();}return this.surface(entry);});
     handle('read-settings',(_event,args)=>{if(args.length)throw new Error('Invalid arguments');return this.ports.layout.read();});
     handle('read-online-health-room',(_event,args)=>{if(args.length)throw new Error('Invalid arguments');return this.ports.onlineHealthRoom.read();});

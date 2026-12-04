@@ -1,3 +1,4 @@
+import {starterGridMetrics} from '../renderer/palette/palette-ux-layout';
 import {expect,it} from 'vitest';
 import {createDefaultDashboardLayout} from '../../src/dashboard/layouts';
 import {positionPaletteWidgetMenu,resizePaletteWidget} from '../renderer/palette/palette-ux-layout';
@@ -14,4 +15,9 @@ it('changes a selected widget size without changing other saved widget geometry'
   expect(before?.w).toBe(8);
   expect(after).toMatchObject({w:4,h:5});
   expect(next.widgets.filter(widget=>widget.id!=='widget-monthly-calendar')).toEqual(layout.widgets.filter(widget=>widget.id!=='widget-monthly-calendar'));
+});
+it.each([420, 540, 728, 1040])('keeps the initial grid above the Dock at %i CSS pixels',height=>{
+  const metrics=starterGridMetrics(height,true);
+  expect(metrics.rowHeight).toBeGreaterThan(0);
+  expect(56+metrics.contentHeight+2*metrics.margin).toBeLessThanOrEqual(height-96);
 });

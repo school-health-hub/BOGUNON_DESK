@@ -764,8 +764,8 @@
   .toolbox-panel { right: 14px; bottom: 102px; left: 14px; width: auto; max-width: none; }
   .quick-add-panel { top: 58px; right: 14px; left: 14px; width: auto; max-height: calc(100dvh - 166px); }
   .inbox-panel { top: 14px; right: 14px; bottom: 102px; left: 14px; width: auto; }
-  .workspace-grid { height: auto !important; min-height: 0; }
-  .workspace-grid .react-grid-item { position: relative !important; width: 100% !important; height: auto !important; margin-bottom: 12px; transform: none !important; }
+  .workspace-grid:not(.palette-starter .workspace-grid) { height: auto !important; min-height: 0; }
+  .workspace-grid:not(.palette-starter .workspace-grid) .react-grid-item { position: relative !important; width: 100% !important; height: auto !important; margin-bottom: 12px; transform: none !important; }
   .workspace-shell.is-view-mode .workspace-grid .react-grid-item { margin-bottom: 10px; }
   .workspace-shell.is-view-mode .widget-frame.is-viewing { border-radius: var(--workspace-corner); box-shadow: var(--widget-surface-shadow); }
   .workspace-shell.is-view-mode .workspace-view-actions { top: 11px; right: 12px; }

@@ -97,7 +97,7 @@ export function CalendarWidget() {
       </div>}
     >
       {state.status !== "ready" ? <WorkspaceDataNotice state={state} /> : (calendarStatus?.pending||calendarStatus?.failed||calendarStatus?.bogunonPending||calendarStatus?.bogunonFailed||events.length===0) && (
-        <WorkspaceDataEmpty>{calendarStatus?.bogunonPending?'BOGUNON 온라인 일정을 불러오는 중입니다.':calendarStatus?.bogunonFailed?'BOGUNON 온라인 일정을 확인할 수 없습니다.':calendarStatus?.pending?'Google 일정을 불러오는 중입니다.':calendarStatus?.failed?'Google 일정을 확인할 수 없습니다.':'이번 달 등록된 일정이 없습니다.'}</WorkspaceDataEmpty>
+        <><WorkspaceDataEmpty>{calendarStatus?.bogunonPending?'BOGUNON 온라인 일정을 불러오는 중입니다.':calendarStatus?.bogunonFailed?'BOGUNON 온라인 일정을 확인할 수 없습니다.':calendarStatus?.pending?'Google 일정을 불러오는 중입니다.':calendarStatus?.failed?'Google 일정을 확인할 수 없습니다.':'이번 달 등록된 일정이 없습니다.'}</WorkspaceDataEmpty>{events.length===0&&<button type="button" className="agenda-event-link" onClick={()=>panels.openQuickAddEventForDate(formatWorkspaceDate(now))}>일정 추가</button>}</>
       )}
       <div className="calendar-legend" aria-label="일정 카테고리">
         {scheduleCategories.map((category) => <span key={category}><i className={categoryClass[category]} />{category}</span>)}
