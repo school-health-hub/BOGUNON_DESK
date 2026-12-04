@@ -4,7 +4,7 @@
 
 - 현재 공개: **v2.0.0-beta.15 사전 릴리스**, 안정판 latest 없음.
 - 추천 후보: **2.0.0-beta.16 수동 다운로드 시험판**, Source **0d3082963fa3914cfc605220a832f189cab0fbf4**.
-- [비공개 Draft Release](https://github.com/school-health-hub/BOGUNON_DESK/releases/tag/untagged-aca9c31d896dee0a7099): 권한 있는 저장소 검토자만 확인. 일반 사용자에게 공개하지 않음.
+- [비공개 Draft Release](https://github.com/school-health-hub/BOGUNON_DESK/releases/tag/untagged-4913529403894dc86d40): 권한 있는 저장소 검토자만 확인. 일반 사용자에게 공개하지 않음.
 - [Windows 파일 준비 실행](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/47247368545): 기존 EXE 복호화·해시·ASAR 설정 확인 및 Draft 업로드 완료. 제품 빌드/제품 실행/기존 테스트 반복 없음.
 - [암호화 장기 보존 Artifact](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/47247368545/artifacts/15793577637): EXE 평문 대신 기존 암호문을 보존. 만료 2027-03-04 10:54:05 KST.
 - Store MSIX/Store no-Finance 브랜치는 제외. 일반판 Finance와 native CLI5/OCR 유지.
