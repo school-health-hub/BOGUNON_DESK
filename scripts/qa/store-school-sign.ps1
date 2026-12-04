@@ -66,7 +66,9 @@ try{
  $sig=Get-AuthenticodeSignature -LiteralPath $signed
  if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Thumbprint -cne $thumb -or $sig.SignerCertificate.Subject -cne $id.Publisher){throw 'Signature identity mismatch'}
  $after=Inspect-Zip $signed
- if($after.Count -ne $before.Count+1 -or !$after.ContainsKey('AppxSignature.p7x')){throw 'Unexpected signed entry set'}
+ $added=@($after.Keys|Where-Object {!$before.ContainsKey($_)}|Sort-Object)
+ if(!$after.ContainsKey('AppxSignature.p7x') -or @($added|Where-Object {$_ -cnotin @('AppxSignature.p7x','AppxMetadata/CodeIntegrity.cat')}).Count){throw 'Unexpected signed entry set'}
+ if($after.Count -ne $before.Count+$added.Count){throw 'Source entries removed'}
  $compared=0
  foreach($name in $before.Keys){
   if(!$after.ContainsKey($name)){throw 'Source entry removed'}
@@ -74,13 +76,17 @@ try{
   if($before[$name].bytes -ne $after[$name].bytes -or $before[$name].sha256 -cne $after[$name].sha256){throw 'Payload changed'}
   $compared++
  }
- # Only the signature content-type registration may differ.
+ # Only documented signature / SignTool-generated code-integrity footprint registrations may differ.
  function ContentTypes([string]$file,[bool]$signedFile){
   $x=[xml](Read-ZipText $file '[Content_Types].xml');$rows=@();$signatureRows=0
   foreach($n in $x.DocumentElement.ChildNodes){
    if($n.NodeType -ne [Xml.XmlNodeType]::Element){continue}
    if(($n.LocalName -eq 'Override' -and $n.GetAttribute('PartName') -ceq '/AppxSignature.p7x') -or ($n.LocalName -eq 'Default' -and $n.GetAttribute('Extension') -ceq 'p7x')){
     if($n.GetAttribute('ContentType') -cne 'application/vnd.ms-appx.signature'){throw 'Unexpected signature content type'};$signatureRows++;continue
+   }
+   if($n.LocalName -eq 'Override' -and $n.GetAttribute('PartName') -ceq '/AppxMetadata/CodeIntegrity.cat'){
+    if($n.GetAttribute('ContentType') -cne 'application/vnd.ms-pkiseccat' -or !$signedFile -or !$after.ContainsKey('AppxMetadata/CodeIntegrity.cat')){throw 'Unexpected code integrity type'}
+    continue
    }
    $attrs=@($n.Attributes|ForEach-Object {$_.Name+'='+$_.Value}|Sort-Object)
    $rows+=($n.NamespaceURI+'|'+$n.LocalName+'|'+($attrs -join '|'))
@@ -97,7 +103,7 @@ try{
   publicCerSha256=(Get-FileHash $cer).Hash;thumbprint=$thumb;subject=$cert.Subject;notBeforeUtc=$cert.NotBefore.ToUniversalTime().ToString('o');notAfterUtc=$cert.NotAfter.ToUniversalTime().ToString('o')
   identity=$id.Name;publisher=$id.Publisher;version=$id.Version;architecture=$id.ProcessorArchitecture
   payloadEntriesCompared=$compared;payloadUnchanged=$true;manifestAndAsarUnchanged=$true;signature='Valid on disposable issuing VM';privateKeyExported=$false
-  allowedChanges=@('AppxSignature.p7x added','[Content_Types].xml signature registration only');schoolInstallation='NOT RUN';schoolTrustChange='NOT RUN';productRebuilt=$false
+  addedFootprints=$added;codeIntegritySha256=if($after.ContainsKey('AppxMetadata/CodeIntegrity.cat')){$after['AppxMetadata/CodeIntegrity.cat'].sha256}else{$null};allowedChanges=@('AppxSignature.p7x and optional AppxMetadata/CodeIntegrity.cat added','[Content_Types].xml signature/catalog registration only');schoolInstallation='NOT RUN';schoolTrustChange='NOT RUN';productRebuilt=$false
  }
  $report|ConvertTo-Json -Depth 6|Set-Content (Join-Path $bundle 'SIGNING-MANIFEST.json')
  Copy-Item (Join-Path $bundle 'SIGNING-MANIFEST.json') (Join-Path $export 'SIGNING-MANIFEST.json')
