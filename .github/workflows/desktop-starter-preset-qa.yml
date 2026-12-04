@@ -1,0 +1,54 @@
+name: Desktop starter preset Windows QA candidate
+on:
+  push:
+    branches: [codex/desktop-starter-preset]
+    paths: [.github/workflows/desktop-starter-preset-qa.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK'
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      PRODUCT_SHA: be8bdee5822a68060d268afe96cf20b4a2a83e56
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: be8bdee5822a68060d268afe96cf20b4a2a83e56
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Package isolated x64 Portable without publishing
+        run: npm run electron:p0:package:win:internal
+      - name: Record immutable source and seal the Portable
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $ErrorActionPreference='Stop'
+          if((git rev-parse HEAD) -ne $env:PRODUCT_SHA -or (git status --porcelain --untracked-files=no)){throw 'Source mismatch'}
+          $files=@(Get-ChildItem release-electron-p0 -File -Filter '*.exe')
+          if($files.Count -ne 1 -or $files[0].Name -like '*Setup*'){throw 'Expected one Portable'}
+          $file=$files[0]
+          $out=New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'starter-export')
+          $zip=Join-Path $env:RUNNER_TEMP 'desktop-starter-qa.zip'
+          Compress-Archive -LiteralPath $file.FullName -DestinationPath $zip
+          $cipher=Join-Path $out.FullName 'desktop-starter-qa.zip.bogc'
+          node scripts/qa/google-oauth-product-final-01.mjs seal $zip $cipher
+          if($LASTEXITCODE){throw 'Candidate encryption failed'}
+          @{sourceSha=$env:PRODUCT_SHA;file=$file.Name;bytes=$file.Length;sha256=(Get-FileHash $file.FullName).Hash;zipSha256=(Get-FileHash $zip).Hash;cipherSha256=(Get-FileHash $cipher).Hash;scope='isolated GUI QA only';gui='NOT RUN'} | ConvertTo-Json | Set-Content (Join-Path $out.FullName 'CANDIDATE.json')
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-starter-qa-encrypted-${{ github.run_id }}
+          path: ${{ runner.temp }}/starter-export/
+          retention-days: 7
+          if-no-files-found: error
