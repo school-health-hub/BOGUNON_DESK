@@ -72,3 +72,17 @@ it('reconnects, switches the displayed email, and distinguishes removal failure'
   await screen.findByText('이 PC에서 인증정보를 제거하지 못했습니다. 연결 해제를 다시 시도해 주세요.');
   expect(screen.getByRole('status').textContent).toBe('연결 오류');
 });
+
+it('offers the privacy policy before connecting, even without OAuth configuration', async () => {
+  const api = bridge(status('unavailable', 'config'));
+  const open = vi.fn(async () => {});
+  vi.stubGlobal('electronGoogleCalendarPrivacy', { open });
+  render(<GoogleCalendarSettings bridge={api}/>);
+  await screen.findByText('Google 연결 설정이 아직 준비되지 않았습니다.');
+  click('개인정보처리방침 보기 (외부 브라우저)');
+  expect(open).toHaveBeenCalledExactlyOnceWith();
+  expect(api.connect).not.toHaveBeenCalled();
+  open.mockRejectedValueOnce(new Error('fixture'));
+  click('개인정보처리방침 보기 (외부 브라우저)');
+  await screen.findByText('개인정보처리방침을 열지 못했습니다. 공식 홈페이지에서 확인해 주세요.');
+});

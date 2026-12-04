@@ -64,7 +64,7 @@ import { GoogleCalendarVault } from './google-calendar/vault.js';
 import { GoogleCalendarService } from './google-calendar/service.js';
 import { productOAuthFilename, readGoogleCalendarConfig, readProductOAuthConfig, readQaDesktopClientSecret } from './google-calendar/config.js';
 import { createGoogleTransport } from './google-calendar/network.js';
-import { registerGoogleCalendarIpc } from './google-calendar/ipc.js';
+import { registerGoogleCalendarIpc, registerGoogleCalendarPrivacyIpc } from './google-calendar/ipc.js';
 import { registerCalendarRead } from './google-calendar/read-ipc.js';
 import { GoogleCalendarCache } from './google-calendar/calendar-cache.js';
 import { registerCalendarWrite } from './google-calendar/write-ipc.js';
@@ -383,6 +383,8 @@ else {
       try{authorizeCalendarSender({sender:candidate.webContents,senderFrame:candidate.webContents.mainFrame} as Parameters<typeof assertSender>[0]);return [candidate.webContents];}catch{return [];}
     }));
   const unregisterGoogleCalendar = registerGoogleCalendarIpc(window.webContents, url, googleCalendar, authorizeCalendarSender);
+  const unregisterGoogleCalendarPrivacy = registerGoogleCalendarPrivacyIpc(authorizeCalendarSender,
+    target => shell.openExternal(target, { activate: true }));
   const unregisterCalendarRead = registerCalendarRead(window.webContents, url, googleCalendar, fetch, googleCache, authorizeCalendarSender);
   const unregisterCalendarWrite = registerCalendarWrite(window.webContents, url, googleCalendar, fetch, authorizeCalendarSender);
   const disposeGoogleCalendar = () => {
@@ -390,6 +392,7 @@ else {
     googleCalendar.dispose();
     unregisterBogunonCalendar();
     unregisterGoogleCalendar();
+    unregisterGoogleCalendarPrivacy();
     unregisterCalendarRead();
     unregisterCalendarWrite();
   };

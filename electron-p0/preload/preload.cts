@@ -97,6 +97,9 @@ const googleCalendar = Object.freeze({
   refreshStatus: () => ipcRenderer.invoke('p2:google-calendar:refreshStatus'),
 } satisfies import('../google-calendar-protocol.js').GoogleCalendarBridge);
 contextBridge.exposeInMainWorld('electronGoogleCalendar', googleCalendar);
+contextBridge.exposeInMainWorld('electronGoogleCalendarPrivacy', Object.freeze({
+  open: (): Promise<void> => ipcRenderer.invoke('p2:google-calendar:open-privacy'),
+}));
 contextBridge.exposeInMainWorld('electronGoogleCalendarWrite', Object.freeze({
   submit: (command: import('../renderer/google-calendar/write-model.js').GoogleWriteCommand) =>
     ipcRenderer.invoke('p2:google-calendar:write', command),

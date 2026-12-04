@@ -5,7 +5,10 @@ import './google-calendar.css';
 import type { GoogleCalendarBridge, GoogleCalendarStatus } from '../../google-calendar-protocol';
 
 declare global {
-  interface Window { readonly electronGoogleCalendar?: GoogleCalendarBridge }
+  interface Window {
+    readonly electronGoogleCalendar?: GoogleCalendarBridge;
+    readonly electronGoogleCalendarPrivacy?: Readonly<{ open: () => Promise<void> }>;
+  }
 }
 
 const labels: Record<GoogleCalendarStatus['phase'], string> = {
@@ -33,6 +36,7 @@ export function GoogleCalendarSettings({ bridge }: Readonly<{ bridge: GoogleCale
   const status = standaloneStatus ?? runtime?.status;
   const [pending, setPending] = useState<keyof GoogleCalendarBridge>();
   const [failed, setFailed] = useState(false);
+  const [privacyFailed, setPrivacyFailed] = useState(false);
   const ticket = useRef(0);
   const currentStatus = useRef<GoogleCalendarStatus | undefined>(undefined);
   const authPending = pending === 'connect' || pending === 'reconnect' || pending === 'switchAccount';
@@ -105,6 +109,14 @@ export function GoogleCalendarSettings({ bridge }: Readonly<{ bridge: GoogleCale
   return <div className="gc-settings">
     <section className="gc-settings-card" aria-labelledby="gc-connection-heading">
     <h2 id="gc-connection-heading">Google Calendar</h2>
+    <p>Google 계정 연결은 선택 사항입니다. 캘린더 목록과 일정 접근 권한은 일정 조회·관리 및 연결 복원을 위해 사용합니다. 인증정보와 조회 캐시는 이 PC에서 Windows 보안 저장 기능으로 보호합니다.</p>
+    <p>연결 전에 개인정보처리방침에서 Google 데이터의 이용·보관·삭제 방법을 확인해 주세요.</p>
+    <div className="gc-actions"><button type="button" disabled={!window.electronGoogleCalendarPrivacy}
+      onClick={() => {
+        setPrivacyFailed(false);
+        void window.electronGoogleCalendarPrivacy?.open().catch(() => setPrivacyFailed(true));
+      }}>개인정보처리방침 보기 (외부 브라우저)</button></div>
+    {privacyFailed && <p role="alert">개인정보처리방침을 열지 못했습니다. 공식 홈페이지에서 확인해 주세요.</p>}
     <p className="gc-status" role="status">{connecting ? labels.connecting : pending === 'disconnect' ? labels.disconnecting :
       status ? labels[status.phase] : '연결 상태 확인 중'}</p>
     {status?.email && <p>{status.email}</p>}
