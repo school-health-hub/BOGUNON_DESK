@@ -2,12 +2,13 @@ name: Store backup existing package GUI recheck
 on:
   push:
     branches: [feature/msix-store-no-finance-01]
-    paths: [.github/workflows/store-backup-recheck.yml, scripts/qa/store-backup-*]
+    paths: [.github/workflows/store-backup-recheck.yml, scripts/qa/store-backup-*, scripts/qa/store-school-sign.ps1]
 permissions:
   contents: read
   actions: read
 jobs:
   gui:
+    if: "!contains(github.event.head_commit.message, '[store-school-sign]')"
     runs-on: windows-2025
     timeout-minutes: 15
     steps:
@@ -29,4 +30,28 @@ jobs:
           name: store-backup-recheck-${{ github.run_id }}
           path: ${{ env.STORE_BACKUP_RECHECK_ROOT }}/evidence/
           retention-days: 90
+          if-no-files-found: error
+
+  signing:
+    if: contains(github.event.head_commit.message, '[store-school-sign]')
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: ./scripts/qa/store-school-sign.ps1
+      - if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: store-school-signed-private-${{ github.run_id }}
+          path: ${{ env.STORE_SCHOOL_SIGN_ROOT }}/export/
+          retention-days: 14
           if-no-files-found: error
