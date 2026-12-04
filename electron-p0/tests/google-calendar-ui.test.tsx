@@ -69,8 +69,10 @@ it('reconnects, switches the displayed email, and distinguishes removal failure'
   click('계정 변경');
   await screen.findByText('other@example.test');
   click('연결 해제');
-  await screen.findByText('이 PC에서 인증정보를 제거하지 못했습니다. 연결 해제를 다시 시도해 주세요.');
+  await screen.findByText('이 PC의 인증정보 또는 일정 캐시 삭제를 완료하지 못했습니다. 연결 해제를 다시 시도해 주세요.');
   expect(screen.getByRole('status').textContent).toBe('연결 오류');
+  expect(screen.getByRole('button', { name: '연결 해제' }).hasAttribute('disabled')).toBe(false);
+  expect(screen.getByRole('button', { name: 'Google 계정 연결' }).hasAttribute('disabled')).toBe(true);
 });
 
 it('offers the privacy policy before connecting, even without OAuth configuration', async () => {
