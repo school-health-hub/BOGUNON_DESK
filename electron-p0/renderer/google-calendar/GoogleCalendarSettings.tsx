@@ -26,8 +26,8 @@ const messages: Record<NonNullable<GoogleCalendarStatus['reason']>, string> = {
   expired: 'Google 인증이 만료되었거나 철회되었습니다.',
   'client-changed': 'Google 연결 구성이 변경되었습니다. 계정을 다시 연결해 주세요.',
   revoked: 'Google 인증이 철회되었습니다. 다시 연결해 주세요.',
-  revocation: '이 PC에서 인증정보를 제거했습니다. Google에서 권한 철회 여부를 확인해 주세요.',
-  removal: '이 PC에서 인증정보를 제거하지 못했습니다. 연결 해제를 다시 시도해 주세요.',
+  revocation: '이 PC의 인증정보와 일정 캐시를 삭제했습니다. Google 계정에서 접근 권한을 직접 철회해 주세요.',
+  removal: '이 PC의 인증정보 또는 일정 캐시 삭제를 완료하지 못했습니다. 연결 해제를 다시 시도해 주세요.',
 };
 
 export function GoogleCalendarSettings({ bridge }: Readonly<{ bridge: GoogleCalendarBridge }>) {
@@ -127,7 +127,7 @@ export function GoogleCalendarSettings({ bridge }: Readonly<{ bridge: GoogleCale
       <button type="button" onClick={runtime.refresh}>다시 불러오기</button></div>}
     <div className="gc-actions">
     {connecting ? <><button type="button" onClick={() => void run('cancel')}>연결 취소</button><p>로그인 시도만 취소합니다. 기존 계정의 연결 해제와 다릅니다.</p></> : <>
-      {!connected && !reauth && <button className="rose-primary" type="button" disabled={!status || unavailable || !!pending}
+      {!connected && !reauth && <button className="rose-primary" type="button" disabled={!status || unavailable || reason === 'removal' || !!pending}
         onClick={() => void run('connect')}>Google 계정 연결</button>}
       {(connected || reauth) && <button type="button" disabled={!!pending}
         onClick={() => void run('reconnect')}>다시 연결</button>}

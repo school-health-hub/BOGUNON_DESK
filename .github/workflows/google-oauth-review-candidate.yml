@@ -1,0 +1,69 @@
+name: OAuth review beta.16 inspection candidate
+
+on:
+  push:
+    branches:
+      - codex/google-oauth-review-prep-01
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK'
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Verify isolated source
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'Source SHA mismatch' }
+          if (git status --porcelain) { throw 'Source checkout is dirty' }
+          $version = (Get-Content electron-p0/package.json -Raw | ConvertFrom-Json).version
+          if ($version -cne '2.0.0-beta.16') { throw 'Unexpected product version' }
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Verify Google Calendar changes
+        run: npx vitest run google-calendar --no-file-parallelism --maxWorkers=1
+      - name: Build native product helpers
+        shell: pwsh
+        run: |
+          foreach ($script in @('build-record','build-chatgpt','build-excel','build-official-document','build-finance')) {
+            node "scripts/electron-p0/$script.mjs" --release
+            if ($LASTEXITCODE -ne 0) { throw "Native build failed: $script" }
+          }
+      - name: Build Electron product
+        run: npm run electron:p0:build
+      - name: Package Windows x64 NSIS without publishing
+        run: npx electron-builder --config electron-p0/builder.json --win nsis --x64 --publish never
+      - name: Verify candidate and write checksum
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          node -e "const a=require('@electron/asar'); const root='release-electron-p0/win-unpacked/resources/app.asar'; const meta=JSON.parse(a.extractFile(root,'build-meta.json').toString()); const pkg=JSON.parse(a.extractFile(root,'package.json').toString()); if(meta.sourceSha!==process.env.GITHUB_SHA||meta.dirty||pkg.version!=='2.0.0-beta.16')process.exit(1)"
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged version or Source SHA mismatch' }
+          $files = @(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe')
+          if ($files.Count -ne 1) { throw 'Expected exactly one beta.16 NSIS' }
+          $file = $files[0]
+          $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToUpperInvariant()
+          "$hash  $($file.Name)" | Set-Content release-electron-p0/SHA256SUMS.txt
+          @{sourceSha=$env:GITHUB_SHA;version='2.0.0-beta.16';file=$file.Name;bytes=$file.Length;sha256=$hash;scope='uninstalled RC candidate';published=$false} | ConvertTo-Json | Set-Content release-electron-p0/RC-BUILD-RESULT.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: beta16-oauth-review-${{ github.sha }}
+          path: |
+            release-electron-p0/BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe
+            release-electron-p0/SHA256SUMS.txt
+            release-electron-p0/RC-BUILD-RESULT.json
+          retention-days: 7
+          if-no-files-found: error

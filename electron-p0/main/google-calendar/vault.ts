@@ -5,7 +5,7 @@ import { replaceSettingsFile } from '../settings.js';
 import type { AiCipher } from '../ai-vault.js';
 
 export type GoogleSession = Readonly<{
-  clientId?: string; accountId: string; email: string | null; accessToken: string; refreshToken: string; expiresAt: number;
+  clientId?: string; pendingRemoval?: true; accountId: string; email: string | null; accessToken: string; refreshToken: string; expiresAt: number;
 }>;
 
 const limit = 64 * 1024;
@@ -19,7 +19,10 @@ export class GoogleVaultError extends Error {
 function parseSession(input: unknown): GoogleSession {
   if (typeof input !== 'object' || input === null ||
       !['accessToken,accountId,email,expiresAt,refreshToken,version',
-        'accessToken,accountId,clientId,email,expiresAt,refreshToken,version'].includes(Object.keys(input).sort().join(',')) ||
+        'accessToken,accountId,clientId,email,expiresAt,refreshToken,version',
+        'accessToken,accountId,email,expiresAt,pendingRemoval,refreshToken,version',
+        'accessToken,accountId,clientId,email,expiresAt,pendingRemoval,refreshToken,version'].includes(Object.keys(input).sort().join(',')) ||
+      ('pendingRemoval' in input && input.pendingRemoval !== true) ||
       ('clientId' in input && (typeof input.clientId !== 'string' ||
         !/^[0-9]{3,24}-[a-z0-9]{8,100}\.apps\.googleusercontent\.com$/.test(input.clientId))) ||
       !('version' in input) || input.version !== 1 ||
@@ -30,7 +33,8 @@ function parseSession(input: unknown): GoogleSession {
       !('expiresAt' in input) || typeof input.expiresAt !== 'number' ||
       !Number.isSafeInteger(input.expiresAt) || input.expiresAt <= 0) throw new GoogleVaultError('unreadable');
   const clientId = 'clientId' in input && typeof input.clientId === 'string' ? input.clientId : undefined;
-  return { ...(clientId ? { clientId } : {}), accountId: input.accountId, email: input.email, accessToken: input.accessToken,
+  return { ...(clientId ? { clientId } : {}), accountId: input.accountId,
+    ...('pendingRemoval' in input ? { pendingRemoval: true as const } : {}), email: input.email, accessToken: input.accessToken,
     refreshToken: input.refreshToken, expiresAt: input.expiresAt };
 }
 
