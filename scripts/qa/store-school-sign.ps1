@@ -113,6 +113,9 @@ try{
  $report|ConvertTo-Json -Depth 6|Set-Content (Join-Path $export 'SIGNING-RESULT.json')
  $report.cipherSha256+'  school-qa-signed.zip.bogc'|Set-Content (Join-Path $export 'ENCRYPTED-SHA256SUMS.txt')
  $success=$true;$report|ConvertTo-Json -Compress -Depth 6|Write-Host
+}catch{
+ Write-Host ('Signing stage failed: line '+$_.InvocationInfo.ScriptLineNumber+'; code '+($_.FullyQualifiedErrorId -split ',')[0])
+ throw 'Signing step failed; values withheld'
 }finally{
  $cleanup=@{privateFilesRemoved=$false;privateKeyRemoved=$false;trustRemoved=$false;schoolModified=$false}
  if($thumb){
@@ -127,6 +130,6 @@ try{
  $cleanup|ConvertTo-Json|Set-Content (Join-Path $export 'SIGNING-CLEANUP.json');$cleanup|ConvertTo-Json -Compress|Write-Host
  if(!$success -or !$cleanup.privateKeyRemoved -or !$cleanup.trustRemoved -or !$cleanup.privateFilesRemoved){
   $c=Join-Path $export 'school-qa-signed.zip.bogc';if(Test-Path $c){Remove-Item -LiteralPath $c -Force}
-  throw 'Signing or private cleanup incomplete; no handoff candidate'
+  if(!$cleanup.privateKeyRemoved -or !$cleanup.trustRemoved -or !$cleanup.privateFilesRemoved){throw 'Private cleanup incomplete; no handoff candidate'}
  }
 }
