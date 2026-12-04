@@ -1,3 +1,13 @@
+# 일반판 Windows 배포 안내
+
+현재 공개 다운로드는 [GitHub Releases](https://github.com/school-health-hub/BOGUNON_DESK/releases)에서 **실제로 게시된 버전**을 선택하세요. 이 준비 시점의 최신 공개본은 2.0.0-beta.15 사전 릴리스이며 안정판 latest 링크는 제공하지 않습니다.
+
+beta.16 일반판(NSIS/Portable, MY FINANCE 포함)은 공개 승인 전 후보입니다. [설치 안내](docs/release/beta16/INSTALL-KO.md) · [Release Notes 후보](docs/release/beta16/RELEASE-NOTES.md). 아래 기존 0.2.1/Tauri 설명은 과거 개발 안내이며 최신 Electron 제품 버전과 혼동하지 마세요.
+
+Windows Authenticode 미서명 상태와 Google 공개 OAuth/자동 업데이트의 남은 조건은 후보 문서에 명시합니다. 보안 설정 비활성화나 QA 인증서 등록을 요구하지 않습니다.
+
+---
+
 # BOGUNON DESK
 
 보건교사를 위한 Windows 데스크톱 워크스페이스입니다. BOGUNON과 같은 계정으로 업무·일정과 개인 화면 설정을 연결하고, 계정 없이도 공문·품의·계산기·빠른 메모 같은 로컬 도구를 사용할 수 있습니다. 학생 건강기록 시스템이 아니라 하루 동안 업무 흐름을 정리하는 개인화 작업 화면입니다.

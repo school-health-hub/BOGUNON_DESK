@@ -8,7 +8,8 @@ on:
       - feature/official-document-to-calendar-01
       - feature/bogunon-calendar-integration-final-01
       - codex/work-folder-registration-ux
-    paths: [electron-p0/main/desktop-surface-controller.ts, electron-p0/palette-protocol.ts, electron-p0/renderer/SurfaceSettings.tsx, electron-p0/tests/work-folders*.ts*, src/work-folders/**, src/components/desktop/WorkFoldersPanel.tsx, src/components/desktop/DesktopPanelContext.tsx, src/widgets/QuickLauncherWidget.tsx, electron-p0/builder.json, scripts/electron-p0/runtime-package.test.mjs, electron-p0/main/account-service.ts, electron-p0/main/main.mts, electron-p0/preload/*.cts, electron-p0/tests/account.test.ts, electron-p0/renderer/P0App.tsx, electron-p0/renderer/palette/PaletteApp.tsx, electron-p0/renderer/adapters/workspace.ts, electron-p0/renderer/google-calendar/read-model.ts, electron-p0/renderer/google-calendar/dashboard-projection.ts, src/widgets/CalendarWidget.tsx, src/workspace-data/WorkspaceDataContext.tsx, electron-p0/bogunon-calendar-protocol.ts, electron-p0/main/bogunon-calendar-*.ts, electron-p0/renderer/bogunon-calendar/**, electron-p0/tests/bogunon-calendar-*, scripts/qa/bogunon-calendar-*, electron-p0/renderer/official-document/OfficialAiWorkflow.tsx, electron-p0/renderer/official-document/OfficialCalendarHandoff.tsx, electron-p0/renderer/official-document/calendarDraft.ts, electron-p0/renderer/local-calendar/calendarPrefill.ts, electron-p0/tests/official-calendar-handoff.test.tsx, electron-p0/renderer/local-calendar/LocalCalendarPanel.tsx, electron-p0/renderer/local-calendar/calendar.css, electron-p0/renderer/google-calendar/GoogleCalendarRuntime.tsx, electron-p0/renderer/google-calendar/GoogleCalendarSettings.tsx, electron-p0/tests/google-calendar-create-fix.test.tsx, electron-p0/tests/google-calendar-status-fix.test.tsx, .github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs, scripts/qa/release-gate-01.mjs, scripts/qa/google-oauth-product-final-01.mjs, scripts/qa/google-oauth-product-final-01.test.mjs, scripts/qa/google-oauth-runtime-qa-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.test.mjs, scripts/qa/google-oauth-stream-large-qa-01.mjs, scripts/qa/Invoke-GoogleOAuthStreamDecrypt.ps1]
+      - release/public-github-beta16-prep
+    paths: [scripts/release/public-github-prepare.ps1, scripts/release/public-candidate-inspect.mjs, electron-p0/main/desktop-surface-controller.ts, electron-p0/palette-protocol.ts, electron-p0/renderer/SurfaceSettings.tsx, electron-p0/tests/work-folders*.ts*, src/work-folders/**, src/components/desktop/WorkFoldersPanel.tsx, src/components/desktop/DesktopPanelContext.tsx, src/widgets/QuickLauncherWidget.tsx, electron-p0/builder.json, scripts/electron-p0/runtime-package.test.mjs, electron-p0/main/account-service.ts, electron-p0/main/main.mts, electron-p0/preload/*.cts, electron-p0/tests/account.test.ts, electron-p0/renderer/P0App.tsx, electron-p0/renderer/palette/PaletteApp.tsx, electron-p0/renderer/adapters/workspace.ts, electron-p0/renderer/google-calendar/read-model.ts, electron-p0/renderer/google-calendar/dashboard-projection.ts, src/widgets/CalendarWidget.tsx, src/workspace-data/WorkspaceDataContext.tsx, electron-p0/bogunon-calendar-protocol.ts, electron-p0/main/bogunon-calendar-*.ts, electron-p0/renderer/bogunon-calendar/**, electron-p0/tests/bogunon-calendar-*, scripts/qa/bogunon-calendar-*, electron-p0/renderer/official-document/OfficialAiWorkflow.tsx, electron-p0/renderer/official-document/OfficialCalendarHandoff.tsx, electron-p0/renderer/official-document/calendarDraft.ts, electron-p0/renderer/local-calendar/calendarPrefill.ts, electron-p0/tests/official-calendar-handoff.test.tsx, electron-p0/renderer/local-calendar/LocalCalendarPanel.tsx, electron-p0/renderer/local-calendar/calendar.css, electron-p0/renderer/google-calendar/GoogleCalendarRuntime.tsx, electron-p0/renderer/google-calendar/GoogleCalendarSettings.tsx, electron-p0/tests/google-calendar-create-fix.test.tsx, electron-p0/tests/google-calendar-status-fix.test.tsx, .github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs, scripts/qa/release-gate-01.mjs, scripts/qa/google-oauth-product-final-01.mjs, scripts/qa/google-oauth-product-final-01.test.mjs, scripts/qa/google-oauth-runtime-qa-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.test.mjs, scripts/qa/google-oauth-stream-large-qa-01.mjs, scripts/qa/Invoke-GoogleOAuthStreamDecrypt.ps1]
 
 permissions:
   contents: read
@@ -829,5 +830,33 @@ jobs:
         with:
           name: google-oauth-stream-evidence-${{ github.run_id }}
           path: ${{ env.STREAM_EVIDENCE_ROOT }}/
+          retention-days: 90
+          if-no-files-found: error
+
+  public-release-prepare:
+    if: github.ref == 'refs/heads/release/public-github-beta16-prep' && contains(github.event.head_commit.message, '[public-release-prepare]')
+    runs-on: windows-2025
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: ./scripts/release/public-github-prepare.ps1
+      - if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-release-prepared-${{ github.run_id }}
+          path: ${{ env.PUBLIC_PREP_ROOT }}/export/
           retention-days: 90
           if-no-files-found: error
