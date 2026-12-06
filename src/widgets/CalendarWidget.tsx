@@ -88,11 +88,11 @@ export function CalendarWidget() {
         {panels.openCalendarDay&&<>
           <button type="button" aria-label="다음 달" onClick={()=>move(1)}><ChevronRight size={14}/></button>
           <button type="button" onClick={()=>{setMonth(undefined);setSelected(formatWorkspaceDate(now));}}>오늘</button>
-          <button type="button" aria-label="Google Calendar 연결 설정" title={calendarStatus?.connected?'Google Calendar 연결됨':'Google Calendar 연결 설정'}
+          {panels.openCalendarSettings&&<><button type="button" aria-label="Google Calendar 연결 설정" title={calendarStatus?.connected?'Google Calendar 연결됨':'Google Calendar 연결 설정'}
             onClick={e=>panels.openCalendarSettings?.(e.currentTarget.getBoundingClientRect())}>
             <Link2 size={15}/>{calendarStatus?.connected&&<span className="calendar-connected-dot"/>}
           </button>
-          <button type="button" aria-label="캘린더 표시 설정" onClick={e=>panels.openCalendarSettings?.(e.currentTarget.getBoundingClientRect())}><Settings2 size={14}/></button>
+          <button type="button" aria-label="캘린더 표시 설정" onClick={e=>panels.openCalendarSettings?.(e.currentTarget.getBoundingClientRect())}><Settings2 size={14}/></button></>}
         </>}
       </div>}
     >

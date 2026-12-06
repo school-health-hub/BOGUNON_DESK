@@ -3,6 +3,9 @@ on:
   push:
     branches: [release/beta16-general-no-google]
     paths: [electron-p0/**, src/**, scripts/release/beta16-general-*, .github/workflows/desktop-starter-preset-qa.yml]
+concurrency:
+  group: beta16-general-review
+  cancel-in-progress: true
 permissions:
   contents: read
   actions: read
