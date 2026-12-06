@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {getPaletteStarterGeometry,paletteStarterWidgetIds} from '../desktop-surface-protocol.js';
 import type {DesktopSurfaceDocument,DesktopSurfaceProfile,MonitorIdentity} from '../desktop-surface-protocol.js';
 
 export type DisplaySnapshot=Readonly<{id:number;label:string;primary:boolean;workArea:Readonly<{x:number;y:number;width:number;height:number}>;scaleFactor:number}>;
@@ -6,12 +7,6 @@ export type ConnectedProfile=Readonly<{profileKey:string;ownedWidgetIds:readonly
 export type ReconciledDesktopProfiles=Readonly<{document:DesktopSurfaceDocument;displayProfiles:ReadonlyMap<number,ConnectedProfile>} >;
 type LayoutWidget=Readonly<{id:string;type:string;x:number;y:number;w:number;h:number;visible:boolean}>;
 
-export const paletteStarterWidgetIds=['widget-clock','widget-today-summary','widget-quick-memo'] as const;
-const paletteStarterGeometry:Readonly<Record<(typeof paletteStarterWidgetIds)[number],Readonly<{x:number;y:number;w:number;h:number}>>>= {
-  'widget-clock':{x:10,y:0,w:2,h:2},
-  'widget-today-summary':{x:6,y:0,w:4,h:2},
-  'widget-quick-memo':{x:9,y:2,w:3,h:2},
-};
 const newPaletteWidget=(id:string):LayoutWidget|undefined=>id==='widget-newsletter-shortcut'?{id,type:'newsletter-shortcut',x:0,y:15,w:3,h:2,visible:false}:undefined;
 
 const record=(value:unknown):value is Record<string,unknown>=>typeof value==='object'&&value!==null&&!Array.isArray(value);
@@ -35,7 +30,7 @@ const starterLayout=(layout:unknown):unknown=>{
   if(!record(layout)||!Array.isArray(layout.widgets))return layout;
   return {...layout,widgets:layout.widgets.map(widget=>{
     if(!record(widget)||typeof widget.id!=='string')return widget;
-    const geometry=paletteStarterGeometry[widget.id as keyof typeof paletteStarterGeometry];
+    const geometry=getPaletteStarterGeometry(widget.id);
     return geometry?{...widget,...geometry,visible:true}:{...widget,visible:false};
   })};
 };
@@ -48,14 +43,16 @@ export function reconcileDesktopProfiles(document:DesktopSurfaceDocument,display
   const profiles:Record<string,DesktopSurfaceProfile>=Object.fromEntries(Object.entries(document.profiles).map(([key,value])=>[key,{...value,dormant:true}]));
   const used=new Set<string>(),mapping=new Map<number,ConnectedProfile>();
   const primary=displays.find(display=>display.primary)??displays[0];
+  const newDesktop=Object.keys(document.profiles).length===0;
   const initialWidgetIds=starterWidgetIds(baseLayout);
   for(const display of displays){
     const candidates=Object.entries(profiles).filter(([key,value])=>!used.has(key)&&value.monitor.fingerprint===fingerprint(display));
     const exact=Object.entries(profiles).find(([key,value])=>!used.has(key)&&value.monitor.lastDisplayId===display.id),matched=exact??(candidates.length===1?candidates[0]:undefined);
     const key=matched?.[0]??profileKey(fingerprint(display),display.id);
     const existing=matched?.[1];
-    const owned=existing?.ownedWidgetIds??(display.id===primary?.id?initialWidgetIds:[]);
-    const sourceLayout=existing?.layout??(display.id===primary?.id?starterLayout(baseLayout):baseLayout);
+    const initialize=newDesktop&&display.id===primary?.id;
+    const owned=existing?.ownedWidgetIds??(initialize?initialWidgetIds:[]);
+    const sourceLayout=initialize?starterLayout(baseLayout):baseLayout;
     const next=existing?{...existing,dormant:false,monitor:identity(display)}:profile(display,maskVisibility(sourceLayout,new Set(owned)),owned,updatedAt);
     profiles[key]=next;used.add(key);
     mapping.set(display.id,{profileKey:key,ownedWidgetIds:[...next.ownedWidgetIds],layout:next.layout,dockVisible:false});
@@ -100,10 +97,32 @@ export function setWidgetVisible(document:DesktopSurfaceDocument,profileKeyValue
 export function writeProfileLayout(document:DesktopSurfaceDocument,profileKeyValue:string,layout:unknown,updatedAt:string):DesktopSurfaceDocument{
   const current=document.profiles[profileKeyValue];if(!current)throw new Error('Unknown monitor profile');
   const hasOwner=Object.values(document.profiles).some(profileValue=>profileValue.ownedWidgetIds.length>0);
-  const initialize=document.dockProfileKey===profileKeyValue&&!hasOwner;
+  const initialize=document.dockProfileKey===profileKeyValue&&!hasOwner&&Object.values(document.profiles).every(value=>value.layout===null);
   const owned=initialize?starterWidgetIds(layout):current.ownedWidgetIds;
   const sourceLayout=initialize?starterLayout(layout):layout;
   return{...document,profiles:{...document.profiles,[profileKeyValue]:{...current,ownedWidgetIds:owned,layout:maskVisibility(sourceLayout,new Set(owned)),updatedAt}}};
+}
+
+export function applyPaletteStarter(document:DesktopSurfaceDocument,key:string,updatedAt:string):DesktopSurfaceDocument {
+  const current=document.profiles[key];
+  if(!current)throw new Error('Unknown monitor profile');
+  const ids=starterWidgetIds(current.layout);
+  if(ids.length!==paletteStarterWidgetIds.length)throw new Error('Starter widgets unavailable');
+  let next=document;
+  for(const id of ids){
+    if(!next.profiles[key]?.ownedWidgetIds.includes(id))next=moveWidgetOwnership(next,id,key,updatedAt);
+  }
+  const layout=starterLayout(current.layout);
+  if(!record(layout)||!Array.isArray(layout.widgets))throw new Error('Starter layout unavailable');
+  const widgets=layout.widgets.map(widget=>{
+    if(!record(widget)||typeof widget.id!=='string'||!getPaletteStarterGeometry(widget.id))return widget;
+    const owner=Object.values(document.profiles).find(value=>value.ownedWidgetIds.includes(String(widget.id)));
+    const previous=owner?.layout;
+    if(!record(previous)||!Array.isArray(previous.widgets))return widget;
+    const saved=previous.widgets.find(value=>record(value)&&value.id===widget.id);
+    return record(saved)?{...widget,settings:saved.settings}:widget;
+  });
+  return writeProfileLayout(next,key,{...layout,widgets},updatedAt);
 }
 
 export function selectDockProfile(input:Readonly<{preferredProfileKey:string|null;connectedProfileKeys:readonly string[];primaryProfileKey:string|null}>):Readonly<{activeProfileKey:string|null;preferredProfileKey:string|null}>{

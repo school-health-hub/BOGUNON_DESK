@@ -1,3 +1,5 @@
+// Keep sandbox preload self-contained; checked against calendar-release.ts by regression test.
+const GOOGLE_CALENDAR_ENABLED = false;
 import type {SchoolQuery,SchoolSelection} from '../school-protocol.js';
 import type {AdminDocument,AdminEnvironment,AdminSystem,LeaveDraft,AdminMapping,AdminSelection} from '../admin-protocol.js';
 import type {FinanceIdentity,IncomeRecord,Phase2Data} from '../finance-protocol.js';
@@ -87,6 +89,7 @@ const work: WorkBridge = Object.freeze({account:Object.freeze({status:()=>projec
   write:async(document:MemoDocument)=>{try{return await ipcRenderer.invoke('p2:memo:write',document);}catch{return {ok:false as const,error:{code:'STORAGE_ERROR' as const,message:'메모 연결을 완료하지 못했습니다.',retryable:true}};}},
 })});
 contextBridge.exposeInMainWorld('electronWork',work);
+if(GOOGLE_CALENDAR_ENABLED){
 const googleCalendar = Object.freeze({
   status: () => ipcRenderer.invoke('p2:google-calendar:status'),
   connect: () => ipcRenderer.invoke('p2:google-calendar:connect'),
@@ -109,6 +112,8 @@ contextBridge.exposeInMainWorld('electronGoogleCalendarRead', Object.freeze({
     ipcRenderer.invoke('p2:google-calendar-read:events', calendarId, range, masterId),
   event: (calendarId: string, eventId: string) => ipcRenderer.invoke('p2:google-calendar-read:event', calendarId, eventId),
 }));
+
+}
 
 // File paths never cross the main-world bridge. Only trusted native File drops enter this private channel.
 if(typeof window!=='undefined'&&typeof document!=='undefined'&&process.isMainFrame!==false&&webUtils){

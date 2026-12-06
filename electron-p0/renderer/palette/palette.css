@@ -56,3 +56,5 @@
 }
 .electron-soft-rose.desktop-palette-root .palette-day-overlay .rose-dialog-header button:hover { background: var(--d07-rose-100); }
 .electron-soft-rose.desktop-palette-root .palette-day-overlay .rose-dialog-header .lc-header-add { color: var(--d07-rose-700); }
+.desktop-palette.palette-starter .desktop-workspace-layout { padding-top: 56px; }
+.desktop-palette.palette-starter .widget-surface { min-height: 0; overflow: auto; }

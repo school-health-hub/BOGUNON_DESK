@@ -12,7 +12,9 @@ await mkdir('build/electron-p0-app',{recursive:true});
 await copyFile('electron-p0/package.json','build/electron-p0-app/package.json');
 const { productOAuthFilename, readProductOAuthConfig } = await import('../../build/electron-p0-app/main/google-calendar/config.js');
 const oauthDestination = 'build/electron-p0-app/' + productOAuthFilename;
-const oauthInput = process.env.BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG;
+const {GOOGLE_CALENDAR_ENABLED}=await import('../../build/electron-p0-app/calendar-release.js');
+if(!GOOGLE_CALENDAR_ENABLED&&process.env.BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG)throw Error('Google Calendar configuration is excluded from this public release');
+const oauthInput = GOOGLE_CALENDAR_ENABLED ? process.env.BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG : undefined;
 if (oauthInput) {
   const config = await readProductOAuthConfig(oauthInput);
   if (!config) throw new Error('Invalid Google Calendar product OAuth release configuration');

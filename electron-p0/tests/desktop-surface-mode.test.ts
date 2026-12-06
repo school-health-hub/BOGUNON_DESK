@@ -1,9 +1,11 @@
 import {expect,it} from 'vitest';
+import {paletteStarterGeometry,paletteStarterWidgetIds} from '../desktop-surface-protocol';
+import {createDefaultDashboardLayout} from '../../src/dashboard/layouts';
 import {mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {DesktopSurfaceModeStore} from '../main/desktop-surface-mode';
-import {reconcileDesktopProfiles,moveWidgetOwnership,selectDockProfile,projectLayoutInsideWorkArea,writeProfileLayout} from '../main/desktop-surface-domain';
+import {applyPaletteStarter,reconcileDesktopProfiles,moveWidgetOwnership,selectDockProfile,projectLayoutInsideWorkArea,writeProfileLayout} from '../main/desktop-surface-domain';
 
 it('treats only an absent sidecar as the palette default without writing',async()=>{
   const root=await mkdtemp(join(tmpdir(),'surface-mode-'));
@@ -34,24 +36,37 @@ const displays=[
   {id:22,label:'Secondary',primary:false,workArea:{x:-1920,y:0,width:1920,height:1040},scaleFactor:1.25},
 ] as const;
 
-it('starts a new primary profile with only the compact core widgets and keeps a new secondary empty',async()=>{
-  const root=await mkdtemp(join(tmpdir(),'surface-topology-'));
-  const layout={version:1,appearance:{background:'blue-gray',cardStyle:'default',cornerStyle:'soft'},widgets:[
-    {id:'widget-clock',type:'clock',x:8,y:0,w:2,h:2,visible:true},
-    {id:'widget-today-summary',type:'today-summary',x:8,y:10,w:4,h:2,visible:true},
-    {id:'widget-quick-memo',type:'quick-memo',x:0,y:9,w:5,h:3,visible:true},
-    ...Array.from({length:10},(_,index)=>({id:`widget-extra-${index}`,type:'clock',x:index%12,y:index+12,w:2,h:2,visible:true})),
-  ]};
-  const reconciled=reconcileDesktopProfiles(await new DesktopSurfaceModeStore(root).read(),displays,layout,'2026-11-19T00:00:00.000Z');
-  const primary=reconciled.displayProfiles.get(11),secondary=reconciled.displayProfiles.get(22);
-  expect(primary?.ownedWidgetIds).toEqual(['widget-clock','widget-today-summary','widget-quick-memo']);
-  const primaryWidgets=(primary?.layout as typeof layout).widgets;
-  expect(primaryWidgets.find(widget=>widget.id==='widget-clock')).toMatchObject({x:10,y:0,w:2,h:2,visible:true});
-  expect(primaryWidgets.find(widget=>widget.id==='widget-today-summary')).toMatchObject({x:6,y:0,w:4,h:2,visible:true});
-  expect(primaryWidgets.find(widget=>widget.id==='widget-quick-memo')).toMatchObject({x:9,y:2,w:3,h:2,visible:true});
-  expect(primaryWidgets.filter(widget=>widget.visible).map(widget=>widget.id)).toEqual(['widget-clock','widget-today-summary','widget-quick-memo']);
-  expect(secondary?.ownedWidgetIds).toEqual([]);
-  expect(reconciled.document.dockProfileKey).toBe(primary?.profileKey);
+it('places the four starter widgets on the right of the new primary and keeps the secondary empty',()=>{
+  const result=reconcileDesktopProfiles({version:2,mode:'palette',profiles:{},dockProfileKey:null},displays,createDefaultDashboardLayout(),'2026-11-19T00:00:00.000Z');
+  const primary=result.displayProfiles.get(11);
+  const layout=primary?.layout as ReturnType<typeof createDefaultDashboardLayout>;
+  expect(primary?.ownedWidgetIds).toEqual(paletteStarterWidgetIds);
+  const visible=layout.widgets.filter(widget=>widget.visible);
+  expect(visible.map(widget=>widget.id).sort()).toEqual(['widget-clock','widget-monthly-calendar','widget-today-summary','widget-today-tasks']);
+  expect(visible.map(widget=>widget.id).sort()).toEqual([...paletteStarterWidgetIds].sort());
+  for(const [id,position] of Object.entries(paletteStarterGeometry)){
+    expect(visible.find(widget=>widget.id===id)).toMatchObject(position);
+  }
+  for(const widget of visible){
+    expect(widget.x).toBeGreaterThanOrEqual(4);
+    expect(widget.x+widget.w).toBeLessThanOrEqual(12);
+    expect(widget.y+widget.h).toBeLessThanOrEqual(7);
+    expect(visible.filter(other=>other!==widget&&widget.x<other.x+other.w&&other.x<widget.x+widget.w&&widget.y<other.y+other.h&&other.y<widget.y+widget.h)).toEqual([]);
+  }
+  expect(result.displayProfiles.get(22)?.ownedWidgetIds).toEqual([]);
+  expect(result.document.dockProfileKey).toBe(primary?.profileKey);
+});
+
+it('applies the preset explicitly without changing the saved appearance or assigning duplicates',()=>{
+  const layout=createDefaultDashboardLayout();
+  const first=reconcileDesktopProfiles({version:2,mode:'palette',profiles:{},dockProfileKey:null},displays,layout,'2026-11-19T00:00:00.000Z');
+  const primary=first.displayProfiles.get(11),secondary=first.displayProfiles.get(22);
+  if(!primary||!secondary)throw new Error('Missing monitor profiles');
+  const next=applyPaletteStarter(first.document,secondary.profileKey,'2026-11-19T00:01:00.000Z');
+  expect(next.profiles[secondary.profileKey]?.ownedWidgetIds).toEqual(paletteStarterWidgetIds);
+  expect(next.profiles[primary.profileKey]?.ownedWidgetIds).toEqual([]);
+  expect(next.profiles[secondary.profileKey]?.layout).toMatchObject({appearance:layout.appearance});
+  expect(next.dockProfileKey).toBe(first.document.dockProfileKey);
 });
 
 it('preserves every saved coordinate, size, visibility and ownership for existing monitor profiles',()=>{
@@ -77,8 +92,8 @@ it('uses the same compact starter contract when an empty primary profile receive
   const profileKey='monitor:primary';
   const document={version:2 as const,mode:'palette' as const,dockProfileKey:profileKey,profiles:{[profileKey]:{visible:true,layout:null,ownedWidgetIds:[],monitor:{fingerprint:'primary',label:'Primary',lastDisplayId:11,workArea:{x:0,y:0,width:1920,height:1040},scaleFactor:1},dormant:false,updatedAt:'2026-11-19T00:00:00.000Z'}}};
   const written=writeProfileLayout(document,profileKey,layout,'2026-11-19T00:01:00.000Z');
-  expect(written.profiles[profileKey]?.ownedWidgetIds).toEqual(['widget-clock','widget-today-summary','widget-quick-memo']);
-  expect((written.profiles[profileKey]?.layout as typeof layout).widgets.filter(widget=>widget.visible).map(widget=>widget.id)).toEqual(['widget-clock','widget-today-summary','widget-quick-memo']);
+  expect(written.profiles[profileKey]?.ownedWidgetIds).toEqual(['widget-clock','widget-today-summary','widget-monthly-calendar']);
+  expect((written.profiles[profileKey]?.layout as typeof layout).widgets.filter(widget=>widget.visible).map(widget=>widget.id).sort()).toEqual(['widget-clock','widget-monthly-calendar','widget-today-summary']);
 });
 
 it('moves ownership without duplicating a widget and preserves dormant profiles',async()=>{
@@ -114,7 +129,7 @@ it('supports one, two, and three displays without duplicating widget ownership',
   const layout={version:1,appearance:{background:'blue-gray',cardStyle:'default',cornerStyle:'soft'},widgets:[
     {id:'widget-clock',type:'clock',x:0,y:0,w:2,h:2,visible:true},
     {id:'widget-today-summary',type:'today-summary',x:2,y:0,w:4,h:2,visible:true},
-    {id:'widget-quick-memo',type:'quick-memo',x:6,y:0,w:3,h:2,visible:true},
+    {id:'widget-today-tasks',type:'today-tasks',x:6,y:0,w:3,h:2,visible:true},
     ...Array.from({length:10},(_,index)=>({id:`widget-extra-${index}`,type:'clock',x:0,y:index+2,w:2,h:2,visible:true})),
   ]};
   const third={id:33,label:'Portrait',primary:false,workArea:{x:1920,y:-200,width:1200,height:1800},scaleFactor:1.5} as const;

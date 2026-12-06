@@ -13,7 +13,7 @@ const timingLabel = {
 
 export function TodayTasksWidget() {
   const { now } = useWidgetSession();
-  const { openBogunonTask } = useDesktopPanels();
+  const { openBogunonTask, openInbox } = useDesktopPanels();
   const { state, setTaskCompleted, pendingTaskId, taskMutationError } = useWorkspaceData();
   const tasks = state.status === "ready" ? state.data.todayTasks : [];
   const completedCount = tasks.filter((task) => task.completed).length;
@@ -27,7 +27,7 @@ export function TodayTasksWidget() {
       action={<span className="workspace-readonly-badge">BOGUNON 연동</span>}
     >
       {state.status !== "ready" ? <WorkspaceDataNotice state={state} /> : tasks.length === 0 ? (
-        <WorkspaceDataEmpty>오늘 예정된 업무가 없습니다.</WorkspaceDataEmpty>
+        <><WorkspaceDataEmpty>오늘 예정된 업무가 없습니다.</WorkspaceDataEmpty><button type="button" className="agenda-event-link" onClick={openInbox}>할 일 추가</button></>
       ) : <>
       <div className="task-progress"><span>오늘 {tasks.length}개 중 {completedCount}개 완료</span><strong>{completionRate}%</strong></div>
       <div className="progress-track" aria-hidden="true"><span style={{ width: `${completionRate}%` }} /></div>

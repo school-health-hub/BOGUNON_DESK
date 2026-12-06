@@ -1,0 +1,32 @@
+name: beta16 general release candidate review
+on:
+  push:
+    branches: [release/beta16-general-no-google]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  focused:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Focused public capability, Starter, local calendar and Finance regression
+        run: npx --no-install vitest run electron-p0/tests/public-calendar-release.test.tsx electron-p0/tests/onboarding.test.tsx electron-p0/tests/onboarding-store.test.ts electron-p0/tests/desktop-surface-mode.test.ts electron-p0/tests/desktop-palette-lifecycle.test.ts electron-p0/tests/palette-ux-layout.test.ts electron-p0/tests/quick-memo-surface.test.tsx electron-p0/tests/local-calendar-ui.test.tsx electron-p0/tests/finance-preload.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/beta16-general/focused.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: beta16-general-focused-${{ github.run_id }}
+          path: artifacts/beta16-general/
+          retention-days: 14

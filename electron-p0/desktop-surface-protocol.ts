@@ -1,3 +1,18 @@
+export const paletteStarterGeometry = {
+  'widget-clock': {x:9,y:0,w:3,h:2},
+  'widget-today-summary': {x:4,y:0,w:5,h:2},
+  'widget-today-tasks': {x:9,y:2,w:3,h:3},
+  'widget-monthly-calendar': {x:4,y:2,w:5,h:5},
+} as const;
+
+export const paletteStarterWidgetIds = Object.keys(paletteStarterGeometry);
+
+export function getPaletteStarterGeometry(id: string) {
+  return Object.hasOwn(paletteStarterGeometry,id)
+    ? paletteStarterGeometry[id as keyof typeof paletteStarterGeometry]
+    : undefined;
+}
+
 export type DesktopSurfaceMode='window'|'palette';
 export type MonitorIdentity=Readonly<{fingerprint:string;label:string;lastDisplayId:number;workArea:Readonly<{x:number;y:number;width:number;height:number}>;scaleFactor:number}>;
 export type DesktopSurfaceProfile=Readonly<{visible:boolean;layout:unknown|null;ownedWidgetIds:readonly string[];monitor:MonitorIdentity;dormant:boolean;updatedAt:string}>;

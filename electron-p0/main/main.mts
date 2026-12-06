@@ -1,3 +1,4 @@
+import {GOOGLE_CALENDAR_ENABLED} from '../calendar-release.js';
 import {registerBogunonCalendar} from './bogunon-calendar-ipc.js';
 import {allowedBogunonCalendarRequest} from './bogunon-calendar-http.js';
 import {createNewsletterAiHandler,NEWSLETTER_AI_ACTIONS,NewsletterAiProjectAuthority} from './newsletter-ai-ipc.js';
@@ -340,6 +341,23 @@ else {
     });
   };
   const accountHandlers=createAccountHandlers(window.webContents,url,accountService,schoolStore,reviewAccount);
+  const authorizeCalendarSender = (event: Parameters<typeof assertSender>[0]) => {
+    if (event.sender === window.webContents) assertSender(event, window.webContents, url);
+    else desktopSurface.assertPaletteSender(event);
+  };
+  const bogunonCalendarSession=session.fromPartition('bogunon-calendar-egress');
+  bogunonCalendarSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
+  bogunonCalendarSession.setPermissionCheckHandler(()=>false);
+  bogunonCalendarSession.on('will-download',event=>event.preventDefault());
+  bogunonCalendarSession.allowNTLMCredentialsForDomains('');
+  bogunonCalendarSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!accountConfig||!allowedBogunonCalendarRequest(details.url,details.method,accountConfig.origin)}));
+  const unregisterBogunonCalendar=registerBogunonCalendar(accountService,accountConfig,
+    (input,init)=>bogunonCalendarSession.fetch(input instanceof URL?input.href:input,init),authorizeCalendarSender,
+    ()=>BrowserWindow.getAllWindows().flatMap(candidate=>{
+      try{authorizeCalendarSender({sender:candidate.webContents,senderFrame:candidate.webContents.mainFrame} as Parameters<typeof assertSender>[0]);return [candidate.webContents];}catch{return [];}
+    }));
+  // Do not construct/read any Google Calendar Vault/cache or register its IPC in the public build.
+  const activateGoogleCalendar = async () => {
   const googleCalendarCipher = {
     available: process.platform === 'win32' && safeStorage.isEncryptionAvailable(),
     encrypt: (value: string) => safeStorage.encryptString(value),
@@ -367,34 +385,21 @@ else {
     },
   } : undefined;
   const googleCalendar = new GoogleCalendarService(googleCalendarVault, googlePorts, id => googleCache.remove(id));
-  const authorizeCalendarSender = (event: Parameters<typeof assertSender>[0]) => {
-    if (event.sender === window.webContents) assertSender(event, window.webContents, url);
-    else desktopSurface.assertPaletteSender(event);
-  };
-  const bogunonCalendarSession=session.fromPartition('bogunon-calendar-egress');
-  bogunonCalendarSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
-  bogunonCalendarSession.setPermissionCheckHandler(()=>false);
-  bogunonCalendarSession.on('will-download',event=>event.preventDefault());
-  bogunonCalendarSession.allowNTLMCredentialsForDomains('');
-  bogunonCalendarSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!accountConfig||!allowedBogunonCalendarRequest(details.url,details.method,accountConfig.origin)}));
-  const unregisterBogunonCalendar=registerBogunonCalendar(accountService,accountConfig,
-    (input,init)=>bogunonCalendarSession.fetch(input instanceof URL?input.href:input,init),authorizeCalendarSender,
-    ()=>BrowserWindow.getAllWindows().flatMap(candidate=>{
-      try{authorizeCalendarSender({sender:candidate.webContents,senderFrame:candidate.webContents.mainFrame} as Parameters<typeof assertSender>[0]);return [candidate.webContents];}catch{return [];}
-    }));
   const unregisterGoogleCalendar = registerGoogleCalendarIpc(window.webContents, url, googleCalendar, authorizeCalendarSender);
   const unregisterCalendarRead = registerCalendarRead(window.webContents, url, googleCalendar, fetch, googleCache, authorizeCalendarSender);
   const unregisterCalendarWrite = registerCalendarWrite(window.webContents, url, googleCalendar, fetch, authorizeCalendarSender);
-  const disposeGoogleCalendar = () => {
-    app.removeListener('will-quit', disposeGoogleCalendar);
-    googleCalendar.dispose();
-    unregisterBogunonCalendar();
-    unregisterGoogleCalendar();
-    unregisterCalendarRead();
-    unregisterCalendarWrite();
+    return () => { googleCalendar.dispose(); unregisterGoogleCalendar(); unregisterCalendarRead(); unregisterCalendarWrite(); };
   };
-  window.once('closed', disposeGoogleCalendar);
-  app.once('will-quit', disposeGoogleCalendar);
+  const closeGoogleCalendar = GOOGLE_CALENDAR_ENABLED ? await activateGoogleCalendar() : () => {};
+  let calendarsDisposed=false;
+  const disposeCalendars = () => {
+    if(calendarsDisposed)return;calendarsDisposed=true;
+    app.removeListener('will-quit', disposeCalendars);
+    closeGoogleCalendar();
+    unregisterBogunonCalendar();
+  };
+  window.once('closed', disposeCalendars);
+  app.once('will-quit', disposeCalendars);
   for(const [action,handler] of Object.entries(accountHandlers))if(action!=='dispose'&&action!=='flush'&&action!=='invalidate')ipcMain.handle(`p2:account:${action}`,handler);
   window.on('closed',accountHandlers.dispose);window.webContents.on('will-navigate',accountHandlers.invalidate);window.webContents.on('render-process-gone',accountHandlers.invalidate);
   const aiSession=session.fromPartition('ai-api-egress');
@@ -468,7 +473,16 @@ else {
   });
   ipcMain.handle('p0:desktop-surface:read',(event,...args:unknown[])=>{assertSender(event,window.webContents,url);if(args.length)throw Error('Invalid Desktop Surface request');return desktopSurface.read();});
   ipcMain.handle('p0:desktop-surface:place-board',(event,placement:unknown)=>{assertSender(event,window.webContents,url);return desktopSurface.placeBoard(parseBoardPlacement(placement));});
-  ipcMain.handle('p0:onboarding:complete',async(event,mode:unknown,...args:unknown[])=>{assertSender(event,window.webContents,url);if(args.length||mode!=='window'&&mode!=='palette')throw Error('Invalid onboarding choice');await desktopSurface.setMode(mode);await onboardingStore.write(true);onboardingComplete=true;});
+  ipcMain.handle('p0:onboarding:complete',async(event,mode:unknown,...args:unknown[])=>{
+    assertSender(event,window.webContents,url);
+    if(args.length||mode!=='palette'||onboardingComplete)throw Error('Invalid onboarding choice');
+    await desktopSurface.setMode(mode);
+    try{await onboardingStore.write(true);}catch(error){window.show();window.focus();throw error;}
+    window.setBounds(fitBounds(desktop.bounds,screen.getAllDisplays().map(d=>d.workArea)));
+    window.setMenuBarVisibility(true);
+    if(desktop.maximized)window.maximize();
+    onboardingComplete=true;
+  });
   ipcMain.handle('p0:desktop-surface:write',async(event,mode:unknown,...args:unknown[])=>{assertSender(event,window.webContents,url);if(args.length||mode!=='window'&&mode!=='palette')throw Error('Invalid Desktop Surface mode');return desktopSurface.setMode(mode);});
   for(const [action,handler] of Object.entries(createPurchaseSettingsHandlers(window.webContents,url,purchaseSettingsStore)))ipcMain.handle(`p2:purchase:settings:${action}`,handler);
   const officialService=new OfficialDocumentService(app.isPackaged?join(process.resourcesPath,'official-document-cli',process.platform==='win32'?'official-document-cli.exe':'official-document-cli'):join(app.getAppPath(),'../../tools/official-document-cli/target/debug',process.platform==='win32'?'official-document-cli.exe':'official-document-cli'),join(userData,'work-data','official-import-tmp'));
@@ -629,7 +643,7 @@ else {
     try{await desktopStore.write(desktop);return true;}
     catch{desktop.closeBehavior='quit';refreshMenu();return false;}
   };
-  const capture=()=>{if(!window.isDestroyed()&&!window.isMinimized()&&!desktopSurface.isSettingsPresented()&&!desktopSurface.isToolPresented()){desktop.bounds=fitBounds(window.getNormalBounds(),screen.getAllDisplays().map(d=>d.workArea));desktop.maximized=window.isMaximized();}};
+  const capture=()=>{if(onboardingComplete&&!window.isDestroyed()&&!window.isMinimized()&&!desktopSurface.isSettingsPresented()&&!desktopSurface.isToolPresented()){desktop.bounds=fitBounds(window.getNormalBounds(),screen.getAllDisplays().map(d=>d.workArea));desktop.maximized=window.isMaximized();}};
   const quit=()=>{if(quitting)return;quitting=true;updateConsent.cancel();quitConsent.cancel();updates.cancel();clearInterval(updateCheckTimer);activeNotification?.close();desktopSurface.beginQuit();instructorFiles.dispose();accountHandlers.dispose();fileDrop.dispose();workFolderHandlers.dispose();recordHandlers.dispose();finderCompat.dispose();finderV2Export.dispose();finderSearch.dispose();purchaseAi?.dispose();chatgptService.dispose();aiService.dispose();inventoryQa.close();imageImport.dispose();schoolHandlers.dispose();adminHandlers.dispose();officialFiles.dispose();educationVideoExport.dispose();specialOutputs.forEach(o=>o.dispose());purchaseExport.dispose();excelHandlers.dispose();pdfHandlers.dispose();clearTimeout(timer);capture();void persist().then(()=>Promise.allSettled([instructorFiles.flush(),accountHandlers.flush(),fileDrop.flush(),workFoldersStore.flush(),recordHandlers.flush(),finderSearch.flush(),finderV2Export.flush(),chatgptService.flush(),imageImport.flush(),adminStore.flush(),smartLauncherStore.flush(),schoolStore.flush(),financeService.close(),store.flush(),onlineHealthRoomStore.flush(),purchaseSettingsStore.flush(),desktopStore.flush(),desktopSurfaceStore.flush(),memoStore.flush(),taskStore.flush(),eventStore.flush(),educationVideoStore.flush(),educationVideoExport.flush(),inventoryStore.flush(),projects.flush(),excelService.flush(),officialService.flush(),purchaseExport.flush(),...specialOutputs.map(o=>o.flush())])).then(results=>{
     if(results.some(result=>result.status==='rejected'))console.error('A data store failed to flush during shutdown');
   }).finally(()=>workspaceProduct.dispose()).finally(()=>{tray?.destroy();app.quit();}).catch(()=>console.error('Shutdown cleanup failed'));};
@@ -662,7 +676,7 @@ else {
   const adjust=()=>{const bounds=fitBounds(window.getNormalBounds(),screen.getAllDisplays().map(d=>d.workArea));window.setBounds(bounds);changed();};
   screen.on('display-added',adjust);screen.on('display-removed',adjust);screen.on('display-metrics-changed',adjust);
   app.on('second-instance',show);
-  window.once('ready-to-show',()=>{if(desktop.maximized)window.maximize();if(!desktopSurface.isPaletteMode())window.show();});
+  window.once('ready-to-show',()=>{if(!onboardingComplete)return;if(desktop.maximized)window.maximize();if(!desktopSurface.isPaletteMode())window.show();});
   window.on('close',event=>{if(quitting)return;event.preventDefault();if(desktopSurface.isSettingsPresented()){window.webContents.send('p0:settings:close-requested');return;}if(desktopSurface.isToolPresented()){window.webContents.send('p0:tool:close-requested');return;}if(desktopSurface.isPaletteMode()){capture();window.hide();void persist().then(ok=>{if(!ok)show();});}else if(desktop.closeBehavior==='tray'&&tray){capture();window.hide();void persist().then(ok=>{if(!ok)show();});}else requestQuit();});
   app.on('before-quit',event=>{if(!quitting){event.preventDefault();requestQuit();}});
   if(process.platform==='win32'){
@@ -676,7 +690,13 @@ else {
   app.on('window-all-closed',quit);
   await window.loadURL(url);
   await desktopSurface.start().catch(()=>{if(!window.isDestroyed()){window.show();window.focus();}});
-  if(!onboardingComplete&&!window.isDestroyed()){window.show();window.focus();}
+  if(!onboardingComplete&&!window.isDestroyed()){
+    const area=screen.getPrimaryDisplay().workArea;
+    const width=Math.min(720,area.width),height=Math.min(650,area.height);
+    window.setBounds({x:area.x+Math.floor((area.width-width)/2),y:area.y+Math.floor((area.height-height)/2),width,height});
+    window.setMenuBarVisibility(false);
+    window.show();window.focus();
+  }
   if(updates.status().phase==='idle')setTimeout(()=>{if(!quitting)void updates.check();},30000).unref();
   }).catch((error: unknown)=>{ console.error('Electron P0 startup failed:', error instanceof Error ? error.message : 'unknown'); app.exit(1); });
 }

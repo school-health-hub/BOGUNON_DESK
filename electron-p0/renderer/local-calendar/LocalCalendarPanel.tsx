@@ -1,3 +1,4 @@
+import {GOOGLE_CALENDAR_ENABLED} from '../../calendar-release';
 import {useBogunonCalendar,submitBogunonWrite} from '../bogunon-calendar/BogunonCalendarRuntime';
 import {BogunonEventEditor} from '../bogunon-calendar/BogunonEventEditor';
 import {projectBogunon} from '../bogunon-calendar/model';
@@ -28,7 +29,7 @@ const draftOf=({createdAt:_created,updatedAt:_updated,...draft}:LocalEvent)=>dra
 export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,compact=false,initialSettings=false,anchor,navigationGuard,initialDraft,onSaved}:{initialDraft?:CalendarPrefill;onSaved?:()=>void;date?:string;initialEventKey?:string;onClose:()=>void;palette?:boolean;compact?:boolean;initialSettings?:boolean;anchor?:DOMRect;navigationGuard?:RefObject<(()=>Promise<boolean>)|null>}){
  const confirmWork=useWorkConfirmation();
  const data=useLocalCalendar(),{now}=useWidgetSession(),today=kstDate(now),initial=date&&validTaskDate(date)?date:today;
- const [calendarSettings,setCalendarSettings]=useState(initialSettings);
+ const [calendarSettings,setCalendarSettings]=useState(GOOGLE_CALENDAR_ENABLED&&initialSettings);
  const [calendarView,setCalendarView]=useState<'month'|'week'>('month');
  const [destination,setDestination]=useState('');
  const [creationTarget,setCreationTarget]=useState<'local'|'google'|'bogunon'>('local');
@@ -71,7 +72,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
  },[data.document,google.available,google.pending,google.events,bogunon.available,bogunon.pending,bogunon.rows]);
  const googleDetail=googleSelected?.accountId===google.accountId &&
   !google.hidden.includes(googleSelected?.calendarId ?? '')?googleSelected:null;
- const googleConnected=runtime?runtime.status?.phase==='connected':google.available;
+ const googleConnected=GOOGLE_CALENDAR_ENABLED&&(runtime?runtime.status?.phase==='connected':google.available);
  const writable=google.stale?[]:google.calendars.filter(calendar=>calendar.accessRole==='owner'||calendar.accessRole==='writer');
  const googleCanCreate=googleConnected&&google.available&&!google.stale&&!google.pending&&!google.failed&&!!google.accountId;
  const localCanCreate=!!data.document&&!data.busy&&!data.recovered;
@@ -166,7 +167,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
  };
  const stale=google.stale||todayRead.stale;
  const panelLeft=anchor&&anchor.right+398>window.innerWidth&&anchor.left>=398?anchor.left-398:(anchor?.right??0)+8;
- const bridge=palette?window.electronGoogleCalendar:undefined;
+ const bridge=GOOGLE_CALENDAR_ENABLED&&palette?window.electronGoogleCalendar:undefined;
  const hasDetail=!!(detail||editor||googleDetail||bogunonDetail);
  const inspector=useRef<HTMLElement>(null);
  useEffect(()=>{
@@ -174,6 +175,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
  },[palette,hasDetail]);
  const back=async()=>{if((!dirty||await confirmDiscard())&&discard()){if(initialDraft){live.current=false;onClose();}else setSelected(null);}};
  const openCalendarSettings=async()=>{
+  if(!GOOGLE_CALENDAR_ENABLED)return;
   if((!dirty||await confirmDiscard())&&discard()){setSelected(null);setCalendarSettings(value=>!value);}
  };
  const refresh=()=>{bogunon.refresh();void data.refresh();if(runtime?.phase==='failed')runtime.refresh();else google.refresh?.();};
@@ -214,14 +216,14 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
     aria-label="일정 추가" title="일정 추가" disabled={pending||(!localCanCreate&&!googleCanCreate&&!bogunonCanCreate)}
     onClick={()=>void start()}><Plus size={18}/></button>:undefined} closeDisabled={pending} onClose={close}>
  <div className={`local-calendar${palette?' lc-palette lc-bento':''}${compact?' lc-day-panel':''}`}>
-  {!palette&&<p>{google.available||bogunon.available?'BOGUNON 온라인 · Google Calendar · DESK 로컬 일정':'개인 로컬 일정'} · 한국 표준시(KST). 학생 이름·질병·상담·투약 기록은 입력하지 마세요.</p>}
+  {!palette&&<p>{google.available||bogunon.available?(GOOGLE_CALENDAR_ENABLED?'BOGUNON 온라인 · Google Calendar · DESK 로컬 일정':'BOGUNON 온라인 · DESK 로컬 일정'):'개인 로컬 일정'} · 한국 표준시(KST). 학생 이름·질병·상담·투약 기록은 입력하지 마세요.</p>}
   {!palette&&Intl.DateTimeFormat().resolvedOptions().timeZone!=='Asia/Seoul'&&<p>이 일정창의 오늘과 시간은 KST입니다. Dashboard 날짜 위젯은 PC 날짜 기준을 유지합니다.</p>}
   {!data.available&&<p role="alert">이 실행본에는 일정 저장 연결이 없습니다.</p>}{data.error&&<p role="alert">{data.error}</p>}{data.recovered&&<p role="alert">백업을 읽기 전용으로 표시합니다. 원본을 덮어쓰지 않습니다.</p>}
   {!palette&&<button type="button" disabled={pending} onClick={refresh}>일정 다시 불러오기</button>}
   {notice&&<p role="status">{notice}</p>}
   <section className="lc-card lc-connection" aria-label="BOGUNON 온라인 연결 상태">
    <div><strong>BOGUNON 온라인 {bogunon.available?'연결됨':''}</strong>
-    <small>{!bogunon.status?.configured?'BOGUNON 공개 연결 설정이 없거나 아직 상태를 확인하지 못했습니다.':!bogunon.available?'앱 연결 설정에서 기존 BOGUNON 계정에 연결하세요. Google Calendar 연결과 별개입니다.':bogunon.pending?'온라인 일정을 조회하는 중입니다.':bogunon.failed||bogunon.stale?'온라인 조회 실패 또는 지난 결과입니다. 저장은 차단됩니다.':'온라인 일정 '+bogunon.rows.length+'개 · 마지막 서버 조회 '+(bogunon.loadedAt?new Date(bogunon.loadedAt).toLocaleTimeString('ko-KR'):'확인 중')}</small>
+    <small>{!bogunon.status?.configured?'BOGUNON 공개 연결 설정이 없거나 아직 상태를 확인하지 못했습니다.':!bogunon.available?'앱 연결 설정에서 기존 BOGUNON 계정에 연결하세요.':bogunon.pending?'온라인 일정을 조회하는 중입니다.':bogunon.failed||bogunon.stale?'온라인 조회 실패 또는 지난 결과입니다. 저장은 차단됩니다.':'온라인 일정 '+bogunon.rows.length+'개 · 마지막 서버 조회 '+(bogunon.loadedAt?new Date(bogunon.loadedAt).toLocaleTimeString('ko-KR'):'확인 중')}</small>
    </div><button type="button" disabled={pending||bogunon.pending} onClick={bogunon.refresh}>BOGUNON 다시 조회</button>
   </section>
   {calendarSettings&&bridge?<section className="lc-card lc-settings">
@@ -267,13 +269,13 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
      })}
     </div>
     {palette&&<footer className="lc-footer">
-     <span><i className="lc-dot"/> DESK 로컬</span><span><i className="lc-dot lc-google"/> Google 일정</span><span><i className="lc-dot" style={{backgroundColor:'#9c7891'}}/> BOGUNON 온라인</span>
+     <span><i className="lc-dot"/> DESK 로컬</span>{GOOGLE_CALENDAR_ENABLED&&<span><i className="lc-dot lc-google"/> Google 일정</span>}<span><i className="lc-dot" style={{backgroundColor:'#9c7891'}}/> BOGUNON 온라인</span>
      <span className="lc-sync" role="status">{loading?'동기화 중…':failed?'동기화 실패':time?<>마지막 동기화 <time dateTime={time}>{new Date(time).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit'})}</time></>:'동기화 기록 없음'}</span>
      <button type="button" disabled={pending||loading} aria-label="일정 다시 불러오기" onClick={refresh}><RefreshCw size={15}/></button>
     </footer>}
    </section>
    <div className="lc-agenda">
-    {palette&&bridge&&!compact&&<section className="lc-card lc-connection">
+    {GOOGLE_CALENDAR_ENABLED&&palette&&bridge&&!compact&&<section className="lc-card lc-connection">
      <div><strong>Google Calendar {connected?'연결됨':''}</strong>
       {runtime?.status?.email&&<small>{runtime.status.email}</small>}
       <small>{loading?'캘린더 조회 중…':failed?'캘린더 조회 실패':google.available?`표시 중인 캘린더 ${visibleCalendars}개`:reauth?'다시 연결해야 함':'연결된 계정 없음'}</small></div>
@@ -309,7 +311,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
      <div className="lc-destinations" role="group" aria-label="일정 저장 위치 선택">
       <button type="button" aria-pressed={creationTarget==='local'} disabled={!localCanCreate} onClick={()=>{setCreationTarget('local');setDestination('');setDestinationAccount(undefined);setNotice('');}}>DESK 로컬 일정</button>
       <button type="button" aria-pressed={creationTarget==='bogunon'} disabled={!bogunon.available} onClick={()=>{setCreationTarget('bogunon');setBogunonChoice(bogunonKey);setNotice('');}}>BOGUNON 온라인 일정</button>
-      <button type="button" aria-pressed={creationTarget==='google'} disabled={!googleConnected} onClick={()=>{setCreationTarget('google');setDestination('');setDestinationAccount(google.accountId);setNotice('');}}>Google Calendar 일정</button>
+      {GOOGLE_CALENDAR_ENABLED&&<button type="button" aria-pressed={creationTarget==='google'} disabled={!googleConnected} onClick={()=>{setCreationTarget('google');setDestination('');setDestinationAccount(google.accountId);setNotice('');}}>Google Calendar 일정</button>}
      </div>
      {creationTarget==='bogunon'&&<>
       <p role="status">현재 연결된 BOGUNON 계정의 온라인 일정에만 저장합니다. DESK 로컬과 별도이며 실패 시 대체 저장하지 않습니다.</p>
@@ -318,8 +320,8 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
        <option value="healthWork">보건 업무</option><option value="schoolSchedule">학교 일정</option><option value="personal">개인</option>
       </select></label><small>반복·프로젝트·실무·운동·대회 연결 일정은 기존 BOGUNON 앱에서 관리하세요.</small>
      </>}
-     {!googleConnected&&<p role="status">Google 일정을 저장하려면 캘린더 연결에서 Google 계정을 연결해 주세요.</p>}
-     {creationTarget==='google'&&<>
+     {GOOGLE_CALENDAR_ENABLED&&!googleConnected&&<p role="status">Google 일정을 저장하려면 캘린더 연결에서 Google 계정을 연결해 주세요.</p>}
+     {GOOGLE_CALENDAR_ENABLED&&creationTarget==='google'&&<>
       <label>Google 저장 캘린더<select value={destination} disabled={!googleCanCreate} onChange={e=>{setDestination(e.target.value);setDestinationAccount(google.accountId);setNotice('');}}>
        <option value="">저장할 Google 캘린더를 선택하세요</option>{writable.map(calendar=><option key={calendar.id} value={calendar.id}>{calendar.title}</option>)}
       </select></label>

@@ -1,3 +1,4 @@
+import {getPaletteStarterGeometry,paletteStarterWidgetIds} from '../../desktop-surface-protocol';
 import {widgetRegistry} from '../../../src/dashboard/widgetRegistry';
 import type {DashboardLayout,WidgetSize} from '../../../src/dashboard/types';
 
@@ -27,4 +28,21 @@ export function resizePaletteWidget(layout:DashboardLayout,widgetId:string,size:
     return changed?{...widget,x,y,w,h}:widget;
   });
   return changed?{...layout,widgets}:layout;
+}
+
+export function visibleStarterLayout(widgets:DashboardLayout['widgets']):boolean {
+  const visible=widgets.filter(widget=>widget.visible);
+  return visible.length===paletteStarterWidgetIds.length&&visible.every(widget=>{
+    const geometry=getPaletteStarterGeometry(widget.id);
+    return geometry&&widget.x===geometry.x&&widget.y===geometry.y&&widget.w===geometry.w&&widget.h===geometry.h;
+  });
+}
+
+export function starterGridMetrics(height:number,dockVisible:boolean){
+  const rows=7;
+  const margin=height<640?8:12;
+  // Match the Palette's top controls and reserve space separately for the Dock.
+  const available=height-56-(dockVisible?96:16);
+  const rowHeight=Math.max(1,Math.min(72,Math.floor((available-(rows+1)*margin)/rows)));
+  return {rowHeight,margin,contentHeight:rows*rowHeight+(rows-1)*margin};
 }

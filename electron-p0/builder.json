@@ -27,7 +27,6 @@
     "bogunon-calendar-protocol.js",
     "google-calendar-protocol.js",
     "account-config.json",
-    "google-calendar-product-oauth.json",
     "renderer/**",
     "build-meta.json",
     "update-config.json",
@@ -37,7 +36,8 @@
     "purchase-ai-protocol.js",
     "ai-image-capabilities.json",
     "admin-connection.js",
-    "workspace-protocol.js"
+    "workspace-protocol.js",
+    "calendar-release.js"
   ],
   "asar": true,
   "npmRebuild": false,

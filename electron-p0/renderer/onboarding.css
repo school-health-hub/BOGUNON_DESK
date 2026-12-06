@@ -1,4 +1,4 @@
-.electron-soft-rose .rose-overlay.first-run-overlay{background:rgb(36 50 70 / 42%);backdrop-filter:blur(4px)}
+.electron-soft-rose .rose-overlay.first-run-overlay{background:var(--widget-bg,#fffdfd);backdrop-filter:none}
 .electron-soft-rose .first-run-overlay .rose-dialog{width:min(680px,100%);background:#fffdfd}
 .first-run{display:grid;gap:20px;color:var(--text-primary,#243246)}
 .first-run-progress{margin:0;color:var(--accent,#8a3f5b);font-size:13px;font-weight:700;letter-spacing:.04em}

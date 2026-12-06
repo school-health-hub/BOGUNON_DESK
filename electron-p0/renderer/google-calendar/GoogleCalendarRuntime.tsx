@@ -1,3 +1,4 @@
+import {GOOGLE_CALENDAR_ENABLED} from '../../calendar-release';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { GoogleCalendarStatus } from '../../google-calendar-protocol';
 import type { ReactNode } from 'react';
@@ -26,9 +27,10 @@ export const useGoogleCalendarRuntime = () => useContext(RuntimeContext);
 export function GoogleCalendarRuntime({ children }: Readonly<{ children: ReactNode }>) {
   const [source, setSource] = useState<GoogleReadSource | null>(null);
   const [status, setStatus] = useState<GoogleCalendarStatus>();
-  const [phase, setPhase] = useState<RuntimeState['phase']>('loading');
+  const [phase, setPhase] = useState<RuntimeState['phase']>(GOOGLE_CALENDAR_ENABLED?'loading':'inactive');
   const retry = useRef<() => void>(() => undefined);
   useEffect(() => {
+    if(!GOOGLE_CALENDAR_ENABLED)return;
     let closed = false;
     let revision = 0;
     let poll: ReturnType<typeof setTimeout> | undefined;
