@@ -16,11 +16,14 @@ it('public beta16 never starts Google authentication, reads, focus refresh or on
 });
 it('all sandbox preload Google APIs are guarded while general Finance and BOGUNON bridges remain',()=>{
  const source=readFileSync('electron-p0/preload/preload.cts','utf8');
+ const palette=readFileSync('electron-p0/preload/palette-preload.cts','utf8');
+ expect(palette).toContain('const GOOGLE_CALENDAR_ENABLED = false;');
+ expect(palette.match(/if\s*\(GOOGLE_CALENDAR_ENABLED\)/g)).toHaveLength(1);
  expect(source).toContain('const GOOGLE_CALENDAR_ENABLED = false;');
  expect(source).not.toContain("from '../calendar-release.js'");
  expect(source.match(/if\s*\(GOOGLE_CALENDAR_ENABLED\)/g)).toHaveLength(1);
  expect(source).toContain('electronBogunonCalendar');
- expect(source).toContain('electronFinance');
+ expect(source).toContain("'p2:finance:load'");
 });
 it('Main does not construct the Google service or touch credentials when disabled',()=>{
  const source=readFileSync('electron-p0/main/main.mts','utf8');

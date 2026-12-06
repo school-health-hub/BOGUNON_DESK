@@ -1,3 +1,4 @@
+const GOOGLE_CALENDAR_ENABLED = false; // Sandbox-local copy checked by public release tests.
 import {contextBridge,ipcRenderer,type IpcRendererEvent} from 'electron';
 import type {PaletteBridge,PaletteRect,PaletteSurface,PaletteWidgetAction,PaletteToolId} from '../palette-protocol.js';
 import type {P0Settings,MemoDocument,IpcResult} from '../protocol.js';
@@ -20,6 +21,7 @@ const bridge:PaletteBridge=Object.freeze({
 });
 contextBridge.exposeInMainWorld('electronPalette',bridge);
 
+if(GOOGLE_CALENDAR_ENABLED){
 const googleCalendar = Object.freeze({
   status: () => ipcRenderer.invoke('p2:google-calendar:status'),
   connect: () => ipcRenderer.invoke('p2:google-calendar:connect'),
@@ -42,6 +44,8 @@ contextBridge.exposeInMainWorld('electronGoogleCalendarRead', Object.freeze({
     ipcRenderer.invoke('p2:google-calendar-read:events', calendarId, range, masterId),
   event: (calendarId: string, eventId: string) => ipcRenderer.invoke('p2:google-calendar-read:event', calendarId, eventId),
 }));
+
+}
 
 contextBridge.exposeInMainWorld('electronPaletteCalendarEvents', Object.freeze({
   load: () => ipcRenderer.invoke('p2:events:load'),

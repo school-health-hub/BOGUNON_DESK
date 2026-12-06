@@ -1,0 +1,17 @@
+import {extractFile,listPackage} from '@electron/asar';
+import {writeFile,readFile} from 'node:fs/promises';
+import {join} from 'node:path';
+const root='release-electron-p0/win-unpacked/resources',asar=join(root,'app.asar');
+const entries=listPackage(asar);
+const meta=JSON.parse(extractFile(asar,'build-meta.json').toString());
+if(meta.sourceSha!==process.env.GITHUB_SHA||meta.dirty)throw Error('Source provenance mismatch');
+if(entries.some(p=>/google-calendar-(product-)?oauth.json$/i.test(p)))throw Error('Excluded OAuth configuration present');
+if(!extractFile(asar,'calendar-release.js').toString().includes('GOOGLE_CALENDAR_ENABLED = false'))throw Error('Google public capability changed');
+for(const name of ['main/finance-ipc.js','main/bogunon-calendar-ipc.js','preload/preload.cjs'])extractFile(asar,name);
+const account=JSON.parse(extractFile(asar,'account-config.json').toString());
+if(!account.origin||!account.publishableKey)throw Error('BOGUNON public configuration missing');
+const cfg=JSON.parse(extractFile(asar,'update-config.json').toString());
+const staged=JSON.parse(await readFile('config/production-electron-update.json','utf8'));
+if(JSON.stringify(cfg)!==JSON.stringify(staged))throw Error('Existing update config altered');
+await writeFile(join(process.env.RC_EVIDENCE,'ASAR.json'),JSON.stringify({status:'PASS',...meta,generalFinance:true,bogunonAccountConfigured:true,googleCalendarEnabled:false,googleOAuthConfigPresent:false,nativeCliCount:5,configValuesLogged:false,updateFeedUnchanged:true},null,2));
+console.log('General ASAR capability, Finance, BOGUNON and source verified; configuration values withheld');

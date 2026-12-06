@@ -27,7 +27,7 @@ async function setup(){
  return {root,eventsRoot,store,taskRoot,taskBytes,handlers,request,api,close,view};
 }
 async function newEvent(title='합성 독립 일정'){
- await waitFor(()=>expect((screen.getByRole('button',{name:'일정 추가'}) as HTMLButtonElement).disabled).toBe(false));fireEvent.click(screen.getByRole('button',{name:'일정 추가'}));fireEvent.change(screen.getByLabelText('일정 제목'),{target:{value:title}});
+ await waitFor(()=>expect((within(screen.getByRole('dialog',{name:'독립 로컬 일정'})).getByRole('button',{name:'일정 추가'}) as HTMLButtonElement).disabled).toBe(false));fireEvent.click(within(screen.getByRole('dialog',{name:'독립 로컬 일정'})).getByRole('button',{name:'일정 추가'}));fireEvent.change(screen.getByLabelText('일정 제목'),{target:{value:title}});
 }
 async function save(){fireEvent.click(screen.getByRole('button',{name:'일정 저장'}));await screen.findByText('독립 로컬 일정을 저장했습니다. Dashboard에 반영됐습니다. 서버로 전송하지 않았습니다.');}
 it('creates/edits/deletes separate events, updates Dashboard, and restores after a fresh provider/store read',async()=>{
@@ -60,7 +60,7 @@ it('does not overwrite an event edited elsewhere while an old editor survives re
 });
 it('shows corrupt and backup-recovered stores explicitly and blocks mutation without resetting files',async()=>{
  const c=await setup();await c.store.save({event:{id:'11111111-1111-4111-8111-111111111111',title:'백업 일정',startDate:'2026-11-05',endDate:'2026-11-05',allDay:true,startTime:null,endTime:null,description:'',location:'',category:'행사'},expectedRevision:0,expectedUpdatedAt:null});
- const saved=(await c.store.load()).document.events[0]!,{createdAt:_created,updatedAt:_updated,...draft}=saved;await c.store.save({event:{...draft,title:'두 번째'},expectedRevision:1,expectedUpdatedAt:saved.updatedAt});await writeFile(join(c.eventsRoot,'events.json'),'unknown original');c.view();await screen.findByText('백업을 읽기 전용으로 표시합니다. 원본을 덮어쓰지 않습니다.');expect((screen.getByRole('button',{name:'일정 추가'}) as HTMLButtonElement).disabled).toBe(true);expect(c.api.save).not.toHaveBeenCalled();expect(await readFile(join(c.eventsRoot,'events.json'),'utf8')).toBe('unknown original');
+ const saved=(await c.store.load()).document.events[0]!,{createdAt:_created,updatedAt:_updated,...draft}=saved;await c.store.save({event:{...draft,title:'두 번째'},expectedRevision:1,expectedUpdatedAt:saved.updatedAt});await writeFile(join(c.eventsRoot,'events.json'),'unknown original');c.view();await screen.findByText('백업을 읽기 전용으로 표시합니다. 원본을 덮어쓰지 않습니다.');expect((within(screen.getByRole('dialog',{name:'독립 로컬 일정'})).getByRole('button',{name:'일정 추가'}) as HTMLButtonElement).disabled).toBe(true);expect(c.api.save).not.toHaveBeenCalled();expect(await readFile(join(c.eventsRoot,'events.json'),'utf8')).toBe('unknown original');
 });
 
 // These workflow tests supply decisions directly; work-confirmation.test covers the modal itself.

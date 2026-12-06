@@ -2,6 +2,7 @@ name: beta16 general release candidate review
 on:
   push:
     branches: [release/beta16-general-no-google]
+    paths: [electron-p0/**, src/**, scripts/release/beta16-general-*, .github/workflows/desktop-starter-preset-qa.yml]
 permissions:
   contents: read
   actions: read
@@ -30,3 +31,80 @@ jobs:
           name: beta16-general-focused-${{ github.run_id }}
           path: artifacts/beta16-general/
           retention-days: 14
+
+  package-review:
+    needs: focused
+    runs-on: windows-2025
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      GH_TOKEN: ${{ github.token }}
+      BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Guardian and authenticated native reuse from original general candidate
+        run: pwsh -NoProfile -File scripts/release/beta16-general-prepare.ps1
+      - name: Build general Electron with BOGUNON public configuration and no Calendar OAuth input
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          npm run electron:p0:build
+          if($LASTEXITCODE){throw 'Type/build failed'}
+          if(git status --porcelain --untracked-files=no){throw 'Tracked source dirty'}
+      - name: Create private NSIS and Portable review candidates; never publish
+        run: |
+          npx --no-install electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
+          if($LASTEXITCODE){throw 'Packaging failed'}
+          node scripts/release/beta16-general-inspect.mjs
+          if($LASTEXITCODE){throw 'ASAR inspection failed'}
+      - name: Seal candidates before GUI checks
+        run: |
+          $ErrorActionPreference='Stop'
+          $out=Join-Path $env:RC_ROOT 'encrypted'
+          New-Item -ItemType Directory $out|Out-Null
+          $files=@(Get-ChildItem release-electron-p0 -File -Filter '*.exe')
+          if($files.Count -ne 2){throw 'Expected NSIS and Portable'}
+          $rows=@($files|ForEach-Object{@{file=$_.Name;bytes=$_.Length;sha256=(Get-FileHash $_.FullName).Hash;authenticode=[string](Get-AuthenticodeSignature $_.FullName).Status}})
+          $zip=Join-Path $env:RC_PRIVATE 'new-candidates.zip'
+          Compress-Archive -LiteralPath $files.FullName -DestinationPath $zip
+          node scripts/qa/google-oauth-product-final-01.mjs seal $zip "$out/candidates.zip.bogc"
+          if($LASTEXITCODE){throw 'Candidate sealing failed'}
+          @{sourceSha=$env:GITHUB_SHA;googleCalendar='EXCLUDED';finance='INCLUDED';files=$rows;zipSha256=(Get-FileHash $zip).Hash;cipherSha256=(Get-FileHash "$out/candidates.zip.bogc").Hash;publish=$false;liveGoogle='NOT RUN: excluded';realWindowsGui='see separate evidence'}|ConvertTo-Json -Depth 6|Set-Content "$out/CANDIDATES.json"
+          Copy-Item "$out/CANDIDATES.json" "$env:RC_EVIDENCE/CANDIDATES.json"
+          (Get-FileHash "$out/candidates.zip.bogc").Hash+'  candidates.zip.bogc'|Set-Content "$out/SHA256SUMS.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: beta16-general-encrypted-${{ github.run_id }}
+          path: ${{ env.RC_ROOT }}/encrypted/
+          retention-days: 14
+          if-no-files-found: error
+      - name: Actual packaged Windows first-run, widget, Dock, restart and profile QA
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ''
+          GH_TOKEN: ''
+        run: |
+          node scripts/release/beta16-general-gui.mjs
+          if($LASTEXITCODE){throw 'GUI review needs attention'}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: beta16-general-windows-evidence-${{ github.run_id }}
+          path: ${{ env.RC_EVIDENCE }}/
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Remove only generated private runner files
+        if: always()
+        run: |
+          if($env:RC_PRIVATE -and (Test-Path -LiteralPath $env:RC_PRIVATE)){Remove-Item -LiteralPath $env:RC_PRIVATE -Recurse -Force}
