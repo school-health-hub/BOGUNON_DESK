@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {join} from 'node:path';
 
 const appRoot=join(process.cwd(),'build/electron-p0-app');
-const coreIds=['widget-clock','widget-today-summary','widget-quick-memo'] as const;
+const coreIds=['widget-clock','widget-today-summary','widget-today-tasks','widget-monthly-calendar'] as const;
 
 async function palettePages(app:ElectronApplication):Promise<readonly Page[]>{
   await expect.poll(()=>app.windows().filter(page=>page.url().includes('/renderer/palette/')).length).toBeGreaterThanOrEqual(2);
@@ -27,10 +27,9 @@ test('new Desktop Palette profiles leave desktop space open and preserve monitor
     const primary=pages[primaryIndex];
     const visibleIds=await primary.locator('[data-widget-type]').evaluateAll(elements=>elements.map(element=>`widget-${element.getAttribute('data-widget-type')}`));
     expect(new Set(visibleIds)).toEqual(new Set(coreIds));
-    const occupiedRatio=await primary.locator('[data-widget-type]').evaluateAll(elements=>elements.reduce((area,element)=>{
-      const rect=element.getBoundingClientRect();return area+rect.width*rect.height;
-    },0)/(innerWidth*innerHeight));
-    expect(occupiedRatio).toBeLessThan(0.35);
+    const leftmostWidget=await primary.locator('[data-widget-type]').evaluateAll(elements=>
+      Math.min(...elements.map(element=>element.getBoundingClientRect().left))/innerWidth);
+    expect(leftmostWidget).toBeGreaterThan(0.25);
 
     await primary.getByRole('button',{name:'위젯 편집'}).click();
     const clock=primary.locator('[data-widget-type="clock"]');

@@ -5,17 +5,16 @@ import { FirstRunOnboarding } from '../renderer/FirstRunOnboarding';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-it('explains the workspace, keeps account connection optional, and saves the selected start mode', async () => {
+it('explains the workspace, keeps account connection optional, and starts in the Palette', async () => {
   const complete = vi.fn(async () => {});
   render(<><button type="button">원래 버튼</button><FirstRunOnboarding onComplete={complete}/></>);
   expect(screen.getByRole('dialog', { name: 'BOGUNON DESK 시작 안내' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '다음' }));
-  fireEvent.click(screen.getByRole('button', { name: /^Workspace/ }));
   fireEvent.click(screen.getByRole('button', { name: '다음' }));
   expect(screen.getByText(/계정 연결은 선택 사항/)).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '다음' }));
   fireEvent.click(screen.getByRole('button', { name: 'BOGUNON DESK 시작하기' }));
-  await waitFor(() => expect(complete).toHaveBeenCalledWith('window', false));
+  await waitFor(() => expect(complete).toHaveBeenCalledWith('palette', false));
 });
 
 it('opens account settings only by choice and keeps the dialog on save failure', async () => {
@@ -29,12 +28,12 @@ it('opens account settings only by choice and keeps the dialog on save failure',
   await screen.findByRole('alert');
   expect(screen.getByRole('dialog')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'BOGUNON DESK 시작하기' }));
-  await waitFor(() => expect(complete).toHaveBeenLastCalledWith('window', true));
+  await waitFor(() => expect(complete).toHaveBeenLastCalledWith('palette', true));
 });
 
-it('ESC opens the discoverable workspace instead of leaving a bare palette', async () => {
+it('ESC skips directly to the Palette', async () => {
   const complete = vi.fn(async () => {});
   render(<FirstRunOnboarding onComplete={complete}/>);
   fireEvent.keyDown(document, { key: 'Escape' });
-  await waitFor(() => expect(complete).toHaveBeenCalledWith('window', false));
+  await waitFor(() => expect(complete).toHaveBeenCalledWith('palette', false));
 });

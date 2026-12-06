@@ -1,6 +1,6 @@
 ## Desktop Palette — open-space starter layout (2026-11-19)
 
-- A new Desktop Palette starts with 날짜·시계, 월간 실무일정, 오늘의 보건실, 오늘의 보건업무, 빠른 메모, and 빠른 실행, alongside the existing Dock. Other widgets remain available through 위젯 추가.
+- A new Desktop Palette groups 날짜·시계, 월간 실무일정, 오늘의 보건실, and 오늘의 보건업무 toward the right. The Dock provides access to 빠른 메모 and 업무 폴더. Other widgets remain available through 위젯 추가.
 - The starter cards fit the selected board work area in a seven-row grid with room for the edit controls and Dock. Card contents may scroll on short or scaled displays.
 - Automatic seeding applies only to a new Desktop Palette. Existing installations can select 기본 업무 배치 in edit mode and cancel to restore their previous layout.
 - Secondary monitors start empty and independently acquire widgets through the existing one-owner move/claim contract. Widget data remains shared; only monitor ownership and geometry are per-profile.

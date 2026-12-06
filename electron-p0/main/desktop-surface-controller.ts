@@ -45,7 +45,7 @@ export class DesktopSurfaceController{
   private toolHandoff:ToolHandoff|null=null;
   private toolRendererReady=false;
   private readonly workspaceHidden=()=>{this.clearSettingsHandoff();this.clearToolHandoff();};
-  private readonly topologyChanged=()=>{if(this.document.mode==='palette')void this.reconcile();};
+  private readonly topologyChanged=()=>{if(this.ports.onboardingComplete()&&this.document.mode==='palette')void this.reconcile();};
   constructor(private readonly ports:Ports){
     this.paletteUrl=ports.dev?new URL('palette/index.html',ports.dev).href:pathToFileURL(join(ports.renderer,'palette','index.html')).href;
     this.workspaceUrl=ports.dev??pathToFileURL(join(ports.renderer,'index.html')).href;
@@ -56,7 +56,7 @@ export class DesktopSurfaceController{
     ports.workspace.on('hide',this.workspaceHidden);
     this.registerIpc();
   }
-  async start():Promise<void>{this.document=await this.ports.mode.read();if(this.document.mode==='palette')await this.activatePalette();else this.activateWindow();}
+  async start():Promise<void>{this.document=await this.ports.mode.read();if(!this.ports.onboardingComplete())return;if(this.document.mode==='palette')await this.activatePalette();else this.activateWindow();}
   isPaletteMode():boolean{return this.document.mode==='palette';}
   isSettingsPresented():boolean{return this.settingsHandoff?.restore!==undefined;}
   isToolPresented():boolean{return this.toolHandoff?.restore!==undefined;}
@@ -199,7 +199,7 @@ export class DesktopSurfaceController{
     handle('set-interactive',(_event,args,entry)=>{if(args.length!==1||typeof args[0]!=='boolean')throw new Error('Invalid input mode');entry.lifecycle.setInteractive(args[0]);});
     handle('open-workspace',(_event,args)=>{if(args.length)throw new Error('Invalid arguments');if(this.settingsHandoff){this.ports.workspace.webContents.send('p0:settings:close-requested',true);return;}if(this.toolHandoff){this.ports.workspace.webContents.send('p0:tool:close-requested');return;}this.ports.workspace.show();this.ports.workspace.focus();});
     handle('open-settings',(_event,args,entry)=>{if(args.length>1||args.length===1&&args[0]!=='onlineHealthRoom')throw new Error('Invalid arguments');if(!this.ports.onboardingComplete())return;if(this.settingsHandoff){if(this.settingsHandoff.restore)this.presentSettings();return;}const returnToPalette=!this.ports.workspace.isVisible();this.settingsHandoff={returnToPalette,displayId:entry.displayId};this.setSettingsActive(true);this.ports.workspace.webContents.send('p0:open-settings',returnToPalette,args[0]);});
-    ipcMain.handle('p0:settings:ready',(event,...args:unknown[])=>{assertSender(event,this.ports.workspace.webContents,this.workspaceUrl);if(args.length)throw new Error('Invalid settings request');if(!this.settingsHandoff){this.settingsHandoff={returnToPalette:false};if(this.document.mode==='palette')this.setSettingsActive(true);}this.presentSettings();});
+    ipcMain.handle('p0:settings:ready',(event,...args:unknown[])=>{assertSender(event,this.ports.workspace.webContents,this.workspaceUrl);if(args.length)throw new Error('Invalid settings request');if(!this.settingsHandoff){this.settingsHandoff={returnToPalette:this.isPaletteMode()&&!this.ports.workspace.isVisible()};if(this.isPaletteMode())this.setSettingsActive(true);}this.presentSettings();});
     ipcMain.handle('p0:settings:dismissed',(event,...args:unknown[])=>{assertSender(event,this.ports.workspace.webContents,this.workspaceUrl);if(args.length!==1||typeof args[0]!=='boolean')throw new Error('Invalid settings request');const returnToPalette=this.settingsHandoff?.returnToPalette??false;if(returnToPalette&&!args[0]&&this.document.mode==='palette')this.ports.workspace.hide();this.clearSettingsHandoff();});
     handle('open-tool',(_event,args,entry)=>{if(args.length!==1||!paletteTools.includes(args[0] as PaletteToolId))throw new Error('Invalid Palette tool');this.openTool(args[0] as PaletteToolId,entry);});
     ipcMain.handle('p0:tool:renderer-ready',(event,...args:unknown[])=>{assertSender(event,this.ports.workspace.webContents,this.workspaceUrl);if(args.length)throw new Error('Invalid tool ready request');this.toolRendererReady=true;if(this.toolHandoff)this.ports.workspace.webContents.send('p0:open-tool',this.toolHandoff.tool,true);});

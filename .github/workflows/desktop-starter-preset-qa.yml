@@ -2,7 +2,9 @@ name: Desktop starter preset Windows QA candidate
 on:
   push:
     branches: [codex/desktop-starter-preset]
-    paths: [.github/workflows/desktop-starter-preset-qa.yml]
+    paths:
+      - .github/workflows/desktop-starter-preset-qa.yml
+      - electron-p0/**
 
 permissions:
   contents: read
@@ -14,7 +16,7 @@ jobs:
     timeout-minutes: 60
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      PRODUCT_SHA: be8bdee5822a68060d268afe96cf20b4a2a83e56
+      PRODUCT_SHA: ${{ github.sha }}
     defaults:
       run:
         shell: pwsh
@@ -22,12 +24,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: be8bdee5822a68060d268afe96cf20b4a2a83e56
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Test the startup guide, preset, and Dock memo behavior
+        run: npx --no-install vitest run electron-p0/tests/onboarding.test.tsx electron-p0/tests/onboarding-store.test.ts electron-p0/tests/desktop-surface-mode.test.ts electron-p0/tests/desktop-palette-lifecycle.test.ts electron-p0/tests/palette-ux-layout.test.ts electron-p0/tests/quick-memo-surface.test.tsx --no-file-parallelism --maxWorkers=1
       - name: Package isolated x64 Portable without publishing
         run: npm run electron:p0:package:win:internal
       - name: Record immutable source and seal the Portable
@@ -52,3 +56,7 @@ jobs:
           path: ${{ runner.temp }}/starter-export/
           retention-days: 7
           if-no-files-found: error
+      - name: Exercise first launch and profile upgrade in Electron
+        env:
+          UX_ONBOARDING_QA_TEMP: ${{ runner.temp }}/starter-onboarding-qa
+        run: npm run electron:p0:test:e2e -- ux-onboarding-01.e2e.ts

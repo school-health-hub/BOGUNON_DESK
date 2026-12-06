@@ -463,7 +463,16 @@ else {
   });
   ipcMain.handle('p0:desktop-surface:read',(event,...args:unknown[])=>{assertSender(event,window.webContents,url);if(args.length)throw Error('Invalid Desktop Surface request');return desktopSurface.read();});
   ipcMain.handle('p0:desktop-surface:place-board',(event,placement:unknown)=>{assertSender(event,window.webContents,url);return desktopSurface.placeBoard(parseBoardPlacement(placement));});
-  ipcMain.handle('p0:onboarding:complete',async(event,mode:unknown,...args:unknown[])=>{assertSender(event,window.webContents,url);if(args.length||mode!=='window'&&mode!=='palette')throw Error('Invalid onboarding choice');await desktopSurface.setMode(mode);await onboardingStore.write(true);onboardingComplete=true;});
+  ipcMain.handle('p0:onboarding:complete',async(event,mode:unknown,...args:unknown[])=>{
+    assertSender(event,window.webContents,url);
+    if(args.length||mode!=='palette'||onboardingComplete)throw Error('Invalid onboarding choice');
+    await desktopSurface.setMode(mode);
+    try{await onboardingStore.write(true);}catch(error){window.show();window.focus();throw error;}
+    window.setBounds(fitBounds(desktop.bounds,screen.getAllDisplays().map(d=>d.workArea)));
+    window.setMenuBarVisibility(true);
+    if(desktop.maximized)window.maximize();
+    onboardingComplete=true;
+  });
   ipcMain.handle('p0:desktop-surface:write',async(event,mode:unknown,...args:unknown[])=>{assertSender(event,window.webContents,url);if(args.length||mode!=='window'&&mode!=='palette')throw Error('Invalid Desktop Surface mode');return desktopSurface.setMode(mode);});
   for(const [action,handler] of Object.entries(createPurchaseSettingsHandlers(window.webContents,url,purchaseSettingsStore)))ipcMain.handle(`p2:purchase:settings:${action}`,handler);
   const officialService=new OfficialDocumentService(app.isPackaged?join(process.resourcesPath,'official-document-cli',process.platform==='win32'?'official-document-cli.exe':'official-document-cli'):join(app.getAppPath(),'../../tools/official-document-cli/target/debug',process.platform==='win32'?'official-document-cli.exe':'official-document-cli'),join(userData,'work-data','official-import-tmp'));
@@ -624,7 +633,7 @@ else {
     try{await desktopStore.write(desktop);return true;}
     catch{desktop.closeBehavior='quit';refreshMenu();return false;}
   };
-  const capture=()=>{if(!window.isDestroyed()&&!window.isMinimized()&&!desktopSurface.isSettingsPresented()&&!desktopSurface.isToolPresented()){desktop.bounds=fitBounds(window.getNormalBounds(),screen.getAllDisplays().map(d=>d.workArea));desktop.maximized=window.isMaximized();}};
+  const capture=()=>{if(onboardingComplete&&!window.isDestroyed()&&!window.isMinimized()&&!desktopSurface.isSettingsPresented()&&!desktopSurface.isToolPresented()){desktop.bounds=fitBounds(window.getNormalBounds(),screen.getAllDisplays().map(d=>d.workArea));desktop.maximized=window.isMaximized();}};
   const storeBackup=STORE_BUILD?new StoreBackupService({
     root:userData,protectedRoots:[userData,join(app.getPath('home'),'AppData')],
     chooseExport:async()=>{const r=await dialog.showSaveDialog(window,{title:'Store 암호화 백업 내보내기',defaultPath:'BOGUNON-DESK.bogbackup',filters:[{name:'BOGUNON 암호화 백업',extensions:['bogbackup']}],properties:['dontAddToRecent']});return r.canceled?undefined:r.filePath;},
@@ -677,7 +686,7 @@ else {
   const adjust=()=>{const bounds=fitBounds(window.getNormalBounds(),screen.getAllDisplays().map(d=>d.workArea));window.setBounds(bounds);changed();};
   screen.on('display-added',adjust);screen.on('display-removed',adjust);screen.on('display-metrics-changed',adjust);
   app.on('second-instance',show);
-  window.once('ready-to-show',()=>{if(desktop.maximized)window.maximize();if(!desktopSurface.isPaletteMode())window.show();});
+  window.once('ready-to-show',()=>{if(!onboardingComplete)return;if(desktop.maximized)window.maximize();if(!desktopSurface.isPaletteMode())window.show();});
   window.on('close',event=>{if(quitting)return;event.preventDefault();if(desktopSurface.isSettingsPresented()){window.webContents.send('p0:settings:close-requested');return;}if(desktopSurface.isToolPresented()){window.webContents.send('p0:tool:close-requested');return;}if(desktopSurface.isPaletteMode()){capture();window.hide();void persist().then(ok=>{if(!ok)show();});}else if(desktop.closeBehavior==='tray'&&tray){capture();window.hide();void persist().then(ok=>{if(!ok)show();});}else requestQuit();});
   app.on('before-quit',event=>{if(!quitting){event.preventDefault();requestQuit();}});
   if(process.platform==='win32'){
@@ -691,7 +700,13 @@ else {
   app.on('window-all-closed',quit);
   await window.loadURL(url);
   await desktopSurface.start().catch(()=>{if(!window.isDestroyed()){window.show();window.focus();}});
-  if(!onboardingComplete&&!window.isDestroyed()){window.show();window.focus();}
+  if(!onboardingComplete&&!window.isDestroyed()){
+    const area=screen.getPrimaryDisplay().workArea;
+    const width=Math.min(720,area.width),height=Math.min(650,area.height);
+    window.setBounds({x:area.x+Math.floor((area.width-width)/2),y:area.y+Math.floor((area.height-height)/2),width,height});
+    window.setMenuBarVisibility(false);
+    window.show();window.focus();
+  }
   if(updates.status().phase==='idle')setTimeout(()=>{if(!quitting)void updates.check();},30000).unref();
   }).catch((error: unknown)=>{ console.error('Electron P0 startup failed:', error instanceof Error ? error.message : 'unknown'); app.exit(1); });
 }

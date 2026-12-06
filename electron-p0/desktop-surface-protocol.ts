@@ -1,10 +1,8 @@
 export const paletteStarterGeometry = {
-  'widget-clock': {x:0,y:0,w:3,h:2},
-  'widget-today-summary': {x:3,y:0,w:4,h:2},
-  'widget-today-tasks': {x:7,y:0,w:5,h:2},
-  'widget-monthly-calendar': {x:0,y:2,w:7,h:5},
-  'widget-quick-memo': {x:7,y:2,w:5,h:2},
-  'widget-quick-launcher': {x:7,y:4,w:5,h:3},
+  'widget-clock': {x:9,y:0,w:3,h:2},
+  'widget-today-summary': {x:4,y:0,w:5,h:2},
+  'widget-today-tasks': {x:9,y:2,w:3,h:3},
+  'widget-monthly-calendar': {x:4,y:2,w:5,h:5},
 } as const;
 
 export const paletteStarterWidgetIds = Object.keys(paletteStarterGeometry);
