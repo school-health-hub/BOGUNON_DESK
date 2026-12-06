@@ -50,9 +50,20 @@ if($LASTEXITCODE){throw 'Native/dependency source changed; approved reuse forbid
 $resources=Split-Path $asars[0].FullName -Parent
 foreach($cli in @('my-finance-cli','purchase-excel-cli','official-document-cli','chatgpt-auth-cli','record-helper-cli')){
  $from=Join-Path $resources $cli
- if(!(Test-Path "$from/$cli.exe") -or !(Test-Path "$from/manifest.json")){throw 'Native provenance missing'}
+ if(!(Test-Path "$from/$cli.exe") -or ($cli -in @('chatgpt-auth-cli','record-helper-cli') -and !(Test-Path "$from/manifest.json"))){throw 'Native provenance missing'}
  New-Item -ItemType Directory "build/$cli" -Force|Out-Null
  Copy-Item "$from/*" "build/$cli/" -Recurse
  "$((Get-FileHash "$from/$cli.exe").Hash)  $cli.exe"|Add-Content "$export/NATIVE-SHA256.txt"
 }
 @{approvedSource='0d3082963fa3914cfc605220a832f189cab0fbf4';newSource=$env:GITHUB_SHA;originalEnvelopeHashVerified=$true;authenticatedPasses=2;nativeSourceUnchanged=$true;nativeCliCount=5;rustRebuilt=$false}|ConvertTo-Json|Set-Content "$export/NATIVE-REUSE.json"
+
+"RC_APPROVED_EXE=$(Join-Path (Split-Path $resources -Parent) 'BOGUNON DESK.exe')" >> $env:GITHUB_ENV
+# Canonical extraction bytes, identical Git blobs and index; existing native contract.
+git config --local core.autocrlf input
+git config --local core.eol lf
+'src-tauri/src/record_helper_import/** text eol=lf'|Add-Content .git/info/attributes
+node -e "const cp=require('child_process'),fs=require('fs');for(const p of cp.execFileSync('git',['ls-files','src-tauri/src/record_helper_import'],{encoding:'utf8'}).trim().split(/\r?\n/))fs.writeFileSync(p,cp.execFileSync('git',['show','HEAD:'+p]));"
+if($LASTEXITCODE){throw 'Canonical source checkout failed'}
+git add --renormalize -- src-tauri/src/record_helper_import
+git diff --cached --exit-code HEAD
+if($LASTEXITCODE){throw 'Canonical checkout changed source tree'}

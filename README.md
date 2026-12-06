@@ -2,9 +2,9 @@
 
 현재 공개 다운로드는 [GitHub Releases](https://github.com/school-health-hub/BOGUNON_DESK/releases)에서 **실제로 게시된 버전**을 선택하세요. 이 준비 시점의 최신 공개본은 2.0.0-beta.15 사전 릴리스이며 안정판 latest 링크는 제공하지 않습니다.
 
-beta.16 일반판(NSIS/Portable, MY FINANCE 포함)은 공개 승인 전 후보입니다. [설치 안내](docs/release/beta16/INSTALL-KO.md) · [Release Notes 후보](docs/release/beta16/RELEASE-NOTES.md). 아래 기존 0.2.1/Tauri 설명은 과거 개발 안내이며 최신 Electron 제품 버전과 혼동하지 마세요.
+beta.16 일반판(NSIS/Portable, MY FINANCE 포함)은 공개 승인 전 후보입니다. [설치 안내](docs/release/beta16-general/INSTALL-KO.md) · [Release Notes 후보](docs/release/beta16-general/RELEASE-NOTES.md). 아래 기존 0.2.1/Tauri 설명은 과거 개발 안내이며 최신 Electron 제품 버전과 혼동하지 마세요.
 
-Windows Authenticode 미서명 상태와 Google 공개 OAuth/자동 업데이트의 남은 조건은 후보 문서에 명시합니다. 보안 설정 비활성화나 QA 인증서 등록을 요구하지 않습니다.
+새 일반판 후보는 Google Calendar를 제외하며 MY FINANCE, DESK 로컬/BOGUNON 일정 및 Desktop Starter Preset을 유지합니다. Google Calendar는 최종 승인·일반 사용자 검증 후 후속 업데이트 예정입니다. 기존 OAuth 심사 후보와 Draft 파일은 보존합니다. Windows Authenticode 미서명 및 자동 업데이트의 남은 조건은 후보 문서에 명시합니다. 보안 설정 비활성화나 QA 인증서 등록을 요구하지 않습니다.
 
 ---
 

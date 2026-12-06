@@ -13,7 +13,7 @@ const env={};for(const key of ['PATH','SystemRoot','WINDIR','COMSPEC','PATHEXT',
 for(const name of ['appdata','localappdata','temp'])await mkdir(join(root,name));
 Object.assign(env,{APPDATA:join(root,'appdata'),LOCALAPPDATA:join(root,'localappdata'),TEMP:join(root,'temp'),TMP:join(root,'temp'),RUNNER_TEMP:root,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:profile,ELECTRON_P0_DEV_URL:'',NODE_ENV:'production'});
 const exe=resolve('release-electron-p0/win-unpacked/BOGUNON DESK.exe');
-const launch=async()=>{app=await _electron.launch({executablePath:exe,env:{...env,ELECTRON_P0_TEST_RUN:id},chromiumSandbox:true,timeout:60000});page=await app.firstWindow();};
+const launch=async(executable=exe)=>{app=await _electron.launch({executablePath:executable,env:{...env,ELECTRON_P0_TEST_RUN:id},chromiumSandbox:true,timeout:60000});page=await app.firstWindow();};
 const close=async()=>{if(app){await app.close();app=null;}};
 const shot=async(p,name)=>p.screenshot({path:join(out,name+'.png')});
 const step=async(name,fn)=>{try{await fn();report.steps.push({name,result:'PASS'});}catch(e){report.steps.push({name,result:'FAIL',detail:String(e.message).slice(0,600)});if(page&&!page.isClosed())await shot(page,'failure-'+name).catch(()=>{});}console.log(JSON.stringify(report.steps.at(-1)));};
@@ -74,6 +74,20 @@ try{
   expect(moved).not.toEqual(saved);saved=moved;
   await shot(palette,'06-saved-widget-move');
  });
+
+ await step('local-calendar-and-destination-separation',async()=>{
+  await app.evaluate(({BrowserWindow})=>{for(const w of BrowserWindow.getAllWindows().filter(w=>w.webContents.getURL().includes('/palette/'))){w.unmaximize();w.setBounds({x:0,y:0,width:1280,height:800});}});
+  await palette.getByRole('button',{name:/^\\d{4}년 \\d+월 \\d+일 일정 추가$/}).first().click();
+  await palette.getByRole('button',{name:'일정 추가',exact:true}).click();
+  await expect(palette.getByRole('button',{name:'DESK 로컬 일정',exact:true})).toBeVisible();
+  await expect(palette.getByRole('button',{name:'BOGUNON 온라인 일정',exact:true})).toBeVisible();
+  await expect(palette.getByRole('button',{name:'Google Calendar 일정',exact:true})).toHaveCount(0);
+  await palette.getByLabel('일정 제목',{exact:true}).fill('beta16 일반판 합성 로컬 일정');
+  await shot(palette,'06-local-bogunon-targets-no-google');
+  await palette.getByRole('button',{name:'일정 저장',exact:true}).click();
+  await expect.poll(async()=>JSON.stringify(await palette.evaluate(()=>window.electronPaletteCalendarEvents.load()))).toContain('beta16 일반판 합성 로컬 일정');
+  await palette.keyboard.press('Escape');
+ });
  await close();
  const data=join(profile,'test-runs',id,'user-data');
  const sentinel=join(data,'work-data','google-calendar','credentials.bin');await mkdir(join(data,'work-data','google-calendar','cache'),{recursive:true});await writeFile(sentinel,'synthetic opaque credential sentinel, never a real token');
@@ -87,18 +101,27 @@ try{
   await shot(palette,'07-restarted-layout');
  });
  await close();
- const previous=id;id=randomUUID();
+
+ id=randomUUID();
  const legacy=join(profile,'test-runs',id,'user-data','poc-settings');await mkdir(legacy,{recursive:true});
- await cp(join(profile,'test-runs',previous,'user-data','poc-settings'),legacy,{recursive:true});
- // Existing supported profile without the onboarding marker must not be reset.
- const {unlink}=await import('node:fs/promises');await unlink(join(legacy,'onboarding.json'));
+ await writeFile(join(legacy,'onboarding.json'),JSON.stringify({version:1,completed:true}));
+ await step('create-prior-version-synthetic-profile',async()=>{
+  await launch(process.env.RC_APPROVED_EXE);
+  const info=await page.evaluate(()=>window.electronP0.info());
+  expect(info.sourceSha).toBe('0d3082963fa3914cfc605220a832f189cab0fbf4');
+  await page.evaluate(()=>window.electronP0.desktopSurface.write('palette'));
+  await findPalette();
+  const old=await palette.evaluate(()=>window.electronPalette.readSurface());saved=geometry(old);
+  expect(saved.length).toBeGreaterThan(0);
+  await close();
+ });
  const layout=await readFile(join(legacy,'layout.json'));
  await launch();await findPalette();
  await step('existing-profile-upgrade',async()=>{
   await expect(page.getByRole('dialog',{name:'BOGUNON DESK 시작 안내'})).toHaveCount(0);
   expect(await readFile(join(legacy,'layout.json'))).toEqual(layout);
   expect(geometry(await palette.evaluate(()=>window.electronPalette.readSurface()))).toEqual(saved);
-  await shot(palette,'08-existing-profile-preserved');
+  await shot(palette,'08-prior-version-profile-preserved');
  });
 }catch(e){report.launchError=String(e.message).slice(0,1000);process.exitCode=1;}
 finally{

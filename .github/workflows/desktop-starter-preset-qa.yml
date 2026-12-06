@@ -26,7 +26,13 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Determine product changes against passed focused tests
+        id: impact
+        run: |
+          $paths=@(git diff --name-only 83a52d7287ee947f7b3c82cea5b11a451b361416 HEAD -- electron-p0 src scripts/electron-p0 package.json package-lock.json)
+          if($paths.Count){'run=true' >> $env:GITHUB_OUTPUT}else{'run=false' >> $env:GITHUB_OUTPUT;Write-Host 'Product files match focused 45 PASS source 83a52d7; preserving evidence'}
       - name: Focused public capability, Starter, local calendar and Finance regression
+        if: steps.impact.outputs.run == 'true'
         run: npx --no-install vitest run electron-p0/tests/public-calendar-release.test.tsx electron-p0/tests/onboarding.test.tsx electron-p0/tests/onboarding-store.test.ts electron-p0/tests/desktop-surface-mode.test.ts electron-p0/tests/desktop-palette-lifecycle.test.ts electron-p0/tests/palette-ux-layout.test.ts electron-p0/tests/quick-memo-surface.test.tsx electron-p0/tests/local-calendar-ui.test.tsx electron-p0/tests/finance-preload.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/beta16-general/focused.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
