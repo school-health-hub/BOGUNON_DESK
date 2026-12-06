@@ -58,6 +58,12 @@ try{
   }
   await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().includes('/palette/'))?.maximize());
   await shot(palette,'05-palette-maximized');
+  for(const zoom of [1,1.25,1.5]){
+   await app.evaluate(({BrowserWindow},factor)=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().includes('/palette/'))?.webContents.setZoomFactor(factor),zoom);
+   const dock=await palette.locator('.palette-dock-region').boundingBox();expect(dock).not.toBeNull();
+   await shot(palette,'05-content-zoom-'+zoom);
+  }
+  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().includes('/palette/'))?.webContents.setZoomFactor(1));
  });
  await step('edit-cancel-save-and-dock',async()=>{
   await palette.getByRole('button',{name:'위젯 편집',exact:true}).click();
@@ -69,6 +75,10 @@ try{
   const handle=clock.getByRole('button',{name:'날짜·시계 이동'});
   const box=await handle.boundingBox();if(!box)throw Error('Drag handle absent');
   await palette.mouse.move(box.x+box.width/2,box.y+box.height/2);await palette.mouse.down();await palette.mouse.move(box.x-120,box.y+75,{steps:10});await palette.mouse.up();
+  const resize=await clock.locator('.react-resizable-handle-se').boundingBox();if(!resize)throw Error('Resize handle absent');
+  const beforeWidth=(await clock.boundingBox()).width;
+  await palette.mouse.move(resize.x+resize.width/2,resize.y+resize.height/2);await palette.mouse.down();await palette.mouse.move(resize.x+100,resize.y+45,{steps:10});await palette.mouse.up();
+  await expect.poll(async()=>Math.round((await clock.boundingBox()).width)).not.toBe(Math.round(beforeWidth));
   await palette.getByRole('button',{name:'완료',exact:true}).click();
   const moved=geometry(await palette.evaluate(()=>window.electronPalette.readSurface()));
   expect(moved).not.toEqual(saved);saved=moved;
@@ -77,7 +87,7 @@ try{
 
  await step('local-calendar-and-destination-separation',async()=>{
   await app.evaluate(({BrowserWindow})=>{for(const w of BrowserWindow.getAllWindows().filter(w=>w.webContents.getURL().includes('/palette/'))){w.unmaximize();w.setBounds({x:0,y:0,width:1280,height:800});}});
-  await palette.getByRole('button',{name:/^\\d{4}년 \\d+월 \\d+일 일정 추가$/}).first().click();
+  await palette.locator('.calendar-cell button[aria-label$="일정 추가"]').first().click();
   await palette.getByRole('button',{name:'일정 추가',exact:true}).click();
   await expect(palette.getByRole('button',{name:'DESK 로컬 일정',exact:true})).toBeVisible();
   await expect(palette.getByRole('button',{name:'BOGUNON 온라인 일정',exact:true})).toBeVisible();
