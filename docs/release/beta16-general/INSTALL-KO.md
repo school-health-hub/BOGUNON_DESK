@@ -8,12 +8,12 @@
 - 실행 파일을 받았다면 게시된 정확한 파일명·크기·SHA-256을 대조하세요. 다른 Source의 과거 해시를 적용하지 마세요.
 
 ## 정확한 검수 후보
-제품 Source: `7d3a67acd998ceae0661e7ef77af7d28d9d051a9`.
+제품 Source: `76628e322b3faea35b2028aed43aee6b924c9b02`.
 
 | 파일 | 크기(bytes) | SHA-256 |
 |---|---:|---|
-| BOGUNON-DESK-2.0.0-beta.16-win-x64.exe | 196088396 | `8B6F4E779BC187E3AF6AE408BE97A5A6467CFFE2A217327006D3BA2254226355` |
-| BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe | 214988678 | `684174A2B1EB74DDFA860EE3DDF75B77327D10AF6DA80E0997F8C56A2453CAAD` |
+| BOGUNON-DESK-2.0.0-beta.16-win-x64.exe | 196100058 | `936BF3BD4851F0A4F2C2141BAB890DFA15EFD09E6A51426E203C423C4AA3A5FE` |
+| BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe | 214990628 | `637906AA23F9F508FEA47680D40C848F8A384F13007A5075F2B3E3D81022B60B` |
 
 ## Windows 보안 및 기관 PC
 이 후보는 Authenticode 미서명 상태입니다. Windows SmartScreen이나 학교·기관의 보안 정책이 실행을 차단할 수 있습니다. 출처를 확인할 수 없거나 정책상 허용되지 않으면 실행을 중단하고 관리자에게 문의하세요. 백신 비활성화·보안 정책 우회·무조건 실행은 권하지 않습니다.
@@ -31,3 +31,6 @@ NSIS의 기존 제거 설정은 사용자 데이터 자동 삭제를 비활성�
 
 문제 신고: https://github.com/school-health-hub/BOGUNON_DESK/issues
 공개 이슈에는 학생·교직원 정보, 계정·토큰, 업무 원문을 첨부하지 마세요.
+
+
+최종03 검수: 신규 Bento 업무 홈, 독립 할 일 팝업, 완료 업무 표시, 종일 일정 연속 등록과 날짜 목록 복귀를 포함합니다. 초기 흰 프레임 및 작은 작업영역 배치 문제는 남아 있어 **공개 HOLD**입니다. 기존 Draft 파일 교체는 승인 후에만 합니다.

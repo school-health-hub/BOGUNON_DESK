@@ -2,12 +2,12 @@
 2026-12-07 기준, 이 문서는 새로운 일반판 검수 후보용입니다. 기존 Draft Release의 첨부 파일·태그·latest·업데이트 피드는 교체하지 않습니다.
 
 ## 검수 파일
-제품 Source: `7d3a67acd998ceae0661e7ef77af7d28d9d051a9`. 공개 전 최종 승인 대상입니다.
+제품 Source: `76628e322b3faea35b2028aed43aee6b924c9b02`. 공개 전 최종 승인 대상입니다.
 
 | 파일 | 크기(bytes) | SHA-256 |
 |---|---:|---|
-| BOGUNON-DESK-2.0.0-beta.16-win-x64.exe | 196088396 | `8B6F4E779BC187E3AF6AE408BE97A5A6467CFFE2A217327006D3BA2254226355` |
-| BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe | 214988678 | `684174A2B1EB74DDFA860EE3DDF75B77327D10AF6DA80E0997F8C56A2453CAAD` |
+| BOGUNON-DESK-2.0.0-beta.16-win-x64.exe | 196100058 | `936BF3BD4851F0A4F2C2141BAB890DFA15EFD09E6A51426E203C423C4AA3A5FE` |
+| BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe | 214990628 | `637906AA23F9F508FEA47680D40C848F8A384F13007A5075F2B3E3D81022B60B` |
 
 ## 제공 기능
 - 기존 공문작업실, 품의 도우미, 생기부 도우미, 보건소식지, 교육영상 Finder와 개인 Inventory.
@@ -33,3 +33,6 @@ SCHOOL WORKSPACE의 일반 사용자 운영 기능은 계속 CLOSED이며 현재
 서명된 자동 업데이트를 이번 공개 경로로 보장하지 않습니다. 기존 피드는 유지하고 승인 후 수동 다운로드·설치 방식으로 안내합니다.
 
 설치 방법은 [INSTALL-KO.md](INSTALL-KO.md)를 확인하세요.
+
+
+최종03 검수: 신규 Bento 업무 홈, 독립 할 일 팝업, 완료 업무 표시, 종일 일정 연속 등록과 날짜 목록 복귀를 포함합니다. 초기 흰 프레임 및 작은 작업영역 배치 문제는 남아 있어 **공개 HOLD**입니다. 기존 Draft 파일 교체는 승인 후에만 합니다.
