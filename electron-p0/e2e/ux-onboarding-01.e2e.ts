@@ -83,7 +83,7 @@ test('first-run guide, account review, and repeat launch stay within an isolated
     const tools = workspacePage.getByRole('region', { name: '빠른 업무 시작' });
     await expect(tools.getByRole('button', { name: '전체 업무 도구' })).toBeVisible();
     await expect.poll(() => workspacePage.evaluate(async () =>
-      (await window.electronGoogleCalendar.status()).phase,
+      (await window.electronGoogleCalendar?.status())?.phase,
     )).toBe('unavailable');
     await workspacePage.screenshot({ path: join(evidence, 'dock-home-workspace.png') });
     await tools.getByRole('button', { name: '빠른 메모', exact: true }).click();
