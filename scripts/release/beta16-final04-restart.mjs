@@ -8,7 +8,7 @@ import pngjs from 'pngjs';
 const {PNG}=pngjs,root=process.env.RC_PRIVATE,out=process.env.RC_EVIDENCE,exe=process.env.RC_GUI_EXE,profile=join(root,'profile');
 for(const p of [profile,join(root,'appdata'),join(root,'local'),join(root,'temp')])await mkdir(p,{recursive:true});
 const env={};for(const k of ['PATH','SystemRoot','WINDIR','COMSPEC','PATHEXT','USERPROFILE','HOMEDRIVE','HOMEPATH'])if(process.env[k])env[k]=process.env[k];
-Object.assign(env,{APPDATA:join(root,'appdata'),LOCALAPPDATA:join(root,'local'),TEMP:join(root,'temp'),TMP:join(root,'temp'),ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:profile,ELECTRON_P0_TEST_RUN:randomUUID(),NODE_ENV:'production'});
+Object.assign(env,{RUNNER_TEMP:root,APPDATA:join(root,'appdata'),LOCALAPPDATA:join(root,'local'),TEMP:join(root,'temp'),TMP:join(root,'temp'),ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:profile,ELECTRON_P0_TEST_RUN:randomUUID(),NODE_ENV:'production'});
 const result={sourceSha:'a4166ede8be4e88d396350774891778ab0877c59',controllerSha:process.env.GITHUB_SHA,scope:'Same immutable final04 package; actual presented restart only',rebuilt:false,synthetic:true};
 let app,capture,done,dir;
 const launch=async()=>{app=await _electron.launch({executablePath:exe,args:[],env,chromiumSandbox:true,timeout:60000});return app.firstWindow();};
