@@ -1,3 +1,4 @@
+export const calendarPreviewDensity=(width:number,cellHeight:number)=>width<320?0:Math.max(0,Math.min(3,Math.floor((cellHeight-35)/14)));
 import { useEffect, useRef, useState } from "react";
 import { CalendarRange, ChevronLeft, ChevronRight, Link2, Settings2 } from "lucide-react";
 import { scheduleCategories, type ScheduleCategory } from "../types/dashboard";
@@ -64,8 +65,9 @@ export function CalendarWidget() {
     const observer = new ResizeObserver(([entry]) => {
       if (!entry) return;
       const {width,height} = entry.contentRect;
-      const rowHeight = (height-(node.firstElementChild?.getBoundingClientRect().height??20))/weekCount;
-      setDensity(width<320||rowHeight<40 ? 0 : rowHeight>=72 ? 3 : rowHeight>=57 ? 2 : 1);
+      const rowHeight = node.querySelector('.calendar-cell')?.getBoundingClientRect().height || (height-(node.firstElementChild?.getBoundingClientRect().height??20))/weekCount;
+      // Date row (18), gap/padding (3), and the +N row (14) remain visible.
+      setDensity(calendarPreviewDensity(width,rowHeight));
     });
     observer.observe(node);
     return () => observer.disconnect();

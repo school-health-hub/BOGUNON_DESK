@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { DesktopPanelProvider } from "../components/desktop/DesktopPanelContext";
 import { isSameLocalDate } from "../dashboard/dateSource";
 import type { WorkspaceCalendarEvent, WorkspaceDataState } from "../workspace-data/types";
-import { CalendarWidget, getCalendarDateKey, getCalendarEventPreview, getCalendarMonthCells, selectCalendarDate } from "./CalendarWidget";
+import { calendarPreviewDensity, CalendarWidget, getCalendarDateKey, getCalendarEventPreview, getCalendarMonthCells, selectCalendarDate } from "./CalendarWidget";
 
 const hooks = vi.hoisted(() => ({
   now: new Date(2026, 8, 22, 9, 0),
@@ -128,4 +128,12 @@ describe("calendar date Quick Add", () => {
     expect(html).toContain('title="일정 2 · 일정 3"');
     expect(html).toContain('aria-label="2개 일정 더 있음"');
   });
+});
+
+describe('calendar cell line budget',()=>{
+ it.each([[36,0],[48,0],[49,1],[62,1],[63,2],[76,2],[77,3]])('reserves date and overflow rows at %i px',(height,density)=>{
+  expect(calendarPreviewDensity(500,height)).toBe(density);
+  expect(18+3+(density+1)*14).toBeLessThanOrEqual(height);
+ });
+ it('uses the accessible overflow entry in narrow cells',()=>expect(calendarPreviewDensity(319,100)).toBe(0));
 });
