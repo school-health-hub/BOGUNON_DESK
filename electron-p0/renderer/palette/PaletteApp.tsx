@@ -75,7 +75,7 @@ export function PaletteApp(){
    switch(id){
     case 'home':
      if(calendarGuard.current&&!await calendarGuard.current())return;
-     setCalendar(null);setToolboxOpen(false);setMemoOpen(false);return;
+     setCalendar(null);setToolboxOpen(false);setMemoOpen(false);await open();return;
     case 'bogunon':
      if(!await bridge.openBogunon())setLinkNotice('BOGUNON 연결 설정을 확인해 주세요.');
      return;

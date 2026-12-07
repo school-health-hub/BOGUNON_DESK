@@ -98,6 +98,20 @@ try{
   await expect.poll(async()=>JSON.stringify(await palette.evaluate(()=>window.electronPaletteCalendarEvents.load()))).toContain('beta16 일반판 합성 로컬 일정');
   await palette.keyboard.press('Escape');
  });
+
+ await step('dock-home-existing-workspace-and-minimized-restore',async()=>{
+  const original=await app.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows().find(w=>!w.webContents.getURL().includes('/palette/'));return {id:w.id,visible:w.isVisible()};});
+  const home=palette.getByRole('navigation',{name:'주요 기능'}).getByRole('button',{name:'홈',exact:true});
+  await home.click();
+  await expect.poll(()=>app.evaluate(({BrowserWindow},id)=>BrowserWindow.fromId(id).isVisible(),original.id)).toBe(true);
+  await app.evaluate(({BrowserWindow},id)=>BrowserWindow.fromId(id).minimize(),original.id);
+  await expect.poll(()=>app.evaluate(({BrowserWindow},id)=>BrowserWindow.fromId(id).isMinimized(),original.id)).toBe(true);
+  await home.click();
+  await expect.poll(()=>app.evaluate(({BrowserWindow},id)=>({visible:BrowserWindow.fromId(id).isVisible(),minimized:BrowserWindow.fromId(id).isMinimized()}),original.id)).toEqual({visible:true,minimized:false});
+  expect(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().filter(w=>!w.webContents.getURL().includes('/palette/')).length)).toBe(1);
+  await shot(page,'07-dock-home-workspace');
+  await app.evaluate(({BrowserWindow},id)=>BrowserWindow.fromId(id).hide(),original.id);
+ });
  await close();
  const data=join(profile,'test-runs',id,'user-data');
  const sentinel=join(data,'work-data','google-calendar','credentials.bin');await mkdir(join(data,'work-data','google-calendar','cache'),{recursive:true});await writeFile(sentinel,'synthetic opaque credential sentinel, never a real token');

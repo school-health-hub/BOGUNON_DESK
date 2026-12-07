@@ -56,6 +56,29 @@ test('first-run guide, account review, and repeat launch stay within an isolated
     page = await app.firstWindow();
     await expect(page.getByRole('dialog', { name: 'BOGUNON DESK 시작 안내' })).toHaveCount(0);
     await expect.poll(() => app.windows().some(window => window.url().includes('/palette/'))).toBe(true);
+    const palettes = app.windows().filter(window => window.url().includes('/palette/'));
+    const home = await Promise.any(palettes.map(async palette => {
+      const button = palette.getByRole('navigation', { name: '주요 기능' }).getByRole('button', { name: '홈', exact: true });
+      await button.waitFor({ timeout: 10_000 });
+      return button;
+    }));
+    const workspaceState = () => app.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows()
+        .filter(window => !window.webContents.getURL().includes('/palette/'))
+        .map(window => ({ id: window.id, visible: window.isVisible(), minimized: window.isMinimized() })),
+    );
+    const [workspace] = await workspaceState();
+    if (!workspace) throw Error('Expected the existing Workspace window');
+    await expect.poll(workspaceState).toEqual([{ ...workspace, visible: false, minimized: false }]);
+    await home.click();
+    await expect.poll(workspaceState).toEqual([{ ...workspace, visible: true, minimized: false }]);
+    await app.evaluate(({ BrowserWindow }, id) => BrowserWindow.fromId(id)?.minimize(), workspace.id);
+    await expect.poll(async () => (await workspaceState())[0]?.minimized).toBe(true);
+    await home.click();
+    await expect.poll(workspaceState).toEqual([{ ...workspace, visible: true, minimized: false }]);
+    const workspacePage = app.windows().find(window => !window.url().includes('/palette/'));
+    if (!workspacePage) throw Error('Workspace renderer was not found');
+    await workspacePage.screenshot({ path: join(evidence, 'dock-home-workspace.png') });
     await app.close();
     const legacyId = randomUUID();
     const existingSettings = await readFile(join(root, 'test-runs', id, 'user-data', 'poc-settings', 'layout.json'));
