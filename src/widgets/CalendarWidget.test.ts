@@ -131,9 +131,9 @@ describe("calendar date Quick Add", () => {
 });
 
 describe('calendar cell line budget',()=>{
- it.each([[36,0],[48,0],[49,1],[62,1],[63,2],[76,2],[77,3]])('reserves date and overflow rows at %i px',(height,density)=>{
+ it.each([[36,0],[49,0],[50,1],[63,1],[64,2],[77,2],[78,3]])('reserves date and overflow rows at %i px',(height,density)=>{
   expect(calendarPreviewDensity(500,height)).toBe(density);
-  expect(18+3+(density+1)*14).toBeLessThanOrEqual(height);
+  expect(18+4+(density+1)*14).toBeLessThanOrEqual(height);
  });
  it('uses the accessible overflow entry in narrow cells',()=>expect(calendarPreviewDensity(319,100)).toBe(0));
 });

@@ -41,21 +41,24 @@
   color: var(--d07-cream-50);
 }
 
-.desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel .calendar-cell {
+.electron-soft-rose.desktop-palette-root .desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel .calendar-cell {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 18px minmax(0, 1fr);
+  grid-template-rows: 18px minmax(0, 1fr) !important;
   padding: 1px 3px;
+  padding-block: 1px !important;
   gap: 1px;
-  overflow: hidden;
+  overflow: hidden !important;
 }
-.desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel .calendar-events {
+.electron-soft-rose.desktop-palette-root .desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel .calendar-events {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 0;
 }
-.desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel :is(.calendar-event,.calendar-event-overflow) {
+.electron-soft-rose.desktop-palette-root .desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel :is(.calendar-event,.calendar-event-overflow) {
   display: block;
+  min-height: 0;
+  padding: 0 2px;
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
@@ -64,7 +67,7 @@
   font-size: 11px;
   line-height: 14px;
 }
-.desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel button.calendar-event-overflow {
+.electron-soft-rose.desktop-palette-root .desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel button.calendar-event-overflow {
   justify-self: start;
   padding: 0 2px;
   border: 0;
@@ -72,12 +75,12 @@
   cursor: pointer;
 }
 
-.desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel .calendar-grid {
-  min-height: 164px;
+.electron-soft-rose.desktop-palette-root .desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel .calendar-grid {
+  min-height: 170px;
 }
-.desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel .has-5-weeks {
-  min-height: 200px;
+.electron-soft-rose.desktop-palette-root .desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel .has-5-weeks {
+  min-height: 206px;
 }
-.desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel .has-6-weeks {
-  min-height: 236px;
+.electron-soft-rose.desktop-palette-root .desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel .has-6-weeks {
+  min-height: 244px;
 }
