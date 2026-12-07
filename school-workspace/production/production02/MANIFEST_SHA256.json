@@ -1,0 +1,29 @@
+{
+  "base_sha": "ab235c8878a81329481e836583e4b162320d63b8",
+  "branch": "codex/desk15-production-02",
+  "production_changes": false,
+  "files": {
+    "school-workspace/production/production02/APPROVAL_REQUEST.md": "4957c72897a93860593e4226dd31cf0302112b0de72e49c6eba134bc59e736e6",
+    "school-workspace/production/production02/REPORT.md": "d0451f7abda4dae9f99f2df220beed123a7961b22fe228281b8116672fb6826a",
+    "school-workspace/production/production02/evidence/emergency-core-command.json": "48c1859b30f9d6e2dc08ae3f761977501f9626183200b5dbcd46fc14c710d165",
+    "school-workspace/production/production02/evidence/final04-jobs.json": "046c5689e2e420f0dea4da92c739f59640ad8d6e8098be447cdd41c76067b1df",
+    "school-workspace/production/production02/evidence/foundation-command.json": "e19c1dad732bfcc19af72b11cd2feff2da8a7408161e6099ebdcb19d585f4cf8",
+    "school-workspace/production/production02/evidence/hosted-preflight.json": "c6f4529d19a62c1d770696f0a401acda25ff6fe749f27b425e78ba7c3a05868e",
+    "school-workspace/production/production02/evidence/hosting-summary.json": "accb9b89dfcf9e60dbba920456014159d33956ccf3c25407c9e6dd8bd3daecea",
+    "school-workspace/production/production02/evidence/installer-permissions.json": "6024599943aeb791594d92c7f288aad7cae783cd6f5df963721bc2d437bc3b04",
+    "school-workspace/production/production02/evidence/preparation-tests.txt": "d471ac277d3ef41709ee9709cdad7422c8f3ecf8a643c992dad499b4be3959f4",
+    "school-workspace/production/production02/evidence/sheetjs-path.json": "c8e0888de90fd414c53b7378bb97f383da1638e020738a5f7778113e261a13ee",
+    "school-workspace/production/production02/tests/preparation.test.mjs": "f72262490b86cecb35378da0180e09aa1f772e6d62a8fc3195dee260a919fb95",
+    "school-workspace/production/production02/tools/export-cached-sheetjs.mjs": "f04bf28e2742c5be0456f81b77049e8038c98762e15a933a0627b62ea8ff6559",
+    "school-workspace/production/production02/tools/print-commands.mjs": "e1992722273cdcae79b58578fc29e63a591dab8787cc469b2bb7fa323c0bd274",
+    "school-workspace/production/production02/tools/sheetjs-integrity.mjs": "85e6f2bfa3e8a2159a9c87d93380215702d7ac7d24d669365ee6601c3405944a",
+    "school-workspace/school09d0/sql/00-hosted-preflight-select.sql": "be541aaa486d4dae5074a721e069898abe7216d74fb1642534588b9fc381e426",
+    "school-workspace/school09d0/sql/01-install-closed-candidate.sql": "bb18855935e71646343312b83c3d77428eb56ae235419220c01b4aa2b08dedac",
+    "school-workspace/school09d0/sql/02-postflight-select.sql": "db2a72022e8fc8d74efc0222fb41e3f92ba5db6dc6427038efd5a260c157e290",
+    "school-workspace/school09d0/sql/03-emergency-close.sql": "35c9cc7517d6f86dc4ab0a46a848dbc8d8dddd95c8847082bf8e14ba688b580c",
+    "school-workspace/hosted-h1/sql/01-instructor-addon-closed.sql": "5391cf78bacc5d4fca3a9584f6c073b416dbbf7b92203f297aaff7df47285bb0",
+    "school-workspace/hosted-h1/sql/02-emergency-close-addon.sql": "1fab06b2addccf71179b36290cbc620acfca80083fbe22138a6f9955f91d0674",
+    "school-workspace/admin-mfa/closed-candidate.sql": "8a4854cc2fc377d79aeb1ad075c13507c97abd4c5cfbf57c89d4c3020950a38f",
+    "school-workspace/production/install-lock.json": "00b3ea443f2fe46a75ae8ae86f5888c7fa83a9f7a55d5246c39463959992ea85"
+  }
+}

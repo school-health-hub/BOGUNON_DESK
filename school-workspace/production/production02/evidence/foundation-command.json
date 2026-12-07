@@ -1,0 +1,17 @@
+{
+  "executable": "psql",
+  "arguments": [
+    "-X",
+    "--set=ON_ERROR_STOP=1",
+    "--dbname=service=bogunon-workspace",
+    "-c",
+    "SET bogunon.workspace_target='xxownwxxajzrviuvvfiu';SET bogunon.workspace_plan='SCHOOL-09D-0:CLOSED';",
+    "-f",
+    "school-workspace/school09d0/sql/01-install-closed-candidate.sql",
+    "-f",
+    "school-workspace/school09d0/sql/02-postflight-select.sql"
+  ],
+  "requiresExplicitProductionApproval": true,
+  "endpoint": "xxownwxxajzrviuvvfiu",
+  "executionPerformed": false
+}
