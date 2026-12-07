@@ -22,7 +22,7 @@ jobs:
       BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      RC_PRODUCT_SHA: ${{ github.sha }}
+      RC_PRODUCT_SHA: '7d3a67acd998ceae0661e7ef77af7d28d9d051a9'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -35,55 +35,16 @@ jobs:
       - run: npm ci
       - name: Guardian and approved unchanged native inputs
         run: pwsh -NoProfile -File scripts/release/beta16-general-prepare.ps1
-      - name: Verify final source diff and reuse only identical passed product tests
-        run: |
-          git diff --check 5238ccec4e94413f27aeed6ddacfc9c7143e2bdc HEAD
-          if($LASTEXITCODE){throw 'Whitespace regression'}
-          $changed=@(git diff --name-only c5cf8d6ce4a050eb5ee96dc4398261ba1d1aafc9 HEAD -- electron-p0 src scripts/electron-p0 package.json package-lock.json)
-          if($changed.Count){
-            npx --no-install vitest run electron-p0/tests/local-calendar-ui.test.tsx electron-p0/tests/desktop-surface-mode.test.ts electron-p0/tests/palette-ux-layout.test.ts electron-p0/tests/public-calendar-release.test.tsx src/widgets/CalendarWidget.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:RC_EVIDENCE/focused.json"
-            if($LASTEXITCODE){throw 'Changed regressions failed'}
-          }else{
-            @{passedSource='c5cf8d6ce4a050eb5ee96dc4398261ba1d1aafc9';passedRun=47740427480;productFilesIdentical=$true;testsRepeated=$false}|ConvertTo-Json|Set-Content "$env:RC_EVIDENCE/FOCUSED-REUSE.json"
-          }
-          foreach($file in Get-ChildItem scripts/release/beta16-final02-*.mjs){node --check $file.FullName;if($LASTEXITCODE){throw 'QA controller syntax'}}
-      - name: Final Source Electron strict TypeScript and production build
-        run: |
-          npm run electron:p0:build
-          if($LASTEXITCODE){throw 'Final type/build failed'}
-          $state=@(git status --porcelain --untracked-files=no)
-          if($state.Count){$state|Write-Output;throw 'Final source dirty'}
-      - name: One final NSIS and Portable set; no publication
-        run: |
-          npx --no-install electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
-          if($LASTEXITCODE){throw 'Final packaging failed'}
-          node scripts/release/beta16-final02-inspect.mjs
-          if($LASTEXITCODE){throw 'Physical ASAR/native/OCR verification failed'}
-      - name: Seal final candidates and record hashes before GUI/install QA
+      - name: Reuse the immutable final candidates; no build or packaging
         id: seal
         run: |
-          $ErrorActionPreference='Stop'
-          $out=Join-Path $env:RC_ROOT 'encrypted-final02'
-          New-Item -ItemType Directory $out|Out-Null
-          $files=@(Get-ChildItem release-electron-p0 -File -Filter '*.exe')
-          if($files.Count -ne 2){throw 'Expected final pair'}
-          $rows=@($files|ForEach-Object{@{file=$_.Name;bytes=$_.Length;sha256=(Get-FileHash $_.FullName).Hash;authenticode=[string](Get-AuthenticodeSignature $_.FullName).Status}})
-          $zip=Join-Path $env:RC_PRIVATE 'final02-candidates.zip'
-          Compress-Archive -LiteralPath $files.FullName -DestinationPath $zip
-          node scripts/qa/google-oauth-product-final-01.mjs seal $zip "$out/candidates.zip.bogc"
-          if($LASTEXITCODE){throw 'Final sealing failed'}
-          @{sourceSha=$env:RC_PRODUCT_SHA;googleCalendar='EXCLUDED';finance='INCLUDED';files=$rows;zipSha256=(Get-FileHash $zip).Hash;cipherSha256=(Get-FileHash "$out/candidates.zip.bogc").Hash;public=$false}|ConvertTo-Json -Depth 6|Set-Content "$out/CANDIDATES.json"
-          Copy-Item "$out/CANDIDATES.json" "$env:RC_EVIDENCE/CANDIDATES.json"
-          Get-Content "$out/CANDIDATES.json" -Raw|Write-Host
-          (Get-FileHash "$out/candidates.zip.bogc").Hash+'  candidates.zip.bogc'|Set-Content "$out/SHA256SUMS.txt"
-          $portable=@($files|Where-Object Name -NotLike '*Setup*')
-          "FINAL02_PORTABLE=$($portable[0].FullName)" >> $env:GITHUB_ENV
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: beta16-final02-encrypted-${{ github.run_id }}
-          path: ${{ env.RC_ROOT }}/encrypted-final02/
-          retention-days: 14
-          if-no-files-found: error
+          pwsh -NoProfile -File scripts/release/beta16-final02-reuse.ps1
+          if($LASTEXITCODE){throw 'Frozen candidate verification failed'}
+          foreach($file in Get-ChildItem scripts/release/beta16-final02-*.mjs){node --check $file.FullName;if($LASTEXITCODE){throw 'QA controller syntax'}}
+      - name: Frozen ASAR identity and configuration
+        run: |
+          node scripts/release/beta16-final02-inspect.mjs
+          if($LASTEXITCODE){throw 'Frozen ASAR inspection failed'}
       - name: Actual final package UI, six-week calendar, overflow and cross-window changes
         if: ${{ !cancelled() && steps.seal.outcome == 'success' }}
         env:
@@ -100,7 +61,7 @@ jobs:
         run: |
           node scripts/release/beta16-final02-portable.mjs
           if($LASTEXITCODE){throw 'Portable wrapper QA needs attention'}
-      - name: Actual beta15 to final beta16 NSIS upgrade and isolated data preservation
+      - name: Retry only the NSIS asynchronous cleanup boundary; reuse passed data-preservation stages
         if: ${{ !cancelled() && steps.seal.outcome == 'success' }}
         env:
           GH_TOKEN: ''

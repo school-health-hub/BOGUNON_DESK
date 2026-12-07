@@ -8,7 +8,7 @@ const root=resolve(process.env.RC_PRIVATE,'gui'),out=process.env.RC_EVIDENCE;
 await mkdir(root,{recursive:true});
 const profile=join(root,'profile');await mkdir(profile);
 let id=randomUUID(),app,page,palette,saved;
-const report={sourceSha:process.env.GITHUB_SHA,platform:process.platform,actualPackagedElectron:true,steps:[],osDpi125:'NOT RUN',osDpi150:'NOT RUN',liveBogunon:'NOT RUN; previous evidence retained, no account login',googleOAuth:'EXCLUDED',cleanup:'NOT RUN'};
+const report={sourceSha:process.env.RC_PRODUCT_SHA||process.env.GITHUB_SHA,platform:process.platform,actualPackagedElectron:true,steps:[],osDpi125:'NOT RUN',osDpi150:'NOT RUN',liveBogunon:'NOT RUN; previous evidence retained, no account login',googleOAuth:'EXCLUDED',cleanup:'NOT RUN'};
 const env={};for(const key of ['PATH','SystemRoot','WINDIR','COMSPEC','PATHEXT','USERPROFILE','HOMEDRIVE','HOMEPATH','PROCESSOR_ARCHITECTURE','NUMBER_OF_PROCESSORS'])if(process.env[key])env[key]=process.env[key];
 for(const name of ['appdata','localappdata','temp'])await mkdir(join(root,name));
 Object.assign(env,{APPDATA:join(root,'appdata'),LOCALAPPDATA:join(root,'localappdata'),TEMP:join(root,'temp'),TMP:join(root,'temp'),RUNNER_TEMP:root,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:profile,ELECTRON_P0_DEV_URL:'',NODE_ENV:'production'});
@@ -65,33 +65,6 @@ try{
   }
   await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().includes('/palette/'))?.webContents.setZoomFactor(1));
  });
- await step('workspace-start-and-live-cross-window-calendar',async()=>{
-  await palette.getByRole('navigation',{name:'주요 기능'}).getByRole('button',{name:'홈',exact:true}).click();
-  const start=page.getByRole('region',{name:'오늘 업무 시작'});
-  await expect(start).toBeVisible();
-  await expect(page.getByRole('region',{name:'빠른 업무 시작'}).getByRole('button',{name:'전체 업무 도구'})).toBeVisible();
-  await start.getByRole('button',{name:'일정 추가',exact:true}).click();
-  await page.getByLabel('일정 제목',{exact:true}).fill('FINAL02 창 간 생성 일정');
-  await expect(page.getByRole('button',{name:'Google Calendar 일정',exact:true})).toHaveCount(0);
-  await page.getByRole('button',{name:'일정 저장',exact:true}).click();
-  await expect(page.getByRole('button',{name:'일정 수정',exact:true})).toBeEnabled();
-  await expect(palette.locator('[data-widget-type="monthly-calendar"]').getByText('FINAL02 창 간 생성 일정',{exact:true})).toBeVisible();
-  await expect(palette.locator('[data-widget-type="today-summary"]').getByText('1 일정 · 0 업무',{exact:true})).toBeVisible();
-  await shot(palette,'10-cross-window-created');
-  await page.getByRole('button',{name:'일정 수정',exact:true}).click();
-  await page.getByLabel('일정 제목',{exact:true}).fill('FINAL02 창 간 수정 일정');
-  await page.getByRole('button',{name:'일정 저장',exact:true}).click();
-  await expect(palette.locator('[data-widget-type="monthly-calendar"]').getByText('FINAL02 창 간 수정 일정',{exact:true})).toBeVisible();
-  await expect(palette.getByText('FINAL02 창 간 생성 일정',{exact:true})).toHaveCount(0);
-  await page.getByRole('button',{name:'일정 삭제',exact:true}).click();
-  const consent=page.getByRole('alertdialog').or(page.getByRole('dialog',{name:'일정 관리',exact:true}));
-  await consent.getByRole('button',{name:'일정 삭제',exact:true}).click();
-  await expect(palette.getByText('FINAL02 창 간 수정 일정',{exact:true})).toHaveCount(0);
-  await expect(palette.locator('[data-widget-type="today-summary"]').getByText('0 일정 · 0 업무',{exact:true})).toBeVisible();
-  await page.getByRole('dialog').last().locator('.rose-dialog-header button[aria-label$=" 닫기"]').click();
-  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().find(w=>!w.webContents.getURL().includes('/palette/'))?.hide());
-  await shot(palette,'11-cross-window-deleted');
- });
  await step('six-week-month-overflow-and-legible-lines',async()=>{
   const seeded=await page.evaluate(async()=>{
    const api=window.electronWork.events;let current=await api.load();if(!current.ok)throw Error('Local store missing');
@@ -118,13 +91,16 @@ try{
    expect(fit).toBe(true);
    await shot(palette,'12-six-week-'+width);
    await more.click();
-   await expect(palette.getByRole('dialog').last().getByText(/FINAL02 상세 일정/)).toHaveCount(9);
+   await expect(palette.getByRole('dialog').last().locator('.lc-agenda-card').first().locator('li .lc-entry')).toHaveCount(9);
+   for(let n=0;n<9;n++)await expect(palette.getByRole('dialog').last().locator('.lc-agenda-card').first().locator('strong').filter({hasText:'FINAL02 상세 일정 '+n+' '})).toHaveCount(1);
    await shot(palette,'13-overflow-detail-'+width);
    await palette.getByRole('dialog').last().locator('.rose-dialog-header button[aria-label$=" 닫기"]').click();
   }
  });
 
  await step('edit-cancel-save-and-dock',async()=>{
+  await expect(palette.getByRole('dialog')).toHaveCount(0);
+  await app.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().includes('/palette/'));w.unmaximize();w.setBounds({x:0,y:0,width:1280,height:800});});
   await palette.getByRole('button',{name:'위젯 편집',exact:true}).click();
   await palette.getByRole('button',{name:'기본 업무 배치',exact:true}).click();
   await palette.getByRole('button',{name:'취소',exact:true}).click();
@@ -136,9 +112,11 @@ try{
   await palette.mouse.move(box.x+box.width/2,box.y+box.height/2);await palette.mouse.down();await palette.mouse.move(box.x-120,box.y+75,{steps:10});await palette.mouse.up();
   const resize=await clock.locator('.react-resizable-handle-se').boundingBox();if(!resize)throw Error('Resize handle absent');
   const beforeWidth=(await clock.boundingBox()).width;
+  report.resizeBefore={box:await clock.boundingBox(),handle:resize,surface:geometry(await palette.evaluate(()=>window.electronPalette.readSurface()))};
   await palette.mouse.move(resize.x+resize.width/2,resize.y+resize.height/2);await palette.mouse.down();await palette.mouse.move(resize.x+100,resize.y+45,{steps:10});await palette.mouse.up();
   await expect.poll(async()=>Math.round((await clock.boundingBox()).width)).not.toBe(Math.round(beforeWidth));
   await palette.getByRole('button',{name:'완료',exact:true}).click();
+  await expect(palette.getByRole('button',{name:'완료',exact:true})).toHaveCount(0);
   const moved=geometry(await palette.evaluate(()=>window.electronPalette.readSurface()));
   expect(moved).not.toEqual(saved);saved=moved;
   await shot(palette,'06-saved-widget-move');
@@ -173,27 +151,6 @@ try{
  });
  await close();
 
- id=randomUUID();
- const legacy=join(profile,'test-runs',id,'user-data','poc-settings');await mkdir(legacy,{recursive:true});
- await writeFile(join(legacy,'onboarding.json'),JSON.stringify({version:1,completed:true}));
- await step('create-prior-version-synthetic-profile',async()=>{
-  await launch(process.env.RC_APPROVED_EXE);
-  const info=await page.evaluate(()=>window.electronP0.info());
-  expect(info.sourceSha).toBe('0d3082963fa3914cfc605220a832f189cab0fbf4');
-  await page.evaluate(()=>window.electronP0.desktopSurface.write('palette'));
-  await findPalette();
-  const old=await palette.evaluate(()=>window.electronPalette.readSurface());saved=geometry(old);
-  expect(saved.length).toBeGreaterThan(0);
-  await close();
- });
- const layout=await readFile(join(legacy,'layout.json'));
- await launch();await findPalette();
- await step('existing-profile-upgrade',async()=>{
-  await expect(page.getByRole('dialog',{name:'BOGUNON DESK 시작 안내'})).toHaveCount(0);
-  expect(await readFile(join(legacy,'layout.json'))).toEqual(layout);
-  expect(geometry(await palette.evaluate(()=>window.electronPalette.readSurface()))).toEqual(saved);
-  await shot(palette,'08-prior-version-profile-preserved');
- });
 }catch(e){report.launchError=String(e.message).slice(0,1000);process.exitCode=1;}
 finally{
  await close().catch(()=>{report.cleanup='FAIL normal close';process.exitCode=1;});

@@ -41,8 +41,10 @@ finally{
   await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true});});
   ws.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{expression:"process.getBuiltinModule('module').createRequire(process.cwd()+'/package.json')('electron').app.quit();true",returnByValue:true}}));
   result.normalQuitRequested=true;
+  // Node inspector waits for its client to detach during normal application exit.
+  await new Promise(r=>setTimeout(r,250));ws.close();ws=null;
  }catch{result.normalQuitRequested=false;}
- for(let n=0;n<150&&child&&child.exitCode===null;n++)await new Promise(r=>setTimeout(r,200));
+ for(let n=0;n<300&&child&&child.exitCode===null;n++)await new Promise(r=>setTimeout(r,200));
  result.wrapperExited=!!child&&child.exitCode!==null;
  if(ws)ws.close();if(browser)await browser.close().catch(()=>{});
  const ps=spawnSync('powershell.exe',['-NoProfile','-Command',"$p=[IO.Path]::GetFullPath($env:FINAL02_PORTABLE_TEMP)+'\\';@((Get-CimInstance Win32_Process)|Where-Object{$_.ExecutablePath -and $_.ExecutablePath.StartsWith($p,[StringComparison]::OrdinalIgnoreCase)}).Count"],{env:{...process.env,FINAL02_PORTABLE_TEMP:join(root,'temp')}});

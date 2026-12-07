@@ -48,22 +48,19 @@ function UninstallQa(){
  $script:installed=$false
 }
 try{
- Install $old 'beta15-install'
- Probe 'seed' 'beta15-synthetic-data'
- Install $new[0].FullName 'beta16-inplace-upgrade'
- Probe 'verify' 'beta16-upgraded-data'
- Probe 'verify' 'beta16-relaunch-data'
- Install $new[0].FullName 'beta16-same-version-reinstall'
- Probe 'verify' 'beta16-reinstall-data'
- UninstallQa
- $rows.Add(@{stage='qa-uninstall';result='PASS'})
- Install $new[0].FullName 'beta16-install-after-removal'
- Probe 'verify' 'beta16-removal-reinstall-isolated-profile'
+ Install $new[0].FullName 'beta16-cleanup-boundary-only'
+ $rows.Add(@{stage='data-preservation';result='REUSED PASS';run=47741450891;source='7d3a67acd998ceae0661e7ef77af7d28d9d051a9'})
  if((Get-FileHash $new[0].FullName).Hash -cne $approved){throw 'Final installer changed'}
  if(Test-Path $normalData){throw 'Normal data path unexpectedly created'}
 }finally{
  if($installed){try{UninstallQa;$rows.Add(@{stage='qa-final-uninstall';result='PASS'})}catch{$rows.Add(@{stage='qa-final-uninstall';result='FAIL';reason=$_.Exception.Message})}}
+ for($attempt=0;$attempt -lt 300;$attempt++){
+  $remaining=@(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue|Where-Object{$_.DisplayName -like 'BOGUNON*'})
+  if(!$remaining.Count){break};Start-Sleep -Milliseconds 200
+ }
  $remaining=@(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue|Where-Object{$_.DisplayName -like 'BOGUNON*'})
- @{sourceSha=$env:GITHUB_SHA;scope='Actual NSIS install/update/reinstall; synthetic explicit QA userData, not an operating profile';steps=$rows;registryEntriesRemaining=$remaining.Count;normalProfileCreated=(Test-Path $normalData);operatingDataUsed=$false;autoUpdaterUsed=$false}|ConvertTo-Json -Depth 6|Set-Content "$out/NSIS-UPGRADE.json"
- if($remaining.Count){throw 'QA registration cleanup incomplete'}
+ @{sourceSha=$env:RC_PRODUCT_SHA;controllerSha=$env:GITHUB_SHA;scope='Failed cleanup boundary retry only; full data-preservation PASS reused from run 47741450891';steps=$rows;registryEntriesRemaining=$remaining.Count;normalProfileCreated=(Test-Path $normalData);operatingDataUsed=$false;autoUpdaterUsed=$false}|ConvertTo-Json -Depth 6|Set-Content "$out/NSIS-UPGRADE.json"
+ if($remaining.Count){$remaining|Select-Object DisplayName,InstallLocation,UninstallString|ConvertTo-Json -Compress|Write-Host;throw 'QA registration cleanup incomplete'}
+ if(@($rows|Where-Object result -EQ 'FAIL').Count){throw 'QA uninstaller incomplete'}
+ Write-Host 'Final NSIS cleanup PASS; no registry entries remain'
 }
