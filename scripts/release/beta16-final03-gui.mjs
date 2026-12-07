@@ -37,7 +37,7 @@ try{
   },mainId);
   for(let n=0;n<3;n++)await guide.getByRole('button',{name:'다음',exact:true}).click();
   await guide.getByRole('button',{name:'BOGUNON DESK 시작하기',exact:true}).click();
-  await findPalette();expect(await mainVisible()).toBe(false);
+  await findPalette();originalPaletteBounds=await(await app.browserWindow(palette)).evaluate(w=>w.getBounds());await expect.poll(mainVisible).toBe(false);
   const source=await page.evaluate(()=>window.electronP0.info());expect(source.sourceSha).toBe(report.sourceSha);
   originalPaletteBounds=await(await app.browserWindow(palette)).evaluate(w=>w.getBounds());
   const captured=await app.evaluate(async()=>{const state=globalThis.__final03;await state.capture;return {shows:state.shows,frames:state.frames,workAreas:state.workAreas};});
@@ -97,7 +97,7 @@ try{
   await expect(dialog).toBeVisible();expect(await mainVisible()).toBe(false);
   await dialog.getByLabel('업무 제목',{exact:true}).fill('FINAL03 합성 할 일');await shot(palette,'08-task-composer');
   await dialog.getByRole('button',{name:'할 일 저장',exact:true}).click();await expect(dialog).toHaveCount(0);
-  const checkbox=tasks.getByRole('checkbox',{name:'FINAL03 합성 할 일 완료 처리',exact:true});await expect(checkbox).toBeVisible();await checkbox.click();
+  const checkbox=tasks.getByRole('checkbox',{name:'FINAL03 합성 할 일 완료 처리',exact:true});await expect(checkbox).toBeVisible();report.taskMetrics=await tasks.evaluate(node=>[node,...node.querySelectorAll('.panel__header,.task-progress,.task-completed-filter,.task-list,.task-check')].map(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {kind:el.className,top:r.top,bottom:r.bottom,height:r.height,clientHeight:el.clientHeight,scrollHeight:el.scrollHeight,minHeight:s.minHeight,overflow:s.overflow};}));console.log(JSON.stringify({taskMetrics:report.taskMetrics}));await checkbox.click();
   await expect(tasks.getByRole('checkbox',{name:'FINAL03 합성 할 일 완료 해제',exact:true})).toHaveAttribute('aria-checked','true');
   await expect(tasks.getByText('1개 중 1개 완료',{exact:true})).toBeVisible();await expect(tasks.getByText('100%',{exact:true})).toBeVisible();
   await expect(palette.locator('[data-widget-type="today-summary"]').getByText('6 일정 · 1 업무',{exact:true})).toBeVisible();

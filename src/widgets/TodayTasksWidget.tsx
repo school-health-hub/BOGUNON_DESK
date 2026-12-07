@@ -34,9 +34,8 @@ export function TodayTasksWidget() {
       {state.status !== "ready" ? <WorkspaceDataNotice state={state} /> : tasks.length === 0 ? (
         <><WorkspaceDataEmpty>등록된 할 일이 없습니다.</WorkspaceDataEmpty></>
       ) : <>
-      <div className="task-progress"><span>{tasks.length}개 중 {completedCount}개 완료</span><strong>{completionRate}%</strong></div>
+      <div className="task-progress"><span>{tasks.length}개 중 {completedCount}개 완료</span><strong>{completionRate}%</strong><label className="task-completed-filter"><input type="checkbox" checked={hideCompleted} onChange={event=>setHideCompleted(event.target.checked)}/>완료 항목 숨기기</label></div>
       <div className="progress-track" aria-hidden="true"><span style={{ width: `${completionRate}%` }} /></div>
-      <label className="task-completed-filter"><input type="checkbox" checked={hideCompleted} onChange={event=>setHideCompleted(event.target.checked)}/>완료 항목 숨기기</label>
       <ul className="task-list">
         {visibleTasks.map((task) => (
           <li className={task.completed ? "is-complete" : ""} key={task.id}>
