@@ -1,0 +1,38 @@
+{
+  "task": "BETA16-GENERAL-FINAL-02",
+  "date": "2026-12-07",
+  "sourceSha": "7d3a67acd998ceae0661e7ef77af7d28d9d051a9",
+  "version": "2.0.0-beta.16",
+  "channel": "general-no-google",
+  "finance": true,
+  "googleCalendar": false,
+  "workspaceOperationalGate": "CLOSED",
+  "files": [
+    {
+      "file": "BOGUNON-DESK-2.0.0-beta.16-win-x64.exe",
+      "bytes": 196088396,
+      "sha256": "8B6F4E779BC187E3AF6AE408BE97A5A6467CFFE2A217327006D3BA2254226355",
+      "authenticode": "NotSigned"
+    },
+    {
+      "file": "BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe",
+      "bytes": 214988678,
+      "sha256": "684174A2B1EB74DDFA860EE3DDF75B77327D10AF6DA80E0997F8C56A2453CAAD",
+      "authenticode": "NotSigned"
+    }
+  ],
+  "packagingRun": 47741450891,
+  "encryptedArtifactId": 16026202390,
+  "encryptedArtifactExpiresAt": "2026-12-21T03:26:01Z",
+  "cipherSha256": "59985983576BFC8EEB98020F929461F9BBB9A7B8D8249318B18ACE7BC668854C",
+  "plaintextZipSha256": "BFCEC70D3D985B46F1AB4DBD3A6E59AC4D6A49CC716F1E23665C0156E431DDBB",
+  "artifactZipSha256": "9a16affa9251164d82e3ff908e382c35a8a33ef5ad10757d0b92849d0650dd66",
+  "finalCalendarBoundsRun": 47744613665,
+  "widgetRestoreRun": 47744077591,
+  "portableShutdownAndNsisCleanupRun": 47743316976,
+  "nsisDataPreservationRun": 47741450891,
+  "publicApproval": "PENDING",
+  "existingDraftChanged": false,
+  "mainChanged": false,
+  "updateFeedChanged": false
+}
