@@ -1,23 +1,77 @@
-name: beta16 final03 evidence images
+name: beta16 general final 04
 on:
   push:
     branches: [release/beta16-general-no-google]
-    paths: [scripts/release/beta16-final03-images.ps1, .github/workflows/desktop-starter-preset-qa.yml]
+    paths: [electron-p0/**, src/**, scripts/release/beta16-final04-*, .github/workflows/desktop-starter-preset-qa.yml]
 permissions:
   contents: read
   actions: read
+concurrency:
+  group: beta16-general-final04
+  cancel-in-progress: true
 jobs:
-  existing-evidence-only:
+  focused:
     runs-on: windows-2025
-    timeout-minutes: 10
+    timeout-minutes: 30
     defaults:
       run:
         shell: pwsh
     env:
       GH_TOKEN: ${{ github.token }}
+      BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+      RC_PRODUCT_SHA: ${{ github.sha }}
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - name: Export pinned synthetic screenshots; no build or QA rerun
-        run: pwsh -NoProfile -File scripts/release/beta16-final03-images.ps1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Diff whitespace and focused changed contracts
+        run: |
+          git diff --check 1f5e88b4255d37bdcdd3ffa57047a51d1a5b8b27 HEAD
+          if($LASTEXITCODE){throw 'Whitespace regression'}
+          npx --no-install vitest run electron-p0/tests/desktop-palette-lifecycle.test.ts electron-p0/tests/final03-ux.test.ts electron-p0/tests/final04-layout.test.ts electron-p0/tests/palette-ux-layout.test.ts electron-p0/tests/public-calendar-release.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/final04/focused.json
+          if($LASTEXITCODE){throw 'Focused regression'}
+      - name: Electron strict TypeScript and production build before freezing product
+        if: ${{ !cancelled() }}
+        run: |
+          $pkg=Get-Content package.json -Raw|ConvertFrom-Json
+          if($pkg.scripts.lint){npm run lint;if($LASTEXITCODE){throw 'Lint failed'}}else{Write-Host 'lint script: NOT PRESENT'}
+          npm run electron:p0:build
+          if($LASTEXITCODE){throw 'Electron type/build failed'}
+      - name: Approved native inputs for an unpackaged UX rehearsal; no packaging
+        run: pwsh -NoProfile -File scripts/release/beta16-general-prepare.ps1
+      - name: Windows UX rehearsal before product freeze
+        env:
+          GH_TOKEN: ''
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ''
+        run: |
+          node --check scripts/release/beta16-final04-gui.mjs
+          if($LASTEXITCODE){throw 'QA controller syntax'}
+          $env:RC_GUI_EXE=node -e "console.log(require('electron'))"
+          $env:RC_GUI_APP=(Resolve-Path build/electron-p0-app).Path
+          node scripts/release/beta16-final04-gui.mjs
+          if($LASTEXITCODE){throw 'Prepackage UX needs attention'}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: beta16-final04-prepackage-windows-${{ github.run_id }}
+          path: ${{ runner.temp }}/beta16-general-${{ github.run_id }}/evidence/
+          retention-days: 30
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: beta16-final04-focused-${{ github.run_id }}
+          path: artifacts/final04/
+          retention-days: 14
+      - name: Remove generated private rehearsal data
+        if: always()
+        run: |
+          if($env:RC_PRIVATE -and (Test-Path -LiteralPath $env:RC_PRIVATE)){Remove-Item -LiteralPath $env:RC_PRIVATE -Recurse -Force}

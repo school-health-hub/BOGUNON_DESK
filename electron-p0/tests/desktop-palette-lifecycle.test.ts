@@ -13,11 +13,11 @@ it('keeps the Palette canvas and inherited Workspace material fully transparent'
   expect(stylesheet).toMatch(/body\.desktop-palette-root\s+\.desktop-palette\.workspace-shell::before\s*,\s*body\.desktop-palette-root\s+\.desktop-palette\.workspace-shell::after[^{}]*\{[^{}]*content\s*:\s*none\s*!important/);
 });
 
-it('clicks through empty space and enables input only for declared regions',()=>{
+it('clicks through empty space and enables input only for declared regions',async()=>{
   const setIgnoreMouseEvents=vi.fn();
-  const window={isDestroyed:()=>false,isVisible:()=>false,showInactive:vi.fn(),hide:vi.fn(),destroy:vi.fn(),setIgnoreMouseEvents};
+  const window={isDestroyed:()=>false,isVisible:()=>false,setOpacity:vi.fn(),showInactive:vi.fn(),hide:vi.fn(),destroy:vi.fn(),setIgnoreMouseEvents};
   const lifecycle=new DesktopPaletteLifecycle(window);
-  lifecycle.nativeReady();lifecycle.rendererReady();lifecycle.show();
+  await lifecycle.nativeReady();await lifecycle.rendererReady();await lifecycle.show();
   lifecycle.setInteractive(true);
   lifecycle.setInteractive(false);
   expect(setIgnoreMouseEvents.mock.calls).toEqual([[true,{forward:true}],[false],[true,{forward:true}]]);
@@ -35,13 +35,29 @@ it('injects one Palette creation failure only for an explicit QA profile',()=>{
   expect(createPaletteFailureGate({qa:true,value:'1'}).consume()).toBe(false);
 });
 
-it('does not expose the native window until both compositor readiness and renderer paint acknowledgement',()=>{
+it('does not expose the native window until both compositor readiness and renderer paint acknowledgement',async()=>{
  let visible=false;
- const window={isDestroyed:()=>false,isVisible:()=>visible,showInactive:vi.fn(()=>{visible=true}),hide:vi.fn(()=>{visible=false}),destroy:vi.fn(),setIgnoreMouseEvents:vi.fn()};
- const lifecycle=new DesktopPaletteLifecycle(window);lifecycle.show();lifecycle.nativeReady();
+ const window={isDestroyed:()=>false,isVisible:()=>visible,setOpacity:vi.fn(),showInactive:vi.fn(()=>{visible=true}),hide:vi.fn(()=>{visible=false}),destroy:vi.fn(),setIgnoreMouseEvents:vi.fn()};
+ const lifecycle=new DesktopPaletteLifecycle(window);await lifecycle.show();await lifecycle.nativeReady();
  expect(window.showInactive).not.toHaveBeenCalled();expect(lifecycle.isReady()).toBe(false);
- lifecycle.rendererReady();expect(window.showInactive).toHaveBeenCalledOnce();expect(lifecycle.isReady()).toBe(true);
- lifecycle.rendererReady();lifecycle.show();expect(window.showInactive).toHaveBeenCalledOnce();
- lifecycle.hide();lifecycle.show();expect(window.showInactive).toHaveBeenCalledTimes(2);
- lifecycle.beginQuit();lifecycle.show();expect(window.showInactive).toHaveBeenCalledTimes(2);
+ await lifecycle.rendererReady();expect(window.showInactive).toHaveBeenCalledOnce();expect(lifecycle.isReady()).toBe(true);
+ await lifecycle.rendererReady();await lifecycle.show();expect(window.showInactive).toHaveBeenCalledOnce();
+ lifecycle.hide();await lifecycle.show();expect(window.showInactive).toHaveBeenCalledTimes(2);
+ lifecycle.beginQuit();await lifecycle.show();expect(window.showInactive).toHaveBeenCalledTimes(2);
+});
+
+it('shows the native surface at zero opacity until an actual compositor frame is supplied',async()=>{
+ let finish!:()=>void;
+ const painted=new Promise<void>(resolve=>{finish=resolve;});
+ const window={isDestroyed:()=>false,isVisible:()=>false,setOpacity:vi.fn(),showInactive:vi.fn(),hide:vi.fn(),destroy:vi.fn(),setIgnoreMouseEvents:vi.fn()};
+ const lifecycle=new DesktopPaletteLifecycle(window,()=>painted);
+ await lifecycle.show();await lifecycle.nativeReady();const pending=lifecycle.rendererReady();
+ expect(window.setOpacity.mock.calls).toEqual([[0]]);expect(lifecycle.isReady()).toBe(false);
+ finish();await pending;expect(window.setOpacity.mock.calls).toEqual([[0],[1]]);expect(lifecycle.isReady()).toBe(true);
+});
+it('never exposes a pending frame after quit or a failed compositor preparation',async()=>{
+ const window={isDestroyed:()=>false,isVisible:()=>false,setOpacity:vi.fn(),showInactive:vi.fn(),hide:vi.fn(),destroy:vi.fn(),setIgnoreMouseEvents:vi.fn()};
+ const lifecycle=new DesktopPaletteLifecycle(window,async()=>{throw Error('paint failed');});
+ await lifecycle.show();await lifecycle.nativeReady();await expect(lifecycle.rendererReady()).rejects.toThrow('paint failed');
+ expect(window.setOpacity).not.toHaveBeenCalledWith(1);expect(window.hide).toHaveBeenCalled();expect(lifecycle.isReady()).toBe(false);
 });

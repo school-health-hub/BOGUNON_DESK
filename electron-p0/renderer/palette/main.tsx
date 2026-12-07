@@ -8,6 +8,7 @@ import '../../../src/styles/components.css';
 import '../../../src/styles/desktop-workspace.css';
 import '../p0.css';import '../soft-rose.css';import '../td2-workspace.css';import '../design-07.css';import './palette.css';import '../design-polish.css';
 import './desktop-board.css';
+import './palette-final04.css';
 import type {WorkBridge} from '../../protocol';
 import type {LocalEventsBridge} from '../../local-events';
 import {PaletteApp} from './PaletteApp';

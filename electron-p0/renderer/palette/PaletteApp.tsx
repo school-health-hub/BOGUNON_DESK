@@ -24,7 +24,7 @@ import {onlineHealthRoomDock} from '../online-health-room-dock';
 import type {DashboardLayout,WidgetLayout,WidgetType} from '../../../src/dashboard/types';
 import type {DockLayout} from '../../../src/dock/types';
 import type {PaletteSurface} from '../../palette-protocol';
-import {positionPaletteWidgetMenu,resizePaletteWidget,starterGridMetrics,visibleStarterLayout,fitPaletteWidgets} from './palette-ux-layout';
+import {positionPaletteWidgetMenu,resizePaletteWidget,starterGridMetrics,visibleStarterLayout,fitPaletteWidgets,projectStarterWidgets} from './palette-ux-layout';
 
 const fitWidgets=fitPaletteWidgets;
 const arrangeWidgets=(widgets:readonly WidgetLayout[],maxRows:number):readonly WidgetLayout[]=>{let x=0,y=0,row=0;return widgets.map(widget=>{if(!widget.visible)return widget;if(x+widget.w>12){x=0;y+=row;row=0;}const next={...widget,x,y:Math.min(y,Math.max(0,maxRows-widget.h))};x+=widget.w;row=Math.max(row,widget.h);return next;});};
@@ -62,14 +62,14 @@ export function PaletteApp(){
  if(!layout||!dock||!surface)return <main className="palette-status" role="status">위젯을 불러오는 중…</main>;
  const starter=visibleStarterLayout(layout.widgets);
  const maxRows=Math.max(10,Math.floor((viewport.height-(surface.dockVisible?184:96))/52));
- const projected=starter?layout.widgets:fitWidgets(resolveDeskGeometry(layout,window.innerWidth).widgets,maxRows);
+ const projected=starter?projectStarterWidgets(layout.widgets,viewport.width,viewport.height):fitWidgets(resolveDeskGeometry(layout,window.innerWidth).widgets,maxRows);
  const visible=projected.filter(widget=>widget.visible),rows=visible.reduce((max,widget)=>Math.max(max,widget.y+widget.h),1);
  const metrics=starterGridMetrics(viewport.height,surface.dockVisible,rows);
  const open=async()=>window.electronPalette.openWorkspace();
  const persist=async(next:DashboardLayout)=>{setSaving(true);try{const updated=await window.electronPalette.writeLayout(next);setSurface(updated);setLayout(next);}catch{setError(true);}finally{setSaving(false);}};
  const updateLayout=(rendered:Parameters<typeof mergeRenderedGridLayout>[2])=>{if(!editing||settingsActive)return;void persist(mergeRenderedGridLayout(layout,projected,rendered));};
- const resizeSelected=(w:number,h:number)=>{if(!selected)return;const next=resizePaletteWidget(layout,selected,{w,h},maxRows,true);if(next===layout){setLinkNotice('화면 경계나 다른 위젯과 겹칩니다. 위치를 옮기거나 크기를 줄여 주세요.');return;}void persist(next);};
- const selectedWidget=layout.widgets.find(widget=>widget.id===selected);
+ const resizeSelected=(w:number,h:number)=>{if(!selected)return;const base={...layout,widgets:projected};const next=resizePaletteWidget(base,selected,{w,h},Math.max(maxRows,rows),true);if(next===base){setLinkNotice('화면 경계나 다른 위젯과 겹칩니다. 위치를 옮기거나 크기를 줄여 주세요.');return;}void persist(next);};
+ const selectedWidget=projected.find(widget=>widget.id===selected);
  const runAction=async(id:import('../../../src/desktop/types').DesktopActionId)=>{
   const bridge=window.electronPalette;
   setLinkNotice(null);

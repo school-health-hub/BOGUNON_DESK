@@ -111,15 +111,15 @@ export class DesktopSurfaceController{
       const bounds = shared ? desktopBoardBounds(display.workArea, 1, placement?.iconSpace) : display.workArea;
       const existing=this.entries.get(display.id);
       if (existing?.profileKey === connected.profileKey) {
-        existing.dockVisible=connected.dockVisible;existing.window.setBounds(bounds);existing.regions=[];existing.lifecycle.setInteractive(false);existing.lifecycle.show();existing.window.webContents.send('p0:palette:surface-changed');return;
+        existing.dockVisible=connected.dockVisible;existing.window.setBounds(bounds);existing.regions=[];existing.lifecycle.setInteractive(false);await existing.lifecycle.show();existing.window.webContents.send('p0:palette:surface-changed');return;
       }
       if (existing) existing.lifecycle.beginQuit();
       const profileKey=connected.profileKey,profile=this.document.profiles[profileKey];if(profile?.visible===false)return;
       const window=new BrowserWindow({...desktopPaletteOptions(bounds),title:`BOGUNON DESK Desktop Palette — ${display.label||display.id}`,webPreferences:{preload:join(app.getAppPath(),'preload','palette-preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,webviewTag:false,webSecurity:true,session:this.isolated}});
-      const entry:Entry={displayId:display.id,profileKey,dockVisible:connected.dockVisible,window,lifecycle:new DesktopPaletteLifecycle(window),ready:false,regions:[]};this.entries.set(display.id,entry);
+      const entry:Entry={displayId:display.id,profileKey,dockVisible:connected.dockVisible,window,lifecycle:new DesktopPaletteLifecycle(window,()=>new Promise<void>((resolve,reject)=>{const timeout=setTimeout(()=>finish(new Error('Palette compositor frame unavailable')),8000);let done=false;const finish=(error?:Error)=>{if(done)return;done=true;clearTimeout(timeout);if(!window.webContents.isDestroyed())window.webContents.endFrameSubscription();if(error)reject(error);else resolve();};window.webContents.beginFrameSubscription(false,image=>{if(!image.isEmpty())finish();});window.webContents.invalidate();void window.webContents.capturePage(undefined,{stayHidden:true,stayAwake:true}).catch(error=>finish(error));})),ready:false,regions:[]};this.entries.set(display.id,entry);
       window.webContents.setWindowOpenHandler(()=>({action:'deny'}));window.webContents.on('will-navigate',event=>event.preventDefault());window.webContents.on('will-redirect',event=>event.preventDefault());window.webContents.on('will-attach-webview',event=>event.preventDefault());
       const senderId = window.webContents.id;
-      window.on('closed',()=>{this.editCheckpoints.delete(senderId);if(this.entries.get(display.id)===entry)this.entries.delete(display.id);});entry.lifecycle.show();window.once('ready-to-show',()=>{entry.lifecycle.nativeReady();entry.ready=entry.lifecycle.isReady();});
+      window.on('closed',()=>{this.editCheckpoints.delete(senderId);if(this.entries.get(display.id)===entry)this.entries.delete(display.id);});void entry.lifecycle.show();window.once('ready-to-show',()=>{void entry.lifecycle.nativeReady().then(()=>{entry.ready=entry.lifecycle.isReady();}).catch(()=>{if(!this.ports.quitting())this.ports.workspace.show();});});
       await window.loadURL(this.paletteUrl);
     }));
     if(!this.timer)this.timer=setInterval(()=>this.routePointer(),50);
@@ -194,7 +194,7 @@ export class DesktopSurfaceController{
     handle('read-settings',(_event,args)=>{if(args.length)throw new Error('Invalid arguments');return this.ports.layout.read();});
     handle('read-online-health-room',(_event,args)=>{if(args.length)throw new Error('Invalid arguments');return this.ports.onlineHealthRoom.read();});
     handle('open-online-health-room',(_event,args)=>{if(args.length)throw new Error('Invalid arguments');return this.ports.onlineHealthRoom.open();});
-    handle('ready',(_event,args,entry)=>{if(args.length)throw new Error('Invalid arguments');entry.lifecycle.rendererReady();entry.ready=entry.lifecycle.isReady();entry.lifecycle.show();});
+    handle('ready',async(_event,args,entry)=>{if(args.length)throw new Error('Invalid arguments');await entry.lifecycle.rendererReady();entry.ready=entry.lifecycle.isReady();await entry.lifecycle.show();});
     handle('set-hit-regions',(_event,args,entry)=>{if(args.length!==1||!Array.isArray(args[0])||args[0].length>32)throw new Error('Invalid regions');entry.regions=clipPaletteRegions(args[0] as unknown[],entry.window.getContentBounds());});
     handle('set-interactive',(_event,args,entry)=>{if(args.length!==1||typeof args[0]!=='boolean')throw new Error('Invalid input mode');entry.lifecycle.setInteractive(args[0]);});
     handle('open-workspace',(_event,args)=>{if(args.length)throw new Error('Invalid arguments');if(this.settingsHandoff){this.ports.workspace.webContents.send('p0:settings:close-requested',true);return;}if(this.toolHandoff){this.ports.workspace.webContents.send('p0:tool:close-requested');return;}const window=this.ports.workspace;if(window.isMinimized())window.restore();window.show();window.focus();});

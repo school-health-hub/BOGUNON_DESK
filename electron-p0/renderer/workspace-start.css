@@ -67,3 +67,11 @@
 
 .workspace-start__overview .summary-card__heading{justify-content:flex-start}
 .workspace-start__overview .summary-stats>div::before{display:none}
+
+/* Override legacy widget-canvas height and shell padding on the default home only. */
+body.electron-soft-rose.design-07-candidate .workspace-shell.app-shell.has-start-home{display:block;box-sizing:border-box;height:100dvh;min-height:0;padding:0!important}
+body.electron-soft-rose.design-07-candidate .workspace-shell.app-shell.has-start-home .workspace-dashboard{box-sizing:border-box;height:calc(100dvh - 112px)!important;min-height:0;max-height:none;padding:16px 30px 24px!important;overflow:auto!important;scroll-padding-block:16px 24px}
+body.electron-soft-rose.design-07-candidate .workspace-shell.has-start-home .workspace-start{padding:12px 0 16px}
+body.electron-soft-rose.design-07-candidate .workspace-shell.has-start-home .workspace-start .workspace-start__header-actions>button.workspace-start__primary{background:#8c3f5c!important;background-image:none!important;color:#fff!important;border-color:#8c3f5c!important}
+body.electron-soft-rose.design-07-candidate .workspace-shell.has-start-home .workspace-start .workspace-start__header-actions>button.workspace-start__primary:hover{background:#713149!important}
+@media(max-width:760px){body.electron-soft-rose.design-07-candidate .workspace-shell.app-shell.has-start-home .workspace-dashboard{padding-inline:18px!important}}
