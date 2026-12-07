@@ -1,3 +1,4 @@
+export {noCompactor} from 'react-grid-layout';
 import { GridLayout as ExistingGridLayout } from 'react-grid-layout';
 import { useCallback,useLayoutEffect,useRef,useState,type ComponentProps } from 'react';
 /** Electron layout only: measure the grid itself, excluding its parent's

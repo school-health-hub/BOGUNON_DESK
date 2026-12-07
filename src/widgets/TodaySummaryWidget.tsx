@@ -6,7 +6,7 @@ import { useWidgetSession } from "../dashboard/WidgetSessionContext";
 import { useOptionalDesktopPanels } from "../components/desktop/DesktopPanelContext";
 import { formatWorkspaceDate } from "../workspace-data/workspaceDataAdapter";
 
-export function TodaySummaryWidget() {
+export function TodaySummaryWidget({showProgress=false}:{showProgress?:boolean}={}) {
   const { now } = useWidgetSession();
   const { state } = useWorkspaceData();
   const panels = useOptionalDesktopPanels();
@@ -36,7 +36,7 @@ export function TodaySummaryWidget() {
           <strong>{summary?.todayEventCount ?? "—"} 일정 · {summary?.todayTaskCount ?? "—"} 업무</strong>
         </div>
         <div><span>남은 업무</span><strong className="summary-stats__urgent">{summary?.incompleteTaskCount ?? "—"}</strong></div>
-        <div><span>업무 달성률</span><strong>{summary?progress+"%":"—"}</strong></div>
+        {showProgress&&<div><span>업무 달성률</span><strong>{summary?progress+"%":"—"}</strong></div>}
         <div className="summary-stats__dday"><span>가까운 D-Day</span><strong>{nearestDday === undefined ? "—" : `${formatDday(nearestDday.targetDate, now)} · ${nearestDday.title}`}</strong></div>
       </div>
       {state.status !== "ready" && <WorkspaceDataNotice state={state} />}

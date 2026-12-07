@@ -64,3 +64,6 @@
 @media(max-width:1000px){.workspace-start__tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-start__header{align-items:flex-start}.workspace-start__overview .summary-stats{gap:12px;grid-template-columns:1.3fr .7fr .8fr 1.2fr}.workspace-start__overview .summary-stats>div{padding-left:12px}.workspace-start__overview .summary-stats strong{font-size:17px}}
 @media(max-width:760px){.electron-soft-rose .has-start-home .workspace-dashboard{padding-inline:18px!important}.workspace-start__header{flex-wrap:wrap}.workspace-start__header-actions{max-width:none}.workspace-start__header-actions small{flex-basis:auto}.workspace-start__daily{grid-template-columns:1fr}.workspace-start__overview .summary-stats{grid-template-columns:1fr 1fr;row-gap:18px}.workspace-start__overview .summary-stats>div:nth-child(3){border:0;padding:0}}
 @media(max-height:740px){.workspace-start{padding-top:16px;gap:16px}.workspace-start__card{padding:16px 18px}.workspace-start__tool-grid{gap:10px}.electron-soft-rose .workspace-start .workspace-start__tool{padding-block:14px}.workspace-start__empty{min-height:120px}}
+
+.workspace-start__overview .summary-card__heading{justify-content:flex-start}
+.workspace-start__overview .summary-stats>div::before{display:none}

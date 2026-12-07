@@ -22,10 +22,10 @@ export function WorkspaceStart({onEvent,onTool,onTask,onEdit,onFinance}:{onEvent
  const events=state.status==='ready'?state.data.calendarEvents.filter(event=>event.targetDate===date&&(event.id.startsWith('local-event:')||event.id.startsWith('["BOGUNON",'))):[];
  return <div className="workspace-start">
   <header className="workspace-start__header">
-   <div className="workspace-start__brand"><BrandLogo/><div><strong>BOGUNON DESK</strong><time dateTime={date}>{new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(now)}</time></div></div>
+   <div className="workspace-start__brand"><BrandLogo compact/><div><strong>BOGUNON DESK</strong><time dateTime={date}>{new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(now)}</time></div></div>
    <div className="workspace-start__header-actions"><button type="button" className="workspace-start__primary" onClick={onTask}><Plus size={16}/>빠른 추가</button><button type="button" onClick={onEdit}><SlidersHorizontal size={16}/>화면 꾸미기</button><small><ShieldCheck size={13}/>개인 업무는 이 PC에 저장</small></div>
   </header>
-  <section className="workspace-start__overview" aria-label="오늘 업무 시작"><TodaySummaryWidget/></section>
+  <section className="workspace-start__overview" aria-label="오늘 업무 시작"><TodaySummaryWidget showProgress/></section>
   <div className="workspace-start__daily">
    <section className="workspace-start__card workspace-start__agenda" aria-labelledby="workspace-start-calendar">
     <header><div><span className="workspace-start__eyebrow">MY DAY</span><h2 id="workspace-start-calendar"><CalendarDays size={18}/>오늘 일정</h2></div><button type="button" onClick={onEvent}><Plus size={14}/>일정 추가</button></header>
