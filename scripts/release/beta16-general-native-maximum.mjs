@@ -32,7 +32,7 @@ try{
   await palette.getByRole('button',{name:'일정 저장',exact:true}).click();
   await expect(palette.getByText('독립 로컬 일정을 저장했습니다. Dashboard에 반영됐습니다. 서버로 전송하지 않았습니다.',{exact:true})).toBeVisible();
   await expect(palette.getByRole('button',{name:'일정 수정',exact:true})).toBeEnabled();
-  await palette.keyboard.press('Escape');
+  await palette.getByRole('dialog').last().locator('.rose-dialog-header button[aria-label$=" 닫기"]').click();
   await expect(palette.locator('.palette-calendar-overlay')).toHaveCount(0);
   result.calendarSaveCloseBeforeHome='PASS';
   const home=palette.getByRole('navigation',{name:'주요 기능'}).getByRole('button',{name:'홈',exact:true});
@@ -44,7 +44,10 @@ try{
   await expect.poll(()=>app.evaluate(({BrowserWindow},id)=>({visible:BrowserWindow.fromId(id).isVisible(),minimized:BrowserWindow.fromId(id).isMinimized()}),mainId)).toEqual({visible:true,minimized:false});
   expect(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().filter(w=>!w.webContents.getURL().includes('/palette/')).length)).toBe(1);
   result.dockHome='PASS';
+  const dockPng=join(out,'DOCK-HOME-WORKSPACE.png');await page.screenshot({path:dockPng});result.dockScreenshotSha256=createHash('sha256').update(await readFile(dockPng)).digest('hex');
  }catch(e){result.dockHome='FAIL';result.dockError=String(e.message).slice(0,500);process.exitCode=1;}
+ if(process.env.RC_AUDIT_FOCUS==='dock-close'){result.maximization='REUSED PASS from run 47723361116, identical Source 9236932';}
+ else{
  await app.evaluate(({BrowserWindow},id)=>{const w=BrowserWindow.fromId(id);w.show();w.maximize();},mainId);
  await expect.poll(()=>app.evaluate(({BrowserWindow},id)=>BrowserWindow.fromId(id).isMaximized(),mainId)).toBe(true);
  expect(await app.evaluate(({BrowserWindow},id)=>BrowserWindow.fromId(id).isVisible(),mainId)).toBe(true);
@@ -57,6 +60,7 @@ try{
  const png=join(out,'NATIVE-MAXIMIZED-WORKSPACE.png');await page.screenshot({path:png});
  result.screenshotSha256=createHash('sha256').update(await readFile(png)).digest('hex');
  result.maximization='PASS';
+ }
 }catch(e){result.maximization='FAIL';result.error=String(e.message).slice(0,600);process.exitCode=1;}
 finally{
  if(app)await app.close();

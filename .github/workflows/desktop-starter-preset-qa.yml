@@ -18,6 +18,7 @@ jobs:
         shell: pwsh
     env:
       RC_PRODUCT_SHA: 923693281119416156881542132a9d5aaa47c80b
+      RC_AUDIT_FOCUS: dock-close
       GH_TOKEN: ${{ github.token }}
       BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
     steps:

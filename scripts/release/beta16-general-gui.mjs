@@ -98,7 +98,7 @@ try{
   await expect.poll(async()=>JSON.stringify(await palette.evaluate(()=>window.electronPaletteCalendarEvents.load()))).toContain('beta16 일반판 합성 로컬 일정');
   await expect(palette.getByText('독립 로컬 일정을 저장했습니다. Dashboard에 반영됐습니다. 서버로 전송하지 않았습니다.',{exact:true})).toBeVisible();
   await expect(palette.getByRole('button',{name:'일정 수정',exact:true})).toBeEnabled();
-  await palette.keyboard.press('Escape');
+  await palette.getByRole('dialog').last().locator('.rose-dialog-header button[aria-label$=" 닫기"]').click();
   await expect(palette.locator('.palette-calendar-overlay')).toHaveCount(0);
  });
 
