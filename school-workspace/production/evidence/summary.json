@@ -1,0 +1,30 @@
+{
+  "base_sha": "a4166ede8be4e88d396350774891778ab0877c59",
+  "verdict": "CONDITIONAL",
+  "new_unit_tests": {
+    "classification": "MOCK Auth and real encrypted filesystem",
+    "pass": 18,
+    "fail": 0
+  },
+  "focused_regression": {
+    "pass": 123,
+    "fail": 0,
+    "note": "138 suite run contained15 earlier new tests; final18 new tests verified separately. Existing123 are not rerun/summed as new."
+  },
+  "new_composition": {
+    "classification": "LOCAL PostgreSQL17.6 synthetic",
+    "pass": 12,
+    "fail": 0
+  },
+  "browser": {
+    "classification": "CHROMIUM MOCK signed-out shell",
+    "pass": 3,
+    "fail": 0
+  },
+  "hosted_install": "NOT RUN",
+  "hosted_oauth_and_revocation": "NOT RUN",
+  "trusted_mfa_operating": "NOT RUN; CLOSED",
+  "new_windows_gui": "NOT RUN",
+  "full_locked_dependency_install": "BLOCKED xlsx CDN403; repository dependency versions/lock unchanged",
+  "verification_toolchain": "isolated partial dependency toolchain excludes xlsx; therefore component/root builds do not establish full Electron packaging or output/export PASS"
+}

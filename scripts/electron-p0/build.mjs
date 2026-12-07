@@ -6,6 +6,7 @@ run(['node_modules/typescript/bin/tsc','-p','electron-p0/tsconfig.json']);
 run(['node_modules/typescript/bin/tsc','-p','electron-p0/tsconfig.renderer.json']);
 run(['node_modules/typescript/bin/tsc','-p','electron-p0/tsconfig.tests.json']);
 run(['node_modules/vite/bin/vite.js','build','--config','electron-p0/vite.account.config.ts']);
+run(['node_modules/vite/bin/vite.js','build','--config','school-workspace/production/deploy/vite.desktop.config.ts']);
 run(['node_modules/vite/bin/vite.js','build','--config','electron-p0/vite.instructor.config.ts']);
 run(['node_modules/vite/bin/vite.js','build','--config','electron-p0/vite.config.ts']);
 await mkdir('build/electron-p0-app',{recursive:true});

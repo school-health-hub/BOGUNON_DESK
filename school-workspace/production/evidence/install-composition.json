@@ -1,0 +1,66 @@
+{
+  "checks": [
+    {
+      "name": "combined core54+Instructor2 installation retains CLOSED wrappers",
+      "classification": "LOCAL DB",
+      "status": "PASS"
+    },
+    {
+      "name": "both Instructor RPCs exist under core manifest54",
+      "classification": "LOCAL DB",
+      "status": "PASS"
+    },
+    {
+      "name": "MFA verifier cannot read Auth source tables",
+      "classification": "LOCAL DB",
+      "status": "PASS"
+    },
+    {
+      "name": "Workspace runtime roles cannot bypass RLS",
+      "classification": "LOCAL DB",
+      "status": "PASS"
+    },
+    {
+      "name": "Instructor school storage uses forced RLS",
+      "classification": "LOCAL DB",
+      "status": "PASS"
+    },
+    {
+      "name": "MFA intent storage forces RLS",
+      "classification": "LOCAL DB",
+      "status": "PASS"
+    },
+    {
+      "name": "existing personal sentinel rows unchanged",
+      "classification": "LOCAL DB",
+      "status": "PASS"
+    },
+    {
+      "name": "Auth functions unchanged by cumulative install",
+      "classification": "LOCAL DB",
+      "status": "PASS"
+    },
+    {
+      "name": "raw Instructor tables denied",
+      "classification": "LOCAL DB",
+      "status": "PASS"
+    },
+    {
+      "name": "CLOSED Instructor RPC denies authenticated",
+      "classification": "LOCAL DB",
+      "status": "PASS"
+    },
+    {
+      "name": "duplicate addon fails closed without destructive replay",
+      "classification": "LOCAL DB",
+      "status": "PASS"
+    },
+    {
+      "name": "combined emergency closure preserves all56 CLOSED",
+      "classification": "LOCAL DB",
+      "status": "PASS"
+    }
+  ],
+  "hosted": "NOT RUN",
+  "synthetic_only": true
+}

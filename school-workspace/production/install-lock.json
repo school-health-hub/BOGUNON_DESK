@@ -1,0 +1,49 @@
+{
+  "source_sha": "a4166ede8be4e88d396350774891778ab0877c59",
+  "project_ref": "xxownwxxajzrviuvvfiu",
+  "status": "REVIEW_ONLY_CLOSED",
+  "production_approved": false,
+  "automatic_activation": false,
+  "sequence": [
+    "school-workspace/school09d0/sql/00-hosted-preflight-select.sql",
+    "school-workspace/school09d0/sql/01-install-closed-candidate.sql",
+    "school-workspace/school09d0/sql/02-postflight-select.sql",
+    "school-workspace/hosted-h1/sql/01-instructor-addon-closed.sql",
+    "school-workspace/admin-mfa/closed-candidate.sql"
+  ],
+  "recovery_only": [
+    "school-workspace/school09d0/sql/03-emergency-close.sql",
+    "school-workspace/hosted-h1/sql/02-emergency-close-addon.sql"
+  ],
+  "mfa_activation": "CLOSED until trusted verifier identity/provisioning and real session proof approved",
+  "files": [
+    {
+      "path": "school-workspace/school09d0/sql/00-hosted-preflight-select.sql",
+      "sha256": "be541aaa486d4dae5074a721e069898abe7216d74fb1642534588b9fc381e426"
+    },
+    {
+      "path": "school-workspace/school09d0/sql/01-install-closed-candidate.sql",
+      "sha256": "bb18855935e71646343312b83c3d77428eb56ae235419220c01b4aa2b08dedac"
+    },
+    {
+      "path": "school-workspace/school09d0/sql/02-postflight-select.sql",
+      "sha256": "db2a72022e8fc8d74efc0222fb41e3f92ba5db6dc6427038efd5a260c157e290"
+    },
+    {
+      "path": "school-workspace/school09d0/sql/03-emergency-close.sql",
+      "sha256": "35c9cc7517d6f86dc4ab0a46a848dbc8d8dddd95c8847082bf8e14ba688b580c"
+    },
+    {
+      "path": "school-workspace/hosted-h1/sql/01-instructor-addon-closed.sql",
+      "sha256": "5391cf78bacc5d4fca3a9584f6c073b416dbbf7b92203f297aaff7df47285bb0"
+    },
+    {
+      "path": "school-workspace/hosted-h1/sql/02-emergency-close-addon.sql",
+      "sha256": "1fab06b2addccf71179b36290cbc620acfca80083fbe22138a6f9955f91d0674"
+    },
+    {
+      "path": "school-workspace/admin-mfa/closed-candidate.sql",
+      "sha256": "8a4854cc2fc377d79aeb1ad075c13507c97abd4c5cfbf57c89d4c3020950a38f"
+    }
+  ]
+}

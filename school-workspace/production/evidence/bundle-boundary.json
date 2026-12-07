@@ -1,0 +1,12 @@
+[
+  {
+    "file": "build/workspace-server/server.mjs",
+    "synthetic_fixture_material": "ABSENT",
+    "service_key_material": "No credentials were supplied to the build; not a general secret audit"
+  },
+  {
+    "file": "build/electron-p0-app/main/workspace-production.js",
+    "synthetic_fixture_material": "ABSENT",
+    "service_key_material": "No credentials were supplied to the build; not a general secret audit"
+  }
+]

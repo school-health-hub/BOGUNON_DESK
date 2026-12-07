@@ -1,0 +1,17 @@
+[
+  {
+    "viewport": "390x844",
+    "status": "PASS",
+    "scope": "BROWSER MOCK signed-out production shell; not Hosted/Windows"
+  },
+  {
+    "viewport": "900x680",
+    "status": "PASS",
+    "scope": "BROWSER MOCK signed-out production shell; not Hosted/Windows"
+  },
+  {
+    "viewport": "980x700",
+    "status": "PASS",
+    "scope": "BROWSER MOCK signed-out production shell; not Hosted/Windows"
+  }
+]

@@ -65,3 +65,7 @@ google-calendar-oauth.json
 
 # Injected Desktop OAuth release configuration
 google-calendar-product-oauth.json
+
+# SCHOOL production build outputs; source and evidence live under school-workspace/production
+/build/workspace-web/
+/build/workspace-server/

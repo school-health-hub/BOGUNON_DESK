@@ -288,8 +288,12 @@ else {
   });
   ipcMain.on('p0:update:dismiss',event=>{if(updateWindow&&!updateWindow.isDestroyed()){assertSender(event,updateWindow.webContents,updateUrl);updateWindow.close();}});
   app.on('will-quit',()=>updates.cancel());
-  // Closed renderer remains offline. Optional QA provider lives OUTSIDE product app.
-  const workspaceProduct=await registerWorkspaceProduct(ipcMain,window.webContents,url,{packaged:app.isPackaged,isolated:qaPaths.qa,mode:process.env.SCHOOL_WORKSPACE_MODE,nodeEnv:process.env.NODE_ENV,runId:testRun,h1OptIn:process.env.SCHOOL_H1_OPT_IN==='isolated-h1'},async()=>{
+  // Deployment configuration is absent/disabled in the frozen general release.
+  const workspaceProduction=app.isPackaged&&!qaPaths.qa?await import(pathToFileURL(join(app.getAppPath(),'main','workspace-production.js')).href).catch(()=>undefined):undefined;
+  const workspaceDeployment=await(async()=>{try{return await workspaceProduction?.readDesktopDeployment(app.getAppPath());}catch{return undefined;}})();
+  // Optional QA provider lives OUTSIDE product app; production never imports it.
+  const workspaceProduct=await registerWorkspaceProduct(ipcMain,window.webContents,url,{packaged:app.isPackaged,isolated:qaPaths.qa,mode:process.env.SCHOOL_WORKSPACE_MODE,nodeEnv:process.env.NODE_ENV,runId:testRun,h1OptIn:process.env.SCHOOL_H1_OPT_IN==='isolated-h1',...(workspaceDeployment?{production:workspaceDeployment}:{})},async()=>{
+    if(workspaceDeployment)return workspaceProduction!.createDesktopProduction(workspaceDeployment,safeStorage,userData,(url:string)=>shell.openExternal(url,{activate:true}));
     const moduleUrl=pathToFileURL(join(app.getAppPath(),'..',process.env.SCHOOL_WORKSPACE_MODE==='hosted-test'?'school-h1-qa':'school05-qa','provider.mjs')).href;
     const provider=await import(moduleUrl);
     return provider.createRuntime({safeStorage,profileDirectory:userData});
