@@ -8,7 +8,7 @@ export type EventDocument=Readonly<{version:1;revision:number;timeZone:typeof EV
 export type EventLoad=Readonly<{document:EventDocument;recovered:boolean}>;
 export type EventSave=Readonly<{event:LocalEventDraft;expectedRevision:number;expectedUpdatedAt:string|null}>;
 export type EventRemove=Readonly<{id:string;expectedRevision:number;expectedUpdatedAt:string;confirmed:true}>;
-export type LocalEventsBridge=Readonly<{load():Promise<IpcResult<EventLoad>>;save(input:EventSave):Promise<IpcResult<EventLoad>>;remove(input:EventRemove):Promise<IpcResult<EventLoad>>}>;
+export type LocalEventsBridge=Readonly<{load():Promise<IpcResult<EventLoad>>;save(input:EventSave):Promise<IpcResult<EventLoad>>;remove(input:EventRemove):Promise<IpcResult<EventLoad>>;onChange?(listener:()=>void):()=>void}>;
 export const emptyEvents=():EventDocument=>({version:1,revision:0,timeZone:EVENT_ZONE,events:[]});
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 export const eventId=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(v);

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {afterEach,it,expect,vi} from 'vitest';
-import {render,screen,fireEvent,waitFor,cleanup,within} from '@testing-library/react';
+import {render,screen,fireEvent,waitFor,cleanup,within,act} from '@testing-library/react';
 import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {LocalCalendarProvider} from '../renderer/local-calendar/LocalCalendarProvider';
 import {LocalCalendarPanel} from '../renderer/local-calendar/LocalCalendarPanel';
@@ -30,6 +30,46 @@ async function newEvent(title='합성 독립 일정'){
  await waitFor(()=>expect((screen.getByRole('button',{name:'일정 추가'}) as HTMLButtonElement).disabled).toBe(false));fireEvent.click(screen.getByRole('button',{name:'일정 추가'}));fireEvent.change(screen.getByLabelText('일정 제목'),{target:{value:title}});
 }
 async function save(){fireEvent.click(screen.getByRole('button',{name:'일정 저장'}));await screen.findByText('독립 로컬 일정을 저장했습니다. Dashboard에 반영됐습니다. 서버로 전송하지 않았습니다.');}
+it('refreshes open monthly and today widgets after another window creates, edits, and deletes events',async()=>{
+ const c=await setup();
+ const listeners=new Set<()=>void>();
+ vi.stubGlobal('electronWork',{...window.electronWork,events:{...c.api,onChange:(listener:()=>void)=>{
+  listeners.add(listener);
+  return()=>listeners.delete(listener);
+ }}});
+ const notify=()=>act(()=>{for(const listener of listeners)listener();});
+ const widget=render(<WidgetSessionProvider><LocalCalendarProvider><LocalWorkspaceProvider><TodaySummaryWidget/><CalendarWidget/></LocalWorkspaceProvider></LocalCalendarProvider></WidgetSessionProvider>);
+ const monthly=within(screen.getByRole('heading',{name:'월간 실무일정'}).closest('section')!);
+ const today=within(screen.getByRole('region',{name:'오늘의 보건실'}));
+ await monthly.findByText('이번 달 등록된 일정이 없습니다.');
+ const source=await c.store.load(),date=kstDate(new Date());
+ const title='다른 창에서 저장한 일정',editedTitle='다른 창에서 수정한 일정';
+ const draft={id:crypto.randomUUID(),title,startDate:date,endDate:date,allDay:true,startTime:null,endTime:null,description:'',location:'',category:'행사'};
+ const created=await c.handlers.save(c.request,{event:draft,expectedRevision:source.document.revision,expectedUpdatedAt:null});
+ if(!created.ok)throw Error(created.error.message);
+ const createdEvent=created.data.document.events.find(event=>event.id===draft.id);
+ if(!createdEvent)throw Error('Saved event missing');
+ expect(monthly.queryByText(title)).toBeNull();
+ notify();
+ await monthly.findByText(title);
+ await today.findByText('1 일정 · 0 업무');
+ const edited=await c.handlers.save(c.request,{event:{...draft,title:editedTitle},expectedRevision:created.data.document.revision,expectedUpdatedAt:createdEvent.updatedAt});
+ if(!edited.ok)throw Error(edited.error.message);
+ const editedEvent=edited.data.document.events.find(event=>event.id===draft.id);
+ if(!editedEvent)throw Error('Edited event missing');
+ notify();
+ await monthly.findByText(editedTitle);
+ expect(monthly.queryByText(title)).toBeNull();
+ expect(today.getByText('1 일정 · 0 업무')).toBeTruthy();
+ const removed=await c.handlers.remove(c.request,{id:draft.id,expectedRevision:edited.data.document.revision,expectedUpdatedAt:editedEvent.updatedAt,confirmed:true});
+ expect(removed.ok).toBe(true);
+ notify();
+ await monthly.findByText('이번 달 등록된 일정이 없습니다.');
+ await today.findByText('0 일정 · 0 업무');
+ expect(monthly.queryByText(editedTitle)).toBeNull();
+ widget.unmount();
+ expect(listeners.size).toBe(0);
+});
 it('creates/edits/deletes separate events, updates Dashboard, and restores after a fresh provider/store read',async()=>{
  const c=await setup(),view=c.view();await newEvent();fireEvent.change(screen.getByLabelText('설명·메모'),{target:{value:'보존할 합성 메모'}});await save();
  expect(c.api.save).toHaveBeenCalledOnce();expect(document.querySelector('.today-summary')?.textContent??document.body.textContent).toContain('1 일정');expect(document.querySelector('.calendar-panel')?.textContent).toContain('합성 독립 일정');

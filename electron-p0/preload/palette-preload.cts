@@ -47,6 +47,7 @@ contextBridge.exposeInMainWorld('electronPaletteCalendarEvents', Object.freeze({
   load: () => ipcRenderer.invoke('p2:events:load'),
   save: (input: import('../local-events.js').EventSave) => ipcRenderer.invoke('p2:events:save', input),
   remove: (input: import('../local-events.js').EventRemove) => ipcRenderer.invoke('p2:events:remove', input),
+  onChange:(listener:()=>void)=>{const callback=()=>listener();ipcRenderer.on('p2:events:changed',callback);return()=>ipcRenderer.removeListener('p2:events:changed',callback);},
 } satisfies import('../local-events.js').LocalEventsBridge));
 
 const bogunonCalendar=Object.freeze({
