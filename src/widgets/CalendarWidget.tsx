@@ -110,6 +110,7 @@ export function CalendarWidget() {
           const dateEvents = dateKey === null ? [] : events.filter((event) => event.targetDate === dateKey);
           const preview = dateEvents.slice(0,density);
           const overflow = dateEvents.length-preview.length;
+          const overflowTitle = overflow > 0 ? dateEvents.slice(preview.length).map(event => event.title).join(' · ') : undefined;
           return (
             <div className={`calendar-cell${date !== null && isSameLocalDate(now, date) ? " is-today" : ""}${dateKey!==null&&dateKey===selected?" is-selected":""}`} key={`widget-cell-${index}`}>
               {day !== null && <>
@@ -135,9 +136,9 @@ export function CalendarWidget() {
                       : <span key={event.id} className={className} style={style} title={event.title}>{label}</span>;
                   })}
                   {overflow>0&&(panels.openCalendarDay&&dateKey
-                    ? <button type="button" className="calendar-event-overflow" aria-label={`${overflow}개 일정 더 있음`}
+                    ? <button type="button" className="calendar-event-overflow" title={overflowTitle} aria-label={`${overflow}개 일정 더 있음`}
                         onClick={event=>openDay(dateKey,event.currentTarget.getBoundingClientRect())}>+{overflow}</button>
-                    : <span className="calendar-event-overflow" aria-label={`${overflow}개 일정 더 있음`}>+{overflow}</span>)}
+                    : <span className="calendar-event-overflow" title={overflowTitle} aria-label={`${overflow}개 일정 더 있음`}>+{overflow}</span>)}
                 </div>
               </>}
             </div>
