@@ -70,20 +70,20 @@ export const calculateDashboardGridMetrics = (
 export const resolveDashboardGridWidth = (measuredWidth: number | null): number | null =>
   measuredWidth === null ? null : Math.max(measuredWidth, 320);
 
-export const useElementWidth = () => {
+export const useElementWidth = (enabled = true) => {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState<number | null>(null);
 
   useLayoutEffect(() => {
     const element = ref.current;
-    if (element === null) return undefined;
+    if (!enabled || element === null) return undefined;
     setWidth(element.getBoundingClientRect().width);
     const resizeObserver = new ResizeObserver(([entry]) => {
       if (entry !== undefined) setWidth(entry.contentRect.width);
     });
     resizeObserver.observe(element);
     return () => resizeObserver.disconnect();
-  }, []);
+  }, [enabled]);
 
   return { ref, width };
 };

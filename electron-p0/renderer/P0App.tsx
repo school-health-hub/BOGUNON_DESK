@@ -41,6 +41,7 @@ import { MemoWidget } from '../../src/widgets/MemoWidget';
 import { WidgetSessionProvider,useWidgetSession } from '../../src/dashboard/WidgetSessionContext';
 import { GoogleCalendarRuntime } from './google-calendar/GoogleCalendarRuntime';
 import { DesktopPanelProvider } from '../../src/components/desktop/DesktopPanelContext';
+import { design07WidgetLayouts } from '../../src/dashboard/design07Layout';
 import { createDefaultDashboardLayout } from '../../src/dashboard/layouts';
 import { loadBootstrappedSettings } from './settingsBootstrap';
 import { hideWidget, restoreWidget } from '../../src/dashboard/layoutTransforms';
@@ -143,9 +144,15 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
   const [notice,setNotice] = useState<string | null>(null);
   const portalPending=useRef(false),dashboardLive=useRef(true);
   useEffect(()=>{dashboardLive.current=true;return()=>{dashboardLive.current=false;};},[]);
-  const {ref,width} = useElementWidth(); const vh=useViewportHeight(), vw=useViewportWidth();
+  const {ref,width} = useElementWidth(!onboardingOpen); const vh=useViewportHeight(), vw=useViewportWidth();
   const geometry=resolveDeskGeometry(layout,vw);
   const visible=geometry.widgets.filter(w=>w.visible);
+  const defaultWorkspace = layout.widgets.length === design07WidgetLayouts.length &&
+    design07WidgetLayouts.every(expected => layout.widgets.some(widget =>
+      widget.id === expected.id && widget.type === expected.type && widget.visible === expected.visible &&
+      widget.x === expected.x && widget.y === expected.y && widget.w === expected.w && widget.h === expected.h &&
+      Object.keys(widget.settings ?? {}).length === 0));
+  const showWorkspaceStart = !editing && (visible.length === 0 || defaultWorkspace);
   const rows=visible.reduce((max,w)=>Math.max(max,w.y+w.h),1);
   const metrics=calculateDashboardGridMetrics(vh,rows,geometry.dense?geometry:undefined);
   useEffect(()=>{
@@ -260,7 +267,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
       <LocalWorkspaceStatus onOpen={()=>openTasks()}/><LocalCalendarStatus onOpen={()=>openUtility('calendar')}/>
       <DashboardToolbar activePanel={panel} isEditing={editing} onOpenPanel={p=>setPanel(panel===p?null:p)} onOpenQuickAdd={()=>openUtility('quick-add')} onReset={async ()=>{if((await confirmWork({title:"화면 배치",message:'현재 화면 배치만 기본값으로 되돌릴까요?',action:"기본값 복원",danger:true})))setLayout(createDefaultDashboardLayout())}} onToggleEdit={()=>{setEditing(!editing);setPanel(null);setSelected(null);setActive('home')}}/>
       <main ref={ref} aria-label="보건실 업무 위젯 작업 공간" className={`dashboard workspace-dashboard${metrics.requiresScroll?' is-scrollable':''}${geometry.dense?' is-dense-desk':''}`}>
-        {!editing&&!geometry.widgets.some(widget=>widget.visible)?<WorkspaceStart onEvent={()=>openUtility('calendar',{startNew:true})} onTool={navigate}/>:width!==null&&<DesktopWidgetLayout widgets={geometry.widgets} width={Math.max(320,width)} compact={width<900} editing={editing} selectedId={selected} metrics={metrics} onSelect={setSelected} onHide={id=>setLayout(hideWidget({...layout,widgets:geometry.widgets},id))} onLayoutChange={next=>{if(editing&&width>=900)setLayout(current=>mergeRenderedGridLayout(current,resolveDeskGeometry(current,vw).widgets,next))}}/>}
+        {showWorkspaceStart?<WorkspaceStart onEvent={()=>openUtility('calendar',{startNew:true})} onTool={navigate}/>:width!==null&&<DesktopWidgetLayout widgets={geometry.widgets} width={Math.max(320,width)} compact={width<900} editing={editing} selectedId={selected} metrics={metrics} onSelect={setSelected} onHide={id=>setLayout(hideWidget({...layout,widgets:geometry.widgets},id))} onLayoutChange={next=>{if(editing&&width>=900)setLayout(current=>mergeRenderedGridLayout(current,resolveDeskGeometry(current,vw).widgets,next))}}/>}
       </main>
       {editing&&panel==='library'&&<WidgetLibraryDrawer widgets={layout.widgets} onClose={()=>setPanel(null)} onHide={hideWidgetType} onRestore={type=>setLayout(restoreWidget({...layout,widgets:geometry.widgets},type))}/>}
       {editing&&panel==='appearance'&&<AppearancePanel appearance={layout.appearance} onClose={()=>setPanel(null)} onUpdate={appearance=>setLayout({...layout,appearance})}/>}
