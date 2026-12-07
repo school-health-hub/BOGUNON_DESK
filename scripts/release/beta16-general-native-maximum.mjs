@@ -26,6 +26,15 @@ try{
   const palettes=app.windows().filter(p=>p.url().includes('/palette/'));let palette;
   for(const p of palettes)if((await p.evaluate(()=>window.electronPalette.readSurface())).dockVisible){palette=p;break;}
   if(!palette)throw Error('Dock page absent');
+  await palette.locator('.calendar-cell button[aria-label$="일정 추가"]').first().click();
+  await palette.getByRole('dialog').last().getByRole('button',{name:'일정 추가',exact:true}).click();
+  await palette.getByLabel('일정 제목',{exact:true}).fill('저장 완료 후 닫기 합성 QA');
+  await palette.getByRole('button',{name:'일정 저장',exact:true}).click();
+  await expect(palette.getByText('독립 로컬 일정을 저장했습니다. Dashboard에 반영됐습니다. 서버로 전송하지 않았습니다.',{exact:true})).toBeVisible();
+  await expect(palette.getByRole('button',{name:'일정 수정',exact:true})).toBeEnabled();
+  await palette.keyboard.press('Escape');
+  await expect(palette.locator('.palette-calendar-overlay')).toHaveCount(0);
+  result.calendarSaveCloseBeforeHome='PASS';
   const home=palette.getByRole('navigation',{name:'주요 기능'}).getByRole('button',{name:'홈',exact:true});
   await home.click();
   await expect.poll(()=>app.evaluate(({BrowserWindow},id)=>BrowserWindow.fromId(id).isVisible(),mainId)).toBe(true);
@@ -37,9 +46,9 @@ try{
   result.dockHome='PASS';
  }catch(e){result.dockHome='FAIL';result.dockError=String(e.message).slice(0,500);process.exitCode=1;}
  await app.evaluate(({BrowserWindow},id)=>{const w=BrowserWindow.fromId(id);w.show();w.maximize();},mainId);
- await expect.poll(()=>app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isMaximized())).toBe(true);
- expect(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isVisible())).toBe(true);
- result.window=await app.evaluate(({BrowserWindow,screen})=>{const w=BrowserWindow.getAllWindows()[0],d=screen.getPrimaryDisplay();return{maximized:w.isMaximized(),bounds:w.getBounds(),contentBounds:w.getContentBounds(),zoomFactor:w.webContents.getZoomFactor(),displayWorkArea:d.workArea,scaleFactor:d.scaleFactor,hwnd:w.getNativeWindowHandle().readBigUInt64LE().toString()};});
+ await expect.poll(()=>app.evaluate(({BrowserWindow},id)=>BrowserWindow.fromId(id).isMaximized(),mainId)).toBe(true);
+ expect(await app.evaluate(({BrowserWindow},id)=>BrowserWindow.fromId(id).isVisible(),mainId)).toBe(true);
+ result.window=await app.evaluate(({BrowserWindow,screen},id)=>{const w=BrowserWindow.fromId(id),d=screen.getPrimaryDisplay();return{maximized:w.isMaximized(),bounds:w.getBounds(),contentBounds:w.getContentBounds(),zoomFactor:w.webContents.getZoomFactor(),displayWorkArea:d.workArea,scaleFactor:d.scaleFactor,hwnd:w.getNativeWindowHandle().readBigUInt64LE().toString()};},mainId);
  const command='Add-Type -TypeDefinition \'using System; using System.Runtime.InteropServices; public static class QaDpi { [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr hwnd); }\'; [QaDpi]::GetDpiForWindow([IntPtr]([Int64]$env:RC_QA_HWND))';
  const dpi=spawnSync('powershell.exe',['-NoProfile','-Command',command],{env:{...process.env,RC_QA_HWND:result.window.hwnd}});
  const value=Number(dpi.stdout?.toString().trim());
