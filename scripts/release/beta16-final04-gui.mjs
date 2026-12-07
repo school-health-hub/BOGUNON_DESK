@@ -72,6 +72,7 @@ const assertInitialLayout=async()=>{
   expect(a.surface.bottom).toBeLessThanOrEqual(metrics.viewport.height+1);expect(a.surface.right).toBeLessThanOrEqual(metrics.viewport.width+1);
  }
  for(const c of metrics.calendar)expect(c.overflow).toBeLessThanOrEqual(1);
+ expect(metrics.widgets.find(w=>w.id==='monthly-calendar').surface.height).toBeGreaterThanOrEqual(metrics.widgets.find(w=>w.id==='monthly-calendar').height-2);
  expect(metrics.cells).toHaveLength(7);
  for(const c of metrics.cells){expect(c.width).toBeGreaterThan(25);expect(c.right).toBeLessThanOrEqual(metrics.calendar[0].right);}
  report.initialLayout=metrics;await shot(palette,'04-workarea-starter-no-overlap');
@@ -131,7 +132,7 @@ try{
   const save=async()=>{await dialog.getByRole('button',{name:'일정 저장',exact:true}).click();await expect(dialog.getByLabel('일정 제목',{exact:true})).toHaveCount(0);await expect(dialog.locator('.lc-header-add')).toBeVisible();};
   report.listDate=await dialog.locator('.rose-dialog-header h1').innerText();
   for(let n=1;n<=3;n++){await add('FINAL03 종일 '+n);await expect(dialog.getByText(/시간이 겹치는 일정/)).toHaveCount(0);await save();await expect(dialog.locator('.lc-entry').filter({hasText:'FINAL03 종일 '+n})).toHaveCount(1);expect(await dialog.locator('.rose-dialog-header h1').innerText()).toBe(report.listDate);}
-  expect(await mainVisible()).toBe(false);await shot(palette,'04-three-all-day-list');
+  expect(await mainVisible()).toBe(false);await expect.poll(()=>palette.locator('[data-widget-type="monthly-calendar"] .calendar-event').count()).toBeGreaterThan(0);await shot(palette,'04-three-all-day-list');
   await add('FINAL03 시간 기준',['09:00','10:00']);await expect(dialog.getByText(/시간이 겹치는 일정/)).toHaveCount(0);await save();
   await add('FINAL03 시간 겹침',['09:30','10:30']);await expect(dialog.getByText(/시간이 겹치는 일정 1개:/)).toBeVisible();
   const before=await frame('05-before-confirm-desktop');
@@ -273,6 +274,6 @@ finally{
  report.status=report.launchError||report.quitError||report.steps.some(step=>step.result==='FAIL')||report.residualProcesses!==0?'HOLD':'PASS';
  const hashes=[];for(const name of await readdir(out,{recursive:true}))if(name.endsWith('.png'))hashes.push(createHash('sha256').update(await readFile(join(out,name))).digest('hex')+'  '+name);
  await writeFile(join(out,'SCREENSHOT-SHA256SUMS.txt'),hashes.join('\n')+'\n');
- for(const name of ['02-first-visible-0.png','04-workarea-starter-no-overlap.png','11-workspace-900.png','11-workspace-tools-900.png']){try{const bytes=await readFile(join(out,name));console.log('FINAL04_IMAGE='+JSON.stringify({name,base64:bytes.toString('base64'),sha256:createHash('sha256').update(bytes).digest('hex')}));}catch{}}
+ for(const name of ['02-first-visible-0.png','02-first-visible-5.png','04-workarea-starter-no-overlap.png','11-workspace-900.png','11-workspace-1280.png','11-workspace-tools-900.png',...['first-start','restart'].map(label=>'native-'+label+'/'+report.nativeSequences?.find(s=>s.label===label)?.frames.at(-1)?.file)]){try{const bytes=await readFile(join(out,name));console.log('FINAL04_IMAGE='+JSON.stringify({name,base64:bytes.toString('base64'),sha256:createHash('sha256').update(bytes).digest('hex')}));}catch{}}
  await writeFile(join(out,'WINDOWS-GUI.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(report.status!=='PASS')process.exitCode=1;
 }
