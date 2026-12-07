@@ -31,6 +31,7 @@ const captureBaseline=async(label)=>{
 
 const startNativeCapture=async(label)=>{
  await captureBaseline(label);
+ if(nativeCapture)throw Error('Previous capture incomplete');
  const dir=join(out,'native-'+label);
  const child=spawn('pwsh.exe',['-NoProfile','-File','scripts/release/beta16-final04-capture.ps1','-OutputRoot',dir],{stdio:['ignore','pipe','pipe']});
  let error='';child.stderr.on('data',data=>{error+=data.toString();});const done=new Promise(resolve=>child.once('exit',code=>resolve({code,error})));
@@ -63,6 +64,7 @@ const assertInitialLayout=async()=>{
   const dock=rect(document.querySelector('.palette-dock-region')),controls=rect(document.querySelector('.palette-edit-controls')),cal=document.querySelector('[data-widget-type="monthly-calendar"]');
   return {viewport:{width:innerWidth,height:innerHeight},widgets,dock,controls,calendar:[cal,...cal.querySelectorAll('.widget-frame,.widget-frame__body,.calendar-panel,.calendar-grid')].map(el=>({class:el.className,overflow:el.scrollWidth-el.clientWidth,...rect(el)})),cells:[...cal.querySelectorAll('.calendar-weekday')].map(rect)};
  });
+ report.initialLayout=metrics;await shot(palette,'04-workarea-starter-no-overlap');
  const overlap=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
  for(const a of metrics.widgets){
   for(const b of metrics.widgets)if(a.id!==b.id){expect(overlap(a,b)).toBe(false);expect(overlap(a.surface,b.surface)).toBe(false);}
@@ -269,7 +271,7 @@ finally{
  const processes=spawnSync('powershell.exe',['-NoProfile','-Command',"$root=[IO.Path]::GetDirectoryName($env:FINAL03_EXE)+'\\';for($i=0;$i -lt 30;$i++){$p=@(Get-CimInstance Win32_Process|Where-Object{$_.ExecutablePath -and $_.ExecutablePath.StartsWith($root,[StringComparison]::OrdinalIgnoreCase)});if(!$p.Count){break};Start-Sleep -Milliseconds 100};$p.Count"],{env:{...process.env,FINAL03_EXE:exe}});
  report.residualProcesses=Number(processes.stdout?.toString().trim());
  report.status=report.launchError||report.quitError||report.steps.some(step=>step.result==='FAIL')||report.residualProcesses!==0?'HOLD':'PASS';
- const hashes=[];for(const name of await readdir(out))if(name.endsWith('.png'))hashes.push(createHash('sha256').update(await readFile(join(out,name))).digest('hex')+'  '+name);
+ const hashes=[];for(const name of await readdir(out,{recursive:true}))if(name.endsWith('.png'))hashes.push(createHash('sha256').update(await readFile(join(out,name))).digest('hex')+'  '+name);
  await writeFile(join(out,'SCREENSHOT-SHA256SUMS.txt'),hashes.join('\n')+'\n');
  for(const name of ['02-first-visible-0.png','04-workarea-starter-no-overlap.png','11-workspace-900.png','11-workspace-tools-900.png']){try{const bytes=await readFile(join(out,name));console.log('FINAL04_IMAGE='+JSON.stringify({name,base64:bytes.toString('base64'),sha256:createHash('sha256').update(bytes).digest('hex')}));}catch{}}
  await writeFile(join(out,'WINDOWS-GUI.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(report.status!=='PASS')process.exitCode=1;

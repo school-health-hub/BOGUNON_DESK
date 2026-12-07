@@ -12,3 +12,4 @@ body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palett
 body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette [data-widget-type="today-summary"] .summary-card{box-sizing:border-box;height:100%;min-height:0;padding:12px;overflow:auto}
 body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette [data-widget-type="today-summary"] .summary-stats{gap:8px;grid-template-columns:1fr 1fr;margin-top:6px}
 body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette [data-widget-type="today-summary"] .summary-stats strong{font-size:16px}
+body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette [data-widget-type="monthly-calendar"] .calendar-panel>.calendar-legend{min-width:0;max-width:100%;flex-wrap:wrap}
