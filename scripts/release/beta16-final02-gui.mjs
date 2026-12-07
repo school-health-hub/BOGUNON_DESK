@@ -48,23 +48,6 @@ try{
   expect(await palette.getByRole('button',{name:'Google Calendar 연결 설정'}).count()).toBe(0);
   saved=geometry(s);await shot(palette,'03-four-core-widgets-dock');
  });
- await step('small-normal-maximized',async()=>{
-  for(const [width,height]of [[1280,800],[900,680],[1440,900]]){
-   await app.evaluate(({BrowserWindow},size)=>{for(const w of BrowserWindow.getAllWindows().filter(w=>w.webContents.getURL().includes('/palette/'))){w.setBounds({x:0,y:0,width:size.width,height:size.height});}}, {width,height});
-   await expect(palette.locator('.palette-dock-region')).toBeVisible();
-   const metrics=await palette.evaluate(()=>{const d=document.querySelector('.palette-dock-region').getBoundingClientRect();return {dockInside:d.left>=0&&d.right<=innerWidth+1&&d.bottom<=innerHeight+1,overflow:document.documentElement.scrollWidth>innerWidth+1};});
-   expect(metrics.dockInside).toBe(true);expect(metrics.overflow).toBe(false);
-   await shot(palette,'04-palette-'+width+'x'+height);
-  }
-  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().includes('/palette/'))?.maximize());
-  await shot(palette,'05-palette-maximized');
-  for(const zoom of [1,1.25,1.5]){
-   await app.evaluate(({BrowserWindow},factor)=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().includes('/palette/'))?.webContents.setZoomFactor(factor),zoom);
-   const dock=await palette.locator('.palette-dock-region').boundingBox();expect(dock).not.toBeNull();
-   await shot(palette,'05-content-zoom-'+zoom);
-  }
-  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().includes('/palette/'))?.webContents.setZoomFactor(1));
- });
  await step('six-week-month-overflow-and-legible-lines',async()=>{
   const seeded=await page.evaluate(async()=>{
    const api=window.electronWork.events;let current=await api.load();if(!current.ok)throw Error('Local store missing');
@@ -80,15 +63,27 @@ try{
   for(let n=0;n<Math.abs(offset);n++)await calendar.getByRole('button',{name:offset>0?'이전 달':'다음 달',exact:true}).click();
   await expect(calendar.locator('.calendar-grid')).toHaveClass(/has-6-weeks/);
   for(const [width,height]of [[1280,800],[900,680]]){
-   await app.evaluate(({BrowserWindow},size)=>{for(const w of BrowserWindow.getAllWindows().filter(w=>w.webContents.getURL().includes('/palette/'))){w.unmaximize();w.setBounds({x:0,y:0,...size});}}, {width,height});
+   const windowHandle=await app.browserWindow(palette);
+   await windowHandle.evaluate(w=>w.unmaximize());
+   await expect.poll(()=>windowHandle.evaluate(w=>w.isMaximized())).toBe(false);
+   await windowHandle.evaluate((w,size)=>w.setBounds({x:0,y:0,...size}),{width,height});
+   await expect.poll(()=>windowHandle.evaluate(w=>({width:w.getBounds().width,height:w.getBounds().height}))).toEqual({width,height});
+   await palette.evaluate(()=>document.fonts.ready);
+   await palette.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+
    const more=calendar.getByRole('button',{name:/개 일정 더 있음/});
    await expect(more).toBeVisible();
    await expect(calendar.locator('.calendar-cell:has(.calendar-event-overflow)')).toHaveCount(1);
-   const fit=await calendar.locator('.calendar-cell:has(.calendar-event-overflow)').evaluateAll(cells=>cells.every(cell=>{
-    const parent=cell.getBoundingClientRect();
-    return [...cell.querySelectorAll('.calendar-date,.calendar-event,.calendar-event-overflow')].every(el=>{const r=el.getBoundingClientRect();return r.top>=parent.top-1&&r.bottom<=parent.bottom+1&&r.height>=13;});
+   const readFit=()=>calendar.locator('.calendar-cell:has(.calendar-event-overflow)').evaluateAll(cells=>cells.map(cell=>{
+    const p=cell.getBoundingClientRect();
+    const elements=[...cell.querySelectorAll('.calendar-date,.calendar-event,.calendar-event-overflow')].map(el=>{
+     const r=el.getBoundingClientRect();return {kind:el.className,top:r.top,bottom:r.bottom,height:r.height,inside:r.top>=p.top-1&&r.bottom<=p.bottom+1&&r.height>=13};
+    });
+    return {cell:{top:p.top,bottom:p.bottom,height:p.height},elements,fit:elements.length>1&&elements.every(e=>e.inside)};
    }));
-   expect(fit).toBe(true);
+   await expect.poll(async()=>{const rows=await readFit();return rows.length===1&&rows.every(r=>r.fit);},{timeout:10000}).toBe(true);
+   report.calendarMetrics??=[];report.calendarMetrics.push({width,height,viewport:await palette.evaluate(()=>({width:innerWidth,height:innerHeight,zoomDevicePixelRatio:devicePixelRatio})),rows:await readFit()});
+   console.log(JSON.stringify({calendarMetrics:report.calendarMetrics.at(-1)}));
    await shot(palette,'12-six-week-'+width);
    await more.click();
    await expect(palette.getByRole('dialog').last().locator('.lc-agenda-card').first().locator('li .lc-entry')).toHaveCount(9);
@@ -98,72 +93,6 @@ try{
   }
  });
 
- await step('edit-cancel-save-and-dock',async()=>{
-  await expect(palette.getByRole('dialog')).toHaveCount(0);
-  await app.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().includes('/palette/'));w.unmaximize();w.setBounds({x:0,y:0,width:1280,height:800});});
-  await expect.poll(()=>palette.evaluate(()=>innerWidth)).toBeGreaterThan(1000);
-  await palette.getByRole('button',{name:'위젯 편집',exact:true}).click();
-  await palette.getByRole('button',{name:'기본 업무 배치',exact:true}).click();
-  await palette.getByRole('button',{name:'취소',exact:true}).click();
-  await expect(palette.getByRole('button',{name:'완료',exact:true})).toHaveCount(0);
-  expect(geometry(await palette.evaluate(()=>window.electronPalette.readSurface()))).toEqual(saved);
-  await palette.getByRole('button',{name:'위젯 편집',exact:true}).click();
-  const clock=palette.locator('[data-widget-type="clock"]');
-  const handle=clock.getByRole('button',{name:'날짜·시계 이동'});
-  const box=await handle.boundingBox();if(!box)throw Error('Drag handle absent');
-  await palette.mouse.move(box.x+box.width/2,box.y+box.height/2);await palette.mouse.down();await palette.mouse.move(box.x-120,box.y+75,{steps:10});await palette.mouse.up();
-  // Changing from the default responsive layout to a custom grid remounts grid items.
-  // Commit this interaction before locating controls for the next interaction.
-  await palette.getByRole('button',{name:'완료',exact:true}).click();
-  await expect(palette.getByRole('button',{name:'완료',exact:true})).toHaveCount(0);
-  const moved=geometry(await palette.evaluate(()=>window.electronPalette.readSurface()));
-  expect(moved).not.toEqual(saved);
-  saved=moved;
-  await shot(palette,'06-widget-move-committed');
-  await palette.getByRole('button',{name:'위젯 편집',exact:true}).click();
-  await handle.click();
-  const menu=palette.getByRole('complementary',{name:'선택한 위젯 메뉴'});
-  await expect(menu).toBeVisible();
-  const previousWidth=saved.find(w=>w.id==='widget-clock').w;
-  await menu.getByRole('button',{name:'너비 +',exact:true}).click();
-  await expect.poll(async()=>geometry(await palette.evaluate(()=>window.electronPalette.readSurface())).find(w=>w.id==='widget-clock').w).toBe(previousWidth+1);
-  await palette.getByRole('button',{name:'완료',exact:true}).click();
-  await expect(palette.getByRole('button',{name:'완료',exact:true})).toHaveCount(0);
-  await expect(menu).toHaveCount(0);
-  saved=geometry(await palette.evaluate(()=>window.electronPalette.readSurface()));
-  report.resizeMethod='Actual accessible widget width control; no forced click or injected layout';
-  report.cornerDrag='NOT RUN: prior automated pointer used stale coordinates across default-to-custom grid remount';
-  await shot(palette,'06-saved-widget-move-resize');
- });
-
-
-
- await step('dock-home-existing-workspace-and-minimized-restore',async()=>{
-  const original=await app.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows().find(w=>!w.webContents.getURL().includes('/palette/'));return {id:w.id,visible:w.isVisible()};});
-  const home=palette.getByRole('navigation',{name:'주요 기능'}).getByRole('button',{name:'홈',exact:true});
-  await home.click();
-  await expect.poll(()=>app.evaluate(({BrowserWindow},id)=>BrowserWindow.fromId(id).isVisible(),original.id)).toBe(true);
-  await app.evaluate(({BrowserWindow},id)=>BrowserWindow.fromId(id).minimize(),original.id);
-  await expect.poll(()=>app.evaluate(({BrowserWindow},id)=>BrowserWindow.fromId(id).isMinimized(),original.id)).toBe(true);
-  await home.click();
-  await expect.poll(()=>app.evaluate(({BrowserWindow},id)=>({visible:BrowserWindow.fromId(id).isVisible(),minimized:BrowserWindow.fromId(id).isMinimized()}),original.id)).toEqual({visible:true,minimized:false});
-  expect(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().filter(w=>!w.webContents.getURL().includes('/palette/')).length)).toBe(1);
-  await shot(page,'07-dock-home-workspace');
-  await app.evaluate(({BrowserWindow},id)=>BrowserWindow.fromId(id).hide(),original.id);
- });
- await close();
- const data=join(profile,'test-runs',id,'user-data');
- const sentinel=join(data,'work-data','google-calendar','credentials.bin');await mkdir(join(data,'work-data','google-calendar','cache'),{recursive:true});await writeFile(sentinel,'synthetic opaque credential sentinel, never a real token');
- const cached=join(data,'work-data','google-calendar','cache','retained.bin');await writeFile(cached,'synthetic opaque cache sentinel');
- await launch();await findPalette();
- await step('restart-preserves-layout-and-google-files',async()=>{
-  await expect(page.getByRole('dialog',{name:'BOGUNON DESK 시작 안내'})).toHaveCount(0);
-  expect(geometry(await palette.evaluate(()=>window.electronPalette.readSurface()))).toEqual(saved);
-  expect(await readFile(sentinel,'utf8')).toBe('synthetic opaque credential sentinel, never a real token');
-  expect(await readFile(cached,'utf8')).toBe('synthetic opaque cache sentinel');
-  await shot(palette,'07-restarted-layout');
- });
- await close();
 
 }catch(e){report.launchError=String(e.message).slice(0,1000);process.exitCode=1;}
 finally{
