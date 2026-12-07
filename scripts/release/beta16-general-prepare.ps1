@@ -67,3 +67,6 @@ if($LASTEXITCODE){throw 'Canonical source checkout failed'}
 git add --renormalize -- src-tauri/src/record_helper_import
 git diff --cached --exit-code HEAD
 if($LASTEXITCODE){throw 'Canonical checkout changed source tree'}
+
+node scripts/release/beta16-general-native-checkout.mjs
+if($LASTEXITCODE){throw 'Exact approved native source/provenance unavailable'}
