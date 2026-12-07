@@ -226,12 +226,12 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
   {!palette&&<p>{google.available||bogunon.available?(GOOGLE_CALENDAR_ENABLED?'BOGUNON 온라인 · Google Calendar · DESK 로컬 일정':'BOGUNON 온라인 · DESK 로컬 일정'):'DESK 로컬 일정'} · 한국 표준시(KST). 학생 이름·질병·상담·투약 기록은 입력하지 마세요.</p>}
   {!palette&&Intl.DateTimeFormat().resolvedOptions().timeZone!=='Asia/Seoul'&&<p>이 일정창의 오늘과 시간은 KST입니다. Dashboard 날짜 위젯은 PC 날짜 기준을 유지합니다.</p>}
   {!data.available&&<p role="alert">이 실행본에는 일정 저장 연결이 없습니다.</p>}{data.error&&<p role="alert">{data.error}</p>}{data.recovered&&<p role="alert">백업을 읽기 전용으로 표시합니다. 원본을 덮어쓰지 않습니다.</p>}
-  {!palette&&<button type="button" disabled={pending} onClick={refresh}>새로고침</button>}
+  {!palette&&<button type="button" aria-label="일정 새로고침" disabled={pending} onClick={refresh}>새로고침</button>}
   {notice&&<p role="status">{notice}</p>}
   <details className="lc-account-details" aria-label="BOGUNON 온라인 연결 상태">
    <summary>BOGUNON 온라인 · {bogunon.available?'연결됨':'연결 안 됨'}</summary>
    <div><p>{bogunon.available?(bogunon.pending?'온라인 일정을 확인하는 중입니다.':bogunon.failed||bogunon.stale?'온라인 조회에 실패했습니다. 지난 일정은 읽기 전용입니다.':'온라인 일정 '+bogunon.rows.length+'개'):'DESK 로컬 일정은 연결 없이 사용할 수 있습니다. 온라인 일정은 앱 연결 설정에서 BOGUNON 계정을 연결해 주세요.'}</p>
-   <button type="button" disabled={pending||bogunon.pending} onClick={bogunon.refresh}>새로고침</button></div>
+   <button type="button" aria-label="BOGUNON 온라인 새로고침" disabled={pending||bogunon.pending} onClick={bogunon.refresh}>새로고침</button></div>
   </details>
   {calendarSettings&&bridge?<section className="lc-card lc-settings">
    <button type="button" onClick={()=>void openCalendarSettings()}>일정 목록으로</button>

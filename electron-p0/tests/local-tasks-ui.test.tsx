@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import {useState} from 'react'
 import {it,expect,vi,afterEach} from 'vitest'
-import {render,screen,fireEvent,cleanup,waitFor} from '@testing-library/react'
+import {render,screen,fireEvent,cleanup,waitFor,within} from '@testing-library/react'
 import {mkdtemp,readFile} from 'node:fs/promises';import {join} from 'node:path';import {tmpdir} from 'node:os'
 import {WidgetSessionProvider} from '../../src/dashboard/WidgetSessionContext'
 import {LocalWorkspaceProvider} from '../renderer/local-tasks/LocalWorkspaceProvider'
@@ -19,7 +19,7 @@ function Host(){const [open,setOpen]=useState(true);return <WidgetSessionProvide
 it('creates/edits/completes/deletes through the shared provider, updates original widgets and restores from disk after remount',async()=>{
  vi.useFakeTimers({toFake:['Date']});vi.setSystemTime(new Date(2026,10,3,12));const dir=await mkdtemp(join(tmpdir(),'local-task-ui-')),url='file:///p0',frame={},wc={mainFrame:frame,getURL:()=>url},event={sender:wc,senderFrame:frame};let handlers=createLocalTaskHandlers(wc,url,new LocalTaskStore(dir)),fail=false
  const save=vi.fn((doc:LocalTaskDocument,revision:number)=>fail?Promise.resolve({ok:false,error:{code:'STORAGE_ERROR',message:'합성 저장 실패 — 기존 업무 유지',retryable:true}}):handlers.save(event,doc,revision));vi.stubGlobal('electronWork',{tasks:{load:()=>handlers.load(event),save}})
- render(<Host/>);await screen.findByText('등록된 할 일이 없습니다.');fireEvent.change(screen.getByLabelText('로컬 업무 제목'),{target:{value:'합성 업무'}});fireEvent.change(screen.getByLabelText('로컬 업무 마감일'),{target:{value:'2026-11-06'}});fireEvent.click(screen.getByRole('button',{name:'할 일 저장'}));await screen.findByText('할 일을 저장했습니다. 위젯에도 반영됩니다.')
+ render(<Host/>);await within(screen.getByRole('dialog',{name:'할 일 관리'})).findByText('등록된 할 일이 없습니다.');fireEvent.change(screen.getByLabelText('로컬 업무 제목'),{target:{value:'합성 업무'}});fireEvent.change(screen.getByLabelText('로컬 업무 마감일'),{target:{value:'2026-11-06'}});fireEvent.click(screen.getByRole('button',{name:'할 일 저장'}));await screen.findByText('할 일을 저장했습니다. 위젯에도 반영됩니다.')
  expect(document.querySelectorAll('.calendar-event')).toHaveLength(2);expect(document.querySelector('.week-schedule-list')?.textContent).toBeTruthy();expect(document.querySelector('.dday-list')?.textContent).toContain('D-3');expect(document.querySelector('.task-title-action')?.textContent).toBe('합성 업무')
  fireEvent.click(screen.getByRole('button',{name:'할 일 관리 닫기'}));fireEvent.click(screen.getByRole('checkbox',{name:'합성 업무 완료 처리'}));await waitFor(()=>expect(document.querySelector('.dday-list')).toBeNull());expect(document.querySelector('.task-check')?.getAttribute('aria-checked')).toBe('true')
  fireEvent.click(screen.getByRole('checkbox',{name:'합성 업무 완료 해제'}));await waitFor(()=>expect(document.querySelector('.dday-list')?.textContent).toContain('D-3'));fireEvent.click(screen.getByRole('checkbox',{name:'합성 업무 완료 처리'}));await waitFor(()=>expect(document.querySelector('.dday-list')).toBeNull())
