@@ -61,7 +61,7 @@ export function PaletteApp(){
  const maxRows=Math.max(starter?7:6,Math.floor((window.innerHeight-(surface.dockVisible?120:40))/72));
  const projected=starter?layout.widgets:fitWidgets(resolveDeskGeometry(layout,window.innerWidth).widgets,maxRows);
  const visible=projected.filter(widget=>widget.visible),rows=visible.reduce((max,widget)=>Math.max(max,widget.y+widget.h),1);
- const metrics=starter?starterGridMetrics(viewport.height,surface.dockVisible):calculateDashboardGridMetrics(window.innerHeight,rows,undefined);
+ const metrics=starter?starterGridMetrics(viewport.height,surface.dockVisible,rows):calculateDashboardGridMetrics(window.innerHeight,rows,undefined);
  const open=async()=>window.electronPalette.openWorkspace();
  const persist=async(next:DashboardLayout)=>{setSaving(true);try{const updated=await window.electronPalette.writeLayout(next);setSurface(updated);setLayout(next);}catch{setError(true);}finally{setSaving(false);}};
  const updateLayout=(rendered:Parameters<typeof mergeRenderedGridLayout>[2])=>{if(!editing||settingsActive)return;void persist(mergeRenderedGridLayout(layout,projected,rendered));};

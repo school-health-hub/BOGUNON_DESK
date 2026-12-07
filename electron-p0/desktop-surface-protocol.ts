@@ -2,7 +2,7 @@ export const paletteStarterGeometry = {
   'widget-clock': {x:9,y:0,w:3,h:2},
   'widget-today-summary': {x:4,y:0,w:5,h:2},
   'widget-today-tasks': {x:9,y:2,w:3,h:3},
-  'widget-monthly-calendar': {x:4,y:2,w:5,h:5},
+  'widget-monthly-calendar': {x:3,y:2,w:6,h:8},
 } as const;
 
 export const paletteStarterWidgetIds = Object.keys(paletteStarterGeometry);

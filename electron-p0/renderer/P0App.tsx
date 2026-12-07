@@ -5,6 +5,7 @@ import {WorkspaceShell,WorkspaceDisclosure} from './ui/WorkspaceShell';
 import{WorkspaceBoundary}from'./WorkspaceBoundary';
 import {LocalCalendarProvider,LocalCalendarStatus} from './local-calendar/LocalCalendarProvider';
 import {OfficialAiWorkflow} from './official-document/OfficialAiWorkflow';
+import {WorkspaceStart} from './WorkspaceStart';
 import {DesktopUtilities,type UtilityRequest} from './desktop-utilities/DesktopUtilities';
 import {runElectronCommand,isElectronCommand} from './desktop-utilities/commands';
 import type {CommandId} from '../../src/commands/types';
@@ -161,7 +162,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
   const clearDropped=()=>{if(dropped)void window.electronWork.fileDrop?.cancel({token:dropped.token});setDropped(undefined);};
   const receiveDrop=(value:DropDelivery)=>{if(dropBlocked(value.target)){void window.electronWork.fileDrop?.cancel({token:value.token});return;}setDropped(value);setActive('home');setPanel(null);setEditing(false);if(value.target==='record-helper')setRecordOpen(true);else if(value.target==='official-document')setOfficialDocumentOpen(true);else setPurchaseOpen(true);};
   const utilityBlocked=()=>workspaceOpen||financeOpen||adminOpen||newsletterOpen||educationVideoOpen||inventoryOpen||inventoryQaOpen||recordOpen||officialDocumentOpen||purchaseOpen||aiSettingsOpen||!!taskRequest;
-  const openUtility=(kind:UtilityRequest['kind'],initial:{date?:string;title?:string;eventKey?:string}={})=>{
+  const openUtility=(kind:UtilityRequest['kind'],initial:{date?:string;title?:string;eventKey?:string;startNew?:boolean}={})=>{
     if(utilityRef.current){if(utilityRef.current.kind===kind)document.querySelector<HTMLElement>('.p0-command-palette input')?.focus();return;}
     if(utilityBlocked()||document.querySelector('[role="dialog"][aria-modal="true"]')){setNotice('현재 대화상자나 작업실을 먼저 닫아 주세요. 기존 입력은 유지합니다.');return;}
     utilityCaller.current=document.activeElement as HTMLElement|null;const next:UtilityRequest=(kind==='quick-add'||kind==='calendar')?{kind,key:crypto.randomUUID(),...initial}:{kind,key:crypto.randomUUID()};utilityRef.current=next;setUtility(next);setActive('home');setPanel(null);setEditing(false);
@@ -259,7 +260,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
       <LocalWorkspaceStatus onOpen={()=>openTasks()}/><LocalCalendarStatus onOpen={()=>openUtility('calendar')}/>
       <DashboardToolbar activePanel={panel} isEditing={editing} onOpenPanel={p=>setPanel(panel===p?null:p)} onOpenQuickAdd={()=>openUtility('quick-add')} onReset={async ()=>{if((await confirmWork({title:"화면 배치",message:'현재 화면 배치만 기본값으로 되돌릴까요?',action:"기본값 복원",danger:true})))setLayout(createDefaultDashboardLayout())}} onToggleEdit={()=>{setEditing(!editing);setPanel(null);setSelected(null);setActive('home')}}/>
       <main ref={ref} aria-label="보건실 업무 위젯 작업 공간" className={`dashboard workspace-dashboard${metrics.requiresScroll?' is-scrollable':''}${geometry.dense?' is-dense-desk':''}`}>
-        {width!==null&&<DesktopWidgetLayout widgets={geometry.widgets} width={Math.max(320,width)} compact={width<900} editing={editing} selectedId={selected} metrics={metrics} onSelect={setSelected} onHide={id=>setLayout(hideWidget({...layout,widgets:geometry.widgets},id))} onLayoutChange={next=>{if(editing&&width>=900)setLayout(current=>mergeRenderedGridLayout(current,resolveDeskGeometry(current,vw).widgets,next))}}/>}
+        {!editing&&!geometry.widgets.some(widget=>widget.visible)?<WorkspaceStart onEvent={()=>openUtility('calendar',{startNew:true})} onTask={()=>openUtility('quick-add')} onTool={navigate}/>:width!==null&&<DesktopWidgetLayout widgets={geometry.widgets} width={Math.max(320,width)} compact={width<900} editing={editing} selectedId={selected} metrics={metrics} onSelect={setSelected} onHide={id=>setLayout(hideWidget({...layout,widgets:geometry.widgets},id))} onLayoutChange={next=>{if(editing&&width>=900)setLayout(current=>mergeRenderedGridLayout(current,resolveDeskGeometry(current,vw).widgets,next))}}/>}
       </main>
       {editing&&panel==='library'&&<WidgetLibraryDrawer widgets={layout.widgets} onClose={()=>setPanel(null)} onHide={hideWidgetType} onRestore={type=>setLayout(restoreWidget({...layout,widgets:geometry.widgets},type))}/>}
       {editing&&panel==='appearance'&&<AppearancePanel appearance={layout.appearance} onClose={()=>setPanel(null)} onUpdate={appearance=>setLayout({...layout,appearance})}/>}

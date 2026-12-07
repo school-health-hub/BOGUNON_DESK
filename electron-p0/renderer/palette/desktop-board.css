@@ -41,27 +41,33 @@
   color: var(--d07-cream-50);
 }
 
-@media (min-width: 1301px), (min-height: 821px) {
-  .desktop-palette.workspace-shell.is-view-mode .desktop-widget-grid [data-widget-type="monthly-calendar"] .calendar-cell {
-    grid-template-rows: 18px minmax(0, 1fr);
-    padding-block: 1px;
-    gap: 1px;
-    overflow: hidden;
-  }
-
-  .desktop-palette.workspace-shell.is-view-mode .desktop-widget-grid [data-widget-type="monthly-calendar"] .calendar-date {
-    width: 17px;
-    height: 17px;
-    line-height: 1;
-  }
-
-  .desktop-palette.workspace-shell.is-view-mode .desktop-widget-grid [data-widget-type="monthly-calendar"] .calendar-event {
-    display: -webkit-box;
-    white-space: normal;
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-height: 11px;
-  }
+.desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel .calendar-cell {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 18px minmax(0, 1fr);
+  padding: 1px 3px;
+  gap: 1px;
+  overflow: hidden;
+}
+.desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel .calendar-events {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0;
+}
+.desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel :is(.calendar-event,.calendar-event-overflow) {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 14px;
+}
+.desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] .has-day-panel button.calendar-event-overflow {
+  justify-self: start;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }

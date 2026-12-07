@@ -31,9 +31,12 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Test the startup guide, preset, and Dock memo behavior
-        run: npx --no-install vitest run electron-p0/tests/onboarding.test.tsx electron-p0/tests/onboarding-store.test.ts electron-p0/tests/desktop-surface-mode.test.ts electron-p0/tests/desktop-palette-lifecycle.test.ts electron-p0/tests/palette-ux-layout.test.ts electron-p0/tests/quick-memo-surface.test.tsx --no-file-parallelism --maxWorkers=1
+        run: npx --no-install vitest run electron-p0/tests/onboarding.test.tsx electron-p0/tests/onboarding-store.test.ts electron-p0/tests/desktop-surface-mode.test.ts electron-p0/tests/desktop-palette-lifecycle.test.ts electron-p0/tests/palette-ux-layout.test.ts electron-p0/tests/quick-memo-surface.test.tsx src/widgets/CalendarWidget.test.ts --no-file-parallelism --maxWorkers=1
       - name: Package isolated x64 Portable without publishing
         run: npm run electron:p0:package:win:internal
+      - name: Verify general-edition ASAR excludes Google Calendar OAuth configuration
+        run: |
+          node -e "const asar = require('@electron/asar'); const files = asar.listPackage('release-electron-p0/win-unpacked/resources/app.asar'); if (files.some(file => file.endsWith('google-calendar-product-oauth.json'))) process.exit(1);"
       - name: Record immutable source and seal the Portable
         env:
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}

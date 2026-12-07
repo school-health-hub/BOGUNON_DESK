@@ -64,8 +64,8 @@ export function CalendarWidget() {
     const observer = new ResizeObserver(([entry]) => {
       if (!entry) return;
       const {width,height} = entry.contentRect;
-      const rowHeight = (height-20)/weekCount;
-      setDensity(width<420||rowHeight<38 ? 0 : width>=720&&rowHeight>=74 ? 3 : 1);
+      const rowHeight = (height-(node.firstElementChild?.getBoundingClientRect().height??20))/weekCount;
+      setDensity(width<320||rowHeight<40 ? 0 : rowHeight>=72 ? 3 : rowHeight>=57 ? 2 : 1);
     });
     observer.observe(node);
     return () => observer.disconnect();
@@ -108,7 +108,7 @@ export function CalendarWidget() {
           const date = day === null ? null : new Date(year, monthIndex, day);
           const dateKey = day === null ? null : getCalendarDateKey(year, monthIndex, day);
           const dateEvents = dateKey === null ? [] : events.filter((event) => event.targetDate === dateKey);
-          const preview = dateEvents.slice(0,density||3);
+          const preview = dateEvents.slice(0,density);
           const overflow = dateEvents.length-preview.length;
           return (
             <div className={`calendar-cell${date !== null && isSameLocalDate(now, date) ? " is-today" : ""}${dateKey!==null&&dateKey===selected?" is-selected":""}`} key={`widget-cell-${index}`}>
@@ -134,8 +134,10 @@ export function CalendarWidget() {
                           onClick={e=>panels.openCalendarEvent?.(dateKey,id,e.currentTarget.getBoundingClientRect())}>{label}</button>
                       : <span key={event.id} className={className} style={style} title={event.title}>{label}</span>;
                   })}
-                  {density===0&&dateEvents.length>0&&<span className="calendar-event-overflow">{dateEvents.length}건</span>}
-                  {density>0&&overflow>0&&<span className="calendar-event-overflow" aria-label={`${overflow}개 일정 더 있음`}>+{overflow}</span>}
+                  {overflow>0&&(panels.openCalendarDay&&dateKey
+                    ? <button type="button" className="calendar-event-overflow" aria-label={`${overflow}개 일정 더 있음`}
+                        onClick={event=>openDay(dateKey,event.currentTarget.getBoundingClientRect())}>+{overflow}</button>
+                    : <span className="calendar-event-overflow" aria-label={`${overflow}개 일정 더 있음`}>+{overflow}</span>)}
                 </div>
               </>}
             </div>

@@ -34,12 +34,12 @@ export function visibleStarterLayout(widgets:DashboardLayout['widgets']):boolean
   const visible=widgets.filter(widget=>widget.visible);
   return visible.length===paletteStarterWidgetIds.length&&visible.every(widget=>{
     const geometry=getPaletteStarterGeometry(widget.id);
+    if(widget.id==='widget-monthly-calendar'&&widget.x===4&&widget.y===2&&widget.w===5&&widget.h===5)return true;
     return geometry&&widget.x===geometry.x&&widget.y===geometry.y&&widget.w===geometry.w&&widget.h===geometry.h;
   });
 }
 
-export function starterGridMetrics(height:number,dockVisible:boolean){
-  const rows=7;
+export function starterGridMetrics(height:number,dockVisible:boolean,rows=10){
   const margin=height<640?8:12;
   // Match the Palette's top controls and reserve space separately for the Dock.
   const available=height-56-(dockVisible?96:16);

@@ -25,7 +25,7 @@ const dayKey=(year:number,month:number,day:number)=>`${String(year).padStart(4,'
 const blank=(date:string):LocalEventDraft=>({id:crypto.randomUUID(),title:'',startDate:date,endDate:date,startTime:null,endTime:null,allDay:true,description:'',location:'',category:'행사'});
 type Editor={draft:LocalEventDraft;original:string;expected:string|null};
 const draftOf=({createdAt:_created,updatedAt:_updated,...draft}:LocalEvent)=>draft;
-export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,compact=false,initialSettings=false,anchor,navigationGuard,initialDraft,onSaved}:{initialDraft?:CalendarPrefill;onSaved?:()=>void;date?:string;initialEventKey?:string;onClose:()=>void;palette?:boolean;compact?:boolean;initialSettings?:boolean;anchor?:DOMRect;navigationGuard?:RefObject<(()=>Promise<boolean>)|null>}){
+export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,compact=false,initialSettings=false,anchor,navigationGuard,initialDraft,onSaved,startNew=false}:{initialDraft?:CalendarPrefill;startNew?:boolean;onSaved?:()=>void;date?:string;initialEventKey?:string;onClose:()=>void;palette?:boolean;compact?:boolean;initialSettings?:boolean;anchor?:DOMRect;navigationGuard?:RefObject<(()=>Promise<boolean>)|null>}){
  const confirmWork=useWorkConfirmation();
  const data=useLocalCalendar(),{now}=useWidgetSession(),today=kstDate(now),initial=date&&validTaskDate(date)?date:today;
  const [calendarSettings,setCalendarSettings]=useState(initialSettings);
@@ -36,7 +36,13 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
  const [bogunonArea,setBogunonArea]=useState<BogunonArea>('healthWork');
  const [bogunonChoice,setBogunonChoice]=useState('');
  const [destinationAccount,setDestinationAccount]=useState<string>();
- const [selectedDate,setSelectedDate]=useState(initial),[month,setMonth]=useState(initial.slice(0,7)),[selected,setSelected]=useState<string|null>(null),[editor,setEditor]=useState<Editor|null>(()=>{if(!initialDraft)return null;const draft={...blank(initialDraft.date??initial),id:initialDraft.id,title:initialDraft.title,startDate:initialDraft.date??'',endDate:initialDraft.date??'',description:initialDraft.description};return {draft,original:'',expected:null};}),[pending,setPending]=useState(false),[notice,setNotice]=useState('');const locked=useRef(false),live=useRef(true);
+ const [selectedDate,setSelectedDate]=useState(initial),[month,setMonth]=useState(initial.slice(0,7)),[selected,setSelected]=useState<string|null>(null),[editor,setEditor]=useState<Editor|null>(()=>{if(!initialDraft)return startNew?{draft:blank(initial),original:'',expected:null}:null;const draft={...blank(initialDraft.date??initial),id:initialDraft.id,title:initialDraft.title,startDate:initialDraft.date??'',endDate:initialDraft.date??'',description:initialDraft.description};return {draft,original:'',expected:null};}),[pending,setPending]=useState(false),[notice,setNotice]=useState('');const locked=useRef(false),live=useRef(true);
+ const titleInput=useRef<HTMLInputElement>(null);
+ useEffect(()=>{
+  if(!startNew)return;
+  const frame=requestAnimationFrame(()=>titleInput.current?.focus());
+  return()=>cancelAnimationFrame(frame);
+ },[startNew]);
  const monthStart=month+'-01';
  const monthEnd=shiftDate(monthStart,palette?38:32);
  const runtime=useGoogleCalendarRuntime();
@@ -326,7 +332,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
       <p role="status">{!googleConnected?'Google 연결이 해제되었습니다. 연결을 확인해 주세요.':google.pending?'저장 가능한 캘린더를 불러오는 중입니다.':google.failed||google.stale?'최신 Google 연결과 캘린더 권한을 다시 확인해 주세요.':writable.length===0?'쓰기 권한이 있는 Google 캘린더가 없습니다.':'선택한 Google 캘린더에만 저장합니다. 실패 시 로컬 일정으로 저장하지 않습니다.'}</p>
      </>}
     </>}
-    <label>일정 제목<input required maxLength={120} value={editor.draft.title} onChange={e=>update({title:e.target.value})}/></label>
+    <label>일정 제목<input ref={titleInput} required maxLength={120} value={editor.draft.title} onChange={e=>update({title:e.target.value})}/></label>
     <label className="lc-check"><input type="checkbox" checked={editor.draft.allDay} onChange={e=>update({allDay:e.target.checked,startTime:e.target.checked?null:'09:00',endTime:e.target.checked?null:'10:00'})}/>종일 일정</label>
     <div className="lc-fields"><label>시작 날짜<input required type="date" min="1000-01-01" max="9999-12-31" value={editor.draft.startDate} onChange={e=>update({startDate:e.target.value})}/></label><label>종료 날짜<input required type="date" min="1000-01-01" max="9999-12-31" value={editor.draft.endDate} onChange={e=>update({endDate:e.target.value})}/></label>
     {!editor.draft.allDay&&<><label>시작 시간 KST<input required type="time" value={editor.draft.startTime??''} onChange={e=>update({startTime:e.target.value})}/></label><label>종료 시간 KST<input required type="time" value={editor.draft.endTime??''} onChange={e=>update({endTime:e.target.value})}/></label></>}</div>
