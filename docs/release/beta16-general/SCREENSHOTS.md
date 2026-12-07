@@ -1,36 +1,46 @@
-# 최종03 실제 Windows 화면
-제품 Source `76628e322b3faea35b2028aed43aee6b924c9b02`. Windows Server 2025 x64, 실제 packaged Electron, 합성 데이터입니다. 물리 화면1024×768/workArea1024×720. 1280×800은 창 렌더러 캡처이며 물리 화면 시험이 아닙니다.
+# 최종04 실제 Windows 화면
+제품 Source `a4166ede8be4e88d396350774891778ab0877c59`. 실제 Windows Server2025 x64 / 합성 데이터 / 공개 HOLD. 아래 native PNG는 실제 OS 합성 캡처이며 UI 합성 이미지가 아닙니다.
 
-**육안 판정 PARTIAL / 공개 HOLD.** 자동 7/7 PASS와 구분합니다. 첫 흰 프레임, 초기 작은 작업영역 카드 겹침을 숨기지 않고 원본을 보존합니다.
-
-## 11-workspace-1280.png
-
-![실제 Windows 11-workspace-1280.png](final03/11-workspace-1280.png)
-
-SHA-256 `E5231084F977BC98253DC5903226E92FC27AEFE42B783F2028C2F85CD254393F`
-
-## 11-workspace-900.png
-
-![실제 Windows 11-workspace-900.png](final03/11-workspace-900.png)
-
-SHA-256 `A12A69A5AEB35A66DBBD5DE47FE22429F525C362603AFAA09056AE4DC6531B15`
-
-## 12-workspace-maximized.png
-
-![실제 Windows 12-workspace-maximized.png](final03/12-workspace-maximized.png)
-
-SHA-256 `34FDEC5E09E48E9298AA6B3416D6F5D602B24955DDFFFFA865B93EE23398619B`
+- 물리 화면1024×768, workArea1024×720. 아이콘 공간25%를 유지해 Palette는 x256/y0/768×720입니다.
+- Workspace900×680은 창 내부 실제 renderer PNG입니다. 1280×800/최대화 원본은 [전체 evidence](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/47766012396/artifacts/16036512665)에 있습니다. 1280×800을 물리 모니터 시험으로 표시하지 않습니다.
+- 최초 연속38프레임과 재실행 노출까지 포함41프레임은 각 artifact에서 확인할 수 있습니다. 02-first-visible-0은 표시 준비 중, 5는 위젯 노출 후 원본입니다.
+- 이전 Source의 [흰 프레임](final03/02-first-visible-0.png)도 보존했습니다. 최신 결과로 덮어쓰지 않았습니다.
+- OS DPI125/150·다중 모니터 NOT RUN. 화면의 FINAL03은 합성 데이터 제목입니다.
 
 ## 02-first-visible-0.png
 
-![실제 Windows 02-first-visible-0.png](final03/02-first-visible-0.png)
+![실제 Windows 02-first-visible-0.png](final04/02-first-visible-0.png)
 
-SHA-256 `559491AAFF14A1250A16E116BB8AEFF9CE64B08356602BDD8CEEBDAD2FAECE7A`
+SHA-256 `3d9762c1eddf0bb00c1a153e2ec5f554080655fa955e9308e463fa7099dc4606`
 
-## 02-first-visible-1.png
+## 02-first-visible-5.png
 
-![실제 Windows 02-first-visible-1.png](final03/02-first-visible-1.png)
+![실제 Windows 02-first-visible-5.png](final04/02-first-visible-5.png)
 
-SHA-256 `5B76A24517FF15589BB50CE517C6205E3BFF940827A300748E1D64AD1E3EB6A4`
+SHA-256 `904fdd27064888df1fe941a5d180a19989a088120d151567b776ae1397c025e5`
 
-전체 팝업·편집·재시작 캡처는 [Windows evidence](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/47758188058/artifacts/16033660662), 상세 판정은 [보고서](../../qa/BETA16-GENERAL-FINAL-03.md)에 있습니다.
+## 04-native-workarea-sixweeks.png
+
+![실제 Windows 04-native-workarea-sixweeks.png](final04/04-native-workarea-sixweeks.png)
+
+SHA-256 `d9846e32d803decbf1f3e04178642f62818fc9e40ce1a60ccaf4c81029b5bed2`
+
+## 11-workspace-900.png
+
+![실제 Windows 11-workspace-900.png](final04/11-workspace-900.png)
+
+SHA-256 `122289e7890b88fcc34c3b57a2d1904e3fd2a0d57dd5aec61c65c18bea54c212`
+
+## 11-workspace-tools-900.png
+
+![실제 Windows 11-workspace-tools-900.png](final04/11-workspace-tools-900.png)
+
+SHA-256 `d4754b2dc7fa26fe1574b1303da601b9f507bf39adf4fbbf55d01eee3b9c0fc0`
+
+## restart-native-presented.png
+
+![실제 Windows restart-native-presented.png](final04/restart-native-presented.png)
+
+SHA-256 `1964dd97ed277eeb8bf997f6231499974afd4b3f6b6809eb44cfb89e4b939670`
+
+[검증 보고서](../../qa/BETA16-GENERAL-FINAL-04.md) · [최종 실행본](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/47766012396/artifacts/16036970724) · [실제 노출 재실행 증거](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/47768088417/artifacts/16037715368)
