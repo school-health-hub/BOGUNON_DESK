@@ -41,7 +41,8 @@ import { MemoWidget } from '../../src/widgets/MemoWidget';
 import { WidgetSessionProvider,useWidgetSession } from '../../src/dashboard/WidgetSessionContext';
 import { GoogleCalendarRuntime } from './google-calendar/GoogleCalendarRuntime';
 import { DesktopPanelProvider } from '../../src/components/desktop/DesktopPanelContext';
-import { design07WidgetLayouts } from '../../src/dashboard/design07Layout';
+import { createDesign07DashboardLayout } from '../../src/dashboard/design07Layout';
+import { parseDashboardLayoutValue } from '../../src/dashboard/storage';
 import { createDefaultDashboardLayout } from '../../src/dashboard/layouts';
 import { loadBootstrappedSettings } from './settingsBootstrap';
 import { hideWidget, restoreWidget } from '../../src/dashboard/layoutTransforms';
@@ -66,6 +67,7 @@ const OfficialDocumentWorkspace=lazy(()=>import('../../src/official-document/Off
 const SchoolAdmin=lazy(()=>import('./school-admin/SchoolAdmin').then(m=>({default:m.SchoolAdmin})));
 const FinanceHost=STORE_BUILD?null:lazy(()=>import('./finance/FinanceHost').then(m=>({default:m.FinanceHost})));
 const InventoryHost=lazy(()=>import('./inventory-preview/InventoryHost').then(m=>({default:m.InventoryHost})));
+const defaultWorkspaceWidgets = parseDashboardLayoutValue(createDesign07DashboardLayout())?.widgets ?? [];
 function SurfaceDate(){const {now}=useWidgetSession();return <time dateTime={now.toISOString()}>{new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'long'}).format(now)}</time>;}
 export function P0App() {
   const [initial,setInitial] = useState<{layout:DashboardLayout;dock:DockLayout;info:P0Info}|null>(null);
@@ -147,8 +149,8 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
   const {ref,width} = useElementWidth(!onboardingOpen); const vh=useViewportHeight(), vw=useViewportWidth();
   const geometry=resolveDeskGeometry(layout,vw);
   const visible=geometry.widgets.filter(w=>w.visible);
-  const defaultWorkspace = layout.widgets.length === design07WidgetLayouts.length &&
-    design07WidgetLayouts.every(expected => layout.widgets.some(widget =>
+  const defaultWorkspace = layout.widgets.length === defaultWorkspaceWidgets.length &&
+    defaultWorkspaceWidgets.every(expected => layout.widgets.some(widget =>
       widget.id === expected.id && widget.type === expected.type && widget.visible === expected.visible &&
       widget.x === expected.x && widget.y === expected.y && widget.w === expected.w && widget.h === expected.h &&
       Object.keys(widget.settings ?? {}).length === 0));
