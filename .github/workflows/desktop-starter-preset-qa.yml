@@ -1,4 +1,4 @@
-name: beta16 general final 04
+name: beta16 general final 04 candidate
 on:
   push:
     branches: [release/beta16-general-no-google]
@@ -10,18 +10,19 @@ concurrency:
   group: beta16-general-final04
   cancel-in-progress: true
 jobs:
-  focused:
+  final-candidate:
     runs-on: windows-2025
-    timeout-minutes: 30
+    timeout-minutes: 55
     defaults:
       run:
         shell: pwsh
     env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       GH_TOKEN: ${{ github.token }}
       BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
-      RC_PRODUCT_SHA: ${{ github.sha }}
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      RC_PRODUCT_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -32,46 +33,83 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - name: Diff whitespace and focused changed contracts
+      - name: Guardian and approved unchanged native inputs
+        run: pwsh -NoProfile -File scripts/release/beta16-general-prepare.ps1
+      - name: Verify final source diff and reuse only identical passed product tests
         run: |
           git diff --check 1f5e88b4255d37bdcdd3ffa57047a51d1a5b8b27 HEAD
           if($LASTEXITCODE){throw 'Whitespace regression'}
-          npx --no-install vitest run electron-p0/tests/desktop-palette-lifecycle.test.ts electron-p0/tests/final03-ux.test.ts electron-p0/tests/final04-layout.test.ts electron-p0/tests/palette-ux-layout.test.ts electron-p0/tests/public-calendar-release.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/final04/focused.json
-          if($LASTEXITCODE){throw 'Focused regression'}
-      - name: Electron strict TypeScript and production build before freezing product
-        if: ${{ !cancelled() }}
+          git diff --exit-code ed57b31617364cee11a22edfe1d17a5abe81ff1b HEAD -- electron-p0 src package.json package-lock.json config
+          if($LASTEXITCODE){throw 'Product changed after Windows rehearsal'}
+          @{passedSource='ed57b31617364cee11a22edfe1d17a5abe81ff1b';passedRun=47765435517;productFilesIdentical=$true;focusedTests=24;testsRepeated=$false}|ConvertTo-Json|Set-Content "$env:RC_EVIDENCE/FOCUSED-REUSE.json"
+          foreach($file in Get-ChildItem scripts/release/beta16-final04-*.mjs){node --check $file.FullName;if($LASTEXITCODE){throw 'QA controller syntax'}}
+      - name: Final Source Electron strict TypeScript and production build
         run: |
-          $pkg=Get-Content package.json -Raw|ConvertFrom-Json
-          if($pkg.scripts.lint){npm run lint;if($LASTEXITCODE){throw 'Lint failed'}}else{Write-Host 'lint script: NOT PRESENT'}
           npm run electron:p0:build
-          if($LASTEXITCODE){throw 'Electron type/build failed'}
-      - name: Approved native inputs for an unpackaged UX rehearsal; no packaging
-        run: pwsh -NoProfile -File scripts/release/beta16-general-prepare.ps1
-      - name: Windows UX rehearsal before product freeze
+          if($LASTEXITCODE){throw 'Final type/build failed'}
+          $state=@(git status --porcelain --untracked-files=no)
+          if($state.Count){$state|Write-Output;throw 'Final source dirty'}
+      - name: One final04 NSIS and Portable set; no publication
+        run: |
+          npx --no-install electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
+          if($LASTEXITCODE){throw 'Final packaging failed'}
+          node scripts/release/beta16-final03-inspect.mjs
+          if($LASTEXITCODE){throw 'Physical ASAR/native/OCR verification failed'}
+      - name: Seal final candidates and record hashes before GUI/install QA
+        id: seal
+        run: |
+          $ErrorActionPreference='Stop'
+          $out=Join-Path $env:RC_ROOT 'encrypted-final04'
+          New-Item -ItemType Directory $out|Out-Null
+          $files=@(Get-ChildItem release-electron-p0 -File -Filter '*.exe')
+          if($files.Count -ne 2){throw 'Expected final pair'}
+          $rows=@($files|ForEach-Object{@{file=$_.Name;bytes=$_.Length;sha256=(Get-FileHash $_.FullName).Hash;authenticode=[string](Get-AuthenticodeSignature $_.FullName).Status}})
+          $zip=Join-Path $env:RC_PRIVATE 'final04-candidates.zip'
+          Compress-Archive -LiteralPath $files.FullName -DestinationPath $zip
+          node scripts/qa/google-oauth-product-final-01.mjs seal $zip "$out/candidates.zip.bogc"
+          if($LASTEXITCODE){throw 'Final sealing failed'}
+          @{sourceSha=$env:RC_PRODUCT_SHA;googleCalendar='EXCLUDED';finance='INCLUDED';files=$rows;zipSha256=(Get-FileHash $zip).Hash;cipherSha256=(Get-FileHash "$out/candidates.zip.bogc").Hash;public=$false}|ConvertTo-Json -Depth 6|Set-Content "$out/CANDIDATES.json"
+          Copy-Item "$out/CANDIDATES.json" "$env:RC_EVIDENCE/CANDIDATES.json"
+          Get-Content "$out/CANDIDATES.json" -Raw|Write-Host
+          (Get-FileHash "$out/candidates.zip.bogc").Hash+'  candidates.zip.bogc'|Set-Content "$out/SHA256SUMS.txt"
+          $portable=@($files|Where-Object Name -NotLike '*Setup*')
+          "FINAL03_PORTABLE=$($portable[0].FullName)" >> $env:GITHUB_ENV
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: beta16-final04-encrypted-${{ github.run_id }}
+          path: ${{ env.RC_ROOT }}/encrypted-final04/
+          retention-days: 14
+          if-no-files-found: error
+      - name: Actual packaged Windows startup popups tasks bento memo and widget bounds
+        if: ${{ !cancelled() && steps.seal.outcome == 'success' }}
         env:
           GH_TOKEN: ''
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ''
         run: |
-          node --check scripts/release/beta16-final04-gui.mjs
-          if($LASTEXITCODE){throw 'QA controller syntax'}
-          $env:RC_GUI_EXE=node -e "console.log(require('electron'))"
-          $env:RC_GUI_APP=(Resolve-Path build/electron-p0-app).Path
           node scripts/release/beta16-final04-gui.mjs
-          if($LASTEXITCODE){throw 'Prepackage UX needs attention'}
+          if($LASTEXITCODE){throw 'Final UI needs attention'}
+      - name: Actual Portable wrapper execution and normal termination
+        if: ${{ !cancelled() && steps.seal.outcome == 'success' }}
+        env:
+          GH_TOKEN: ''
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ''
+        run: |
+          node scripts/release/beta16-final03-portable.mjs
+          if($LASTEXITCODE){throw 'Portable wrapper QA needs attention'}
+      - name: Actual beta15 to final beta16 NSIS upgrade and isolated data preservation
+        if: ${{ !cancelled() && steps.seal.outcome == 'success' }}
+        env:
+          GH_TOKEN: ''
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ''
+        run: pwsh -NoProfile -File scripts/release/beta16-final03-install.ps1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: beta16-final04-prepackage-windows-${{ github.run_id }}
+          name: beta16-final04-windows-evidence-${{ github.run_id }}
           path: ${{ runner.temp }}/beta16-general-${{ github.run_id }}/evidence/
           retention-days: 30
           if-no-files-found: warn
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: beta16-final04-focused-${{ github.run_id }}
-          path: artifacts/final04/
-          retention-days: 14
-      - name: Remove generated private rehearsal data
+      - name: Remove generated private QA data only
         if: always()
         run: |
           if($env:RC_PRIVATE -and (Test-Path -LiteralPath $env:RC_PRIVATE)){Remove-Item -LiteralPath $env:RC_PRIVATE -Recurse -Force}

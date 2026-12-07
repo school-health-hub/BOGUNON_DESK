@@ -115,6 +115,8 @@ try{
    }
   }
   expect(captured.frames).toHaveLength(6);await finishNativeCapture();await assertInitialLayout();
+  const monthly=palette.locator('[data-widget-type="monthly-calendar"]');for(let n=0;n<12&&!await monthly.locator('.has-6-weeks').count();n++)await monthly.getByRole('button',{name:'이전 달',exact:true}).click();await expect(monthly.locator('.has-6-weeks')).toBeVisible();
+  const sixWeek=await monthly.locator('.calendar-grid').evaluate(el=>({width:el.clientWidth,overflow:el.scrollWidth-el.clientWidth,rows:[...el.querySelectorAll('.calendar-cell')].length}));expect(sixWeek.rows).toBe(42);expect(sixWeek.overflow).toBeLessThanOrEqual(1);report.sixWeek=sixWeek;await frame('04-native-workarea-sixweeks');await monthly.getByRole('button',{name:'오늘',exact:true}).click();
   expect(await palette.evaluate(()=>getComputedStyle(document.body).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
   expect(await palette.locator('[data-widget-type]').count()).toBe(4);
   const security=await app.evaluate(({ipcMain,app})=>({google:[...ipcMain._invokeHandlers.keys()].filter(k=>k.includes('google-calendar')),finance:ipcMain._invokeHandlers.has('p2:finance:load'),data:app.getPath('userData')}));
@@ -275,6 +277,6 @@ finally{
  report.status=report.launchError||report.quitError||report.steps.some(step=>step.result==='FAIL')||report.residualProcesses!==0?'HOLD':'PASS';
  const hashes=[];for(const name of await readdir(out,{recursive:true}))if(name.endsWith('.png'))hashes.push(createHash('sha256').update(await readFile(join(out,name))).digest('hex')+'  '+name);
  await writeFile(join(out,'SCREENSHOT-SHA256SUMS.txt'),hashes.join('\n')+'\n');
- for(const name of ['02-first-visible-0.png','02-first-visible-5.png','04-workarea-starter-no-overlap.png','11-workspace-900.png','11-workspace-1280.png','11-workspace-tools-900.png',...['first-start','restart'].map(label=>'native-'+label+'/'+report.nativeSequences?.find(s=>s.label===label)?.frames.at(-1)?.file)]){try{const bytes=await readFile(join(out,name));console.log('FINAL04_IMAGE='+JSON.stringify({name,base64:bytes.toString('base64'),sha256:createHash('sha256').update(bytes).digest('hex')}));}catch{}}
+ for(const name of ['02-first-visible-0.png','02-first-visible-5.png','04-workarea-starter-no-overlap.png','04-native-workarea-sixweeks.png','11-workspace-900.png','11-workspace-1280.png','11-workspace-tools-900.png',...['first-start','restart'].map(label=>'native-'+label+'/'+report.nativeSequences?.find(s=>s.label===label)?.frames.at(-1)?.file)]){try{const bytes=await readFile(join(out,name));console.log('FINAL04_IMAGE='+JSON.stringify({name,base64:bytes.toString('base64'),sha256:createHash('sha256').update(bytes).digest('hex')}));}catch{}}
  await writeFile(join(out,'WINDOWS-GUI.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(report.status!=='PASS')process.exitCode=1;
 }
