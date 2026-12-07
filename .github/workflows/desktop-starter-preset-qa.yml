@@ -93,6 +93,7 @@ jobs:
           if($LASTEXITCODE){throw 'Candidate sealing failed'}
           @{sourceSha=$env:GITHUB_SHA;googleCalendar='EXCLUDED';finance='INCLUDED';files=$rows;zipSha256=(Get-FileHash $zip).Hash;cipherSha256=(Get-FileHash "$out/candidates.zip.bogc").Hash;publish=$false;liveGoogle='NOT RUN: excluded';realWindowsGui='see separate evidence'}|ConvertTo-Json -Depth 6|Set-Content "$out/CANDIDATES.json"
           Copy-Item "$out/CANDIDATES.json" "$env:RC_EVIDENCE/CANDIDATES.json"
+          Get-Content "$out/CANDIDATES.json" -Raw|Write-Host
           (Get-FileHash "$out/candidates.zip.bogc").Hash+'  candidates.zip.bogc'|Set-Content "$out/SHA256SUMS.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
