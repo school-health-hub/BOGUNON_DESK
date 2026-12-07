@@ -23,8 +23,6 @@ jobs:
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       RC_PRODUCT_SHA: ${{ github.sha }}
-      RC_EVIDENCE: ${{ runner.temp }}/beta16-general-${{ github.run_id }}/evidence
-      RC_PRIVATE: ${{ runner.temp }}/beta16-general-${{ github.run_id }}/private
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -112,7 +110,7 @@ jobs:
         if: always()
         with:
           name: beta16-final02-windows-evidence-${{ github.run_id }}
-          path: ${{ env.RC_EVIDENCE }}/
+          path: ${{ runner.temp }}/beta16-general-${{ github.run_id }}/evidence/
           retention-days: 30
           if-no-files-found: warn
       - name: Remove generated private QA data only
