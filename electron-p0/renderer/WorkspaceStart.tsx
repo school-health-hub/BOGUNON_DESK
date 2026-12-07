@@ -12,9 +12,8 @@ const tools = [
   ['toolbox', '전체 업무 도구'],
 ] as const satisfies readonly (readonly [DesktopActionId, string])[];
 
-export function WorkspaceStart({ onEvent, onTask, onTool }: {
+export function WorkspaceStart({ onEvent, onTool }: {
   readonly onEvent: () => void;
-  readonly onTask: () => void;
   readonly onTool: (id: DesktopActionId) => void;
 }) {
   return (
@@ -23,7 +22,6 @@ export function WorkspaceStart({ onEvent, onTask, onTool }: {
         <TodaySummaryWidget />
         <div className="workspace-start__actions">
           <button type="button" className="primary-button" onClick={onEvent}>일정 추가</button>
-          <button type="button" className="secondary-button" onClick={onTask}>할 일 추가</button>
         </div>
         <TodayTasksWidget />
       </section>

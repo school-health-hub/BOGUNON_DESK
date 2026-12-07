@@ -17,6 +17,8 @@ jobs:
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       PRODUCT_SHA: ${{ github.sha }}
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
     defaults:
       run:
         shell: pwsh
@@ -34,9 +36,9 @@ jobs:
         run: npx --no-install vitest run electron-p0/tests/onboarding.test.tsx electron-p0/tests/onboarding-store.test.ts electron-p0/tests/desktop-surface-mode.test.ts electron-p0/tests/desktop-palette-lifecycle.test.ts electron-p0/tests/palette-ux-layout.test.ts electron-p0/tests/quick-memo-surface.test.tsx src/widgets/CalendarWidget.test.ts --no-file-parallelism --maxWorkers=1
       - name: Package isolated x64 Portable without publishing
         run: npm run electron:p0:package:win:internal
-      - name: Verify general-edition ASAR excludes Google Calendar OAuth configuration
+      - name: Verify general-edition ASAR account configuration
         run: |
-          node -e "const asar = require('@electron/asar'); const files = asar.listPackage('release-electron-p0/win-unpacked/resources/app.asar'); if (files.some(file => file.endsWith('google-calendar-product-oauth.json'))) process.exit(1);"
+          node -e "const asar = require('@electron/asar'); const files = asar.listPackage('release-electron-p0/win-unpacked/resources/app.asar'); if (files.some(file => file.endsWith('google-calendar-product-oauth.json'))) throw Error('Unexpected Google Calendar OAuth config'); const account = JSON.parse(asar.extractFile('release-electron-p0/win-unpacked/resources/app.asar','account-config.json')); if (!account.publishableKey) throw Error('Missing BOGUNON public account configuration');"
       - name: Record immutable source and seal the Portable
         env:
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
