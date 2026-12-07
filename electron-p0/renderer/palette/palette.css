@@ -41,9 +41,6 @@
 .desktop-palette .calendar-connected-dot { position:absolute; right:2px; top:2px; width:5px; height:5px; border-radius:50%; background:#458064; }
 .desktop-palette .has-day-panel .calendar-cell.is-selected { box-shadow: inset 0 0 0 1px var(--d07-rose-500); }
 .desktop-palette .has-day-panel .calendar-event { text-align:left; min-width:0; border:0; border-inline-start:2px solid currentColor; cursor:pointer; }
-.desktop-palette .has-day-panel .density-0 .calendar-events { display:flex; align-items:center; flex-wrap:wrap; gap:3px; }
-.desktop-palette .has-day-panel .density-0 .calendar-event { width:6px; height:6px; padding:0; border:0; border-radius:50%; background:currentColor; font-size:0; overflow:hidden; }
-.desktop-palette .has-day-panel .density-0 .calendar-event-overflow { font-size:10px; }
 
 .desktop-palette .has-day-panel .calendar-nav { flex-wrap: nowrap; white-space: nowrap; }
 .desktop-palette .has-day-panel .calendar-nav button { flex: none; white-space: nowrap; }

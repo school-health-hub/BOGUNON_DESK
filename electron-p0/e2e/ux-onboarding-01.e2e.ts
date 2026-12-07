@@ -78,7 +78,20 @@ test('first-run guide, account review, and repeat launch stay within an isolated
     await expect.poll(workspaceState).toEqual([{ ...workspace, visible: true, minimized: false }]);
     const workspacePage = app.windows().find(window => !window.url().includes('/palette/'));
     if (!workspacePage) throw Error('Workspace renderer was not found');
+    const start = workspacePage.getByRole('region', { name: '오늘 업무 시작' });
+    await expect(start.getByRole('heading', { name: '오늘의 보건실' })).toBeVisible();
+    const tools = workspacePage.getByRole('region', { name: '빠른 업무 시작' });
+    await expect(tools.getByRole('button', { name: '전체 업무 도구' })).toBeVisible();
+    await expect.poll(() => workspacePage.evaluate(async () =>
+      (await window.electronGoogleCalendar?.status())?.phase,
+    )).toBeUndefined();
     await workspacePage.screenshot({ path: join(evidence, 'dock-home-workspace.png') });
+    await tools.getByRole('button', { name: '빠른 메모', exact: true }).click();
+    const memo = workspacePage.getByRole('dialog', { name: '빠른 메모' });
+    await expect(memo).toBeVisible();
+    await memo.getByRole('button', { name: '빠른 메모 닫기' }).click();
+    await start.getByRole('button', { name: '일정 추가', exact: true }).click();
+    await expect(workspacePage.getByRole('textbox', { name: '일정 제목' })).toBeVisible();
     await app.close();
     const legacyId = randomUUID();
     const existingSettings = await readFile(join(root, 'test-runs', id, 'user-data', 'poc-settings', 'layout.json'));

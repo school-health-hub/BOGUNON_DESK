@@ -1,53 +1,47 @@
-name: beta16 frozen candidate final window evidence
+name: beta16 general final 02
 on:
   push:
     branches: [release/beta16-general-no-google]
-    paths: [scripts/release/beta16-general-*, .github/workflows/desktop-starter-preset-qa.yml]
+    paths: [electron-p0/**, src/**, scripts/release/beta16-final02-*, .github/workflows/desktop-starter-preset-qa.yml]
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: beta16-general-review
+  group: beta16-general-final02
   cancel-in-progress: true
 jobs:
-  frozen-package-audit:
+  focused:
     runs-on: windows-2025
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults:
       run:
         shell: pwsh
     env:
-      RC_PRODUCT_SHA: 923693281119416156881542132a9d5aaa47c80b
-      RC_AUDIT_FOCUS: dock-close
-      GH_TOKEN: ${{ github.token }}
-      BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          persist-credentials: false
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - name: Verify frozen candidate hashes and two-pass decrypt; no build or repeated tests
-        run: pwsh -NoProfile -File scripts/release/beta16-general-frozen-audit.ps1
-      - name: Actual Dock Home, native maximization and read-only window DPI
-        env:
-          GH_TOKEN: ''
-          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ''
+      - name: Diff whitespace and focused changed contracts
         run: |
-          node scripts/release/beta16-general-native-maximum.mjs
-          if($LASTEXITCODE){throw 'Final native window check needs review'}
+          git diff --check 5238ccec4e94413f27aeed6ddacfc9c7143e2bdc HEAD
+          if($LASTEXITCODE){throw 'Whitespace regression'}
+          npx --no-install vitest run electron-p0/tests/local-calendar-ui.test.tsx electron-p0/tests/desktop-surface-mode.test.ts electron-p0/tests/palette-ux-layout.test.ts electron-p0/tests/public-calendar-release.test.tsx src/widgets/CalendarWidget.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/final02/focused.json
+          if($LASTEXITCODE){throw 'Focused regression'}
+      - name: Electron strict TypeScript and production build before freezing product
+        run: |
+          npm run electron:p0:build
+          if($LASTEXITCODE){throw 'Electron type/build failed'}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: beta16-general-final-window-${{ github.run_id }}
-          path: ${{ env.RC_EVIDENCE }}/
-          if-no-files-found: warn
-          retention-days: 30
-      - name: Remove generated private files only
-        if: always()
-        run: |
-          if($env:RC_PRIVATE -and (Test-Path -LiteralPath $env:RC_PRIVATE)){Remove-Item -LiteralPath $env:RC_PRIVATE -Recurse -Force}
+          name: beta16-final02-focused-${{ github.run_id }}
+          path: artifacts/final02/
+          retention-days: 14

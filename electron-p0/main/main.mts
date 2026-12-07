@@ -345,6 +345,9 @@ else {
     if (event.sender === window.webContents) assertSender(event, window.webContents, url);
     else desktopSurface.assertPaletteSender(event);
   };
+  const calendarWindows=()=>BrowserWindow.getAllWindows().flatMap(candidate=>{
+      try{authorizeCalendarSender({sender:candidate.webContents,senderFrame:candidate.webContents.mainFrame} as Parameters<typeof assertSender>[0]);return [candidate.webContents];}catch{return [];}
+    });
   const bogunonCalendarSession=session.fromPartition('bogunon-calendar-egress');
   bogunonCalendarSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
   bogunonCalendarSession.setPermissionCheckHandler(()=>false);
@@ -353,9 +356,7 @@ else {
   bogunonCalendarSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!accountConfig||!allowedBogunonCalendarRequest(details.url,details.method,accountConfig.origin)}));
   const unregisterBogunonCalendar=registerBogunonCalendar(accountService,accountConfig,
     (input,init)=>bogunonCalendarSession.fetch(input instanceof URL?input.href:input,init),authorizeCalendarSender,
-    ()=>BrowserWindow.getAllWindows().flatMap(candidate=>{
-      try{authorizeCalendarSender({sender:candidate.webContents,senderFrame:candidate.webContents.mainFrame} as Parameters<typeof assertSender>[0]);return [candidate.webContents];}catch{return [];}
-    }));
+    calendarWindows);
   // Do not construct/read any Google Calendar Vault/cache or register its IPC in the public build.
   const activateGoogleCalendar = async () => {
   const googleCalendarCipher = {
@@ -573,7 +574,19 @@ else {
   ipcMain.handle('p2:purchase:copy',createPurchaseClipboardHandler(window.webContents,url,content=>clipboard.write([new ClipboardItem({'text/plain':content.text,...(content.html?{'text/html':content.html}:{})})])));
   const taskHandlers=createLocalTaskHandlers(window.webContents,url,taskStore);
   const eventHandlers=createLocalEventHandlers(window.webContents,url,eventStore,authorizeCalendarSender);
-  for(const [action,handler] of Object.entries(eventHandlers))ipcMain.handle(`p2:events:${action}`,handler);
+  for(const action of ['load','save','remove'] as const){
+    ipcMain.handle(`p2:events:${action}`,async(event,...args:unknown[])=>{
+      const result=await eventHandlers[action](event,...args);
+      if(result.ok&&action!=='load'){
+        for(const target of calendarWindows()){
+          if(target===event.sender||target.isDestroyed())continue;
+          try{target.send('p2:events:changed');}
+          catch(error){if(!target.isDestroyed())console.warn('Local calendar refresh notification failed',error);}
+        }
+      }
+      return result;
+    });
+  }
   ipcMain.handle('p2:tasks:load',taskHandlers.load);ipcMain.handle('p2:tasks:save',taskHandlers.save);
   ipcMain.handle(SAMPLE_SUMMARY_CHANNEL,createSampleHandler(window.webContents,url));
   const memoHandlers=createMemoHandlers(window.webContents,url,memoStore);

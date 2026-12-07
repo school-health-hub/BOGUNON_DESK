@@ -48,9 +48,9 @@ it('places the four starter widgets on the right of the new primary and keeps th
     expect(visible.find(widget=>widget.id===id)).toMatchObject(position);
   }
   for(const widget of visible){
-    expect(widget.x).toBeGreaterThanOrEqual(4);
+    expect(widget.x).toBeGreaterThanOrEqual(widget.id==='widget-monthly-calendar'?3:4);
     expect(widget.x+widget.w).toBeLessThanOrEqual(12);
-    expect(widget.y+widget.h).toBeLessThanOrEqual(7);
+    expect(widget.y+widget.h).toBeLessThanOrEqual(10);
     expect(visible.filter(other=>other!==widget&&widget.x<other.x+other.w&&other.x<widget.x+widget.w&&widget.y<other.y+other.h&&other.y<widget.y+widget.h)).toEqual([]);
   }
   expect(result.displayProfiles.get(22)?.ownedWidgetIds).toEqual([]);

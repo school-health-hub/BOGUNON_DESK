@@ -5,7 +5,7 @@ type State={document:EventDocument|null;available:boolean;busy:boolean;recovered
 const Context=createContext<State|null>(null);
 export function LocalCalendarProvider({children}:{children:ReactNode}){
  const api=window.electronWork?.events,[document,setDocument]=useState<EventDocument|null>(null),[loading,setLoading]=useState(!!api),[pending,setPending]=useState(false),[recovered,setRecovered]=useState(false),[conflict,setConflict]=useState(false),[error,setError]=useState('');
- const live=useRef(true),locked=useRef(false),reading=useRef(false),epoch=useRef(0),current=useRef<EventDocument|null>(null);
+ const live=useRef(true),locked=useRef(false),reading=useRef(false),refreshPending=useRef(false),epoch=useRef(0),current=useRef<EventDocument|null>(null);
  const accept=(data:EventLoad)=>{const next=validateEvents(data.document);current.current=next;setDocument(next);setRecovered(data.recovered);setConflict(false);setError('');};
  const refresh=async()=>{
   if(!api||locked.current)return;const ticket=++epoch.current;reading.current=true;setLoading(true);
@@ -13,12 +13,20 @@ export function LocalCalendarProvider({children}:{children:ReactNode}){
   catch(e){if(live.current&&ticket===epoch.current){setError(e instanceof Error?e.message:'일정을 불러오지 못했습니다.');setConflict(true);}}
   finally{if(live.current&&ticket===epoch.current){reading.current=false;setLoading(false);}}
  };
- useEffect(()=>{live.current=true;void refresh();return()=>{live.current=false;epoch.current++;};},[api]);
+  useEffect(()=>{
+  live.current=true;
+  const unsubscribe=api?.onChange?.(()=>{
+   if(locked.current){refreshPending.current=true;return;}
+   void refresh();
+  });
+  void refresh();
+  return()=>{unsubscribe?.();live.current=false;refreshPending.current=false;epoch.current++;};
+ },[api]);
  const change=async(operation:(revision:number)=>Promise<IpcResult<EventLoad>>)=>{
   if(!api||!current.current||locked.current||reading.current||recovered||conflict)return false;locked.current=true;setPending(true);const ticket=++epoch.current;
   try{const result=await operation(current.current.revision);if(!result.ok){if(result.error.code==='CONFLICT'&&live.current)setConflict(true);throw Error(result.error.message);}if(live.current&&ticket===epoch.current)accept(result.data);return true;}
   catch(e){if(live.current&&ticket===epoch.current)setError(e instanceof Error?e.message:'저장하지 못했습니다. 기존 자료와 입력을 유지합니다.');return false;}
-  finally{locked.current=false;if(live.current&&ticket===epoch.current)setPending(false);}
+  finally{locked.current=false;if(live.current&&ticket===epoch.current)setPending(false);if(live.current&&refreshPending.current){refreshPending.current=false;void refresh();}}
  };
  return <Context.Provider value={{document,available:!!api,busy:loading||pending||conflict,recovered,error,refresh,save:(event,expectedUpdatedAt)=>change(expectedRevision=>api!.save({event,expectedRevision,expectedUpdatedAt})),remove:(id,expectedUpdatedAt)=>change(expectedRevision=>api!.remove({id,expectedRevision,expectedUpdatedAt,confirmed:true}))}}>{children}</Context.Provider>;
 }

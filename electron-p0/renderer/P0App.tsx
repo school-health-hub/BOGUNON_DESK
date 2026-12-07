@@ -4,6 +4,7 @@ import {WorkspaceShell,WorkspaceDisclosure} from './ui/WorkspaceShell';
 import{WorkspaceBoundary}from'./WorkspaceBoundary';
 import {LocalCalendarProvider,LocalCalendarStatus} from './local-calendar/LocalCalendarProvider';
 import {OfficialAiWorkflow} from './official-document/OfficialAiWorkflow';
+import {WorkspaceStart} from './WorkspaceStart';
 import {DesktopUtilities,type UtilityRequest} from './desktop-utilities/DesktopUtilities';
 import {runElectronCommand,isElectronCommand} from './desktop-utilities/commands';
 import type {CommandId} from '../../src/commands/types';
@@ -39,6 +40,8 @@ import { MemoWidget } from '../../src/widgets/MemoWidget';
 import { WidgetSessionProvider,useWidgetSession } from '../../src/dashboard/WidgetSessionContext';
 import { GoogleCalendarRuntime } from './google-calendar/GoogleCalendarRuntime';
 import { DesktopPanelProvider } from '../../src/components/desktop/DesktopPanelContext';
+import { createDesign07DashboardLayout } from '../../src/dashboard/design07Layout';
+import { parseDashboardLayoutValue } from '../../src/dashboard/storage';
 import { createDefaultDashboardLayout } from '../../src/dashboard/layouts';
 import { loadBootstrappedSettings } from './settingsBootstrap';
 import { hideWidget, restoreWidget } from '../../src/dashboard/layoutTransforms';
@@ -63,6 +66,7 @@ const OfficialDocumentWorkspace=lazy(()=>import('../../src/official-document/Off
 const SchoolAdmin=lazy(()=>import('./school-admin/SchoolAdmin').then(m=>({default:m.SchoolAdmin})));
 const FinanceHost=lazy(()=>import('./finance/FinanceHost').then(m=>({default:m.FinanceHost})));
 const InventoryHost=lazy(()=>import('./inventory-preview/InventoryHost').then(m=>({default:m.InventoryHost})));
+const defaultWorkspaceWidgets = parseDashboardLayoutValue(createDesign07DashboardLayout())?.widgets ?? [];
 function SurfaceDate(){const {now}=useWidgetSession();return <time dateTime={now.toISOString()}>{new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'long'}).format(now)}</time>;}
 export function P0App() {
   const [initial,setInitial] = useState<{layout:DashboardLayout;dock:DockLayout;info:P0Info}|null>(null);
@@ -141,9 +145,15 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
   const [notice,setNotice] = useState<string | null>(null);
   const portalPending=useRef(false),dashboardLive=useRef(true);
   useEffect(()=>{dashboardLive.current=true;return()=>{dashboardLive.current=false;};},[]);
-  const {ref,width} = useElementWidth(); const vh=useViewportHeight(), vw=useViewportWidth();
+  const {ref,width} = useElementWidth(!onboardingOpen); const vh=useViewportHeight(), vw=useViewportWidth();
   const geometry=resolveDeskGeometry(layout,vw);
   const visible=geometry.widgets.filter(w=>w.visible);
+  const defaultWorkspace = layout.widgets.length === defaultWorkspaceWidgets.length &&
+    defaultWorkspaceWidgets.every(expected => layout.widgets.some(widget =>
+      widget.id === expected.id && widget.type === expected.type && widget.visible === expected.visible &&
+      widget.x === expected.x && widget.y === expected.y && widget.w === expected.w && widget.h === expected.h &&
+      Object.keys(widget.settings ?? {}).length === 0));
+  const showWorkspaceStart = !editing && (visible.length === 0 || defaultWorkspace);
   const rows=visible.reduce((max,w)=>Math.max(max,w.y+w.h),1);
   const metrics=calculateDashboardGridMetrics(vh,rows,geometry.dense?geometry:undefined);
   useEffect(()=>{
@@ -160,7 +170,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
   const clearDropped=()=>{if(dropped)void window.electronWork.fileDrop?.cancel({token:dropped.token});setDropped(undefined);};
   const receiveDrop=(value:DropDelivery)=>{if(dropBlocked(value.target)){void window.electronWork.fileDrop?.cancel({token:value.token});return;}setDropped(value);setActive('home');setPanel(null);setEditing(false);if(value.target==='record-helper')setRecordOpen(true);else if(value.target==='official-document')setOfficialDocumentOpen(true);else setPurchaseOpen(true);};
   const utilityBlocked=()=>workspaceOpen||financeOpen||adminOpen||newsletterOpen||educationVideoOpen||inventoryOpen||inventoryQaOpen||recordOpen||officialDocumentOpen||purchaseOpen||aiSettingsOpen||!!taskRequest;
-  const openUtility=(kind:UtilityRequest['kind'],initial:{date?:string;title?:string;eventKey?:string}={})=>{
+  const openUtility=(kind:UtilityRequest['kind'],initial:{date?:string;title?:string;eventKey?:string;startNew?:boolean}={})=>{
     if(utilityRef.current){if(utilityRef.current.kind===kind)document.querySelector<HTMLElement>('.p0-command-palette input')?.focus();return;}
     if(utilityBlocked()||document.querySelector('[role="dialog"][aria-modal="true"]')){setNotice('현재 대화상자나 작업실을 먼저 닫아 주세요. 기존 입력은 유지합니다.');return;}
     utilityCaller.current=document.activeElement as HTMLElement|null;const next:UtilityRequest=(kind==='quick-add'||kind==='calendar')?{kind,key:crypto.randomUUID(),...initial}:{kind,key:crypto.randomUUID()};utilityRef.current=next;setUtility(next);setActive('home');setPanel(null);setEditing(false);
@@ -257,7 +267,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
       <LocalWorkspaceStatus onOpen={()=>openTasks()}/><LocalCalendarStatus onOpen={()=>openUtility('calendar')}/>
       <DashboardToolbar activePanel={panel} isEditing={editing} onOpenPanel={p=>setPanel(panel===p?null:p)} onOpenQuickAdd={()=>openUtility('quick-add')} onReset={async ()=>{if((await confirmWork({title:"화면 배치",message:'현재 화면 배치만 기본값으로 되돌릴까요?',action:"기본값 복원",danger:true})))setLayout(createDefaultDashboardLayout())}} onToggleEdit={()=>{setEditing(!editing);setPanel(null);setSelected(null);setActive('home')}}/>
       <main ref={ref} aria-label="보건실 업무 위젯 작업 공간" className={`dashboard workspace-dashboard${metrics.requiresScroll?' is-scrollable':''}${geometry.dense?' is-dense-desk':''}`}>
-        {width!==null&&<DesktopWidgetLayout widgets={geometry.widgets} width={Math.max(320,width)} compact={width<900} editing={editing} selectedId={selected} metrics={metrics} onSelect={setSelected} onHide={id=>setLayout(hideWidget({...layout,widgets:geometry.widgets},id))} onLayoutChange={next=>{if(editing&&width>=900)setLayout(current=>mergeRenderedGridLayout(current,resolveDeskGeometry(current,vw).widgets,next))}}/>}
+        {showWorkspaceStart?<WorkspaceStart onEvent={()=>openUtility('calendar',{startNew:true})} onTool={navigate}/>:width!==null&&<DesktopWidgetLayout widgets={geometry.widgets} width={Math.max(320,width)} compact={width<900} editing={editing} selectedId={selected} metrics={metrics} onSelect={setSelected} onHide={id=>setLayout(hideWidget({...layout,widgets:geometry.widgets},id))} onLayoutChange={next=>{if(editing&&width>=900)setLayout(current=>mergeRenderedGridLayout(current,resolveDeskGeometry(current,vw).widgets,next))}}/>}
       </main>
       {editing&&panel==='library'&&<WidgetLibraryDrawer widgets={layout.widgets} onClose={()=>setPanel(null)} onHide={hideWidgetType} onRestore={type=>setLayout(restoreWidget({...layout,widgets:geometry.widgets},type))}/>}
       {editing&&panel==='appearance'&&<AppearancePanel appearance={layout.appearance} onClose={()=>setPanel(null)} onUpdate={appearance=>setLayout({...layout,appearance})}/>}

@@ -1,0 +1,21 @@
+.workspace-start {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+  gap: 16px;
+  max-width: 1040px;
+  margin-inline: auto;
+  padding: 12px 0 112px;
+}
+.workspace-start__card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--rose-dialog-border);
+  border-radius: var(--rose-action-radius);
+  background: var(--rose-glass);
+  box-shadow: var(--rose-contact-shadow);
+}
+.workspace-start__card h2 { margin: 0 0 12px; font-size: 1rem; }
+.workspace-start__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.workspace-start__actions button { min-height: var(--rose-action-height); }
+.workspace-start__card > .workspace-start__actions:not(:last-child) { margin-block: 10px 16px; }
