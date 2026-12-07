@@ -22,8 +22,15 @@ const findPalette=async()=>{await expect.poll(()=>app.windows().some(p=>p.url().
 const size=async(p,width,height)=>{const w=await app.browserWindow(p);await w.evaluate(w=>w.unmaximize());await expect.poll(()=>w.evaluate(w=>w.isMaximized())).toBe(false);await w.evaluate((w,b)=>w.setBounds({x:0,y:0,...b}),{width,height});await expect.poll(()=>w.evaluate(w=>({width:w.getBounds().width,height:w.getBounds().height}))).toEqual({width,height});await p.evaluate(()=>document.fonts.ready);await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));};
 const frame=async(name)=>{const raw=await app.evaluate(async({desktopCapturer,screen,BrowserWindow})=>{const w=BrowserWindow.getAllWindows().find(w=>w.getTitle().startsWith('BOGUNON DESK Desktop Palette'));const d=screen.getDisplayMatching(w.getBounds()),sources=await desktopCapturer.getSources({types:['screen'],thumbnailSize:{width:d.bounds.width,height:d.bounds.height}});const source=sources.find(row=>row.display_id===String(d.id))??sources[0];return {png:source.thumbnail.toPNG().toString('base64'),display:d.bounds,window:w.getBounds()};});const bytes=Buffer.from(raw.png,'base64');await writeFile(join(out,name+'.png'),bytes);const png=PNG.sync.read(bytes);const samples=[[8,8],[raw.window.width/2,8],[8,raw.window.height-8]].map(([x,y])=>{const px=Math.max(0,Math.min(png.width-1,Math.round((raw.window.x+x-raw.display.x)*png.width/raw.display.width))),py=Math.max(0,Math.min(png.height-1,Math.round((raw.window.y+y-raw.display.y)*png.height/raw.display.height))),offset=(py*png.width+px)*4;return [...png.data.subarray(offset,offset+3)];});return {samples,window:raw.window,display:raw.display};};
 
-let nativeCapture;
+let nativeCapture;let baselinePNG;
+
+const captureBaseline=async(label)=>{
+ const raw=await backdropApp.evaluate(async({desktopCapturer,screen})=>{const d=screen.getPrimaryDisplay();const s=(await desktopCapturer.getSources({types:['screen'],thumbnailSize:{width:d.bounds.width,height:d.bounds.height}})).find(s=>s.display_id===String(d.id));return {png:s.thumbnail.toPNG().toString('base64'),bounds:d.bounds};});
+ const bytes=Buffer.from(raw.png,'base64');await writeFile(join(out,'baseline-'+label+'.png'),bytes);baselinePNG=PNG.sync.read(bytes);report.baselineBounds=raw.bounds;
+};
+
 const startNativeCapture=async(label)=>{
+ await captureBaseline(label);
  const dir=join(out,'native-'+label);
  const child=spawn('pwsh.exe',['-NoProfile','-File','scripts/release/beta16-final04-capture.ps1','-OutputRoot',dir],{stdio:['ignore','pipe','pipe']});
  let error='';child.stderr.on('data',data=>{error+=data.toString();});const done=new Promise(resolve=>child.once('exit',code=>resolve({code,error})));
@@ -36,13 +43,13 @@ const finishNativeCapture=async()=>{
  const data=JSON.parse(await readFile(join(cap.dir,'capture.json'),'utf8'));
  expect(data.frames.length).toBeGreaterThan(3);
  // All of the top strip is empty Palette canvas; compare actual GDI screen pixels,
- // not renderer alpha, against the already-painted external synthetic desktop.
+ // not renderer alpha, against the pre-transition actual Windows desktop baseline.
  const bound=originalPaletteBounds;const samples=[];
  for(const row of data.frames){
   const png=PNG.sync.read(await readFile(join(cap.dir,row.file)));
   let bad=0,total=0;for(let x=bound.x+4;x<bound.x+bound.width-4;x+=4)for(let y=bound.y+3;y<bound.y+11;y+=3){
    const px=Math.round((x-data.bounds.x)*png.width/data.bounds.width),py=Math.round((y-data.bounds.y)*png.height/data.bounds.height),i=(py*png.width+px)*4;
-   const rgb=[...png.data.subarray(i,i+3)];total++;if(rgb.some((c,k)=>Math.abs(c-[90,136,121][k])>8))bad++;
+   const rgb=[...png.data.subarray(i,i+3)];total++;const prior=[...baselinePNG.data.subarray(i,i+3)];if(prior.every(c=>c>245)||prior.every(c=>c<12)||rgb.some((c,k)=>Math.abs(c-prior[k])>8))bad++;
   }
   samples.push({...row,bad,total});
  }
@@ -71,7 +78,7 @@ const assertInitialLayout=async()=>{
 try{
  const fixture=join(root,'desktop-fixture');await mkdir(fixture,{recursive:true});
  await writeFile(join(fixture,'package.json'),JSON.stringify({name:'qa-synthetic-desktop',main:'main.cjs'}));
- await writeFile(join(fixture,'main.cjs'),"const {app,BrowserWindow,screen}=require('electron');app.whenReady().then(async()=>{const w=new BrowserWindow({...screen.getPrimaryDisplay().workArea,show:false,frame:false,focusable:false,skipTaskbar:true,backgroundColor:'#5a8879'});await w.loadURL('data:text/html,<html style=\\\"background:%235a8879\\\"></html>');await w.webContents.capturePage();w.showInactive();});app.on('window-all-closed',()=>app.quit());");
+ await writeFile(join(fixture,'main.cjs'),"const {app,BrowserWindow,screen}=require('electron');app.whenReady().then(async()=>{const w=new BrowserWindow({...screen.getPrimaryDisplay().workArea,show:false,frame:false,focusable:false,skipTaskbar:true,backgroundColor:'#5a8879'});await w.loadURL('data:text/html,<html style=\\\"background:%235a8879\\\"></html>');await w.webContents.capturePage();/* Hidden capture controller; no visual backdrop is substituted. */});app.on('window-all-closed',()=>app.quit());");
  backdropApp=await _electron.launch({executablePath:(await import('electron')).default,args:[fixture],env,chromiumSandbox:true,timeout:60000});
  await (await backdropApp.firstWindow()).waitForLoadState('load');
  await launch();
@@ -97,7 +104,11 @@ try{
   for(const [index,row]of captured.frames.entries()){
    const bytes=Buffer.from(row.png,'base64'),png=PNG.sync.read(bytes);await writeFile(join(out,'02-first-visible-'+index+'.png'),bytes);
    const points=[[8,8],[row.window.width/2,8]].map(([x,y])=>{const px=Math.min(png.width-1,Math.max(0,Math.round((row.window.x+x-row.display.x)*png.width/row.display.width))),py=Math.min(png.height-1,Math.max(0,Math.round((row.window.y+y-row.display.y)*png.height/row.display.height))),i=(py*png.width+px)*4;return [...png.data.subarray(i,i+3)];});
-   report.firstFrameProbes.push(points);expect(points.every(rgb=>rgb.every((channel,k)=>Math.abs(channel-[90,136,121][k])<=8))).toBe(true);
+   report.firstFrameProbes.push(points);
+   for(const [n,[x,y]]of [[8,8],[row.window.width/2,8]].entries()){
+    const px=Math.round((row.window.x+x-row.display.x)*png.width/row.display.width),py=Math.round((row.window.y+y-row.display.y)*png.height/row.display.height),i=(py*png.width+px)*4;
+    const prior=[...baselinePNG.data.subarray(i,i+3)];expect(points[n].every((channel,k)=>Math.abs(channel-prior[k])<=8)).toBe(true);
+   }
   }
   expect(captured.frames).toHaveLength(6);await finishNativeCapture();await assertInitialLayout();
   expect(await palette.evaluate(()=>getComputedStyle(document.body).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
@@ -223,14 +234,14 @@ try{
   report.boundaryExpansion={before:initial.find(row=>row.id==='widget-monthly-calendar'),after:grown.find(row=>row.id==='widget-monthly-calendar')};
   if(grown.find(row=>row.id==='widget-monthly-calendar').h===initial.find(row=>row.id==='widget-monthly-calendar').h)await expect(palette.getByText('화면 경계나 다른 위젯과 겹칩니다. 위치를 옮기거나 크기를 줄여 주세요.',{exact:true})).toBeVisible();
   await menu.getByRole('button',{name:'높이 −',exact:true}).click();
-  await expect.poll(async()=>geometry(await palette.evaluate(()=>window.electronPalette.readSurface())).find(row=>row.id==='widget-monthly-calendar').h).toBe(9);
+  await expect.poll(async()=>geometry(await palette.evaluate(()=>window.electronPalette.readSurface())).find(row=>row.id==='widget-monthly-calendar').h).toBe(8);
   await palette.getByRole('button',{name:'취소',exact:true}).click();await expect(palette.getByRole('button',{name:'완료',exact:true})).toHaveCount(0);await expect.poll(async()=>geometry(await palette.evaluate(()=>window.electronPalette.readSurface()))).toEqual(initial);
   await palette.getByRole('button',{name:'위젯 편집',exact:true}).click();
   const handle=calendar.locator('.react-resizable-handle-se');await handle.scrollIntoViewIfNeeded();
   const box=await handle.boundingBox();if(!box)throw Error('Bottom resize handle inaccessible');
   expect(box.y+box.height).toBeLessThanOrEqual(originalPaletteBounds.height+1);
   await palette.mouse.move(box.x+box.width/2,box.y+box.height/2);await palette.mouse.down();await palette.mouse.move(box.x+box.width/2,box.y-72,{steps:12});await palette.mouse.up();
-  await expect.poll(async()=>geometry(await palette.evaluate(()=>window.electronPalette.readSurface())).find(row=>row.id==='widget-monthly-calendar').h).toBeLessThan(10);
+  await expect.poll(async()=>geometry(await palette.evaluate(()=>window.electronPalette.readSurface())).find(row=>row.id==='widget-monthly-calendar').h).toBeLessThan(9);
   await palette.getByRole('button',{name:'완료',exact:true}).click();await expect(palette.getByRole('button',{name:'완료',exact:true})).toHaveCount(0);
   savedGeometry=geometry(await palette.evaluate(()=>window.electronPalette.readSurface()));
   const bounds=await palette.locator('[data-widget-type]').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {type:el.getAttribute('data-widget-type'),left:r.left,right:r.right,top:r.top,bottom:r.bottom};}));
@@ -260,5 +271,6 @@ finally{
  report.status=report.launchError||report.quitError||report.steps.some(step=>step.result==='FAIL')||report.residualProcesses!==0?'HOLD':'PASS';
  const hashes=[];for(const name of await readdir(out))if(name.endsWith('.png'))hashes.push(createHash('sha256').update(await readFile(join(out,name))).digest('hex')+'  '+name);
  await writeFile(join(out,'SCREENSHOT-SHA256SUMS.txt'),hashes.join('\n')+'\n');
+ for(const name of ['02-first-visible-0.png','04-workarea-starter-no-overlap.png','11-workspace-900.png','11-workspace-tools-900.png']){try{const bytes=await readFile(join(out,name));console.log('FINAL04_IMAGE='+JSON.stringify({name,base64:bytes.toString('base64'),sha256:createHash('sha256').update(bytes).digest('hex')}));}catch{}}
  await writeFile(join(out,'WINDOWS-GUI.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(report.status!=='PASS')process.exitCode=1;
 }

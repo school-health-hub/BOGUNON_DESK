@@ -57,10 +57,10 @@ export function starterGridMetrics(height:number,dockVisible:boolean,rows=10){
 export function projectStarterWidgets(widgets:DashboardLayout['widgets'],width:number,height:number):DashboardLayout['widgets']{
  if(!visibleStarterLayout(widgets)||width>=1100&&height>=840)return widgets;
  const compact:Record<string,{x:number;y:number;w:number;h:number}>={
-  'widget-monthly-calendar':{x:0,y:0,w:7,h:10},
+  'widget-monthly-calendar':{x:0,y:0,w:7,h:9},
   'widget-clock':{x:7,y:0,w:5,h:2},
   'widget-today-summary':{x:7,y:2,w:5,h:3},
-  'widget-today-tasks':{x:7,y:5,w:5,h:5},
+  'widget-today-tasks':{x:7,y:5,w:5,h:4},
  };
  return widgets.map(widget=>compact[widget.id]?{...widget,...compact[widget.id]}:widget);
 }
