@@ -12,11 +12,14 @@ concurrency:
 jobs:
   focused:
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         shell: pwsh
     env:
+      GH_TOKEN: ${{ github.token }}
+      BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+      RC_PRODUCT_SHA: ${{ github.sha }}
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
     steps:
@@ -42,9 +45,33 @@ jobs:
           if($pkg.scripts.lint){npm run lint;if($LASTEXITCODE){throw 'Lint failed'}}else{Write-Host 'lint script: NOT PRESENT'}
           npm run electron:p0:build
           if($LASTEXITCODE){throw 'Electron type/build failed'}
+      - name: Approved native inputs for an unpackaged UX rehearsal; no packaging
+        run: pwsh -NoProfile -File scripts/release/beta16-general-prepare.ps1
+      - name: Windows UX rehearsal before product freeze
+        env:
+          GH_TOKEN: ''
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ''
+        run: |
+          node --check scripts/release/beta16-final03-gui.mjs
+          if($LASTEXITCODE){throw 'QA controller syntax'}
+          $env:RC_GUI_EXE=node -e "console.log(require('electron'))"
+          $env:RC_GUI_APP=(Resolve-Path build/electron-p0-app).Path
+          node scripts/release/beta16-final03-gui.mjs
+          if($LASTEXITCODE){throw 'Prepackage UX needs attention'}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: beta16-final03-prepackage-windows-${{ github.run_id }}
+          path: ${{ runner.temp }}/beta16-general-${{ github.run_id }}/evidence/
+          retention-days: 30
+          if-no-files-found: warn
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: beta16-final03-focused-${{ github.run_id }}
           path: artifacts/final03/
           retention-days: 14
+      - name: Remove generated private rehearsal data
+        if: always()
+        run: |
+          if($env:RC_PRIVATE -and (Test-Path -LiteralPath $env:RC_PRIVATE)){Remove-Item -LiteralPath $env:RC_PRIVATE -Recurse -Force}

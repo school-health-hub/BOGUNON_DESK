@@ -40,11 +40,11 @@ it('saves one task, closes only the composer, retains completed rows and can und
 });
 it('does not write on cancel and preserves the draft when a discard confirmation is rejected',async()=>{
  const c=fixture();render(<Host/>);await screen.findByLabelText('업무 제목');fireEvent.change(screen.getByLabelText('업무 제목'),{target:{value:'유지할 초안'}});
- fireEvent.click(screen.getByRole('button',{name:'취소',exact:true}));
+ fireEvent.click(screen.getByRole('button',{name:'취소'}));
  const dialogs=screen.getAllByRole('dialog',{name:'할 일 추가'});expect(dialogs.length).toBe(2);
  fireEvent.click(dialogs.at(-1)!.querySelector('[data-work-cancel]')!);
  expect((screen.getByLabelText('업무 제목') as HTMLInputElement).value).toBe('유지할 초안');expect(c.save).not.toHaveBeenCalled();
- fireEvent.click(screen.getByRole('button',{name:'취소',exact:true}));fireEvent.click(screen.getByRole('button',{name:'입력 닫기'}));
+ fireEvent.click(screen.getByRole('button',{name:'취소'}));fireEvent.click(screen.getByRole('button',{name:'입력 닫기'}));
  await waitFor(()=>expect(screen.queryByLabelText('업무 제목')).toBeNull());expect(c.save).not.toHaveBeenCalled();
 });
 it('retains input and previous records after a failed save and locks duplicate submit',async()=>{

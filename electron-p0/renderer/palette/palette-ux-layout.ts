@@ -15,7 +15,7 @@ export function positionPaletteWidgetMenu(card:Rect,menu:Readonly<{width:number;
   };
 }
 
-export function resizePaletteWidget(layout:DashboardLayout,widgetId:string,size:WidgetSize,maxRows:number):DashboardLayout{
+export function resizePaletteWidget(layout:DashboardLayout,widgetId:string,size:WidgetSize,maxRows:number,preventCollision=false):DashboardLayout{
   let changed=false;
   const widgets=layout.widgets.map(widget=>{
     if(widget.id!==widgetId)return widget;
@@ -27,6 +27,7 @@ export function resizePaletteWidget(layout:DashboardLayout,widgetId:string,size:
     changed=w!==widget.w||h!==widget.h||x!==widget.x||y!==widget.y;
     return changed?{...widget,x,y,w,h}:widget;
   });
+  if(preventCollision&&changed){const target=widgets.find(widget=>widget.id===widgetId)!;if(widgets.some(other=>other.id!==target.id&&other.visible&&target.x<other.x+other.w&&target.x+target.w>other.x&&target.y<other.y+other.h&&target.y+target.h>other.y))return layout;}
   return changed?{...layout,widgets}:layout;
 }
 

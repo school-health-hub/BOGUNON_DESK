@@ -1,3 +1,4 @@
+import {getPaletteStarterGeometry} from '../desktop-surface-protocol';
 import {it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {fitPaletteWidgets,starterGridMetrics,resizePaletteWidget} from '../renderer/palette/palette-ux-layout';
@@ -23,4 +24,13 @@ it('keeps transparent desktop overlays scoped and installs critical transparent 
  expect(html.indexOf('background:transparent!important')).toBeLessThan(html.indexOf('<script'));
  const source=readFileSync('electron-p0/renderer/palette/PaletteApp.tsx','utf8');
  expect(source).toContain('document.fonts.ready');expect(source).toContain('window.electronPalette.ready()');
+});
+
+it('does not push adjacent widgets off the work area when a requested expansion has no room',()=>{
+ const base=createDefaultDashboardLayout();
+ const layout={...base,widgets:base.widgets.map(widget=>{const starter=getPaletteStarterGeometry(widget.id);return starter?{...widget,...starter,visible:true}:{...widget,visible:false};})};
+ expect(resizePaletteWidget(layout,'widget-monthly-calendar',{w:6,h:9},10,true)).toBe(layout);
+ const smaller=resizePaletteWidget(layout,'widget-monthly-calendar',{w:6,h:7},10,true);
+ expect(smaller.widgets.find(widget=>widget.id==='widget-monthly-calendar')?.h).toBe(7);
+ expect(smaller.widgets.filter(widget=>widget.id!=='widget-monthly-calendar')).toEqual(layout.widgets.filter(widget=>widget.id!=='widget-monthly-calendar'));
 });

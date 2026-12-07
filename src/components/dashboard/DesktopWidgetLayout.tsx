@@ -1,4 +1,4 @@
-import { GridLayout, type Layout } from "react-grid-layout";
+import { GridLayout, noCompactor, type Layout } from "react-grid-layout";
 import { useMemo } from "react";
 import { toGridLayout } from "../../dashboard/layoutTransforms";
 import type { WidgetLayout } from "../../dashboard/types";
@@ -6,7 +6,10 @@ import { useWorkspaceData } from "../../workspace-data/WorkspaceDataContext";
 import { CompactWorkspaceNotices } from "../../workspace-data/WorkspaceDataNotice";
 import { WidgetFrame } from "./WidgetFrame";
 
+const boundedCompactor={...noCompactor,preventCollision:true};
+
 type Props = {
+  readonly bounded?: boolean;
   readonly maxRows?: number;
   readonly widgets: readonly WidgetLayout[];
   readonly width: number;
@@ -23,7 +26,7 @@ type Props = {
 };
 
 /** Composition boundary: existing widgets retain their data/providers and actions. */
-export function DesktopWidgetLayout({ widgets, width, maxRows=40, compact, editing, selectedId, metrics, onLayoutChange, onHide, onSelect, onOpenSettings, settingsEnabled, settingsWidgetId = null }: Props) {
+export function DesktopWidgetLayout({ widgets, width, maxRows=40, bounded=false, compact, editing, selectedId, metrics, onLayoutChange, onHide, onSelect, onOpenSettings, settingsEnabled, settingsWidgetId = null }: Props) {
   const { state } = useWorkspaceData();
   const layout = useMemo(() => toGridLayout(widgets, editing && !compact), [widgets, editing, compact]);
   return (
@@ -35,8 +38,9 @@ export function DesktopWidgetLayout({ widgets, width, maxRows=40, compact, editi
       <CompactWorkspaceNotices>
         <GridLayout
           autoSize={false}
+          compactor={bounded?boundedCompactor:undefined}
           className={`workspace-grid desktop-widget-grid${editing ? " is-editing" : ""}${compact ? " is-compact" : ""}`}
-          dragConfig={{ enabled: editing && !compact, handle: ".widget-frame__drag", cancel: ".react-resizable-handle, button:not(.widget-frame__drag), textarea, input, select, a" }}
+          dragConfig={{ bounded, enabled: editing && !compact, handle: ".widget-frame__drag", cancel: ".react-resizable-handle, button:not(.widget-frame__drag), textarea, input, select, a" }}
           gridConfig={{ cols: 12, rowHeight: metrics.rowHeight, margin: [metrics.margin, metrics.margin], containerPadding: null, maxRows }}
           layout={layout}
           resizeConfig={{ enabled: editing && !compact, handles: ["se"] }}
