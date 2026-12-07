@@ -11,6 +11,9 @@ foreach($sid in @([Security.Principal.WindowsIdentity]::GetCurrent().User.Value,
 "RC_ROOT=$root" >> $env:GITHUB_ENV
 "RC_EVIDENCE=$export" >> $env:GITHUB_ENV
 "RC_PRIVATE=$private" >> $env:GITHUB_ENV
+$env:RC_EVIDENCE=$export
+$env:RC_PRIVATE=$private
+$env:RC_ROOT=$root
 git diff --exit-code 0d3082963fa3914cfc605220a832f189cab0fbf4 HEAD -- tools src-tauri package.json package-lock.json
 if($LASTEXITCODE){throw 'Native/dependency source changed; approved reuse forbidden'}
  $envelope=Join-Path $private 'artifact.zip'
