@@ -29,7 +29,7 @@ export function TodayTasksWidget() {
       title="오늘의 보건업무"
       icon={CheckSquare2}
       className="task-panel"
-      action={<button type="button" className="agenda-event-link" onClick={addTask}><Plus size={14}/>할 일 추가</button>}
+      action={<button type="button" className="agenda-event-link" title="할 일 추가" onClick={addTask}><Plus size={14}/>할 일 추가</button>}
     >
       {state.status !== "ready" ? <WorkspaceDataNotice state={state} /> : tasks.length === 0 ? (
         <><WorkspaceDataEmpty>등록된 할 일이 없습니다.</WorkspaceDataEmpty></>

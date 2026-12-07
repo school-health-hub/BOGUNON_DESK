@@ -41,7 +41,7 @@ try{
   const source=await page.evaluate(()=>window.electronP0.info());expect(source.sourceSha).toBe(report.sourceSha);
   originalPaletteBounds=await(await app.browserWindow(palette)).evaluate(w=>w.getBounds());
   const captured=await app.evaluate(async()=>{const state=globalThis.__final03;await state.capture;return {shows:state.shows,frames:state.frames,workAreas:state.workAreas};});
-  report.nativeWorkAreas=captured.workAreas;report.firstShows=captured.shows;expect(captured.shows).toHaveLength(1);expect(captured.shows[0].background.toLowerCase()).toMatch(/^#00000000$/);
+  report.nativeWorkAreas=captured.workAreas;report.firstShows=captured.shows;expect(captured.shows).toHaveLength(1);// Electron getBackgroundColor returns RGB on Windows; opacity is verified from native composited pixels below.
   report.firstFrameProbes=[];
   for(const [index,row]of captured.frames.entries()){
    const bytes=Buffer.from(row.png,'base64'),png=PNG.sync.read(bytes);await writeFile(join(out,'02-first-visible-'+index+'.png'),bytes);
@@ -162,7 +162,7 @@ try{
   if(grown.find(row=>row.id==='widget-monthly-calendar').h===initial.find(row=>row.id==='widget-monthly-calendar').h)await expect(palette.getByText('화면 경계나 다른 위젯과 겹칩니다. 위치를 옮기거나 크기를 줄여 주세요.',{exact:true})).toBeVisible();
   await menu.getByRole('button',{name:'높이 −',exact:true}).click();
   await expect.poll(async()=>geometry(await palette.evaluate(()=>window.electronPalette.readSurface())).find(row=>row.id==='widget-monthly-calendar').h).toBeLessThan(grown.find(row=>row.id==='widget-monthly-calendar').h);
-  await palette.getByRole('button',{name:'취소',exact:true}).click();expect(geometry(await palette.evaluate(()=>window.electronPalette.readSurface()))).toEqual(initial);
+  await palette.getByRole('button',{name:'취소',exact:true}).click();await expect(palette.getByRole('button',{name:'완료',exact:true})).toHaveCount(0);await expect.poll(async()=>geometry(await palette.evaluate(()=>window.electronPalette.readSurface()))).toEqual(initial);
   await palette.getByRole('button',{name:'위젯 편집',exact:true}).click();
   const handle=calendar.locator('.react-resizable-handle-se');await handle.scrollIntoViewIfNeeded();
   const box=await handle.boundingBox();if(!box)throw Error('Bottom resize handle inaccessible');

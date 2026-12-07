@@ -27,3 +27,14 @@ body.desktop-palette-root [data-widget-type="today-tasks"] .task-completed-filte
 body.desktop-palette-root [data-widget-type="today-tasks"] .task-list{flex:1;min-height:28px;margin-block:4px 0;overflow:auto}
 body.desktop-palette-root [data-widget-type="today-tasks"] .task-list li{min-height:28px}
 body.desktop-palette-root [data-widget-type="today-tasks"] .task-check{min-height:22px;min-width:22px;width:22px;height:22px;padding:0}
+
+body.desktop-palette-root.electron-soft-rose .desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="today-tasks"] .widget-frame__body>.task-panel{box-sizing:border-box;padding:8px 10px!important;overflow-y:auto}
+body.desktop-palette-root [data-widget-type="today-tasks"] .panel__header{flex-wrap:nowrap;gap:6px}
+body.desktop-palette-root [data-widget-type="today-tasks"] .panel__title-wrap{min-width:0;gap:4px}
+body.desktop-palette-root [data-widget-type="today-tasks"] .panel__title{font-size:12px!important;line-height:1.3;white-space:nowrap;word-break:keep-all}
+body.desktop-palette-root [data-widget-type="today-tasks"] .panel__icon{flex:none}
+body.desktop-palette-root [data-widget-type="today-tasks"] .panel__icon svg{width:14px;height:14px}
+body.desktop-palette-root [data-widget-type="today-tasks"] .panel__header>.agenda-event-link{box-sizing:border-box;flex:none;width:26px;min-width:26px;height:26px;font-size:0!important;padding:5px}
+body.desktop-palette-root [data-widget-type="today-tasks"] .panel__header>.agenda-event-link svg{width:14px;height:14px}
+body.desktop-palette-root [data-widget-type="today-tasks"] .progress-track{margin-block:4px}
+body.desktop-palette-root [data-widget-type="today-tasks"] .task-list{padding:0;list-style:none}
