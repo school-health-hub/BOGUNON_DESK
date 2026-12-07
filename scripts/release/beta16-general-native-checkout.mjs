@@ -21,6 +21,10 @@ for(const [path,digest] of Object.entries(expected)){
 }
 await verifyRecordPackage('build/record-helper-cli','win32');
 await verifyChatGptPackage('build/chatgpt-auth-cli','win32');
+execFileSync('git',['add','--renormalize','--',...Object.keys(expected)],{stdio:'inherit'});
+execFileSync('git',['diff','--cached','--exit-code','HEAD'],{stdio:'inherit'});
 execFileSync('git',['diff','--exit-code','HEAD','--','tools','src-tauri','electron-p0/ai-image-capabilities.json'],{stdio:'inherit'});
+const state=execFileSync('git',['status','--porcelain','--untracked-files=no'],{encoding:'utf8'}).trim();
+if(state){console.log('Tracked source state: '+state);throw Error('Checkout source is not clean');}
 await writeFile(process.env.RC_EVIDENCE+'/NATIVE-CHECKOUT.json',JSON.stringify({status:'PASS',correctedLineEndings:corrected,contentChanges:false,recordNativeProvenanceVerified:true,chatgptNativeProvenanceVerified:true,validationWeakened:false}));
 console.log('Approved native source/executable provenance PASS; Git-equivalent line endings corrected: '+corrected);

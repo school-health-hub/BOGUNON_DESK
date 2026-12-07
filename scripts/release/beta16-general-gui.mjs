@@ -13,7 +13,7 @@ const env={};for(const key of ['PATH','SystemRoot','WINDIR','COMSPEC','PATHEXT',
 for(const name of ['appdata','localappdata','temp'])await mkdir(join(root,name));
 Object.assign(env,{APPDATA:join(root,'appdata'),LOCALAPPDATA:join(root,'localappdata'),TEMP:join(root,'temp'),TMP:join(root,'temp'),RUNNER_TEMP:root,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:profile,ELECTRON_P0_DEV_URL:'',NODE_ENV:'production'});
 const exe=resolve('release-electron-p0/win-unpacked/BOGUNON DESK.exe');
-const launch=async(executable=exe)=>{app=await _electron.launch({executablePath:executable,env:{...env,ELECTRON_P0_TEST_RUN:id},chromiumSandbox:true,timeout:60000});page=await app.firstWindow();};
+const launch=async(executable=exe)=>{app=await _electron.launch({executablePath:executable,env:{...env,ELECTRON_P0_TEST_RUN:id},chromiumSandbox:true,timeout:60000});page=await app.firstWindow();palette=null;await page.waitForFunction(()=>!!window.electronP0,{},{timeout:20000});};
 const close=async()=>{if(app){await app.close();app=null;}};
 const shot=async(p,name)=>p.screenshot({path:join(out,name+'.png')});
 const step=async(name,fn)=>{try{await fn();report.steps.push({name,result:'PASS'});}catch(e){report.steps.push({name,result:'FAIL',detail:String(e.message).slice(0,600)});if(page&&!page.isClosed())await shot(page,'failure-'+name).catch(()=>{});}console.log(JSON.stringify(report.steps.at(-1)));};
@@ -88,7 +88,7 @@ try{
  await step('local-calendar-and-destination-separation',async()=>{
   await app.evaluate(({BrowserWindow})=>{for(const w of BrowserWindow.getAllWindows().filter(w=>w.webContents.getURL().includes('/palette/'))){w.unmaximize();w.setBounds({x:0,y:0,width:1280,height:800});}});
   await palette.locator('.calendar-cell button[aria-label$="일정 추가"]').first().click();
-  await palette.getByRole('button',{name:'일정 추가',exact:true}).click();
+  await palette.getByRole('dialog').last().getByRole('button',{name:'일정 추가',exact:true}).click();
   await expect(palette.getByRole('button',{name:'DESK 로컬 일정',exact:true})).toBeVisible();
   await expect(palette.getByRole('button',{name:'BOGUNON 온라인 일정',exact:true})).toBeVisible();
   await expect(palette.getByRole('button',{name:'Google Calendar 일정',exact:true})).toHaveCount(0);

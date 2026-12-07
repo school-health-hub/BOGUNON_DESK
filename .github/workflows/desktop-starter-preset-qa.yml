@@ -71,7 +71,8 @@ jobs:
         run: |
           npm run electron:p0:build
           if($LASTEXITCODE){throw 'Type/build failed'}
-          if(git status --porcelain --untracked-files=no){throw 'Tracked source dirty'}
+          $state=@(git status --porcelain --untracked-files=no)
+          if($state.Count){$state|Write-Output;throw 'Tracked source dirty'}
       - name: Create private NSIS and Portable review candidates; never publish
         run: |
           npx --no-install electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
