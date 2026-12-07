@@ -62,3 +62,9 @@ const bogunonCalendar=Object.freeze({
  onData:(listener:()=>void)=>{const callback=()=>listener();ipcRenderer.on('p2:bogunon-calendar:data-changed',callback);return()=>ipcRenderer.removeListener('p2:bogunon-calendar:data-changed',callback);},
 } satisfies import('../bogunon-calendar-protocol.js').BogunonCalendarBridge);
 contextBridge.exposeInMainWorld('electronBogunonCalendar',bogunonCalendar);
+
+contextBridge.exposeInMainWorld('electronPaletteTasks',Object.freeze({
+ load:()=>ipcRenderer.invoke('p2:tasks:load'),
+ save:(document:import('../local-tasks.js').LocalTaskDocument,expectedRevision:number)=>ipcRenderer.invoke('p2:tasks:save',document,expectedRevision),
+ onChange:(listener:()=>void)=>{const callback=()=>listener();ipcRenderer.on('p2:tasks:changed',callback);return()=>ipcRenderer.removeListener('p2:tasks:changed',callback);},
+} satisfies import('../protocol.js').WorkBridge['tasks']));

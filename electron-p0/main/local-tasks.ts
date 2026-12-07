@@ -33,9 +33,9 @@ export class LocalTaskStore{
  }
  flush(){return this.queue}
 }
-export function createLocalTaskHandlers(contents:Parameters<typeof assertSender>[1],url:string,store:LocalTaskStore){
+export function createLocalTaskHandlers(contents:Parameters<typeof assertSender>[1],url:string,store:LocalTaskStore,authorize?:(event:Parameters<typeof assertSender>[0])=>void){
  const run=async(event:Parameters<typeof assertSender>[0],args:unknown[],save:boolean):Promise<IpcResult<LocalTaskLoad>>=>{
-  try{assertSender(event,contents,url)}catch{return {ok:false,error:{code:'FORBIDDEN',message:'허용되지 않은 업무 요청입니다.',retryable:false}}}
+  try{if(authorize)authorize(event);else assertSender(event,contents,url)}catch{return {ok:false,error:{code:'FORBIDDEN',message:'허용되지 않은 업무 요청입니다.',retryable:false}}}
   if((save&&args.length!==2)||(!save&&args.length))return {ok:false,error:{code:'INVALID_INPUT',message:'업무 입력 형식을 확인해 주세요.',retryable:false}}
   if(save){try{const doc=validateLocalTasks(args[0]);if(!Number.isSafeInteger(args[1])||Number(args[1])<0||doc.revision!==args[1])throw Error('Invalid revision')}catch{return {ok:false,error:{code:'INVALID_INPUT',message:'업무 제목·날짜·입력 형식을 확인해 주세요.',retryable:false}}}}
   try{return {ok:true,data:save?await store.save(args[0],args[1]):await store.load()}}

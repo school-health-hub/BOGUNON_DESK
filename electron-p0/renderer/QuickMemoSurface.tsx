@@ -6,7 +6,7 @@ import './quick-memo-surface.css';
 export function QuickMemoSurface({onClose,children}:{onClose:()=>void;children:ReactNode}){
  useLayoutEffect(()=>{
   const overlay=document.querySelector<HTMLElement>('.quick-memo-surface');
-  const dock=document.querySelector<HTMLElement>('.dock-zone');
+  const dock=document.querySelector<HTMLElement>('.dock-zone,.palette-dock-region');
   if(!overlay)return;
   const measure=()=>{
    const viewport=Math.min(window.innerHeight,window.visualViewport?.height??window.innerHeight);

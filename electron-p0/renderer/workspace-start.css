@@ -1,21 +1,66 @@
-.workspace-start {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  align-items: start;
-  gap: 16px;
-  max-width: 1040px;
-  margin-inline: auto;
-  padding: 12px 0 112px;
-}
-.workspace-start__card {
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--rose-dialog-border);
-  border-radius: var(--rose-action-radius);
-  background: var(--rose-glass);
-  box-shadow: var(--rose-contact-shadow);
-}
-.workspace-start__card h2 { margin: 0 0 12px; font-size: 1rem; }
-.workspace-start__actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.workspace-start__actions button { min-height: var(--rose-action-height); }
-.workspace-start__card > .workspace-start__actions:not(:last-child) { margin-block: 10px 16px; }
+
+/* Default/empty home only: custom widget canvases keep their existing appearance. */
+.electron-soft-rose .app-shell.has-start-home{background:radial-gradient(ellipse at 3% 4%,#f8e7ef88,transparent 48%),radial-gradient(ellipse at 95% 86%,#e7f3ed77,transparent 42%),#fcf9f6}
+.electron-soft-rose .has-start-home .workspace-dashboard{padding:0 30px 120px!important;overflow:auto!important;min-height:0}
+.workspace-start{box-sizing:border-box;display:grid;gap:22px;width:100%;max-width:1180px;margin:0 auto;padding:24px 0 44px;color:#29364a;font-family:Pretendard,sans-serif}
+.workspace-start *{box-sizing:border-box}
+.workspace-start :is(h1,h2,h3,p){margin:0;word-break:keep-all;overflow-wrap:break-word}
+.workspace-start :is(button,strong,span){min-width:0}
+.electron-soft-rose .workspace-start button{font-family:inherit;color:#334057;cursor:pointer}
+.workspace-start__header,.workspace-start__brand,.workspace-start__header-actions,.workspace-start__card>header,.workspace-start__tools>header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0}
+.workspace-start__brand{justify-content:flex-start;gap:14px}
+.workspace-start__brand>.brand-logo{flex:none}
+.workspace-start__brand>div{display:grid;gap:6px}
+.workspace-start__brand strong{font-size:19px;font-weight:800;letter-spacing:.02em}
+.workspace-start__brand time{color:#807681;font-size:12px;line-height:1.5}
+.workspace-start__header-actions{justify-content:flex-end;flex-wrap:wrap;gap:8px;max-width:340px}
+.workspace-start__header-actions small{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-basis:100%;font-size:11px;color:#8d818a}
+.electron-soft-rose .workspace-start :is(.workspace-start__header-actions,.workspace-start__card>header,.workspace-start__tools>header)>button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border:1px solid #e8dce2;border-radius:11px;background:#fffdfb;padding:8px 12px;font-size:12px;font-weight:650;white-space:nowrap}
+.electron-soft-rose .workspace-start button.workspace-start__primary{background:#9f5572;color:#fff;border-color:#9f5572;box-shadow:0 4px 12px #9f557221}
+.workspace-start__overview{border:1px solid #efdee5;border-radius:24px;padding:22px 24px;background:linear-gradient(110deg,#fff4f8,#fefbf7 65%,#f0f7f2);box-shadow:0 6px 24px #9a698110}
+.workspace-start__overview .summary-card{padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;min-height:0}
+.workspace-start__overview .summary-card__heading h1{font-size:15px}
+.workspace-start__overview .summary-stats{display:grid;grid-template-columns:1.45fr .8fr .8fr 1.3fr;gap:20px;margin-top:18px}
+.workspace-start__overview .summary-stats>div{display:flex;flex-direction:column;gap:7px;border-left:1px solid #e9dce3;padding-left:20px}
+.workspace-start__overview .summary-stats>div:first-child{border:0;padding:0}
+.workspace-start__overview .summary-stats span{font-size:11px;color:#887985}
+.workspace-start__overview .summary-stats strong{font-size:19px;line-height:1.35;color:#4e3d50;word-break:keep-all}
+.workspace-start__overview .summary-stats__dday strong{font-size:13px}
+.workspace-start__overview .agenda-event-link{display:none}
+.workspace-start__daily{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.workspace-start__card{min-width:0;border:1px solid #ece5e8;border-radius:22px;padding:20px 22px;background:#fffefceb;box-shadow:0 5px 18px #805a7010}
+.workspace-start__eyebrow{display:block;font-size:9px;letter-spacing:.15em;color:#a2929e;font-weight:700;margin-bottom:6px}
+.workspace-start h2{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:750}
+.workspace-start__empty{display:grid;place-items:center;align-content:center;gap:10px;min-height:155px;text-align:center;color:#b1a4ad}
+.workspace-start__empty p{font-size:13px;color:#71616f}
+.workspace-start__empty span{font-size:11px;color:#a2969e}
+.workspace-start__agenda ul{list-style:none;padding:0;margin:15px 0;max-height:220px;overflow:auto}
+.workspace-start__agenda li+li{border-top:1px solid #f1eaf0}
+.workspace-start__agenda li button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;border:0;background:transparent;width:100%;padding:12px 0;font:inherit}
+.workspace-start__agenda li strong{font-size:13px;line-height:1.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.workspace-start__time{border-radius:7px;background:#f4ebf1;color:#9a617a;padding:5px 7px;font-size:10px;white-space:nowrap}
+.electron-soft-rose .workspace-start .workspace-start__text-action{display:flex;align-items:center;gap:6px;background:transparent;border:0;padding:8px 0;font-size:11px;color:#9d6a81}
+.workspace-start__tasks .panel{padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;min-height:0}
+.workspace-start__tasks .panel__header{align-items:center;gap:10px;margin:0 0 16px}
+.workspace-start__tasks .panel__title{font-size:16px}
+.workspace-start__tasks .task-progress{margin-top:10px;font-size:12px}
+.workspace-start__tasks .task-list{max-height:188px;overflow:auto;margin-bottom:0}
+.workspace-start__tasks .task-title{font-size:12px;line-height:1.6;white-space:normal;word-break:keep-all}
+.workspace-start__tasks .task-list li{min-width:0;gap:8px}
+.workspace-start__tasks .task-row-meta{font-size:10px;white-space:nowrap}
+.workspace-start__tools>header{margin:2px 2px 14px}
+.workspace-start__tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.electron-soft-rose .workspace-start .workspace-start__tool{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:18px 16px;text-align:left;border:1px solid #e9e1e6;border-radius:18px;background:#fffefc;box-shadow:0 3px 14px #74536b08;transition:background .15s,box-shadow .15s}
+.workspace-start__tool>span:nth-child(2){display:grid;gap:5px}
+.workspace-start__tool strong{font-size:13px;line-height:1.4;white-space:nowrap}
+.workspace-start__tool small{font-size:10px;color:#988b95;line-height:1.6;word-break:keep-all}
+.workspace-start__tool-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#f7e8ef;color:#b06987}
+.workspace-start__tool.is-mint .workspace-start__tool-icon{background:#e6f3ef;color:#538879}
+.workspace-start__tool.is-cream .workspace-start__tool-icon{background:#fcf2d6;color:#b69b54}
+.workspace-start__tool.is-lavender .workspace-start__tool-icon{background:#efeaf7;color:#9080af}
+.workspace-start__tool.is-blue .workspace-start__tool-icon{background:#e8eff8;color:#7797bf}
+.electron-soft-rose .workspace-start .workspace-start__tool:hover{background:#fff8fb;box-shadow:0 7px 20px #9a698119}
+.electron-soft-rose .workspace-start button:focus-visible{outline:3px solid #c48ba5;outline-offset:3px}
+@media(max-width:1000px){.workspace-start__tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-start__header{align-items:flex-start}.workspace-start__overview .summary-stats{gap:12px;grid-template-columns:1.3fr .7fr .8fr 1.2fr}.workspace-start__overview .summary-stats>div{padding-left:12px}.workspace-start__overview .summary-stats strong{font-size:17px}}
+@media(max-width:760px){.electron-soft-rose .has-start-home .workspace-dashboard{padding-inline:18px!important}.workspace-start__header{flex-wrap:wrap}.workspace-start__header-actions{max-width:none}.workspace-start__header-actions small{flex-basis:auto}.workspace-start__daily{grid-template-columns:1fr}.workspace-start__overview .summary-stats{grid-template-columns:1fr 1fr;row-gap:18px}.workspace-start__overview .summary-stats>div:nth-child(3){border:0;padding:0}}
+@media(max-height:740px){.workspace-start{padding-top:16px;gap:16px}.workspace-start__card{padding:16px 18px}.workspace-start__tool-grid{gap:10px}.electron-soft-rose .workspace-start .workspace-start__tool{padding-block:14px}.workspace-start__empty{min-height:120px}}

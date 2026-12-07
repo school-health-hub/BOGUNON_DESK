@@ -83,3 +83,11 @@
 /* Creation destination is a form control, independent of the sticky save actions. */
 .local-calendar .lc-destinations{display:flex;flex-wrap:wrap;gap:8px;min-width:0;margin-bottom:12px}
 .local-calendar .lc-destinations button[aria-pressed=true]{border-color:var(--rose-accent,#a74f6a);font-weight:700}
+
+.lc-account-details{padding:7px 0;color:var(--text-secondary,#72717b);font-size:12px}
+.lc-account-details summary{cursor:pointer;list-style:none}
+.lc-account-details summary::before{content:'›';display:inline-block;margin-right:6px}
+.lc-account-details[open] summary::before{transform:rotate(90deg)}
+.lc-account-details>div{padding:8px 0}
+.lc-account-details p{line-height:1.6;margin:0 0 8px}
+.lc-audit{color:var(--text-secondary,#72717b);font-size:12px;line-height:1.6}

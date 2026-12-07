@@ -41,4 +41,4 @@ export function eventsForDate(events:readonly LocalEvent[],date:string):LocalEve
  if(!validTaskDate(date))return [];const start=Date.parse(`${date}T00:00:00+09:00`),end=start+86400000;
  return events.filter(event=>{const [a,b]=eventInterval(event);return a<end&&b>start;}).sort((a,b)=>eventInterval(a)[0]-eventInterval(b)[0]||a.title.localeCompare(b.title));
 }
-export const conflictingEvents=(candidate:LocalEventDraft,events:readonly LocalEvent[])=>{const [a,b]=eventInterval(candidate);return events.filter(event=>{const [c,d]=eventInterval(event);return event.id!==candidate.id&&a<d&&c<b;});};
+export const conflictingEvents=(candidate:LocalEventDraft,events:readonly LocalEvent[])=>{if(candidate.allDay)return [];const [a,b]=eventInterval(candidate);return events.filter(event=>{if(event.allDay||event.id===candidate.id)return false;const [c,d]=eventInterval(event);return a<d&&c<b;});};

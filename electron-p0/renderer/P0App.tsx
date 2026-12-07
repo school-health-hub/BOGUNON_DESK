@@ -16,6 +16,7 @@ import {AiSettings,AiAssistant} from './ai/AiTools';
 import type {InventoryPurchaseRequest} from './purchase/inventoryPurchase';
 import {LocalWorkspaceStatus} from './local-tasks/LocalNotices';
 import {LocalWorkspaceProvider} from './adapters/workspace';
+import {LocalTaskComposer} from './local-tasks/LocalTaskComposer';
 import {LocalTasksPanel,type LocalTaskRequest} from './local-tasks/LocalTasksPanel';
 import {SurfaceDialog} from './SurfaceDialog';
 import {QuickMemoSurface} from './QuickMemoSurface';
@@ -25,7 +26,7 @@ import {onlineHealthRoomDock} from './online-health-room-dock';
 import {FirstRunOnboarding} from './FirstRunOnboarding';
 import {InventoryLocalQa} from './inventory-local-qa/InventoryLocalQa';
 import { PurchaseSession } from './purchase/PurchaseSession';
-import { PersistentMemoProvider } from './adapters/PersistentMemo';
+import { PersistentMemoProvider, MemoWidget as PopupMemoWidget } from './adapters/PersistentMemo';
 import { ProductAbout } from './ProductAbout';
 import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import type { P0Info } from '../protocol';
@@ -36,7 +37,6 @@ import { AppearancePanel } from '../../src/components/dashboard/AppearancePanel'
 import { PresetSelector } from '../../src/components/dashboard/PresetSelector';
 import { AppDock } from '../../src/dock/AppDock';
 import { DockEditor } from '../../src/dock/DockEditor';
-import { MemoWidget } from '../../src/widgets/MemoWidget';
 import { WidgetSessionProvider,useWidgetSession } from '../../src/dashboard/WidgetSessionContext';
 import { GoogleCalendarRuntime } from './google-calendar/GoogleCalendarRuntime';
 import { DesktopPanelProvider } from '../../src/components/desktop/DesktopPanelContext';
@@ -94,6 +94,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
   const [adminOpen,setAdminOpen]=useState(false);
   const [financeOpen,setFinanceOpen]=useState(false);
   const [aiSettingsOpen,setAiSettingsOpen]=useState(false);
+  const [taskComposer,setTaskComposer]=useState<{date?:string;title?:string}|null>(null);
   const [taskRequest,setTaskRequest]=useState<LocalTaskRequest|null>(null);
   const openTasks=(input:Omit<LocalTaskRequest,'key'>={})=>setTaskRequest({...input,key:crypto.randomUUID()});
   const [purchaseOpen,setPurchaseOpen]=useState(false);
@@ -163,13 +164,13 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
     return ()=>{active=false};
   },[layout,dock]);
   const dropBlocked=(target:DropTarget)=>{
-    if(utility||financeOpen||adminOpen||newsletterOpen||educationVideoOpen||inventoryOpen||inventoryQaOpen||aiSettingsOpen||taskRequest||active==='settings'||active==='work-folder')return '현재 작업 화면을 먼저 닫아 주세요. 기존 자료를 자동으로 닫거나 바꾸지 않습니다.';
+    if(taskComposer||utility||financeOpen||adminOpen||newsletterOpen||educationVideoOpen||inventoryOpen||inventoryQaOpen||aiSettingsOpen||taskRequest||active==='settings'||active==='work-folder')return '현재 작업 화면을 먼저 닫아 주세요. 기존 자료를 자동으로 닫거나 바꾸지 않습니다.';
     if(recordOpen&&target!=='record-helper'||officialDocumentOpen&&target!=='official-document'||purchaseOpen&&target!=='purchase-helper')return '현재 작업실을 먼저 정리하거나 닫아 주세요. 다른 작업은 자동으로 폐기하지 않습니다.';
     return null;
   };
   const clearDropped=()=>{if(dropped)void window.electronWork.fileDrop?.cancel({token:dropped.token});setDropped(undefined);};
   const receiveDrop=(value:DropDelivery)=>{if(dropBlocked(value.target)){void window.electronWork.fileDrop?.cancel({token:value.token});return;}setDropped(value);setActive('home');setPanel(null);setEditing(false);if(value.target==='record-helper')setRecordOpen(true);else if(value.target==='official-document')setOfficialDocumentOpen(true);else setPurchaseOpen(true);};
-  const utilityBlocked=()=>workspaceOpen||financeOpen||adminOpen||newsletterOpen||educationVideoOpen||inventoryOpen||inventoryQaOpen||recordOpen||officialDocumentOpen||purchaseOpen||aiSettingsOpen||!!taskRequest;
+  const utilityBlocked=()=>workspaceOpen||financeOpen||adminOpen||newsletterOpen||educationVideoOpen||inventoryOpen||inventoryQaOpen||recordOpen||officialDocumentOpen||purchaseOpen||aiSettingsOpen||!!taskRequest||!!taskComposer;
   const openUtility=(kind:UtilityRequest['kind'],initial:{date?:string;title?:string;eventKey?:string;startNew?:boolean}={})=>{
     if(utilityRef.current){if(utilityRef.current.kind===kind)document.querySelector<HTMLElement>('.p0-command-palette input')?.focus();return;}
     if(utilityBlocked()||document.querySelector('[role="dialog"][aria-modal="true"]')){setNotice('현재 대화상자나 작업실을 먼저 닫아 주세요. 기존 입력은 유지합니다.');return;}
@@ -257,23 +258,23 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
     setOnboardingOpen(false);
     if(openAccount){setPaletteSettingsReturn(true);setSettingsStartCategory('school');setActive('settings');}
   }}/>;
-  return <WidgetSessionProvider><GoogleCalendarRuntime><BogunonCalendarRuntime><LocalCalendarProvider><LocalWorkspaceProvider><PersistentMemoProvider><DesktopPanelProvider notify={setNotice} openInbox={()=>openTasks()} openBogunonTask={async id=>openTasks({id})} openQuickAddEventForDate={date=>openUtility('calendar',{date})} openCalendarEvent={(date,eventKey)=>openUtility('calendar',{date,eventKey})} openQuickAddFromMemo={title=>openUtility('quick-add',{title})} openQuickMemoUrl={async url=>{try{await openMemoUrl(url);}catch(e){setNotice(e instanceof Error?e.message:'링크를 열지 못했습니다.');}}} runDesktopAction={async id=>navigate(id)} workFolderFavorites={folders.snapshot?.favorites??[]} openWorkFolderFavorite={async folder=>{const message=await folders.open(folder.id);if(message)setNotice(message);}}>
-    <div inert={workspaceOpen} hidden={recordOpen||newsletterOpen||educationVideoOpen||officialDocumentOpen||purchaseOpen||inventoryOpen||financeOpen||adminOpen||active==='settings'||paletteSettingsReturn===true} style={{display:recordOpen||newsletterOpen||educationVideoOpen||officialDocumentOpen||purchaseOpen||inventoryOpen||financeOpen||adminOpen||active==='settings'||paletteSettingsReturn===true?"none":undefined}} className={`app-shell workspace-shell ${isCanonicalDeskLayout(layout)?'is-floating-b':''} ${editing?'is-edit-mode':'is-view-mode'} bg-${layout.appearance.background} card-${layout.appearance.cardStyle} corner-${layout.appearance.cornerStyle}`}>
-      <header className="rose-surface-header"><BrandLogo/><SurfaceDate/><span>업무 자료는 이 PC에 저장 · 계정과 AI 연결은 별도 설정</span></header>
+  return <WidgetSessionProvider><GoogleCalendarRuntime><BogunonCalendarRuntime><LocalCalendarProvider><LocalWorkspaceProvider><PersistentMemoProvider><DesktopPanelProvider notify={setNotice} openInbox={()=>openTasks()} openQuickAddTask={(date,title)=>setTaskComposer({date,title})} openBogunonTask={async id=>openTasks({id})} openQuickAddEventForDate={date=>openUtility('calendar',{date})} openCalendarEvent={(date,eventKey)=>openUtility('calendar',{date,eventKey})} openQuickAddFromMemo={title=>openUtility('quick-add',{title})} openQuickMemoUrl={async url=>{try{await openMemoUrl(url);}catch(e){setNotice(e instanceof Error?e.message:'링크를 열지 못했습니다.');}}} runDesktopAction={async id=>navigate(id)} workFolderFavorites={folders.snapshot?.favorites??[]} openWorkFolderFavorite={async folder=>{const message=await folders.open(folder.id);if(message)setNotice(message);}}>
+    <div inert={workspaceOpen} hidden={recordOpen||newsletterOpen||educationVideoOpen||officialDocumentOpen||purchaseOpen||inventoryOpen||financeOpen||adminOpen||active==='settings'||paletteSettingsReturn===true} style={{display:recordOpen||newsletterOpen||educationVideoOpen||officialDocumentOpen||purchaseOpen||inventoryOpen||financeOpen||adminOpen||active==='settings'||paletteSettingsReturn===true?"none":undefined}} className={`app-shell workspace-shell ${showWorkspaceStart?'has-start-home ':''}${isCanonicalDeskLayout(layout)?'is-floating-b':''} ${editing?'is-edit-mode':'is-view-mode'} bg-${layout.appearance.background} card-${layout.appearance.cardStyle} corner-${layout.appearance.cornerStyle}`}>
+      {!showWorkspaceStart&&<header className="rose-surface-header"><BrandLogo/><SurfaceDate/><span>이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정</span></header>}
       {School04Entry&&<Suspense fallback={null}><School04Entry/></Suspense>}
       {!School04Entry&&School03Entry&&<Suspense fallback={null}><School03Entry/></Suspense>}
       {!School04Entry&&!School03Entry&&School02Entry&&<Suspense fallback={null}><School02Entry/></Suspense>}
       {!School04Entry&&!School03Entry&&!School02Entry&&SchoolWorkspaceDevEntry&&<Suspense fallback={null}><SchoolWorkspaceDevEntry/></Suspense>}
       <LocalWorkspaceStatus onOpen={()=>openTasks()}/><LocalCalendarStatus onOpen={()=>openUtility('calendar')}/>
-      <DashboardToolbar activePanel={panel} isEditing={editing} onOpenPanel={p=>setPanel(panel===p?null:p)} onOpenQuickAdd={()=>openUtility('quick-add')} onReset={async ()=>{if((await confirmWork({title:"화면 배치",message:'현재 화면 배치만 기본값으로 되돌릴까요?',action:"기본값 복원",danger:true})))setLayout(createDefaultDashboardLayout())}} onToggleEdit={()=>{setEditing(!editing);setPanel(null);setSelected(null);setActive('home')}}/>
+      {!showWorkspaceStart&&<DashboardToolbar activePanel={panel} isEditing={editing} onOpenPanel={p=>setPanel(panel===p?null:p)} onOpenQuickAdd={()=>openUtility('quick-add')} onReset={async ()=>{if((await confirmWork({title:"화면 배치",message:'현재 화면 배치만 기본값으로 되돌릴까요?',action:"기본값 복원",danger:true})))setLayout(createDefaultDashboardLayout())}} onToggleEdit={()=>{setEditing(!editing);setPanel(null);setSelected(null);setActive('home')}}/>}
       <main ref={ref} aria-label="보건실 업무 위젯 작업 공간" className={`dashboard workspace-dashboard${metrics.requiresScroll?' is-scrollable':''}${geometry.dense?' is-dense-desk':''}`}>
-        {showWorkspaceStart?<WorkspaceStart onEvent={()=>openUtility('calendar',{startNew:true})} onTool={navigate}/>:width!==null&&<DesktopWidgetLayout widgets={geometry.widgets} width={Math.max(320,width)} compact={width<900} editing={editing} selectedId={selected} metrics={metrics} onSelect={setSelected} onHide={id=>setLayout(hideWidget({...layout,widgets:geometry.widgets},id))} onLayoutChange={next=>{if(editing&&width>=900)setLayout(current=>mergeRenderedGridLayout(current,resolveDeskGeometry(current,vw).widgets,next))}}/>}
+        {showWorkspaceStart?<WorkspaceStart onEvent={()=>openUtility('calendar')} onTool={navigate} onTask={()=>setTaskComposer({})} onEdit={()=>{setActive('home');setSelected(null);setEditing(true);setPanel(null);}} onFinance={()=>runTool('finance')}/>:width!==null&&<DesktopWidgetLayout widgets={geometry.widgets} width={Math.max(320,width)} compact={width<900} editing={editing} selectedId={selected} metrics={metrics} onSelect={setSelected} onHide={id=>setLayout(hideWidget({...layout,widgets:geometry.widgets},id))} onLayoutChange={next=>{if(editing&&width>=900)setLayout(current=>mergeRenderedGridLayout(current,resolveDeskGeometry(current,vw).widgets,next))}}/>}
       </main>
       {editing&&panel==='library'&&<WidgetLibraryDrawer widgets={layout.widgets} onClose={()=>setPanel(null)} onHide={hideWidgetType} onRestore={type=>setLayout(restoreWidget({...layout,widgets:geometry.widgets},type))}/>}
       {editing&&panel==='appearance'&&<AppearancePanel appearance={layout.appearance} onClose={()=>setPanel(null)} onUpdate={appearance=>setLayout({...layout,appearance})}/>}
       {editing&&panel==='presets'&&<PresetSelector currentPresetId={layout.presetId} onClose={()=>setPanel(null)} onApply={async id=>{if(await confirmWork({title:'화면 배치',message:'현재 화면 배치를 이 프리셋으로 변경할까요?',action:'프리셋 적용'}))setLayout(current=>applyPreset(current,id,()=>true));}}/>}
       {editing&&panel==='dock'&&<DockEditor dockLayout={dock} onClose={()=>setPanel(null)} onUpdate={setDock}/>}
-      {active==='quick-memo'&&<QuickMemoSurface onClose={()=>navigate('home')}><MemoWidget/></QuickMemoSurface>}
+      {active==='quick-memo'&&<QuickMemoSurface onClose={()=>navigate('home')}><PopupMemoWidget compact/></QuickMemoSurface>}
       {active!=='home'&&active!=='quick-memo'&&<SurfaceDialog key={active} modal={active==='settings'||active==='work-folder'} overlayClassName={active==='settings'?'settings-window-surface':''} shouldRestoreFocus={()=>active!=='settings'||!settingsHandoffRef.current} title={active==='settings'?'설정':active==='work-folder'?'업무 폴더':'업무 도구'} onClose={active==='settings'?closeSettings:()=>navigate('home')}>
         {active==='work-folder'?<WorkFoldersContent state={folders} onClose={()=>navigate('home')}/>:active==='settings'?<SurfaceSettings initialCategory={settingsStartCategory} workFolders={<button type="button" className="secondary-button" onClick={openWorkFoldersFromSettings}>업무 폴더 관리 열기</button>} school={<SchoolProfileSettings/>} ai={<AiSettings/>} onlineHealthRoom={<OnlineHealthRoomSettings settings={onlineHealthRoom} onSaved={setOnlineHealthRoom}/>} saveStatus={status} appearance={<AppearancePanel appearance={layout.appearance} onClose={closeSettings} onUpdate={appearance=>setLayout({...layout,appearance})}/>} widgets={<WidgetLibraryDrawer widgets={layout.widgets} onClose={closeSettings} onHide={hideWidgetType} onRestore={type=>setLayout(restoreWidget({...layout,widgets:geometry.widgets},type))}/>} dock={<DockEditor dockLayout={onlineHealthRoomDock(dock,onlineHealthRoom.enabled)} onClose={closeSettings} onUpdate={setDock} managedVisibilityIds={['online-health-room']}/>} about={<ProductAbout info={info}/>}/>:<ToolboxMenu onRun={runTool} onOpenWorkspaceEditor={openDashboardEditor}/>}
       </SurfaceDialog>}
@@ -285,6 +286,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
     {aiSettingsOpen&&<SurfaceDialog title="AI 연결" onClose={()=>setAiSettingsOpen(false)}><AiSettings/></SurfaceDialog>}
     {adminOpen&&<Suspense fallback={<p role="status">학교 행정 업무를 불러오는 중…</p>}><WorkspaceShell name="school-admin"><SchoolAdmin onClose={()=>setAdminOpen(false)}/></WorkspaceShell></Suspense>}
     {financeOpen&&<Suspense fallback={<p role="status">MY FINANCE를 불러오는 중…</p>}><WorkspaceShell name="finance"><FinanceHost onClose={()=>setFinanceOpen(false)}/></WorkspaceShell></Suspense>}
+    {taskComposer&&<LocalTaskComposer date={taskComposer.date} title={taskComposer.title} onClose={()=>setTaskComposer(null)} onSaved={()=>setNotice('할 일을 저장했습니다.')}/>}
     {taskRequest&&<LocalTasksPanel request={taskRequest} onClose={()=>setTaskRequest(null)}/>}
     <WorkspaceShell name="purchase" overlay><PurchaseSession dropped={dropped?.target==='purchase-helper'?dropped:undefined} onDropFilesDone={ids=>{if(!dropped)return;const files=dropped.files.filter(f=>!ids.includes(f.id));if(!files.length)void window.electronWork.fileDrop?.cancel({token:dropped.token});setDropped(current=>current?.token===dropped.token?(files.length?{...current,files}:undefined):current);}} incoming={purchaseIncoming} onIncomingApplied={id=>setPurchaseIncoming(current=>current?.id===id?null:current)} open={purchaseOpen} onClose={()=>{if(dropped?.target==='purchase-helper')clearDropped();setPurchaseOpen(false);}}/></WorkspaceShell>
     <div hidden={!newsletterOpen} inert={!newsletterOpen} style={{display:newsletterOpen?undefined:"none"}}>{newsletterLoaded&&<Suspense fallback={<p role="status">소식지 불러오는 중…</p>}><WorkspaceShell name="newsletter"><NewsletterStudio onPendingChange={window.electronP0.reportNewsletterPending} closeRequest={newsletterCloseRequest} exitingApp={appQuitId!==null} onCloseRequestResolved={resolveAppQuit} renderAiTools={text=><AiAssistant active={newsletterOpen} tool="newsletter" source={text} onSettings={()=>setAiSettingsOpen(true)}/>} onOpenAiSettings={()=>setAiSettingsOpen(true)} onClose={()=>setNewsletterOpen(false)}/></WorkspaceShell></Suspense>}</div>

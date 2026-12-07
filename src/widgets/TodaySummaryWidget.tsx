@@ -15,6 +15,8 @@ export function TodaySummaryWidget() {
   const today = state.status === "ready" && openEvent ? state.data.calendarEvents.filter(event =>
     event.targetDate === date && (event.id.startsWith('local-event:') || event.id.startsWith('["GOOGLE_CALENDAR",'))) : [];
   const summary = state.status === "ready" ? state.data.summary : null;
+  const completedCount=state.status==='ready'?state.data.todayTasks.filter(task=>task.completed).length:0;
+  const progress=summary?.todayTaskCount?Math.round(completedCount/summary.todayTaskCount*100):0;
   const nearestDday = state.status === "ready" ? state.data.ddayItems[0] : undefined;
   return (
     <section className="summary-card widget-surface" aria-labelledby="widget-today-summary-title">
@@ -34,6 +36,7 @@ export function TodaySummaryWidget() {
           <strong>{summary?.todayEventCount ?? "—"} 일정 · {summary?.todayTaskCount ?? "—"} 업무</strong>
         </div>
         <div><span>남은 업무</span><strong className="summary-stats__urgent">{summary?.incompleteTaskCount ?? "—"}</strong></div>
+        <div><span>업무 달성률</span><strong>{summary?progress+"%":"—"}</strong></div>
         <div className="summary-stats__dday"><span>가까운 D-Day</span><strong>{nearestDday === undefined ? "—" : `${formatDday(nearestDday.targetDate, now)} · ${nearestDday.title}`}</strong></div>
       </div>
       {state.status !== "ready" && <WorkspaceDataNotice state={state} />}

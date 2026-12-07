@@ -22,7 +22,7 @@ it('uses KST wall time with UTC timestamps, exclusive timed ends, inclusive all-
 it('detects real interval conflicts without treating adjacent or self intervals as overlaps',()=>{
  const first=event({allDay:false,startTime:'09:00',endTime:'10:00'});
  expect(conflictingEvents(draft({id:id2,allDay:false,startTime:'10:00',endTime:'11:00'}),[first])).toHaveLength(0);
- expect(conflictingEvents(draft({id:id2,allDay:false,startTime:'09:59',endTime:'11:00'}),[first])).toHaveLength(1);expect(conflictingEvents(draft(),[first])).toHaveLength(0);expect(conflictingEvents(draft({id:id2}),[first])).toHaveLength(1);
+ expect(conflictingEvents(draft({id:id2,allDay:false,startTime:'09:59',endTime:'11:00'}),[first])).toHaveLength(1);expect(conflictingEvents(draft(),[first])).toHaveLength(0);expect(conflictingEvents(draft({id:id2}),[first])).toHaveLength(0);
 });
 it('creates, reads, edits, deletes and restores in a fresh store without modifying the Task file',async()=>{
  const path=await root(),taskRoot=join(path,'tasks'),store=new LocalEventStore(join(path,'events'),undefined,()=>new Date(stamp)),tasks=new LocalTaskStore(taskRoot);
@@ -52,4 +52,13 @@ it('rejects linked storage and forged IPC and does not accept path or timestamp 
 it('merges real events into Dashboard calendar/weekly/today counts without changing Task/D-Day semantics',()=>{
  const now=new Date(2026,10,5,12),tasks={version:1 as const,revision:0,tasks:[{id,title:'보존할 업무',scheduledDate:'2026-11-05',dueDate:'2026-11-06',completed:false,priority:'normal' as const,category:'보고' as const,dday:true}]};
  const base=localTaskWorkspace(tasks,now),merged=withLocalEvents({status:'ready',data:base},{...emptyEvents(),events:[event()]},now);expect(merged.status).toBe('ready');if(merged.status!=='ready')throw Error('not ready');expect(merged.data.todayTasks).toEqual(base.todayTasks);expect(merged.data.ddayItems).toEqual(base.ddayItems);expect(merged.data.summary).toEqual({...base.summary,todayEventCount:1});expect(merged.data.calendarEvents.some(row=>row.title==='합성 개인 일정')).toBe(true);expect(merged.data.weekSchedule.find(row=>row.date==='2026-11-05')?.items.join(' ')).toContain('일정 · 종일 · 합성 개인 일정');
+});
+
+it('never warns for an all-day participant but detects timed multi-day intersections and excludes self',()=>{
+ const timed=event({allDay:false,startTime:'09:00',endTime:'10:00'});
+ expect(conflictingEvents(draft({id:id2}),[timed,event()])).toEqual([]);
+ expect(conflictingEvents(draft({id:id2,allDay:false,startTime:'09:30',endTime:'10:30'}),[event()])).toEqual([]);
+ const overnight=event({allDay:false,startDate:'2026-11-05',endDate:'2026-11-06',startTime:'23:00',endTime:'01:00'});
+ expect(conflictingEvents(draft({id:id2,allDay:false,startDate:'2026-11-06',endDate:'2026-11-06',startTime:'00:30',endTime:'02:00'}),[overnight])).toEqual([overnight]);
+ expect(conflictingEvents(draft({id:id2,allDay:false,startDate:'2026-11-06',endDate:'2026-11-06',startTime:'01:00',endTime:'02:00'}),[overnight])).toEqual([]);
 });

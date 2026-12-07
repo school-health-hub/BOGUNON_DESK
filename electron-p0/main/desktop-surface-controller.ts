@@ -119,7 +119,7 @@ export class DesktopSurfaceController{
       const entry:Entry={displayId:display.id,profileKey,dockVisible:connected.dockVisible,window,lifecycle:new DesktopPaletteLifecycle(window),ready:false,regions:[]};this.entries.set(display.id,entry);
       window.webContents.setWindowOpenHandler(()=>({action:'deny'}));window.webContents.on('will-navigate',event=>event.preventDefault());window.webContents.on('will-redirect',event=>event.preventDefault());window.webContents.on('will-attach-webview',event=>event.preventDefault());
       const senderId = window.webContents.id;
-      window.on('closed',()=>{this.editCheckpoints.delete(senderId);if(this.entries.get(display.id)===entry)this.entries.delete(display.id);});window.once('ready-to-show',()=>entry.lifecycle.show());
+      window.on('closed',()=>{this.editCheckpoints.delete(senderId);if(this.entries.get(display.id)===entry)this.entries.delete(display.id);});entry.lifecycle.show();window.once('ready-to-show',()=>{entry.lifecycle.nativeReady();entry.ready=entry.lifecycle.isReady();});
       await window.loadURL(this.paletteUrl);
     }));
     if(!this.timer)this.timer=setInterval(()=>this.routePointer(),50);
@@ -194,7 +194,7 @@ export class DesktopSurfaceController{
     handle('read-settings',(_event,args)=>{if(args.length)throw new Error('Invalid arguments');return this.ports.layout.read();});
     handle('read-online-health-room',(_event,args)=>{if(args.length)throw new Error('Invalid arguments');return this.ports.onlineHealthRoom.read();});
     handle('open-online-health-room',(_event,args)=>{if(args.length)throw new Error('Invalid arguments');return this.ports.onlineHealthRoom.open();});
-    handle('ready',(_event,args,entry)=>{if(args.length)throw new Error('Invalid arguments');entry.ready=true;entry.lifecycle.show();});
+    handle('ready',(_event,args,entry)=>{if(args.length)throw new Error('Invalid arguments');entry.lifecycle.rendererReady();entry.ready=entry.lifecycle.isReady();entry.lifecycle.show();});
     handle('set-hit-regions',(_event,args,entry)=>{if(args.length!==1||!Array.isArray(args[0])||args[0].length>32)throw new Error('Invalid regions');entry.regions=clipPaletteRegions(args[0] as unknown[],entry.window.getContentBounds());});
     handle('set-interactive',(_event,args,entry)=>{if(args.length!==1||typeof args[0]!=='boolean')throw new Error('Invalid input mode');entry.lifecycle.setInteractive(args[0]);});
     handle('open-workspace',(_event,args)=>{if(args.length)throw new Error('Invalid arguments');if(this.settingsHandoff){this.ports.workspace.webContents.send('p0:settings:close-requested',true);return;}if(this.toolHandoff){this.ports.workspace.webContents.send('p0:tool:close-requested');return;}const window=this.ports.workspace;if(window.isMinimized())window.restore();window.show();window.focus();});

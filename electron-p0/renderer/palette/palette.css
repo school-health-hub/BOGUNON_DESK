@@ -55,3 +55,13 @@
 .electron-soft-rose.desktop-palette-root .palette-day-overlay .rose-dialog-header .lc-header-add { color: var(--d07-rose-700); }
 .desktop-palette.palette-starter .desktop-workspace-layout { padding-top: 56px; }
 .desktop-palette.palette-starter .widget-surface { min-height: 0; overflow: auto; }
+
+/* Desktop popups paint only their own surface. Workspace modal policy is unchanged. */
+body.desktop-palette-root.electron-soft-rose .rose-overlay{
+ background:transparent!important;backdrop-filter:none!important;pointer-events:none;
+}
+body.desktop-palette-root.electron-soft-rose .rose-overlay>.rose-dialog{pointer-events:auto}
+body.desktop-palette-root.electron-soft-rose .work-confirmation .rose-dialog{width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 140px)}
+body.desktop-palette-root.electron-soft-rose .work-confirmation .rose-dialog-header{padding:14px 18px}
+body.desktop-palette-root.electron-soft-rose .work-confirmation h1{font-size:18px}
+body.desktop-palette-root.electron-soft-rose .rose-overlay.task-composer-surface{align-items:start;padding-top:clamp(12px,12vh,90px)}

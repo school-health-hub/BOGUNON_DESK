@@ -1,4 +1,6 @@
-import { Check, CheckSquare2 } from "lucide-react";
+import { useState } from "react";
+import { formatWorkspaceDate } from "../workspace-data/workspaceDataAdapter";
+import { Check, CheckSquare2, Plus } from "lucide-react";
 import { Panel } from "../components/Panel";
 import { useWorkspaceData } from "../workspace-data/WorkspaceDataContext";
 import { WorkspaceDataEmpty, WorkspaceDataNotice } from "../workspace-data/WorkspaceDataNotice";
@@ -13,9 +15,12 @@ const timingLabel = {
 
 export function TodayTasksWidget() {
   const { now } = useWidgetSession();
-  const { openBogunonTask, openInbox } = useDesktopPanels();
+  const { openBogunonTask, openInbox, openQuickAddTask } = useDesktopPanels();
   const { state, setTaskCompleted, pendingTaskId, taskMutationError } = useWorkspaceData();
   const tasks = state.status === "ready" ? state.data.todayTasks : [];
+  const [hideCompleted,setHideCompleted]=useState(false);
+  const addTask=()=>openQuickAddTask?openQuickAddTask(formatWorkspaceDate(now)):openInbox();
+  const visibleTasks=hideCompleted?tasks.filter(task=>!task.completed):tasks;
   const completedCount = tasks.filter((task) => task.completed).length;
   const completionRate = tasks.length === 0 ? 0 : Math.round((completedCount / tasks.length) * 100);
 
@@ -24,15 +29,16 @@ export function TodayTasksWidget() {
       title="오늘의 보건업무"
       icon={CheckSquare2}
       className="task-panel"
-      action={<span className="workspace-readonly-badge">BOGUNON 연동</span>}
+      action={<button type="button" className="agenda-event-link" onClick={addTask}><Plus size={14}/>할 일 추가</button>}
     >
       {state.status !== "ready" ? <WorkspaceDataNotice state={state} /> : tasks.length === 0 ? (
-        <><WorkspaceDataEmpty>오늘 예정된 업무가 없습니다.</WorkspaceDataEmpty><button type="button" className="agenda-event-link" onClick={openInbox}>할 일 추가</button></>
+        <><WorkspaceDataEmpty>등록된 할 일이 없습니다.</WorkspaceDataEmpty></>
       ) : <>
-      <div className="task-progress"><span>오늘 {tasks.length}개 중 {completedCount}개 완료</span><strong>{completionRate}%</strong></div>
+      <div className="task-progress"><span>{tasks.length}개 중 {completedCount}개 완료</span><strong>{completionRate}%</strong></div>
       <div className="progress-track" aria-hidden="true"><span style={{ width: `${completionRate}%` }} /></div>
+      <label className="task-completed-filter"><input type="checkbox" checked={hideCompleted} onChange={event=>setHideCompleted(event.target.checked)}/>완료 항목 숨기기</label>
       <ul className="task-list">
-        {tasks.map((task) => (
+        {visibleTasks.map((task) => (
           <li className={task.completed ? "is-complete" : ""} key={task.id}>
             <button
               className="task-check"
@@ -48,7 +54,7 @@ export function TodayTasksWidget() {
             <button
               type="button"
               className="task-title task-title-action"
-              aria-label={`BOGUNON에서 ${task.title} 열기`}
+              aria-label={`${task.title} 상세보기`}
               onClick={() => void openTodayTask(openBogunonTask, task.id, now)}
             >
               {task.title}

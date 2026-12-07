@@ -14,3 +14,13 @@ it('uses the scheduled date when a D-Day has no deadline, supports month boundar
  const next=localTaskWorkspace({version:1,revision:1,tasks:[{...task,scheduledDate:'2026-11-01',dueDate:null}]},new Date(2026,10,1));expect(next.todayTasks).toHaveLength(1);expect(next.calendarEvents).toHaveLength(1)
  expect(localTaskWorkspace({version:1,revision:0,tasks:[]},now).ddayItems).toEqual([])
 })
+
+it('keeps tasks completed on their due day in the total, incomplete-first order, and 100% state',()=>{
+ const now=new Date(2026,10,6,12),finished={...task,completed:true};
+ const pending={...task,id:'22222222-2222-4222-8222-222222222222',title:'남은 일'};
+ const state=localTaskWorkspace({version:1,revision:3,tasks:[finished,pending]},now);
+ expect(state.todayTasks.map(row=>row.id)).toEqual([pending.id,finished.id]);
+ expect(state.summary).toEqual({todayTaskCount:2,incompleteTaskCount:1,todayEventCount:0});
+ const allDone=localTaskWorkspace({version:1,revision:4,tasks:[finished]},now);
+ expect(allDone.todayTasks).toHaveLength(1);expect(allDone.summary).toEqual({todayTaskCount:1,incompleteTaskCount:0,todayEventCount:0});
+});

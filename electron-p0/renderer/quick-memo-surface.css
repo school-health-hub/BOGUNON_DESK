@@ -12,3 +12,14 @@
   min-height: 0;
   overflow-y: auto;
 }
+
+/* The popup has one title and one paper surface; widget Memo styling is unchanged. */
+.electron-soft-rose .quick-memo-surface .rose-dialog{width:min(440px,calc(100vw - 32px));background:#fff7d9;border-color:#e7d8aa;border-radius:18px}
+.electron-soft-rose .quick-memo-surface .rose-dialog-header{padding:12px 16px;border-color:#e8ddb8}
+.electron-soft-rose .quick-memo-surface .rose-dialog-header h1{font-size:16px}
+.electron-soft-rose .quick-memo-surface .rose-dialog-content{padding:12px 16px}
+.memo-popup-editor .quick-memo-editor textarea{box-sizing:border-box;width:100%;min-height:112px;height:clamp(112px,25vh,190px);resize:vertical;border:0!important;background:transparent!important;padding:4px 2px;line-height:1.7;color:#665735;max-height:45vh}
+.memo-popup-editor .quick-memo-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px;margin-top:10px}
+.electron-soft-rose .quick-memo-surface .quick-memo-actions button{display:inline-flex;align-items:center;gap:4px;min-height:30px;border:1px solid #e1d3a6;background:#fffbed;color:#756242;padding:5px 8px;border-radius:8px;font-size:11px;font-weight:650;white-space:nowrap}
+.memo-popup-editor .quick-memo-count{margin-right:auto;font-size:10px;color:#a49368}
+.memo-popup-editor [data-memo-status]{font-size:11px;color:#826b43;margin:9px 0 0}

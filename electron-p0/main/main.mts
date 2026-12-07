@@ -480,7 +480,7 @@ else {
     await desktopSurface.setMode(mode);
     try{await onboardingStore.write(true);}catch(error){window.show();window.focus();throw error;}
     window.setBounds(fitBounds(desktop.bounds,screen.getAllDisplays().map(d=>d.workArea)));
-    window.setMenuBarVisibility(true);
+    window.setMenuBarVisibility(false);
     if(desktop.maximized)window.maximize();
     onboardingComplete=true;
   });
@@ -572,7 +572,7 @@ else {
   ipcMain.handle('p2:purchase:csv:cancel',purchaseImport.cancel);
   ipcMain.handle('p2:purchase:csv:map',purchaseImport.map);
   ipcMain.handle('p2:purchase:copy',createPurchaseClipboardHandler(window.webContents,url,content=>clipboard.write([new ClipboardItem({'text/plain':content.text,...(content.html?{'text/html':content.html}:{})})])));
-  const taskHandlers=createLocalTaskHandlers(window.webContents,url,taskStore);
+  const taskHandlers=createLocalTaskHandlers(window.webContents,url,taskStore,authorizeCalendarSender);
   const eventHandlers=createLocalEventHandlers(window.webContents,url,eventStore,authorizeCalendarSender);
   for(const action of ['load','save','remove'] as const){
     ipcMain.handle(`p2:events:${action}`,async(event,...args:unknown[])=>{
@@ -587,7 +587,15 @@ else {
       return result;
     });
   }
-  ipcMain.handle('p2:tasks:load',taskHandlers.load);ipcMain.handle('p2:tasks:save',taskHandlers.save);
+  ipcMain.handle('p2:tasks:load',taskHandlers.load);
+  ipcMain.handle('p2:tasks:save',async(event,...args:unknown[])=>{
+    const result=await taskHandlers.save(event,...args);
+    if(result.ok)for(const target of calendarWindows()){
+      if(target===event.sender||target.isDestroyed())continue;
+      try{target.send('p2:tasks:changed');}catch(error){if(!target.isDestroyed())console.warn('Task refresh notification failed',error);}
+    }
+    return result;
+  });
   ipcMain.handle(SAMPLE_SUMMARY_CHANNEL,createSampleHandler(window.webContents,url));
   const memoHandlers=createMemoHandlers(window.webContents,url,memoStore);
   const workFolderHandlers=createWorkFolderHandlers(window.webContents,url,workFoldersStore,{
@@ -682,6 +690,7 @@ else {
   refreshUpdateMenu=refreshMenu;
   try{const icon=nativeImage.createFromPath(join(app.getAppPath(),'tray.png'));if(icon.isEmpty())throw Error('No tray icon');tray=new Tray(icon);tray.setToolTip(PRODUCT_NAME);tray.on('double-click',show);}catch{desktop.closeBehavior='quit';}
   refreshMenu();
+  window.setAutoHideMenuBar(true);window.setMenuBarVisibility(false);
   const updateCheckTimer=setInterval(()=>{if(quitting)return;const phase=updates.status().phase;if(phase==='idle'||phase==='current'||phase==='available'||phase==='failed')void updates.check();},UPDATE_CHECK_INTERVAL_MS);
   updateCheckTimer.unref();
   const changed=()=>{if(desktopSurface.isSettingsPresented()||desktopSurface.isToolPresented())return;clearTimeout(timer);timer=setTimeout(()=>{if(desktopSurface.isSettingsPresented()||desktopSurface.isToolPresented())return;capture();void persist();},250);};

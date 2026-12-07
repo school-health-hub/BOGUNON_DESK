@@ -101,7 +101,7 @@ export const adaptWorkspaceData = (
   const events = rows.events.filter((event) => allowedAreas.has(event.area));
   const todayTasksById = new Map(tasks.filter((task) => (
     task.scheduled_date === range.today
-    || (task.due_date === range.today && task.status !== "completed")
+    || (task.due_date === range.today && (task.status !== "completed" || task.completed_at === null || formatWorkspaceDate(new Date(task.completed_at)) === range.today))
   )).map((task) => [task.id, task]));
   const todayTasks = [...todayTasksById.values()]
     .map((task) => ({

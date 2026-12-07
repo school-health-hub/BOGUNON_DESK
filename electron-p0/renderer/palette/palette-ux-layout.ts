@@ -39,10 +39,15 @@ export function visibleStarterLayout(widgets:DashboardLayout['widgets']):boolean
   });
 }
 
+/** Project into the current work-area viewport without rewriting stored geometry. */
+export function fitPaletteWidgets(widgets:DashboardLayout['widgets'],maxRows:number):DashboardLayout['widgets']{
+ return widgets.map(widget=>!widget.visible?widget:{...widget,h:Math.min(widget.h,maxRows),x:Math.max(0,Math.min(12-widget.w,widget.x)),y:Math.max(0,Math.min(maxRows-Math.min(widget.h,maxRows),widget.y))});
+}
 export function starterGridMetrics(height:number,dockVisible:boolean,rows=10){
-  const margin=height<640?8:12;
-  // Match the Palette's top controls and reserve space separately for the Dock.
-  const available=height-56-(dockVisible?96:16);
-  const rowHeight=Math.max(1,Math.min(72,Math.floor((available-(rows+1)*margin)/rows)));
-  return {rowHeight,margin,contentHeight:rows*rowHeight+(rows-1)*margin};
+ const margin=height<640?8:12;
+ // Native Palette bounds are already monitor workArea DIP coordinates.
+ // Reserve top controls, Dock, container padding, and the bottom resize handle.
+ const available=Math.max(1,height-72-(dockVisible?112:24));
+ const rowHeight=Math.max(1,Math.min(72,Math.floor((available-(rows+1)*margin)/rows)));
+ return {rowHeight,margin,contentHeight:rows*rowHeight+(rows+1)*margin};
 }

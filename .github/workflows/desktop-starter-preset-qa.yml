@@ -1,28 +1,24 @@
-name: beta16 general final 02 candidate
+name: beta16 general final 03
 on:
   push:
     branches: [release/beta16-general-no-google]
-    paths: [electron-p0/**, src/**, scripts/release/beta16-final02-*, .github/workflows/desktop-starter-preset-qa.yml]
+    paths: [electron-p0/**, src/**, scripts/release/beta16-final03-*, .github/workflows/desktop-starter-preset-qa.yml]
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: beta16-general-final02
+  group: beta16-general-final03
   cancel-in-progress: true
 jobs:
-  final-candidate:
+  focused:
     runs-on: windows-2025
-    timeout-minutes: 55
+    timeout-minutes: 20
     defaults:
       run:
         shell: pwsh
     env:
-      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      GH_TOKEN: ${{ github.token }}
-      BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      RC_PRODUCT_SHA: '7d3a67acd998ceae0661e7ef77af7d28d9d051a9'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -33,37 +29,21 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - name: Guardian and approved unchanged native inputs
-        run: pwsh -NoProfile -File scripts/release/beta16-general-prepare.ps1
-      - name: Reuse the immutable final candidates; no build or packaging
-        id: seal
+      - name: Diff whitespace and focused changed contracts
         run: |
-          pwsh -NoProfile -File scripts/release/beta16-final02-reuse.ps1
-          if($LASTEXITCODE){throw 'Frozen candidate verification failed'}
-          foreach($file in Get-ChildItem scripts/release/beta16-final02-*.mjs){node --check $file.FullName;if($LASTEXITCODE){throw 'QA controller syntax'}}
-      - name: Reuse physical ASAR native and OCR evidence for exact frozen bytes
+          git diff --check f04eef6f2857145ae42fe1c42bebb1943e052368 HEAD
+          if($LASTEXITCODE){throw 'Whitespace regression'}
+          npx --no-install vitest run electron-p0/tests/local-calendar-ui.test.tsx electron-p0/tests/local-events.test.ts electron-p0/tests/local-tasks-ui.test.tsx electron-p0/tests/local-tasks-selectors.test.ts electron-p0/tests/local-tasks-preload.test.ts electron-p0/tests/desktop-palette-lifecycle.test.ts electron-p0/tests/desktop-palette-preload.test.ts electron-p0/tests/palette-ux-layout.test.ts electron-p0/tests/public-calendar-release.test.tsx electron-p0/tests/work-confirmation.test.tsx electron-p0/tests/final03-task-composer.test.tsx electron-p0/tests/final03-ux.test.ts src/widgets/TodayTasksWidget.test.tsx src/widgets/TodaySummaryWidget.test.tsx src/widgets/CalendarWidget.test.ts src/workspace-data/workspaceDataAdapter.test.ts src/components/desktop/QuickMemoEditor.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/final03/focused.json
+          if($LASTEXITCODE){throw 'Focused regression'}
+      - name: Electron strict TypeScript and production build before freezing product
         run: |
-          @{sourceSha=$env:RC_PRODUCT_SHA;passedRun=47741450891;entirePortableHashVerified=$true;nativeCliCount=5;packagedOcrVerified=$true;rebuilt=$false}|ConvertTo-Json|Set-Content "$env:RC_EVIDENCE/ASAR-REUSE.json"
-      - name: Actual final package UI, six-week calendar, overflow and cross-window changes
-        if: ${{ !cancelled() && steps.seal.outcome == 'success' }}
-        env:
-          GH_TOKEN: ''
-          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ''
-        run: |
-          node scripts/release/beta16-final02-gui.mjs
-          if($LASTEXITCODE){throw 'Final UI needs attention'}
-      - name: Reuse successful same-binary Portable and NSIS cleanup verification
-        if: always()
-        run: |
-          @{sourceSha=$env:RC_PRODUCT_SHA;passedRun=47743316976;portableWrapper='PASS';normalQuit='PASS';residualProcesses=0;nsisCleanup='PASS';repeated=$false}|ConvertTo-Json|Set-Content "$env:RC_EVIDENCE/WRAPPER-NSIS-REUSE.json"
+          $pkg=Get-Content package.json -Raw|ConvertFrom-Json
+          if($pkg.scripts.lint){npm run lint;if($LASTEXITCODE){throw 'Lint failed'}}else{Write-Host 'lint script: NOT PRESENT'}
+          npm run electron:p0:build
+          if($LASTEXITCODE){throw 'Electron type/build failed'}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: beta16-final02-windows-evidence-${{ github.run_id }}
-          path: ${{ runner.temp }}/beta16-general-${{ github.run_id }}/evidence/
-          retention-days: 30
-          if-no-files-found: warn
-      - name: Remove generated private QA data only
-        if: always()
-        run: |
-          if($env:RC_PRIVATE -and (Test-Path -LiteralPath $env:RC_PRIVATE)){Remove-Item -LiteralPath $env:RC_PRIVATE -Recurse -Force}
+          name: beta16-final03-focused-${{ github.run_id }}
+          path: artifacts/final03/
+          retention-days: 14

@@ -1,0 +1,18 @@
+
+.electron-soft-rose .task-composer-surface .rose-dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 140px);border-radius:22px;background:#fffdf9}
+.electron-soft-rose .task-composer-surface .rose-dialog-header{padding:16px 20px}
+.electron-soft-rose .task-composer-surface .rose-dialog-header h1{font-size:18px}
+.electron-soft-rose .task-composer-surface .rose-dialog-content{padding:16px 20px}
+.task-composer-note{margin:0 0 16px;color:#68717e;font-size:12px;line-height:1.6}
+.task-composer-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;border:0;padding:0;margin:0;min-width:0}
+.task-composer-fields label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px;font-weight:650}
+.task-composer-fields :is(input,select){box-sizing:border-box;min-width:0;width:100%;min-height:40px;border:1px solid #ded4d9;border-radius:10px;background:#fff;padding:8px 10px;color:#28364b;font:inherit}
+.task-composer-wide{grid-column:1/-1}
+.task-composer-fields .task-composer-check{flex-direction:row;align-items:center;font-weight:500}
+.task-composer-check input{width:16px;min-height:16px;accent-color:#a45370}
+.task-composer-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.electron-soft-rose .task-composer-actions button{border-color:#ded4d9;border-radius:11px;font-size:13px}
+.electron-soft-rose .task-composer-actions .rose-primary{background:#99516c;color:white;border-color:#99516c}
+.task-completed-filter{display:flex;align-items:center;gap:6px;margin:8px 0;font-size:11px;color:#6d6570}
+.task-completed-filter input{accent-color:#a45370}
+.task-list .is-complete .task-title{text-decoration:line-through;color:#89818a}

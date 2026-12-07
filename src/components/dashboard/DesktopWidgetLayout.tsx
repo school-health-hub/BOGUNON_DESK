@@ -7,6 +7,7 @@ import { CompactWorkspaceNotices } from "../../workspace-data/WorkspaceDataNotic
 import { WidgetFrame } from "./WidgetFrame";
 
 type Props = {
+  readonly maxRows?: number;
   readonly widgets: readonly WidgetLayout[];
   readonly width: number;
   readonly compact: boolean;
@@ -22,7 +23,7 @@ type Props = {
 };
 
 /** Composition boundary: existing widgets retain their data/providers and actions. */
-export function DesktopWidgetLayout({ widgets, width, compact, editing, selectedId, metrics, onLayoutChange, onHide, onSelect, onOpenSettings, settingsEnabled, settingsWidgetId = null }: Props) {
+export function DesktopWidgetLayout({ widgets, width, maxRows=40, compact, editing, selectedId, metrics, onLayoutChange, onHide, onSelect, onOpenSettings, settingsEnabled, settingsWidgetId = null }: Props) {
   const { state } = useWorkspaceData();
   const layout = useMemo(() => toGridLayout(widgets, editing && !compact), [widgets, editing, compact]);
   return (
@@ -36,7 +37,7 @@ export function DesktopWidgetLayout({ widgets, width, compact, editing, selected
           autoSize={false}
           className={`workspace-grid desktop-widget-grid${editing ? " is-editing" : ""}${compact ? " is-compact" : ""}`}
           dragConfig={{ enabled: editing && !compact, handle: ".widget-frame__drag", cancel: ".react-resizable-handle, button:not(.widget-frame__drag), textarea, input, select, a" }}
-          gridConfig={{ cols: 12, rowHeight: metrics.rowHeight, margin: [metrics.margin, metrics.margin], containerPadding: null, maxRows: 40 }}
+          gridConfig={{ cols: 12, rowHeight: metrics.rowHeight, margin: [metrics.margin, metrics.margin], containerPadding: null, maxRows }}
           layout={layout}
           resizeConfig={{ enabled: editing && !compact, handles: ["se"] }}
           style={{ height: metrics.contentHeight }}

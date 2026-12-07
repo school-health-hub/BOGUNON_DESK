@@ -22,6 +22,7 @@ import {displayEventOnDate,displayInterval,eventKey,mergeDisplayEvents,shiftDate
 import {submitGoogleWrite} from '../google-calendar/write-model';
 import type {CalendarPrefill} from './calendarPrefill';
 import './calendar.css';
+import {formatCalendarTimestamp} from './calendarPresentation';
 const dayKey=(year:number,month:number,day:number)=>`${String(year).padStart(4,'0')}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
 const blank=(date:string):LocalEventDraft=>({id:crypto.randomUUID(),title:'',startDate:date,endDate:date,startTime:null,endTime:null,allDay:true,description:'',location:'',category:'행사'});
 type Editor={draft:LocalEventDraft;original:string;expected:string|null};
@@ -121,7 +122,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
     const saved=await submitBogunonWrite({...identity,action:'insert',requestId:draft.id,draft:{title:draft.title,area:bogunonArea,startDate:draft.startDate,endDate:draft.endDate,allDay:draft.allDay,startTime:draft.startTime,endTime:draft.endTime,location:draft.location,description:draft.description}});
     if(!saved)throw Error('BOGUNON 저장 결과를 확인하지 못했습니다.');
     if(live.current&&(bogunonIdentity.current?.accountId!==identity.accountId||bogunonIdentity.current?.epoch!==identity.epoch)){setNotice('계정이 바뀌어 이전 계정의 저장 결과를 표시하지 않습니다.');return;}
-    if(live.current){setEditor(null);setSelected(null);setSelectedDate(draft.startDate);setMonth(draft.startDate.slice(0,7));setBogunonSelected({row:saved,epoch:identity.epoch});setCreationTarget('local');setNotice('온라인 BOGUNON에 저장했습니다. 서버 결과를 다시 조회합니다.');if(!initialDraft||draft.id===initialDraft.id)onSaved?.();}
+    if(live.current){setEditor(null);setSelected(null);setSelectedDate(draft.startDate);setMonth(draft.startDate.slice(0,7));setBogunonSelected(null);setCreationTarget('local');setNotice('온라인 BOGUNON에 저장했습니다. 서버 결과를 다시 조회합니다.');if(!initialDraft||draft.id===initialDraft.id)onSaved?.();}
    }catch(error){if(live.current)setNotice(error instanceof Error?error.message:'BOGUNON 저장에 실패했습니다.');}
    finally{locked.current=false;if(live.current)setPending(false);}
    return;
@@ -145,7 +146,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
   }
   if(overlaps.length&&!(await confirmWork({title:"일정 관리",message:`시간이 겹치는 일정 ${overlaps.length}개가 있습니다. 검토한 일정을 저장할까요?`,action:"저장"})))return;
   locked.current=true;setPending(true);
-  try{if(await data.save(draft,editor.expected)){if(live.current){setSelected(draft.id);setSelectedDate(draft.startDate);setMonth(draft.startDate.slice(0,7));setEditor(null);setNotice('독립 로컬 일정을 저장했습니다. Dashboard에 반영됐습니다. 서버로 전송하지 않았습니다.');if(!initialDraft||draft.id===initialDraft.id)onSaved?.();}}else if(live.current)setNotice('저장하지 못했습니다. 기존 자료와 입력을 유지합니다.');}
+  try{if(await data.save(draft,editor.expected)){if(live.current){setSelected(null);setSelectedDate(draft.startDate);setMonth(draft.startDate.slice(0,7));setEditor(null);setNotice('일정을 저장했습니다. 이 PC의 일정과 위젯에 반영됩니다.');if(!initialDraft||draft.id===initialDraft.id)onSaved?.();}}else if(live.current)setNotice('저장하지 못했습니다. 기존 자료와 입력을 유지합니다.');}
   finally{locked.current=false;if(live.current)setPending(false);}
  };
  const remove=async()=>{
@@ -218,20 +219,20 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
   </button>;
  };
  return <SurfaceDialog title={compact?(calendarSettings?'캘린더 연결':dateLabel(selectedDate)):palette?'일정 관리':google.available||bogunon.available?'일정':'독립 로컬 일정'} modal={!compact} overlayClassName={palette?(compact?'palette-calendar-overlay palette-day-overlay':'palette-calendar-overlay'):''}
-  overlayStyle={compact&&anchor?{justifyItems:'start',alignItems:'start',paddingLeft:`clamp(12px, ${panelLeft}px, max(12px, calc(100vw - 402px)))`,paddingTop:`clamp(12px, ${anchor.top}px, max(12px, calc(100vh - min(490px, 75vh) - 12px)))`}:undefined} headerAction={compact&&!calendarSettings&&!hasDetail?<button type="button" className="lc-header-add"
+  overlayStyle={compact&&anchor?{justifyItems:'start',alignItems:'start',paddingLeft:`clamp(12px, ${panelLeft}px, max(12px, calc(100vw - 402px)))`,paddingTop:`clamp(12px, ${anchor.top}px, max(12px, calc(100vh - min(490px, 75vh) - 12px)))`}:undefined} headerAction={compact&&!calendarSettings?<button type="button" className="lc-header-add"
     aria-label="일정 추가" title="일정 추가" disabled={pending||(!localCanCreate&&!googleCanCreate&&!bogunonCanCreate)}
     onClick={()=>void start()}><Plus size={18}/></button>:undefined} closeDisabled={pending} onClose={close}>
  <div className={`local-calendar${palette?' lc-palette lc-bento':''}${compact?' lc-day-panel':''}`}>
-  {!palette&&<p>{google.available||bogunon.available?(GOOGLE_CALENDAR_ENABLED?'BOGUNON 온라인 · Google Calendar · DESK 로컬 일정':'BOGUNON 온라인 · DESK 로컬 일정'):'개인 로컬 일정'} · 한국 표준시(KST). 학생 이름·질병·상담·투약 기록은 입력하지 마세요.</p>}
+  {!palette&&<p>{google.available||bogunon.available?(GOOGLE_CALENDAR_ENABLED?'BOGUNON 온라인 · Google Calendar · DESK 로컬 일정':'BOGUNON 온라인 · DESK 로컬 일정'):'DESK 로컬 일정'} · 한국 표준시(KST). 학생 이름·질병·상담·투약 기록은 입력하지 마세요.</p>}
   {!palette&&Intl.DateTimeFormat().resolvedOptions().timeZone!=='Asia/Seoul'&&<p>이 일정창의 오늘과 시간은 KST입니다. Dashboard 날짜 위젯은 PC 날짜 기준을 유지합니다.</p>}
   {!data.available&&<p role="alert">이 실행본에는 일정 저장 연결이 없습니다.</p>}{data.error&&<p role="alert">{data.error}</p>}{data.recovered&&<p role="alert">백업을 읽기 전용으로 표시합니다. 원본을 덮어쓰지 않습니다.</p>}
-  {!palette&&<button type="button" disabled={pending} onClick={refresh}>일정 다시 불러오기</button>}
+  {!palette&&<button type="button" disabled={pending} onClick={refresh}>새로고침</button>}
   {notice&&<p role="status">{notice}</p>}
-  <section className="lc-card lc-connection" aria-label="BOGUNON 온라인 연결 상태">
-   <div><strong>BOGUNON 온라인 {bogunon.available?'연결됨':''}</strong>
-    <small>{!bogunon.status?.configured?'BOGUNON 공개 연결 설정이 없거나 아직 상태를 확인하지 못했습니다.':!bogunon.available?'앱 연결 설정에서 기존 BOGUNON 계정에 연결하세요.':bogunon.pending?'온라인 일정을 조회하는 중입니다.':bogunon.failed||bogunon.stale?'온라인 조회 실패 또는 지난 결과입니다. 저장은 차단됩니다.':'온라인 일정 '+bogunon.rows.length+'개 · 마지막 서버 조회 '+(bogunon.loadedAt?new Date(bogunon.loadedAt).toLocaleTimeString('ko-KR'):'확인 중')}</small>
-   </div><button type="button" disabled={pending||bogunon.pending} onClick={bogunon.refresh}>BOGUNON 다시 조회</button>
-  </section>
+  <details className="lc-account-details" aria-label="BOGUNON 온라인 연결 상태">
+   <summary>BOGUNON 온라인 · {bogunon.available?'연결됨':'연결 안 됨'}</summary>
+   <div><p>{bogunon.available?(bogunon.pending?'온라인 일정을 확인하는 중입니다.':bogunon.failed||bogunon.stale?'온라인 조회에 실패했습니다. 지난 일정은 읽기 전용입니다.':'온라인 일정 '+bogunon.rows.length+'개'):'DESK 로컬 일정은 연결 없이 사용할 수 있습니다. 온라인 일정은 앱 연결 설정에서 BOGUNON 계정을 연결해 주세요.'}</p>
+   <button type="button" disabled={pending||bogunon.pending} onClick={bogunon.refresh}>새로고침</button></div>
+  </details>
   {calendarSettings&&bridge?<section className="lc-card lc-settings">
    <button type="button" onClick={()=>void openCalendarSettings()}>일정 목록으로</button>
    <GoogleCalendarSettings bridge={bridge}/>
@@ -342,7 +343,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
     <label>장소<input maxLength={200} value={editor.draft.location} onChange={e=>update({location:e.target.value})}/></label><label>설명·메모<textarea rows={5} maxLength={4000} value={editor.draft.description} onChange={e=>update({description:e.target.value})}/></label>
     {creationTarget==='local'&&overlaps.length>0&&<aside role="status">시간이 겹치는 일정 {overlaps.length}개: {overlaps.map(event=>event.title).join(', ')}. 저장 전에 확인하세요.</aside>}
     <div className="lc-actions"><button type="submit" disabled={creationTarget==='google'?(!googleCanCreate||!destination||destinationAccount!==google.accountId):creationTarget==='bogunon'?(!bogunonCanCreate||bogunonChoice!==bogunonKey):!localCanCreate}>{creationTarget==='google'?'Google 일정 생성':creationTarget==='bogunon'?'BOGUNON 일정 생성':'일정 저장'}</button><button type="button" onClick={()=>{if(discard()&&initialDraft){live.current=false;onClose();}}}>일정 편집 취소</button></div>
-   </fieldset></form>:detail?<><h2>{detail.title}</h2><p>{detail.startDate} ~ {detail.endDate} · {eventTimeLabel(detail)}</p><p>{detail.category} · {detail.location||'장소 없음'}</p><pre>{detail.description||'설명 없음'}</pre><p>생성 {detail.createdAt} / 수정 {detail.updatedAt} (UTC)</p><div className="lc-actions"><button disabled={pending||data.busy||data.recovered} onClick={()=>start(detail)}>일정 수정</button><button disabled={pending||data.busy||data.recovered} onClick={()=>void remove()}>일정 삭제</button></div></>:<p>일정을 선택하면 상세 내용을 보고 수정할 수 있습니다.</p>}
+   </fieldset></form>:detail?<><h2>{detail.title}</h2><p>{detail.startDate} ~ {detail.endDate} · {eventTimeLabel(detail)}</p><p>{detail.category} · {detail.location||'장소 없음'}</p><pre>{detail.description||'설명 없음'}</pre><p className="lc-audit">생성 <time dateTime={detail.createdAt}>{formatCalendarTimestamp(detail.createdAt)}</time> · 수정 <time dateTime={detail.updatedAt}>{formatCalendarTimestamp(detail.updatedAt)}</time></p><div className="lc-actions"><button disabled={pending||data.busy||data.recovered} onClick={()=>start(detail)}>일정 수정</button><button disabled={pending||data.busy||data.recovered} onClick={()=>void remove()}>일정 삭제</button></div></>:<p>일정을 선택하면 상세 내용을 보고 수정할 수 있습니다.</p>}
   </section></div>}
   {palette&&<p className="lc-privacy">학생 이름·질병·상담·투약 기록 등 민감한 개인정보를 입력하지 마세요.</p>}
  </div></SurfaceDialog>;

@@ -5,6 +5,7 @@ import type { WorkFolderFavorite } from "../../work-folders/types";
 type DesktopPanelContextValue = {
   readonly notify: (message: string) => void;
   readonly openInbox: () => void;
+  readonly openQuickAddTask?: (date?: string, title?: string) => void;
   readonly openBogunonTask: (taskId: string, date: string | null) => Promise<void>;
   readonly openQuickAddEventForDate: (date: string) => void;
   readonly openCalendarEvent?: (date: string, id: string, anchor?: DOMRect) => void;
@@ -22,8 +23,8 @@ const DesktopPanelContext = createContext<DesktopPanelContextValue | null>(null)
 
 type DesktopPanelProviderProps = DesktopPanelContextValue & { readonly children: ReactNode };
 
-export function DesktopPanelProvider({ children, notify, openBogunonTask, openInbox, openQuickAddEventForDate, openCalendarEvent, openCalendarDay, openCalendarSettings, openQuickAddFromMemo, openQuickMemoUrl, runDesktopAction, primaryWorkFolderName, workFolderFavorites, openWorkFolderFavorite }: DesktopPanelProviderProps) {
-  return <DesktopPanelContext.Provider value={{ notify, openBogunonTask, openInbox, openQuickAddEventForDate, openCalendarEvent, openCalendarDay, openCalendarSettings, openQuickAddFromMemo, openQuickMemoUrl, runDesktopAction, primaryWorkFolderName, workFolderFavorites, openWorkFolderFavorite }}>{children}</DesktopPanelContext.Provider>;
+export function DesktopPanelProvider({ children, notify, openBogunonTask, openInbox, openQuickAddTask, openQuickAddEventForDate, openCalendarEvent, openCalendarDay, openCalendarSettings, openQuickAddFromMemo, openQuickMemoUrl, runDesktopAction, primaryWorkFolderName, workFolderFavorites, openWorkFolderFavorite }: DesktopPanelProviderProps) {
+  return <DesktopPanelContext.Provider value={{ notify, openBogunonTask, openInbox, openQuickAddTask, openQuickAddEventForDate, openCalendarEvent, openCalendarDay, openCalendarSettings, openQuickAddFromMemo, openQuickMemoUrl, runDesktopAction, primaryWorkFolderName, workFolderFavorites, openWorkFolderFavorite }}>{children}</DesktopPanelContext.Provider>;
 }
 
 export const useOptionalDesktopPanels = () => useContext(DesktopPanelContext);

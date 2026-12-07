@@ -17,7 +17,7 @@ it('clicks through empty space and enables input only for declared regions',()=>
   const setIgnoreMouseEvents=vi.fn();
   const window={isDestroyed:()=>false,isVisible:()=>false,showInactive:vi.fn(),hide:vi.fn(),destroy:vi.fn(),setIgnoreMouseEvents};
   const lifecycle=new DesktopPaletteLifecycle(window);
-  lifecycle.show();
+  lifecycle.nativeReady();lifecycle.rendererReady();lifecycle.show();
   lifecycle.setInteractive(true);
   lifecycle.setInteractive(false);
   expect(setIgnoreMouseEvents.mock.calls).toEqual([[true,{forward:true}],[false],[true,{forward:true}]]);
@@ -33,4 +33,15 @@ it('injects one Palette creation failure only for an explicit QA profile',()=>{
   expect(gate.consume()).toBe(false);
   expect(createPaletteFailureGate({qa:false,value:'once'}).consume()).toBe(false);
   expect(createPaletteFailureGate({qa:true,value:'1'}).consume()).toBe(false);
+});
+
+it('does not expose the native window until both compositor readiness and renderer paint acknowledgement',()=>{
+ let visible=false;
+ const window={isDestroyed:()=>false,isVisible:()=>visible,showInactive:vi.fn(()=>{visible=true}),hide:vi.fn(()=>{visible=false}),destroy:vi.fn(),setIgnoreMouseEvents:vi.fn()};
+ const lifecycle=new DesktopPaletteLifecycle(window);lifecycle.show();lifecycle.nativeReady();
+ expect(window.showInactive).not.toHaveBeenCalled();expect(lifecycle.isReady()).toBe(false);
+ lifecycle.rendererReady();expect(window.showInactive).toHaveBeenCalledOnce();expect(lifecycle.isReady()).toBe(true);
+ lifecycle.rendererReady();lifecycle.show();expect(window.showInactive).toHaveBeenCalledOnce();
+ lifecycle.hide();lifecycle.show();expect(window.showInactive).toHaveBeenCalledTimes(2);
+ lifecycle.beginQuit();lifecycle.show();expect(window.showInactive).toHaveBeenCalledTimes(2);
 });

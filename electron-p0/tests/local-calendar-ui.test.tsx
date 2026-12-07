@@ -29,7 +29,7 @@ async function setup(){
 async function newEvent(title='합성 독립 일정'){
  await waitFor(()=>expect((within(screen.getByRole('dialog',{name:'독립 로컬 일정'})).getByRole('button',{name:'일정 추가'}) as HTMLButtonElement).disabled).toBe(false));fireEvent.click(within(screen.getByRole('dialog',{name:'독립 로컬 일정'})).getByRole('button',{name:'일정 추가'}));fireEvent.change(screen.getByLabelText('일정 제목'),{target:{value:title}});
 }
-async function save(){fireEvent.click(screen.getByRole('button',{name:'일정 저장'}));await screen.findByText('독립 로컬 일정을 저장했습니다. Dashboard에 반영됐습니다. 서버로 전송하지 않았습니다.');}
+async function save(){fireEvent.click(screen.getByRole('button',{name:'일정 저장'}));await screen.findByText('일정을 저장했습니다. 이 PC의 일정과 위젯에 반영됩니다.');await waitFor(()=>expect(screen.queryByLabelText('일정 제목')).toBeNull());}
 it('refreshes open monthly and today widgets after another window creates, edits, and deletes events',async()=>{
  const c=await setup();
  const listeners=new Set<()=>void>();
@@ -73,7 +73,7 @@ it('refreshes open monthly and today widgets after another window creates, edits
 it('creates/edits/deletes separate events, updates Dashboard, and restores after a fresh provider/store read',async()=>{
  const c=await setup(),view=c.view();await newEvent();fireEvent.change(screen.getByLabelText('설명·메모'),{target:{value:'보존할 합성 메모'}});await save();
  expect(c.api.save).toHaveBeenCalledOnce();expect(document.querySelector('.today-summary')?.textContent??document.body.textContent).toContain('1 일정');expect(document.querySelector('.calendar-panel')?.textContent).toContain('합성 독립 일정');
- fireEvent.click(screen.getByRole('button',{name:'일정 수정'}));fireEvent.change(screen.getByLabelText('일정 제목'),{target:{value:'수정한 합성 일정'}});await save();expect((await c.store.load()).document.events[0]!.title).toBe('수정한 합성 일정');
+ fireEvent.click(screen.getByRole('button',{name:'종일 · 합성 독립 일정'}));fireEvent.click(screen.getByRole('button',{name:'일정 수정'}));fireEvent.change(screen.getByLabelText('일정 제목'),{target:{value:'수정한 합성 일정'}});await save();expect((await c.store.load()).document.events[0]!.title).toBe('수정한 합성 일정');
  view.unmount();const fresh=new LocalEventStore(c.eventsRoot);expect((await fresh.load()).document.events[0]!.description).toBe('보존할 합성 메모');const reopened=c.view();await screen.findByRole('button',{name:'종일 · 수정한 합성 일정'});fireEvent.click(screen.getByRole('button',{name:'종일 · 수정한 합성 일정'}));expect(screen.getByText('보존할 합성 메모')).toBeTruthy();
  vi.mocked(window.confirm).mockReturnValueOnce(false);fireEvent.click(screen.getByRole('button',{name:'일정 삭제'}));expect(c.api.remove).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'일정 삭제'}));await screen.findByText('일정을 삭제했습니다. 기존 업무는 유지됩니다.');expect((await fresh.load()).document.events).toHaveLength(0);expect(await readFile(join(c.taskRoot,'tasks.json'))).toEqual(c.taskBytes);reopened.unmount();
 });
@@ -83,8 +83,8 @@ it('handles month/year navigation, selected-date lists, KST today, and dirty can
  const label=screen.getByRole('navigation',{name:'일정 월 이동'}).textContent!;fireEvent.click(screen.getByRole('button',{name:'다음 달'}));expect(screen.getByRole('navigation',{name:'일정 월 이동'}).textContent).not.toBe(label);fireEvent.click(screen.getByRole('button',{name:'이전 달'}));expect(screen.getByRole('navigation',{name:'일정 월 이동'}).textContent).toBe(label);expect(c.api.save).not.toHaveBeenCalled();
 });
 it('validates timed dates and displays overlap warnings requiring confirmation without deleting candidates',async()=>{
- const c=await setup();c.view();await newEvent('겹침 기준 일정');await save();await newEvent('시간 일정');fireEvent.click(screen.getByLabelText('종일 일정'));fireEvent.change(screen.getByLabelText('시작 시간 KST'),{target:{value:'11:00'}});fireEvent.change(screen.getByLabelText('종료 시간 KST'),{target:{value:'10:00'}});fireEvent.submit(screen.getByRole('button',{name:'일정 저장'}).closest('form')!);await screen.findByText('종료는 시작 이후여야 하며 기간은 최대 366일입니다.');expect(c.api.save).toHaveBeenCalledOnce();
- fireEvent.change(screen.getByLabelText('종료 시간 KST'),{target:{value:'12:00'}});expect(screen.getByText(/시간이 겹치는 일정 1개:/)).toBeTruthy();vi.mocked(window.confirm).mockReturnValueOnce(false);fireEvent.click(screen.getByRole('button',{name:'일정 저장'}));expect(c.api.save).toHaveBeenCalledOnce();await save();expect((await c.store.load()).document.events).toHaveLength(2);
+ const c=await setup();c.view();await newEvent('겹침 기준 일정');fireEvent.click(screen.getByLabelText('종일 일정'));await save();await newEvent('시간 일정');fireEvent.click(screen.getByLabelText('종일 일정'));fireEvent.change(screen.getByLabelText('시작 시간 KST'),{target:{value:'11:00'}});fireEvent.change(screen.getByLabelText('종료 시간 KST'),{target:{value:'10:00'}});fireEvent.submit(screen.getByRole('button',{name:'일정 저장'}).closest('form')!);await screen.findByText('종료는 시작 이후여야 하며 기간은 최대 366일입니다.');expect(c.api.save).toHaveBeenCalledOnce();
+ fireEvent.change(screen.getByLabelText('시작 시간 KST'),{target:{value:'09:30'}});fireEvent.change(screen.getByLabelText('종료 시간 KST'),{target:{value:'10:30'}});expect(screen.getByText(/시간이 겹치는 일정 1개:/)).toBeTruthy();vi.mocked(window.confirm).mockReturnValueOnce(false);fireEvent.click(screen.getByRole('button',{name:'일정 저장'}));expect(c.api.save).toHaveBeenCalledOnce();await save();expect((await c.store.load()).document.events).toHaveLength(2);
 });
 it('keeps input and existing data on failure and handles an acknowledgement-loss retry without duplicate creation',async()=>{
  const c=await setup();c.api.save.mockImplementationOnce(async input=>{await c.handlers.save(c.request,input);return {ok:false,error:{code:'STORAGE_ERROR',message:'합성 응답 유실',retryable:true}};});c.view();await newEvent('중복되면 안 되는 일정');fireEvent.click(screen.getByRole('button',{name:'일정 저장'}));await screen.findByText('저장하지 못했습니다. 기존 자료와 입력을 유지합니다.');expect((screen.getByLabelText('일정 제목') as HTMLInputElement).value).toBe('중복되면 안 되는 일정');expect((await c.store.load()).document.events).toHaveLength(1);
@@ -95,8 +95,8 @@ it('locks duplicate submits/dismissal during a save and ignores late UI callback
  const input=c.api.save.mock.calls[0]![0];view.unmount();release(await c.handlers.save(c.request,input));await Promise.resolve();expect(c.close).not.toHaveBeenCalled();expect((await c.store.load()).document.events).toHaveLength(1);
 });
 it('does not overwrite an event edited elsewhere while an old editor survives refresh',async()=>{
- const c=await setup();c.view();await newEvent();await save();const saved=(await c.store.load()).document.events[0]!;fireEvent.click(screen.getByRole('button',{name:'일정 수정'}));fireEvent.change(screen.getByLabelText('일정 제목'),{target:{value:'아직 미저장 편집'}});
- const {createdAt:_created,updatedAt:_updated,...draft}=saved;await c.store.save({event:{...draft,title:'다른 요청의 최신 편집'},expectedRevision:1,expectedUpdatedAt:saved.updatedAt});fireEvent.click(screen.getByRole('button',{name:'일정 다시 불러오기'}));await waitFor(()=>expect(c.api.load).toHaveBeenCalledTimes(2));await waitFor(()=>expect((screen.getByRole('button',{name:'일정 저장'}) as HTMLButtonElement).disabled).toBe(false));fireEvent.click(screen.getByRole('button',{name:'일정 저장'}));await screen.findByText(/일정이 다른 요청에서 변경됐습니다/);expect((screen.getByLabelText('일정 제목') as HTMLInputElement).value).toBe('아직 미저장 편집');expect((await c.store.load()).document.events[0]!.title).toBe('다른 요청의 최신 편집');
+ const c=await setup();c.view();await newEvent();await save();const saved=(await c.store.load()).document.events[0]!;fireEvent.click(screen.getByRole('button',{name:'종일 · 합성 독립 일정'}));fireEvent.click(screen.getByRole('button',{name:'일정 수정'}));fireEvent.change(screen.getByLabelText('일정 제목'),{target:{value:'아직 미저장 편집'}});
+ const {createdAt:_created,updatedAt:_updated,...draft}=saved;await c.store.save({event:{...draft,title:'다른 요청의 최신 편집'},expectedRevision:1,expectedUpdatedAt:saved.updatedAt});fireEvent.click(screen.getByRole('button',{name:'새로고침'}));await waitFor(()=>expect(c.api.load).toHaveBeenCalledTimes(2));await waitFor(()=>expect((screen.getByRole('button',{name:'일정 저장'}) as HTMLButtonElement).disabled).toBe(false));fireEvent.click(screen.getByRole('button',{name:'일정 저장'}));await screen.findByText(/일정이 다른 요청에서 변경됐습니다/);expect((screen.getByLabelText('일정 제목') as HTMLInputElement).value).toBe('아직 미저장 편집');expect((await c.store.load()).document.events[0]!.title).toBe('다른 요청의 최신 편집');
 });
 it('shows corrupt and backup-recovered stores explicitly and blocks mutation without resetting files',async()=>{
  const c=await setup();await c.store.save({event:{id:'11111111-1111-4111-8111-111111111111',title:'백업 일정',startDate:'2026-11-05',endDate:'2026-11-05',allDay:true,startTime:null,endTime:null,description:'',location:'',category:'행사'},expectedRevision:0,expectedUpdatedAt:null});
@@ -125,4 +125,15 @@ it('drains a foreign change received during a pending mutation and unsubscribes 
  await act(async()=>{finish({ok:true,data:{document:{...loaded,revision:1},recovered:false}});});
  await waitFor(()=>expect(screen.getByLabelText('revision').textContent).toBe('2'));
  expect(load).toHaveBeenCalledTimes(2);view.unmount();expect(listeners.size).toBe(0);
+});
+
+it('returns to the same day list and allows three all-day creations without overlap confirmation',async()=>{
+ const c=await setup();c.view();const date=kstDate(new Date()),confirm=vi.mocked(window.confirm);confirm.mockClear();
+ for(let n=1;n<=3;n++){await newEvent('연속 종일 '+n);await save();expect(screen.getByRole('heading',{name:date+' 일정'})).toBeTruthy();expect(screen.queryByText(/시간이 겹치는 일정/)).toBeNull();}
+ expect((await c.store.load()).document.events).toHaveLength(3);expect(confirm).not.toHaveBeenCalled();
+ expect(screen.queryByRole('button',{name:'일정 수정'})).toBeNull();
+ for(let n=1;n<=3;n++)expect(screen.getByRole('button',{name:'종일 · 연속 종일 '+n})).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'종일 · 연속 종일 1'}));
+ const audit=document.querySelector('.lc-audit');expect(audit?.textContent).not.toMatch(/T\d\d:|\.\d{3}Z/);
+ expect(audit?.querySelectorAll('time')).toHaveLength(2);
 });
