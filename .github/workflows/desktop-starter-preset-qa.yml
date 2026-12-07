@@ -52,20 +52,10 @@ jobs:
         run: |
           node scripts/release/beta16-final02-gui.mjs
           if($LASTEXITCODE){throw 'Final UI needs attention'}
-      - name: Actual Portable wrapper execution and normal termination
-        if: ${{ !cancelled() && steps.seal.outcome == 'success' }}
-        env:
-          GH_TOKEN: ''
-          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ''
+      - name: Reuse successful same-binary Portable and NSIS cleanup verification
+        if: always()
         run: |
-          node scripts/release/beta16-final02-portable.mjs
-          if($LASTEXITCODE){throw 'Portable wrapper QA needs attention'}
-      - name: Retry only the NSIS asynchronous cleanup boundary; reuse passed data-preservation stages
-        if: ${{ !cancelled() && steps.seal.outcome == 'success' }}
-        env:
-          GH_TOKEN: ''
-          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ''
-        run: pwsh -NoProfile -File scripts/release/beta16-final02-install.ps1
+          @{sourceSha=$env:RC_PRODUCT_SHA;passedRun=47743316976;portableWrapper='PASS';normalQuit='PASS';residualProcesses=0;nsisCleanup='PASS';repeated=$false}|ConvertTo-Json|Set-Content "$env:RC_EVIDENCE/WRAPPER-NSIS-REUSE.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

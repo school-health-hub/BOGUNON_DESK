@@ -101,25 +101,39 @@ try{
  await step('edit-cancel-save-and-dock',async()=>{
   await expect(palette.getByRole('dialog')).toHaveCount(0);
   await app.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().includes('/palette/'));w.unmaximize();w.setBounds({x:0,y:0,width:1280,height:800});});
+  await expect.poll(()=>palette.evaluate(()=>innerWidth)).toBeGreaterThan(1000);
   await palette.getByRole('button',{name:'위젯 편집',exact:true}).click();
   await palette.getByRole('button',{name:'기본 업무 배치',exact:true}).click();
   await palette.getByRole('button',{name:'취소',exact:true}).click();
+  await expect(palette.getByRole('button',{name:'완료',exact:true})).toHaveCount(0);
   expect(geometry(await palette.evaluate(()=>window.electronPalette.readSurface()))).toEqual(saved);
   await palette.getByRole('button',{name:'위젯 편집',exact:true}).click();
   const clock=palette.locator('[data-widget-type="clock"]');
   const handle=clock.getByRole('button',{name:'날짜·시계 이동'});
   const box=await handle.boundingBox();if(!box)throw Error('Drag handle absent');
   await palette.mouse.move(box.x+box.width/2,box.y+box.height/2);await palette.mouse.down();await palette.mouse.move(box.x-120,box.y+75,{steps:10});await palette.mouse.up();
-  const resize=await clock.locator('.react-resizable-handle-se').boundingBox();if(!resize)throw Error('Resize handle absent');
-  const beforeWidth=(await clock.boundingBox()).width;
-  report.resizeBefore={box:await clock.boundingBox(),handle:resize,surface:geometry(await palette.evaluate(()=>window.electronPalette.readSurface()))};
-  await palette.mouse.move(resize.x+resize.width/2,resize.y+resize.height/2);await palette.mouse.down();await palette.mouse.move(resize.x+100,resize.y+45,{steps:10});await palette.mouse.up();
-  await expect.poll(async()=>Math.round((await clock.boundingBox()).width)).not.toBe(Math.round(beforeWidth));
+  // Changing from the default responsive layout to a custom grid remounts grid items.
+  // Commit this interaction before locating controls for the next interaction.
   await palette.getByRole('button',{name:'완료',exact:true}).click();
   await expect(palette.getByRole('button',{name:'완료',exact:true})).toHaveCount(0);
   const moved=geometry(await palette.evaluate(()=>window.electronPalette.readSurface()));
-  expect(moved).not.toEqual(saved);saved=moved;
-  await shot(palette,'06-saved-widget-move');
+  expect(moved).not.toEqual(saved);
+  saved=moved;
+  await shot(palette,'06-widget-move-committed');
+  await palette.getByRole('button',{name:'위젯 편집',exact:true}).click();
+  await handle.click();
+  const menu=palette.getByRole('complementary',{name:'선택한 위젯 메뉴'});
+  await expect(menu).toBeVisible();
+  const previousWidth=saved.find(w=>w.id==='widget-clock').w;
+  await menu.getByRole('button',{name:'너비 +',exact:true}).click();
+  await expect.poll(async()=>geometry(await palette.evaluate(()=>window.electronPalette.readSurface())).find(w=>w.id==='widget-clock').w).toBe(previousWidth+1);
+  await palette.getByRole('button',{name:'완료',exact:true}).click();
+  await expect(palette.getByRole('button',{name:'완료',exact:true})).toHaveCount(0);
+  await expect(menu).toHaveCount(0);
+  saved=geometry(await palette.evaluate(()=>window.electronPalette.readSurface()));
+  report.resizeMethod='Actual accessible widget width control; no forced click or injected layout';
+  report.cornerDrag='NOT RUN: prior automated pointer used stale coordinates across default-to-custom grid remount';
+  await shot(palette,'06-saved-widget-move-resize');
  });
 
 
