@@ -81,7 +81,7 @@ try{
     });
     return {cell:{top:p.top,bottom:p.bottom,height:p.height},elements,fit:elements.length>1&&elements.every(e=>e.inside)};
    }));
-   await expect.poll(async()=>{const rows=await readFit();return rows.length===1&&rows.every(r=>r.fit);},{timeout:10000}).toBe(true);
+   await expect.poll(async()=>{const rows=await readFit();report.lastCalendarMeasurement={width,height,rows};return rows.length===1&&rows.every(r=>r.fit);},{timeout:10000}).toBe(true);
    report.calendarMetrics??=[];report.calendarMetrics.push({width,height,viewport:await palette.evaluate(()=>({width:innerWidth,height:innerHeight,zoomDevicePixelRatio:devicePixelRatio})),rows:await readFit()});
    console.log(JSON.stringify({calendarMetrics:report.calendarMetrics.at(-1)}));
    await shot(palette,'12-six-week-'+width);
