@@ -16,11 +16,17 @@ body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palett
 
 /* Legacy view-mode auto heights must not discard the calendar's reserved grid space. */
 body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.workspace-shell .desktop-widget-grid [data-widget-type="monthly-calendar"] :is(.widget-frame,.widget-frame__body){height:100%!important}
-body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.palette-starter-compact [data-widget-type="clock"] .date-card{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;height:100%;min-height:0;padding:8px 12px;gap:2px}
-body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.palette-starter-compact [data-widget-type="clock"] .date-card__body{height:auto;padding-top:0;gap:2px}
-body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.palette-starter-compact [data-widget-type="clock"] .date-card__time{font-size:32px;line-height:1.15}
-body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.palette-starter-compact [data-widget-type="clock"] .date-card__date{font-size:11px;line-height:1.4;margin-top:0}
 body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.palette-starter-compact [data-widget-type="today-summary"] .summary-card{padding:10px;gap:6px}
 body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.palette-starter-compact [data-widget-type="today-summary"] .summary-card__heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
 body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.palette-starter-compact [data-widget-type="today-summary"] .summary-card__heading :is(h1,button){margin:0;font-size:12px;line-height:1.5}
 body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.palette-starter-compact [data-widget-type="today-summary"] .summary-card__heading button{min-height:0;border:0;background:transparent;padding:0;font-size:11px}
+
+body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.palette-starter-compact [data-widget-type="clock"] .time-card{box-sizing:border-box;height:100%;min-height:0;padding:8px 12px!important}
+body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.palette-starter-compact [data-widget-type="clock"] .time-card__content{display:grid;gap:3px;min-height:0}
+body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.palette-starter-compact [data-widget-type="clock"] .time-card__label{margin:0;font-size:10px;line-height:1.2}
+body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.palette-starter-compact [data-widget-type="clock"] .time-card__time{margin:0;font-size:32px!important;line-height:1.15!important}
+body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.palette-starter-compact [data-widget-type="clock"] .time-card__date{margin:0;font-size:11px;line-height:1.4}
+body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.palette-starter-compact [data-widget-type="today-summary"] .summary-card{display:flex;flex-direction:column;gap:6px}
+body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.palette-starter-compact [data-widget-type="today-summary"] .summary-card__heading{justify-content:flex-start}
+body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.palette-starter-compact [data-widget-type="today-summary"] .summary-card>.agenda-event-link{align-self:flex-start;min-height:0;margin:0;border:0;padding:0;font-size:11px;line-height:1.5;background:transparent}
+body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.palette-starter-compact [data-widget-type="today-summary"] .summary-stats{margin-top:2px;gap:4px 8px}

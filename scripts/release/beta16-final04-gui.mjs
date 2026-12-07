@@ -62,7 +62,7 @@ const assertInitialLayout=async()=>{
   const rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
   const widgets=[...document.querySelectorAll('[data-widget-type]')].map(el=>({id:el.getAttribute('data-widget-type'),...rect(el),surface:rect(el.querySelector('.widget-frame'))}));
   const dock=rect(document.querySelector('.palette-dock-region')),controls=rect(document.querySelector('.palette-edit-controls')),cal=document.querySelector('[data-widget-type="monthly-calendar"]');
-  return {viewport:{width:innerWidth,height:innerHeight},widgets,dock,controls,calendar:[cal,...cal.querySelectorAll('.widget-frame,.widget-frame__body,.calendar-panel,.calendar-grid')].map(el=>({class:el.className,overflow:el.scrollWidth-el.clientWidth,...rect(el)})),cells:[...cal.querySelectorAll('.calendar-weekday')].map(rect)};
+  return {viewport:{width:innerWidth,height:innerHeight},widgets,dock,controls,calendar:[cal,...cal.querySelectorAll('.widget-frame,.widget-frame__body,.calendar-panel,.calendar-grid')].map(el=>({class:el.className,overflow:el.scrollWidth-el.clientWidth,...rect(el)})),clockDate:rect(document.querySelector('[data-widget-type="clock"] .time-card__date')),surfaceOverflow:[...document.querySelectorAll('[data-widget-type="clock"] .widget-frame__body,[data-widget-type="today-summary"] .widget-frame__body')].map(el=>({type:el.closest('[data-widget-type]').getAttribute('data-widget-type'),overflow:el.scrollHeight-el.clientHeight})),cells:[...cal.querySelectorAll('.calendar-weekday')].map(rect)};
  });
  report.initialLayout=metrics;await shot(palette,'04-workarea-starter-no-overlap');
  const overlap=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
@@ -73,6 +73,7 @@ const assertInitialLayout=async()=>{
  }
  for(const c of metrics.calendar)expect(c.overflow).toBeLessThanOrEqual(1);
  expect(metrics.widgets.find(w=>w.id==='monthly-calendar').surface.height).toBeGreaterThanOrEqual(metrics.widgets.find(w=>w.id==='monthly-calendar').height-2);
+ expect(metrics.clockDate.bottom).toBeLessThanOrEqual(metrics.widgets.find(w=>w.id==='clock').surface.bottom-1);for(const s of metrics.surfaceOverflow)expect(s.overflow).toBeLessThanOrEqual(1);
  expect(metrics.cells).toHaveLength(7);
  for(const c of metrics.cells){expect(c.width).toBeGreaterThan(25);expect(c.right).toBeLessThanOrEqual(metrics.calendar[0].right);}
  report.initialLayout=metrics;await shot(palette,'04-workarea-starter-no-overlap');
