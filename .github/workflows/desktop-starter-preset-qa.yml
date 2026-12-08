@@ -79,6 +79,7 @@ jobs:
           if($LASTEXITCODE){throw 'External native QA provider failed'}
       - name: Actual Windows Electron and output before one final packaging
         id: gui
+        timeout-minutes: 15
         run: |
           node ../qa-controller/scripts/qa/desk1516-gui.mjs
           if($LASTEXITCODE){throw 'Windows UI/output regression'}
