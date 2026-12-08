@@ -1,0 +1,4 @@
+import{build}from'vite';import{resolve,join}from'node:path';import{readFile}from'node:fs/promises';
+if(process.platform!=='win32'||process.env.RUNNER_ENVIRONMENT!=='github-hosted')throw Error('Owned Windows runner required');
+await build({configFile:false,logLevel:'error',plugins:[{name:'desk1516-native-qa',enforce:'pre',resolveId(source,importer){if(importer?.split(String.fromCharCode(92)).join('/').endsWith('/school05/server/provider.ts')&&source==='./local-db.js')return resolve('../qa-controller/scripts/qa/desk1516-native-pg.ts');}}],build:{ssr:'school-workspace/school05/server/provider.ts',outDir:'build/school05-qa',emptyOutDir:true,rollupOptions:{output:{entryFileNames:'provider.mjs'}}}});
+const s=await readFile('build/school05-qa/provider.mjs','utf8');if(!s.includes('DESK1516_NATIVE_POSTGRES_ONLY')&&!s.includes('Synthetic native PostgreSQL configuration rejected'))throw Error('Native provider substitution missing');

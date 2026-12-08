@@ -10,9 +10,9 @@ concurrency:
   group: desk1516-windows
   cancel-in-progress: true
 jobs:
-  toolchain:
+  windows-product-output:
     runs-on: windows-2025
-    timeout-minutes: 15
+    timeout-minutes: 55
     defaults:
       run:
         shell: pwsh
@@ -36,18 +36,97 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: cache-reference/package-lock.json
-      - name: Original dependency installation using validated beta16 cache
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: qa-controller
+          persist-credentials: false
+      - name: Original SheetJS and locked dependencies
         run: |
           npm ci
-          if($LASTEXITCODE){throw 'Original locked dependency installation failed'}
-          node -e "const fs=require('fs'),a=JSON.parse(fs.readFileSync('package-lock.json')),b=JSON.parse(fs.readFileSync('../cache-reference/package-lock.json')),x=a.packages['node_modules/xlsx'],y=b.packages['node_modules/xlsx'];if(x.version!=='0.20.3'||x.integrity!==y.integrity||x.resolved!=='https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz'||require('xlsx/package.json').version!=='0.20.3')throw Error('SheetJS provenance mismatch');console.log(JSON.stringify({source:'46c15ae92d54fc7c32ae2d1b2b740dcd109aa125',sheetJs:x.version,integrity:x.integrity,lockUnchanged:true}));"
-          if($LASTEXITCODE){throw 'SheetJS proof failed'}
-      - name: Read-only Windows native PostgreSQL and package contract inventory
+          if($LASTEXITCODE){throw 'Original dependency install failed'}
+          node -e "const fs=require('fs'),a=JSON.parse(fs.readFileSync('package-lock.json')),b=JSON.parse(fs.readFileSync('../cache-reference/package-lock.json')),x=a.packages['node_modules/xlsx'],y=b.packages['node_modules/xlsx'];if(x.version!=='0.20.3'||x.integrity!==y.integrity||x.resolved!=='https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz'||require('xlsx').version!=='0.20.3')throw Error('SheetJS provenance');console.log(JSON.stringify({version:x.version,integrity:x.integrity,originalLock:true}));"
+          if($LASTEXITCODE){throw 'SheetJS verification failed'}
+          if(Test-Path ../qa-controller/node_modules){throw 'Existing QA dependencies preserved'}
+          New-Item -ItemType Junction ../qa-controller/node_modules -Target (Resolve-Path node_modules).Path|Out-Null
+      - name: Guardian and original native inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: pwsh -NoProfile -File ../qa-controller/scripts/qa/desk1516-prepare.ps1
+      - name: Exact product Source full Electron build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          $pg=@(Get-ChildItem 'C:\Program Files\PostgreSQL\*\bin\psql.exe' -ErrorAction SilentlyContinue)
-          foreach($p in $pg){& $p.FullName --version}
-          if(!$pg.Count){throw 'Native PostgreSQL unavailable'}
-          git diff --exit-code a4166ede8be4e88d396350774891778ab0877c59 HEAD -- tools src-tauri scripts/electron-p0/build-finance.mjs scripts/electron-p0/build-excel.mjs scripts/electron-p0/build-chatgpt.mjs scripts/electron-p0/build-record.mjs scripts/electron-p0/build-official-document.mjs
-          if($LASTEXITCODE){throw 'Native source reuse requires new review'}
+          if((git rev-parse HEAD).Trim() -cne '46c15ae92d54fc7c32ae2d1b2b740dcd109aa125'){throw 'Product source mismatch'}
           git diff --check
-          if($LASTEXITCODE){throw 'Source whitespace error'}
+          if($LASTEXITCODE){throw 'Diff check failed'}
+          npm run electron:p0:build
+          if($LASTEXITCODE){throw 'Electron build failed'}
+          if(git status --porcelain){throw 'Dirty product checkout'}
+          foreach($p in Get-ChildItem ../qa-controller/scripts/qa/desk1516-*.mjs){node --check $p.FullName;if($LASTEXITCODE){throw 'QA syntax failed'}}
+      - name: Owned Windows PostgreSQL cumulative bootstrap for GUI only
+        id: db
+        run: |
+          pwsh -NoProfile -File ../qa-controller/scripts/qa/desk1516-pg.ps1 -Action Start
+          if($LASTEXITCODE){throw 'Native PostgreSQL startup failed'}
+          python ../qa-controller/scripts/qa/desk1516-db.py
+          if($LASTEXITCODE){throw 'Cumulative UI fixture failed'}
+          node ../qa-controller/scripts/qa/desk1516-provider.mjs
+          if($LASTEXITCODE){throw 'External native QA provider failed'}
+      - name: Actual Windows Electron and output before one final packaging
+        id: gui
+        run: |
+          node ../qa-controller/scripts/qa/desk1516-gui.mjs
+          if($LASTEXITCODE){throw 'Windows UI/output regression'}
+      - name: One NSIS and Portable follow-up candidate set
+        if: ${{ !cancelled() && steps.gui.outcome == 'success' }}
+        id: package
+        run: |
+          npx --no-install electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
+          if($LASTEXITCODE){throw 'Follow-up candidate packaging failed'}
+          node ../qa-controller/scripts/qa/desk1516-packaged.mjs
+          if($LASTEXITCODE){throw 'Packaged CLOSED gate/resource QA failed'}
+          $env:RC_PRODUCT_SHA='46c15ae92d54fc7c32ae2d1b2b740dcd109aa125'
+          $env:FINAL03_PORTABLE=(Get-ChildItem release-electron-p0 -File -Filter '*win-x64.exe'|Where-Object Name -NotLike '*Setup*').FullName
+          node scripts/release/beta16-final03-portable.mjs
+          if($LASTEXITCODE){throw 'Portable wrapper normal termination failed'}
+      - name: Encrypt follow-up candidates only; no Release/feed changes
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $dir=Join-Path $env:TD2_ROOT 'encrypted'
+          New-Item -ItemType Directory $dir|Out-Null
+          $files=@(Get-ChildItem release-electron-p0 -File -Filter '*.exe')
+          if($files.Count -ne 2){throw 'Candidate pair required'}
+          $zip=Join-Path $env:RC_PRIVATE 'desk1516-candidates.zip'
+          Compress-Archive -LiteralPath $files.FullName -DestinationPath $zip
+          node scripts/qa/google-oauth-product-final-01.mjs seal $zip "$dir/candidates.zip.bogc"
+          if($LASTEXITCODE){throw 'Encryption failed'}
+          $rows=@($files|ForEach-Object{@{file=$_.Name;bytes=$_.Length;sha256=(Get-FileHash $_.FullName).Hash;authenticode=[string](Get-AuthenticodeSignature $_.FullName).Status}})
+          @{sourceSha='46c15ae92d54fc7c32ae2d1b2b740dcd109aa125';controllerSha=$env:GITHUB_SHA;track='DESK15/16 separate follow-up';files=$rows;zipSha256=(Get-FileHash $zip).Hash;cipherSha256=(Get-FileHash "$dir/candidates.zip.bogc").Hash;public=$false}|ConvertTo-Json -Depth 6|Set-Content "$dir/CANDIDATES.json"
+          Copy-Item "$dir/CANDIDATES.json" "$env:TD2_EVIDENCE_ROOT/CANDIDATES.json"
+          Get-Content "$dir/CANDIDATES.json" -Raw|Write-Output
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: DESK15-16-encrypted-${{ github.run_id }}
+          path: ${{ runner.temp }}/desk1516-${{ github.run_id }}/encrypted/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Stop only owned local database
+        if: always() && env.SCHOOL05_PG_DATA != ''
+        run: pwsh -NoProfile -File ../qa-controller/scripts/qa/desk1516-pg.ps1 -Action Stop
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: DESK15-16-windows-output-evidence-${{ github.run_id }}
+          path: ${{ runner.temp }}/desk1516-${{ github.run_id }}/evidence/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Remove this run private synthetic profiles only
+        if: always()
+        run: |
+          if($env:RC_PRIVATE -and (Test-Path $env:RC_PRIVATE)){Remove-Item -LiteralPath $env:RC_PRIVATE -Recurse -Force}
