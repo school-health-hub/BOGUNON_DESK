@@ -46,7 +46,7 @@ foreach($cli in @('my-finance-cli','purchase-excel-cli','official-document-cli',
 git config --local core.autocrlf input
 git config --local core.eol lf
 'src-tauri/src/record_helper_import/** text eol=lf'|Add-Content .git/info/attributes
-node -e "const cp=require('child_process'),fs=require('fs');for(const p of cp.execFileSync('git',['ls-files','src-tauri/src/record_helper_import'],{encoding:'utf8'}).trim().split(/\\r?\\n/))fs.writeFileSync(p,cp.execFileSync('git',['show','HEAD:'+p]));"
+node -e "const cp=require('child_process'),fs=require('fs');for(const p of cp.execFileSync('git',['ls-files','src-tauri/src/record_helper_import'],{encoding:'utf8'}).trim().split(/\r?\n/))fs.writeFileSync(p,cp.execFileSync('git',['show','HEAD:'+p]));"
 if($LASTEXITCODE){throw 'Canonical source checkout failed'}
 git add --renormalize -- src-tauri/src/record_helper_import
 git diff --cached --exit-code HEAD
