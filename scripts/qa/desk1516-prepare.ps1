@@ -9,6 +9,7 @@ $acl=[Security.AccessControl.DirectorySecurity]::new();$acl.SetAccessRuleProtect
 foreach($sid in @([Security.Principal.WindowsIdentity]::GetCurrent().User.Value,'S-1-5-18','S-1-5-32-544')){$acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]$sid,'FullControl','ContainerInherit,ObjectInherit','None','Allow'))};Set-Acl $private $acl
 "RC_PRIVATE=$private" >> $env:GITHUB_ENV
 "RC_EVIDENCE=$evidence" >> $env:GITHUB_ENV
+$env:RC_PRIVATE=$private;$env:RC_EVIDENCE=$evidence
 $zip=Join-Path $private 'envelope.zip'
 gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16036970724/zip > $zip
 if($LASTEXITCODE -or (Get-FileHash $zip).Hash -ine '62e19135e676a7bf8d3b8de3d8dbc47f0c1e38294aac04ba0e6a2924656446ba'){throw 'Approved envelope mismatch'}
