@@ -69,7 +69,7 @@ jobs:
       - name: Owned Windows PostgreSQL cumulative bootstrap for GUI only
         id: db
         run: |
-          pwsh -NoProfile -File ../qa-controller/scripts/qa/desk1516-pg.ps1 -Action Start
+          . ../qa-controller/scripts/qa/desk1516-pg.ps1 -Action Start
           if($LASTEXITCODE){throw 'Native PostgreSQL startup failed'}
           python ../qa-controller/scripts/qa/desk1516-db.py
           if($LASTEXITCODE){throw 'Cumulative UI fixture failed'}
