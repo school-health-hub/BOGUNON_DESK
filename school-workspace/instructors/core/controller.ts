@@ -2,7 +2,7 @@ import {calculateHealthSupportInstructorManager} from './domain.js';
 import type {SchoolState} from '../../school02/core/types.js';
 import {parseHealthSupportInstructorInput,parseHealthSupportMonthlySettlementInput,parseHealthSupportReplacementInput,parseHealthSupportWorkLogMutation} from './validation.js';
 import {monthValue,uuid,teacher,type Action,type Board,type Bridge,type State} from './types.js';
-export interface Port {school():Promise<SchoolState>;call(name:'ws_v1_instructor_read'|'ws_v1_instructor_write'|'ws_v2_instructor_replace'|'ws_v2_settlement_save'|'ws_v2_budget_correct',input:Record<string,unknown>,signal:AbortSignal):Promise<unknown>}
+export interface Port {school():Promise<SchoolState>;call(name:'ws_v1_instructor_read'|'ws_v1_instructor_write'|'ws_v2_instructor_read'|'ws_v2_instructor_replace'|'ws_v2_settlement_save'|'ws_v2_budget_correct',input:Record<string,unknown>,signal:AbortSignal):Promise<unknown>}
 /** No independent auth. Every call refreshes the existing approved-school scope. */
 export class InstructorController implements Bridge {
  private generation=0;private abort=new AbortController();private busy=-1;
@@ -34,9 +34,10 @@ export class InstructorController implements Bridge {
     else if(action==='budget'){const value=payload as {id:string;startDate:string;endDate:string;totalBudget:number;confirmOutside?:boolean};await this.port.call('ws_v2_budget_correct',{p_school_id:input.school,p_period:value.id,p_start:value.startDate,p_end:value.endDate,p_total:value.totalBudget,p_confirm_outside:value.confirmOutside===true,p_expected_version:input.version,p_request_id:input.request_id},signal);}
     else await this.port.call('ws_v1_instructor_write',{p_school_id:input.school,p_kind:action,p_payload:payload,p_expected_version:input.version,p_request_id:input.request_id},signal);fresh();
    }
-   const board=await this.port.call('ws_v1_instructor_read',{p_school_id:input.school,p_month:month},signal) as Board;fresh();
-   if(!board||board.school!==input.school||board.month!==month||board.role!==scope.workspace.context?.role||!Number.isSafeInteger(board.version)||board.version<0||typeof board.name!=='string'||board.name.length>120||!Array.isArray(board.logs)||board.logs.length>5000||!Array.isArray(board.schedule)||board.schedule.length>5000||Object.keys(board).some(k=>!['school','month','role','version','name','instructor','instructors','budgetPeriod','settlements','logs','schedule'].includes(k)))throw Error('response');
-   if(teacher(board.role)){if(board.instructor){parseHealthSupportInstructorInput(board.instructor);if(!uuid(board.instructor.id))throw Error('response');}for(const r of board.logs){parseHealthSupportWorkLogMutation(r);if(!uuid(r.id))throw Error('response');}}else if(board.instructor!==null||board.logs.length||board.instructors?.length||board.settlements?.length||board.budgetPeriod)throw Error('response');
+   if(input.budgetPeriodId!==undefined&&!uuid(input.budgetPeriodId))throw Error('input');
+   const board=await this.port.call('ws_v2_instructor_read',{p_school_id:input.school,p_month:month,p_budget_period_id:input.budgetPeriodId??null},signal) as Board;fresh();
+   if(!board||board.school!==input.school||board.month!==month||board.role!==scope.workspace.context?.role||!Number.isSafeInteger(board.version)||board.version<0||typeof board.name!=='string'||board.name.length>120||!Array.isArray(board.logs)||board.logs.length>5000||!Array.isArray(board.schedule)||board.schedule.length>5000||Object.keys(board).some(k=>!['school','month','role','version','name','instructor','instructors','budgetPeriod','budgetPeriods','settlements','logs','schedule'].includes(k)))throw Error('response');
+   if(teacher(board.role)){if(board.instructor){parseHealthSupportInstructorInput(board.instructor);if(!uuid(board.instructor.id))throw Error('response');}for(const r of board.logs){parseHealthSupportWorkLogMutation(r);if(!uuid(r.id))throw Error('response');}}else if(board.instructor!==null||board.logs.length||board.instructors?.length||board.settlements?.length||board.budgetPeriod||board.budgetPeriods?.length)throw Error('response');
    for(const r of board.schedule)if(!uuid(r.id)||Object.keys(r).some(k=>!['id','date','startTime','endTime','hours'].includes(k)))throw Error('response');
    // Match JavaScript toFixed rounding in the original, including 1.005-hour boundaries.
    // The read-only server projection contains times only, never private settings or notes.

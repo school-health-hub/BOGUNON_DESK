@@ -9,6 +9,7 @@ describe("DESK-16 Cloud C settlement handoff", () => {
     expect(sql).toContain("ON DELETE RESTRICT");
     expect(sql).toContain("FORCE ROW LEVEL SECURITY");
     expect(sql).toContain("lock_settlement_period_v2");
+    expect(sql).toContain("ws_v2_instructor_read");
   });
   it("blocks inclusive overlap and makes replacement a single transaction", () => {
     expect(sql).toContain("daterange(contract_start,contract_end,'[]') WITH &&");
