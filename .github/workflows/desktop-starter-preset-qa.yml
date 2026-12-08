@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   windows-product-output:
+    if: ${{ !contains(github.event.head_commit.message, '[pdf-evidence]') }}
     runs-on: windows-2025
     timeout-minutes: 55
     defaults:
@@ -122,3 +123,63 @@ jobs:
         if: always()
         run: |
           if($env:RC_PRIVATE -and (Test-Path $env:RC_PRIVATE)){Remove-Item -LiteralPath $env:RC_PRIVATE -Recurse -Force}
+
+  windows-pdf-evidence:
+    if: ${{ contains(github.event.head_commit.message, '[pdf-evidence]') }}
+    runs-on: windows-2025
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: product
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2264a8d9f1c429d3fe4c8d6cce1de0f4a29427ce
+          path: product
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: qa-controller
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: product/package-lock.json
+      - name: Existing locked viewer tools only; no product build or QA replay
+        run: |
+          npm ci
+          if($LASTEXITCODE){throw 'Locked tools unavailable'}
+          New-Item -ItemType Junction ../qa-controller/node_modules -Target (Resolve-Path node_modules).Path|Out-Null
+      - name: Read unchanged PDF evidence and capture every generated page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if(([double](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 4){throw 'Guardian below 4GiB'}
+          $root=Join-Path $env:RUNNER_TEMP ('desk1516-pdf-'+$env:GITHUB_RUN_ID)
+          if(Test-Path $root){throw 'Existing evidence preserved'}
+          $private=Join-Path $root 'private';$out=Join-Path $root 'evidence'
+          New-Item -ItemType Directory $private,$out|Out-Null
+          $acl=[Security.AccessControl.DirectorySecurity]::new();$acl.SetAccessRuleProtection($true,$false)
+          foreach($sid in @([Security.Principal.WindowsIdentity]::GetCurrent().User.Value,'S-1-5-18','S-1-5-32-544')){$acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]$sid,'FullControl','ContainerInherit,ObjectInherit','None','Allow'))};Set-Acl $private $acl
+          $zip=Join-Path $private 'evidence.zip'
+          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16130701360/zip > $zip
+          if($LASTEXITCODE -or (Get-FileHash $zip).Hash -ine '37225c6a59a21b9df0c4b656e8e93d8722939a67c90db0705655f8a1232f7030'){throw 'Evidence archive mismatch'}
+          Expand-Archive $zip (Join-Path $private 'archive')
+          $env:PDF_PRIVATE=$private;$env:PDF_OUTPUT=$out;$env:PDF_ARCHIVE=Join-Path $private 'archive'
+          "PDF_PRIVATE=$private" >> $env:GITHUB_ENV
+          node ../qa-controller/scripts/qa/desk1516-pdf-view.mjs
+          if($LASTEXITCODE){throw 'PDF viewer environment did not produce reviewable pages'}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: DESK15-16-pdf-page-evidence-${{ github.run_id }}
+          path: ${{ runner.temp }}/desk1516-pdf-${{ github.run_id }}/evidence/
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Remove only this output-viewer private profile
+        if: always()
+        run: |
+          if($env:PDF_PRIVATE -and (Test-Path $env:PDF_PRIVATE)){Remove-Item -LiteralPath $env:PDF_PRIVATE -Recurse -Force}
