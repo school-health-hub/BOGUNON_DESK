@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 46c15ae92d54fc7c32ae2d1b2b740dcd109aa125
+          ref: 06e612ffbcbfb1eb2e4699c717cf3c2543afa02c
           path: product
           fetch-depth: 0
           persist-credentials: false
@@ -59,11 +59,13 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          if((git rev-parse HEAD).Trim() -cne '46c15ae92d54fc7c32ae2d1b2b740dcd109aa125'){throw 'Product source mismatch'}
+          if((git rev-parse HEAD).Trim() -cne '06e612ffbcbfb1eb2e4699c717cf3c2543afa02c'){throw 'Product source mismatch'}
           git diff --check
           if($LASTEXITCODE){throw 'Diff check failed'}
           npm run electron:p0:build
           if($LASTEXITCODE){throw 'Electron build failed'}
+          npx --no-install vitest run school-workspace/instructors/tests/ui.test.tsx school-workspace/instructors/tests/preview-layers.test.tsx --no-file-parallelism --maxWorkers=1
+          if($LASTEXITCODE){throw 'Changed Instructor UI regression failed'}
           if(git status --porcelain){throw 'Dirty product checkout'}
           foreach($p in Get-ChildItem ../qa-controller/scripts/qa/desk1516-*.mjs){node --check $p.FullName;if($LASTEXITCODE){throw 'QA syntax failed'}}
       - name: Owned Windows PostgreSQL cumulative bootstrap for GUI only
@@ -88,7 +90,7 @@ jobs:
           if($LASTEXITCODE){throw 'Follow-up candidate packaging failed'}
           node ../qa-controller/scripts/qa/desk1516-packaged.mjs
           if($LASTEXITCODE){throw 'Packaged CLOSED gate/resource QA failed'}
-          $env:RC_PRODUCT_SHA='46c15ae92d54fc7c32ae2d1b2b740dcd109aa125'
+          $env:RC_PRODUCT_SHA='06e612ffbcbfb1eb2e4699c717cf3c2543afa02c'
           $env:FINAL03_PORTABLE=(Get-ChildItem release-electron-p0 -File -Filter '*win-x64.exe'|Where-Object Name -NotLike '*Setup*').FullName
           node scripts/release/beta16-final03-portable.mjs
           if($LASTEXITCODE){throw 'Portable wrapper normal termination failed'}
@@ -106,7 +108,7 @@ jobs:
           node scripts/qa/google-oauth-product-final-01.mjs seal $zip "$dir/candidates.zip.bogc"
           if($LASTEXITCODE){throw 'Encryption failed'}
           $rows=@($files|ForEach-Object{@{file=$_.Name;bytes=$_.Length;sha256=(Get-FileHash $_.FullName).Hash;authenticode=[string](Get-AuthenticodeSignature $_.FullName).Status}})
-          @{sourceSha='46c15ae92d54fc7c32ae2d1b2b740dcd109aa125';controllerSha=$env:GITHUB_SHA;track='DESK15/16 separate follow-up';files=$rows;zipSha256=(Get-FileHash $zip).Hash;cipherSha256=(Get-FileHash "$dir/candidates.zip.bogc").Hash;public=$false}|ConvertTo-Json -Depth 6|Set-Content "$dir/CANDIDATES.json"
+          @{sourceSha='06e612ffbcbfb1eb2e4699c717cf3c2543afa02c';controllerSha=$env:GITHUB_SHA;track='DESK15/16 separate follow-up';files=$rows;zipSha256=(Get-FileHash $zip).Hash;cipherSha256=(Get-FileHash "$dir/candidates.zip.bogc").Hash;public=$false}|ConvertTo-Json -Depth 6|Set-Content "$dir/CANDIDATES.json"
           Copy-Item "$dir/CANDIDATES.json" "$env:TD2_EVIDENCE_ROOT/CANDIDATES.json"
           Get-Content "$dir/CANDIDATES.json" -Raw|Write-Output
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
