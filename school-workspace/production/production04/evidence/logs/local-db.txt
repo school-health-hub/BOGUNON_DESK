@@ -1,0 +1,54 @@
+PASS final non-super metadata preflight is executable
+PASS mid-install failure rolls back all new objects
+PASS cumulative non-super CLOSED install including legacy projection
+PASS final CLOSED postflight is executable
+PASS migration keeps JSON and does not auto-confirm history
+PASS migration replay fails without data loss
+PASS CLOSED public execution is denied
+PASS all core54 plus new RPCs default CLOSED
+PASS legacy work logs retain IDs values and teacher-only notes
+PASS first empty school registers budget and instructor through real RPC
+PASS teacher settings edits use same v2 read source
+PASS work log create appears in v2 read
+PASS saved row visible to teacher
+PASS work log correction updates same source
+PASS import uses v2 and preserves existing work logs
+PASS log delete uses same source
+PASS legacy JSON write compatibility cannot fork authoritative data
+PASS same-school assistant starts unlinked and receives no schedules or identity
+PASS teacher links school member code and epoch to instructor
+PASS linked assistant receives own time fields only
+PASS assistant cannot write or fetch financial revisions
+PASS cross-school read and write denied
+PASS pending and expired members denied
+PASS assistant may not select financial budget identifiers
+PASS receipt replay and changed payload/version guards
+PASS actual persisted payments equal 2534080, balance9569920, rate20.9
+PASS partial component payment and immutable correction history
+PASS full payment restored only by explicit ledger correction
+PASS replacement preserves previous instructor and ledger
+PASS assistant replacement never inherits another instructor schedule
+PASS overlap fails atomically without version increment
+PASS work logs outside contract denied
+PASS batch import failure rolls back earlier rows and school version
+PASS legacy archive unchanged and personal table rows unchanged
+PASS contract correction and extension round-trip through v2
+PASS confirmed instructor name snapshot survives later settings edits
+PASS same month sequential instructors remain separate
+PASS independent second budget preserves prior records
+PASS suspended assistant denied immediately
+PASS new membership epoch cannot inherit previous instructor binding
+PASS revoked assistant denied with old token
+PASS audit and receipts committed together for successful commands
+PASS all new tables FORCE RLS and RPC definers NOBYPASS runtime
+PASS anonymous and raw authenticated table access denied
+PASS server rejects forged extra fields and negative financial values
+PASS emergency gate denies all new RPCs without deleting data
+PASS exact v2 activation list works with private schema USAGE revoked
+PASS synthetic complete DB dump restores v2 tables constraints identity RLS grants
+RESTORE_CHECK policies True
+RESTORE_CHECK functions True
+RESTORE_CHECK sequence 2:true 2:true
+PASS dump restores policies functions owners and identity counter
+PASS all normalized records and legacy archive survive dump restore
+TOTAL 50 PASS

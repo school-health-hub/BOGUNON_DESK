@@ -1,25 +1,33 @@
 {
-  "source_sha": "a4166ede8be4e88d396350774891778ab0877c59",
   "project_ref": "xxownwxxajzrviuvvfiu",
-  "status": "REVIEW_ONLY_CLOSED",
+  "status": "DESK15-PRODUCTION-04_REVIEW_ONLY_CLOSED",
   "production_approved": false,
   "automatic_activation": false,
   "sequence": [
     "school-workspace/school09d0/sql/00-hosted-preflight-select.sql",
+    "school-workspace/production/production04/sql/00-preflight-select.sql",
     "school-workspace/school09d0/sql/01-install-closed-candidate.sql",
     "school-workspace/school09d0/sql/02-postflight-select.sql",
     "school-workspace/hosted-h1/sql/01-instructor-addon-closed.sql",
-    "school-workspace/admin-mfa/closed-candidate.sql"
+    "school-workspace/production/production04/sql/02-instructor-v2-closed.sql",
+    "school-workspace/admin-mfa/closed-candidate.sql",
+    "school-workspace/production/serverless-sql/bff-closed-candidate.sql",
+    "school-workspace/production/production04/sql/05-postflight-select.sql"
   ],
   "recovery_only": [
     "school-workspace/school09d0/sql/03-emergency-close.sql",
-    "school-workspace/hosted-h1/sql/02-emergency-close-addon.sql"
+    "school-workspace/hosted-h1/sql/02-emergency-close-addon.sql",
+    "school-workspace/production/production04/sql/03-emergency-close-v2.sql"
   ],
   "mfa_activation": "CLOSED until trusted verifier identity/provisioning and real session proof approved",
   "files": [
     {
       "path": "school-workspace/school09d0/sql/00-hosted-preflight-select.sql",
       "sha256": "be541aaa486d4dae5074a721e069898abe7216d74fb1642534588b9fc381e426"
+    },
+    {
+      "path": "school-workspace/production/production04/sql/00-preflight-select.sql",
+      "sha256": "909a12c109d488703dee5a76329ccb8c5ff0f7de88d902f25dd7cad374addce7"
     },
     {
       "path": "school-workspace/school09d0/sql/01-install-closed-candidate.sql",
@@ -30,20 +38,51 @@
       "sha256": "db2a72022e8fc8d74efc0222fb41e3f92ba5db6dc6427038efd5a260c157e290"
     },
     {
-      "path": "school-workspace/school09d0/sql/03-emergency-close.sql",
-      "sha256": "35c9cc7517d6f86dc4ab0a46a848dbc8d8dddd95c8847082bf8e14ba688b580c"
-    },
-    {
       "path": "school-workspace/hosted-h1/sql/01-instructor-addon-closed.sql",
       "sha256": "5391cf78bacc5d4fca3a9584f6c073b416dbbf7b92203f297aaff7df47285bb0"
+    },
+    {
+      "path": "school-workspace/production/production04/sql/02-instructor-v2-closed.sql",
+      "sha256": "33e5dbdea917e5e05468d4acb677977162763f4f5ad75d6dc1c8a83879a7f96c"
+    },
+    {
+      "path": "school-workspace/admin-mfa/closed-candidate.sql",
+      "sha256": "8a4854cc2fc377d79aeb1ad075c13507c97abd4c5cfbf57c89d4c3020950a38f"
+    },
+    {
+      "path": "school-workspace/production/serverless-sql/bff-closed-candidate.sql",
+      "sha256": "a37f95c19842829b98c6c4ce09fe3782d2277337a7a4e6d144935df3cff0a811"
+    },
+    {
+      "path": "school-workspace/production/production04/sql/05-postflight-select.sql",
+      "sha256": "d8f24c2b1e1e4ec2c774d856ec2da87309033230966fd2fb4e8bd58f1a13d1ff"
+    },
+    {
+      "path": "school-workspace/school09d0/sql/03-emergency-close.sql",
+      "sha256": "35c9cc7517d6f86dc4ab0a46a848dbc8d8dddd95c8847082bf8e14ba688b580c"
     },
     {
       "path": "school-workspace/hosted-h1/sql/02-emergency-close-addon.sql",
       "sha256": "1fab06b2addccf71179b36290cbc620acfca80083fbe22138a6f9955f91d0674"
     },
     {
-      "path": "school-workspace/admin-mfa/closed-candidate.sql",
-      "sha256": "8a4854cc2fc377d79aeb1ad075c13507c97abd4c5cfbf57c89d4c3020950a38f"
+      "path": "school-workspace/production/production04/sql/03-emergency-close-v2.sql",
+      "sha256": "0564e8e5db6705a15eabe7845257e4026e60312e264465200e557ec5834def60"
+    },
+    {
+      "path": "school-workspace/production/production04/sql/04-activation-review-only.sql",
+      "sha256": "576ba6ab8193033af66de0a930227b739b51058490fa478c91643248b467b1ec"
     }
-  ]
+  ],
+  "integration_parents": {
+    "CloudC": "77567d8c9c9f636bdde97af5ed542ffb54697036",
+    "CloudA": "786f18f3f95edcbabb1e0efbe1c5ca638cc00ead"
+  },
+  "activation_review_only": [
+    "school-workspace/production/production04/sql/04-activation-review-only.sql"
+  ],
+  "legacy_instructor_rpc": "v1 public CLOSED; compatibility implementation forwards v2; do not activate",
+  "new_instructor_rpc_count": 6,
+  "product_base_sha": "a4166ede8be4e88d396350774891778ab0877c59",
+  "source_commit": "The Git commit carrying this lock; exact SHA is recorded in the handoff ZIP SOURCE.json"
 }

@@ -1,0 +1,620 @@
+[
+  {
+    "acl": [
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "DELETE"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "INSERT"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "MAINTAIN"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "REFERENCES"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "SELECT"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "TRIGGER"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "TRUNCATE"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "UPDATE"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "DELETE"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "INSERT"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "SELECT"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "UPDATE"
+      }
+    ],
+    "rls": true,
+    "force": true,
+    "table": "work_logs_v2"
+  },
+  {
+    "acl": [
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "DELETE"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "INSERT"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "MAINTAIN"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "REFERENCES"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "SELECT"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "TRIGGER"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "TRUNCATE"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "UPDATE"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "INSERT"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "SELECT"
+      }
+    ],
+    "rls": true,
+    "force": true,
+    "table": "settlement_revisions"
+  },
+  {
+    "acl": [
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "DELETE"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "INSERT"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "MAINTAIN"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "REFERENCES"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "SELECT"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "TRIGGER"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "TRUNCATE"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "UPDATE"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "INSERT"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "SELECT"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "UPDATE"
+      }
+    ],
+    "rls": true,
+    "force": true,
+    "table": "budget_periods"
+  },
+  {
+    "acl": [
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "DELETE"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "INSERT"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "MAINTAIN"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "REFERENCES"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "SELECT"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "TRIGGER"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "TRUNCATE"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "UPDATE"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "INSERT"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "SELECT"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "UPDATE"
+      }
+    ],
+    "rls": true,
+    "force": true,
+    "table": "instructor_accounts"
+  },
+  {
+    "acl": [
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "DELETE"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "INSERT"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "MAINTAIN"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "REFERENCES"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "SELECT"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "TRIGGER"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "TRUNCATE"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "UPDATE"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "INSERT"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "SELECT"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "UPDATE"
+      }
+    ],
+    "rls": true,
+    "force": true,
+    "table": "instructor_schedules"
+  },
+  {
+    "acl": [
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "DELETE"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "INSERT"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "MAINTAIN"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "REFERENCES"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "SELECT"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "TRIGGER"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "TRUNCATE"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "UPDATE"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "INSERT"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "SELECT"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "UPDATE"
+      }
+    ],
+    "rls": true,
+    "force": true,
+    "table": "instructors_v2"
+  },
+  {
+    "acl": [
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "DELETE"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "INSERT"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "MAINTAIN"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "REFERENCES"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "SELECT"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "TRIGGER"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "TRUNCATE"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "UPDATE"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "INSERT"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "SELECT"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "UPDATE"
+      }
+    ],
+    "rls": true,
+    "force": true,
+    "table": "monthly_settlements"
+  },
+  {
+    "acl": [
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "SELECT"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "UPDATE"
+      },
+      {
+        "role": "ws_owner",
+        "grantable": false,
+        "privilege": "USAGE"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "SELECT"
+      },
+      {
+        "role": "ws_runtime",
+        "grantable": false,
+        "privilege": "USAGE"
+      }
+    ],
+    "rls": false,
+    "force": false,
+    "table": "settlement_revisions_id_seq"
+  },
+  {
+    "def": "CHECK ((contract_start <= contract_end))",
+    "constraint": "instructors_v2_check"
+  },
+  {
+    "def": "CHECK ((employer_insurance >= (0)::numeric))",
+    "constraint": "monthly_settlements_employer_insurance_check"
+  },
+  {
+    "def": "CHECK ((EXTRACT(day FROM settlement_month) = (1)::numeric))",
+    "constraint": "monthly_settlements_settlement_month_check"
+  },
+  {
+    "def": "CHECK ((hourly_rate >= (0)::numeric))",
+    "constraint": "monthly_settlements_hourly_rate_check"
+  },
+  {
+    "def": "CHECK (((hours >= (0)::numeric) AND (hours <= (744)::numeric)))",
+    "constraint": "monthly_settlements_hours_check"
+  },
+  {
+    "def": "CHECK (((insurance_paid_on IS NULL) OR (employer_insurance > (0)::numeric)))",
+    "constraint": "monthly_settlements_check1"
+  },
+  {
+    "def": "CHECK (((jsonb_typeof(logs) = 'array'::text) AND (jsonb_array_length(logs) <= 5000)))",
+    "constraint": "instructor_schedules_logs_check"
+  },
+  {
+    "def": "CHECK ((jsonb_typeof(settings) = 'object'::text))",
+    "constraint": "instructor_schedules_settings_check"
+  },
+  {
+    "def": "CHECK (((length(btrim(name)) >= 1) AND (length(btrim(name)) <= 120)))",
+    "constraint": "instructors_v2_name_check"
+  },
+  {
+    "def": "CHECK (((length(btrim(subject)) >= 1) AND (length(btrim(subject)) <= 160)))",
+    "constraint": "instructors_v2_subject_check"
+  },
+  {
+    "def": "CHECK ((length(note) <= 2000))",
+    "constraint": "monthly_settlements_note_check"
+  },
+  {
+    "def": "CHECK ((length(note) <= 2000))",
+    "constraint": "work_logs_v2_note_check"
+  },
+  {
+    "def": "CHECK ((start_date <= end_date))",
+    "constraint": "budget_periods_check"
+  },
+  {
+    "def": "CHECK ((start_time < end_time))",
+    "constraint": "work_logs_v2_check"
+  },
+  {
+    "def": "CHECK ((total_budget >= (0)::numeric))",
+    "constraint": "budget_periods_total_budget_check"
+  },
+  {
+    "def": "CHECK ((version > 0))",
+    "constraint": "instructor_schedules_version_check"
+  },
+  {
+    "def": "CHECK ((wages >= (0)::numeric))",
+    "constraint": "monthly_settlements_wages_check"
+  },
+  {
+    "def": "CHECK (((wages_paid_on IS NULL) OR (wages > (0)::numeric)))",
+    "constraint": "monthly_settlements_check"
+  },
+  {
+    "def": "CHECK (((weekly_hours >= (0)::numeric) AND (weekly_hours <= (168)::numeric) AND (hourly_rate >= (0)::numeric) AND (hourly_rate <= 9999999999.99) AND (monthly_employer_insurance >= (0)::numeric) AND (monthly_employer_insurance <= 9999999999.99) AND (monthly_hour_limit > (0)::numeric) AND (monthly_hour_limit <= (744)::numeric) AND (weekly_hour_limit > (0)::numeric) AND (weekly_hour_limit <= (168)::numeric)))",
+    "constraint": "instructors_v2_check1"
+  },
+  {
+    "def": "EXCLUDE USING gist (budget_period_id WITH =, daterange(contract_start, contract_end, '[]'::text) WITH &&)",
+    "constraint": "instructors_v2_budget_period_id_daterange_excl"
+  },
+  {
+    "def": "FOREIGN KEY (school_id, budget_period_id) REFERENCES workspace_instructor.budget_periods(school_id, id)",
+    "constraint": "instructors_v2_school_id_budget_period_id_fkey"
+  },
+  {
+    "def": "FOREIGN KEY (school_id, instructor_id, budget_period_id) REFERENCES workspace_instructor.instructors_v2(school_id, id, budget_period_id) ON DELETE RESTRICT",
+    "constraint": "monthly_settlements_school_id_instructor_id_budget_period__fkey"
+  },
+  {
+    "def": "FOREIGN KEY (school_id, instructor_id) REFERENCES workspace_instructor.instructors_v2(school_id, id)",
+    "constraint": "instructor_accounts_school_id_instructor_id_fkey"
+  },
+  {
+    "def": "FOREIGN KEY (school_id, instructor_id) REFERENCES workspace_instructor.instructors_v2(school_id, id)",
+    "constraint": "work_logs_v2_school_id_instructor_id_fkey"
+  },
+  {
+    "def": "FOREIGN KEY (school_id, membership_id, epoch) REFERENCES workspace.membership_terms(school_id, membership_id, epoch)",
+    "constraint": "instructor_accounts_school_id_membership_id_epoch_fkey"
+  },
+  {
+    "def": "FOREIGN KEY (school_id) REFERENCES workspace.schools(id)",
+    "constraint": "budget_periods_school_id_fkey"
+  },
+  {
+    "def": "FOREIGN KEY (school_id) REFERENCES workspace.schools(id)",
+    "constraint": "instructor_schedules_school_id_fkey"
+  },
+  {
+    "def": "PRIMARY KEY (id)",
+    "constraint": "budget_periods_pkey"
+  },
+  {
+    "def": "PRIMARY KEY (id)",
+    "constraint": "instructors_v2_pkey"
+  },
+  {
+    "def": "PRIMARY KEY (id)",
+    "constraint": "settlement_revisions_pkey"
+  },
+  {
+    "def": "PRIMARY KEY (id)",
+    "constraint": "work_logs_v2_pkey"
+  },
+  {
+    "def": "PRIMARY KEY (school_id)",
+    "constraint": "instructor_schedules_pkey"
+  },
+  {
+    "def": "PRIMARY KEY (school_id, instructor_id, budget_period_id, settlement_month)",
+    "constraint": "monthly_settlements_pkey"
+  },
+  {
+    "def": "PRIMARY KEY (school_id, instructor_id)",
+    "constraint": "instructor_accounts_pkey"
+  },
+  {
+    "def": "UNIQUE (school_id, id, budget_period_id)",
+    "constraint": "instructors_v2_school_id_id_budget_period_id_key"
+  },
+  {
+    "def": "UNIQUE (school_id, id)",
+    "constraint": "budget_periods_school_id_id_key"
+  },
+  {
+    "def": "UNIQUE (school_id, id)",
+    "constraint": "instructors_v2_school_id_id_key"
+  },
+  {
+    "def": "UNIQUE (school_id, instructor_id, work_date, start_time, end_time)",
+    "constraint": "work_logs_v2_school_id_instructor_id_work_date_start_time_e_key"
+  }
+]

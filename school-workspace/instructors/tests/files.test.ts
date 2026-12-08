@@ -58,3 +58,9 @@ it('separate teacher/instructor stamps preserve legacy teacher file, school/prof
  expect(await life.handlers.stampRemove(event,{...req,stampRole:'instructor'})).toMatchObject({ok:true,status:'saved'});expect(await store.read(user,scoped)).toBeNull();expect(await store.read(user)).toEqual(teacher);
  expect(await life.handlers.print(event,{...req,kind:'attendance',includeStamp:true,includeInstructorStamp:true})).toMatchObject({ok:false});expect(ports.print).not.toHaveBeenCalled();
 });
+it('Main selected historical instructor controls stamp namespace and budget query',async()=>{
+ const {life,ports,store}=await rig();const old='60000000-0000-0000-0000-000000000001',current='60000000-0000-0000-0000-000000000002',period='50000000-0000-0000-0000-000000000001';
+ const lookup=vi.fn(async()=>({phase:'ready',board:{version:req.version,instructor:{id:current},instructors:[{id:old},{id:current}],logs:[]}}));ports.board=lookup;
+ const read=vi.spyOn(store,'read');expect(await life.handlers.stampRead(event,{...req,instructorId:old,budgetPeriodId:period,stampRole:'instructor'})).toMatchObject({ok:true});expect(lookup).toHaveBeenCalledWith(school,req.month,period);expect(read).toHaveBeenCalledWith(user,{school,instructor:old});
+ expect(await life.handlers.stampRead(event,{...req,instructorId:'70000000-0000-0000-0000-000000000001',stampRole:'instructor'})).toMatchObject({ok:false});
+});

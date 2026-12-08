@@ -1,0 +1,21 @@
+{
+  "cloudC": "77567d8c9c9f636bdde97af5ed542ffb54697036",
+  "cloudA": "786f18f3f95edcbabb1e0efbe1c5ca638cc00ead",
+  "frozen_product_base": "a4166ede8be4e88d396350774891778ab0877c59",
+  "core54_sql_unchanged": true,
+  "legacy_addon_sql_unchanged": true,
+  "mfa_sql_unchanged": true,
+  "bff_storage_sql_unchanged": true,
+  "cloud_a_review_sql_unchanged_excluded_from_install": true,
+  "xlsx_lock_integrity_unchanged": true,
+  "hosted_writes": false,
+  "official_homepage_changes": false,
+  "new_vercel_project_lookup": "404 in selected team; not created",
+  "paid_resources_created": false,
+  "hosted_auth_readback": "NOT VERIFIED; host excluded by published Cloud network policy",
+  "windows_real": "NOT RUN",
+  "install_lock_sha256": "71749dccfb8659c3a218363df5e1c24aabd2e17298a714ecb7d73d7318608185",
+  "v2_candidate_sha256": "33e5dbdea917e5e05468d4acb677977162763f4f5ad75d6dc1c8a83879a7f96c",
+  "local_db_final_cases": 50,
+  "browser_mock_cases": 6
+}

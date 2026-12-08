@@ -300,7 +300,7 @@ else {
   });
   const instructorFiles=createInstructorFiles(window.webContents,url,{
     authorize:school=>workspaceProduct.authorizeInstructor(school),
-    board:async(school,month)=>await workspaceProduct.instructorBoard(school,month) as {phase:string;board?:{version:number;instructor:{id:string}|null;logs:unknown[]}},
+    board:async(school,month,budgetPeriodId)=>await workspaceProduct.instructorBoard(school,month,budgetPeriodId) as {phase:string;board?:{version:number;instructor:{id:string}|null;logs:unknown[]}},
     stamp:new InstructorStampStore(join(userData,'work-data','instructor-private'),{available:process.platform==='win32'&&safeStorage.isEncryptionAvailable(),encrypt:s=>safeStorage.encryptString(s),decrypt:b=>safeStorage.decryptString(b)}),protectedRoot:userData,
     pick:async kind=>{const r=await dialog.showOpenDialog(window,{title:kind==='stamp'?'개인 도장 선택 · 로컬 보관':'근무기록 XLSX 선택',filters:kind==='stamp'?[{name:'도장 PNG/JPEG',extensions:['png','jpg','jpeg']}]:[{name:'근무기록',extensions:['xlsx']}],properties:['openFile','dontAddToRecent']});return r.canceled?undefined:r.filePaths[0];},
     save:async month=>{const r=await dialog.showSaveDialog(window,{title:'지급명세서 Excel 저장',defaultPath:`학교보건지원강사 ${month.replace('-','년 ')}월 지급명세서.xlsx`,filters:[{name:'Excel',extensions:['xlsx']}],properties:['dontAddToRecent']});return r.canceled?undefined:r.filePath;},

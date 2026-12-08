@@ -1,0 +1,38 @@
+[
+  {
+    "viewport": "390x844",
+    "role": "teacher",
+    "status": "PASS",
+    "type": "BROWSER MOCK"
+  },
+  {
+    "viewport": "390x844",
+    "role": "assistant",
+    "status": "PASS",
+    "type": "BROWSER MOCK"
+  },
+  {
+    "viewport": "900x680",
+    "role": "teacher",
+    "status": "PASS",
+    "type": "BROWSER MOCK"
+  },
+  {
+    "viewport": "900x680",
+    "role": "assistant",
+    "status": "PASS",
+    "type": "BROWSER MOCK"
+  },
+  {
+    "viewport": "980x700",
+    "role": "teacher",
+    "status": "PASS",
+    "type": "BROWSER MOCK"
+  },
+  {
+    "viewport": "980x700",
+    "role": "assistant",
+    "status": "PASS",
+    "type": "BROWSER MOCK"
+  }
+]

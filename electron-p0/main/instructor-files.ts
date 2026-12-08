@@ -5,13 +5,13 @@ import {assertSender} from './policy.js';
 import {safeParents,stampDimensions,InstructorStampStore} from './instructor-stamp.js';
 import {writeSelectedExport} from './purchase-export-storage.js';
 import type {FileResult,InstructorFilesRequest} from '../instructor-files-protocol.js';
-interface Board {version:number;instructor:{id:string}|null;logs:unknown[]}
+interface Board {version:number;instructor:{id:string}|null;instructors?:{id:string}[];logs:unknown[]}
 interface State {phase:string;board?:Board}
 const uuid=(v:unknown)=>typeof v==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(v);
 const monthValue=(v:unknown)=>{if(typeof v!=='string'||!/^\d{4}-(0[1-9]|1[0-2])$/.test(v))throw Error('input');};
 export interface InstructorFilePorts {
  authorize(school:string):Promise<{user:string;generation:number}>;
- board(school:string,month:string):Promise<State>;
+ board(school:string,month:string,budgetPeriodId?:string):Promise<State>;
  stamp:InstructorStampStore;protectedRoot:string;
  pick(kind:'stamp'|'workbook'):Promise<string|undefined>;save(month:string):Promise<string|undefined>;
  confirm(message:string):Promise<boolean>;decode(bytes:Buffer):Buffer;
@@ -30,11 +30,12 @@ export function createInstructorFiles(contents:Parameters<typeof assertSender>[1
   if(busy)return{ok:false,message:'파일 작업이 진행 중입니다.'};busy=true;
   const run=async():Promise<FileResult<unknown>>=>{try{
    assertSender(event,contents,url);if(disposed||args.length!==1)throw Error('request');const i=args[0] as InstructorFilesRequest;
-   if(!i||Object.keys(i).some(k=>!['school','month','version','kind','includeStamp','includeInstructorStamp','stampRole'].includes(k))||!uuid(i.school)||!Number.isSafeInteger(i.version))throw Error('request');monthValue(i.month);
+   if(!i||Object.keys(i).some(k=>!['school','month','version','instructorId','budgetPeriodId','kind','includeStamp','includeInstructorStamp','stampRole'].includes(k))||!uuid(i.school)||!Number.isSafeInteger(i.version))throw Error('request');monthValue(i.month);if(i.instructorId!==undefined&&!uuid(i.instructorId)||i.budgetPeriodId!==undefined&&!uuid(i.budgetPeriodId))throw Error('request');
+   const selectedBoard=async()=>{const state=await ports.board(i.school,i.month,i.budgetPeriodId);if(i.instructorId&&state.board){const selected=state.board.instructors?.find(x=>x.id===i.instructorId)??(state.board.instructor?.id===i.instructorId?state.board.instructor:undefined);if(!selected)throw Error('conflict');state.board={...state.board,instructor:selected};}return state;};
    const identity=await ports.authorize(i.school);const fresh=async()=>{assertSender(event,contents,url);const next=await ports.authorize(i.school);if(disposed||next.user!==identity.user||next.generation!==identity.generation)throw Error('stale');};
    await fresh();
    if(i.stampRole!==undefined&&!['teacher','instructor'].includes(i.stampRole))throw Error('stamp_role');
-   const instructorScope=async()=>{const s=await ports.board(i.school,i.month);await fresh();if(s.phase!=='ready'||!s.board?.instructor||s.board.version!==i.version||!uuid(s.board.instructor.id))throw Error('conflict');return{school:i.school,instructor:s.board.instructor.id};};
+   const instructorScope=async()=>{const s=await selectedBoard();await fresh();if(s.phase!=='ready'||!s.board?.instructor||s.board.version!==i.version||!uuid(s.board.instructor.id))throw Error('conflict');return{school:i.school,instructor:s.board.instructor.id};};
    const scope=action.startsWith('stamp')&&i.stampRole==='instructor'?await instructorScope():undefined;
    if(action==='stampRead'){const data=await ports.stamp.read(identity.user,scope);await fresh();return{ok:true,status:'ready',data};}
    if(action==='stampPick'){
@@ -45,7 +46,7 @@ export function createInstructorFiles(contents:Parameters<typeof assertSender>[1
     const data=await ports.stamp.save(identity.user,png,()=>{if(disposed)throw Error('closed');},scope);await fresh();return{ok:true,status:'saved',data};
    }
    if(action==='stampRemove'){if(!await wait(ports.confirm(`${scope?'현재 학교 강사':'보건교사'} 도장을 삭제할까요?`)))return{ok:true,status:'canceled'};await fresh();await ports.stamp.remove(identity.user,()=>{if(disposed)throw Error('closed');},scope);await fresh();return{ok:true,status:'saved',data:null};}
-   const state=await ports.board(i.school,i.month);await fresh();if(state.phase!=='ready'||!state.board?.instructor||state.board.version!==i.version)throw Error('conflict');const board:Board=state.board;
+   const state=await selectedBoard();await fresh();if(state.phase!=='ready'||!state.board?.instructor||state.board.version!==i.version)throw Error('conflict');const board:Board=state.board;
    if(action==='workbookPick'){const path=await wait(ports.pick('workbook'));await fresh();if(!path)return{ok:true,status:'canceled'};const bytes=await readInstructorFile(path,10*1024*1024,['.xlsx']);const data=await (ports.worker??worker)({kind:'read',bytes,input:{instructorId:board.instructor!.id,existingLogs:board.logs}},abort.signal);await fresh();return{ok:true,status:'ready',data};}
    if(action==='workbookSave'){
     const bytes=await (ports.worker??worker)<Uint8Array>({kind:'write',board,month:i.month},abort.signal);if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.length>8*1024*1024)throw Error('workbook');

@@ -1,0 +1,117 @@
+{
+  "project": "xxownwxxajzrviuvvfiu",
+  "productionApproved": false,
+  "executionPerformed": false,
+  "automaticActivation": false,
+  "stages": [
+    {
+      "path": "school-workspace/school09d0/sql/00-hosted-preflight-select.sql",
+      "requiresApproval": false,
+      "arguments": [
+        "-X",
+        "--set=ON_ERROR_STOP=1",
+        "--dbname=service=bogunon-workspace",
+        "-f",
+        "school-workspace/school09d0/sql/00-hosted-preflight-select.sql"
+      ]
+    },
+    {
+      "path": "school-workspace/production/production04/sql/00-preflight-select.sql",
+      "requiresApproval": false,
+      "arguments": [
+        "-X",
+        "--set=ON_ERROR_STOP=1",
+        "--dbname=service=bogunon-workspace",
+        "-f",
+        "school-workspace/production/production04/sql/00-preflight-select.sql"
+      ]
+    },
+    {
+      "path": "school-workspace/school09d0/sql/01-install-closed-candidate.sql",
+      "requiresApproval": true,
+      "arguments": [
+        "-X",
+        "--set=ON_ERROR_STOP=1",
+        "--dbname=service=bogunon-workspace",
+        "-c",
+        "SET bogunon.workspace_target='xxownwxxajzrviuvvfiu';SET bogunon.workspace_plan='SCHOOL-09D-0:CLOSED';",
+        "-f",
+        "school-workspace/school09d0/sql/01-install-closed-candidate.sql"
+      ]
+    },
+    {
+      "path": "school-workspace/school09d0/sql/02-postflight-select.sql",
+      "requiresApproval": false,
+      "arguments": [
+        "-X",
+        "--set=ON_ERROR_STOP=1",
+        "--dbname=service=bogunon-workspace",
+        "-f",
+        "school-workspace/school09d0/sql/02-postflight-select.sql"
+      ]
+    },
+    {
+      "path": "school-workspace/hosted-h1/sql/01-instructor-addon-closed.sql",
+      "requiresApproval": true,
+      "arguments": [
+        "-X",
+        "--set=ON_ERROR_STOP=1",
+        "--dbname=service=bogunon-workspace",
+        "-c",
+        "SET bogunon.h1_plan='REVIEW-CLOSED';",
+        "-f",
+        "school-workspace/hosted-h1/sql/01-instructor-addon-closed.sql"
+      ]
+    },
+    {
+      "path": "school-workspace/production/production04/sql/02-instructor-v2-closed.sql",
+      "requiresApproval": true,
+      "arguments": [
+        "-X",
+        "--set=ON_ERROR_STOP=1",
+        "--dbname=service=bogunon-workspace",
+        "-c",
+        "SET bogunon.desk16_plan='REVIEW-CLOSED';SET bogunon.desk16_checksum='33e5dbdea917e5e05468d4acb677977162763f4f5ad75d6dc1c8a83879a7f96c';",
+        "-f",
+        "school-workspace/production/production04/sql/02-instructor-v2-closed.sql"
+      ]
+    },
+    {
+      "path": "school-workspace/admin-mfa/closed-candidate.sql",
+      "requiresApproval": true,
+      "arguments": [
+        "-X",
+        "--set=ON_ERROR_STOP=1",
+        "--dbname=service=bogunon-workspace",
+        "-c",
+        "SET bogunon.admin_mfa_plan='REVIEW-CLOSED';",
+        "-f",
+        "school-workspace/admin-mfa/closed-candidate.sql"
+      ]
+    },
+    {
+      "path": "school-workspace/production/serverless-sql/bff-closed-candidate.sql",
+      "requiresApproval": true,
+      "arguments": [
+        "-X",
+        "--set=ON_ERROR_STOP=1",
+        "--dbname=service=bogunon-workspace",
+        "-c",
+        "SET bogunon.bff_target='xxownwxxajzrviuvvfiu';SET bogunon.bff_plan='REVIEW-CLOSED';",
+        "-f",
+        "school-workspace/production/serverless-sql/bff-closed-candidate.sql"
+      ]
+    },
+    {
+      "path": "school-workspace/production/production04/sql/05-postflight-select.sql",
+      "requiresApproval": false,
+      "arguments": [
+        "-X",
+        "--set=ON_ERROR_STOP=1",
+        "--dbname=service=bogunon-workspace",
+        "-f",
+        "school-workspace/production/production04/sql/05-postflight-select.sql"
+      ]
+    }
+  ]
+}

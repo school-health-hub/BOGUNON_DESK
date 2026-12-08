@@ -10,8 +10,6 @@ export function businessOperation(http:H1Http):BusinessOperation{return async(se
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('input');
  const {group,method,input={}}=raw as {group:string;method:string;input:Record<string,unknown>};
  if(!input||typeof input!=='object'||Array.isArray(input)||!Object.hasOwn(WORKSPACE_METHODS,group))throw Error('input');
- // Cloud A owns DESK16-INSTRUCTOR-SETTLEMENT-SYNC. Do not activate or duplicate the legacy addon.
- if(group==='instructor')return {value:{phase:'denied',notice:'근무관리 데이터 통합 준비 중입니다.'}};
  const methods=WORKSPACE_METHODS[group as keyof typeof WORKSPACE_METHODS]as Record<string,string>;
  if(!Object.hasOwn(methods,method)||['propose','accept','mfaVerify','mfaCancel','login','logout'].includes(methods[method]))throw Error('closed');
  if(group!=='school'&&(!session.schoolId||(input.school!==undefined&&input.school!==session.schoolId)))throw Error('school_context_mismatch');
@@ -27,9 +25,9 @@ export function businessOperation(http:H1Http):BusinessOperation{return async(se
   await runtime.school('state',{});
   let state:SchoolState|undefined;
   if(session.schoolId)state=await runtime.school('select',{school:session.schoolId})as SchoolState;
-  const action=methods[method],fn=runtime[group as 'school'|'tasks'|'activity'|'inventory'];if(!fn)throw Error('input');
+  const action=methods[method],fn=runtime[group as 'school'|'tasks'|'activity'|'inventory'|'instructor'];if(!fn)throw Error('input');
   // Each serverless invocation owns fresh controllers. Restore the module's own context as well.
-  if(group!=='school'&&action!=='select')await fn('select',{school:session.schoolId,...(group==='activity'&&input.month?{month:input.month}:{})});
+  if(group!=='school'&&group!=='instructor'&&action!=='select')await fn('select',{school:session.schoolId,...(group==='activity'&&input.month?{month:input.month}:{})});
   const value=await fn(action,input);
   if(expired)throw Error('session_expired');
   if(group==='school')state=value as SchoolState;

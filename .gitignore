@@ -72,3 +72,7 @@ google-calendar-product-oauth.json
 
 /build/workspace-serverless/
 /school-workspace/production/vercel/public/
+
+# Versioned synthetic DESK15-04 execution evidence (no runtime/customer logs).
+!/school-workspace/production/production04/evidence/logs/
+!/school-workspace/production/production04/evidence/logs/**

@@ -1,4 +1,5 @@
 import { calculateHealthSupportInstructorManager } from "../domain.js";
+import type { ConfirmedSettlement } from "./budget.js";
 
 type SettlementInstructor = {
   readonly id: string;
@@ -26,6 +27,7 @@ export type HealthSupportSettlementDocumentInput = {
   readonly instructor: SettlementInstructor;
   readonly month: string;
   readonly workLogs: readonly SettlementWorkLog[];
+  readonly confirmedSettlement?: ConfirmedSettlement;
 };
 
 type SettlementWarning =
@@ -123,10 +125,11 @@ export function createHealthSupportSettlementDocuments(input: HealthSupportSettl
     workLogs: instructorLogs,
   });
   const settlement = calculation.monthlySettlements.find((candidate) => candidate.instructorId === input.instructor.id && candidate.month === input.month);
-  const hours = settlement?.hours ?? 0;
-  const wages = settlement?.wages ?? 0;
-  const insurance = settlement?.insurance ?? 0;
-  const spent = settlement?.total ?? 0;
+  const snapshot = input.confirmedSettlement?.instructorId === input.instructor.id && input.confirmedSettlement.month === input.month ? input.confirmedSettlement : undefined;
+  const hours = snapshot?.hours ?? settlement?.hours ?? 0;
+  const wages = snapshot?.wages ?? settlement?.wages ?? 0;
+  const insurance = snapshot?.insurance ?? settlement?.insurance ?? 0;
+  const total = wages + insurance;
   const rows = calculation.workLogs
     .filter((log) => log.date.slice(0, 7) === input.month)
     .map((log) => ({ date: log.date, weekday: log.weekday, startTime: log.startTime, endTime: log.endTime, hours: log.hours }))
@@ -152,22 +155,22 @@ export function createHealthSupportSettlementDocuments(input: HealthSupportSettl
   return {
     settlement: {
       instructorId: input.instructor.id,
-      instructorName: input.instructor.name,
+      instructorName: snapshot?.instructorName ?? input.instructor.name,
       subject: input.instructor.subject,
       month: input.month,
-      hourlyRate: input.instructor.hourlyRate,
+      hourlyRate: snapshot?.hourlyRate ?? input.instructor.hourlyRate,
       hours,
       wages,
       insurance,
-      total: settlement?.total ?? 0,
+      total,
       monthlyLimitWarning: settlement?.monthlyLimitWarning ?? false,
     },
-    paymentStatement: { instructorId: input.instructor.id, month: input.month, instructorName: input.instructor.name, weeklyHours: input.instructor.weeklyHours ?? 0, subject: input.instructor.subject, hourlyRate: input.instructor.hourlyRate, hours, amount: wages, rows: paymentRows, weeklyTotals: paymentWeeklyTotals },
+    paymentStatement: { instructorId: input.instructor.id, month: input.month, instructorName: snapshot?.instructorName ?? input.instructor.name, weeklyHours: input.instructor.weeklyHours ?? 0, subject: input.instructor.subject, hourlyRate: snapshot?.hourlyRate ?? input.instructor.hourlyRate, hours, amount: wages, rows: paymentRows, weeklyTotals: paymentWeeklyTotals },
     monthlyWorkDetail: { instructorId: input.instructor.id, month: input.month, rows, totalHours: hours },
     attendanceRegister: {
       title: `출 근 관 리 부 (${monthNumber}월)`,
       field: "학교보건지원강사",
-      instructorName: input.instructor.name,
+      instructorName: snapshot?.instructorName ?? input.instructor.name,
       operationPeriod: operationPeriod(input.instructor.operationStartDate, input.instructor.operationEndDate),
       workDays: attendanceRows.length,
       rows: attendanceRows,
@@ -175,9 +178,9 @@ export function createHealthSupportSettlementDocuments(input: HealthSupportSettl
     warnings: settlementWarnings({ calculation, instructor: input.instructor, month: input.month, monthlyHours: hours, monthIsoWeekKeys }),
     budget: {
       total: input.instructor.totalBudget,
-      spent,
-      remaining: input.instructor.totalBudget - spent,
-      status: spent > input.instructor.totalBudget ? "overrun" : "execution",
+      spent: total,
+      remaining: input.instructor.totalBudget - total,
+      status: total > input.instructor.totalBudget ? "overrun" : "execution",
     },
   };
 }

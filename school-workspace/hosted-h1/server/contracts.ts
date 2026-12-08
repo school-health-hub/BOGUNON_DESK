@@ -302,5 +302,11 @@ export const rpcArgs={
     "p_expected_version",
     "p_request_id"
   ]
+  ,"ws_v2_instructor_read":["p_school_id","p_month","p_budget_period_id"],
+  "ws_v2_instructor_write":["p_school_id","p_kind","p_payload","p_expected_version","p_request_id"],
+  "ws_v2_instructor_replace":["p_school_id","p_current","p_end","p_replacement","p_expected_version","p_request_id"],
+  "ws_v2_settlement_save":["p_school_id","p_value","p_expected_version","p_request_id"],
+  "ws_v2_budget_correct":["p_school_id","p_period","p_start","p_end","p_total","p_confirm_outside","p_expected_version","p_request_id"],
+  "ws_v2_settlement_history":["p_school_id","p_instructor_id"]
 } as const;
 export type RpcName=keyof typeof rpcArgs;
