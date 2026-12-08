@@ -58,6 +58,18 @@ describe("health support settlement documents", () => {
     expect(documents.settlement.insurance).toBe(45_000);
   });
 
+  it("uses the confirmed wage and rate snapshot for a historical payment statement", () => {
+    const input = settlementInput();
+    const documents = createHealthSupportSettlementDocuments({ ...input, month: "2026-08", confirmedSettlement: {
+      instructorId: "instructor-1", budgetPeriodId: "budget-1", month: "2026-08", hours: 2.5,
+      hourlyRate: 25_000, calculatedWages: 62_500, wages: 61_000, insurance: 23_290,
+      confirmedAt: "2026-08-31T00:00:00Z", updatedAt: "2026-08-31T00:00:00Z",
+      wagesPaidOn: null, insurancePaidOn: null, note: "historical evidence",
+    } });
+    expect(documents.paymentStatement).toMatchObject({ instructorName: "Instructor A", hourlyRate: 25_000, hours: 2.5, amount: 61_000 });
+    expect(documents.settlement).toMatchObject({ wages: 61_000, insurance: 23_290, total: 84_290 });
+  });
+
   it("surfaces weekly and monthly limit warnings alongside monthly detail rows", () => {
     // Given: one selected month with an overflowing week and monthly limit
     const input = {
