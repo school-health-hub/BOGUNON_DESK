@@ -32,7 +32,10 @@
     "workspace:test": "vitest run school-workspace/production/tests --no-file-parallelism --maxWorkers=1",
     "workspace:web:build": "vite build --config school-workspace/production/deploy/vite.web.config.ts",
     "workspace:server:build": "vite build --config school-workspace/production/deploy/vite.server.config.ts",
-    "workspace:prepare-install": "node school-workspace/production/prepare-install.mjs"
+    "workspace:prepare-install": "node school-workspace/production/prepare-install.mjs",
+    "workspace:serverless:build": "vite build --config school-workspace/production/deploy/vite.serverless.config.ts",
+    "workspace:serverless:test": "vitest run school-workspace/production/tests/serverless-provider.test.ts school-workspace/production/tests/serverless-business.test.ts school-workspace/school05/tests/web-generation.test.ts --maxWorkers=1",
+    "workspace:serverless:db-test": "python3 school-workspace/production/tests/run-serverless-db.py"
   },
   "dependencies": {
     "@fontsource/pretendard": "^5.3.0",
@@ -43,6 +46,7 @@
     "@tauri-apps/plugin-updater": "2.12.0",
     "lucide-react": "^1.46.0",
     "pdf-lib": "1.17.1",
+    "pg": "8.16.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-grid-layout": "^2.2.4",
@@ -55,6 +59,7 @@
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/kor": "1.0.0",
     "@testing-library/react": "^16.3.3",
+    "@types/pg": "8.15.5",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^6.0.2",

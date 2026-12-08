@@ -1,5 +1,7 @@
 # DESK 15 — 정식 Workspace 운영 연결 후보
 
+> 현재 웹 배포/Instructor 상태는 [production03/DEPLOYMENT.md](production03/DEPLOYMENT.md)와 [release-gates.json](production03/release-gates.json)이 우선한다. 아래 파일 기반 단일 replica 설명과 과거 설치 순서는 이전 후보의 기록이다. 공식 홈페이지는 동결하며 별도 bogunon-workspace 배포 후보를 준비했다. Instructor 운영 설치 및 최종 install-lock은 Cloud A 인계 전 보류한다.
+
 2026-12-08 KST. 독립 브랜치 `codex/desk15-workspace-production`.
 기준 Source `a4166ede8be4e88d396350774891778ab0877c59` (beta.16 FINAL-04).
 **CONDITIONAL: 운영 연결 코드/설치·배포 후보 준비. 실제 운영 서비스 활성화 완료가 아니다.**

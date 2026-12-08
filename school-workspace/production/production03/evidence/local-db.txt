@@ -1,0 +1,8 @@
+
+ RUN  v5.0.1 /workspace/work/desk15-03/repo
+
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  00:15:34
+   Duration  642ms (tests 74%, transform 18%, import 7%, worker 1%)
