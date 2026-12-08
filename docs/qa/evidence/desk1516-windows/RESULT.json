@@ -1,0 +1,834 @@
+{
+  "sourceSha": "2264a8d9f1c429d3fe4c8d6cce1de0f4a29427ce",
+  "controllerSha": "3a92f2e7c94a9c048e82160195269845dbeb4acf",
+  "platform": "win32",
+  "classification": "WINDOWS GUI + native PostgreSQL + MOCK Auth; actual original Main/preload/controllers",
+  "packagedSharedGate": "UNPACKAGED QA ONLY; must stay CLOSED in packaged isolated run",
+  "hosted": "NOT RUN",
+  "physicalPrint": "NOT RUN",
+  "nativeSavePicker": "MOCK selection; real Main file write/cancel",
+  "osDpi125": "NOT RUN",
+  "osDpi150": "NOT RUN",
+  "steps": [
+    {
+      "name": "personal-seed-and-shared-entry",
+      "status": "PASS"
+    },
+    {
+      "name": "new-budget-and-first-instructor-through-ui",
+      "status": "PASS"
+    },
+    {
+      "name": "work-record-ui-and-real-ipc-import",
+      "status": "PASS"
+    },
+    {
+      "name": "confirmed-ledger-partial-payment-correction-budget-fixture",
+      "status": "PASS"
+    },
+    {
+      "name": "replacement-and-prior-instructor-selection",
+      "status": "PASS"
+    },
+    {
+      "name": "independent-second-budget-and-exact-selected-output-scope",
+      "status": "PASS"
+    },
+    {
+      "name": "windows-dpapi-stamps-and-a4-preview-pdf",
+      "status": "PASS"
+    },
+    {
+      "name": "xlsx-main-save-reopen-cancel-and-instructor-separation",
+      "status": "PASS"
+    },
+    {
+      "name": "xlsx-import-selected-prior-instructor-and-main-reread",
+      "status": "PASS"
+    },
+    {
+      "name": "small-windows-navigation-school-account-logout-personal-protection",
+      "status": "PASS"
+    }
+  ],
+  "pdf": [
+    {
+      "name": "attendance-2026-04-19.pdf",
+      "pages": 1,
+      "a4": true,
+      "rows": 19,
+      "stamped": true,
+      "sha256": "d02a6d223966184d3c34716f9131601a25b2c97ce450e51e0b2f596edb7586a6",
+      "engine": "actual Windows Electron printToPDF",
+      "physicalPrinter": false,
+      "legacyJsonBufferSha256": "9b1cfb1ca524d13cd26220382e912028e06ba5fb744dba6917f4d73aab4b0f3e"
+    },
+    {
+      "name": "attendance-2026-05-31.pdf",
+      "pages": 2,
+      "a4": true,
+      "rows": 31,
+      "stamped": true,
+      "sha256": "63f227cc123e9321ec8acfd085ce9239c319595a1aac5aa3c7bd0cbff878be0b",
+      "engine": "actual Windows Electron printToPDF",
+      "physicalPrinter": false,
+      "legacyJsonBufferSha256": "6458fb9d61c4c6832f10a52e07418c57fe0bff45fba251ae3dd245dc97e33565"
+    },
+    {
+      "name": "payment-2026-04-19.pdf",
+      "pages": 1,
+      "a4": true,
+      "rows": 19,
+      "stamped": false,
+      "sha256": "0ea13b969d76b71793c250bd6e7f3cdfbe9480215f9bd30119b823ce602559a7",
+      "engine": "actual Windows Electron printToPDF",
+      "physicalPrinter": false,
+      "legacyJsonBufferSha256": "aab14be2e8470698585e6e9e4b68584f9632ab31bd9f455f41fd008ab6791f3b"
+    }
+  ],
+  "xlsx": [
+    {
+      "name": "payment-2026-04-prior.xlsx",
+      "sha256": "e5fabea279b035fd64cd471eea3352e1470b59122cd560488c43f936f0e99282",
+      "nameMatchesSnapshot": true,
+      "amount": 1262500,
+      "stamp": "NOT REQUIRED; no media",
+      "legacyJsonBufferSha256": "75737824b43b39a0827a545f677e38ec89de8dedfa4d73956d416c5f76bfab94"
+    },
+    {
+      "name": "payment-2026-06-successor.xlsx",
+      "sha256": "1c6d0c5508f7745ad594af1dd539ceaf50810314b5cde5e83691860183401d17",
+      "nameMatchesSnapshot": true,
+      "amount": 30000,
+      "stamp": "NOT REQUIRED; no media",
+      "legacyJsonBufferSha256": "d6055c07fc9ac1e25bbac334902d8b5c6926d7c99d9ec8f3a78dea8efb975f40"
+    }
+  ],
+  "personalBeforeHash": "65484ccac0f001390e7e46027fd8bbe4e82b251d0b5d46f24674a751a9b890e4",
+  "windowStates": [
+    {
+      "name": "01-workspace-entry",
+      "visible": true,
+      "minimized": false,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 720
+      }
+    },
+    {
+      "name": "02-new-budget-instructor",
+      "visible": true,
+      "minimized": false,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 720
+      }
+    },
+    {
+      "name": "03-work-records",
+      "visible": true,
+      "minimized": false,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 720
+      }
+    },
+    {
+      "name": "04a-budget-dashboard",
+      "visible": true,
+      "minimized": false,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 720
+      }
+    },
+    {
+      "name": "04-budget-common-fixture",
+      "visible": true,
+      "minimized": false,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 720
+      }
+    },
+    {
+      "name": "05-prior-instructor-selected",
+      "visible": true,
+      "minimized": false,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 720
+      }
+    },
+    {
+      "name": "preview-attendance-2026-04-19",
+      "visible": true,
+      "minimized": false,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 720
+      }
+    },
+    {
+      "name": "preview-attendance-2026-05-31",
+      "visible": true,
+      "minimized": false,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 720
+      }
+    },
+    {
+      "name": "preview-payment-2026-04-19",
+      "visible": true,
+      "minimized": false,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 720
+      }
+    },
+    {
+      "name": "06-import-prior-instructor",
+      "visible": true,
+      "minimized": false,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 720
+      }
+    },
+    {
+      "name": "07-instructor-980",
+      "visible": true,
+      "minimized": false,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 980,
+        "height": 700
+      }
+    },
+    {
+      "name": "07-instructor-900",
+      "visible": true,
+      "minimized": false,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 900,
+        "height": 680
+      }
+    },
+    {
+      "name": "08-other-school-clean",
+      "visible": true,
+      "minimized": false,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 900,
+        "height": 680
+      }
+    }
+  ],
+  "ids": {
+    "period": "719c51ef-b707-453f-baf3-69881ce55a98",
+    "A": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+    "B": "967e4f9d-9d58-4580-a585-f0ecf5b987d3"
+  },
+  "budget": {
+    "allocated": 12104000,
+    "aprilPaid": 1285790,
+    "mayPaid": 1248290,
+    "cumulative": 2534080,
+    "remaining": 9569920,
+    "rate": "20.9%"
+  },
+  "budgetPeriods": [
+    {
+      "id": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "endDate": "2027-03-31",
+      "startDate": "2026-04-01",
+      "totalBudget": 12104000
+    },
+    {
+      "id": "459d4db7-8bb9-4fe8-b83c-3c047415efab",
+      "endDate": "2028-03-31",
+      "startDate": "2027-04-01",
+      "totalBudget": 1000000
+    }
+  ],
+  "mainConfirmations": 6,
+  "stampNamespaces": {
+    "separate": true,
+    "A": "5a2e60b5c1e4086d38616ba61af17c2309432d6f99dfcd6b5eff919426a0a521",
+    "B": "97d579f9b83a19a109a63815f4aefde8ce0c37528a062931fc6a7375ddc00098"
+  },
+  "nativePrintDispatch": "MOCK cancellation only; real Main authorization/reread and IPC, no physical print",
+  "confirmedPaymentText": "지급명세서\n성명: QA 이전 강사\n주당시수: 14시간\n과목: 학교보건지원\n조회월: 2026-04\n일자\t요일\t수업시수\t비고\n4월 1일\t수\t1\t\n4월 2일\t목\t1\t합성\n4월 3일\t금\t1\t합성\n4월 4일\t토\t1\t합성\n4월 5일\t일\t1\t합성\n4월 6일\t월\t1\t합성\n4월 7일\t화\t1\t합성\n4월 8일\t수\t1\t합성\n4월 9일\t목\t1\t합성\n4월 10일\t금\t1\t합성\n4월 11일\t토\t1\t합성\n4월 12일\t일\t1\t합성\n4월 13일\t월\t1\t합성\n4월 14일\t화\t1\t합성\n4월 15일\t수\t1\t합성\n4월 16일\t목\t1\t합성\n4월 17일\t금\t1\t합성\n4월 18일\t토\t1\t합성\n4월 19일\t일\t1\t합성\n총계\t50.5\t14주차 5시간 · 15주차 7시간 · 16주차 7시간\n금액\t1,262,500원\n14주차 5시간15주차 7시간16주차 7시간",
+  "fileRequestScopes": [
+    {
+      "channel": "p2:instructor-files:stampRead",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:stampRead",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:stampRead",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:stampRead",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:stampRead",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:stampRead",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:stampPick",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:stampPick",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:stampPick",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "967e4f9d-9d58-4580-a585-f0ecf5b987d3",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:stampRead",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:stampRead",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "967e4f9d-9d58-4580-a585-f0ecf5b987d3",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:stampRead",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:stampRead",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:print",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:stampRead",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:stampRead",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:print",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:print",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:workbookSave",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:workbookSave",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "967e4f9d-9d58-4580-a585-f0ecf5b987d3",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:workbookSave",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    },
+    {
+      "channel": "p2:instructor-files:workbookPick",
+      "budgetPeriodId": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "instructorId": "9c9b6180-684e-4864-b0a0-9b5a4a05ee6f",
+      "school": "10000000-0000-0000-0000-000000000001"
+    }
+  ],
+  "personalAfterHash": "65484ccac0f001390e7e46027fd8bbe4e82b251d0b5d46f24674a751a9b890e4",
+  "personalData": "PASS actual local Event/Task/Memo/Inventory/Finance IPC snapshot unchanged",
+  "lastWorkspaceReplies": [
+    {
+      "channel": "p2:workspace:instructor:read",
+      "phase": "ready",
+      "budgetPeriod": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "periods": [
+        "719c51ef-b707-453f-baf3-69881ce55a98",
+        "459d4db7-8bb9-4fe8-b83c-3c047415efab"
+      ]
+    },
+    {
+      "channel": "p2:instructor-files:workbookSave",
+      "status": "saved",
+      "ok": true
+    },
+    {
+      "channel": "p2:workspace:instructor:read",
+      "phase": "ready",
+      "budgetPeriod": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "periods": [
+        "719c51ef-b707-453f-baf3-69881ce55a98",
+        "459d4db7-8bb9-4fe8-b83c-3c047415efab"
+      ]
+    },
+    {
+      "channel": "p2:instructor-files:workbookSave",
+      "status": "saved",
+      "ok": true
+    },
+    {
+      "channel": "p2:workspace:instructor:read",
+      "phase": "ready",
+      "budgetPeriod": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "periods": [
+        "719c51ef-b707-453f-baf3-69881ce55a98",
+        "459d4db7-8bb9-4fe8-b83c-3c047415efab"
+      ]
+    },
+    {
+      "channel": "p2:workspace:instructor:read",
+      "phase": "ready",
+      "budgetPeriod": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "periods": [
+        "719c51ef-b707-453f-baf3-69881ce55a98",
+        "459d4db7-8bb9-4fe8-b83c-3c047415efab"
+      ]
+    },
+    {
+      "channel": "p2:instructor-files:workbookSave",
+      "status": "canceled",
+      "ok": true
+    },
+    {
+      "channel": "p2:workspace:instructor:read",
+      "phase": "ready",
+      "budgetPeriod": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "periods": [
+        "719c51ef-b707-453f-baf3-69881ce55a98",
+        "459d4db7-8bb9-4fe8-b83c-3c047415efab"
+      ]
+    },
+    {
+      "channel": "p2:workspace:instructor:read",
+      "phase": "ready",
+      "budgetPeriod": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "periods": [
+        "719c51ef-b707-453f-baf3-69881ce55a98",
+        "459d4db7-8bb9-4fe8-b83c-3c047415efab"
+      ]
+    },
+    {
+      "channel": "p2:instructor-files:workbookPick",
+      "status": "ready",
+      "ok": true
+    },
+    {
+      "channel": "p2:workspace:instructor:import",
+      "phase": "ready",
+      "budgetPeriod": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "periods": [
+        "719c51ef-b707-453f-baf3-69881ce55a98",
+        "459d4db7-8bb9-4fe8-b83c-3c047415efab"
+      ]
+    },
+    {
+      "channel": "p2:workspace:instructor:read",
+      "phase": "ready",
+      "budgetPeriod": "719c51ef-b707-453f-baf3-69881ce55a98",
+      "periods": [
+        "719c51ef-b707-453f-baf3-69881ce55a98",
+        "459d4db7-8bb9-4fe8-b83c-3c047415efab"
+      ]
+    },
+    {
+      "channel": "p2:workspace:school:signOut"
+    },
+    {
+      "channel": "p2:workspace:status"
+    },
+    {
+      "channel": "p2:workspace:school:state"
+    },
+    {
+      "channel": "p2:workspace:switch-account"
+    },
+    {
+      "channel": "p2:workspace:school:state"
+    },
+    {
+      "channel": "p2:workspace:school:signIn"
+    },
+    {
+      "channel": "p2:workspace:school:findSchool"
+    },
+    {
+      "channel": "p2:workspace:school:selectSchool"
+    }
+  ],
+  "dbDiagnostic": {
+    "stage": "success",
+    "user": "school_client",
+    "stdoutBytes": 348
+  },
+  "nativePrinters": [
+    {
+      "name": "Microsoft Print to PDF"
+    }
+  ],
+  "residualProcesses": 0,
+  "status": "PASS",
+  "derivedReport": true,
+  "originalGuiRun": 47973232303,
+  "packagingRun": 47975684018,
+  "originalGuiArchiveSha256": "0e36eac83c035907c08de4e1679a0f81cc589ee38ae0efcc0366b2e98aaa0c85",
+  "integrityNote": "Original GUI JSON pdf/xlsx.sha256 and OUTPUT-SHA256SUMS.txt were SHA256(JSON.stringify(Buffer)). Original bytes remain unchanged. Legacy checksums were verified against pinned controller 3a92f2e7; sha256 below is raw file SHA-256, corrected in successful packaging run.",
+  "rawOutputFiles": [
+    {
+      "file": "01-workspace-entry.png",
+      "sha256": "7467c19fd2fc928dff9925fcf63072052c959398975633704f629bdba80ef0f2",
+      "legacyJsonBufferSha256": "866e7725c6748dd8748424f0ddd827fc444d55ee6931c612f1c557d2215254b5"
+    },
+    {
+      "file": "02-new-budget-instructor.png",
+      "sha256": "b81dce2566b9c5fd0491e87e13e7a8ad2eedefd959445b9ced506af415fd8fc0",
+      "legacyJsonBufferSha256": "f8ab75348130803cc695f541d39648bc324117ee5651ed0d7917372da3352a8a"
+    },
+    {
+      "file": "03-work-records.png",
+      "sha256": "2879f39bf44e8bb8ee09e77811bf1f462d826eaedc4bbe8fe23bc80b693809ec",
+      "legacyJsonBufferSha256": "8b7418534d1a5db5172951e772693dc820cc98fed7b545209c7e0de933147b7c"
+    },
+    {
+      "file": "04-budget-common-fixture.png",
+      "sha256": "8d3d3d3178dcbf460fccea0ebaf8959313e473c1e5cf4d03c62ca99c2575fd59",
+      "legacyJsonBufferSha256": "fe459bedd70ee01051f145aa5d64c8ecab19766a3e1011794aa41447c0017137"
+    },
+    {
+      "file": "04a-budget-dashboard.png",
+      "sha256": "8f13f8f2362936a1ecc91be02b4a03b55106514fea716c43a952dd879b38450b",
+      "legacyJsonBufferSha256": "8b28919800c37dd46f006ec748e43629c9f9108da8bfbc84e7d6d8fc314e75e7"
+    },
+    {
+      "file": "05-prior-instructor-selected.png",
+      "sha256": "e19a17edbfd2b78ef829782d44e9dd29c8039cbd600da87b86c8d9b1b4a27e97",
+      "legacyJsonBufferSha256": "36e59ae4d0308d9c3c2bef1695c13c2ab6688bb381024937ebd265e4c5077011"
+    },
+    {
+      "file": "06-import-prior-instructor.png",
+      "sha256": "89f4cf19f3d6c0662f25b55f867dabe15bcd8402d4de6abf769a0bf506393ea7",
+      "legacyJsonBufferSha256": "2c96ccc8db761722f1046c59132fbf92c1805aad22fb1832b4da7954eb276d50"
+    },
+    {
+      "file": "07-instructor-900.png",
+      "sha256": "7f107e8fd0561ad7fa603f39e8eaa195df3691016c3bc04608833a36705315e7",
+      "legacyJsonBufferSha256": "748b29b93baa58f7bc7af93b7c8141408e840a095db7059c68a7f749d8d5f9be"
+    },
+    {
+      "file": "07-instructor-980.png",
+      "sha256": "8fbfe57849b663aa2043e1977b716d32edcd757c28245901e0cb33895fe90a4d",
+      "legacyJsonBufferSha256": "d7a9e8eccc7f4ba187d697b95ae7d6dd2bfb1f25d856a6f76fe294794e899d30"
+    },
+    {
+      "file": "08-other-school-clean.png",
+      "sha256": "896786c778f02c6e538df2ba64de72ceb87515bf16e6f40642883e517168eea9",
+      "legacyJsonBufferSha256": "2c36832ff6c941a8f24cfd2fd8fcf3f4a28ae6c613ed2cc52dae3e2ce5401b86"
+    },
+    {
+      "file": "attendance-2026-04-19.pdf",
+      "sha256": "d02a6d223966184d3c34716f9131601a25b2c97ce450e51e0b2f596edb7586a6",
+      "legacyJsonBufferSha256": "9b1cfb1ca524d13cd26220382e912028e06ba5fb744dba6917f4d73aab4b0f3e"
+    },
+    {
+      "file": "attendance-2026-05-31.pdf",
+      "sha256": "63f227cc123e9321ec8acfd085ce9239c319595a1aac5aa3c7bd0cbff878be0b",
+      "legacyJsonBufferSha256": "6458fb9d61c4c6832f10a52e07418c57fe0bff45fba251ae3dd245dc97e33565"
+    },
+    {
+      "file": "main-confirm-1.png",
+      "sha256": "a4454b42662c53ea27455be1eba887bb6e522dab9da730e8627a98b8048dd9e0",
+      "legacyJsonBufferSha256": "ff4fd7e3972f663a14c544f9041e8fbe9b524c17953d968c33eb9107d9ff12a2"
+    },
+    {
+      "file": "main-confirm-2.png",
+      "sha256": "a265315c3f2298050a4db9f6bb192d2aa16d56b0665b329ea13d6deb621cecfa",
+      "legacyJsonBufferSha256": "5f35495c2c2a974bfccfd5bca98b228ccd2e17c26b6b48e1a50bec14d2a193f9"
+    },
+    {
+      "file": "main-confirm-3.png",
+      "sha256": "a265315c3f2298050a4db9f6bb192d2aa16d56b0665b329ea13d6deb621cecfa",
+      "legacyJsonBufferSha256": "5f35495c2c2a974bfccfd5bca98b228ccd2e17c26b6b48e1a50bec14d2a193f9"
+    },
+    {
+      "file": "main-confirm-4.png",
+      "sha256": "62fe5d5c0b487aa4a1a54396c87a516e904edea4a8768e49c12ff6fd65e01e02",
+      "legacyJsonBufferSha256": "1c75741e670a50f32b4f8c4761446823d3856ab6430219a34fe93c35fc183b0e"
+    },
+    {
+      "file": "main-confirm-5.png",
+      "sha256": "62fe5d5c0b487aa4a1a54396c87a516e904edea4a8768e49c12ff6fd65e01e02",
+      "legacyJsonBufferSha256": "1c75741e670a50f32b4f8c4761446823d3856ab6430219a34fe93c35fc183b0e"
+    },
+    {
+      "file": "main-confirm-6.png",
+      "sha256": "9a25f90715201664db91f0877463b8ff3b90cafd0e2d5db1b0f5118ff0975c51",
+      "legacyJsonBufferSha256": "5e8be87aee9e577e0c082ccf5999698b2316c64b5b1d24ceb48db83cf8ce276a"
+    },
+    {
+      "file": "payment-2026-04-19.pdf",
+      "sha256": "0ea13b969d76b71793c250bd6e7f3cdfbe9480215f9bd30119b823ce602559a7",
+      "legacyJsonBufferSha256": "aab14be2e8470698585e6e9e4b68584f9632ab31bd9f455f41fd008ab6791f3b"
+    },
+    {
+      "file": "payment-2026-04-prior.xlsx",
+      "sha256": "e5fabea279b035fd64cd471eea3352e1470b59122cd560488c43f936f0e99282",
+      "legacyJsonBufferSha256": "75737824b43b39a0827a545f677e38ec89de8dedfa4d73956d416c5f76bfab94"
+    },
+    {
+      "file": "payment-2026-06-successor.xlsx",
+      "sha256": "1c6d0c5508f7745ad594af1dd539ceaf50810314b5cde5e83691860183401d17",
+      "legacyJsonBufferSha256": "d6055c07fc9ac1e25bbac334902d8b5c6926d7c99d9ec8f3a78dea8efb975f40"
+    },
+    {
+      "file": "preview-attendance-2026-04-19.png",
+      "sha256": "f6a7b0b0624dcd0c6190a2de3d4516b1d2173d2329034d34cb02e1605c7b88a8",
+      "legacyJsonBufferSha256": "83e108fe234a1498579e9e2cf291d6440f68a7bbba97466490ec4704c148672e"
+    },
+    {
+      "file": "preview-attendance-2026-05-31.png",
+      "sha256": "e84e8242bcce859bf60f2eb1f447185df0ce5c6f11138f6d913c108b00b7a2f3",
+      "legacyJsonBufferSha256": "4d27ec609b1a53cd12280ab4adb5c73bb59a59dd9d17afb36e8ecf2ef450bb98"
+    },
+    {
+      "file": "preview-payment-2026-04-19.png",
+      "sha256": "04f1f74bf67d0c0c5f3b2424bc4ef6b7d8b26b7cda616bcc9b0157b6518289aa",
+      "legacyJsonBufferSha256": "c38a9a3ec5abe2b56b9c76990656f4d1b52e904fd15777f0b955dd1d6915f37b"
+    }
+  ],
+  "candidates": {
+    "cipherSha256": "405164B329D8170C91FA9632D508DE3C8D5E024B50FFA3218100BC77338F48FD",
+    "files": [
+      {
+        "authenticode": "NotSigned",
+        "file": "BOGUNON-DESK-2.0.0-beta.16-win-x64.exe",
+        "bytes": 196176969,
+        "sha256": "A232787C7B76E71B613AB1A1949E75586C22C91163FE5D8FADF5A7B543C00953"
+      },
+      {
+        "authenticode": "NotSigned",
+        "file": "BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe",
+        "bytes": 215181233,
+        "sha256": "3D57D1007445024EB43C62E6ED4E06EC9DEEB6EF79C4C2F836B24073377FB528"
+      }
+    ],
+    "track": "DESK15/16 separate follow-up",
+    "controllerSha": "761594d2fa20f19f379e8e66091e3aea522dfe19",
+    "sourceSha": "2264a8d9f1c429d3fe4c8d6cce1de0f4a29427ce",
+    "zipSha256": "7B0E055AACD7166A244DD008D9E8A147F9CB0B8716F64C3669CC88D3C3D4B7AD",
+    "public": false
+  },
+  "portableWrapper": {
+    "sourceSha": "2264a8d9f1c429d3fe4c8d6cce1de0f4a29427ce",
+    "actualPortableWrapper": true,
+    "status": "PASS",
+    "profileIsolated": true,
+    "normalQuitRequested": true,
+    "wrapperExited": true,
+    "residualProcesses": 0
+  },
+  "packagedAssertions": {
+    "derivedFromSuccessfulValidator": true,
+    "sourceSha": "2264a8d9f1c429d3fe4c8d6cce1de0f4a29427ce",
+    "dirty": false,
+    "nativeCliCount": 5,
+    "ocrResourcesVerified": true,
+    "qaProviderNotPackaged": true,
+    "defaultWorkspaceGate": "disabled",
+    "productionModuleLoaded": true,
+    "productionDeploymentEnabled": false
+  },
+  "historicalCloudC": {
+    "sourceSha": "46c15ae92d54fc7c32ae2d1b2b740dcd109aa125",
+    "localPg17_6": 50,
+    "selected": 39,
+    "ipcHttp": 38,
+    "chromium": 6,
+    "reexecuted": false
+  },
+  "actualPgVersion": "PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit",
+  "pdfVisualReview": {
+    "productSourceSha": "2264a8d9f1c429d3fe4c8d6cce1de0f4a29427ce",
+    "originalGuiRun": 47973232303,
+    "packagingRun": 47975684018,
+    "classification": "WINDOWS MICROSOFT EDGE PDF VIEWER of unchanged real product output; not a product GUI replay",
+    "platform": "win32",
+    "cases": [
+      {
+        "file": "attendance-2026-04-19.pdf",
+        "page": 1,
+        "sourcePdfSha256": "d02a6d223966184d3c34716f9131601a25b2c97ce450e51e0b2f596edb7586a6",
+        "screenshot": "attendance-2026-04-19-page-1.png",
+        "screenshotSha256": "de53a65b47703e796f2245279bb32406e3f0d280b6f13ddecb448a368d7c2f2b",
+        "visible": true,
+        "stats": {
+          "white": 315396,
+          "dark": 6116,
+          "red": 8886,
+          "blue": 8901,
+          "total": 373100,
+          "width": 1000,
+          "height": 650
+        },
+        "status": "CAPTURED; visual review required"
+      },
+      {
+        "file": "attendance-2026-05-31.pdf",
+        "page": 1,
+        "sourcePdfSha256": "63f227cc123e9321ec8acfd085ce9239c319595a1aac5aa3c7bd0cbff878be0b",
+        "screenshot": "attendance-2026-05-31-page-1.png",
+        "screenshotSha256": "5f503c9547b45eb8bf87592475c9fd8ca60426b498882195f94ff84de0028949",
+        "visible": true,
+        "stats": {
+          "white": 315275,
+          "dark": 6169,
+          "red": 8886,
+          "blue": 8901,
+          "total": 373100,
+          "width": 1000,
+          "height": 650
+        },
+        "status": "CAPTURED; visual review required"
+      },
+      {
+        "file": "attendance-2026-05-31.pdf",
+        "page": 2,
+        "sourcePdfSha256": "63f227cc123e9321ec8acfd085ce9239c319595a1aac5aa3c7bd0cbff878be0b",
+        "screenshot": "attendance-2026-05-31-page-2.png",
+        "screenshotSha256": "f8d8832a4cba931ead6ebcd103e5f6d3430baba2c08db4f50563c644d6583e82",
+        "visible": true,
+        "stats": {
+          "white": 315275,
+          "dark": 6169,
+          "red": 8886,
+          "blue": 8901,
+          "total": 373100,
+          "width": 1000,
+          "height": 650
+        },
+        "status": "CAPTURED; visual review required"
+      },
+      {
+        "file": "payment-2026-04-19.pdf",
+        "page": 1,
+        "sourcePdfSha256": "0ea13b969d76b71793c250bd6e7f3cdfbe9480215f9bd30119b823ce602559a7",
+        "screenshot": "payment-2026-04-19-page-1.png",
+        "screenshotSha256": "5a97490d25d3960ad98818c45c3a082ffd7271768be3cd632600c3a79ec75f13",
+        "visible": true,
+        "stats": {
+          "white": 343210,
+          "dark": 3133,
+          "red": 0,
+          "blue": 0,
+          "total": 373100,
+          "width": 1000,
+          "height": 650
+        },
+        "status": "CAPTURED; visual review required"
+      }
+    ],
+    "status": "PARTIAL",
+    "review": "Upper rows/white paper/stamp distinction visible; Fit and page URL did not ensure whole-page or second-page capture. Last rows/footer/all-page clipping NOT VERIFIED. Native OS print dialog/physical printing NOT RUN.",
+    "artifact": {
+      "id": 16131487248,
+      "name": "DESK15-16-pdf-page-evidence-47978254713",
+      "size_in_bytes": 264213,
+      "url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16131487248",
+      "archive_download_url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16131487248/zip",
+      "expired": false,
+      "created_at": "2026-12-08T03:23:09Z",
+      "expires_at": "2027-01-07T03:23:09Z",
+      "updated_at": "2026-12-08T03:23:09Z",
+      "digest": "sha256:eaa743cbf0f038d85c597f8954bcbafbd4f756483d2711557d064fae0dd9e7f4",
+      "workflow_run": {
+        "id": 47978254713,
+        "repository_id": 1400461684,
+        "head_repository_id": 1400461684,
+        "head_branch": "qa/desk15-desk16-windows-output",
+        "head_sha": "4d38356b7dbad4dff2112d619caf3885075d8769"
+      }
+    }
+  }
+}
