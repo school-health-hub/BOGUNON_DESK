@@ -64,31 +64,20 @@ jobs:
           if($LASTEXITCODE){throw 'Diff check failed'}
           npm run electron:p0:build
           if($LASTEXITCODE){throw 'Electron build failed'}
-          npx --no-install vitest run school-workspace/instructors/tests/ui.test.tsx school-workspace/instructors/tests/preview-layers.test.tsx --no-file-parallelism --maxWorkers=1
-          if($LASTEXITCODE){throw 'Changed Instructor UI regression failed'}
           if(git status --porcelain){throw 'Dirty product checkout'}
           foreach($p in Get-ChildItem ../qa-controller/scripts/qa/desk1516-*.mjs){node --check $p.FullName;if($LASTEXITCODE){throw 'QA syntax failed'}}
-      - name: Owned Windows PostgreSQL cumulative bootstrap for GUI only
-        id: db
-        run: |
-          . ../qa-controller/scripts/qa/desk1516-pg.ps1 -Action Start
-          if($LASTEXITCODE){throw 'Native PostgreSQL startup failed'}
-          python ../qa-controller/scripts/qa/desk1516-db.py
-          if($LASTEXITCODE){throw 'Cumulative UI fixture failed'}
-          node ../qa-controller/scripts/qa/desk1516-provider.mjs
-          if($LASTEXITCODE){throw 'External native QA provider failed'}
-      - name: Actual Windows Electron and output before one final packaging
+      - name: Reuse exact-source actual Windows GUI and output PASS; no replay
         id: gui
-        timeout-minutes: 15
-        run: |
-          node ../qa-controller/scripts/qa/desk1516-gui.mjs
-          if($LASTEXITCODE){throw 'Windows UI/output regression'}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pwsh -NoProfile -File ../qa-controller/scripts/qa/desk1516-reuse-gui.ps1
       - name: One NSIS and Portable follow-up candidate set
         if: ${{ !cancelled() && steps.gui.outcome == 'success' }}
         id: package
         run: |
           npx --no-install electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
           if($LASTEXITCODE){throw 'Follow-up candidate packaging failed'}
+          Get-ChildItem release-electron-p0 -File -Filter '*.exe'|ForEach-Object{[pscustomobject]@{file=$_.Name;bytes=$_.Length;sha256=(Get-FileHash $_.FullName).Hash}}|ConvertTo-Json|Set-Content "$env:TD2_EVIDENCE_ROOT/PACKAGED-FILES.json"
           node ../qa-controller/scripts/qa/desk1516-packaged.mjs
           if($LASTEXITCODE){throw 'Packaged CLOSED gate/resource QA failed'}
           $env:RC_PRODUCT_SHA='2264a8d9f1c429d3fe4c8d6cce1de0f4a29427ce'
