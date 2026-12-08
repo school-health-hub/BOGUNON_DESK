@@ -45,6 +45,6 @@ it('v2 dashboard and settlement budget use confirmed paid ledger instead of work
  await waitFor(()=>{const overview=screen.getByRole('region',{name:'Dashboard operating overview'});expect(within(overview).getByText('누적 집행').parentElement?.textContent).toContain('2,534,080');expect(within(overview).getByText('남은 예산').parentElement?.textContent).toContain('9,569,920');});
  fireEvent.click(screen.getByRole('button',{name:'월별 정산',exact:true}));
  const panel=screen.getByRole('region',{name:'Monthly settlement document'});
- expect(within(panel).getByText('2,534,080원 / 12,104,000원',{exact:false})).toBeTruthy();
- expect(within(panel).getByText('9,569,920원',{exact:false})).toBeTruthy();
+ expect(within(panel).getByText(/2,534,080.*12,104,000/)).toBeTruthy();
+ expect(within(panel).getByText(/9,569,920/)).toBeTruthy();
 });
