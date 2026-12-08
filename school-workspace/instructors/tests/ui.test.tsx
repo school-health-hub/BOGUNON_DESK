@@ -32,3 +32,19 @@ it('attendance keeps three original seal positions and separate identities; each
 it('late account/school read is ignored after unmount',async()=>{
  let resolve!:(v:any)=>void;const command=vi.fn(()=>new Promise<any>(r=>resolve=r));const v=render(<InstructorWorkspace bridge={{command}} school={school} client="electron"/>);v.unmount();resolve({phase:'ready',board:board()});await Promise.resolve();expect(screen.queryByText('합성 강사')).toBeNull();
 });
+
+it('v2 dashboard and settlement budget use confirmed paid ledger instead of work-log estimates',async()=>{
+ const period='90000000-0000-4000-8000-000000000001',b=board();
+ b.instructor={...b.instructor!,operationStartDate:'2026-04-01',operationEndDate:'2027-03-31',totalBudget:12104000};
+ b.instructors=[b.instructor];b.budgetPeriod={id:period,startDate:'2026-04-01',endDate:'2027-03-31',totalBudget:12104000};
+ b.logs=[{id,instructorId:id,date:'2026-05-01',startTime:'09:00',endTime:'10:00',note:null}];
+ b.settlements=[['2026-04',50.5,1262500],['2026-05',49,1225000]].map(([m,h,w])=>({budgetPeriodId:period,instructorId:id,month:String(m),hours:Number(h),hourlyRate:25000,wages:Number(w),insurance:23290,calculatedWages:Number(w),instructorName:'합성 강사',confirmedAt:'2026-05-28T00:00:00Z',updatedAt:'2026-05-28T00:00:00Z',wagesPaidOn:String(m)+'-28',insurancePaidOn:String(m)+'-28',note:''}));
+ render(<InstructorWorkspace bridge={{command:async()=>({phase:'ready',board:{...b}})}} school={school} client="web"/>);
+ await screen.findByRole('navigation',{name:'강사 관리 메뉴'});
+ fireEvent.change(screen.getByLabelText('조회 월'),{target:{value:'2026-05'}});
+ await waitFor(()=>{const overview=screen.getByRole('region',{name:'Dashboard operating overview'});expect(within(overview).getByText('누적 집행').parentElement?.textContent).toContain('2,534,080');expect(within(overview).getByText('남은 예산').parentElement?.textContent).toContain('9,569,920');});
+ fireEvent.click(screen.getByRole('button',{name:'월별 정산',exact:true}));
+ const panel=screen.getByRole('region',{name:'Monthly settlement document'});
+ expect(within(panel).getByText('2,534,080원 / 12,104,000원',{exact:false})).toBeTruthy();
+ expect(within(panel).getByText('9,569,920원',{exact:false})).toBeTruthy();
+});
