@@ -1,3 +1,17 @@
+## 최신 공식 사용자 안내 주소
+
+- 통합 홈페이지: https://bogunon.com
+- WEB: https://app.bogunon.com
+- DESK: https://desk.bogunon.com
+- 다운로드: https://desk.bogunon.com/download
+- 가이드: https://desk.bogunon.com/guide
+- 개인정보처리방침: https://desk.bogunon.com/privacy
+- 이용약관: https://desk.bogunon.com/terms
+- 사용자 지원: https://desk.bogunon.com/support
+- SIGNAGE: https://signage.bogunon.com
+
+사용자 안내용 주소입니다. WEB은 현재 기존 bogunon.vercel.app으로 HTTP 307 이동하며 인증·API 주소를 변경하지 않습니다. 아래 과거 버전·배포·QA 기록의 주소와 출시 상태는 당시 기록으로 보존합니다. 새 주소 안내가 새 실행본의 출시를 의미하지 않습니다.
+
 # BOGUNON DESK 0.1.0 공유 베타 사용자 가이드
 
 ## 1. BOGUNON DESK란?

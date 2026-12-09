@@ -1,3 +1,4 @@
+import { officialLinks } from '../official-links.js';
 import {GOOGLE_CALENDAR_ENABLED} from '../calendar-release.js';
 import {registerBogunonCalendar} from './bogunon-calendar-ipc.js';
 import {allowedBogunonCalendarRequest} from './bogunon-calendar-http.js';
@@ -150,7 +151,7 @@ else {
   const onlineHealthRoom=new OnlineHealthRoomService(onlineHealthRoomStore,target=>shell.openExternal(target,{activate:true}));
   const desktopSurface=new DesktopSurfaceController({renderer,dev,workspace:window,layout:store,mode:desktopSurfaceStore,events:eventStore,tasks:taskStore,memo:memoStore,onlineHealthRoom,
     // Same BOGUNON web origin as the existing Tauri launcher.
-    openBogunon:async()=>{await shell.openExternal('https://bogunon.vercel.app',{activate:true});return true;},
+    openBogunon:async()=>{await shell.openExternal(officialLinks.web,{activate:true});return true;},
     readPrimaryWorkFolderName:async()=>{
       try{return (await workFoldersStore.load()).document.favorites[0]?.name;}
       catch{return undefined;}

@@ -1,3 +1,4 @@
+import { officialLinks } from '../official-links';
 import {useEffect,useState} from 'react';
 import type { P0Info } from '../protocol';
 import type { P0UpdateState } from '../protocol';
@@ -7,6 +8,7 @@ type ProductAboutProps = Readonly<{
 }>;
 
 export function ProductAbout({ info }: ProductAboutProps) {
+  const [linkNotice,setLinkNotice]=useState('');
   const [update,setUpdate]=useState<P0UpdateState|null>(null);
   const [dismissedVersion,setDismissedVersion]=useState<string|null>(null);
   useEffect(()=>{let active=true;void window.electronP0.updates.status().then(state=>{if(active)setUpdate(state);});const dispose=window.electronP0.updates.onState(state=>{if(active)setUpdate(state);});return()=>{active=false;dispose();};},[]);
@@ -15,6 +17,11 @@ export function ProductAbout({ info }: ProductAboutProps) {
     <h2>BOGUNON DESK 2.0</h2>
     <p>내부 베타 · 버전 {info.version}</p>
     <p>보건교사의 업무를 한곳에서 정리하는 Windows 데스크톱 작업 공간입니다.</p>
+    <section aria-label="공식 안내">
+      <h3>공식 안내</h3>
+      <p>{([['통합 홈페이지','home'],['DESK 홈페이지','desk'],['다운로드','download'],['설치 가이드','guide'],['개인정보처리방침','privacy'],['이용약관','terms'],['사용자 지원','support']] as const).map(([label,key])=><span key={key} style={{display:'block'}}><button type="button" disabled={!window.electronWork.memoLinks} onClick={()=>{void window.electronWork.memoLinks?.open({url:officialLinks[key]}).then(reply=>{if(!reply.ok)setLinkNotice('공식 주소를 열지 못했습니다. 기본 브라우저에서 '+officialLinks[key]+' 주소를 확인해 주세요.');}).catch(()=>setLinkNotice('공식 주소를 열지 못했습니다. 기본 브라우저에서 '+officialLinks[key]+' 주소를 확인해 주세요.'));}}>{label}</button> <small>{officialLinks[key]}</small></span>)}</p>
+      {linkNotice&&<p role="status">{linkNotice}</p>}
+    </section>
     <section className="product-update" aria-label="앱 업데이트">
       <h3>{update?.phase==='available'&&update.nextVersion!==dismissedVersion?'새 업데이트가 있어요!':'앱 업데이트'}</h3>
       <p>현재 버전 {info.version}{update?.nextVersion?` · 새 버전 ${update.nextVersion}`:''}</p>
