@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {extractFile,listPackage} from '@electron/asar';
+await import(pathToFileURL(resolve('scripts/release/beta16-final03-inspect.mjs')).href);
+const expected='330087589eabf020bb702a660353cc54ef61c9ce';
+const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+const originalAsar=join('release-electron-p0/win-unpacked/resources','app.asar');
+const checks=[];
+for(const kind of ['PORTABLE','NSIS']){
+ const asar=process.env['LINK_'+kind+'_ASAR'];assert.ok(asar);
+ const meta=JSON.parse(extractFile(asar,'build-meta.json').toString());
+ assert.equal(meta.sourceSha,expected);assert.equal(meta.dirty,false);
+ assert.deepEqual(JSON.parse(extractFile(asar,'workspace-desktop.json').toString()),{version:1,enabled:true,origin:'https://bogunon.vercel.app'});
+ const client=extractFile(asar,'main/workspace-desktop-client.js').toString(),gate=extractFile(asar,'main/workspace-desktop.js').toString();
+ assert.ok(client.includes('https://bogunon.vercel.app'));
+ assert.match(client,/redirect:\s*['"]error['"]/);
+ assert.match(client,/credentials:\s*['"]omit['"]/);
+ assert.ok(gate.includes('https://bogunon.vercel.app'));
+ assert.equal(digest(await readFile(asar)),digest(await readFile(originalAsar)));
+ const entries=listPackage(asar);assert.equal(entries.some(p=>/google-calendar-(product-)?oauth\.json$/i.test(p)),false);
+ for(const p of ['workspace-desktop-protocol.js','main/finance-ipc.js','main/bogunon-calendar-ipc.js','preload/preload.cjs'])extractFile(asar,p);
+ const resources=resolve(asar,'..'),native={};
+ for(const cli of ['my-finance-cli','purchase-excel-cli','official-document-cli','chatgpt-auth-cli','record-helper-cli']){
+  const bytes=await readFile(join(resources,cli,cli+'.exe'));
+  assert.equal(digest(bytes),digest(await readFile(join('build',cli,cli+'.exe'))));native[cli]=digest(bytes);
+ }
+ checks.push({kind,status:'PASS',sourceSha:expected,dirty:false,workspaceGate:true,apiOrigin:'https://bogunon.vercel.app',redirect:'error',credentials:'omit',actualEmbeddedAsarMatchesStaged:true,googleCalendar:false,finance:true,native});
+}
+await writeFile(join(process.env.RC_EVIDENCE,'WORKSPACE-PACKAGE.json'),JSON.stringify({status:'PASS',checks,windowsGUI:'NOT RUN',liveAccount:'NOT RUN'},null,2));
+console.log('Both embedded ASARs: exact Source/clean, active fixed Gate, redirect:error, native5 and protected package contents PASS');

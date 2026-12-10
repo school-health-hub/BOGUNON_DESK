@@ -1,26 +1,29 @@
-name: DESK15-16 Windows output QA
+name: DESK Workspace immutable beta16 Windows candidates
 on:
   push:
-    branches: [qa/desk15-desk16-windows-output]
-    paths: [.github/workflows/desktop-starter-preset-qa.yml, scripts/qa/desk1516-*]
+    branches: [candidate/desk-workspace-production-link-01]
+    paths: [.github/workflows/desktop-starter-preset-qa.yml, scripts/qa/workspace-package-inspect.mjs]
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: desk1516-windows
-  cancel-in-progress: true
+  group: workspace-production-package
+  cancel-in-progress: false
 jobs:
-  windows-product-output:
+  windows-package:
     runs-on: windows-2025
     timeout-minutes: 55
     defaults:
       run:
         shell: pwsh
         working-directory: product
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      RC_PRODUCT_SHA: 330087589eabf020bb702a660353cc54ef61c9ce
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 06e612ffbcbfb1eb2e4699c717cf3c2543afa02c
+          ref: 330087589eabf020bb702a660353cc54ef61c9ce
           path: product
           fetch-depth: 0
           persist-credentials: false
@@ -31,105 +34,96 @@ jobs:
           sparse-checkout: package-lock.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: cache-reference/package-lock.json
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.sha }}
           path: qa-controller
           persist-credentials: false
-      - name: Original SheetJS and locked dependencies
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: cache-reference/package-lock.json
+      - name: Preflight exact product and existing encryption secret without output
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          if((git rev-parse HEAD).Trim() -cne $env:RC_PRODUCT_SHA -or (git status --porcelain)){throw 'Product source mismatch or dirty'}
+          if($env:BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE.Length -lt 32){throw 'Existing artifact encryption secret unavailable'}
+          if(([double](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 4){throw 'Guardian packaging RAM below 4GiB'}
+          git diff --check
+          if($LASTEXITCODE){throw 'Product diff check failed'}
+      - name: Reuse final04 npm cache and original locked SheetJS
         run: |
           npm ci
           if($LASTEXITCODE){throw 'Original dependency install failed'}
-          node -e "const fs=require('fs'),a=JSON.parse(fs.readFileSync('package-lock.json')),b=JSON.parse(fs.readFileSync('../cache-reference/package-lock.json')),x=a.packages['node_modules/xlsx'],y=b.packages['node_modules/xlsx'];if(x.version!=='0.20.3'||x.integrity!==y.integrity||x.resolved!=='https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz'||require('xlsx').version!=='0.20.3')throw Error('SheetJS provenance');console.log(JSON.stringify({version:x.version,integrity:x.integrity,originalLock:true}));"
+          node -e "const fs=require('fs'),a=JSON.parse(fs.readFileSync('package-lock.json')),b=JSON.parse(fs.readFileSync('../cache-reference/package-lock.json')),x=a.packages['node_modules/xlsx'],y=b.packages['node_modules/xlsx'];if(x.version!=='0.20.3'||x.integrity!==y.integrity||x.resolved!=='https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz'||require('xlsx').version!=='0.20.3')throw Error('SheetJS provenance');console.log('Original SheetJS lock and installed version PASS');"
           if($LASTEXITCODE){throw 'SheetJS verification failed'}
-          if(Test-Path ../qa-controller/node_modules){throw 'Existing QA dependencies preserved'}
           New-Item -ItemType Junction ../qa-controller/node_modules -Target (Resolve-Path node_modules).Path|Out-Null
-      - name: Guardian and original native inputs
+      - name: Reuse approved unchanged native5 without Rust or product rebuild
         env:
           GH_TOKEN: ${{ github.token }}
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
-        run: pwsh -NoProfile -File ../qa-controller/scripts/qa/desk1516-prepare.ps1
-      - name: Exact product Source full Electron build
+        run: pwsh -NoProfile -File scripts/qa/desk1516-prepare.ps1
+      - name: Exact Source Electron build with existing public BOGUNON configuration
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          if((git rev-parse HEAD).Trim() -cne '06e612ffbcbfb1eb2e4699c717cf3c2543afa02c'){throw 'Product source mismatch'}
-          git diff --check
-          if($LASTEXITCODE){throw 'Diff check failed'}
           npm run electron:p0:build
-          if($LASTEXITCODE){throw 'Electron build failed'}
-          npx --no-install vitest run school-workspace/instructors/tests/ui.test.tsx school-workspace/instructors/tests/preview-layers.test.tsx --no-file-parallelism --maxWorkers=1
-          if($LASTEXITCODE){throw 'Changed Instructor UI regression failed'}
-          if(git status --porcelain){throw 'Dirty product checkout'}
-          foreach($p in Get-ChildItem ../qa-controller/scripts/qa/desk1516-*.mjs){node --check $p.FullName;if($LASTEXITCODE){throw 'QA syntax failed'}}
-      - name: Owned Windows PostgreSQL cumulative bootstrap for GUI only
-        id: db
-        run: |
-          . ../qa-controller/scripts/qa/desk1516-pg.ps1 -Action Start
-          if($LASTEXITCODE){throw 'Native PostgreSQL startup failed'}
-          python ../qa-controller/scripts/qa/desk1516-db.py
-          if($LASTEXITCODE){throw 'Cumulative UI fixture failed'}
-          node ../qa-controller/scripts/qa/desk1516-provider.mjs
-          if($LASTEXITCODE){throw 'External native QA provider failed'}
-      - name: Actual Windows Electron and output before one final packaging
-        id: gui
-        timeout-minutes: 15
-        run: |
-          node ../qa-controller/scripts/qa/desk1516-gui.mjs
-          if($LASTEXITCODE){throw 'Windows UI/output regression'}
-      - name: One NSIS and Portable follow-up candidate set
-        if: ${{ !cancelled() && steps.gui.outcome == 'success' }}
-        id: package
+          if($LASTEXITCODE){throw 'Electron type/build failed'}
+          if(git status --porcelain){throw 'Product checkout became dirty'}
+      - name: One final NSIS and Portable set without publication
         run: |
           npx --no-install electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
-          if($LASTEXITCODE){throw 'Follow-up candidate packaging failed'}
-          node ../qa-controller/scripts/qa/desk1516-packaged.mjs
-          if($LASTEXITCODE){throw 'Packaged CLOSED gate/resource QA failed'}
-          $env:RC_PRODUCT_SHA='06e612ffbcbfb1eb2e4699c717cf3c2543afa02c'
-          $env:FINAL03_PORTABLE=(Get-ChildItem release-electron-p0 -File -Filter '*win-x64.exe'|Where-Object Name -NotLike '*Setup*').FullName
-          node scripts/release/beta16-final03-portable.mjs
-          if($LASTEXITCODE){throw 'Portable wrapper normal termination failed'}
-      - name: Encrypt follow-up candidates only; no Release/feed changes
-        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+          if($LASTEXITCODE){throw 'Candidate packaging failed'}
+      - name: Inspect actual embedded NSIS and Portable ASAR payloads
+        run: |
+          $files=@(Get-ChildItem release-electron-p0 -File -Filter '*.exe')
+          if($files.Count -ne 2){throw 'Expected exactly one candidate pair'}
+          foreach($kind in @('PORTABLE','NSIS')){
+            $file=@($files|Where-Object {if($kind -eq 'NSIS'){$_.Name -like '*Setup*'}else{$_.Name -notlike '*Setup*'}})
+            if($file.Count -ne 1){throw 'Candidate ambiguous'}
+            $outer=Join-Path $env:RC_PRIVATE "$kind-outer"
+            $payload=Join-Path $env:RC_PRIVATE "$kind-payload"
+            & 7z x $file[0].FullName "-o$outer" -y|Out-Null
+            if($LASTEXITCODE){throw 'Candidate outer extraction failed'}
+            $inner=@(Get-ChildItem $outer -Recurse -File -Filter '*.7z')
+            if($inner.Count -ne 1){throw 'Embedded x64 payload ambiguous'}
+            & 7z x $inner[0].FullName "-o$payload" -y|Out-Null
+            if($LASTEXITCODE){throw 'Embedded payload extraction failed'}
+            $asar=@(Get-ChildItem $payload -Recurse -File -Filter app.asar)
+            if($asar.Count -ne 1){throw 'Embedded ASAR ambiguous'}
+            [Environment]::SetEnvironmentVariable("LINK_$($kind)_ASAR",$asar[0].FullName)
+          }
+          node ../qa-controller/scripts/qa/workspace-package-inspect.mjs
+          if($LASTEXITCODE){throw 'Embedded package security/provenance check failed'}
+      - name: AES256-GCM seal existing private QA format and record candidate hashes
         env:
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
         run: |
-          $dir=Join-Path $env:TD2_ROOT 'encrypted'
-          New-Item -ItemType Directory $dir|Out-Null
+          $out=Join-Path $env:TD2_ROOT 'encrypted'
+          New-Item -ItemType Directory $out|Out-Null
           $files=@(Get-ChildItem release-electron-p0 -File -Filter '*.exe')
-          if($files.Count -ne 2){throw 'Candidate pair required'}
-          $zip=Join-Path $env:RC_PRIVATE 'desk1516-candidates.zip'
-          Compress-Archive -LiteralPath $files.FullName -DestinationPath $zip
-          node scripts/qa/google-oauth-product-final-01.mjs seal $zip "$dir/candidates.zip.bogc"
-          if($LASTEXITCODE){throw 'Encryption failed'}
           $rows=@($files|ForEach-Object{@{file=$_.Name;bytes=$_.Length;sha256=(Get-FileHash $_.FullName).Hash;authenticode=[string](Get-AuthenticodeSignature $_.FullName).Status}})
-          @{sourceSha='06e612ffbcbfb1eb2e4699c717cf3c2543afa02c';controllerSha=$env:GITHUB_SHA;track='DESK15/16 separate follow-up';files=$rows;zipSha256=(Get-FileHash $zip).Hash;cipherSha256=(Get-FileHash "$dir/candidates.zip.bogc").Hash;public=$false}|ConvertTo-Json -Depth 6|Set-Content "$dir/CANDIDATES.json"
-          Copy-Item "$dir/CANDIDATES.json" "$env:TD2_EVIDENCE_ROOT/CANDIDATES.json"
-          Get-Content "$dir/CANDIDATES.json" -Raw|Write-Output
+          $zip=Join-Path $env:RC_PRIVATE 'workspace-candidates.zip'
+          Compress-Archive -LiteralPath $files.FullName -DestinationPath $zip
+          node scripts/qa/google-oauth-product-final-01.mjs seal $zip "$out/candidates.zip.bogc"
+          if($LASTEXITCODE){throw 'Authenticated encryption failed; no artifact'}
+          $record=@{sourceSha=$env:RC_PRODUCT_SHA;controllerSha=$env:GITHUB_SHA;dirty=$false;workspaceGate=$true;apiOrigin='https://bogunon.vercel.app';googleCalendar='EXCLUDED';finance='INCLUDED';files=$rows;zipSha256=(Get-FileHash $zip).Hash;cipherSha256=(Get-FileHash "$out/candidates.zip.bogc").Hash;public=$false;windowsGUI='NOT RUN';liveAccount='NOT RUN'}
+          $record|ConvertTo-Json -Depth 8|Set-Content "$out/CANDIDATES.json"
+          $record|ConvertTo-Json -Depth 8|Write-Output
+          $rows|ForEach-Object{$_.sha256+'  '+$_.file}|Set-Content "$out/SHA256SUMS.txt"
+          (Get-FileHash "$out/candidates.zip.bogc").Hash+'  candidates.zip.bogc'|Set-Content "$out/ENCRYPTED-SHA256SUMS.txt"
+          Copy-Item "$env:RC_EVIDENCE/WORKSPACE-PACKAGE.json","$env:RC_EVIDENCE/ASAR.json","$env:RC_EVIDENCE/NATIVE-SHA256SUMS.txt","$env:RC_EVIDENCE/PROVENANCE.json" $out
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
         with:
-          name: DESK15-16-encrypted-${{ github.run_id }}
+          name: DESK-workspace-encrypted-${{ github.run_id }}
           path: ${{ runner.temp }}/desk1516-${{ github.run_id }}/encrypted/
-          if-no-files-found: warn
           retention-days: 14
-      - name: Stop only owned local database
-        if: always() && env.SCHOOL05_PG_DATA != ''
-        run: pwsh -NoProfile -File ../qa-controller/scripts/qa/desk1516-pg.ps1 -Action Stop
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: DESK15-16-windows-output-evidence-${{ github.run_id }}
-          path: ${{ runner.temp }}/desk1516-${{ github.run_id }}/evidence/
-          if-no-files-found: warn
-          retention-days: 30
-      - name: Remove this run private synthetic profiles only
+          compression-level: 0
+          if-no-files-found: error
+      - name: Clean only this disposable run private generated files
         if: always()
         run: |
-          if($env:RC_PRIVATE -and (Test-Path $env:RC_PRIVATE)){Remove-Item -LiteralPath $env:RC_PRIVATE -Recurse -Force}
+          if($env:RC_PRIVATE -and (Test-Path -LiteralPath $env:RC_PRIVATE)){Remove-Item -LiteralPath $env:RC_PRIVATE -Recurse -Force}
