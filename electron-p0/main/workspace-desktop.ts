@@ -58,7 +58,7 @@ export class DesktopHostedRuntime{
  }
  async extra(method:keyof typeof DESKTOP_EXTRA_KINDS,input:Record<string,unknown>){
   this.checked();const requestId=typeof input.request==='string'?input.request:randomUUID();
-  const ticket=this.epoch,result=await this.client.command({kind:DESKTOP_EXTRA_KINDS[method],input} as DesktopOperation,requestId);if(ticket!==this.epoch||this.disposed)throw new DesktopClientError('STALE');return result;
+  const ticket=this.epoch;try{const result=await this.client.command({kind:DESKTOP_EXTRA_KINDS[method],input} as DesktopOperation,requestId);if(ticket!==this.epoch||this.disposed)throw new DesktopClientError('STALE');return result;}catch(error){if(error instanceof DesktopClientError&&['UNAUTHENTICATED','DENIED','STALE','CLOSED'].includes(error.code))this.invalidate();throw error;}
  }
  async authorizeInstructor(school:string){
   this.checked();const state=await this.call('school','refresh',{}) as {selected?:string;workspace:{phase:string;context?:{role?:string}}};

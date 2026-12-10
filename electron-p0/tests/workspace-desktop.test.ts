@@ -56,6 +56,9 @@ describe('DESK Main direct WEB runtime',()=>{
   const f=fixture(),changed=vi.fn();f.runtime.subscribe(changed);await f.runtime.status();f.fail('DENIED');
   await expect(f.runtime.call('tasks','refresh',{school:SCHOOL})).rejects.toMatchObject({code:'DENIED'});expect(changed).toHaveBeenCalledTimes(1);f.invalidate();expect(changed).toHaveBeenCalledTimes(2);await f.runtime.dispose();
  });
+ it('also clears all shared panels when a planning/academic permission is revoked',async()=>{
+  const f=fixture(),changed=vi.fn();f.runtime.subscribe(changed);await f.runtime.status();f.fail('DENIED');await expect(f.runtime.extra('conditions',{school:SCHOOL})).rejects.toMatchObject({code:'DENIED'});expect(changed).toHaveBeenCalledOnce();await f.runtime.dispose();
+ });
  it('owns exact IPC channels, rejects a spoofed sender and removes its handlers',async()=>{
   const f=fixture(),handlers=new Map<string,(e:{sender:unknown;senderFrame:unknown},...a:unknown[])=>Promise<unknown>>(),contents={mainFrame:{},getURL:()=> 'file:///qa/index.html',send:vi.fn()};
   const registration=registerDesktopWorkspace({handle:(c,h)=>{handlers.set(c,h);},removeHandler:c=>{handlers.delete(c);}},contents,contents.getURL(),f.runtime);

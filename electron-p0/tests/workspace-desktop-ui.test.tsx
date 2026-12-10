@@ -31,6 +31,6 @@ describe('DESK internal collaborative navigation',()=>{
  });
  it('keeps ordinary deployment CLOSED and local data boundaries explicit',async()=>{
   const f=fixture();vi.mocked(f.api.status).mockResolvedValue({transport:'desktop-api',configured:false,accountStatus:'signedIn',connected:false,mode:'disabled',generation:0,message:'운영 API 준비 중'});
-  render(<DesktopWorkspaceHost api={f.api} web={f.web} onClose={()=>{}}/>);await screen.findByText('운영 API 준비 중');expect((screen.getByRole('button',{name:'기존 BOGUNON 계정 연결'}) as HTMLButtonElement).disabled).toBe(true);expect(screen.getByText(/개인 일정·메모·Inventory·MY FINANCE/)).toBeTruthy();expect(f.web.open).not.toHaveBeenCalled();
+  render(<DesktopWorkspaceHost api={f.api} web={f.web} onClose={()=>{}}/>);await screen.findByText('운영 API 준비 중');expect((screen.getByRole('button',{name:'BOGUNON 계정 연결됨'}) as HTMLButtonElement).disabled).toBe(true);expect(screen.getByText(/개인 일정·메모·Inventory·MY FINANCE/)).toBeTruthy();expect(f.web.open).not.toHaveBeenCalled();
  });
 });
