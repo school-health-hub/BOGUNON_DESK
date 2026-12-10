@@ -1,0 +1,127 @@
+{
+  "dateKst": "2026-12-11",
+  "verdict": "CONDITIONAL: implemented and Cloud-verified; Production and Windows activation NOT RUN",
+  "web": {
+    "repository": "sungandi86-max/bogunon",
+    "branch": "feature/desktop-workspace-api-01",
+    "base": "c6bbb0e529dcf8de8f90a93f62c973c261f090bf",
+    "source": "08818a9dbdda6878d2a738278981fa0d0e7ed530",
+    "run": 48612329863,
+    "testsPassed": 107,
+    "testsFailed": 0,
+    "classification": "UNIT / UI-MOCK / actual loopback HTTP + cryptographically signed synthetic Auth; injected business data/authorization fixtures, not live Supabase/SQL",
+    "typecheck": "PASS",
+    "focusedLint": "PASS",
+    "nextProductionCompile": "PASS",
+    "artifact": {
+      "id": 16436758170,
+      "name": "Desktop-Workspace-API-08818a9dbdda6878d2a738278981fa0d0e7ed530",
+      "size_in_bytes": 7627,
+      "url": "https://api.github.com/repos/sungandi86-max/bogunon/actions/artifacts/16436758170",
+      "archive_download_url": "https://api.github.com/repos/sungandi86-max/bogunon/actions/artifacts/16436758170/zip",
+      "expired": false,
+      "created_at": "2026-12-10T18:09:00Z",
+      "expires_at": "2027-01-09T18:09:00Z",
+      "updated_at": "2026-12-10T18:09:00Z",
+      "digest": "sha256:ead73556b888c1320d26b8392a0448c750a94bdf2bf2410363d4063b4d871529",
+      "workflow_run": {
+        "id": 48612329863,
+        "repository_id": 1302371852,
+        "head_repository_id": 1302371852,
+        "head_branch": "feature/desktop-workspace-api-01",
+        "head_sha": "08818a9dbdda6878d2a738278981fa0d0e7ed530"
+      }
+    }
+  },
+  "desk": {
+    "repository": "school-health-hub/BOGUNON_DESK",
+    "branch": "feature/desk-workspace-direct-api-01",
+    "base": "bf86b3f1d322ea928c94d9ac4659e9526209cd1f",
+    "source": "9dad8b388803c93f4656c6a329264e48ca598180",
+    "run": 48611971101,
+    "testsPassed": 49,
+    "testsFailed": 0,
+    "mainPreloadRendererTestTypes": "PASS",
+    "rendererProductionBuild": "PASS",
+    "packageConfiguration": "STATIC PASS; no package generated",
+    "artifact": {
+      "id": 16436217026,
+      "name": "DESK-direct-workspace-9dad8b388803c93f4656c6a329264e48ca598180",
+      "size_in_bytes": 5892,
+      "url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16436217026",
+      "archive_download_url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16436217026/zip",
+      "expired": false,
+      "created_at": "2026-12-10T18:06:16Z",
+      "expires_at": "2027-01-09T18:06:14Z",
+      "updated_at": "2026-12-10T18:06:16Z",
+      "digest": "sha256:4718eaff66cdb7c59758cb0557baf6074adc575f51c334ef2f176e957ee582b7",
+      "workflow_run": {
+        "id": 48611971101,
+        "repository_id": 1400461684,
+        "head_repository_id": 1400461684,
+        "head_branch": "feature/desk-workspace-direct-api-01",
+        "head_sha": "9dad8b388803c93f4656c6a329264e48ca598180"
+      }
+    }
+  },
+  "crossRepository": {
+    "serverSource": "08818a9dbdda6878d2a738278981fa0d0e7ed530",
+    "mainClientSource": "9dad8b388803c93f4656c6a329264e48ca598180",
+    "transportFile": "electron-p0/main/workspace-desktop-client.ts",
+    "actualMainModuleBundledFromFixedGitCheckout": true,
+    "loopbackHttp": true,
+    "googleLogin": false,
+    "hostedSql": false,
+    "realWindows": false
+  },
+  "deployment": {
+    "webDesktopFlagChanged": false,
+    "webProductionDeployed": false,
+    "deskConfigEnabled": false,
+    "newSqlRequired": false,
+    "operatingSqlExecuted": false
+  },
+  "security": {
+    "cookieCopy": false,
+    "refreshTokenSentToBff": false,
+    "rendererTokens": false,
+    "serviceRoleClient": false,
+    "separateSharedDatabase": false,
+    "persistedSharedPayloadOrResponseCache": false,
+    "primaryAccountVaultChanged": false,
+    "googleCalendarReviewChanged": false,
+    "permissionsRecheckedPerRequest": true,
+    "postExecutionMembershipCapabilityRaceBlocked": true,
+    "mutationAtMostOnceMetadataBeforeExecution": true,
+    "readOnlyQueriesCreateNoRequestReceipt": true
+  },
+  "protectedRefs": [
+    {
+      "repo": "school-health-hub/BOGUNON_DESK",
+      "branch": "release/beta16-general-no-google",
+      "sha": "76afabfd0d0b8a671cbdd27f592f27eec3d1eb40"
+    },
+    {
+      "repo": "school-health-hub/BOGUNON_DESK",
+      "branch": "codex/google-oauth-review-prep-01",
+      "sha": "a0e9486e8b702abf74826e42821aadf6c91c3a54"
+    },
+    {
+      "repo": "school-health-hub/BOGUNON_DESK",
+      "branch": "main",
+      "sha": "b44c6c64995738af13a969352b4ccdac87af16e9"
+    },
+    {
+      "repo": "sungandi86-max/bogunon",
+      "branch": "main",
+      "sha": "de8c947a4786a42abcc59bab0c3ab1f2f7ff882f"
+    }
+  ],
+  "notRun": [
+    "Production deploy and feature flag activation",
+    "Real Supabase Auth/DB/native Desktop integration",
+    "Windows full Electron build/package and actual GUI",
+    "Windows DPAPI restore/export/printing at the new Sources",
+    "Local school PC runs; no PowerShell instructions sent"
+  ]
+}
