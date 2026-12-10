@@ -1,0 +1,7 @@
+2026-12-10T17:04:05.7878931Z ##[group]Run node -e "const os=require('node:os');if(os.freemem()<1073741824)throw Error('RAM below install threshold');console.log('Cloud Linux dependency/test workload resource guard PASS')"
+2026-12-10T17:04:05.7880031Z node -e "const os=require('node:os');if(os.freemem()<1073741824)throw Error('RAM below install threshold');console.log('Cloud Linux dependency/test workload resource guard PASS')"
+2026-12-10T17:04:06.6256782Z Cloud Linux dependency/test workload resource guard PASS
+2026-12-10T17:04:15.0328762Z  Test Files  2 passed (2)
+2026-12-10T17:04:15.0329858Z       Tests  20 passed (20)
+2026-12-10T17:04:40.9631283Z ✓ built in 2.52s
+2026-12-10T17:04:41.0551294Z WEB source-review receipt / legacy path CLOSED / protected personal stores: PASS
