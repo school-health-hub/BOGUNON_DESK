@@ -5,7 +5,7 @@ import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {extractFile,listPackage} from '@electron/asar';
 await import(pathToFileURL(resolve('scripts/release/beta16-final03-inspect.mjs')).href);
-const expected='330087589eabf020bb702a660353cc54ef61c9ce';
+const expected=process.env.RC_PRODUCT_SHA;assert.match(expected,/^[0-9a-f]{40}$/);
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const originalAsar=join('release-electron-p0/win-unpacked/resources','app.asar');
 const checks=[];

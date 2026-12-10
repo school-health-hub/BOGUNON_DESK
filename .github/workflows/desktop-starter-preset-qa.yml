@@ -1,13 +1,13 @@
-name: DESK Workspace immutable beta16 Windows candidates
+name: Workspace Dock and modal focused Windows fix
 on:
   push:
-    branches: [candidate/desk-workspace-production-link-01]
-    paths: [.github/workflows/desktop-starter-preset-qa.yml, scripts/qa/workspace-package-inspect.mjs]
+    branches: [fix/workspace-dock-modal-input]
+    paths: [.github/workflows/desktop-starter-preset-qa.yml, scripts/qa/workspace-ui-*, scripts/qa/workspace-package-inspect.mjs]
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: workspace-production-package
+  group: workspace-dock-modal-fix
   cancel-in-progress: false
 jobs:
   windows-package:
@@ -19,11 +19,11 @@ jobs:
         working-directory: product
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      RC_PRODUCT_SHA: 330087589eabf020bb702a660353cc54ef61c9ce
+      RC_PRODUCT_SHA: 1d766159ad027283385e8a8832f91341595a018a
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 330087589eabf020bb702a660353cc54ef61c9ce
+          ref: 1d766159ad027283385e8a8832f91341595a018a
           path: product
           fetch-depth: 0
           persist-credentials: false
@@ -64,7 +64,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
-        run: pwsh -NoProfile -File scripts/qa/desk1516-prepare.ps1
+        run: pwsh -NoProfile -File ../qa-controller/scripts/qa/workspace-ui-prepare.ps1
+      - name: Focused modal and preload regression tests only
+        run: |
+          npx --no-install vitest run electron-p0/tests/workspace-dock-modal.test.tsx electron-p0/tests/desktop-palette-preload.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:RC_EVIDENCE/UI-TESTS.json"
+          if($LASTEXITCODE){throw 'Focused UI tests failed'}
+      - name: Reproduce the original actual Windows inert and mouse block without rebuilding baseline
+        env:
+          UI_PHASE: baseline
+        run: |
+          node ../qa-controller/scripts/qa/workspace-ui-windows.mjs
+          if($LASTEXITCODE){throw 'Actual baseline reproduction not established'}
       - name: Exact Source Electron build with existing public BOGUNON configuration
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
@@ -73,6 +83,12 @@ jobs:
           npm run electron:p0:build
           if($LASTEXITCODE){throw 'Electron type/build failed'}
           if(git status --porcelain){throw 'Product checkout became dirty'}
+      - name: Fixed actual Windows mouse keyboard focus and direct Dock IPC
+        env:
+          UI_PHASE: fixed
+        run: |
+          node ../qa-controller/scripts/qa/workspace-ui-windows.mjs
+          if($LASTEXITCODE){throw 'Focused real Windows GUI regression failed'}
       - name: One final NSIS and Portable set without publication
         run: |
           npx --no-install electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
@@ -118,11 +134,18 @@ jobs:
           Copy-Item "$env:RC_EVIDENCE/WORKSPACE-PACKAGE.json","$env:RC_EVIDENCE/ASAR.json","$env:RC_EVIDENCE/NATIVE-SHA256SUMS.txt","$env:RC_EVIDENCE/PROVENANCE.json" $out
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: DESK-workspace-encrypted-${{ github.run_id }}
+          name: DESK-workspace-ui-fix-encrypted-${{ github.run_id }}
           path: ${{ runner.temp }}/desk1516-${{ github.run_id }}/encrypted/
           retention-days: 14
           compression-level: 0
           if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: DESK-workspace-ui-evidence-${{ github.run_id }}
+          path: ${{ runner.temp }}/desk1516-${{ github.run_id }}/evidence/
+          retention-days: 30
+          if-no-files-found: warn
       - name: Clean only this disposable run private generated files
         if: always()
         run: |
