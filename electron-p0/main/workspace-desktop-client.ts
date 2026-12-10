@@ -36,7 +36,7 @@ export class DesktopWorkspaceClient{
  private async ensure(context:MainAccountContext){
   if(this.userId!==context.userId){this.invalidate();this.userId=context.userId;}
   if(this.grant&&this.view&&this.view.expiresAt>Date.now()+30000)return;
-  const grant=this.grant&&this.view&&this.view.expiresAt>Date.now()?this.grant:undefined;
+  const grant=this.grant&&this.view?this.grant:undefined; // Server owns lease expiry; renew an existing grant before ever replacing its school context.
   const reply=await this.send(context,SESSION,grant?{action:'renew',generation:this.view!.generation}:{action:'exchange'},grant);
   const v=reply['value'] as View&{sessionToken?:unknown};
   if(!v||v.protocolVersion!==1||v.userId!==context.userId||!Number.isSafeInteger(v.generation)||v.generation<0||!Number.isFinite(v.expiresAt)||v.expiresAt<=Date.now()||v.expiresAt>v.hardExpiresAt||!v.access)throw new DesktopClientError('NETWORK');

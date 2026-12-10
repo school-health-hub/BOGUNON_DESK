@@ -59,6 +59,12 @@ describe('DESK Main direct WEB runtime',()=>{
  it('also clears all shared panels when a planning/academic permission is revoked',async()=>{
   const f=fixture(),changed=vi.fn();f.runtime.subscribe(changed);await f.runtime.status();f.fail('DENIED');await expect(f.runtime.extra('conditions',{school:SCHOOL})).rejects.toMatchObject({code:'DENIED'});expect(changed).toHaveBeenCalledOnce();await f.runtime.dispose();
  });
+ it('renews the existing grant when its cached lease time passes, preserving school generation',async()=>{
+  const clock=vi.spyOn(Date,'now');const start=Date.now();clock.mockReturnValue(start);
+  const f=fixture();try{await f.runtime.status();await f.runtime.call('school','selectSchool',{school:SCHOOL});clock.mockReturnValue(start+600001);
+   await f.runtime.call('tasks','refresh',{school:SCHOOL});expect(f.bodies.filter(b=>b.action==='exchange')).toHaveLength(1);expect(f.bodies.some(b=>b.action==='renew'&&b.generation===1)).toBe(true);
+  }finally{clock.mockRestore();await f.runtime.dispose();}
+ });
  it('owns exact IPC channels, rejects a spoofed sender and removes its handlers',async()=>{
   const f=fixture(),handlers=new Map<string,(e:{sender:unknown;senderFrame:unknown},...a:unknown[])=>Promise<unknown>>(),contents={mainFrame:{},getURL:()=> 'file:///qa/index.html',send:vi.fn()};
   const registration=registerDesktopWorkspace({handle:(c,h)=>{handlers.set(c,h);},removeHandler:c=>{handlers.delete(c);}},contents,contents.getURL(),f.runtime);
