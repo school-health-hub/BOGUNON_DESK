@@ -1,0 +1,63 @@
+{
+  "classification": "WINDOWS BUILD AND ENCRYPTED PACKAGE",
+  "sourceSha": "330087589eabf020bb702a660353cc54ef61c9ce",
+  "controllerSha": "bcef4ce70e416583e2b41e573bd9db84ac5e9ace",
+  "cipherSha256": "D0A9B586FEE3A755E4826E396BF65891920ABDC388D13ECE6D03BEF4152AC688",
+  "finance": "INCLUDED",
+  "public": false,
+  "dirty": false,
+  "windowsGUI": "NOT RUN",
+  "googleCalendar": "EXCLUDED",
+  "apiOrigin": "https://bogunon.vercel.app",
+  "workspaceGate": true,
+  "liveAccount": "NOT RUN",
+  "zipSha256": "DC85A0E66D3BDBD4925A23815DD6D86F0CBF06CA13FF38B85420B419B0005E33",
+  "files": [
+    {
+      "authenticode": "NotSigned",
+      "file": "BOGUNON-DESK-2.0.0-beta.16-win-x64.exe",
+      "sha256": "1AEE3494368CE1B17BD71AB338F1142038F9A5DE43C2F9BFDC8C8BAA043AAA05",
+      "bytes": 196176701
+    },
+    {
+      "authenticode": "NotSigned",
+      "file": "BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe",
+      "sha256": "4FA34638661C8215F3580BB98737946C27A1FAC47B0B838006F35EF3669610D6",
+      "bytes": 215186846
+    }
+  ],
+  "run": {
+    "conclusion": "success",
+    "head": "bcef4ce70e416583e2b41e573bd9db84ac5e9ace",
+    "url": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/48670298624"
+  },
+  "artifact": {
+    "id": 16467473857,
+    "name": "DESK-workspace-encrypted-48670298624",
+    "size_in_bytes": 411419650,
+    "url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16467473857",
+    "archive_download_url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16467473857/zip",
+    "expired": false,
+    "created_at": "2026-12-10T23:20:34Z",
+    "expires_at": "2026-12-24T23:20:30Z",
+    "updated_at": "2026-12-10T23:20:34Z",
+    "digest": "sha256:71d749626ac9f9d5e6e77cfb8759d3c5fa4d5e2bb01b570cfbb2b6ff1193fe7a",
+    "workflow_run": {
+      "id": 48670298624,
+      "repository_id": 1400461684,
+      "head_repository_id": 1400461684,
+      "head_branch": "candidate/desk-workspace-production-link-01",
+      "head_sha": "bcef4ce70e416583e2b41e573bd9db84ac5e9ace"
+    }
+  },
+  "sourceProductUnchanged": true,
+  "fullQARepeated": false,
+  "packageAttempts": 1,
+  "nativeReusedFrom": {
+    "source": "a4166ede8be4e88d396350774891778ab0877c59",
+    "artifact": 16036970724,
+    "authenticatedPasses": 2
+  },
+  "embeddedAsarChecks": "PASS both actual EXE payloads",
+  "cleanup": "owned private generated directory cleanup step SUCCESS"
+}
