@@ -5,7 +5,7 @@ export type PaletteRect=Readonly<{x:number;y:number;width:number;height:number}>
 export type PaletteProfileSummary=Readonly<{profileKey:string;label:string;connected:boolean;ownedWidgetIds:readonly string[]}>;
 export type PaletteSurface=Readonly<{profileKey:string;layout:unknown|null;ownedWidgetIds:readonly string[];dockVisible:boolean;primaryWorkFolderName?:string;profiles:readonly PaletteProfileSummary[]}>;
 export type PaletteWidgetAction=Readonly<{action:'claim'|'move'|'hide'|'show';widgetId:string;targetProfileKey?:string}>;
-export type PaletteToolId='official-document'|'purchase-helper'|'record-helper'|'inventory-local'|'education-video'|'newsletter'|'work-folder'|'local-tasks';
+export type PaletteToolId='school-health-room'|'official-document'|'purchase-helper'|'record-helper'|'inventory-local'|'education-video'|'newsletter'|'work-folder'|'local-tasks';
 export interface PaletteBridge{
   readOnlineHealthRoom():Promise<import('./online-health-room-protocol.js').OnlineHealthRoomSettings>;
   openOnlineHealthRoom():Promise<import('./online-health-room-protocol.js').OnlineHealthRoomOpenResult>;

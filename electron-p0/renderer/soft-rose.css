@@ -215,3 +215,9 @@
 .work-confirmation-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .electron-soft-rose .work-confirmation .rose-dialog .work-confirmation-actions button.is-danger { background: #982f3e; border-color: #982f3e; color: white; }
 .electron-soft-rose .work-confirmation .rose-dialog .work-confirmation-actions button.is-danger:hover { background: #762332; }
+
+/* The shared dialog owns inert/focus; keep the existing full workspace surface. */
+.electron-soft-rose .rose-overlay.school-workspace-surface{padding:8px;background:#f5f3f7}
+.electron-soft-rose .school-workspace-surface>.rose-dialog{width:100%;height:100%;max-height:100%;border:0;border-radius:0;box-shadow:none}
+.electron-soft-rose .school-workspace-surface>.rose-dialog>.rose-dialog-header{display:none}
+.electron-soft-rose .school-workspace-surface>.rose-dialog>.rose-dialog-content{padding:0;flex:1}
