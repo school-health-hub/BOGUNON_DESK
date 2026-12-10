@@ -2,7 +2,7 @@
 import type {DesktopOperation,DesktopSessionView,AccessState,DesktopCode} from '../workspace-desktop-protocol.js';
 export interface MainAccountContext {userId:string;accessToken:string;signal:AbortSignal}
 export interface MainAccountPort {withSession<T>(work:(context:MainAccountContext)=>Promise<T>):Promise<T>}
-const ORIGIN='https://app.bogunon.com',SESSION='/api/desktop/workspace/session',COMMAND='/api/desktop/workspace';
+const ORIGIN='https://bogunon.vercel.app',SESSION='/api/desktop/workspace/session',COMMAND='/api/desktop/workspace';
 export class DesktopClientError extends Error{constructor(readonly code:DesktopCode){super(code);}}
 type View=DesktopSessionView&{access:AccessState};
 export class DesktopWorkspaceClient{

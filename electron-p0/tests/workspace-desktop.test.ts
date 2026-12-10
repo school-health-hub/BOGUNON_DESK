@@ -23,12 +23,12 @@ function fixture(){
   if(op.method==='selectSchool')generation++;
   return Response.json({ok:true,generation,requestId:body.requestId,value:op.group==='school'?{selected:SCHOOL,workspace:{phase:'approved',context:{role:'SCHOOL_ADMIN'}},directory:[],self:{memberships:[],space_requests:[]},transfers:[]}:{phase:'ready',input:op.input}});
  });
- const runtime=new DesktopHostedRuntime(account,{version:1,enabled:true,origin:'https://app.bogunon.com'},wire);
+ const runtime=new DesktopHostedRuntime(account,{version:1,enabled:true,origin:'https://bogunon.vercel.app'},wire);
  return {runtime,wire,bodies,account,fail:(code:string)=>{failCode=code;},invalidate:()=>invalidator()};
 }
 describe('DESK Main direct WEB runtime',()=>{
- it.each(['https://app.bogunon.com/api/desktop/workspace','https://app.bogunon.com/api/desktop/workspace/session'])('permits only fixed purpose endpoint %s',url=>expect(allowedDesktopRequest(url,'POST')).toBe(true));
- it.each(['http://app.bogunon.com/api/desktop/workspace','https://app.bogunon.com.evil.test/api/desktop/workspace','https://x@app.bogunon.com/api/desktop/workspace','https://app.bogunon.com/api/desktop/workspace?url=x','https://app.bogunon.com/api/workspace','https://app.bogunon.com/api/desktop/workspace/x'])('rejects arbitrary egress %s',url=>expect(allowedDesktopRequest(url,'POST')).toBe(false));
+ it.each(['https://bogunon.vercel.app/api/desktop/workspace','https://bogunon.vercel.app/api/desktop/workspace/session'])('permits only fixed purpose endpoint %s',url=>expect(allowedDesktopRequest(url,'POST')).toBe(true));
+ it.each(['http://bogunon.vercel.app/api/desktop/workspace','https://bogunon.vercel.app.evil.test/api/desktop/workspace','https://x@bogunon.vercel.app/api/desktop/workspace','https://bogunon.vercel.app/api/desktop/workspace?url=x','https://bogunon.vercel.app/api/workspace','https://bogunon.vercel.app/api/desktop/workspace/x'])('rejects arbitrary egress %s',url=>expect(allowedDesktopRequest(url,'POST')).toBe(false));
  it('defaults deployment CLOSED and rejects a caller-selected API host',()=>{
   expect(parseDesktopConfig(null).enabled).toBe(false);expect(parseDesktopConfig({version:1,enabled:true,origin:'https://evil.test'}).enabled).toBe(false);
  });

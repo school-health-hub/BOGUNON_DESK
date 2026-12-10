@@ -6,14 +6,14 @@ import {assertSender} from './policy.js';
 import {WORKSPACE_METHODS} from '../workspace-protocol.js';
 import {DESKTOP_EXTRA_KINDS,type DesktopConnectionStatus,type DesktopOperation,type DesktopCode} from '../workspace-desktop-protocol.js';
 import {DesktopWorkspaceClient,DesktopClientError} from './workspace-desktop-client.js';
-export interface DesktopConfig{version:1;enabled:boolean;origin:'https://app.bogunon.com'}
+export interface DesktopConfig{version:1;enabled:boolean;origin:'https://bogunon.vercel.app'}
 export function parseDesktopConfig(raw:unknown):DesktopConfig{
  const v=raw as Partial<DesktopConfig>|null;
- if(!v||Object.keys(v).sort().join()!=='enabled,origin,version'||v.version!==1||typeof v.enabled!=='boolean'||v.origin!=='https://app.bogunon.com')return {version:1,enabled:false,origin:'https://app.bogunon.com'};
+ if(!v||Object.keys(v).sort().join()!=='enabled,origin,version'||v.version!==1||typeof v.enabled!=='boolean'||v.origin!=='https://bogunon.vercel.app')return {version:1,enabled:false,origin:'https://bogunon.vercel.app'};
  return v as DesktopConfig;
 }
 export async function readDesktopConfig(appPath:string){try{const text=await readFile(join(appPath,'workspace-desktop.json'),'utf8');if(text.length>4096)throw Error();return parseDesktopConfig(JSON.parse(text));}catch{return parseDesktopConfig(null);}}
-export function allowedDesktopRequest(raw:string,method:string){try{const u=new URL(raw);return method==='POST'&&u.origin==='https://app.bogunon.com'&&!u.username&&!u.password&&!u.search&&!u.hash&&['/api/desktop/workspace','/api/desktop/workspace/session'].includes(u.pathname);}catch{return false;}}
+export function allowedDesktopRequest(raw:string,method:string){try{const u=new URL(raw);return method==='POST'&&u.origin==='https://bogunon.vercel.app'&&!u.username&&!u.password&&!u.search&&!u.hash&&['/api/desktop/workspace','/api/desktop/workspace/session'].includes(u.pathname);}catch{return false;}}
 const blank=()=>({workspace:{phase:'signed_out'},directory:[],self:{memberships:[],space_requests:[]},transfers:[]});
 const message=(code:string)=>code==='CLOSED'?'WEB 운영 API 연결 준비 중입니다. 개인 업무는 계속 사용할 수 있습니다.':code==='UNAUTHENTICATED'?'BOGUNON 계정에 로그인해 주세요.':code==='OUTCOME_UNKNOWN'||code==='ALREADY_PROCESSED'?'저장 결과를 다시 확인해 주세요. 중복 저장하지 않고 최신 자료를 조회합니다.':code==='CONFLICT'||code==='STALE'?'학교 또는 자료가 변경됐습니다. 새로고침해 주세요.':'학교 이용 권한과 서버 연결을 확인해 주세요.';
 type AccountPort=Pick<AccountService,'calendarStatus'|'withCalendarSession'|'subscribeCalendar'|'signIn'|'signOut'>;
