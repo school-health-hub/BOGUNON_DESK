@@ -15,6 +15,7 @@ import {AccountVault} from './account-vault.js';
 import {createAccountHandlers} from './account-ipc.js';
 import {parseAccountConfig,allowedAccountRequest} from './account-network.js';
 import {registerWorkspaceProduct} from './workspace-product.js';
+import {registerWorkspaceWeb} from './workspace-web.js';
 import {LocalEventStore,createLocalEventHandlers} from './local-events.js';
 import {DropSelections,createFileDropHandlers} from './file-drop.js';
 import {RecordHelperProcess} from './record-helper-process.js';
@@ -288,12 +289,13 @@ else {
   });
   ipcMain.on('p0:update:dismiss',event=>{if(updateWindow&&!updateWindow.isDestroyed()){assertSender(event,updateWindow.webContents,updateUrl);updateWindow.close();}});
   app.on('will-quit',()=>updates.cancel());
-  // Deployment configuration is absent/disabled in the frozen general release.
-  const workspaceProduction=app.isPackaged&&!qaPaths.qa?await import(pathToFileURL(join(app.getAppPath(),'main','workspace-production.js')).href).catch(()=>undefined):undefined;
-  const workspaceDeployment=await(async()=>{try{return await workspaceProduction?.readDesktopDeployment(app.getAppPath());}catch{return undefined;}})();
-  // Optional QA provider lives OUTSIDE product app; production never imports it.
-  const workspaceProduct=await registerWorkspaceProduct(ipcMain,window.webContents,url,{packaged:app.isPackaged,isolated:qaPaths.qa,mode:process.env.SCHOOL_WORKSPACE_MODE,nodeEnv:process.env.NODE_ENV,runId:testRun,h1OptIn:process.env.SCHOOL_H1_OPT_IN==='isolated-h1',...(workspaceDeployment?{production:workspaceDeployment}:{})},async()=>{
-    if(workspaceDeployment)return workspaceProduction!.createDesktopProduction(workspaceDeployment,safeStorage,userData,(url:string)=>shell.openExternal(url,{activate:true}));
+  // The canonical WEB owns production sessions, entitlements and all school writes.
+  // Never activate the legacy direct-RPC runtime with a packaged deployment file.
+  const workspaceWeb=registerWorkspaceWeb(ipcMain,window.webContents,url,target=>shell.openExternal(target,{activate:true}));
+  const disposeWorkspaceWeb=()=>workspaceWeb.dispose();
+  window.on('closed',disposeWorkspaceWeb);window.webContents.on('will-navigate',disposeWorkspaceWeb);window.webContents.on('render-process-gone',disposeWorkspaceWeb);app.on('will-quit',disposeWorkspaceWeb);
+  // Optional QA provider remains OUTSIDE the product app; only existing isolated gates load it.
+  const workspaceProduct=await registerWorkspaceProduct(ipcMain,window.webContents,url,{packaged:app.isPackaged,isolated:qaPaths.qa,mode:process.env.SCHOOL_WORKSPACE_MODE,nodeEnv:process.env.NODE_ENV,runId:testRun,h1OptIn:process.env.SCHOOL_H1_OPT_IN==='isolated-h1'},async()=>{
     const moduleUrl=pathToFileURL(join(app.getAppPath(),'..',process.env.SCHOOL_WORKSPACE_MODE==='hosted-test'?'school-h1-qa':'school05-qa','provider.mjs')).href;
     const provider=await import(moduleUrl);
     return provider.createRuntime({safeStorage,profileDirectory:userData});

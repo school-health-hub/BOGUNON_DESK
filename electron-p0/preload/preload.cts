@@ -127,6 +127,11 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'&&process.isMainFra
  },true);
 }
 
+// Canonical WEB handoff: no tokens, URLs, browser cookies or caller-selected identities.
+contextBridge.exposeInMainWorld('electronWorkspaceWeb',Object.freeze({
+ status:()=>ipcRenderer.invoke('p2:workspace-web:status'),
+ open:(destination:import('../workspace-web-protocol.js').WorkspaceWebDestination)=>ipcRenderer.invoke('p2:workspace-web:open',destination),
+}));
 // SCHOOL05 isolated, purpose-only API; Main decides availability.
 contextBridge.exposeInMainWorld('electronWorkspace',Object.freeze({status:()=>ipcRenderer.invoke('p2:workspace:status'),switchAccount:(i:Record<string,unknown>)=>ipcRenderer.invoke('p2:workspace:switch-account',i),
 inventory:Object.freeze({selectSchool:(i:Record<string,unknown>={})=>ipcRenderer.invoke('p2:workspace:inventory:selectSchool',i),refresh:(i:Record<string,unknown>={})=>ipcRenderer.invoke('p2:workspace:inventory:refresh',i),getItem:(i:Record<string,unknown>={})=>ipcRenderer.invoke('p2:workspace:inventory:getItem',i),createItem:(i:Record<string,unknown>={})=>ipcRenderer.invoke('p2:workspace:inventory:createItem',i),editItem:(i:Record<string,unknown>={})=>ipcRenderer.invoke('p2:workspace:inventory:editItem',i),saveLocation:(i:Record<string,unknown>={})=>ipcRenderer.invoke('p2:workspace:inventory:saveLocation',i),receive:(i:Record<string,unknown>={})=>ipcRenderer.invoke('p2:workspace:inventory:receive',i),use:(i:Record<string,unknown>={})=>ipcRenderer.invoke('p2:workspace:inventory:use',i),adjust:(i:Record<string,unknown>={})=>ipcRenderer.invoke('p2:workspace:inventory:adjust',i),dispose:(i:Record<string,unknown>={})=>ipcRenderer.invoke('p2:workspace:inventory:dispose',i),setLotState:(i:Record<string,unknown>={})=>ipcRenderer.invoke('p2:workspace:inventory:setLotState',i)}),

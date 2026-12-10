@@ -1,0 +1,50 @@
+{
+  "reviewedSource": "c6bbb0e529dcf8de8f90a93f62c973c261f090bf",
+  "repository": "sungandi86-max/bogunon",
+  "access": "Connected GitHub read-only source review; private source not republished; CI validates this receipt and DESK invariants, not a live WEB checkout",
+  "canonicalOrigin": "https://app.bogunon.com",
+  "routes": {
+    "home": "/workspace",
+    "events": "/workspace?view=events",
+    "tasks": "/workspace?view=tasks",
+    "handover": "/workspace?view=notes",
+    "inventory": "/workspace?view=inventory",
+    "instructor": "/workspace?view=instructor",
+    "account": "/account"
+  },
+  "authentication": "Existing server-owned browser cookies + CSRF + validated session/membership/capability checks. /api/workspace has no reviewed Desktop bearer-session handoff.",
+  "instructor": "WEB owns planning/payroll/insurance/budget/academic-year workflows; all enter the existing instructor view. No invented subview parameters.",
+  "authority": "Server decides enabled state, active school, role, validity, capability and reauthentication. DESK does not predict or grant them.",
+  "files": [
+    {
+      "path": "app/(school)/workspace/page.tsx",
+      "gitBlobSha": "fb77dc04b9a602453b28842b09bfdab1af5acba7"
+    },
+    {
+      "path": "components/workspace/workspace-client.tsx",
+      "gitBlobSha": "34b0b915ab54b7ca9b38c46ebd99d29e9fa8b3c1"
+    },
+    {
+      "path": "app/api/workspace/route.ts",
+      "gitBlobSha": "92a58115502f973e0f271cda56156b99b514a993"
+    },
+    {
+      "path": "lib/workspace/http.ts",
+      "gitBlobSha": "5f0cbb8028dae950760730b22b18727f3853a7c5"
+    },
+    {
+      "path": "lib/school-access/server.ts",
+      "gitBlobSha": "b0a8e8bbd516c1749fd8e6d248f4b6562e24bd5a"
+    },
+    {
+      "path": "docs/workspace/PRODUCTION_ACTIVATION_20261209.md",
+      "gitBlobSha": "1df247cfbca7c7cdd2faca2a549747a9fa2f3a85"
+    }
+  ],
+  "limitations": [
+    "No production HTTP request, login or business-data write performed.",
+    "WEB deployment SHA is user supplied; source verified in GitHub, deployment contents not independently attested.",
+    "Production activation report is historical WEB evidence, not a new DESK live PASS.",
+    "DESK native bearer/API adapter remains unimplemented; current integration is a system-browser handoff."
+  ]
+}
