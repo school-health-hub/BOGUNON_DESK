@@ -8,7 +8,7 @@ function fixture(){
  const account:Pick<AccountService,'calendarStatus'|'withCalendarSession'|'subscribeCalendar'|'signIn'|'signOut'>={
   calendarStatus:async()=>({configured:true,status:signedIn?'signedIn':'signedOut',identity:signedIn?{accountId:USER,epoch:1}:null}),
   withCalendarSession:async(identity,work)=>{expect(identity.accountId).toBe(USER);return work({userId:USER,accessToken:'SYNTHETIC_ACCESS_TOKEN',signal:new AbortController().signal});},
-  subscribeCalendar:fn=>{invalidator=fn;return()=>{invalidator=()=>{};};},
+  subscribeCalendar:fn=>{invalidator=fn;return()=>{invalidator=()=>{};return true;};},
   signIn:vi.fn(async()=>({} as AccountState)),signOut:vi.fn(async()=>{signedIn=false;invalidator();return {} as AccountState;}),
  };
  const access={schools:[{id:SCHOOL,name:'합성 학교',role:'SCHOOL_ADMIN',status:'active',from:'2026-01-01T00:00:00Z',until:null}],capabilities:[]};
