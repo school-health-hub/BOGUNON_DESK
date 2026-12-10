@@ -1,10 +1,12 @@
 {
   "classification": "GATE FOCUSED RUNTIME + PUBLIC UNAUTHENTICATED HTTP",
-  "testedCommit": "eb7d59f982afb067d12dfa7225661b76e3d5b01a",
-  "productSource": "eb7d59f982afb067d12dfa7225661b76e3d5b01a",
-  "base": "9dad8b388803c93f4656c6a329264e48ca598180",
+  "testedCommit": "330087589eabf020bb702a660353cc54ef61c9ce",
+  "productSource": "330087589eabf020bb702a660353cc54ef61c9ce",
+  "base": "10f6281418c395a533a4cc11185190f31db48c05",
   "productChanges": [
-    "config/workspace-desktop.json"
+    "config/workspace-desktop.json",
+    "electron-p0/main/workspace-desktop-client.ts",
+    "electron-p0/main/workspace-desktop.ts"
   ],
   "checks": [
     {
@@ -48,11 +50,11 @@
       "status": "PASS"
     },
     {
-      "name": "Egress denial https://app.bogunon.com/api/desktop/workspace GET",
+      "name": "Egress denial https://bogunon.vercel.app/api/desktop/workspace GET",
       "status": "PASS"
     },
     {
-      "name": "Egress denial http://app.bogunon.com/api/desktop/workspace POST",
+      "name": "Egress denial http://bogunon.vercel.app/api/desktop/workspace POST",
       "status": "PASS"
     },
     {
@@ -60,11 +62,11 @@
       "status": "PASS"
     },
     {
-      "name": "Egress denial https://app.bogunon.com/api/desktop/workspace?x=1 POST",
+      "name": "Egress denial https://bogunon.vercel.app/api/desktop/workspace?x=1 POST",
       "status": "PASS"
     },
     {
-      "name": "Egress denial https://app.bogunon.com/api/workspace POST",
+      "name": "Egress denial https://bogunon.vercel.app/api/workspace POST",
       "status": "PASS"
     },
     {
@@ -73,6 +75,42 @@
     },
     {
       "name": "Build copies root workspace config",
+      "status": "PASS"
+    },
+    {
+      "name": "Old redirected host is not an allowed API destination",
+      "status": "PASS"
+    },
+    {
+      "name": "Old host config fails CLOSED",
+      "status": "PASS"
+    },
+    {
+      "name": "Reject URL authority/fragment: ***bogunon.vercel.app/api/desktop/workspace",
+      "status": "PASS"
+    },
+    {
+      "name": "Reject URL authority/fragment: https://bogunon.vercel.app.evil.test/api/desktop/workspace",
+      "status": "PASS"
+    },
+    {
+      "name": "Reject URL authority/fragment: https://bogunon.vercel.app/api/desktop/workspace#fragment",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual Main transport uses fixed canonical origin on exchange/command/logout",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual Main keeps exchange/logout actions",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual Main blocks redirected-response without retry/forward",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual Main blocks redirect-error without retry/forward",
       "status": "PASS"
     }
   ],
@@ -110,33 +148,69 @@
   ],
   "operatingAccountOrDBCalls": false,
   "windowsGUI": "NOT RUN",
-  "directConnection": "BLOCKED: preserved app.bogunon.com HTTP307 conflicts with reviewed redirect:error transport; no token forwarded",
-  "time": "2026-12-10T18:50:18.488Z",
-  "web": {
-    "source": "08818a9dbdda6878d2a738278981fa0d0e7ed530",
-    "previousSource": "c6bbb0e529dcf8de8f90a93f62c973c261f090bf",
-    "deploymentId": "dpl_2NknFRDRNbq2u2qKmiWPC5y9hHqw",
-    "state": "READY",
-    "target": "production",
-    "regions": [
-      "syd1"
-    ],
-    "newEnvironmentKey": "BOGUNON_DESKTOP_WORKSPACE_ENABLE",
-    "newEnvironmentValue": "approved-production",
-    "previous15EnvEntriesPreserved": true,
-    "existingDomainRedirectPreserved": true
-  },
-  "workflow": {
-    "id": 48620861984,
-    "status": "success",
-    "artifactId": 16440327886,
-    "digest": "sha256:b94946e6771a3c8e982ce51d412a3bbbb6853936cc04acce372f4f4d732502d5"
-  },
-  "verdict": "BLOCKED_DIRECT_CONNECTION_DOMAIN_REDIRECT",
-  "runtimeErrorScan": {
-    "since": "2026-12-10T18:48:50Z",
-    "errorFatalGroups": [],
-    "scope": "new Production deployment, unauthenticated probes only"
-  },
-  "productionSQLExecuted": false
+  "directConnection": "Canonical HTTPS path verified without redirect; real account and Windows GUI NOT RUN",
+  "time": "2026-12-10T22:11:49.164Z",
+  "verdict": "CLOUD_PATH_PASS_WINDOWS_NOT_RUN",
+  "decision": "Preserve existing WEB auth/domain and pin DESK to canonical HTTPS origin",
+  "webSource": "08818a9dbdda6878d2a738278981fa0d0e7ed530",
+  "deploymentId": "dpl_2NknFRDRNbq2u2qKmiWPC5y9hHqw",
+  "webChanged": false,
+  "domainChanged": false,
+  "dbAccessed": false,
+  "oauthChanged": false,
+  "artifacts": [
+    {
+      "id": 16462213442,
+      "name": "DESK-production-link-330087589eabf020bb702a660353cc54ef61c9ce",
+      "size_in_bytes": 1100,
+      "url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16462213442",
+      "archive_download_url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16462213442/zip",
+      "expired": false,
+      "created_at": "2026-12-10T22:11:49Z",
+      "expires_at": "2027-01-09T22:11:49Z",
+      "updated_at": "2026-12-10T22:11:49Z",
+      "digest": "sha256:188adca6745a26161488af5e24bbdc9fcca34b51dc86193ce54786889d7161aa",
+      "workflow_run": {
+        "id": 48659711099,
+        "repository_id": 1400461684,
+        "head_repository_id": 1400461684,
+        "head_branch": "candidate/desk-workspace-production-link-01",
+        "head_sha": "330087589eabf020bb702a660353cc54ef61c9ce"
+      }
+    }
+  ],
+  "protectedRefs": [
+    {
+      "repository": "school-health-hub/BOGUNON_DESK",
+      "branch": "release/beta16-general-no-google",
+      "expected": "76afabfd0d0b8a671cbdd27f592f27eec3d1eb40",
+      "actual": "76afabfd0d0b8a671cbdd27f592f27eec3d1eb40",
+      "unchanged": true
+    },
+    {
+      "repository": "school-health-hub/BOGUNON_DESK",
+      "branch": "codex/google-oauth-review-prep-01",
+      "expected": "a0e9486e8b702abf74826e42821aadf6c91c3a54",
+      "actual": "a0e9486e8b702abf74826e42821aadf6c91c3a54",
+      "unchanged": true
+    },
+    {
+      "repository": "school-health-hub/BOGUNON_DESK",
+      "branch": "main",
+      "expected": "b44c6c64995738af13a969352b4ccdac87af16e9",
+      "actual": "b44c6c64995738af13a969352b4ccdac87af16e9",
+      "unchanged": true
+    },
+    {
+      "repository": "sungandi86-max/bogunon",
+      "branch": "main",
+      "expected": "de8c947a4786a42abcc59bab0c3ab1f2f7ff882f",
+      "actual": "de8c947a4786a42abcc59bab0c3ab1f2f7ff882f",
+      "unchanged": true
+    }
+  ],
+  "runtimeErrors": {
+    "scope": "same deployment recent10m",
+    "errorFatalGroups": []
+  }
 }
