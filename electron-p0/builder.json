@@ -37,7 +37,10 @@
     "ai-image-capabilities.json",
     "admin-connection.js",
     "workspace-protocol.js",
-    "calendar-release.js"
+    "calendar-release.js",
+    "workspace-web-protocol.js",
+    "workspace-desktop-protocol.js",
+    "workspace-desktop.json"
   ],
   "asar": true,
   "npmRebuild": false,

@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {SurfaceDialog} from '../../../electron-p0/renderer/SurfaceDialog.js';
 import type {Bridge,Board,Action} from '../core/types.js';
 import {teacher} from '../core/types.js';
@@ -17,7 +17,8 @@ const tabs=['대시보드','근무기록','월별 정산','지급명세서·출�
 type PrintKind='attendance'|'payment'|'detail';
 const filesApi=()=>typeof window==='undefined'?undefined:(window as Window&{electronInstructorFiles?:InstructorFilesApi}).electronInstructorFiles;
 function initialInstructor(month:string):HealthSupportInstructor{return{id:'',name:'',subject:'학교보건지원',weeklyHours:0,hourlyRate:0,monthlyInsurance:0,monthlyHourLimit:60,weeklyHourLimit:15,totalBudget:0,operationStartDate:month+'-01',operationEndDate:month.slice(0,4)+'-12-31'};}
-export function InstructorWorkspace({bridge,school,client}:{bridge:Bridge;school:string;client:'web'|'electron'}){
+export interface InstructorExtensionProps{board:Board;instructor:HealthSupportInstructor;month:string;tab:string;refresh:()=>Promise<boolean>}
+export function InstructorWorkspace({bridge,school,client,extensions}:{bridge:Bridge;school:string;client:'web'|'electron';extensions?:(props:InstructorExtensionProps)=>ReactNode}){
  const [month,setMonth]=useState(currentMonth),[board,setBoard]=useState<Board>(),[selectedBudgetPeriodId,setSelectedBudgetPeriodId]=useState<string>(),[selectedInstructorId,setSelectedInstructorId]=useState<string>(),[newPeriod,setNewPeriod]=useState(false),[memberCode,setMemberCode]=useState(''),[revisions,setRevisions]=useState<unknown[]>(),[tab,setTab]=useState<(typeof tabs)[number]>('대시보드'),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[editing,setEditing]=useState<HealthSupportWorkLog>(),[preview,setPreview]=useState<HealthSupportWorkLogImportPreview>(),[stamp,setStamp]=useState<StampView|null>(null),[instructorStamp,setInstructorStamp]=useState<StampView|null>(null),[printing,setPrinting]=useState<PrintKind>(),[include,setInclude]=useState(false),[includeInstructor,setIncludeInstructor]=useState(false),[verifier,setVerifier]=useState('');
  const mounted=useRef(true),serial=useRef(0),pending=useRef(false);
  const canEdit=!!board&&teacher(board.role),files=client==='electron'?filesApi():undefined;
@@ -67,7 +68,7 @@ export function InstructorWorkspace({bridge,school,client}:{bridge:Bridge;school
   <header className="instructor-header"><div><h2>보건지원강사 근무관리</h2><p>월별 근무표와 정산·출력 자료를 관리합니다.</p></div></header>
   <div className="instructor-actions instructor-query"><label>조회 월<input type="month" value={month} disabled={busy} onChange={e=>setMonth(e.target.value)}/></label>{(board?.budgetPeriods?.length??0)>1&&<label>예산기간 선택<select value={board?.budgetPeriod?.id??''} disabled={busy} onChange={e=>{setSelectedInstructorId(undefined);setSelectedBudgetPeriodId(e.target.value);}}>{board?.budgetPeriods?.map(value=><option key={value.id} value={value.id}>{value.startDate}~{value.endDate}</option>)}</select></label>}{instructors.length>1&&<label>강사 선택<select value={inst?.id??''} disabled={busy} onChange={e=>setSelectedInstructorId(e.target.value)}>{instructors.map(value=><option key={value.id} value={value.id}>{value.name} ({value.operationStartDate}~{value.operationEndDate})</option>)}</select></label>}<button disabled={busy} onClick={()=>void act('read')}>최신 자료 조회</button></div>
   {message&&<p className={`instructor-state ${message==='조회 중'?'is-loading':!board?'is-error':''}`} role={!board&&message!=='조회 중'?'alert':'status'}>{!board&&message!=='조회 중'?'근무관리 자료를 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.':message}</p>}
-  {board&&!canEdit&&<ReadOnlySchedule board={board}/>}
+  {board&&!canEdit&&<><ReadOnlySchedule board={board}/>{!!board.plannedSchedule?.length&&<section aria-label="예정 근무표"><h3>예정 근무</h3><ul>{board.plannedSchedule.map(log=><li key={log.id}>{log.date} · {log.startTime}~{log.endTime}</li>)}</ul></section>}</>}
   {board&&canEdit&&<><nav aria-label="강사 관리 메뉴">{tabs.map(t=><button key={t} disabled={busy} aria-pressed={tab===t} className={tab===t?'':'secondary'} onClick={()=>{setTab(t);if(t==='설정')void loadStamps();}}>{t}</button>)}</nav>
    {!inst&&<p>운영 설정을 저장하면 근무표를 작성할 수 있습니다.</p>}
    {(tab==='설정'||!inst)&&<>{inst?.legacyInsuranceReviewRequired&&<p role="status">이전 자료의 보험료 항목입니다. 기관 부담 보험료인지 확인한 뒤 월별 정산을 확정해 주세요. 과거 정산은 자동 확정하지 않았습니다.</p>}<button disabled={busy} onClick={()=>{setNewPeriod(!newPeriod);setSelectedInstructorId(undefined);}}>{newPeriod?'새 예산기간 등록 취소':'새 예산기간·최초 강사 등록'}</button><InstructorSettingsForm key={String(board.version)+':'+String(newPeriod)+':'+String(inst?.id)} instructor={inst??initialInstructor(month)} saveInstructor={async(_state,f)=>{
@@ -79,6 +80,7 @@ export function InstructorWorkspace({bridge,school,client}:{bridge:Bridge;school
    </section></>}
 
    {inst&&docs&&calculation&&<>
+    {extensions?.({board,instructor:inst,month,tab,refresh:()=>act('read')})}
     {tab==='대시보드'&&<><Dashboard calculation={calculation} documents={docs} instructor={inst} onOpenWorkLogs={()=>setTab('근무기록')}/>{budgetSummary&&<BudgetOverview summary={budgetSummary}/>}</>}
     {tab==='근무기록'&&<><WorkLogForm key={editing?.id??'new'} instructor={inst} month={month} editing={editing} busy={busy} save={async payload=>{if(await act('save',payload))setEditing(undefined);}} cancel={()=>setEditing(undefined)}/>
      <ReadOnlySchedule board={{...board,name:inst.name,schedule:board.schedule.filter(row=>board.logs.some(log=>log.id===row.id&&log.instructorId===inst.id))}}/><div className="instructor-actions"><button disabled={!files||busy} onClick={()=>void fileAction('workbookPick')}>Excel 근무자료 가져오기</button></div>

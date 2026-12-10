@@ -16,6 +16,7 @@ import {createAccountHandlers} from './account-ipc.js';
 import {parseAccountConfig,allowedAccountRequest} from './account-network.js';
 import {registerWorkspaceProduct} from './workspace-product.js';
 import {registerWorkspaceWeb} from './workspace-web.js';
+import {DesktopHostedRuntime,readDesktopConfig,registerDesktopWorkspace,allowedDesktopRequest} from './workspace-desktop.js';
 import {LocalEventStore,createLocalEventHandlers} from './local-events.js';
 import {DropSelections,createFileDropHandlers} from './file-drop.js';
 import {RecordHelperProcess} from './record-helper-process.js';
@@ -300,9 +301,10 @@ else {
     const provider=await import(moduleUrl);
     return provider.createRuntime({safeStorage,profileDirectory:userData});
   });
+  let desktopRuntime:DesktopHostedRuntime|undefined;
   const instructorFiles=createInstructorFiles(window.webContents,url,{
-    authorize:school=>workspaceProduct.authorizeInstructor(school),
-    board:async(school,month,budgetPeriodId)=>await workspaceProduct.instructorBoard(school,month,budgetPeriodId) as {phase:string;board?:{version:number;instructor:{id:string}|null;logs:unknown[]}},
+    authorize:school=>desktopRuntime?.config.enabled?desktopRuntime.authorizeInstructor(school):workspaceProduct.authorizeInstructor(school),
+    board:async(school,month,budgetPeriodId)=>await (desktopRuntime?.config.enabled?desktopRuntime.instructorBoard(school,month,budgetPeriodId):workspaceProduct.instructorBoard(school,month,budgetPeriodId)) as {phase:string;board?:{version:number;instructor:{id:string}|null;logs:unknown[]}},
     stamp:new InstructorStampStore(join(userData,'work-data','instructor-private'),{available:process.platform==='win32'&&safeStorage.isEncryptionAvailable(),encrypt:s=>safeStorage.encryptString(s),decrypt:b=>safeStorage.decryptString(b)}),protectedRoot:userData,
     pick:async kind=>{const r=await dialog.showOpenDialog(window,{title:kind==='stamp'?'개인 도장 선택 · 로컬 보관':'근무기록 XLSX 선택',filters:kind==='stamp'?[{name:'도장 PNG/JPEG',extensions:['png','jpg','jpeg']}]:[{name:'근무기록',extensions:['xlsx']}],properties:['openFile','dontAddToRecent']});return r.canceled?undefined:r.filePaths[0];},
     save:async month=>{const r=await dialog.showSaveDialog(window,{title:'지급명세서 Excel 저장',defaultPath:`학교보건지원강사 ${month.replace('-','년 ')}월 지급명세서.xlsx`,filters:[{name:'Excel',extensions:['xlsx']}],properties:['dontAddToRecent']});return r.canceled?undefined:r.filePath;},
@@ -332,6 +334,15 @@ else {
   accountSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));accountSession.setPermissionCheckHandler(()=>false);accountSession.on('will-download',event=>event.preventDefault());accountSession.allowNTLMCredentialsForDomains('');
   accountSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!accountConfig||!allowedAccountRequest(details.url,details.method,accountConfig.origin)}));
   const accountService=new AccountService({config:accountConfig,vault:new AccountVault(join(userData,'work-data','bogunon-account'),{available:process.platform==='win32'&&safeStorage.isEncryptionAvailable(),encrypt:text=>safeStorage.encryptString(text),decrypt:bytes=>safeStorage.decryptString(bytes)}),fetch:(input,init)=>accountSession.fetch(input instanceof URL?input.href:input,init),open:target=>shell.openExternal(target,{activate:true})});
+  const desktopConfig=await readDesktopConfig(app.getAppPath());
+  const workspaceSession=session.fromPartition('bogunon-workspace-desktop-egress');
+  workspaceSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));workspaceSession.setPermissionCheckHandler(()=>false);
+  workspaceSession.on('will-download',event=>event.preventDefault());workspaceSession.allowNTLMCredentialsForDomains('');
+  workspaceSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!desktopConfig.enabled||!allowedDesktopRequest(details.url,details.method)}));
+  desktopRuntime=new DesktopHostedRuntime(accountService,desktopConfig,(input,init)=>workspaceSession.fetch(input instanceof URL?input.href:input,init));
+  const desktopOwner=registerDesktopWorkspace(ipcMain,window.webContents,url,desktopRuntime);
+  const disposeDesktop=()=>{void desktopOwner.dispose();};
+  window.on('closed',disposeDesktop);window.webContents.on('will-navigate',disposeDesktop);window.webContents.on('render-process-gone',disposeDesktop);app.on('will-quit',disposeDesktop);
   let accountReviewPending=false;
   const reviewAccount=async(kind:import('../account-protocol.js').AccountReview['kind'],message:string,detail:string):Promise<boolean>=>{
     if(accountReviewPending||window.webContents.isDestroyed())return false;

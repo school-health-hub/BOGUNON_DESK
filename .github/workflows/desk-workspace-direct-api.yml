@@ -1,0 +1,68 @@
+name: DESK direct WEB workspace focused checks
+on:
+  push:
+    branches: [feature/desk-workspace-direct-api-01]
+    paths:
+      - 'electron-p0/**'
+      - 'school-workspace/instructors/**'
+      - 'scripts/electron-p0/build.mjs'
+      - 'config/workspace-desktop.json'
+      - '.github/workflows/desk-workspace-direct-api.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cloud-client:
+    if: github.ref == 'refs/heads/feature/desk-workspace-direct-api-01'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Original locked dependency install
+        run: |
+          node -e "if(require('node:os').freemem()<1073741824)throw Error('Insufficient Cloud RAM')"
+          npm ci
+          git diff --check
+      - name: Main session, IPC, native navigation and changed Instructor focus
+        run: |
+          mkdir -p artifacts/workspace-direct
+          npx vitest run electron-p0/tests/workspace-desktop.test.ts electron-p0/tests/workspace-desktop-ui.test.tsx electron-p0/tests/workspace-desktop-instructor.test.tsx school-workspace/instructors/tests/ui.test.tsx electron-p0/tests/workspace-web.test.ts electron-p0/tests/workspace-web-ui.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/workspace-direct/tests.json
+      - name: Electron Main, Preload, Renderer and test types
+        run: |
+          npx tsc -p electron-p0/tsconfig.json --noEmit
+          npx tsc -p electron-p0/tsconfig.renderer.json
+          npx tsc -p electron-p0/tsconfig.tests.json
+      - name: Production Renderer build
+        run: npx vite build --config electron-p0/vite.config.ts
+      - name: Default CLOSED, package paths and unchanged personal stores / OAuth
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          import {execFileSync} from 'node:child_process';
+          const c=JSON.parse(await readFile('config/workspace-desktop.json','utf8'));
+          assert.equal(c.enabled,false);assert.equal(c.origin,'https://app.bogunon.com');
+          const builder=JSON.parse(await readFile('electron-p0/builder.json','utf8'));
+          for(const file of ['workspace-desktop-protocol.js','workspace-web-protocol.js','workspace-desktop.json'])assert.ok(builder.files.includes(file));
+          for(const path of ['electron-p0/calendar-release.ts','electron-p0/main/account-service.ts','electron-p0/main/account-vault.ts','electron-p0/main/google-calendar','electron-p0/main/local-events.ts','electron-p0/main/local-tasks.ts','electron-p0/main/finance-ipc.ts','electron-p0/main/inventory-store.ts','electron-p0/main/memo-ipc.ts','src/dashboard','src/dock','package-lock.json']){
+            assert.equal(execFileSync('git',['diff','bf86b3f1d322ea928c94d9ac4659e9526209cd1f','HEAD','--',path],{encoding:'utf8'}),'','Protected path changed: '+path);
+          }
+          console.log('Direct endpoint/config/package boundary and personal stores/OAuth unchanged: PASS');
+          JS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: DESK-direct-workspace-${{ github.sha }}
+          path: |
+            artifacts/workspace-direct/
+            build/electron-p0-app/renderer/p0-renderer-boundary.json
+          retention-days: 30

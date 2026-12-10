@@ -55,3 +55,6 @@ await copyFile('src-tauri/icons/128x128@2x.png','build/electron-p0-app/app-icon.
 
 // Retain the license for the bundled instructor XLSX worker in the existing ASAR main glob.
 await copyFile('school-workspace/instructors/SHEETJS-LICENSE.txt','build/electron-p0-app/main/instructor-sheetjs-license.txt');
+
+// Explicit separate Desktop deployment gate; never reuses the legacy direct-RPC configuration.
+await copyFile('config/workspace-desktop.json','build/electron-p0-app/workspace-desktop.json');
