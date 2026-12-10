@@ -1,0 +1,142 @@
+{
+  "classification": "GATE FOCUSED RUNTIME + PUBLIC UNAUTHENTICATED HTTP",
+  "testedCommit": "eb7d59f982afb067d12dfa7225661b76e3d5b01a",
+  "productSource": "eb7d59f982afb067d12dfa7225661b76e3d5b01a",
+  "base": "9dad8b388803c93f4656c6a329264e48ca598180",
+  "productChanges": [
+    "config/workspace-desktop.json"
+  ],
+  "checks": [
+    {
+      "name": "Actual production parser accepts enabled config",
+      "status": "PASS"
+    },
+    {
+      "name": "Parser fails closed: missing",
+      "status": "PASS"
+    },
+    {
+      "name": "Parser fails closed: empty",
+      "status": "PASS"
+    },
+    {
+      "name": "Parser fails closed: wrongOrigin",
+      "status": "PASS"
+    },
+    {
+      "name": "Parser fails closed: extra",
+      "status": "PASS"
+    },
+    {
+      "name": "Parser fails closed: wrongVersion",
+      "status": "PASS"
+    },
+    {
+      "name": "Parser fails closed: wrongBoolean",
+      "status": "PASS"
+    },
+    {
+      "name": "Explicit disabled config remains closed",
+      "status": "PASS"
+    },
+    {
+      "name": "POST allowlist /api/desktop/workspace",
+      "status": "PASS"
+    },
+    {
+      "name": "POST allowlist /api/desktop/workspace/session",
+      "status": "PASS"
+    },
+    {
+      "name": "Egress denial https://app.bogunon.com/api/desktop/workspace GET",
+      "status": "PASS"
+    },
+    {
+      "name": "Egress denial http://app.bogunon.com/api/desktop/workspace POST",
+      "status": "PASS"
+    },
+    {
+      "name": "Egress denial https://example.com/api/desktop/workspace POST",
+      "status": "PASS"
+    },
+    {
+      "name": "Egress denial https://app.bogunon.com/api/desktop/workspace?x=1 POST",
+      "status": "PASS"
+    },
+    {
+      "name": "Egress denial https://app.bogunon.com/api/workspace POST",
+      "status": "PASS"
+    },
+    {
+      "name": "Package contains exact runtime config and protocols",
+      "status": "PASS"
+    },
+    {
+      "name": "Build copies root workspace config",
+      "status": "PASS"
+    }
+  ],
+  "productionProbes": [
+    {
+      "origin": "https://app.bogunon.com",
+      "path": "/api/desktop/workspace/session",
+      "method": "POST",
+      "status": 307,
+      "location": "https://bogunon.vercel.app/api/desktop/workspace/session"
+    },
+    {
+      "origin": "https://app.bogunon.com",
+      "path": "/api/desktop/workspace",
+      "method": "POST",
+      "status": 307,
+      "location": "https://bogunon.vercel.app/api/desktop/workspace"
+    },
+    {
+      "origin": "https://bogunon.vercel.app",
+      "path": "/api/desktop/workspace/session",
+      "method": "POST",
+      "status": 401,
+      "code": "UNAUTHENTICATED",
+      "location": null
+    },
+    {
+      "origin": "https://bogunon.vercel.app",
+      "path": "/api/desktop/workspace",
+      "method": "POST",
+      "status": 401,
+      "code": "UNAUTHENTICATED",
+      "location": null
+    }
+  ],
+  "operatingAccountOrDBCalls": false,
+  "windowsGUI": "NOT RUN",
+  "directConnection": "BLOCKED: preserved app.bogunon.com HTTP307 conflicts with reviewed redirect:error transport; no token forwarded",
+  "time": "2026-12-10T18:50:18.488Z",
+  "web": {
+    "source": "08818a9dbdda6878d2a738278981fa0d0e7ed530",
+    "previousSource": "c6bbb0e529dcf8de8f90a93f62c973c261f090bf",
+    "deploymentId": "dpl_2NknFRDRNbq2u2qKmiWPC5y9hHqw",
+    "state": "READY",
+    "target": "production",
+    "regions": [
+      "syd1"
+    ],
+    "newEnvironmentKey": "BOGUNON_DESKTOP_WORKSPACE_ENABLE",
+    "newEnvironmentValue": "approved-production",
+    "previous15EnvEntriesPreserved": true,
+    "existingDomainRedirectPreserved": true
+  },
+  "workflow": {
+    "id": 48620861984,
+    "status": "success",
+    "artifactId": 16440327886,
+    "digest": "sha256:b94946e6771a3c8e982ce51d412a3bbbb6853936cc04acce372f4f4d732502d5"
+  },
+  "verdict": "BLOCKED_DIRECT_CONNECTION_DOMAIN_REDIRECT",
+  "runtimeErrorScan": {
+    "since": "2026-12-10T18:48:50Z",
+    "errorFatalGroups": [],
+    "scope": "new Production deployment, unauthenticated probes only"
+  },
+  "productionSQLExecuted": false
+}
