@@ -1,13 +1,13 @@
-name: Workspace Dock and modal focused Windows fix
+name: Workspace account native diagnostic
 on:
   push:
-    branches: [fix/workspace-dock-modal-input]
-    paths: [.github/workflows/desktop-starter-preset-qa.yml, scripts/qa/workspace-ui-*, scripts/qa/workspace-package-inspect.mjs]
+    branches: [fix/workspace-account-callback]
+    paths: [.github/workflows/desktop-starter-preset-qa.yml, scripts/qa/workspace-auth-*, scripts/qa/workspace-package-inspect.mjs]
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: workspace-dock-modal-fix
+  group: workspace-account-callback
   cancel-in-progress: false
 jobs:
   windows-package:
@@ -64,85 +64,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
-        run: pwsh -NoProfile -File ../qa-controller/scripts/qa/workspace-ui-prepare.ps1
-      - name: Focused modal and preload regression tests only
+        run: pwsh -NoProfile -File ../qa-controller/scripts/qa/workspace-auth-prepare.ps1
+      - name: Actual Electron egress callback SDK DPAPI and grant probe
         run: |
-          npx --no-install vitest run electron-p0/tests/workspace-dock-modal.test.tsx electron-p0/tests/desktop-palette-preload.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:RC_EVIDENCE/UI-TESTS.json"
-          if($LASTEXITCODE){throw 'Focused UI tests failed'}
-      - name: Reproduce the original actual Windows inert and mouse block without rebuilding baseline
-        env:
-          UI_PHASE: baseline
-        run: |
-          node ../qa-controller/scripts/qa/workspace-ui-windows.mjs
-          if($LASTEXITCODE){throw 'Actual baseline reproduction not established'}
-      - name: Exact Source Electron build with existing public BOGUNON configuration
-        env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
-        run: |
-          npm run electron:p0:build
-          if($LASTEXITCODE){throw 'Electron type/build failed'}
-          if(git status --porcelain){throw 'Product checkout became dirty'}
-      - name: Fixed actual Windows mouse keyboard focus and direct Dock IPC
-        env:
-          UI_PHASE: fixed
-        run: |
-          node ../qa-controller/scripts/qa/workspace-ui-windows.mjs
-          if($LASTEXITCODE){throw 'Focused real Windows GUI regression failed'}
-      - name: One final NSIS and Portable set without publication
-        run: |
-          npx --no-install electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
-          if($LASTEXITCODE){throw 'Candidate packaging failed'}
-      - name: Inspect actual embedded NSIS and Portable ASAR payloads
-        run: |
-          $files=@(Get-ChildItem release-electron-p0 -File -Filter '*.exe')
-          if($files.Count -ne 2){throw 'Expected exactly one candidate pair'}
-          foreach($kind in @('PORTABLE','NSIS')){
-            $file=@($files|Where-Object {if($kind -eq 'NSIS'){$_.Name -like '*Setup*'}else{$_.Name -notlike '*Setup*'}})
-            if($file.Count -ne 1){throw 'Candidate ambiguous'}
-            $outer=Join-Path $env:RC_PRIVATE "$kind-outer"
-            $payload=Join-Path $env:RC_PRIVATE "$kind-payload"
-            & 7z x $file[0].FullName "-o$outer" -y|Out-Null
-            if($LASTEXITCODE){throw 'Candidate outer extraction failed'}
-            $inner=@(Get-ChildItem $outer -Recurse -File -Filter '*.7z')
-            if($inner.Count -ne 1){throw 'Embedded x64 payload ambiguous'}
-            & 7z x $inner[0].FullName "-o$payload" -y|Out-Null
-            if($LASTEXITCODE){throw 'Embedded payload extraction failed'}
-            $asar=@(Get-ChildItem $payload -Recurse -File -Filter app.asar)
-            if($asar.Count -ne 1){throw 'Embedded ASAR ambiguous'}
-            [Environment]::SetEnvironmentVariable("LINK_$($kind)_ASAR",$asar[0].FullName)
-          }
-          node ../qa-controller/scripts/qa/workspace-package-inspect.mjs
-          if($LASTEXITCODE){throw 'Embedded package security/provenance check failed'}
-      - name: AES256-GCM seal existing private QA format and record candidate hashes
-        env:
-          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
-        run: |
-          $out=Join-Path $env:TD2_ROOT 'encrypted'
-          New-Item -ItemType Directory $out|Out-Null
-          $files=@(Get-ChildItem release-electron-p0 -File -Filter '*.exe')
-          $rows=@($files|ForEach-Object{@{file=$_.Name;bytes=$_.Length;sha256=(Get-FileHash $_.FullName).Hash;authenticode=[string](Get-AuthenticodeSignature $_.FullName).Status}})
-          $zip=Join-Path $env:RC_PRIVATE 'workspace-candidates.zip'
-          Compress-Archive -LiteralPath $files.FullName -DestinationPath $zip
-          node scripts/qa/google-oauth-product-final-01.mjs seal $zip "$out/candidates.zip.bogc"
-          if($LASTEXITCODE){throw 'Authenticated encryption failed; no artifact'}
-          $record=@{sourceSha=$env:RC_PRODUCT_SHA;controllerSha=$env:GITHUB_SHA;dirty=$false;workspaceGate=$true;apiOrigin='https://bogunon.vercel.app';googleCalendar='EXCLUDED';finance='INCLUDED';files=$rows;zipSha256=(Get-FileHash $zip).Hash;cipherSha256=(Get-FileHash "$out/candidates.zip.bogc").Hash;public=$false;windowsGUI='NOT RUN';liveAccount='NOT RUN'}
-          $record|ConvertTo-Json -Depth 8|Set-Content "$out/CANDIDATES.json"
-          $record|ConvertTo-Json -Depth 8|Write-Output
-          $rows|ForEach-Object{$_.sha256+'  '+$_.file}|Set-Content "$out/SHA256SUMS.txt"
-          (Get-FileHash "$out/candidates.zip.bogc").Hash+'  candidates.zip.bogc'|Set-Content "$out/ENCRYPTED-SHA256SUMS.txt"
-          Copy-Item "$env:RC_EVIDENCE/WORKSPACE-PACKAGE.json","$env:RC_EVIDENCE/ASAR.json","$env:RC_EVIDENCE/NATIVE-SHA256SUMS.txt","$env:RC_EVIDENCE/PROVENANCE.json" $out
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: DESK-workspace-ui-fix-encrypted-${{ github.run_id }}
-          path: ${{ runner.temp }}/desk1516-${{ github.run_id }}/encrypted/
-          retention-days: 14
-          compression-level: 0
-          if-no-files-found: error
+          node ../qa-controller/scripts/qa/workspace-auth-probe.mjs
+          if($LASTEXITCODE){throw 'Auth probe harness failed'}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: DESK-workspace-ui-evidence-${{ github.run_id }}
+          name: workspace-auth-probe-${{ github.run_id }}
           path: ${{ runner.temp }}/desk1516-${{ github.run_id }}/evidence/
           retention-days: 30
           if-no-files-found: warn
