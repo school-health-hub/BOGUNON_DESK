@@ -94,7 +94,8 @@ try{
  const contrast=async locator=>locator.evaluate(el=>{const rgb=v=>v.match(/[\d.]+/g).slice(0,3).map(Number),lum=a=>{const b=a.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});return b[0]*.2126+b[1]*.7152+b[2]*.0722;};const c=getComputedStyle(el),a=lum(rgb(c.color)),b=lum(rgb(c.backgroundColor));return(Math.max(a,b)+.05)/(Math.min(a,b)+.05);});
  await expect(shared.getByRole('heading',{name:'BOGUNON 계정 연결이 필요합니다',exact:true})).toBeVisible();await expect(shared.locator('.school-preview-grid article')).toHaveCount(8);expect(await shared.getByRole('navigation',{name:'학교 공동 업무 메뉴'}).count()).toBe(0);
  const primary=shared.getByRole('button',{name:'BOGUNON 계정 연결',exact:true});
- for(const [width,height]of [[1280,800],[900,680]]){await resize(width,height);await primary.scrollIntoViewIfNeeded();await expect(primary).toBeVisible();expect(await contrast(primary)).toBeGreaterThanOrEqual(4.5);await layout();await shot('disconnected-'+width);const b=(await page.screenshot({type:'jpeg',quality:60})).toString('base64');for(let n=0;n<b.length;n+=8000)console.log('ROSE_PREVIEW_disconnected_'+width+' '+b.slice(n,n+8000));await shared.locator('.mint-content').evaluate(el=>el.scrollTop=el.scrollHeight);await expect(shared.getByRole('button',{name:/학교·계정 관리 WEB/})).toBeInViewport();await shot('disconnected-bottom-'+width);}
+ for(const [width,height]of [[1280,800],[900,680]]){await resize(width,height);await primary.scrollIntoViewIfNeeded();await expect(primary).toBeVisible();expect(await contrast(primary)).toBeGreaterThanOrEqual(4.5);await layout();await shot('disconnected-'+width);const hours=await shared.getByRole('progressbar',{name:'월별 근무시간',exact:true}).boundingBox();expect(hours.y).toBeLessThan(height-100);
+const b=(await page.screenshot({type:'jpeg',quality:60})).toString('base64');for(let n=0;n<b.length;n+=8000)console.log('ROSE_PREVIEW_disconnected_'+width+' '+b.slice(n,n+8000));await shared.locator('.mint-content').evaluate(el=>el.scrollTop=el.scrollHeight);await expect(shared.getByRole('button',{name:/학교·계정 관리 WEB/})).toBeInViewport();await shot('disconnected-bottom-'+width);}
  await primary.click();expect(await app.evaluate(()=>globalThis.__rose.signInCalls)).toBe(1);
  for(const [value,text]of [['signingIn','계정 연결 중'],['expired','세션이 만료되었습니다'],['temporaryError','계정 연결을 확인하지 못했습니다'],['signedIn','계정 연결됨 · 학교 연결 확인 필요']]){await mode(value);await expect(shared.getByText(text,{exact:true})).toBeVisible();expect(await shared.getByRole('navigation',{name:'학교 공동 업무 메뉴'}).count()).toBe(0);}
  record('Real status presentation, 8 non-interactive previews, connection action, contrast and disconnected access gate');
@@ -115,6 +116,9 @@ try{
  }
  await shared.getByRole('navigation',{name:'강사 관리 메뉴'}).getByRole('button',{name:'대시보드',exact:true}).click();await shared.locator('.mint-content').evaluate(el=>el.scrollTop=0);
  const b=(await page.screenshot({type:'jpeg',quality:60})).toString('base64');for(let n=0;n<b.length;n+=8000)console.log('ROSE_PREVIEW_instructor_'+width+' '+b.slice(n,n+8000));
+ await shared.getByText('최근 근무기록',{exact:true}).scrollIntoViewIfNeeded();await shot('instructor-records-'+width);
+ await shared.getByText('계획 기준 부족액',{exact:true}).scrollIntoViewIfNeeded();await shot('instructor-budget-'+width);
+ const budget=(await page.screenshot({type:'jpeg',quality:60})).toString('base64');for(let n=0;n<budget.length;n+=8000)console.log('ROSE_PREVIEW_budget_'+width+' '+budget.slice(n,n+8000));
  }else await shot('tool-'+width+'-'+name);
  }
  record(width+'x'+height+' Rose home/9 menus and 5 instructor tabs; no outer/horizontal overflow');
