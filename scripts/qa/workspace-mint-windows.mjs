@@ -52,7 +52,7 @@ try{
  const nav=shared.getByRole('navigation',{name:'학교 공동 업무 메뉴'});expect(await nav.getByRole('button').count()).toBe(6);
  for(const [width,height]of [[1280,800],[900,680]]){
  const w=await app.browserWindow(page);await w.evaluate((w,b)=>{w.unmaximize();w.setBounds({x:0,y:0,...b});},{width,height});
- await expect(home).toBeVisible();await page.waitForTimeout(150);
+ await expect(home).toBeVisible();await expect(shared.locator('.mint-role')).toBeVisible();await expect(shared.locator('.mint-connection')).toBeVisible();await page.waitForTimeout(150);
  const geometry=await shared.evaluate(el=>{const content=el.querySelector('.mint-content'),shell=el.querySelector('.desk-school-mint'),nav=el.querySelector('.mint-nav');return {horizontal:content.scrollWidth>content.clientWidth+1,shellOverflow:shell.scrollHeight>shell.clientHeight+1,navOverflow:nav.scrollWidth>nav.clientWidth+1,viewport:innerHeight,content:content.getBoundingClientRect().toJSON()};});
  expect(geometry.horizontal).toBe(false);expect(geometry.shellOverflow).toBe(false);expect(geometry.navOverflow).toBe(false);
  await shot(width+'x'+height);
