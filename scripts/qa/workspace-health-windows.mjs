@@ -13,15 +13,15 @@ Object.assign(env,{APPDATA:join(root,'appdata'),LOCALAPPDATA:join(root,'local'),
 const result={classification:'WINDOWS GUI: shared health actual Electron, synthetic purpose IPC; Hosted Auth/DB NOT RUN',productSource:process.env.RC_PRODUCT_SHA,controllerSha:process.env.GITHUB_SHA,steps:[],hosted:'NOT RUN',osDpi125:'NOT RUN',osDpi150:'NOT RUN'};
 let app,page;
 const record=name=>result.steps.push({name,status:'PASS'});
-const shot=name=>page.screenshot({path:join(out,'MINT-'+name+'.png')});
+const shot=name=>page.screenshot({path:join(out,'HEALTH-'+name+'.png')});
 try{
  app=await _electron.launch({executablePath:(await import('electron')).default,args:[resolve('build/electron-p0-app')],env,chromiumSandbox:true,timeout:60000});
  page=await app.firstWindow();await page.waitForFunction(()=>!!window.electronP0);
  expect((await page.evaluate(()=>window.electronP0.info())).sourceSha).toBe(result.productSource);
- await app.evaluate(({BrowserWindow,ipcMain})=>{
+ await app.evaluate(({BrowserWindow,ipcMain,app})=>{
  const win=BrowserWindow.getAllWindows().find(w=>!w.webContents.getURL().includes('/palette/'));if(!win)throw Error('Main window missing');win.show();win.focus();
  const id='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',member='33333333-3333-4333-8333-333333333333';
- globalThis.__mint={selected:null,schools:[id],calls:[],fail:false};
+ globalThis.__mint={role:'SCHOOL_ADMIN',selected:null,schools:[id],calls:[],fail:false};
  const state=()=>{const q=globalThis.__mint;return {workspace:{phase:q.selected?'approved':'authenticated_unselected',context:q.selected?{schoolId:q.selected,role:(globalThis.__mint.role??'HEALTH_TEACHER'),epoch:2,version:1,memberCode:'QA',membershipId:member,permissions:['inventory.read']}:undefined},selected:q.selected,directory:[],self:{memberships:q.schools.map(s=>({school_id:s,school_name:s===id?'합성 민트학교':'합성 두번째학교',membership_id:member,member_code:'QA',role:(globalThis.__mint.role??'HEALTH_TEACHER'),status:'active',epoch:2,version:1})),space_requests:[]},transfers:[]};};
  const install=(channel,handler)=>{ipcMain.removeHandler(channel);ipcMain.handle(channel,(e,...args)=>{if(e.sender!==win.webContents||e.senderFrame!==win.webContents.mainFrame)throw Error('QA sender denied');globalThis.__mint.calls.push(channel);return handler(...args);});};
  install('p2:desktop-workspace:status',()=>({transport:'desktop-api',configured:true,mode:'production',connected:true,accountStatus:'signedIn',userId:'44444444-4444-4444-8444-444444444444',generation:0,message:'',access:{schools:[],capabilities:[]}}));
@@ -48,7 +48,7 @@ try{
  const input=schemas.healthInputs[method].parse(i),h=globalThis.__health,q=globalThis.__mint,manage=q.role!=='HEALTH_ASSISTANT';
  if(input.school!==q.selected)throw Error('Wrong selected school');
  const value=(()=>{
- if(method==='status')return {available:h.available,role:q.role??'HEALTH_TEACHER',canManage:manage,canImport:manage,canDelegate:manage,sources:h.archived?[]:[{kind:'aed',id:sourceId,name:'합성 개인 AED 원본'}],assistants:[]};
+ if(method==='status')return {available:h.available,role:q.role??'HEALTH_TEACHER',canManage:manage,canImport:q.role==='SCHOOL_ADMIN',canDelegate:q.role==='SCHOOL_ADMIN',sources:h.archived?[]:[{kind:'aed',id:sourceId,name:'합성 개인 AED 원본'}],assistants:[]};
  if(!h.available)throw Error('CLOSED');
  if(method==='read')return {kind:input.kind,canManage:manage,devices:h.devices.filter(d=>d.school===q.selected),events:h.events.filter(e=>e.school===q.selected),prep:h.prep,checks:h.checks};
  if(method==='preview_import')return {kind:input.kind,fingerprint:'a'.repeat(64),roots:[{id:sourceId,name:'합성 개인 AED 원본'}],records:1,quantity:0,conflicts:[],excluded:['구매 금액·개인 비고']};
