@@ -87,7 +87,7 @@ try{
  }
  if(state==='populated'){
  await page.evaluate(()=>{const q=window.__mrcQA,original=q.tasks().tasks;const rows=Array.from({length:20},(_,i)=>({...original[i%original.length],id:'12345678-1234-4123-8123-'+String(i+1).padStart(12,'0'),title:'긴 합성 업무 '+(i+1)+' · 보건업무 검토 및 일정 확인',completed:false}));q.replaceTasks(rows);});
- await expect(page.locator('.mrc-task-list li')).toHaveCount(20);const header=await page.locator('.mrc-tasks>.panel__header').boundingBox();await page.locator('.mrc-task-list').evaluate(el=>{el.scrollTop=el.scrollHeight;});await expect(page.getByRole('button',{name:'긴 합성 업무 20 · 보건업무 검토 및 일정 확인 상세보기',exact:true})).toBeInViewport();expect((await page.locator('.mrc-tasks>.panel__header').boundingBox()).y).toBe(header.y);await capture(page,'C-PRODUCT-long-list-'+width);record('20 real provider tasks, last entry reachable with fixed add/progress '+width);
+ await expect(page.locator('.mrc-task-list li')).toHaveCount(20);const header=await page.locator('.mrc-tasks>.panel__header').boundingBox();await page.locator('.mrc-task-list').evaluate(el=>{el.scrollTop=el.scrollHeight;});await expect(page.locator('.mrc-task-list li').last().locator('.mrc-task-title')).toBeInViewport();expect((await page.locator('.mrc-tasks>.panel__header').boundingBox()).y).toBe(header.y);await capture(page,'C-PRODUCT-long-list-'+width);record('20 real provider tasks, last entry reachable with fixed add/progress '+width);
  }
  await context.close();
  }
