@@ -1,0 +1,896 @@
+{
+  "classification": "ACTUAL BUILT PRODUCT REACT RENDERER / SYNTHETIC PRELOAD / CLOUD CHROME — NOT WINDOWS ELECTRON",
+  "source": "89d92623393735fa9c521c45019867ce816904d2",
+  "baseline": false,
+  "checks": [
+    {
+      "name": "home-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘 일정 보기\n오늘\n3 일정 · 6 업무\n남은 업무\n4\n가까운 D-Day\nD-4 · 보건실 운영 보고 초안 정리\n지금 해야 할 일\n보건실 운영 보고 초안 정리\nBOGUNON · 오늘 수행\n예정\n월간 실무일정\n202",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "home-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘 일정 보기\n오늘\n3 일정 · 6 업무\n남은 업무\n4\n가까운 D-Day\nD-4 · 보건실 운영 보고 초안 정리\n지금 해야 할 일\n보건실 운영 보고 초안 정리\nBOGUNON · 오늘 수행\n예정\n월간 실무일정\n202",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "tool-purchase-helper-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "품의 도우미\n\n품목 입력·품의문·구매결과 · 세션 전용\n\n가져오기 형식\nCSV\nXLSX/XLS\n텍스트 PDF\nCSV 가져오기\n장바구니 이미지 선택\n\nJPG/JPEG/PNG 최대 10장 · 장당 10MiB · 원본 읽기 전용 · AI는 명시적 동의 후 외부 전송 · 학생·교직원·실제 학교 자료를 선택하지 마세요.\n\n품목 추가\n새 작업\n가져오기 설정\n0개 선택 · 0원\n\n품의 설정을 저장할 수 없습니다. 품목·원고는 세션에서 계속 편집할 수 있습니다.\n\n품의 설정 ",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "tool-purchase-helper-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "empty"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "품의 도우미\n\n품목 입력·품의문·구매결과 · 세션 전용\n\n가져오기 형식\nCSV\nXLSX/XLS\n텍스트 PDF\nCSV 가져오기\n장바구니 이미지 선택\n\nJPG/JPEG/PNG 최대 10장 · 장당 10MiB · 원본 읽기 전용 · AI는 명시적 동의 후 외부 전송 · 학생·교직원·실제 학교 자료를 선택하지 마세요.\n\n품목 추가\n새 작업\n가져오기 설정\n0개 선택 · 0원\n\n품의 설정을 저장할 수 없습니다. 품목·원고는 세션에서 계속 편집할 수 있습니다.\n\n품의 설정 ",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "tool-inventory-local-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "물품관리 — 로컬 저장\n이 PC에 저장 · 서버 재고와 동기화하지 않음\n\n이 PC에서 관리\n\n재고 관리\n\n입력한 물품은 이 PC에 저장됩니다. 서버 재고와 동기화되지 않으니 개인정보는 입력하지 마세요.\n\n대시보드로\n\n로컬 재고를 불러왔습니다.\n\n1\n전체 물품\n1\n부족\n0\n30일 내 만료\n0\n기한 경과\n물품 검색\n상태 필터\n전체\n부족\n만료 임박\n기한 경과\n물품 등록\n부족 품목 구매 선택\n합성 응급처치 키트\n개 · 권장 10\n6\n사용 가능\n부족\n\n선택 물품\n\n합성 ",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "tool-inventory-local-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "empty"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "물품관리 — 로컬 저장\n이 PC에 저장 · 서버 재고와 동기화하지 않음\n\n이 PC에서 관리\n\n재고 관리\n\n입력한 물품은 이 PC에 저장됩니다. 서버 재고와 동기화되지 않으니 개인정보는 입력하지 마세요.\n\n대시보드로\n\n로컬 재고를 불러왔습니다.\n\n0\n전체 물품\n0\n부족\n0\n30일 내 만료\n0\n기한 경과\n물품 검색\n상태 필터\n전체\n부족\n만료 임박\n기한 경과\n물품 등록\n부족 품목 구매 선택\n\n조건에 맞는 물품이 없습니다.\n\n목록에서 물품을 선택하세요.",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "tool-education-video-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "보건 업무로보건교육 자료\n교육영상 찾기\n\n교육에 맞는 영상을 비교하고, 선생님의 안내문으로 정리하세요.\n\nYouTube 검색\nAI 작성 보조 · 외부 전송 전 확인\n01\n교육 조건\n교육 주제\n검색 대상\n희망 영상 길이(분)\n학생·교직원 개인정보 없는 검색어를 YouTube에 전송하는 데 동의합니다.\nYouTube 영상 검색\n\nYouTube 검색용 키를 등록하고 검색어 전송에 동의해 주세요. 연결 권한은 검색할 때 확인합니다.\n\n희망 길이 ±3분\n±5분\n전체 보기",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "tool-education-video-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "empty"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "보건 업무로보건교육 자료\n교육영상 찾기\n\n교육에 맞는 영상을 비교하고, 선생님의 안내문으로 정리하세요.\n\nYouTube 검색\nAI 작성 보조 · 외부 전송 전 확인\n01\n교육 조건\n교육 주제\n검색 대상\n희망 영상 길이(분)\n학생·교직원 개인정보 없는 검색어를 YouTube에 전송하는 데 동의합니다.\nYouTube 영상 검색\n\nYouTube 검색용 키를 등록하고 검색어 전송에 동의해 주세요. 연결 권한은 검색할 때 확인합니다.\n\n희망 길이 ±3분\n±5분\n전체 보기",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "tool-newsletter-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "보건 업무로\n문서 편집·미리보기·출력\n보건소식지 제작소\n새 소식지 작성\n작업 파일 열기\n작업 파일 저장\n이미지 연결\nAI 작성 보조 · 외부 전송 전 확인\n\n임시 보관한 내용은 앱을 종료하면 사라집니다. 종료 전에 작업 파일이나 이 PC의 프로젝트로 저장해 주세요.\n\n이 PC 프로젝트·저장 이력\n저장·출력 안전 안내\n\n작업 파일을 열거나 새 소식지를 작성하세요. 이 PC에 저장한 프로젝트도 불러올 수 있습니다. 원고 없이 건강정보를 자동 생성하지 않습니다.",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "tool-newsletter-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "empty"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "보건 업무로\n문서 편집·미리보기·출력\n보건소식지 제작소\n새 소식지 작성\n작업 파일 열기\n작업 파일 저장\n이미지 연결\nAI 작성 보조 · 외부 전송 전 확인\n\n임시 보관한 내용은 앱을 종료하면 사라집니다. 종료 전에 작업 파일이나 이 PC의 프로젝트로 저장해 주세요.\n\n이 PC 프로젝트·저장 이력\n저장·출력 안전 안내\n\n작업 파일을 열거나 새 소식지를 작성하세요. 이 PC에 저장한 프로젝트도 불러올 수 있습니다. 원고 없이 건강정보를 자동 생성하지 않습니다.",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "tool-record-helper-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "생기부 도우미\n학생 활동보고서를 불러와 학생별 기록 자료를 정리합니다.\n활동보고서 파일 추가\nChatGPT 연결 상태 새로고침\nPDF · HWP/HWPX · DOCX\nHWP 5.x 일반/압축 문서\n가져온 원본과 현재 작업은 앱 메모리에서만 처리합니다.\n원문, 학생정보, 교사 메모, 검토한 전송본과 AI 초안은 장기 저장하지 않습니다.\n생기부 도우미를 닫거나 앱을 완전히 종료하면 현재 작업이 모두 사라집니다.\nAI 전송 전 개인정보를 비식별 처리하고, 실제 전송 ",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "tool-record-helper-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "empty"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "생기부 도우미\n학생 활동보고서를 불러와 학생별 기록 자료를 정리합니다.\n활동보고서 파일 추가\nChatGPT 연결 상태 새로고침\nPDF · HWP/HWPX · DOCX\nHWP 5.x 일반/압축 문서\n가져온 원본과 현재 작업은 앱 메모리에서만 처리합니다.\n원문, 학생정보, 교사 메모, 검토한 전송본과 AI 초안은 장기 저장하지 않습니다.\n생기부 도우미를 닫거나 앱을 완전히 종료하면 현재 작업이 모두 사라집니다.\nAI 전송 전 개인정보를 비식별 처리하고, 실제 전송 ",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "tool-school-health-room-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘 일정 보기\n오늘\n3 일정 · 6 업무\n남은 업무\n4\n가까운 D-Day\nD-4 · 보건실 운영 보고 초안 정리\n지금 해야 할 일\n보건실 운영 보고 초안 정리\nBOGUNON · 오늘 수행\n예정\n월간 실무일정\n202",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "tool-school-health-room-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "empty"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘\n0 일정 · 0 업무\n남은 업무\n0\n가까운 D-Day\n—\n지금 해야 할 일\n오늘 바로 처리할 업무가 없습니다.\n월간 실무일정\n2026년 12월\n이번 달 등록된 일정이 없습니다.\n일정 추가\n교육\n검진\n행사\n보고\n",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "tool-local-tasks-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘 일정 보기\n오늘\n3 일정 · 6 업무\n남은 업무\n4\n가까운 D-Day\nD-4 · 보건실 운영 보고 초안 정리\n지금 해야 할 일\n보건실 운영 보고 초안 정리\nBOGUNON · 오늘 수행\n예정\n월간 실무일정\n202",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "tool-local-tasks-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "empty"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘\n0 일정 · 0 업무\n남은 업무\n0\n가까운 D-Day\n—\n지금 해야 할 일\n오늘 바로 처리할 업무가 없습니다.\n월간 실무일정\n2026년 12월\n이번 달 등록된 일정이 없습니다.\n일정 추가\n교육\n검진\n행사\n보고\n",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "tool-local-calendar-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘 일정 보기\n오늘\n3 일정 · 6 업무\n남은 업무\n4\n가까운 D-Day\nD-4 · 보건실 운영 보고 초안 정리\n지금 해야 할 일\n보건실 운영 보고 초안 정리\nBOGUNON · 오늘 수행\n예정\n월간 실무일정\n202",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "tool-local-calendar-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "empty"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘\n0 일정 · 0 업무\n남은 업무\n0\n가까운 D-Day\n—\n지금 해야 할 일\n오늘 바로 처리할 업무가 없습니다.\n월간 실무일정\n2026년 12월\n이번 달 등록된 일정이 없습니다.\n일정 추가\n교육\n검진\n행사\n보고\n",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "school-0",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘 일정 보기\n오늘\n3 일정 · 6 업무\n남은 업무\n4\n가까운 D-Day\nD-4 · 보건실 운영 보고 초안 정리\n지금 해야 할 일\n보건실 운영 보고 초안 정리\nBOGUNON · 오늘 수행\n예정\n월간 실무일정\n202",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "school-1",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘 일정 보기\n오늘\n3 일정 · 6 업무\n남은 업무\n4\n가까운 D-Day\nD-4 · 보건실 운영 보고 초안 정리\n지금 해야 할 일\n보건실 운영 보고 초안 정리\nBOGUNON · 오늘 수행\n예정\n월간 실무일정\n202",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "school-2",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘 일정 보기\n오늘\n3 일정 · 6 업무\n남은 업무\n4\n가까운 D-Day\nD-4 · 보건실 운영 보고 초안 정리\n지금 해야 할 일\n보건실 운영 보고 초안 정리\nBOGUNON · 오늘 수행\n예정\n월간 실무일정\n202",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "school-3",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘 일정 보기\n오늘\n3 일정 · 6 업무\n남은 업무\n4\n가까운 D-Day\nD-4 · 보건실 운영 보고 초안 정리\n지금 해야 할 일\n보건실 운영 보고 초안 정리\nBOGUNON · 오늘 수행\n예정\n월간 실무일정\n202",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "school-4",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘 일정 보기\n오늘\n3 일정 · 6 업무\n남은 업무\n4\n가까운 D-Day\nD-4 · 보건실 운영 보고 초안 정리\n지금 해야 할 일\n보건실 운영 보고 초안 정리\nBOGUNON · 오늘 수행\n예정\n월간 실무일정\n202",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "school-5",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘 일정 보기\n오늘\n3 일정 · 6 업무\n남은 업무\n4\n가까운 D-Day\nD-4 · 보건실 운영 보고 초안 정리\n지금 해야 할 일\n보건실 운영 보고 초안 정리\nBOGUNON · 오늘 수행\n예정\n월간 실무일정\n202",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "school-6",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘 일정 보기\n오늘\n3 일정 · 6 업무\n남은 업무\n4\n가까운 D-Day\nD-4 · 보건실 운영 보고 초안 정리\n지금 해야 할 일\n보건실 운영 보고 초안 정리\nBOGUNON · 오늘 수행\n예정\n월간 실무일정\n202",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "school-7",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘 일정 보기\n오늘\n3 일정 · 6 업무\n남은 업무\n4\n가까운 D-Day\nD-4 · 보건실 운영 보고 초안 정리\n지금 해야 할 일\n보건실 운영 보고 초안 정리\nBOGUNON · 오늘 수행\n예정\n월간 실무일정\n202",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "school-8",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘 일정 보기\n오늘\n3 일정 · 6 업무\n남은 업무\n4\n가까운 D-Day\nD-4 · 보건실 운영 보고 초안 정리\n지금 해야 할 일\n보건실 운영 보고 초안 정리\nBOGUNON · 오늘 수행\n예정\n월간 실무일정\n202",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "desktop-populated",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 1440,
+        "height": 900,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n3\n오늘 일정\n4\n남은 업무\n가까운 D-Day\nD-4\n보건실 운영 보고 초안 정리\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n일\n월\n화\n수\n목\n금\n토\n1\n2\n심폐소생술 교육\n3\n4\n학생 건강검진\n5\n6\n7\n겨울철 감염병 안내\n8\n9\n보건교육 협의\n10\n11\n응급키트 점검\n12\n13\n14\n보건실 운영 보고 초안 정리\n+8\n15\n16\n겨울방학 건강 안내\n",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "desktop-empty",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "detail": {
+        "width": 1440,
+        "height": 900,
+        "state": "empty"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n0\n남은 업무\n가까운 D-Day\n—\n등록된 마감 없음\n12월 2026\n오늘\n이번 달 등록된 일정이 없습니다.\n일정 추가\n교육\n검진\n행사\n보고\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n오늘의 보건업무\n\n등록",
+      "evidenceSource": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+      "inherited": true
+    },
+    {
+      "name": "settings-0-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\n\n선택하면 현재 데스크에 바로 반영됩니다.\n\n배경\n쿨 블루\n화이트\n웜 그레이\n민트\n라벤더\n위젯 스타일\n기본\n소프트\n플랫\n모서리\n컴팩트\n부드럽게\n화면 배치\n사용 방식\n바탕화면과 함께 사용\n한쪽 모니터를 업무용으로 사용\n배치 대상 모니터\n주 화면\n바탕화면 아이콘 공간 너비\n20%\n21%\n22%\n23%\n24%\n25%\n\n미리보기 · 선택한 화면에 업무 보드\n\n이"
+    },
+    {
+      "name": "settings-1-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\n\n필요한 위젯을 선택하세요. 꺼도 데이터와 배치는 유지됩니다.\n\n기본\n5/5 사용 중\n날짜·시계\n\n현재 날짜와 시간을 실시간으로 표시합니다.\n\n오늘의 보건실\n\n오늘 일정, 업무, 미완료, D-Day 요약을 봅니다.\n\n지금 해야 할 일\n\n가장 중요한 업무와 남은 시간을 강조합니다.\n\n오늘의 급식\n\n등록 학교의 오늘 급식 메뉴를 확인합니다.\n\n오늘의 날씨\n\n"
+    },
+    {
+      "name": "settings-2-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\nDock에 표시할 아이콘과 순서를 설정합니다.\n\n드래그하여 순서를 바꾸거나, 오른쪽 스위치로 표시 여부를 변경할 수 있습니다.\n\n미리보기\n홈\nBOGUNON\n업무 도구\n업무 폴더\n빠른 메모\n설정\n홈\n표시\n온라인 보건실\n숨김\nBOGUNON\n표시\n업무 도구\n표시\n업무 폴더\n표시\n빠른 메모\n표시\n설정\n표시\n공문 작업실\n숨김"
+    },
+    {
+      "name": "settings-3-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\n업무 폴더 관리 열기"
+    },
+    {
+      "name": "settings-4-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\n온라인 보건실\n\n학교에서 사용하는 온라인 보건실 주소를 등록하세요. 로그인 정보는 BOGUNON DESK에 저장하지 않습니다.\n\n온라인 보건실 사용\n학교 온라인 보건실 URL\n\n공개 HTTPS 주소만 저장할 수 있습니다. 연결 테스트는 기본 브라우저를 열며, 실제 접속 여부는 브라우저에서 확인합니다.\n\n브라우저에서 연결 테스트\n저장\n주소 초기화\n\n주소를 "
+    },
+    {
+      "name": "settings-5-1280",
+      "status": "NOT RUN",
+      "reason": "Error: Current product does not supply this settings category"
+    },
+    {
+      "name": "settings-6-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\nBOGUNON DESK 2.0\n\n내부 베타 · 버전 2.0.0-beta.16\n\n보건교사의 업무를 한곳에서 정리하는 Windows 데스크톱 작업 공간입니다.\n\n앱 업데이트\n\n현재 버전 2.0.0-beta.16\n\n최신 버전을 사용 중입니다.\n\n업데이트 확인"
+    },
+    {
+      "name": "settings-7-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\n시작 및 종료\nWindows 시작 시 자동 실행\n\nWindows에 로그인하면 BOGUNON DESK가 자동으로 실행됩니다.\n\n이 PC의 Windows 설정에서 관리합니다.\n\nWindows 종료 시 함께 종료\n\nWindows를 종료하면 앱도 함께 종료됩니다. 미저장 소식지가 있으면 저장 여부를 먼저 확인합니다."
+    },
+    {
+      "name": "settings-8-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\n학교 선택\n\n이 PC에서 사용할 학교 정보를 설정합니다. 기존 주소와 업무 자료는 유지합니다.\n\nBOGUNON 계정 연결\n\nGoogle 계정을 연결하면 계정에 등록된 학교 정보를 확인할 수 있습니다. 학교 업무포털·나이스·eVPN 로그인과는 별개입니다.\n\n연결 상태: 연결되지 않음\n\nGoogle 계정으로 연결하기\n연결 상태 다시 확인\n\n계정에 등록된 학교"
+    },
+    {
+      "name": "settings-9-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\nGoogle Calendar\n\nGoogle 계정 연결은 선택 사항입니다. 캘린더 목록과 일정 접근 권한은 일정 조회·관리 및 연결 복원을 위해 사용합니다. 인증정보와 조회 캐시는 이 PC에서 Windows 보안 저장 기능으로 보호합니다.\n\n연결 전에 개인정보처리방침에서 Google 데이터의 이용·보관·삭제 방법을 확인해 주세요.\n\n개인정보처리방침 보기 ("
+    },
+    {
+      "name": "settings-10-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\nAI 연결\n\n업무 도구에서 AI 작성을 사용할 때 연결합니다. 키와 원고는 앱 설정 파일이나 로그에 기록하지 않습니다.\n\nAPI 계정 연결\nAI 제공자\nOpenAI API\nGemini API\n\n본인의 API 키를 복사한 뒤 연결하세요. 앱이 키를 읽고 클립보드에서 지웁니다. 사용 요금은 ChatGPT 구독과 별도입니다.\n\n이 PC에 Windows 암호화로"
+    },
+    {
+      "name": "settings-0-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\n\n선택하면 현재 데스크에 바로 반영됩니다.\n\n배경\n쿨 블루\n화이트\n웜 그레이\n민트\n라벤더\n위젯 스타일\n기본\n소프트\n플랫\n모서리\n컴팩트\n부드럽게\n화면 배치\n사용 방식\n바탕화면과 함께 사용\n한쪽 모니터를 업무용으로 사용\n배치 대상 모니터\n주 화면\n바탕화면 아이콘 공간 너비\n20%\n21%\n22%\n23%\n24%\n25%\n\n미리보기 · 선택한 화면에 업무 보드\n\n이"
+    },
+    {
+      "name": "settings-1-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\n\n필요한 위젯을 선택하세요. 꺼도 데이터와 배치는 유지됩니다.\n\n기본\n5/5 사용 중\n날짜·시계\n\n현재 날짜와 시간을 실시간으로 표시합니다.\n\n오늘의 보건실\n\n오늘 일정, 업무, 미완료, D-Day 요약을 봅니다.\n\n지금 해야 할 일\n\n가장 중요한 업무와 남은 시간을 강조합니다.\n\n오늘의 급식\n\n등록 학교의 오늘 급식 메뉴를 확인합니다.\n\n오늘의 날씨\n\n"
+    },
+    {
+      "name": "settings-2-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\nDock에 표시할 아이콘과 순서를 설정합니다.\n\n드래그하여 순서를 바꾸거나, 오른쪽 스위치로 표시 여부를 변경할 수 있습니다.\n\n미리보기\n홈\nBOGUNON\n업무 도구\n업무 폴더\n빠른 메모\n설정\n홈\n표시\n온라인 보건실\n숨김\nBOGUNON\n표시\n업무 도구\n표시\n업무 폴더\n표시\n빠른 메모\n표시\n설정\n표시\n공문 작업실\n숨김"
+    },
+    {
+      "name": "settings-3-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\n업무 폴더 관리 열기"
+    },
+    {
+      "name": "settings-4-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\n온라인 보건실\n\n학교에서 사용하는 온라인 보건실 주소를 등록하세요. 로그인 정보는 BOGUNON DESK에 저장하지 않습니다.\n\n온라인 보건실 사용\n학교 온라인 보건실 URL\n\n공개 HTTPS 주소만 저장할 수 있습니다. 연결 테스트는 기본 브라우저를 열며, 실제 접속 여부는 브라우저에서 확인합니다.\n\n브라우저에서 연결 테스트\n저장\n주소 초기화\n\n주소를 "
+    },
+    {
+      "name": "settings-5-900",
+      "status": "NOT RUN",
+      "reason": "Error: Current product does not supply this settings category"
+    },
+    {
+      "name": "settings-6-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\nBOGUNON DESK 2.0\n\n내부 베타 · 버전 2.0.0-beta.16\n\n보건교사의 업무를 한곳에서 정리하는 Windows 데스크톱 작업 공간입니다.\n\n앱 업데이트\n\n현재 버전 2.0.0-beta.16\n\n최신 버전을 사용 중입니다.\n\n업데이트 확인"
+    },
+    {
+      "name": "settings-7-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\n시작 및 종료\nWindows 시작 시 자동 실행\n\nWindows에 로그인하면 BOGUNON DESK가 자동으로 실행됩니다.\n\n이 PC의 Windows 설정에서 관리합니다.\n\nWindows 종료 시 함께 종료\n\nWindows를 종료하면 앱도 함께 종료됩니다. 미저장 소식지가 있으면 저장 여부를 먼저 확인합니다."
+    },
+    {
+      "name": "settings-8-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\n학교 선택\n\n이 PC에서 사용할 학교 정보를 설정합니다. 기존 주소와 업무 자료는 유지합니다.\n\nBOGUNON 계정 연결\n\nGoogle 계정을 연결하면 계정에 등록된 학교 정보를 확인할 수 있습니다. 학교 업무포털·나이스·eVPN 로그인과는 별개입니다.\n\n연결 상태: 연결되지 않음\n\nGoogle 계정으로 연결하기\n연결 상태 다시 확인\n\n계정에 등록된 학교"
+    },
+    {
+      "name": "settings-9-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\nGoogle Calendar\n\nGoogle 계정 연결은 선택 사항입니다. 캘린더 목록과 일정 접근 권한은 일정 조회·관리 및 연결 복원을 위해 사용합니다. 인증정보와 조회 캐시는 이 PC에서 Windows 보안 저장 기능으로 보호합니다.\n\n연결 전에 개인정보처리방침에서 Google 데이터의 이용·보관·삭제 방법을 확인해 주세요.\n\n개인정보처리방침 보기 ("
+    },
+    {
+      "name": "settings-10-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\nAI 연결\n\n업무 도구에서 AI 작성을 사용할 때 연결합니다. 키와 원고는 앱 설정 파일이나 로그에 기록하지 않습니다.\n\nAPI 계정 연결\nAI 제공자\nOpenAI API\nGemini API\n\n본인의 API 키를 복사한 뒤 연결하세요. 앱이 키를 읽고 클립보드에서 지웁니다. 사용 요금은 ChatGPT 구독과 별도입니다.\n\n이 PC에 Windows 암호화로"
+    },
+    {
+      "name": "tool-official-document-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "이 PC에서 작성\n공문작업실\n\n공문 초안을 만들고 내용을 직접 검토하세요.\n\n이 PC에서 편집 · AI 전송은 별도 확인\nAI 초안·수정·요약 — 전송 전 내용 검토\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n\n로컬 편집·파일 저장은 외부 전송 없이 동작합니다.\n\n작성 정보\n문서 목적\n계획 기안\n결과 보고\n안내문 발송\n실적 보고\n외부기관 제출\n업무 영역\n학교보건 기본계획\n학교보건지원강사\n보건실 운영계획\n건강상태 조사 및 응급처치 동의\n건강검진"
+    },
+    {
+      "name": "tool-official-document-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "empty"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "이 PC에서 작성\n공문작업실\n\n공문 초안을 만들고 내용을 직접 검토하세요.\n\n이 PC에서 편집 · AI 전송은 별도 확인\nAI 초안·수정·요약 — 전송 전 내용 검토\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n\n로컬 편집·파일 저장은 외부 전송 없이 동작합니다.\n\n작성 정보\n문서 목적\n계획 기안\n결과 보고\n안내문 발송\n실적 보고\n외부기관 제출\n업무 영역\n학교보건 기본계획\n학교보건지원강사\n보건실 운영계획\n건강상태 조사 및 응급처치 동의\n건강검진"
+    },
+    {
+      "name": "tool-work-folder-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘 일정 보기\n오늘\n3 일정 · 6 업무\n남은 업무\n4\n가까운 D-Day\nD-4 · 보건실 운영 보고 초안 정리\n지금 해야 할 일\n보건실 운영 보고 초안 정리\nBOGUNON · 오늘 수행\n예정\n월간 실무일정\n202"
+    },
+    {
+      "name": "tool-work-folder-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "empty"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘\n0 일정 · 0 업무\n남은 업무\n0\n가까운 D-Day\n—\n지금 해야 할 일\n오늘 바로 처리할 업무가 없습니다.\n월간 실무일정\n2026년 12월\n이번 달 등록된 일정이 없습니다.\n일정 추가\n교육\n검진\n행사\n보고\n"
+    },
+    {
+      "name": "tool-finance-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "금융 자료는 이 PC에 별도 저장됩니다. 이전 앱의 자료는 자동으로 가져오지 않으며 외부로 전송하지 않습니다.\n\n보건 업무로\n이 PC에만 저장\n\nMY FINANCE\n\n내 수입, 한눈에\n\n발생부터 입금까지, 개인 수입을 차분하게 정리하세요.\n\n백업·복원\n새로고침\n수입 등록\n\n개발 검증 단계 · 실제 두 PC 간 이동 및 장애 복구 수동 검증이 끝나기 전입니다. 아직 실제 금융정보를 입력하지 마세요. 클라우드 동기화는 지원하지 않습니다.\n\n수입 관리\n세금·투자·자산"
+    },
+    {
+      "name": "tool-finance-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "empty"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "금융 자료는 이 PC에 별도 저장됩니다. 이전 앱의 자료는 자동으로 가져오지 않으며 외부로 전송하지 않습니다.\n\n보건 업무로\n이 PC에만 저장\n\nMY FINANCE\n\n내 수입, 한눈에\n\n발생부터 입금까지, 개인 수입을 차분하게 정리하세요.\n\n백업·복원\n새로고침\n수입 등록\n\n개발 검증 단계 · 실제 두 PC 간 이동 및 장애 복구 수동 검증이 끝나기 전입니다. 아직 실제 금융정보를 입력하지 마세요. 클라우드 동기화는 지원하지 않습니다.\n\n수입 관리\n세금·투자·자산"
+    },
+    {
+      "name": "official-long-input",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "이 PC에서 작성\n공문작업실\n\n공문 초안을 만들고 내용을 직접 검토하세요.\n\n이 PC에서 편집 · AI 전송은 별도 확인\nAI 초안·수정·요약 — 전송 전 내용 검토\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n\n로컬 편집·파일 저장은 외부 전송 없이 동작합니다.\n\n작성 정보\n문서 목적\n계획 기안\n결과 보고\n안내문 발송\n실적 보고\n외부기관 제출\n업무 영역\n학교보건 기본계획\n학교보건지원강사\n보건실 운영계획\n건강상태 조사 및 응급처치 동의\n건강검진"
+    },
+    {
+      "name": "record-populated",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "생기부 도우미\n학생 활동보고서를 불러와 학생별 기록 자료를 정리합니다.\n활동보고서 파일 추가\nChatGPT 연결 상태 새로고침\nPDF · HWP/HWPX · DOCX\nHWP 5.x 일반/압축 문서\n가져온 원본과 현재 작업은 앱 메모리에서만 처리합니다.\n원문, 학생정보, 교사 메모, 검토한 전송본과 AI 초안은 장기 저장하지 않습니다.\n생기부 도우미를 닫거나 앱을 완전히 종료하면 현재 작업이 모두 사라집니다.\nAI 전송 전 개인정보를 비식별 처리하고, 실제 전송 "
+    },
+    {
+      "name": "purchase-filled",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "품의 도우미\n\n품목 입력·품의문·구매결과 · 세션 전용\n\n가져오기 형식\nCSV\nXLSX/XLS\n텍스트 PDF\nCSV 가져오기\n장바구니 이미지 선택\n\nJPG/JPEG/PNG 최대 10장 · 장당 10MiB · 원본 읽기 전용 · AI는 명시적 동의 후 외부 전송 · 학생·교직원·실제 학교 자료를 선택하지 마세요.\n\n품목 추가\n새 작업\n가져오기 설정\n1개 선택 · 0원\n\n품의 설정을 이 PC에서 불러왔습니다.\n\n품의 설정 다시 불러오기\n품목내역\n품의문 작성\n구매결과"
+    },
+    {
+      "name": "memo-popup",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "populated"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "12월 14일 월요일\n이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정\n빠른 추가\n화면 꾸미기\n\nBOGUNON DESK\n\n09:41:26\n\n2026년 12월 14일 월요일\n\n오늘의 날씨\n날씨·급식 정보는 아직 연결되지 않았습니다.\n오늘의 보건실\n오늘 일정 보기\n오늘\n3 일정 · 6 업무\n남은 업무\n4\n가까운 D-Day\nD-4 · 보건실 운영 보고 초안 정리\n지금 해야 할 일\n보건실 운영 보고 초안 정리\nBOGUNON · 오늘 수행\n예정\n월간 실무일정\n202"
+    },
+    {
+      "name": "settings-storage-read-error",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "89d92623393735fa9c521c45019867ce816904d2",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "error"
+      },
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "설정\n화면\n위젯\nDock\n업무 폴더\n온라인 보건실\n앱 정보\n시작 및 종료\n학교 프로필\n캘린더 연결\nAI 연결\n학교 선택\n\n이 PC에서 사용할 학교 정보를 설정합니다. 기존 주소와 업무 자료는 유지합니다.\n\nBOGUNON 계정 연결\n\nGoogle 계정을 연결하면 계정에 등록된 학교 정보를 확인할 수 있습니다. 학교 업무포털·나이스·eVPN 로그인과는 별개입니다.\n\n연결 상태: 계정 보안 정보를 확인하지 못함\n\n암호화 기능은 사용 가능하지만 계정 보안 정보 처리에 "
+    }
+  ],
+  "runtimeErrors": [],
+  "files": [
+    "home-1280.png",
+    "settings-0-1280.png",
+    "settings-1-1280.png",
+    "settings-2-1280.png",
+    "settings-3-1280.png",
+    "settings-4-1280.png",
+    "settings-6-1280.png",
+    "settings-7-1280.png",
+    "settings-8-1280.png",
+    "settings-9-1280.png",
+    "settings-10-1280.png",
+    "home-900.png",
+    "settings-0-900.png",
+    "settings-1-900.png",
+    "settings-2-900.png",
+    "settings-3-900.png",
+    "settings-4-900.png",
+    "settings-6-900.png",
+    "settings-7-900.png",
+    "settings-8-900.png",
+    "settings-9-900.png",
+    "settings-10-900.png",
+    "tool-purchase-helper-1280.png",
+    "tool-purchase-helper-900.png",
+    "tool-inventory-local-1280.png",
+    "tool-inventory-local-900.png",
+    "tool-education-video-1280.png",
+    "tool-education-video-900.png",
+    "tool-newsletter-1280.png",
+    "tool-newsletter-900.png",
+    "tool-record-helper-1280.png",
+    "tool-record-helper-900.png",
+    "tool-work-folder-1280.png",
+    "tool-work-folder-900.png",
+    "tool-finance-1280.png",
+    "tool-finance-900.png",
+    "tool-school-health-room-1280.png",
+    "tool-school-health-room-900.png",
+    "tool-local-tasks-1280.png",
+    "tool-local-tasks-900.png",
+    "tool-local-calendar-1280.png",
+    "tool-local-calendar-900.png",
+    "school-0.png",
+    "school-1.png",
+    "school-2.png",
+    "school-3.png",
+    "school-4.png",
+    "school-5.png",
+    "school-6.png",
+    "school-7.png",
+    "school-8.png",
+    "settings-storage-read-error.png",
+    "desktop-populated.png",
+    "desktop-empty.png",
+    "tool-official-document-1280.png",
+    "tool-official-document-900.png",
+    "official-long-input.png",
+    "record-populated.png",
+    "purchase-filled.png",
+    "memo-popup.png"
+  ],
+  "windowsNative": "NOT RUN",
+  "serverAuth": "NOT RUN",
+  "reusedFrom": {
+    "source": "2e3782beadb2ea92a52b6566405f8b455b7268b3",
+    "controller": "9c1224b478380d1fdd87fb9516abdbad65911947",
+    "reason": "unchanged presentation; affected settings and previously incomplete screens recaptured"
+  }
+}
