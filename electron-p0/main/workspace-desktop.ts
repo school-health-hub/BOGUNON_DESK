@@ -1,3 +1,5 @@
+import {healthInputs,healthStatus,healthBoard,importPreview,HEALTH_METHODS,HEALTH_READ,type HealthMethod} from '../workspace-health-protocol.js';
+import {z} from 'zod';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
@@ -19,12 +21,12 @@ const message=(code:string)=>code==='CLOSED'?'WEB 운영 API 연결 준비 중�
 type AccountPort=Pick<AccountService,'calendarStatus'|'withCalendarSession'|'subscribeCalendar'|'signIn'|'signOut'>;
 export class DesktopHostedRuntime{
  private client:DesktopWorkspaceClient;private epoch=0;private disposed=false;
- private unsubscribe:()=>void;private listeners=new Set<()=>void>();private uncertain=new Set<string>();
+ private unsubscribe:()=>void;private listeners=new Set<()=>void>();private uncertain=new Set<string>();private healthUncertain=new Set<string>();
  constructor(private account:AccountPort,readonly config:DesktopConfig,wire:typeof fetch=fetch){
   this.client=new DesktopWorkspaceClient({withSession:async work=>{const s=await account.calendarStatus();if(!s.identity)throw new DesktopClientError('UNAUTHENTICATED');return account.withCalendarSession(s.identity,work);}},wire);
   this.unsubscribe=account.subscribeCalendar(()=>this.invalidate());
  }
- private invalidate(){this.client.invalidate();this.uncertain.clear();this.epoch++;for(const fn of this.listeners)fn();}
+ private invalidate(){this.client.invalidate();this.uncertain.clear();this.healthUncertain.clear();this.epoch++;for(const fn of this.listeners)fn();}
  subscribe(fn:()=>void){this.listeners.add(fn);return()=>this.listeners.delete(fn);}
  private checked(){if(this.disposed)throw new DesktopClientError('STALE');if(!this.config.enabled)throw new DesktopClientError('CLOSED');}
  async status():Promise<DesktopConnectionStatus>{
@@ -60,6 +62,27 @@ export class DesktopHostedRuntime{
   this.checked();const requestId=typeof input.request==='string'?input.request:randomUUID();
   const ticket=this.epoch;try{const result=await this.client.command({kind:DESKTOP_EXTRA_KINDS[method],input} as DesktopOperation,requestId);if(ticket!==this.epoch||this.disposed)throw new DesktopClientError('STALE');return result;}catch(error){if(error instanceof DesktopClientError&&['UNAUTHENTICATED','DENIED','STALE','CLOSED'].includes(error.code))this.invalidate();throw error;}
  }
+ async health(method:HealthMethod,raw:Record<string,unknown>){
+  this.checked();if(!HEALTH_METHODS.includes(method))throw new DesktopClientError('INPUT');
+  const parsed=healthInputs[method].safeParse(raw);if(!parsed.success)throw new DesktopClientError('INPUT');
+  const args=parsed.data as Record<string,unknown>,write=!HEALTH_READ.has(method),scope='health:'+String(args.school)+':';
+  const fingerprint=scope+createHash('sha256').update(JSON.stringify({method,...Object.fromEntries(Object.entries(args).filter(([key])=>key!=='request'))})).digest('hex');
+  if(write&&this.healthUncertain.has(fingerprint))throw new DesktopClientError('OUTCOME_UNKNOWN');
+  const ticket=this.epoch,requestId=write?String(args.request):randomUUID();
+  try{
+   const value=await this.client.command({kind:'health',method,input:args},requestId);
+   if(ticket!==this.epoch||this.disposed)throw new DesktopClientError('STALE');
+   let result:unknown;
+   try{result=method==='status'?healthStatus.parse(value):method==='read'?healthBoard.parse(value):method==='preview_import'?importPreview.parse(value):method==='delegate_use'?z.object({ok:z.literal(true)}).parse(value):method==='commit_import'?z.object({imported:z.number().int().nonnegative(),quantity:z.number()}).parse(value):z.object({id:z.uuid()}).parse(value);}
+   catch{throw new DesktopClientError(write?'OUTCOME_UNKNOWN':'NETWORK');}
+   if(method==='read'||method==='status')for(const key of this.healthUncertain)if(key.startsWith(scope))this.healthUncertain.delete(key);
+   return result;
+  }catch(error){
+   if(write&&error instanceof DesktopClientError&&['NETWORK','OUTCOME_UNKNOWN','ALREADY_PROCESSED'].includes(error.code))this.healthUncertain.add(fingerprint);
+   if(error instanceof DesktopClientError&&['UNAUTHENTICATED','DENIED','STALE','CLOSED'].includes(error.code))this.invalidate();
+   throw error;
+  }
+ }
  async authorizeInstructor(school:string){
   this.checked();const state=await this.call('school','refresh',{}) as {selected?:string;workspace:{phase:string;context?:{role?:string}}};
   const a=await this.account.calendarStatus();
@@ -81,6 +104,7 @@ export function registerDesktopWorkspace(ipc:Ipc,contents:Parameters<typeof asse
  add('status',0,()=>runtime.status());
  for(const [group,methods]of Object.entries(WORKSPACE_METHODS))for(const method of Object.keys(methods))add(group+':'+method,1,arg=>runtime.call(group as keyof typeof WORKSPACE_METHODS,method,input(arg)));
  for(const method of Object.keys(DESKTOP_EXTRA_KINDS))add('extra:'+method,1,async arg=>{try{return {ok:true,value:await runtime.extra(method as keyof typeof DESKTOP_EXTRA_KINDS,input(arg))};}catch(error){const code:DesktopCode=error instanceof DesktopClientError?error.code:'NETWORK';return {ok:false,error:{code,message:message(code)}};}});
+ for(const method of HEALTH_METHODS)add('health:'+method,1,async arg=>{try{return {ok:true,value:await runtime.health(method,input(arg))};}catch(error){const code:DesktopCode=error instanceof DesktopClientError?error.code:'NETWORK';return {ok:false,error:{code,message:message(code)}};}});
  const unsubscribe=runtime.subscribe(()=>contents.send?.('p2:desktop-workspace:changed'));
  return {dispose:async()=>{if(disposed)return;disposed=true;unsubscribe();for(const channel of channels)ipc.removeHandler(channel);await runtime.dispose();}};
 }

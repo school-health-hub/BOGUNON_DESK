@@ -8,15 +8,16 @@ import {TaskClientStore} from '../../school-workspace/school03/core/client-store
 import {TaskBoard} from '../../school-workspace/school03/ui/TaskBoard';
 import {ActivityStore} from '../../school-workspace/school04/core/client-store';
 import {ActivityWorkspace} from '../../school-workspace/school04/ui/ActivityWorkspace';
-import {InventoryWorkspace} from '../../school-workspace/school07/ui/InventoryWorkspace';
 import {DesktopInstructorWorkspace} from './DesktopInstructorWorkspace';
-import {ArrowLeft,ExternalLink,House,CalendarDays,ListTodo,NotebookPen,Package,Users,School,RefreshCw,LogOut,CheckCircle2} from 'lucide-react';
+import {ArrowLeft,ExternalLink,House,CalendarDays,ListTodo,NotebookPen,Package,Users,School,RefreshCw,LogOut,CheckCircle2,Pill,HeartPulse,Siren} from 'lucide-react';
+import {SchoolHealthTools} from './SchoolHealthTools';
+import type {HealthRequest} from '../workspace-health-protocol';
 import {WorkspaceHome} from './WorkspaceHome';
 import {preferredSchool,preferenceKey,roleLabel} from './workspace-home-model';
 import './workspace-web.css';
 import './workspace-mint.css';
-const labels={home:'보건실 홈',events:'공유 일정',tasks:'공동 업무',notes:'인수인계',inventory:'물품 관리',instructor:'보건지원강사 관리'};
-const icons={home:House,events:CalendarDays,tasks:ListTodo,notes:NotebookPen,inventory:Package,instructor:Users};
+const labels={home:'보건실 홈',events:'공유 일정',tasks:'공동 업무',notes:'인수인계',inventory:'물품 관리',instructor:'보건지원강사 관리',medicine:'의약품 관리',eventHealth:'행사 보건지원',aed:'AED 및 안전점검'};
+const icons={home:House,events:CalendarDays,tasks:ListTodo,notes:NotebookPen,inventory:Package,instructor:Users,medicine:Pill,eventHealth:Siren,aed:HeartPulse};
 type Tab=keyof typeof labels;
 function Tasks({api,school}:{api:DesktopWorkspaceApi;school:string}){const[store]=useState(()=>new TaskClientStore(productBridges(api).tasks));return <TaskBoard store={store} school={school}/>;}
 function Activity({api,school,tab,onTasks}:{api:DesktopWorkspaceApi;school:string;tab:'home'|'events'|'notes';onTasks:()=>void}){const[store]=useState(()=>new ActivityStore(productBridges(api).activity));return <ActivityWorkspace store={store} school={school} tab={tab} onTasks={onTasks}/>;}
@@ -38,7 +39,7 @@ function Connected({api,web,onClose}:{api:DesktopWorkspaceApi;web?:WorkspaceWebA
  },[api,store]);
  useEffect(()=>{live.current=true;void refresh();const focus=()=>{if(document.visibilityState==='visible')void refresh();};window.addEventListener('focus',focus);return()=>{live.current=false;window.removeEventListener('focus',focus);};},[refresh]);
  const selected=state.selected,role=state.workspace.context?.role,approved=state.workspace.phase==='approved'&&!!selected;
- const allowed=(id:Tab)=>role!=='HEALTH_ASSISTANT'||!selected||!status?.access?.capabilities.some(c=>c.school===selected)||id==='home'||id==='instructor'||(['events','tasks','notes'].includes(id)&&!!status.access.capabilities.find(c=>c.school===selected)?.allow.includes(id==='notes'?'handovers':id));
+ const allowed=(id:Tab)=>['eventHealth','aed'].includes(id)?true:(id==='inventory'||id==='medicine')&&role==='HEALTH_ASSISTANT'?state.workspace.context?.permissions.includes('inventory.read')===true:role!=='HEALTH_ASSISTANT'||!selected||!status?.access?.capabilities.some(c=>c.school===selected)||id==='home'||id==='instructor'||(['events','tasks','notes'].includes(id)&&!!status.access.capabilities.find(c=>c.school===selected)?.allow.includes(id==='notes'?'handovers':id));
  const act=async(work:()=>Promise<unknown>)=>{if(pending.current)return;pending.current=true;setBusy(true);setMessage('');try{await work();}catch{setMessage('연결 또는 처리 결과를 확인하지 못했습니다. 다시 저장하기 전에 최신 자료를 조회해 주세요.');}finally{pending.current=false;if(live.current)setBusy(false);}};
  const account=()=>void act(async()=>{if(!web)throw Error();const r=await web.open('account');if(!r.opened)throw Error();});
  const attempted=useRef<string|undefined>(undefined);
@@ -51,6 +52,12 @@ function Connected({api,web,onClose}:{api:DesktopWorkspaceApi;web?:WorkspaceWebA
   if(!next||next===selected||attempted.current===next)return;
   attempted.current=next;void act(()=>chooseSchool(next));
  },[status?.connected,busy,state.self.memberships,selected,selectionKey]);
+ const healthRequest=useCallback<HealthRequest>(async(method,input)=>{
+  const call=api.health?.[method];if(!call)throw Object.assign(Error('공동 보건실 연계 버전을 확인해 주세요.'),{code:'CLOSED'});
+  const reply=await call(input);if(!reply.ok)throw Object.assign(Error(reply.error?.message??'학교 자료 처리 결과를 확인하지 못했습니다.'),{code:reply.error?.code??'NETWORK'});
+  return reply.value;
+ },[api]);
+ const archive=()=>void act(async()=>{if(!web)throw Error();const r=await web.open('archive');if(!r.opened)throw Error();});
  const key=selected+':'+state.workspace.context?.epoch+':'+state.workspace.context?.version+':'+role;
  const current=state.self.memberships.find(m=>m.school_id===selected);
  return <WorkspaceShell name="school-desktop-api"><section className="desk-workspace-web desk-school-mint" aria-label="우리 보건실 직접 연결">
@@ -61,7 +68,7 @@ function Connected({api,web,onClose}:{api:DesktopWorkspaceApi;web?:WorkspaceWebA
  {message&&<p role="alert" className="mint-notice">{message}</p>}
  {!status?.connected?<section className="mint-connect"><h2>BOGUNON 계정으로 연결</h2><p role="status">{status?.message||'계정 연결 상태를 확인하고 있습니다.'}</p><button type="button" disabled={busy||!status?.configured||status.accountStatus==='signingIn'||status.accountStatus==='signedIn'} onClick={()=>void act(()=>api.school.signIn({}))}>{status?.accountStatus==='signedIn'?'BOGUNON 계정 연결됨':'기존 BOGUNON 계정 연결'}</button><button type="button" disabled={busy} onClick={()=>void refresh()}>연결 다시 확인</button></section>:
  <>{state.notice&&<p role="alert" className="mint-notice">{state.notice}</p>}{!approved?<section className="mint-connect"><h2>이용할 학교를 선택해 주세요</h2><p>학교 가입·초대와 이용 권한은 학교·계정 관리에서 확인할 수 있습니다.</p></section>:
- <div key={key} className="mint-tool">{allowed(tab)&&(tab==='home'?<WorkspaceHome api={api} school={selected!} allowed={allowed} onOpen={setTab}/>:tab==='tasks'?<Tasks api={api} school={selected!}/>:tab==='inventory'?<InventoryWorkspace bridge={bridges.inventory} school={selected!}/>:tab==='instructor'?<DesktopInstructorWorkspace api={api} bridge={bridges.instructor} school={selected!} role={role}/>:<Activity api={api} school={selected!} tab={tab} onTasks={()=>setTab('tasks')}/>)}</div>}</>}
+ <div key={key} className="mint-tool">{allowed(tab)&&(tab==='home'?<WorkspaceHome api={api} school={selected!} allowed={allowed} onOpen={setTab}/>:tab==='tasks'?<Tasks api={api} school={selected!}/>:(tab==='inventory'||tab==='medicine'||tab==='eventHealth'||tab==='aed')?<SchoolHealthTools school={selected!} schoolName={current?.school_name??'선택 학교'} kind={tab==='medicine'?'medicine':tab==='eventHealth'?'event':tab==='aed'?'aed':'inventory'} inventory={bridges.inventory} request={healthRequest} onArchive={archive}/>:tab==='instructor'?<DesktopInstructorWorkspace api={api} bridge={bridges.instructor} school={selected!} role={role}/>:<Activity api={api} school={selected!} tab={tab} onTasks={()=>setTab('tasks')}/>)}</div>}</>}
  <footer className="mint-footer"><span>개인 일정·메모·물품·MY FINANCE는 공유되지 않습니다.</span><button type="button" disabled={busy} onClick={account}>학교 초대·구성원·관리자 인수인계 <ExternalLink size={13}/></button></footer>
  </div></section></WorkspaceShell>;
 }

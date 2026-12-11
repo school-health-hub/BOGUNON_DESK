@@ -8,6 +8,7 @@ export const WORKSPACE_WEB_DESTINATIONS = {
  handover: {label:'인수인계',path:'/workspace?view=notes'},
  inventory: {label:'공동 물품관리',path:'/workspace?view=inventory'},
  instructor: {label:'보건지원강사 관리',path:'/workspace?view=instructor'},
+ archive: {label:'내 개인 원본 보관함',path:'/health-operations-archive'},
  account: {label:'학교 및 계정 관리',path:'/account'},
 } as const;
 export type WorkspaceWebDestination = keyof typeof WORKSPACE_WEB_DESTINATIONS;

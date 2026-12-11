@@ -67,3 +67,30 @@
 .electron-soft-rose .school-workspace-surface .td2-workspace[data-workspace=school],
 .electron-soft-rose .school-workspace-surface .td2-workspace[data-workspace=school-desktop-api]{padding:0;margin:0;border:0;box-shadow:none;background:transparent;overflow:hidden}
 .electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint button.danger{background:#fff0f3;color:#a73c53;border-color:#e5b7c3}
+
+/* Shared health extends the existing menu, without a second navigation scrollbar. */
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint .mint-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.school-health-tools{min-width:0}
+.school-health-tools>header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px}
+.school-health-tools>header h2{margin:0;font-size:21px}
+.school-health-tools>header p{font-size:12px;color:#71857a;margin:0 0 4px}
+.mint-health-fields{min-width:0;margin:0;padding:0;border:0}
+.mint-health-fields>p{font-size:13px;line-height:1.7}
+.health-resource-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.health-resource-grid>article,.health-import{min-width:0;border:1px solid #d9e8e1;border-radius:16px;padding:16px;background:#ffffffde;overflow-wrap:anywhere}
+.health-resource-grid h3{font-size:17px;margin:0 0 8px}
+.health-resource-grid dl>div{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:5px 0}
+.health-resource-grid dd{margin:0}
+.health-resource-grid ul{padding-left:18px}
+.health-resource-grid li{padding:8px 0}
+.health-resource-grid li>span{display:block;font-size:12px;margin-top:4px}
+.health-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;padding:14px;background:#f3faf6;border:1px solid #d9e8e1;border-radius:14px;min-width:0}
+.health-form label,.health-resource-grid li form label{display:flex;flex-direction:column;gap:5px;font-size:13px;min-width:0}
+.health-form p{grid-column:1/-1;font-size:12px}
+.health-form input,.health-form select,.health-resource-grid input{width:100%;max-width:100%;min-width:0;box-sizing:border-box;border:1px solid #bcd5c8;border-radius:8px;background:white;padding:9px;font:inherit;color:#304741}
+.school-health-tools details{padding:12px 0;min-width:0}
+.school-health-tools summary{cursor:pointer;font-weight:650;line-height:1.6}
+.health-permission-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+.health-import label{display:block;font-size:13px;line-height:1.7;margin:10px 0;overflow-wrap:anywhere}
+.health-import input[type=checkbox]{margin-right:8px}
+@media(max-width:1050px){.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint .mint-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.health-resource-grid{grid-template-columns:1fr}}

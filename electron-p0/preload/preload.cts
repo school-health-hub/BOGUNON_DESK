@@ -139,6 +139,7 @@ contextBridge.exposeInMainWorld('electronWorkspaceDesktop',Object.freeze({
  switchAccount:()=>ipcRenderer.invoke('p2:desktop-workspace:school:signOut',{}),
  ...Object.fromEntries(Object.entries(desktopMethods).map(([group,methods])=>[group,Object.freeze(Object.fromEntries(methods.map(method=>[method,(input:Record<string,unknown>={})=>ipcRenderer.invoke('p2:desktop-workspace:'+group+':'+method,input)])))])),
  extras:Object.freeze(Object.fromEntries(['conditions','summary','insurance','academicStatus','academicSave'].map(method=>[method,(input:Record<string,unknown>)=>ipcRenderer.invoke('p2:desktop-workspace:extra:'+method,input)]))),
+ health:Object.freeze(Object.fromEntries(['status','read','save_device','check_device','save_event','add_prep','set_prepared','delegate_use','preview_import','commit_import'].map(method=>[method,(input:Record<string,unknown>)=>ipcRenderer.invoke('p2:desktop-workspace:health:'+method,input)]))),
  onChanged:(listener:()=>void)=>{const callback=()=>listener();ipcRenderer.on('p2:desktop-workspace:changed',callback);return()=>ipcRenderer.removeListener('p2:desktop-workspace:changed',callback);},
 }));
 
