@@ -68,6 +68,7 @@ try{
  });
  install('p2:workspace-web:open',destination=>{if(destination!=='archive'&&destination!=='account')throw Error('Unexpected web target');return {opened:true};});
 
+ install('p2:instructor-files:stampRead',()=>({ok:true,status:'ready',data:null}));
  globalThis.__rose={mode:'signedOut'};
  install('p2:desktop-workspace:status',()=>({transport:'desktop-api',configured:true,mode:globalThis.__rose.mode==='temporaryError'?'unavailable':'production',connected:globalThis.__rose.mode==='connected',accountStatus:globalThis.__rose.mode==='connected'?'signedIn':globalThis.__rose.mode,userId:'44444444-4444-4444-8444-444444444444',generation:0,message:globalThis.__rose.mode==='temporaryError'?'합성 연결 오류':'',access:{schools:[],capabilities:[]}}));
  install('p2:desktop-workspace:school:signIn',()=>{globalThis.__rose.signInCalls=(globalThis.__rose.signInCalls??0)+1;return state();});
@@ -119,5 +120,5 @@ try{
  record(width+'x'+height+' Rose home/9 menus and 5 instructor tabs; no outer/horizontal overflow');
  }
  const back=shared.getByRole('button',{name:'보건 업무로',exact:true});await back.focus();await page.keyboard.press('Tab');expect(await shared.evaluate(el=>el.contains(document.activeElement))).toBe(true);await page.keyboard.press('Escape');await expect(shared).toHaveCount(0);record('Keyboard focus remains in dialog and Escape restores DESK');result.status='PASS';
-}catch(error){result.status='FAIL';result.error=String(error.stack||error).slice(0,2500);if(page)await shot('FAIL').catch(()=>{});process.exitCode=1;}
+}catch(error){result.status='FAIL';result.error=String(error.stack||error).slice(0,2500);if(page){await shot('FAIL').catch(()=>{});console.log('ROSE_SAFE_DOM '+(await page.locator('body').innerText()).slice(-12000));}process.exitCode=1;}
 finally{if(app){try{await app.close();result.normalClose=true;}catch{result.normalClose=false;process.exitCode=1;}}await writeFile(join(out,'ROSE-WINDOWS.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));}
