@@ -1,0 +1,50 @@
+// Packaging inspection only. No app execution, accounts, or profile access.
+import {readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {extractFile,listPackage} from '@electron/asar';
+const fail=label=>{throw Error('Modern Rose package boundary: '+label+' (configuration values withheld)');};
+const check=(value,label)=>{if(!value)fail(label);};
+const digest=b=>createHash('sha256').update(b).digest('hex');
+const source=process.env.PRODUCT_SOURCE_SHA;
+check(source==='72c000fdabdf5ef6d243247a041d3b6b78413bdb','source pin');
+const staged='release-electron-p0/win-unpacked/resources/app.asar';
+const expected=JSON.parse(await readFile(process.env.BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG,'utf8'));
+const compiled=['desktop-surface-protocol.js','school-launcher.js','main/school-address-defaults.js','main/school-profile.js','main/account-ipc.js','main/desktop-surface-domain.js','main/bogunon-calendar-ipc.js','main/workspace-desktop-client.js','main/workspace-desktop.js','main/google-calendar/oauth.js','main/google-calendar/write-ipc.js','preload/preload.cjs'];
+const reports=[];
+for(const kind of ['PORTABLE','NSIS']){
+ const asar=process.env['MRC_'+kind+'_ASAR'];check(!!asar,'embedded ASAR location');
+ check(digest(await readFile(asar))===digest(await readFile(staged)),'embedded ASAR parity');
+ const entries=listPackage(asar).map(p=>p.replaceAll('\\','/').replace(/^\//,''));
+ const get=p=>extractFile(asar,p);
+ const meta=JSON.parse(get('build-meta.json').toString()),pkg=JSON.parse(get('package.json').toString());
+ check(meta.sourceSha===source&&meta.dirty===false&&pkg.version==='2.0.0-beta.16','source/version/clean');
+ check(entries.filter(p=>p==='google-calendar-product-oauth.json').length===1&&!entries.includes('google-calendar-oauth.json'),'OAuth product/QA boundary');
+ check(JSON.stringify(JSON.parse(get('google-calendar-product-oauth.json').toString()))===JSON.stringify(expected),'approved OAuth equality');
+ check(/GOOGLE_CALENDAR_ENABLED\s*=\s*true/.test(get('calendar-release.js').toString()),'Google Calendar capability');
+ const account=JSON.parse(get('account-config.json').toString());
+ const production=JSON.parse(await readFile('config/production-supabase.json','utf8'));
+ check(account.origin===production.origin&&!!account.publishableKey,'BOGUNON public account config');
+ check(JSON.stringify(JSON.parse(get('workspace-desktop.json').toString()))===JSON.stringify(JSON.parse(await readFile('config/workspace-desktop.json','utf8'))),'workspace Gate config parity');
+ check(JSON.parse(get('workspace-desktop.json').toString()).enabled===true,'workspace Gate enabled');
+ check(JSON.stringify(JSON.parse(get('update-config.json').toString()))===JSON.stringify(JSON.parse(await readFile('config/production-electron-update.json','utf8'))),'update feed unchanged');
+ for(const p of compiled)check(digest(get(p))===digest(await readFile(join('build/electron-p0-app',p))),'compiled module parity '+p);
+ check(get('main/school-address-defaults.js').toString().includes('official-source-reviewed'),'verified-only school address defaults');
+ check(get('main/desktop-surface-domain.js').toString().includes('modern-rose-c'),'C starter profile');
+ const js=entries.filter(p=>p.startsWith('renderer/assets/')&&p.endsWith('.js'));
+ const css=entries.filter(p=>p.startsWith('renderer/assets/')&&p.endsWith('.css'));
+ const allJs=js.map(p=>get(p).toString()).join('\n'),allCss=css.map(p=>get(p).toString()).join('\n');
+ for(const token of ['mrc-clock','mrc-summary','mrc-calendar','mrc-tasks','modern-rose-workspace'])check(allJs.includes(token)&&allCss.includes(token),'C Renderer '+token);
+ check(allJs.includes('CompactSchoolLauncher')||allJs.includes('학교 업무 시스템'),'Compact Launcher Renderer');
+ for(const name of ['main/finance-ipc.js','workspace-health-protocol.js','renderer/palette/index.html','renderer/index.html','main/workspace-production.js'])get(name);
+ const native={};for(const cli of ['my-finance-cli','purchase-excel-cli','official-document-cli','chatgpt-auth-cli','record-helper-cli']){
+  const bytes=await readFile(join(asar,'..',cli,cli+'.exe'));check(digest(bytes)===digest(await readFile(join('build',cli,cli+'.exe'))),'native parity '+cli);native[cli]=digest(bytes);
+ }
+ const resources=join(asar,'..');
+ const {verifyOcrRuntime}=await import(pathToFileURL(resolve('build/electron-p0-app/main/purchase-image-ocr.js')).href);
+ await verifyOcrRuntime(resources+'/purchase-ocr');
+ reports.push({kind,status:'PASS',sourceSha:source,dirty:false,version:pkg.version,asarSha256:digest(await readFile(asar)),embeddedAsarMatchesStaged:true,modernRoseC:true,schoolAddressAutofill:true,compactLauncher:true,approvedOAuthConfigMatches:true,qaOAuthExcluded:true,googleCalendarEnabled:true,bogunonAccountConfigured:true,workspaceGateEnabled:true,finance:true,updateFeedUnchanged:true,native,ocrVerified:true,configurationValuesLogged:false,actualWindowsGUI:'NOT RUN',osDpi:'NOT RUN',liveOAuth:'NOT RUN',installationUpdate:'NOT RUN'});
+}
+await writeFile(join(process.env.GOOGLE_PRODUCT_ROOT,'export/MODERN-ROSE-PACKAGE.json'),JSON.stringify({status:'PASS',sourceSha:source,controllerSha:process.env.GITHUB_SHA,checks:reports},null,2));
+console.log('MRC_PACKAGE_RESULT '+JSON.stringify({status:'PASS',sourceSha:source,checks:reports}));
