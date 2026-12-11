@@ -21,7 +21,6 @@ jobs:
         working-directory: product
     env:
       MRC_SOURCE: 647cca708daf2aa6c6bf1f757ef51bc69bace59c
-      MRC_EVIDENCE: ${{ runner.temp }}/mrc-product-evidence
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -54,6 +53,8 @@ jobs:
           if($LASTEXITCODE){throw 'Diff check failed'}
           git diff --exit-code 479f086ee08df64c43bc7d116e8c577bff214a61 HEAD -- electron-p0/renderer/google-calendar electron-p0/renderer/bogunon-calendar electron-p0/renderer/school-profile electron-p0/main/account-service.ts electron-p0/preload src/dock config
           if($LASTEXITCODE){throw 'Protected source changed'}
+          $env:MRC_EVIDENCE = Join-Path $env:RUNNER_TEMP 'mrc-product-evidence'
+          "MRC_EVIDENCE=$env:MRC_EVIDENCE" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           New-Item -ItemType Directory -Force $env:MRC_EVIDENCE|Out-Null
       - name: Reuse original dependency lock and approved SheetJS cache
         run: |
