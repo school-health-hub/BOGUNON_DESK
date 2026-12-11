@@ -1,0 +1,18 @@
+[
+  {
+    "liveOAuth": "NOT RUN",
+    "file": "BOGUNON-DESK-2.0.0-beta.16-win-x64.exe",
+    "controllerSha": "27df02f9323bbaef689cc5a666f119dd722775cf",
+    "sha256": "1754D900839815453A62F63D960174F5308E4F964B88A0DABA3C472B6E7ACDDC",
+    "bytes": 196243187,
+    "sourceSha": "72c000fdabdf5ef6d243247a041d3b6b78413bdb"
+  },
+  {
+    "liveOAuth": "NOT RUN",
+    "file": "BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe",
+    "controllerSha": "27df02f9323bbaef689cc5a666f119dd722775cf",
+    "sha256": "6BF23624E26C9D62A84776F96F912DA591D91D90570E1F5B764CAF1F837FB69C",
+    "bytes": 215243087,
+    "sourceSha": "72c000fdabdf5ef6d243247a041d3b6b78413bdb"
+  }
+]

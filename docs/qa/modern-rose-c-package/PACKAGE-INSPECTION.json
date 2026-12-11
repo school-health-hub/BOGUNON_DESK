@@ -1,0 +1,71 @@
+{
+  "status": "PASS",
+  "sourceSha": "72c000fdabdf5ef6d243247a041d3b6b78413bdb",
+  "controllerSha": "27df02f9323bbaef689cc5a666f119dd722775cf",
+  "checks": [
+    {
+      "kind": "PORTABLE",
+      "status": "PASS",
+      "sourceSha": "72c000fdabdf5ef6d243247a041d3b6b78413bdb",
+      "dirty": false,
+      "version": "2.0.0-beta.16",
+      "asarSha256": "45e96aa7efa9ca3a324857a064e6799c23b7f1f2b68244a5ed6f3c9e92b406be",
+      "embeddedAsarMatchesStaged": true,
+      "modernRoseC": true,
+      "schoolAddressAutofill": true,
+      "compactLauncher": true,
+      "approvedOAuthConfigMatches": true,
+      "qaOAuthExcluded": true,
+      "googleCalendarEnabled": true,
+      "bogunonAccountConfigured": true,
+      "workspaceGateEnabled": true,
+      "finance": true,
+      "updateFeedUnchanged": true,
+      "native": {
+        "my-finance-cli": "ae7289a65fe6b6a0c9b0261453ff6306fc8268b13ade08b2dbdee57f7f9c4170",
+        "purchase-excel-cli": "b59bf7329bf3aae5ae48c0e5ad3692810f3ffcfb8828f3da8a25874aa8c3aacd",
+        "official-document-cli": "c0979fc4adb8b382a754e4e40f58f82c959c020699d8b157f869775f791e6223",
+        "chatgpt-auth-cli": "5568c00af09d0f25e48bbbbc4c64700620bdb0a676886fe1979b5af31645b3ee",
+        "record-helper-cli": "fff9d72d37a888a3d62b8b069df90fd7cf22e0ebddc047ef9e458ba4a8aed31a"
+      },
+      "ocrVerified": true,
+      "configurationValuesLogged": false,
+      "actualWindowsGUI": "NOT RUN",
+      "osDpi": "NOT RUN",
+      "liveOAuth": "NOT RUN",
+      "installationUpdate": "NOT RUN"
+    },
+    {
+      "kind": "NSIS",
+      "status": "PASS",
+      "sourceSha": "72c000fdabdf5ef6d243247a041d3b6b78413bdb",
+      "dirty": false,
+      "version": "2.0.0-beta.16",
+      "asarSha256": "45e96aa7efa9ca3a324857a064e6799c23b7f1f2b68244a5ed6f3c9e92b406be",
+      "embeddedAsarMatchesStaged": true,
+      "modernRoseC": true,
+      "schoolAddressAutofill": true,
+      "compactLauncher": true,
+      "approvedOAuthConfigMatches": true,
+      "qaOAuthExcluded": true,
+      "googleCalendarEnabled": true,
+      "bogunonAccountConfigured": true,
+      "workspaceGateEnabled": true,
+      "finance": true,
+      "updateFeedUnchanged": true,
+      "native": {
+        "my-finance-cli": "ae7289a65fe6b6a0c9b0261453ff6306fc8268b13ade08b2dbdee57f7f9c4170",
+        "purchase-excel-cli": "b59bf7329bf3aae5ae48c0e5ad3692810f3ffcfb8828f3da8a25874aa8c3aacd",
+        "official-document-cli": "c0979fc4adb8b382a754e4e40f58f82c959c020699d8b157f869775f791e6223",
+        "chatgpt-auth-cli": "5568c00af09d0f25e48bbbbc4c64700620bdb0a676886fe1979b5af31645b3ee",
+        "record-helper-cli": "fff9d72d37a888a3d62b8b069df90fd7cf22e0ebddc047ef9e458ba4a8aed31a"
+      },
+      "ocrVerified": true,
+      "configurationValuesLogged": false,
+      "actualWindowsGUI": "NOT RUN",
+      "osDpi": "NOT RUN",
+      "liveOAuth": "NOT RUN",
+      "installationUpdate": "NOT RUN"
+    }
+  ]
+}
