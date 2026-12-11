@@ -20,11 +20,11 @@ jobs:
         shell: pwsh
         working-directory: product
     env:
-      MRC_SOURCE: 647cca708daf2aa6c6bf1f757ef51bc69bace59c
+      MRC_SOURCE: 09494159f509ed348781e93ca98fed1e1582c3e4
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 647cca708daf2aa6c6bf1f757ef51bc69bace59c
+          ref: 09494159f509ed348781e93ca98fed1e1582c3e4
           path: product
           fetch-depth: 0
           persist-credentials: false
@@ -39,6 +39,11 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: qa-controller
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 479f086ee08df64c43bc7d116e8c577bff214a61
+          path: baseline
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -63,6 +68,13 @@ jobs:
           node -e "const fs=require('fs'),a=JSON.parse(fs.readFileSync('package-lock.json')),b=JSON.parse(fs.readFileSync('../cache-reference/package-lock.json')),x=a.packages['node_modules/xlsx'],y=b.packages['node_modules/xlsx'];if(x.version!=='0.20.3'||x.integrity!==y.integrity||x.resolved!=='https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz'||require('xlsx').version!=='0.20.3')throw Error('SheetJS provenance');console.log('Original SheetJS provenance PASS');"
           if($LASTEXITCODE){throw 'SheetJS verification failed'}
           New-Item -ItemType Junction ../qa-controller/node_modules -Target (Resolve-Path node_modules).Path|Out-Null
+          New-Item -ItemType Junction ../baseline/node_modules -Target (Resolve-Path node_modules).Path|Out-Null
+      - name: Reproduce only the pre-existing failing regressions on clean base
+        continue-on-error: true
+        working-directory: baseline
+        run: |
+          npx --no-install vitest run electron-p0/tests/local-calendar-ui.test.tsx src/components/dashboard/DesktopWidgetLayout.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:MRC_EVIDENCE/BASELINE-479-TESTS.json"
+          if($LASTEXITCODE){throw 'Clean-base existing regression failures recorded separately'}
       - name: Focused C widget, data route, geometry and profile regression
         run: |
           npx --no-install vitest run electron-p0/tests/modern-rose-layout.test.ts electron-p0/tests/modern-rose-widgets.test.tsx electron-p0/tests/palette-ux-layout.test.ts electron-p0/tests/desktop-surface-mode.test.ts electron-p0/tests/palette-launcher-integration.test.tsx electron-p0/tests/local-tasks-ui.test.tsx electron-p0/tests/local-calendar-ui.test.tsx src/components/dashboard/DesktopWidgetLayout.test.tsx src/widgets/CalendarWidget.test.ts src/widgets/TodaySummaryWidget.test.tsx src/widgets/TodayTasksWidget.test.tsx src/dashboard/storage.test.ts src/dashboard/deskGeometry.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:MRC_EVIDENCE/MRC-TESTS.json"
