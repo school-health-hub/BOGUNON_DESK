@@ -1,4 +1,4 @@
-name: Workspace Soft Mint focused Windows UI and package
+name: Shared health focused Windows integration
 on:
   push:
     branches: [feature/desktop-shared-health]
@@ -19,11 +19,11 @@ jobs:
         working-directory: product
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      RC_PRODUCT_SHA: cd8ba3f337012a89c65bf48b7b867c6196fa38ab
+      RC_PRODUCT_SHA: 96ba5d9ded41f3204235d58e9a59cf1b5ba21f59
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: cd8ba3f337012a89c65bf48b7b867c6196fa38ab
+          ref: 96ba5d9ded41f3204235d58e9a59cf1b5ba21f59
           path: product
           fetch-depth: 0
           persist-credentials: false
@@ -77,6 +77,10 @@ jobs:
           npm run electron:p0:build
           if($LASTEXITCODE){throw 'Electron type/build failed'}
           if(git status --porcelain){throw 'Product checkout became dirty'}
+      - name: Actual Windows new health menu and functional checks only
+        run: |
+          node ../qa-controller/scripts/qa/workspace-health-windows.mjs
+          if($LASTEXITCODE){throw 'New health Windows GUI failed'}
       - name: Hash focused evidence
         if: always()
         run: |
