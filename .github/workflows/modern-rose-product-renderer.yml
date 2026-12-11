@@ -1,0 +1,96 @@
+name: Modern Rose C product Renderer checks (NO PACKAGING)
+on:
+  push:
+    branches: [codex/desktop-widget-design-refinement]
+    paths:
+      - .github/workflows/modern-rose-product-renderer.yml
+      - scripts/qa/modern-rose-product-renderer.mjs
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: modern-rose-product-renderer
+  cancel-in-progress: true
+jobs:
+  product-renderer:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: product
+    env:
+      MRC_SOURCE: 647cca708daf2aa6c6bf1f757ef51bc69bace59c
+      MRC_EVIDENCE: ${{ runner.temp }}/mrc-product-evidence
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 647cca708daf2aa6c6bf1f757ef51bc69bace59c
+          path: product
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a4166ede8be4e88d396350774891778ab0877c59
+          path: cache-reference
+          sparse-checkout: package-lock.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: qa-controller
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: cache-reference/package-lock.json
+      - name: Verify source, resource budget and protected source boundaries
+        run: |
+          if((git rev-parse HEAD).Trim() -cne $env:MRC_SOURCE){throw 'Source mismatch'}
+          if(([double](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 4){throw 'Guardian RAM below4GiB'}
+          git diff --check 479f086ee08df64c43bc7d116e8c577bff214a61 HEAD --
+          if($LASTEXITCODE){throw 'Diff check failed'}
+          git diff --exit-code 479f086ee08df64c43bc7d116e8c577bff214a61 HEAD -- electron-p0/renderer/google-calendar electron-p0/renderer/bogunon-calendar electron-p0/renderer/school-profile electron-p0/main/account-service.ts electron-p0/preload src/dock config
+          if($LASTEXITCODE){throw 'Protected source changed'}
+          New-Item -ItemType Directory -Force $env:MRC_EVIDENCE|Out-Null
+      - name: Reuse original dependency lock and approved SheetJS cache
+        run: |
+          npm ci
+          if($LASTEXITCODE){throw 'Original dependency install failed'}
+          node -e "const fs=require('fs'),a=JSON.parse(fs.readFileSync('package-lock.json')),b=JSON.parse(fs.readFileSync('../cache-reference/package-lock.json')),x=a.packages['node_modules/xlsx'],y=b.packages['node_modules/xlsx'];if(x.version!=='0.20.3'||x.integrity!==y.integrity||x.resolved!=='https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz'||require('xlsx').version!=='0.20.3')throw Error('SheetJS provenance');console.log('Original SheetJS provenance PASS');"
+          if($LASTEXITCODE){throw 'SheetJS verification failed'}
+          New-Item -ItemType Junction ../qa-controller/node_modules -Target (Resolve-Path node_modules).Path|Out-Null
+      - name: Focused C widget, data route, geometry and profile regression
+        run: |
+          npx --no-install vitest run electron-p0/tests/modern-rose-layout.test.ts electron-p0/tests/modern-rose-widgets.test.tsx electron-p0/tests/palette-ux-layout.test.ts electron-p0/tests/desktop-surface-mode.test.ts electron-p0/tests/palette-launcher-integration.test.tsx electron-p0/tests/local-tasks-ui.test.tsx electron-p0/tests/local-calendar-ui.test.tsx src/components/dashboard/DesktopWidgetLayout.test.tsx src/widgets/CalendarWidget.test.ts src/widgets/TodaySummaryWidget.test.tsx src/widgets/TodayTasksWidget.test.tsx src/dashboard/storage.test.ts src/dashboard/deskGeometry.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:MRC_EVIDENCE/MRC-TESTS.json"
+          if($LASTEXITCODE){throw 'Focused regressions failed'}
+      - name: Main, Renderer and tests TypeScript
+        run: |
+          npx --no-install tsc --noEmit -p electron-p0/tsconfig.json
+          if($LASTEXITCODE){throw 'Main typecheck failed'}
+          npx --no-install tsc --noEmit -p electron-p0/tsconfig.renderer.json
+          if($LASTEXITCODE){throw 'Renderer typecheck failed'}
+          npx --no-install tsc --noEmit -p electron-p0/tsconfig.tests.json
+          if($LASTEXITCODE){throw 'Tests typecheck failed'}
+      - name: Build production Renderer only (no native build, NSIS or Portable)
+        run: |
+          npx --no-install vite build --config electron-p0/vite.config.ts
+          if($LASTEXITCODE){throw 'Product Renderer build failed'}
+          if(git status --porcelain){throw 'Build changed tracked source'}
+      - name: Capture actual built Palette Renderer with synthetic Preload
+        run: |
+          node ../qa-controller/scripts/qa/modern-rose-product-renderer.mjs
+          if($LASTEXITCODE){throw 'Product Renderer checks failed'}
+      - name: Hash safe evidence
+        if: always()
+        run: |
+          if(Test-Path $env:MRC_EVIDENCE){Get-ChildItem $env:MRC_EVIDENCE -File|Where-Object Name -NE 'SHA256SUMS.txt'|ForEach-Object{(Get-FileHash $_.FullName).Hash+'  '+$_.Name}|Set-Content "$env:MRC_EVIDENCE/SHA256SUMS.txt"}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Modern-Rose-C-PRODUCT-Renderer-${{ github.run_id }}
+          path: ${{ runner.temp }}/mrc-product-evidence/
+          retention-days: 90
+          if-no-files-found: warn
