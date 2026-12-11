@@ -1,14 +1,14 @@
-name: Workspace Dock and modal focused Windows fix
+name: Workspace Soft Mint focused Windows UI and package
 on:
   push:
-    branches: [fix/workspace-dock-modal-input]
-    paths: [.github/workflows/desktop-starter-preset-qa.yml, scripts/qa/workspace-ui-*, scripts/qa/workspace-package-inspect.mjs]
+    branches: [feature/workspace-soft-mint-ui]
+    paths: [.github/workflows/desktop-starter-preset-qa.yml, scripts/qa/workspace-mint-*, scripts/qa/workspace-package-inspect.mjs]
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: workspace-dock-modal-fix
-  cancel-in-progress: false
+  group: workspace-mint-ui
+  cancel-in-progress: true
 jobs:
   windows-package:
     runs-on: windows-2025
@@ -19,11 +19,11 @@ jobs:
         working-directory: product
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      RC_PRODUCT_SHA: 4fd8e551e3f02917e0031d11227d8ee77641f615
+      RC_PRODUCT_SHA: c6a0cb387c7037e8998d9c2d459e08432df6eb38
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 4fd8e551e3f02917e0031d11227d8ee77641f615
+          ref: c6a0cb387c7037e8998d9c2d459e08432df6eb38
           path: product
           fetch-depth: 0
           persist-credentials: false
@@ -64,17 +64,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
-        run: pwsh -NoProfile -File ../qa-controller/scripts/qa/workspace-ui-prepare.ps1
-      - name: Focused modal and preload regression tests only
+        run: pwsh -NoProfile -File ../qa-controller/scripts/qa/workspace-mint-prepare.ps1
+      - name: Focused mint selection and actual read-model tests only
         run: |
-          npx --no-install vitest run electron-p0/tests/workspace-dock-modal.test.tsx electron-p0/tests/desktop-palette-preload.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:RC_EVIDENCE/UI-TESTS.json"
-          if($LASTEXITCODE){throw 'Focused UI tests failed'}
-      - name: Reproduce the original actual Windows inert and mouse block without rebuilding baseline
-        env:
-          UI_PHASE: baseline
-        run: |
-          node ../qa-controller/scripts/qa/workspace-ui-windows.mjs
-          if($LASTEXITCODE){throw 'Actual baseline reproduction not established'}
+          npx --no-install vitest run electron-p0/tests/workspace-mint.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:RC_EVIDENCE/MINT-TESTS.json"
+          if($LASTEXITCODE){throw 'Focused mint tests failed'}
       - name: Exact Source Electron build with existing public BOGUNON configuration
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
@@ -83,12 +77,10 @@ jobs:
           npm run electron:p0:build
           if($LASTEXITCODE){throw 'Electron type/build failed'}
           if(git status --porcelain){throw 'Product checkout became dirty'}
-      - name: Fixed actual Windows mouse keyboard focus and direct Dock IPC
-        env:
-          UI_PHASE: fixed
+      - name: Actual Windows mint home, school switch and viewport checks
         run: |
-          node ../qa-controller/scripts/qa/workspace-ui-windows.mjs
-          if($LASTEXITCODE){throw 'Focused real Windows GUI regression failed'}
+          node ../qa-controller/scripts/qa/workspace-mint-windows.mjs
+          if($LASTEXITCODE){throw 'Mint actual Windows GUI failed'}
       - name: One final NSIS and Portable set without publication
         run: |
           npx --no-install electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
@@ -134,7 +126,7 @@ jobs:
           Copy-Item "$env:RC_EVIDENCE/WORKSPACE-PACKAGE.json","$env:RC_EVIDENCE/ASAR.json","$env:RC_EVIDENCE/NATIVE-SHA256SUMS.txt","$env:RC_EVIDENCE/PROVENANCE.json" $out
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: DESK-workspace-ui-fix-encrypted-${{ github.run_id }}
+          name: DESK-workspace-mint-encrypted-${{ github.run_id }}
           path: ${{ runner.temp }}/desk1516-${{ github.run_id }}/encrypted/
           retention-days: 14
           compression-level: 0
@@ -142,7 +134,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: DESK-workspace-ui-evidence-${{ github.run_id }}
+          name: DESK-workspace-mint-evidence-${{ github.run_id }}
           path: ${{ runner.temp }}/desk1516-${{ github.run_id }}/evidence/
           retention-days: 30
           if-no-files-found: warn
