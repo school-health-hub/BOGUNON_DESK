@@ -26,6 +26,7 @@
     "account-protocol.js",
     "bogunon-calendar-protocol.js",
     "google-calendar-protocol.js",
+    "google-calendar-product-oauth.json",
     "account-config.json",
     "renderer/**",
     "build-meta.json",

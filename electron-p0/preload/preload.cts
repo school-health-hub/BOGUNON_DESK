@@ -1,5 +1,5 @@
 // Keep sandbox preload self-contained; checked against calendar-release.ts by regression test.
-const GOOGLE_CALENDAR_ENABLED = false;
+const GOOGLE_CALENDAR_ENABLED = true;
 import type {SchoolQuery,SchoolSelection} from '../school-protocol.js';
 import type {AdminDocument,AdminEnvironment,AdminSystem,LeaveDraft,AdminMapping,AdminSelection} from '../admin-protocol.js';
 import type {FinanceIdentity,IncomeRecord,Phase2Data} from '../finance-protocol.js';
@@ -100,6 +100,9 @@ const googleCalendar = Object.freeze({
   refreshStatus: () => ipcRenderer.invoke('p2:google-calendar:refreshStatus'),
 } satisfies import('../google-calendar-protocol.js').GoogleCalendarBridge);
 contextBridge.exposeInMainWorld('electronGoogleCalendar', googleCalendar);
+contextBridge.exposeInMainWorld('electronGoogleCalendarPrivacy', Object.freeze({
+  open: (): Promise<void> => ipcRenderer.invoke('p2:google-calendar:open-privacy'),
+}));
 contextBridge.exposeInMainWorld('electronGoogleCalendarWrite', Object.freeze({
   submit: (command: import('../renderer/google-calendar/write-model.js').GoogleWriteCommand) =>
     ipcRenderer.invoke('p2:google-calendar:write', command),

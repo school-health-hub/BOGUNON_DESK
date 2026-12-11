@@ -67,7 +67,7 @@ import { GoogleCalendarVault } from './google-calendar/vault.js';
 import { GoogleCalendarService } from './google-calendar/service.js';
 import { productOAuthFilename, readGoogleCalendarConfig, readProductOAuthConfig, readQaDesktopClientSecret } from './google-calendar/config.js';
 import { createGoogleTransport } from './google-calendar/network.js';
-import { registerGoogleCalendarIpc } from './google-calendar/ipc.js';
+import { registerGoogleCalendarIpc, registerGoogleCalendarPrivacyIpc } from './google-calendar/ipc.js';
 import { registerCalendarRead } from './google-calendar/read-ipc.js';
 import { GoogleCalendarCache } from './google-calendar/calendar-cache.js';
 import { registerCalendarWrite } from './google-calendar/write-ipc.js';
@@ -374,7 +374,7 @@ else {
   const unregisterBogunonCalendar=registerBogunonCalendar(accountService,accountConfig,
     (input,init)=>bogunonCalendarSession.fetch(input instanceof URL?input.href:input,init),authorizeCalendarSender,
     calendarWindows);
-  // Do not construct/read any Google Calendar Vault/cache or register its IPC in the public build.
+  // Keep Calendar activation and teardown independent of the BOGUNON account.
   const activateGoogleCalendar = async () => {
   const googleCalendarCipher = {
     available: process.platform === 'win32' && safeStorage.isEncryptionAvailable(),
@@ -404,9 +404,11 @@ else {
   } : undefined;
   const googleCalendar = new GoogleCalendarService(googleCalendarVault, googlePorts, id => googleCache.remove(id));
   const unregisterGoogleCalendar = registerGoogleCalendarIpc(window.webContents, url, googleCalendar, authorizeCalendarSender);
+  const unregisterGoogleCalendarPrivacy = registerGoogleCalendarPrivacyIpc(authorizeCalendarSender,
+    target => shell.openExternal(target, { activate: true }));
   const unregisterCalendarRead = registerCalendarRead(window.webContents, url, googleCalendar, fetch, googleCache, authorizeCalendarSender);
   const unregisterCalendarWrite = registerCalendarWrite(window.webContents, url, googleCalendar, fetch, authorizeCalendarSender);
-    return () => { googleCalendar.dispose(); unregisterGoogleCalendar(); unregisterCalendarRead(); unregisterCalendarWrite(); };
+    return () => { googleCalendar.dispose(); unregisterGoogleCalendar(); unregisterGoogleCalendarPrivacy(); unregisterCalendarRead(); unregisterCalendarWrite(); };
   };
   const closeGoogleCalendar = GOOGLE_CALENDAR_ENABLED ? await activateGoogleCalendar() : () => {};
   let calendarsDisposed=false;

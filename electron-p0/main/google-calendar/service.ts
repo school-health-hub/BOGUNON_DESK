@@ -36,6 +36,7 @@ export class GoogleCalendarService implements GoogleCalendarBridge {
     try {
       const session = await this.vault.read();
       if (this.disposed) return;
+      if (session?.pendingRemoval) { this.set('error', 'removal'); return; }
       if (session && !this.matchesClient(session)) { this.set('reauth-required', 'client-changed'); return; }
       this.session = session;
       if (session) this.set(session.expiresAt <= Date.now() ? 'reauth-required' : 'connected',
@@ -76,7 +77,7 @@ export class GoogleCalendarService implements GoogleCalendarBridge {
     await this.initialized;
     const ports = this.ports;
     if (!ports || !this.vault.available || this.disposed || (this.phase === 'connecting' && !replacePending) ||
-        this.phase === 'disconnecting' || (this.phase === 'refreshing' && !replacePending)) return this.snapshot();
+        this.phase === 'disconnecting' || this.reason === 'removal' || (this.phase === 'refreshing' && !replacePending)) return this.snapshot();
     const prior = this.phase === 'connecting' || this.phase === 'refreshing'
       ? this.session ? (this.session.expiresAt > Date.now() ? 'connected' : 'reauth-required') : 'disconnected'
       : this.phase;
@@ -195,16 +196,19 @@ export class GoogleCalendarService implements GoogleCalendarBridge {
     this.set('disconnecting');
     let reason: Reason = null;
     try {
-      const persisted = await this.vault.read().catch(() => null);
-      const accountId = persisted?.accountId ?? this.session?.accountId;
-      const token = persisted && this.matchesClient(persisted) ? persisted.refreshToken : this.session?.refreshToken;
       this.session = null;
+      const persisted = await this.vault.read();
+      const token = persisted && this.matchesClient(persisted) ? persisted.refreshToken : undefined;
+      if (persisted && !persisted.pendingRemoval) {
+        // Preserve the account for cleanup on retry, while preventing session restoration.
+        await this.vault.write({ ...persisted, pendingRemoval: true }, operation.signal);
+      }
       if (token) {
         try { await this.ports.transport.revoke(token, operation.signal); }
         catch { reason = 'revocation'; }
       }
+      if (persisted) await this.clearCache?.(persisted.accountId);
       await this.vault.remove();
-      if (accountId) await this.clearCache?.(accountId);
       if (this.current(operation)) this.set('disconnected', reason);
     } catch { if (this.current(operation)) this.set('error', 'removal'); }
     finally { operation.abort(); }

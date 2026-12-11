@@ -334,3 +334,34 @@ it('requires reauthorization after a product OAuth client changes', async () => 
     service.dispose();
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+it('retries account-scoped removal after restart without restoring Calendar access', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'desk-google-removal-retry-'));
+  const vault = new GoogleCalendarVault(root, cipher);
+  const caches = new Set([fixture.accountId, 'other-account']);
+  const clear = vi.fn(async (accountId: string) => { caches.delete(accountId); })
+    .mockRejectedValueOnce(new Error('synthetic cache removal failure'));
+  const send = vi.fn<typeof fetch>().mockImplementation(async () => new Response(null, { status: 200 }));
+  const ports = { clientId: 'fixture', transport: createGoogleTransport(send, 'fixture'),
+    openBrowser: async () => undefined };
+  try {
+    await vault.write({ ...fixture, expiresAt: Date.now() + 600_000 }, new AbortController().signal);
+    const first = new GoogleCalendarService(vault, ports, clear);
+    try {
+      expect(await first.disconnect()).toEqual({ phase: 'error', reason: 'removal', email: null });
+    } finally { first.dispose(); }
+    const restarted = new GoogleCalendarService(vault, ports, clear);
+    try {
+      expect(await restarted.status()).toMatchObject({ phase: 'error', reason: 'removal' });
+      await expect(restarted.withCalendarCache(async () => true)).rejects.toThrow();
+      expect(await restarted.connect()).toMatchObject({ reason: 'removal' });
+      expect(await restarted.disconnect()).toEqual({ phase: 'disconnected', reason: null, email: null });
+      expect(await vault.read()).toBeNull();
+      expect([...caches]).toEqual(['other-account']);
+      expect(clear.mock.calls).toEqual([[fixture.accountId], [fixture.accountId]]);
+      expect(send.mock.calls.map(([url]) => url)).toEqual([
+        'https://oauth2.googleapis.com/revoke', 'https://oauth2.googleapis.com/revoke',
+      ]);
+    } finally { restarted.dispose(); }
+  } finally { await rm(root, { recursive: true, force: true }); }
+});

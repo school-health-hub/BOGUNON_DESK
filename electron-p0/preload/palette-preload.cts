@@ -1,4 +1,4 @@
-const GOOGLE_CALENDAR_ENABLED = false; // Sandbox-local copy checked by public release tests.
+const GOOGLE_CALENDAR_ENABLED = true; // Sandbox-local copy checked by release tests.
 import {contextBridge,ipcRenderer,type IpcRendererEvent} from 'electron';
 import type {PaletteBridge,PaletteRect,PaletteSurface,PaletteWidgetAction,PaletteToolId} from '../palette-protocol.js';
 import type {P0Settings,MemoDocument,IpcResult} from '../protocol.js';
@@ -38,6 +38,9 @@ const googleCalendar = Object.freeze({
   refreshStatus: () => ipcRenderer.invoke('p2:google-calendar:refreshStatus'),
 } satisfies import('../google-calendar-protocol.js').GoogleCalendarBridge);
 contextBridge.exposeInMainWorld('electronGoogleCalendar', googleCalendar);
+contextBridge.exposeInMainWorld('electronGoogleCalendarPrivacy', Object.freeze({
+  open: (): Promise<void> => ipcRenderer.invoke('p2:google-calendar:open-privacy'),
+}));
 contextBridge.exposeInMainWorld('electronGoogleCalendarWrite', Object.freeze({
   submit: (command: import('../renderer/google-calendar/write-model.js').GoogleWriteCommand) =>
     ipcRenderer.invoke('p2:google-calendar:write', command),

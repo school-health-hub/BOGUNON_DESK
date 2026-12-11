@@ -5,7 +5,10 @@ import './google-calendar.css';
 import type { GoogleCalendarBridge, GoogleCalendarStatus } from '../../google-calendar-protocol';
 
 declare global {
-  interface Window { readonly electronGoogleCalendar?: GoogleCalendarBridge }
+  interface Window {
+    readonly electronGoogleCalendar?: GoogleCalendarBridge;
+    readonly electronGoogleCalendarPrivacy?: Readonly<{ open: () => Promise<void> }>;
+  }
 }
 
 const labels: Record<GoogleCalendarStatus['phase'], string> = {
@@ -23,8 +26,8 @@ const messages: Record<NonNullable<GoogleCalendarStatus['reason']>, string> = {
   expired: 'Google 인증이 만료되었거나 철회되었습니다.',
   'client-changed': 'Google 연결 구성이 변경되었습니다. 계정을 다시 연결해 주세요.',
   revoked: 'Google 인증이 철회되었습니다. 다시 연결해 주세요.',
-  revocation: '이 PC에서 인증정보를 제거했습니다. Google에서 권한 철회 여부를 확인해 주세요.',
-  removal: '이 PC에서 인증정보를 제거하지 못했습니다. 연결 해제를 다시 시도해 주세요.',
+  revocation: '이 PC의 인증정보와 일정 캐시를 삭제했습니다. Google 계정에서 접근 권한을 직접 철회해 주세요.',
+  removal: '이 PC의 인증정보 또는 일정 캐시 삭제를 완료하지 못했습니다. 연결 해제를 다시 시도해 주세요.',
 };
 
 export function GoogleCalendarSettings({ bridge }: Readonly<{ bridge: GoogleCalendarBridge }>) {
@@ -33,6 +36,7 @@ export function GoogleCalendarSettings({ bridge }: Readonly<{ bridge: GoogleCale
   const status = standaloneStatus ?? runtime?.status;
   const [pending, setPending] = useState<keyof GoogleCalendarBridge>();
   const [failed, setFailed] = useState(false);
+  const [privacyFailed, setPrivacyFailed] = useState(false);
   const ticket = useRef(0);
   const currentStatus = useRef<GoogleCalendarStatus | undefined>(undefined);
   const authPending = pending === 'connect' || pending === 'reconnect' || pending === 'switchAccount';
@@ -105,6 +109,14 @@ export function GoogleCalendarSettings({ bridge }: Readonly<{ bridge: GoogleCale
   return <div className="gc-settings">
     <section className="gc-settings-card" aria-labelledby="gc-connection-heading">
     <h2 id="gc-connection-heading">Google Calendar</h2>
+    <p>Google 계정 연결은 선택 사항입니다. 캘린더 목록과 일정 접근 권한은 일정 조회·관리 및 연결 복원을 위해 사용합니다. 인증정보와 조회 캐시는 이 PC에서 Windows 보안 저장 기능으로 보호합니다.</p>
+    <p>연결 전에 개인정보처리방침에서 Google 데이터의 이용·보관·삭제 방법을 확인해 주세요.</p>
+    <div className="gc-actions"><button type="button" disabled={!window.electronGoogleCalendarPrivacy}
+      onClick={() => {
+        setPrivacyFailed(false);
+        void window.electronGoogleCalendarPrivacy?.open().catch(() => setPrivacyFailed(true));
+      }}>개인정보처리방침 보기 (외부 브라우저)</button></div>
+    {privacyFailed && <p role="alert">개인정보처리방침을 열지 못했습니다. 공식 홈페이지에서 확인해 주세요.</p>}
     <p className="gc-status" role="status">{connecting ? labels.connecting : pending === 'disconnect' ? labels.disconnecting :
       status ? labels[status.phase] : '연결 상태 확인 중'}</p>
     {status?.email && <p>{status.email}</p>}
@@ -115,7 +127,7 @@ export function GoogleCalendarSettings({ bridge }: Readonly<{ bridge: GoogleCale
       <button type="button" onClick={runtime.refresh}>다시 불러오기</button></div>}
     <div className="gc-actions">
     {connecting ? <><button type="button" onClick={() => void run('cancel')}>연결 취소</button><p>로그인 시도만 취소합니다. 기존 계정의 연결 해제와 다릅니다.</p></> : <>
-      {!connected && !reauth && <button className="rose-primary" type="button" disabled={!status || unavailable || !!pending}
+      {!connected && !reauth && <button className="rose-primary" type="button" disabled={!status || unavailable || reason === 'removal' || !!pending}
         onClick={() => void run('connect')}>Google 계정 연결</button>}
       {(connected || reauth) && <button type="button" disabled={!!pending}
         onClick={() => void run('reconnect')}>다시 연결</button>}

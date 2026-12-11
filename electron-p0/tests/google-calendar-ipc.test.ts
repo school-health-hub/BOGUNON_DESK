@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { registerGoogleCalendarIpc } from '../main/google-calendar/ipc.js';
+import { registerGoogleCalendarIpc, registerGoogleCalendarPrivacyIpc } from '../main/google-calendar/ipc.js';
 import { googleCalendarMethods } from '../google-calendar-protocol.js';
 import type { GoogleCalendarBridge, GoogleCalendarStatus } from '../google-calendar-protocol.js';
 
@@ -37,4 +37,20 @@ it('registers only purpose-specific zero-argument channels and cleans them up', 
     for (const call of action.mock.calls) expect(call).toEqual([]);
   } finally { unregister(); }
   expect(handlers.size).toBe(0);
+});
+
+it('opens only the fixed privacy URL for an authorized zero-argument caller', async () => {
+  const allowed = {};
+  const authorize = vi.fn((event: unknown) => { if (event !== allowed) throw Error('denied'); });
+  const open = vi.fn(async (_url: string) => {});
+  const unregister = registerGoogleCalendarPrivacyIpc(authorize, open);
+  try {
+    const handler = handlers.get('p2:google-calendar:open-privacy')!;
+    expect(() => handler({})).toThrow('허용되지 않은');
+    expect(() => handler(allowed, 'https://example.test')).toThrow('잘못된');
+    expect(open).not.toHaveBeenCalled();
+    await handler(allowed);
+    expect(open).toHaveBeenCalledExactlyOnceWith('https://bogunon-desk-web.vercel.app/privacy');
+  } finally { unregister(); }
+  expect(handlers.has('p2:google-calendar:open-privacy')).toBe(false);
 });
