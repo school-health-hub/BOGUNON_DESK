@@ -15,10 +15,10 @@ it('selects the sole active school, otherwise restores only a current active mem
  expect(preferredSchool([membership('a'),membership('b')],undefined,'removed')).toBeUndefined();
  expect(preferenceKey('user-a')).not.toBe(preferenceKey('user-b'));expect(preferenceKey()).toBeUndefined();
 });
-const activity=()=>({phase:'ready',school_id:'a',month:'2026-12',context:{membership_id:'me',epoch:2,role:'HEALTH_TEACHER',members:[],can_create_handover:true},
- notes:[{handover_id:'n',title:'합성 전달',status:'OPEN',ack_required:true,acknowledged:false,targets:[{membership_id:'me',epoch:2,active:true,acknowledged:false}]}],
- events:[{event_id:'e',title:'합성 일정',status:'SCHEDULED',start_at:'2026-12-12T00:00:00Z',end_at:'2026-12-12T01:00:00Z'}],
- tasks:[{task_id:'t',title:'합성 담당',status:'TODO',due_date:null,archived_at:null,assignees:[{membership_id:'me',epoch:2,active:true}]}]}) as ActivityState;
+const activity=():ActivityState=>({phase:'ready',school_id:'a',month:'2026-12',context:{membership_id:'me',epoch:2,role:'HEALTH_TEACHER',members:[],can_create_handover:true},
+ notes:[{handover_id:'n',school_id:'a',version:1,content_revision:1,body:'합성',created_by:'me',created_by_epoch:2,author_code:'QA',created_at:'2026-12-11T00:00:00Z',updated_at:'2026-12-11T00:00:00Z',completed_at:null,can_edit:false,can_complete:false,target_roles:[],explicit_targets:[],title:'합성 전달',status:'OPEN',ack_required:true,acknowledged:false,targets:[{membership_id:'me',epoch:2,member_code:'QA',role_at_publish:'HEALTH_TEACHER',active:true,acknowledged:false}]}],
+ events:[{event_id:'e',school_id:'a',description:'',all_day:false,version:1,created_at:'2026-12-11T00:00:00Z',updated_at:'2026-12-11T00:00:00Z',created_by:'me',created_by_epoch:2,updated_by:'me',updated_by_epoch:2,title:'합성 일정',status:'SCHEDULED',start_at:'2026-12-12T00:00:00Z',end_at:'2026-12-12T01:00:00Z'}],
+ tasks:[{task_id:'t',school_id:'a',description:'',priority:'NORMAL',version:1,created_by_membership_id:'me',created_by_epoch:2,updated_by_membership_id:'me',updated_by_epoch:2,created_at:'2026-12-11T00:00:00Z',updated_at:'2026-12-11T00:00:00Z',title:'합성 담당',status:'TODO',due_date:null,archived_at:null,assignees:[{membership_id:'me',epoch:2,member_code:'QA',active:true}]}]});
 it('counts real scoped reads, rejects stale schools/failed reads and separates epoch and completion',()=>{
  const a=activity();const now=new Date('2026-12-11T00:00:00Z');
  expect(homeSummary(a,'a',now)?.tasks).toHaveLength(1);expect(homeSummary(a,'b',now)).toBeUndefined();
