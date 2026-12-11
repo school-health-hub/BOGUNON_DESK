@@ -42,7 +42,8 @@ it('refreshes open monthly and today widgets after another window creates, edits
  const monthly=within(screen.getByRole('heading',{name:'월간 실무일정'}).closest('section')!);
  const today=within(screen.getByRole('region',{name:'오늘의 보건실'}));
  await monthly.findByText('이번 달 등록된 일정이 없습니다.');
- const source=await c.store.load(),date=kstDate(new Date());
+ // Dashboard follows the device date; the Calendar panel's explicit KST Today has its own test.
+ const source=await c.store.load(),date=formatWorkspaceDate(new Date());
  const title='다른 창에서 저장한 일정',editedTitle='다른 창에서 수정한 일정';
  const draft={id:crypto.randomUUID(),title,startDate:date,endDate:date,allDay:true,startTime:null,endTime:null,description:'',location:'',category:'행사'};
  const created=await c.handlers.save(c.request,{event:draft,expectedRevision:source.document.revision,expectedUpdatedAt:null});
@@ -128,7 +129,7 @@ it('drains a foreign change received during a pending mutation and unsubscribes 
 });
 
 it('returns to the same day list and allows three all-day creations without overlap confirmation',async()=>{
- const c=await setup();c.view();const date=kstDate(new Date()),confirm=vi.mocked(window.confirm);confirm.mockClear();
+ const c=await setup();c.view();const date=formatWorkspaceDate(new Date()),confirm=vi.mocked(window.confirm);confirm.mockClear();
  for(let n=1;n<=3;n++){await newEvent('연속 종일 '+n);await save();expect(screen.getByRole('heading',{name:date+' 일정'})).toBeTruthy();expect(screen.queryByText(/시간이 겹치는 일정/)).toBeNull();}
  expect((await c.store.load()).document.events).toHaveLength(3);expect(confirm).not.toHaveBeenCalled();
  expect(screen.queryByRole('button',{name:'일정 수정'})).toBeNull();

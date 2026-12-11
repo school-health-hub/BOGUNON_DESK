@@ -9,7 +9,7 @@ import {DesktopWidgetLayout} from "./DesktopWidgetLayout";
 
 type GridProps = ComponentProps<typeof LibraryGrid>;
 const recorded = vi.hoisted((): {props: GridProps | null} => ({props:null}));
-vi.mock("react-grid-layout", () => ({GridLayout:(props: GridProps) => {recorded.props=props; return null;}}));
+vi.mock("react-grid-layout", async importOriginal => ({...(await importOriginal<typeof import("react-grid-layout")>()),GridLayout:(props: GridProps) => {recorded.props=props; return null;}}));
 vi.mock("../../workspace-data/WorkspaceDataContext", () => ({useWorkspaceData:() => ({state:{status:"loading"}})}));
 vi.mock("../../workspace-data/WorkspaceDataNotice", () => ({CompactWorkspaceNotices:({children}:{readonly children:ReactNode}) => <>{children}</>}));
 vi.mock("./WidgetFrame", () => ({WidgetFrame:() => null}));
