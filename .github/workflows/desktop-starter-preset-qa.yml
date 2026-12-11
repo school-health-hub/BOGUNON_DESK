@@ -102,13 +102,10 @@ jobs:
             $asar=@(Get-ChildItem $payload -Recurse -File -Filter app.asar)
             if($asar.Count -ne 1){throw 'Embedded ASAR ambiguous'}
             [Environment]::SetEnvironmentVariable("LINK_$($kind)_ASAR",$asar[0].FullName)
+            "LINK_$($kind)_ASAR=$($asar[0].FullName)" >> $env:GITHUB_ENV
           }
           node ../qa-controller/scripts/qa/workspace-health-package-inspect.mjs
           if($LASTEXITCODE){throw 'Embedded package security/provenance check failed'}
-      - name: Start actual Portable payload with fresh isolated profile and no account
-        run: |
-          node ../qa-controller/scripts/qa/workspace-health-package-smoke.mjs
-          if($LASTEXITCODE){throw 'Packaged health module/preload startup failed'}
       - name: AES256-GCM seal existing private QA format and record candidate hashes
         env:
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
@@ -121,12 +118,16 @@ jobs:
           Compress-Archive -LiteralPath $files.FullName -DestinationPath $zip
           node scripts/qa/google-oauth-product-final-01.mjs seal $zip "$out/candidates.zip.bogc"
           if($LASTEXITCODE){throw 'Authenticated encryption failed; no artifact'}
-          $record=@{sourceSha=$env:RC_PRODUCT_SHA;controllerSha=$env:GITHUB_SHA;dirty=$false;workspaceGate=$true;apiOrigin='https://bogunon.vercel.app';googleCalendar='EXCLUDED';finance='INCLUDED';files=$rows;zipSha256=(Get-FileHash $zip).Hash;cipherSha256=(Get-FileHash "$out/candidates.zip.bogc").Hash;public=$false;windowsGUI='SAME_SOURCE_FOCUSED_PASS';packagedStartup='PASS';liveAccount='NOT RUN'}
+          $record=@{sourceSha=$env:RC_PRODUCT_SHA;controllerSha=$env:GITHUB_SHA;dirty=$false;workspaceGate=$true;apiOrigin='https://bogunon.vercel.app';googleCalendar='EXCLUDED';finance='INCLUDED';files=$rows;zipSha256=(Get-FileHash $zip).Hash;cipherSha256=(Get-FileHash "$out/candidates.zip.bogc").Hash;public=$false;windowsGUI='SAME_SOURCE_FOCUSED_PASS';packagedStartup='NOT RUN AT SEAL; see matching HEALTH-PACKAGE-BOOT.json evidence';liveAccount='NOT RUN'}
           $record|ConvertTo-Json -Depth 8|Set-Content "$out/CANDIDATES.json"
           $record|ConvertTo-Json -Depth 8|Write-Output
           $rows|ForEach-Object{$_.sha256+'  '+$_.file}|Set-Content "$out/SHA256SUMS.txt"
           (Get-FileHash "$out/candidates.zip.bogc").Hash+'  candidates.zip.bogc'|Set-Content "$out/ENCRYPTED-SHA256SUMS.txt"
           Copy-Item "$env:RC_EVIDENCE/WORKSPACE-PACKAGE.json","$env:RC_EVIDENCE/ASAR.json","$env:RC_EVIDENCE/NATIVE-SHA256SUMS.txt","$env:RC_EVIDENCE/PROVENANCE.json" $out
+      - name: Start actual Portable payload with fresh isolated profile and no account
+        run: |
+          node ../qa-controller/scripts/qa/workspace-health-package-smoke.mjs
+          if($LASTEXITCODE){throw 'Packaged health module/preload startup failed'}
       - name: Hash safe Windows screenshots and focused evidence
         if: always()
         run: |
