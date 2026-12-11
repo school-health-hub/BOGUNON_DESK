@@ -133,7 +133,7 @@ export function BogunonAccount({ local, onSchoolApplied, onVerifiedSchool, compa
     {state?.user && <p>현재 계정: {state.user.displayName ?? state.user.email ?? '연결된 계정'}</p>}
     <div className="account-actions"><button type="button" disabled={busy || !state?.configured || !state.secureStorage || state.status === 'signingIn' || state.status === 'storageError'} onClick={() => action('signIn')}>{state?.status === 'signedIn' ? '다른 Google 계정으로 연결' : state?.status === 'expired' ? 'Google 계정 다시 연결하기' : 'Google 계정으로 연결하기'}</button>
       {state?.status === 'signingIn' && <button type="button" disabled={busy} onClick={() => action('cancel')}>로그인 취소</button>}
-      <button type="button" disabled={busy || !state?.secureStorage} onClick={() => action('signOut')}>연결 해제하기</button>
+      {state?.user&&state.status!=='signedOut'&&<button type="button" disabled={busy || !state.secureStorage} onClick={() => action('signOut')}>연결 해제하기</button>}
       <button type="button" disabled={busy || state?.status === 'signingIn'} onClick={() => action('refresh')}>연결 상태 다시 확인</button></div>
     {state?.school ? <><p>계정에 등록된 학교: {state.school.schoolName} · {state.school.officeName}</p><p>이 PC의 학교: {local?.document.school?.schoolName ?? '설정하지 않음'}. 확인 후 적용할 수 있으며 기존 업무 자료와 주소는 그대로 유지됩니다.</p>
       <button type="button" disabled={busy || !local || local.recovered || state.status !== 'signedIn'} onClick={applySchool}>계정 학교 확인 후 이 PC에 적용</button></> : <p>계정에 등록된 학교가 없거나 확인되지 않았습니다. 아래에서 학교를 검색할 수 있습니다.</p>}

@@ -23,3 +23,30 @@
 .school-shortcuts-widget .school-shortcut-links button{justify-content:center;flex-direction:column;gap:1px;font-size:11px;line-height:1.15;overflow-wrap:anywhere;min-width:0}
 .school-shortcuts-widget .school-shortcut-links small{font-size:9px}
 .school-shortcuts-widget p{margin:0;font-size:11px}
+
+/* Shared setup/settings choices: do not inherit full-width text-input sizing. */
+.electron-soft-rose .school-shortcut-flags{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 12px;margin:12px 0;border-radius:12px}
+.electron-soft-rose .school-shortcut-flags label{display:grid;grid-template-columns:20px minmax(0,1fr) 20px;align-items:center;gap:8px;min-height:44px;margin:0;padding:8px;border:1px solid var(--d07-rose-200,#dcc3cc);border-radius:10px;background:var(--d07-cream-50,#fffdf9);cursor:pointer;font-size:13px;color:#343044}
+.electron-soft-rose .school-shortcut-flags label.is-selected{background:#f7e6ee;border-color:#b98098}
+.electron-soft-rose .school-shortcut-flags label:has(:focus-visible){outline:3px solid #87465f;outline-offset:2px}
+.electron-soft-rose .school-shortcut-flags label:has(:disabled){opacity:.65;cursor:default}
+.electron-soft-rose .school-shortcut-flags input[type=checkbox]{appearance:auto;width:20px;height:20px;min-height:20px;max-height:20px;margin:0;padding:0;accent-color:#87465f;justify-self:end}
+.electron-soft-rose .school-shortcut-flags svg{color:#87465f;flex-shrink:0}
+.electron-soft-rose .school-profile p{margin:8px 0;font-size:13px;line-height:1.5}
+.electron-soft-rose .school-profile h2{margin:0 0 6px;font-size:19px}
+.electron-soft-rose .school-profile h3{margin:0 0 8px;font-size:15px}
+.electron-soft-rose .school-profile .bogunon-account{padding:14px;border:1px solid var(--d07-rose-200,#dcc3cc);border-radius:14px;background:#fff9fc}
+.electron-soft-rose .school-profile .school-profile-status{padding:8px 10px}
+.electron-soft-rose .school-profile .account-actions{display:flex;flex-wrap:wrap;gap:6px}
+.electron-soft-rose .school-profile button{margin:2px 0;min-height:36px;padding:6px 10px;font-size:13px}
+.electron-soft-rose .school-profile-fields{gap:12px}
+.electron-soft-rose .school-profile label{margin:6px 0}
+.electron-soft-rose .school-profile .school-shortcut-flags label{margin:0}
+.electron-soft-rose .rose-settings{grid-template-columns:116px minmax(0,1fr);gap:16px}
+.electron-soft-rose .rose-settings nav{gap:4px;padding-right:12px;border-right:1px solid var(--d07-rose-200,#dcc3cc)}
+.electron-soft-rose .rose-settings nav button{min-height:36px;padding:7px 10px;text-align:left;border-color:transparent;border-radius:9px;background:transparent;font-size:13px}
+.electron-soft-rose .rose-settings nav button[aria-pressed=true]{background:#f7e6ee;color:#71384f;border-color:#dcc3cc;font-weight:650}
+.electron-soft-rose .settings-window-surface .rose-dialog-header{padding:14px 20px}
+.electron-soft-rose .settings-window-surface .rose-dialog-content{padding:16px 20px}
+@media(max-width:900px){.electron-soft-rose .school-shortcut-flags{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.electron-soft-rose .rose-settings{grid-template-columns:96px minmax(0,1fr);gap:10px}.electron-soft-rose .school-shortcut-flags{grid-template-columns:minmax(0,1fr)}}

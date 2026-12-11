@@ -7,9 +7,9 @@ import './school-shortcuts.css';
 export const shortcutSystems=Object.keys(SCHOOL_SYSTEMS) as SchoolSystem[];
 export function ShortcutToggles({value,onChange,disabled}:{value:ShortcutVisibility;onChange:(next:ShortcutVisibility)=>void;disabled?:boolean}){
  return <fieldset className="school-shortcut-flags" disabled={disabled}><legend>업무 시스템 바로가기</legend>
-  {shortcutSystems.map(system=><label key={system}>{SCHOOL_SYSTEMS[system]}
+  {shortcutSystems.map(system=>{const Icon=icons[system];return <label key={system} className={value[system]?'is-selected':''}><Icon size={20} aria-hidden="true"/><span>{SCHOOL_SYSTEMS[system]}</span>
    <input type="checkbox" role="switch" checked={value[system]} onChange={e=>onChange({...value,[system]:e.target.checked})}/>
-  </label>)}
+  </label>;})}
  </fieldset>;
 }
 

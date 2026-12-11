@@ -1,5 +1,5 @@
 .desktop-palette.workspace-shell.is-view-mode .desktop-widget-grid [data-widget-type] .widget-frame.is-viewing {
-  background-color: color-mix(in srgb, var(--widget-bg, #fff) 94%, transparent);
+  background-color: color-mix(in srgb, var(--d07-cream-50, #fffdf9) 98%, transparent);
   color: var(--text-primary);
 }
 

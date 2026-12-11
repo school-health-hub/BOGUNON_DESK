@@ -1,5 +1,12 @@
 ## Desktop Palette — open-space starter layout (2026-11-19)
 
+### School systems compact launcher (2026-12-11, visual approval pending)
+
+- Keep the approved Soft Rose Glass tokens and existing Dock. Replace the full-width school systems card with a 196 × 40 DIP launcher, collapsed by default.
+- Show 업무포털, 나이스, K-에듀파인 in three columns. Use the existing school address settings and Main-process HTTPS validation; never add login storage.
+- Position independently of the widget grid. Save normalized coordinates in the existing school widget settings for each monitor. Expanding never moves other widgets; legacy starter offsets are projected without rewriting saved coordinates.
+- Close on successful launch, outside input, or Escape. Drag cancellation never saves; a completed drag saves once. Keep all original user profiles intact during development review.
+
 - A new Desktop Palette groups 날짜·시계, 월간 실무일정, 오늘의 보건실, and 오늘의 보건업무 toward the right. The Dock provides access to 빠른 메모 and 업무 폴더. Other widgets remain available through 위젯 추가.
 - The starter cards fit the selected board work area in a seven-row grid with room for the edit controls and Dock. Card contents may scroll on short or scaled displays.
 - Automatic seeding applies only to a new Desktop Palette. Existing installations can select 기본 업무 배치 in edit mode and cancel to restore their previous layout.
@@ -957,3 +964,14 @@ actual focus/caret and bottom traversal, not only zero page horizontal overflow.
 - Module headers, primary actions, inputs and section cards use the same hierarchy:
   dark readable title, restrained rose action, warm near-white work sheet, and a
   quiet border. Safety and storage limits remain visible in plain Korean.
+
+## Rose Desktop and school settings refinement — 2026-12-11
+- Compact school launcher is visually approved: its 196×40 geometry, popup, routing and material are unchanged.
+- Desktop remains transparent and click-through outside independent widgets. Reuse TD2 ink #343044, secondary #554d60, accent #87465f, 12px blur, lit rims and layered rose/mauve shadows. Work glass and clock use warm rose alpha 1→.995 (2026-12-11 opacity-only refinement); geometry, ink, rims and shadows are unchanged. No desktop canvas fill.
+- Calendar headings 15px/650 and dates 14px/600 with tabular figures; readable tinted weekday strip and current-day marker. Starter-only view projection keeps calendar at x4/y2/w5/h7 and tasks at x9/y2/w3/h4. Custom layouts and persisted coordinates remain unchanged.
+- School setup/settings share ShortcutToggles: four icon selection cards, 20px native switches, 12px gaps, minimum 44px targets, visible keyboard focus and disabled states. Native checkbox semantics remain authoritative.
+- Settings navigation uses 36px compact rows, 4px gaps, rose selected state and a 16px content gap. School account actions reflect actual state; signed-out users never see disconnect. BOGUNON and Calendar authentication remain independent.
+- Frozen as the user-selected design approval candidate on 2026-12-11. No additional design work; functional verification and final installation packaging approval remain separate.
+
+## Frozen Rose design candidate — functional verification gate (2026-12-11)
+The user accepted the current near-opaque Rose screen as the design approval candidate and separately approved Compact Launcher. Freeze this visual baseline: no further design changes during functional verification. Preserve the transparent desktop gaps, exact existing widget geometry, cream/Soft Rose gradient alpha 1→.995, calendar ink/type, soft rims/shadows, 196×40 launcher with school/eVPN modes, Settings choice cards and existing Dock. BOGUNON account and Google Calendar stay independently connected. Source base fe09cac13c816cc6a906520216256976e0822b91. The functional checkpoint verified general-account Calendar CRUD, DESK/web reflection, restart persistence and independent BOGUNON connection state, plus native Excel and focused regression. School system browser launch was verified separately from network access; actual school-network access and a failed NEIS school lookup remain follow-up checks. Design candidate acceptance and this checkpoint do not approve public release or final installation packaging.

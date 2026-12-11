@@ -36,3 +36,11 @@ it.each([
 it('exposes only fixed typed account IPC with no password/token/URL/session import or generic request interface',async()=>{
  const exposed:Record<string,any>={},invoke=vi.fn(async()=>({ok:true,data:state})),code=ts.transpileModule(readFileSync('electron-p0/preload/preload.cts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;runInNewContext(code,{exports:{},process:{sandboxed:true,contextIsolated:true},require:()=>({contextBridge:{exposeInMainWorld:(key:string,value:unknown)=>{exposed[key]=value;}},ipcRenderer:{invoke,on:vi.fn(),removeListener:vi.fn(),send:vi.fn()}})});const api=exposed.electronWork.account;expect(Object.isFrozen(api)).toBe(true);expect(Object.keys(api).sort()).toEqual(['answerReview','applySchool','cancel','onReview','refresh','signIn','signOut','status']);await api.signIn('forged password');expect(invoke.mock.calls.at(-1)).toEqual(['p2:account:signIn']);const input={accountRevision:7,expectedSchoolRevision:3};await api.applySchool(input,'extra');expect(invoke.mock.calls.at(-1)).toEqual(['p2:account:applySchool',input]);expect(api.getToken).toBeUndefined();expect(api.setSession).toBeUndefined();expect(api.openExternal).toBeUndefined();
 });
+
+it('does not offer disconnect for a signed-out account',async()=>{
+ vi.stubGlobal('electronWork',{account:{status:vi.fn(async()=>({ok:true,data:{...state,status:'signedOut',user:null,school:null}}))}});
+ render(<BogunonAccount local={null} onSchoolApplied={async()=>{}}/>);
+ await screen.findByText(/연결 상태: 연결되지 않음/);
+ expect(screen.queryByRole('button',{name:'연결 해제하기'})).toBeNull();
+ expect(screen.getByRole('button',{name:'Google 계정으로 연결하기'})).toBeDefined();
+});
