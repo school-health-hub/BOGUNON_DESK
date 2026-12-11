@@ -22,12 +22,14 @@ try{
  const bounds=el=>{const r=el.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
  return{widgets:[...document.querySelectorAll('.widget')].map(el=>({id:el.dataset.widget,...bounds(el),overflow:el.scrollHeight>el.clientHeight+1})),dock:bounds(document.querySelector('.dock')),launcher:bounds(document.querySelector('.launcher')),font:document.fonts.check('14px Pretendard','보건실'),days:document.querySelectorAll('.day').length,today:document.querySelectorAll('.day.today').length,tasks:document.querySelectorAll('.task-row').length,done:document.querySelectorAll('.task-row.done').length,horizontal:document.body.scrollWidth>innerWidth,more:[...document.querySelectorAll('.more')].map(x=>x.textContent)};
  });
+ const name=variant+'-'+state+'-'+width+'x'+height+'.png';const png=await page.screenshot({path:join(out,name)});images[name]=png;
+ console.log('DESIGN_GEOMETRY '+JSON.stringify({variant,state,width,height,...g}));
  const overlaps=(a,b)=>a.x<b.right&&a.right>b.x&&a.y<b.bottom&&a.bottom>b.y;
  assert.equal(g.font,true,'Existing Pretendard must load');assert.equal(g.horizontal,false);assert.equal(g.widgets.length,4);assert.equal(g.days,35);assert.equal(g.today,1);assert.equal(g.tasks,state==='empty'?0:6);assert.equal(g.done,state==='empty'?0:2);assert.equal(unexpected.length,0,'No external API/assets');
  if(state==='populated')assert.deepEqual(g.more,['+2 더 보기']);
  for(let i=0;i<g.widgets.length;i++){const a=g.widgets[i];assert(a.x>=0&&a.y>=0&&a.right<=width&&a.bottom<=height,'widget inside viewport '+a.id);assert.equal(a.overflow,false,'widget clipped '+a.id);assert(!overlaps(a,g.dock),'Dock collision '+a.id);assert(!overlaps(a,g.launcher),'Launcher collision '+a.id);for(let j=i+1;j<g.widgets.length;j++)assert(!overlaps(a,g.widgets[j]),'Widget collision');}
  assert.equal(g.launcher.w,196);assert.equal(g.launcher.h,40);
- const name=variant+'-'+state+'-'+width+'x'+height+'.png';const png=await page.screenshot({path:join(out,name)});images[name]=png;report.checks.push({variant,state,viewport:{width,height},status:'PASS',geometry:g});
+ report.checks.push({variant,state,viewport:{width,height},status:'PASS',geometry:g});
  if(width===1440&&state==='populated'){crops[variant]={};for(const id of ['clock','summary','calendar','tasks'])crops[variant][id]=(await page.locator('[data-widget="'+id+'"]').screenshot()).toString('base64');}
  await page.close();
  }
