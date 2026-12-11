@@ -122,3 +122,9 @@
 .electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .school-hours-card{padding:12px}
 .electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .school-hours-card>strong{margin:8px 0 10px;font-size:24px}
 @media(max-width:760px){.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-workspace{grid-template-columns:minmax(0,1fr)}.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-query{grid-column:1;grid-row:2;justify-content:flex-start;margin-top:8px}}
+
+/* Match selector specificity of the shared form surface; keep the query on one compact row. */
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-workspace .instructor-query{padding:0;border:0;background:transparent;box-shadow:none}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-workspace>section.school-instructor-overview{padding:12px;margin:8px 0}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .school-section-heading h3{margin:0 0 3px}
+@media(min-width:860px) and (max-width:1050px){.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
