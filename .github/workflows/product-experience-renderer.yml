@@ -9,7 +9,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: product-experience-renderer
+  group: product-experience-renderer-contract-corrected
   cancel-in-progress: false
 jobs:
   renderer:
@@ -30,6 +30,10 @@ jobs:
       - name: Guardian and original dependencies
         run: |
           if(([double](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 1.5){throw 'Guardian Renderer RAM'}
+          node --check scripts/qa/product-experience-renderer.mjs
+          if($LASTEXITCODE){throw 'Capture script syntax failed'}
+          git diff --exit-code 2e3782beadb2ea92a52b6566405f8b455b7268b3 HEAD -- electron-p0 src config tools src-tauri
+          if($LASTEXITCODE){throw 'Capture controller must not change product source'}
           npm ci
           if($LASTEXITCODE){throw 'Original locked dependencies failed'}
       - name: Build actual baseline and changed product Renderers only
@@ -55,7 +59,7 @@ jobs:
           if($LASTEXITCODE){throw 'Baseline capture framework failed'}
           $env:QA_PHASE='after'
           $env:MRC_EVIDENCE=Join-Path $env:REVIEW_ROOT 'after'
-          $env:MRC_SOURCE=$env:GITHUB_SHA
+          $env:MRC_SOURCE='2e3782beadb2ea92a52b6566405f8b455b7268b3'
           $env:RENDERER_ROOT=Join-Path $env:GITHUB_WORKSPACE 'build/electron-p0-app/renderer'
           node scripts/qa/product-experience-renderer.mjs
           if($LASTEXITCODE){throw 'Changed capture framework failed'}

@@ -77,13 +77,78 @@ async function open(width,height,state='populated',palette=false){
  educationVideo:{load:()=>ok({library:{version:1,items:[]},recovered:false}),compat:{loadV2:()=>ok({library:{version:2,entries:[]},fingerprint:'synthetic',recovered:false})},searchProvider:undefined},
  finance:{status:()=>ok({available:true,reason:''}),load:()=>ok({identity:{schemaVersion:2,datasetId:uuid(701),revision:1,history:[uuid(701)]},income:[]}),close:()=>ok(null)},
  newsletter:{projects:{list:()=>ok([])},ai:{loadProjectAssets:()=>ok([])},saveJson:fail,exportOutput:fail},
- recordHelper:{cancel:()=>ok(null)},fileDrop:{onOffer:noop,onDelivery:noop,onChanged:noop,cancel:()=>ok(null)}
+ recordHelper:{cancel:()=>ok(null),clear:()=>ok(null),cancelAi:()=>ok(null),cancelImport:()=>ok(null)},fileDrop:{status:()=>ok(null),onOffer:noop,onDelivery:noop,onChanged:noop,cancel:()=>ok(null)}
  };
+ const id='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',member='33333333-3333-4333-8333-333333333333';
+ globalThis.__mint={role:'SCHOOL_ADMIN',selected:null,schools:[id],calls:[],fail:false};
+ const state=()=>{const q=globalThis.__mint;return {workspace:{phase:q.selected?'approved':'authenticated_unselected',context:q.selected?{schoolId:q.selected,role:(globalThis.__mint.role??'HEALTH_TEACHER'),epoch:2,version:1,memberCode:'QA',membershipId:member,permissions:['inventory.read']}:undefined},selected:q.selected,directory:[],self:{memberships:q.schools.map(s=>({school_id:s,school_name:s===id?'합성 민트학교':'합성 두번째학교',membership_id:member,member_code:'QA',role:(globalThis.__mint.role??'HEALTH_TEACHER'),status:'active',epoch:2,version:1})),space_requests:[]},transfers:[]};};
+ const routes=new Map();const install=(channel,handler)=>routes.set(channel,handler);
+ install('p2:desktop-workspace:status',()=>({transport:'desktop-api',configured:true,mode:'production',connected:true,accountStatus:'signedIn',userId:'44444444-4444-4444-8444-444444444444',generation:0,message:'',access:{schools:[],capabilities:[]}}));
+ for(const method of ['state','refresh'])install('p2:desktop-workspace:school:'+method,()=>state());
+ install('p2:desktop-workspace:school:selectSchool',i=>{if(!globalThis.__mint.schools.includes(i.school))throw Error('school denied');globalThis.__mint.selected=i.school;return state();});
+ install('p2:desktop-workspace:activity:selectSchool',i=>{
+ if(globalThis.__mint.fail)throw Error('Synthetic network failure');
+ const school=i.school,d=new Date();d.setDate(d.getDate()+1);const end=new Date(d.getTime()+3600000);
+ return {phase:'ready',school_id:school,month:i.month,context:{membership_id:member,epoch:2,role:(globalThis.__mint.role??'HEALTH_TEACHER'),members:[],can_create_handover:true},
+ events:[{event_id:'e',school_id:school,title:school===id?'합성 보건교육 일정':'두번째 학교 일정',start_at:d.toISOString(),end_at:end.toISOString(),all_day:false,status:'SCHEDULED'}],
+ notes:[{handover_id:'n',title:'합성 전달사항 확인',status:'OPEN',ack_required:true,acknowledged:false,targets:[{membership_id:member,epoch:2,active:true,acknowledged:false}]}],
+ tasks:[{task_id:'t',title:'합성 건강 업무 담당',status:'TODO',archived_at:null,due_date:null,assignees:[{membership_id:member,epoch:2,active:true}]}]};
+ });
+ for(const method of ['selectSchool','refresh'])install('p2:desktop-workspace:tasks:'+method,i=>({phase:'ready',school_id:i.school??globalThis.__mint.selected,school_name:'합성 학교',status:'',sort:'DUE',scope:'ALL',archives:false,board:{tasks:[],members:[],self:{membership_id:member,epoch:2,role:(globalThis.__mint.role??'HEALTH_TEACHER')},limit:100}}));
+ for(const method of ['selectSchool','refresh'])install('p2:desktop-workspace:inventory:'+method,i=>({phase:'ready',school_id:i.school??globalThis.__mint.selected,school_name:'합성 학교',context:{role:(globalThis.__mint.role??'HEALTH_TEACHER'),manage:true,receive:true,use:true,adjust:true,dispose:true,today:'2026-12-11',soon_days:30},items:[],locations:[],lots:[],movements:[]}));
+ for(const method of ['conditions','summary','insurance','academicStatus','academicSave'])install('p2:desktop-workspace:extra:'+method,()=>({ok:false,error:{code:'CLOSED',message:'합성 QA: 추가 운영 연결 없음'}}));
+ install('p2:desktop-workspace:instructor:read',i=>({phase:'ready',board:{school:i.school,role:(globalThis.__mint.role??'HEALTH_TEACHER'),month:i.month,schedule:[],name:'합성',instructor:null,logs:[],version:1}}));
+
+ const deviceId='55555555-5555-4555-8555-555555555555',eventId='66666666-6666-4666-8666-666666666666',sourceId='77777777-7777-4777-8777-777777777777';
+ globalThis.__health={available:true,devices:[],events:[],prep:[],checks:[],archived:false,writes:[],unknown:false};
+ const schemas={HEALTH_METHODS:['status','read'],healthInputs:{status:{parse:x=>x},read:{parse:x=>x}}};
+ for(const method of schemas.HEALTH_METHODS)install('p2:desktop-workspace:health:'+method,i=>{
+ const input=schemas.healthInputs[method].parse(i),h=globalThis.__health,q=globalThis.__mint,manage=q.role!=='HEALTH_ASSISTANT';
+ if(input.school!==q.selected)throw Error('Wrong selected school');
+ const value=(()=>{
+ if(method==='status')return {available:h.available,role:q.role??'HEALTH_TEACHER',canManage:manage,canImport:q.role==='SCHOOL_ADMIN',canDelegate:q.role==='SCHOOL_ADMIN',sources:h.archived?[]:[{kind:'aed',id:sourceId,name:'합성 개인 AED 원본'}],assistants:[]};
+ if(!h.available)throw Error('CLOSED');
+ if(method==='read')return {kind:input.kind,canManage:manage,devices:h.devices.filter(d=>d.school===q.selected),events:h.events.filter(e=>e.school===q.selected),prep:h.prep,checks:h.checks};
+ if(method==='preview_import')return {kind:input.kind,fingerprint:'a'.repeat(64),roots:[{id:sourceId,name:'합성 개인 AED 원본'}],records:1,quantity:0,conflicts:[],excluded:['구매 금액·개인 비고']};
+ if(!manage&&method!=='check_device')throw Error('DENIED');
+ h.writes.push({method,request:input.request,school:input.school});
+ if(h.unknown)return {__unknown:true};
+ if(method==='save_device'){h.devices=[{id:deviceId,school:q.selected,name:input.name,location:input.location,battery_expiry_date:input.battery,pad_expiry_date:input.pads,next_inspection_date:input.next,last_inspection_date:null,version:1}];return {id:deviceId};}
+ if(method==='check_device'){h.checks.push({id:sourceId,device_id:input.device,checked_on:input.on,status:input.status,note:input.note});h.devices[0].last_inspection_date=input.on;h.devices[0].version++;return {id:sourceId};}
+ if(method==='save_event'){h.events=[{id:eventId,school:q.selected,title:input.title,event_type:input.eventType,event_date:input.date,location:input.location,status:input.status,version:1}];return {id:eventId};}
+ if(method==='add_prep'){h.prep.push({id:sourceId,event_id:input.event,name:input.name,required_quantity:input.required,prepared_quantity:input.prepared});h.events[0].version++;return {id:sourceId};}
+ if(method==='set_prepared'){h.prep.find(p=>p.id===input.id).prepared_quantity=input.prepared;h.events[0].version++;return {id:sourceId};}
+ if(method==='commit_import'){if(input.fingerprint!=='a'.repeat(64)||!input.consent)throw Error('Import consent');h.archived=true;return {imported:1,quantity:0};}
+ return {ok:true};
+ })();
+ if(value.__unknown)return {ok:false,error:{code:'OUTCOME_UNKNOWN',message:'합성 저장 결과 확인 필요'}};
+ return {ok:true,value};
+ });
+ install('p2:workspace-web:open',destination=>{if(destination!=='archive'&&destination!=='account')throw Error('Unexpected web target');return {opened:true};});
+
+ install('p2:instructor-files:stampRead',()=>({ok:true,status:'ready',data:null}));
+ globalThis.__rose={mode:'signedOut'};
+ install('p2:desktop-workspace:status',()=>({transport:'desktop-api',configured:true,mode:globalThis.__rose.mode==='temporaryError'?'unavailable':'production',connected:globalThis.__rose.mode==='connected',accountStatus:globalThis.__rose.mode==='connected'?'signedIn':globalThis.__rose.mode,userId:'44444444-4444-4444-8444-444444444444',generation:0,message:globalThis.__rose.mode==='temporaryError'?'합성 연결 오류':'',access:{schools:[],capabilities:[]}}));
+ install('p2:desktop-workspace:school:signIn',()=>{globalThis.__rose.signInCalls=(globalThis.__rose.signInCalls??0)+1;return state();});
+ const ins='88888888-8888-4888-8888-888888888888',period='99999999-9999-4999-8999-999999999999';
+ install('p2:desktop-workspace:instructor:read',i=>{
+ const month=i.month,person={id:ins,name:'합성 UI 강사',subject:'보건업무 지원',weeklyHours:14,hourlyRate:30000,monthlyInsurance:45000,weeklyHourLimit:14.5,monthlyHourLimit:59,totalBudget:200000,operationStartDate:month+'-01',operationEndDate:month+'-28'};
+ const logs=[8,9,10,11].map((day,n)=>({id:'a'+n,instructorId:ins,date:month+'-'+String(day).padStart(2,'0'),startTime:'09:00',endTime:'12:00',note:null}));
+ return {phase:'ready',board:{school:i.school,role:'SCHOOL_ADMIN',month,version:2,name:person.name,instructor:person,instructors:[person],budgetPeriod:{id:period,startDate:month+'-01',endDate:month+'-28',totalBudget:200000},budgetPeriods:[],settlements:[],logs,schedule:logs.map(l=>({...l,hours:3})),plannedLogs:[],plannedSchedule:[]}};
+ });
+ install('p2:desktop-workspace:extra:summary',i=>({ok:true,value:{summary:{rows:[{month:i.month,instructorId:ins,name:'합성 UI 강사',actualHours:12,plannedHours:2,wages:360000,insurance:45000,total:405000,cumulative:405000,remaining:-205000}],totalBudget:200000,actualTotal:405000,plannedTotal:60000,remaining:-205000,expectedRemaining:-265000,usageRate:202.5},additional:{feasibleHours:0,reason:'합성 예산 부족'}}}));
+ install('p2:desktop-workspace:extra:conditions',()=>({ok:true,value:{version:2,conditions:[]}}));
+ install('p2:desktop-workspace:extra:academicStatus',()=>({ok:true,value:{available:false,version:1,fingerprint:'a'.repeat(64),periods:[],contracts:[]}}));
+ globalThis.__rose.mode=f.state==='empty'?'signedOut':'connected';
+ const methods={"school":["state","signIn","signOut","findSchool","selectSchool","refresh","requestJoin","requestSpace","withdraw","decideJoin","setRole","setMembership","setExpiry","leave","proposeAdmin","acceptAdmin","verifyAdminMfa","cancelAdminMfa"],"tasks":["selectSchool","refresh","getTask","createTask","editTask","assignTask","changeStatus","closeTask","history"],"activity":["selectSchool","refresh","getEvent","saveEvent","cancelEvent","eventHistory","getHandover","createHandover","editHandover","acknowledge","completeHandover","handoverHistory"],"inventory":["selectSchool","refresh","getItem","createItem","editItem","saveLocation","receive","use","adjust","dispose","setLotState"],"instructor":["read","settings","save","remove","import","replace","settlement","budget","link","history"]},invoke=async(channel,input={})=>{const fn=routes.get(channel);if(!fn)throw Error('Synthetic UI fixture does not implement '+channel);return fn(input);};
+ window.electronWorkspaceDesktop={status:()=>invoke('p2:desktop-workspace:status'),onChanged:noop,switchAccount:fail,...Object.fromEntries(Object.entries(methods).map(([group,names])=>[group,Object.fromEntries(names.map(method=>[method,(input={})=>invoke('p2:desktop-workspace:'+group+':'+method,input)]))])),extras:Object.fromEntries(['conditions','summary','insurance','academicStatus','academicSave'].map(method=>[method,input=>invoke('p2:desktop-workspace:extra:'+method,input)])),health:Object.fromEntries(['status','read'].map(method=>[method,input=>invoke('p2:desktop-workspace:health:'+method,input)]))};
+ window.electronWorkspaceWeb={open:async()=>({opened:false})};
+
  window.electronP0=p0;window.electronWork=work;
- window.__qa={tool:id=>{if(!openTool)throw Error('Tool listener unavailable');openTool(id,true);},settings:()=>{if(!openSettings)throw Error('Settings listener unavailable');openSettings(true);}};
+ window.__qa={tool:id=>{if(!openTool)throw Error('Tool listener unavailable');openTool(id,['purchase-helper','official-document','inventory-local','education-video','newsletter','record-helper','work-folder','school-health-room','local-tasks'].includes(id));},settings:()=>{if(!openSettings)throw Error('Settings listener unavailable');openSettings(true);}};
 
  },{...await fixture(width,height,state),source:process.env.MRC_SOURCE});
- await page.goto(origin+(palette?'/palette/index.html':'/index.html'));await page.waitForFunction(()=>document.body.innerText.length>100);
+ await page.goto(origin+(palette?'/palette/index.html':'/index.html'));await page.waitForFunction(palette=>palette?!!document.querySelector('.mrc-clock'):!!document.querySelector('.workspace-shell'),palette);
  await page.evaluate(()=>document.fonts.ready);
  return page;
 }
@@ -94,21 +159,27 @@ async function shot(page,name,detail){
 }
 async function scene(name,width,height,action,{state='populated',palette=false}={}){
  let page;try{page=await open(width,height,state,palette);if(action)await action(page);await page.locator('body').evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await shot(page,name,{width,height,state});}
- catch(e){result.checks.push({name,status:'NOT RUN',reason:String(e).slice(0,350)});if(page)await page.screenshot({path:join(out,'BLOCKED-'+name+'.png')}).catch(()=>{});}
- finally{if(page)await page.context().close();}
+ catch(e){result.checks.push({name,status:'NOT RUN',reason:String(e).slice(0,350)});const failed=page??activePage;if(failed&&!failed.isClosed()){await failed.screenshot({path:join(out,'BLOCKED-'+name+'.png')}).catch(()=>{});console.log('QA_SYNTHETIC_DIAGNOSTIC '+(await failed.locator('body').innerText()).slice(0,800));}}
+ finally{if(page)await page.context().close();else if(activePage&&!activePage.isClosed())await activePage.context().close();console.log(JSON.stringify(result.checks.at(-1)));}
 }
-const tool=id=>async p=>{await p.waitForFunction(()=>!!window.__qa);await p.evaluate(id=>window.__qa.tool(id),id);await p.waitForFunction(()=>document.querySelector('[role=dialog],.td2-workspace,.purchase-helper-panel,.record-helper-panel'));};
+const tool=id=>async p=>{await p.waitForFunction(()=>!!window.__qa);await p.evaluate(id=>window.__qa.tool(id),id);const selectors={'purchase-helper':'.purchase-helper-panel','official-document':'[data-workspace="official"] textarea','inventory-local':'[data-workspace="inventory"]','education-video':'[data-workspace="finder"]','newsletter':'[data-workspace="newsletter"]','record-helper':'.record-helper-panel','work-folder':'[role="dialog"]','finance':'[data-workspace="finance"]','school-health-room':'.desk-school-rose','local-tasks':'[role="dialog"]','local-calendar':'[role="dialog"]'};await p.locator(selectors[id]).first().waitFor();};
 try{
  for(const [w,h] of [[1280,800],[900,680]]){
-  await scene('home-'+w,w,h);
+  await scene('home-'+w,w,h);if(!result.files.includes('home-'+w+'.png'))throw Error('Capture fixture boot failed: remaining screens NOT RUN; inspect synthetic diagnostic');
   for(const category of ['화면','위젯','Dock','업무 폴더','온라인 보건실','Desktop Palette','앱 정보','시작 및 종료','학교 프로필','캘린더 연결','AI 연결']){
-   await scene('settings-'+['화면','위젯','Dock','업무 폴더','온라인 보건실','Desktop Palette','앱 정보','시작 및 종료','학교 프로필','캘린더 연결','AI 연결'].indexOf(category)+'-'+w,w,h,async p=>{await p.waitForFunction(()=>!!window.__qa);await p.evaluate(()=>window.__qa.settings());const nav=p.getByRole('navigation',{name:'설정 카테고리'});await nav.getByRole('button',{name:category,exact:true}).click();await p.getByRole('region',{name:category,exact:true}).waitFor();});
+   await scene('settings-'+['화면','위젯','Dock','업무 폴더','온라인 보건실','Desktop Palette','앱 정보','시작 및 종료','학교 프로필','캘린더 연결','AI 연결'].indexOf(category)+'-'+w,w,h,async p=>{await p.waitForFunction(()=>!!window.__qa);await p.evaluate(()=>window.__qa.settings());const nav=p.getByRole('navigation',{name:'설정 카테고리'});const button=nav.getByRole('button',{name:category,exact:true});if(await button.count()===0)throw Error('Current product does not supply this settings category');await button.click();await p.getByRole('region',{name:category,exact:true}).waitFor();});
   }
  }
  for(const id of ['purchase-helper','official-document','inventory-local','education-video','newsletter','record-helper','work-folder','finance','school-health-room','local-tasks','local-calendar']){
   await scene('tool-'+id+'-1280',1280,800,tool(id));
   await scene('tool-'+id+'-900',900,680,tool(id),{state:'empty'});
  }
+
+ for(const label of ['보건실 홈','공유 일정','공동 업무','인수인계','물품 관리','보건지원강사 관리','의약품 관리','행사 보건지원','AED 및 안전점검']){
+  await scene('school-'+['보건실 홈','공유 일정','공동 업무','인수인계','물품 관리','보건지원강사 관리','의약품 관리','행사 보건지원','AED 및 안전점검'].indexOf(label),900,680,async p=>{await tool('school-health-room')(p);const nav=p.getByRole('navigation',{name:'학교 공동 업무 메뉴'});await nav.getByRole('button',{name:label,exact:true}).click();await p.locator('.mint-content').waitFor();});
+ }
+ await scene('official-long-input',900,680,async p=>{await tool('official-document')(p);await p.locator('textarea').first().fill('합성 공문: 개인정보 없는 보건교육 안내문과 업무 계획입니다.\n'.repeat(70));});
+
  await scene('settings-storage-read-error',900,680,async p=>{await p.waitForFunction(()=>!!window.__qa);await p.evaluate(()=>window.__qa.settings());await p.getByRole('navigation',{name:'설정 카테고리'}).getByRole('button',{name:'학교 프로필',exact:true}).click();await p.getByText('저장된 계정 연결을 읽지 못함',{exact:false}).first().waitFor();},{state:'error'});
  for(const state of ['populated','empty'])await scene('desktop-'+state,1440,900,null,{state,palette:true});
 }finally{
