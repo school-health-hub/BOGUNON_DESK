@@ -577,8 +577,10 @@ jobs:
           New-Item -ItemType Junction ../qa/node_modules -Target (Resolve-Path node_modules).Path|Out-Null
           pwsh -NoProfile -File ../qa/scripts/qa/workspace-health-prepare.ps1
           if($LASTEXITCODE){throw 'Approved native reuse failed; no silent rebuild'}
-          Copy-Item "$env:RC_EVIDENCE/PROVENANCE.json" "$env:GOOGLE_PRODUCT_ROOT/export/NATIVE-REUSE.json"
-          Copy-Item "$env:RC_EVIDENCE/NATIVE-SHA256SUMS.txt" "$env:GOOGLE_PRODUCT_ROOT/export/"
+          $nativeEvidence=Join-Path $env:RUNNER_TEMP "desk1516-$env:GITHUB_RUN_ID/evidence"
+          Copy-Item "$nativeEvidence/PROVENANCE.json" "$env:GOOGLE_PRODUCT_ROOT/export/NATIVE-REUSE.json"
+          Copy-Item "$nativeEvidence/NATIVE-SHA256SUMS.txt" "$env:GOOGLE_PRODUCT_ROOT/export/"
+          Copy-Item "$nativeEvidence/NATIVE-CHECKOUT.json" "$env:GOOGLE_PRODUCT_ROOT/export/"
       - name: Build selected immutable product with approved configuration path
         run: |
           npm run electron:p0:build
