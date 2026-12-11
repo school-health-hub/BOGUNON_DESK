@@ -1,0 +1,141 @@
+name: Approved OAuth integrated Windows candidate
+on:
+  push:
+    branches: [codex/desk2-approved-oauth-integration]
+    paths: [.github/workflows/desk2-approved-oauth-candidate.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: desk2-approved-oauth-candidate
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK'
+    runs-on: windows-2025
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: product
+    env:
+      RC_PRODUCT_SHA: fe09cac13c816cc6a906520216256976e0822b91
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fe09cac13c816cc6a906520216256976e0822b91
+          fetch-depth: 0
+          path: product
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 99ad53b4f21314a009ff71ba257b66b161331df9
+          path: qa-controller
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a4166ede8be4e88d396350774891778ab0877c59
+          path: cache-reference
+          sparse-checkout: package-lock.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: cache-reference/package-lock.json
+      - name: Verify fixed input and Guardian capacity
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -cne $env:RC_PRODUCT_SHA -or (git status --porcelain)) { throw 'Product source mismatch or dirty' }
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Disposable runner required' }
+          if (([double](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 4) { throw 'Guardian RAM below 4 GiB' }
+          if ((Get-Item $env:RUNNER_TEMP).PSDrive.Free -lt 10GB -or (Get-Location).Drive.Free -lt 10GB) { throw 'Guardian disk below 10 GiB' }
+          if ($env:BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE.Length -lt 32) { throw 'Private artifact secret unavailable' }
+      - name: Install original lock and verify SheetJS
+        run: |
+          npm ci
+          if ($LASTEXITCODE) { throw 'Locked dependency install failed' }
+          node -e "const a=require('./package-lock.json'),b=require('../cache-reference/package-lock.json'),x=a.packages['node_modules/xlsx'],y=b.packages['node_modules/xlsx'];if(x.version!=='0.20.3'||x.integrity!==y.integrity||x.resolved!=='https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz'||require('xlsx').version!=='0.20.3')throw Error('SheetJS provenance')"
+          if ($LASTEXITCODE) { throw 'SheetJS verification failed' }
+          New-Item -ItemType Junction ../qa-controller/node_modules -Target (Resolve-Path node_modules).Path | Out-Null
+      - name: Restore approved native helpers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: pwsh -NoProfile -File ../qa-controller/scripts/qa/workspace-health-prepare.ps1
+      - name: Bind approved Google project and Desktop client
+        env:
+          BOGUNON_GOOGLE_GC09_DESKTOP_JSON: ${{ secrets.BOGUNON_GOOGLE_GC09_DESKTOP_JSON }}
+          BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256: ${{ secrets.BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256 }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          node -e "try{const d=JSON.parse(process.env.BOGUNON_GOOGLE_GC09_DESKTOP_JSON).installed;if(d?.project_id!=='bogunon-desk'||!d.client_id?.startsWith('820841269262-'))process.exit(1)}catch{process.exit(1)}"
+          if ($LASTEXITCODE) { throw 'Approved project check failed; values withheld' }
+          $config = Join-Path $env:RC_PRIVATE 'google-calendar-product-oauth.json'
+          node scripts/qa/google-oauth-product-final-01.mjs prepare . $config
+          if ($LASTEXITCODE) { throw 'Approved configuration check failed; values withheld' }
+          "BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG=$config" >> $env:GITHUB_ENV
+      - name: Build fixed product and package Windows x64
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          npm run electron:p0:build
+          if ($LASTEXITCODE -or (git status --porcelain)) { throw 'Product build failed or source became dirty' }
+          npx --no-install electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
+          if ($LASTEXITCODE) { throw 'Windows packaging failed' }
+      - name: Verify both embedded payloads and encrypt candidates
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @{
+            PORTABLE = Get-Item -LiteralPath 'release-electron-p0/BOGUNON-DESK-2.0.0-beta.16-win-x64.exe'
+            NSIS = Get-Item -LiteralPath 'release-electron-p0/BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe'
+          }
+          if (@(Get-ChildItem release-electron-p0 -File -Filter '*.exe').Count -ne 2) { throw 'Unexpected executable count' }
+          foreach ($kind in @('PORTABLE', 'NSIS')) {
+            $base = Join-Path $env:RC_PRIVATE "rose-$kind"
+            7z x $files[$kind].FullName "-o$base/outer" -y | Out-Null
+            if ($LASTEXITCODE) { throw "$kind container extraction failed" }
+            $archive = @(Get-ChildItem "$base/outer" -Recurse -File -Filter 'app-64.7z')
+            if ($archive.Count -ne 1) { throw "$kind payload missing or ambiguous" }
+            7z x $archive[0].FullName "-o$base/app" -y | Out-Null
+            if ($LASTEXITCODE) { throw "$kind payload extraction failed" }
+            $asar = @(Get-ChildItem "$base/app" -Recurse -File -Filter 'app.asar')
+            if ($asar.Count -ne 1) { throw "$kind ASAR missing or ambiguous" }
+            Set-Item "Env:LINK_${kind}_ASAR" $asar[0].FullName
+          }
+          node scripts/qa/approved-oauth-integrated-inspect.mjs
+          if ($LASTEXITCODE) { throw 'Embedded package provenance or capability checks failed' }
+          $records = @($files.Values | ForEach-Object {
+            @{file=$_.Name; bytes=$_.Length; sha256=(Get-FileHash $_.FullName).Hash}
+          })
+          @{sourceSha=$env:RC_PRODUCT_SHA; controllerSha=$env:GITHUB_SHA; reportSha='99ad53b4f21314a009ff71ba257b66b161331df9'; uiEvidenceRun=48732980225; files=$records; published=$false; installTest='NOT RUN'} |
+            ConvertTo-Json -Depth 4 | Set-Content "$env:RC_EVIDENCE/OAUTH-PACKAGE-RESULT.json"
+          $records | ForEach-Object {"$($_.sha256)  $($_.file)"} | Set-Content "$env:RC_EVIDENCE/SHA256SUMS.txt"
+          Compress-Archive -Path @($files.Values | ForEach-Object FullName) -DestinationPath "$env:RC_PRIVATE/oauth-integrated-candidates.zip"
+          $export = New-Item -ItemType Directory "$env:RC_EVIDENCE/export"
+          $cipher = Join-Path $export.FullName 'oauth-integrated-candidates.zip.bogc'
+          node scripts/qa/google-oauth-product-final-01.mjs seal "$env:RC_PRIVATE/oauth-integrated-candidates.zip" $cipher
+          if ($LASTEXITCODE) { throw 'Candidate encryption failed' }
+          "$((Get-FileHash $cipher).Hash)  oauth-integrated-candidates.zip.bogc" | Set-Content "$env:RC_EVIDENCE/ENCRYPTED-SHA256SUMS.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DESK-Approved-OAuth-Windows-encrypted-${{ github.run_id }}
+          path: |
+            ${{ env.RC_EVIDENCE }}/export/oauth-integrated-candidates.zip.bogc
+            ${{ env.RC_EVIDENCE }}/*.json
+            ${{ env.RC_EVIDENCE }}/*SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+      - name: Clean owned private outputs
+        if: always()
+        run: |
+          if ($env:RC_PRIVATE -and (Test-Path -LiteralPath $env:RC_PRIVATE)) {
+            Remove-Item -LiteralPath $env:RC_PRIVATE -Recurse -Force
+          }
