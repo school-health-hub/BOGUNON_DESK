@@ -1,0 +1,105 @@
+/* DESK presentation only. Legacy mint-* names identify layout, not WEB theme ownership. */
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose{--mint:var(--rose-action);--mint-dark:var(--rose-action-hover);--school-border:var(--rose-dialog-border);--school-surface:var(--rose-dialog-surface);--school-soft:var(--accent-soft,#f7dce4);--school-text:var(--text-primary,#243246);--school-muted:var(--text-secondary,#626874);color:var(--school-text);background:linear-gradient(145deg,#fffaf7,#fff3f7 65%,#fffdfb)}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose button{min-height:36px;color:var(--school-text);border-color:var(--control-border,#8a7680);background:var(--school-surface);border-radius:var(--rose-action-radius)}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose button:hover{background:#fff0f5;border-color:var(--rose-action)}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(button,input,select,textarea,a,summary):focus-visible{outline:3px solid var(--rose-action);outline-offset:3px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose button:disabled{cursor:not-allowed;opacity:.6}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(input:not([type=checkbox]),select,textarea){color:var(--school-text);border:1px solid var(--control-border,#8a7680);background:var(--school-surface);border-radius:10px;box-sizing:border-box;max-width:100%;min-width:0;padding:8px;font:inherit}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-header{padding:10px 18px;gap:12px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-title{padding-left:14px;border-color:var(--school-border)}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-title h1{font-size:22px;margin:0}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-title>span{color:var(--school-muted);font-size:11px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-schoolbar{margin:0 16px 8px;padding:8px 12px;border-color:var(--school-border);border-radius:13px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-schoolbar>svg,.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-role{color:var(--rose-action)}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-schoolbar select{border-color:var(--control-border);color:var(--school-text);padding:6px 8px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-nav{margin:0 16px 8px;padding:4px;gap:3px;border-color:var(--school-border);grid-template-columns:repeat(5,minmax(0,1fr))}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-nav button{min-height:34px;padding:6px 8px;font-size:12px;color:var(--school-text);border-color:transparent}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-nav button[aria-pressed=true]{background:var(--rose-action);color:#fff;border-color:var(--rose-action);box-shadow:0 3px 9px #8a3f5b18}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-content{padding:8px 16px 12px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-connection{color:#205c52;background:#e8f6ed}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.mint-section-heading p,.mint-section-heading>span,.mint-metric-copy small,.mint-latest-grid small,.mint-latest-grid p,.mint-footer,.school-health-tools>header p){color:var(--school-muted)}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.mint-eyebrow,.mint-metric-copy strong,.mint-latest-grid header){color:var(--rose-action)}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-metric{border-color:var(--school-border);background:var(--school-surface);box-shadow:var(--rose-contact-shadow);padding:13px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-metric-icon{background:#fceaf0;color:var(--rose-action)}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-latest{border-color:var(--school-border)}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-latest-grid article{background:#fff5f8}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-latest-grid li{border-color:var(--school-border)}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-footer{font-size:12px;padding-top:14px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-footer button{color:var(--rose-action);font-size:12px}
+.school-connect-layout{max-width:1120px;margin:0 auto;display:grid;gap:22px;padding:18px 0 8px}
+.school-connect-card{width:min(100%,720px);justify-self:center;text-align:center;box-sizing:border-box;padding:24px 28px;border:1px solid var(--school-border);border-radius:22px;background:var(--rose-glass);box-shadow:var(--rose-contact-shadow)}
+.school-connect-symbol{display:inline-flex;padding:12px;border-radius:17px;background:#f9e5ed;color:var(--rose-action);margin-bottom:10px}
+.school-connect-card h2{font-size:24px;line-height:1.4;letter-spacing:-.6px;margin:0 0 8px}
+.school-connect-card>p{font-size:14px;color:var(--school-muted);margin:0 0 18px}
+.school-connect-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .school-primary{background:var(--rose-action);border-color:var(--rose-action);color:#fff;min-height:44px;padding:10px 20px;font-weight:700}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .school-primary:hover{background:var(--rose-action-hover)}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .school-secondary{min-height:44px;padding:10px 16px}
+.school-connect-status{display:flex;align-items:center;justify-content:center;gap:8px;padding-top:16px;color:var(--school-muted)}
+.school-connect-status>div{display:flex;flex-direction:column;gap:4px}
+.school-connect-status strong{font-size:13px}.school-connect-status span{font-size:12px;line-height:1.6}
+.school-connect-status[data-state=error],.school-connect-status[data-state=expired]{color:#a12f4c}
+.school-connect-status[data-state=attention]{color:#7b582d}
+.school-previews>div:first-child{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}
+.school-previews h3{margin:0;font-size:16px}.school-previews>div>p{color:var(--school-muted);font-size:12px;margin:0}
+.school-preview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.school-preview-grid article{display:flex;align-items:flex-start;gap:10px;background:var(--school-surface);border:1px solid var(--school-border);border-radius:15px;padding:14px;min-width:0}
+.school-preview-grid article>span{display:inline-flex;color:var(--rose-action);background:#fff0f5;padding:8px;border-radius:11px}
+.school-preview-grid h4{font-size:14px;margin:2px 0 7px;line-height:1.5}
+.school-preview-grid p{font-size:12px;color:var(--school-muted);line-height:1.65;margin:0}
+.school-connect-safety{display:flex;align-items:center;gap:12px;border-top:1px solid var(--school-border);padding-top:16px;color:var(--school-muted)}
+.school-connect-safety>div{flex:1}.school-connect-safety strong{font-size:13px}.school-connect-safety p{font-size:12px;margin:5px 0;line-height:1.6}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .school-connect-safety button{font-size:12px;color:var(--rose-action)}
+/* The same presentation treatment applies to all connected school tools; printed documents are excluded. */
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.s03,.s04,.s07,.instructor-workspace,.school-health-tools){color:var(--school-text);background:transparent;border:0;padding:0;margin:0;font:inherit}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.s03-heading,.s04>header,.s07>header,.school-health-tools>header,.instructor-header){display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.s03-heading,.s04>header,.s07>header,.instructor-header) h2{font-size:20px;margin:0}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.s03-note,.s04-note,.s03-privacy,.s04-warning){font-size:12px;color:var(--school-muted);background:#fff8f2;border-radius:10px;padding:10px;line-height:1.6}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.s03-task,.s03-editor,.s03-detail,.s04-card,.s04-form,.s04-detail,.s07 article,.health-resource-grid>article,.health-import){border:1px solid var(--school-border);border-radius:16px;background:var(--school-surface);padding:16px;box-shadow:var(--rose-contact-shadow)}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.s03-list,.s07-items,.health-resource-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.s03-grid,.s04-grid,.s07-form,.health-form){gap:12px;background:#fff5f8;border-color:var(--school-border)}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.s03-controls,.s04-controls,.s07 fieldset){min-width:0}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.s03-success,.s04-success,.s07 .is-success){color:#205c52;background:#e8f6ed}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-workspace>nav{display:flex;gap:4px;padding:5px;border:1px solid var(--school-border);border-radius:12px;background:#fff5f8;margin:10px 0 16px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-workspace>nav button{flex:1;white-space:normal;min-width:0}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-workspace>nav button[aria-pressed=true]{color:#fff;background:var(--rose-action);border-color:var(--rose-action)}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.instructor-query,.desk-workspace-extra form){padding:12px;border:1px solid var(--school-border);border-radius:14px;background:var(--school-surface)}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-query{margin:8px 0;gap:12px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-query label{font-size:12px;flex:1;min-width:150px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.instructor-workspace>form,.instructor-workspace>section,.desk-workspace-extra,.instructor-workspace .health-support-settlement__details>article){border:1px solid var(--school-border);border-radius:16px;padding:16px;background:var(--school-surface);margin:14px 0}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .desk-workspace-extra>summary{padding:2px 0;font-size:13px;color:var(--rose-action)}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.instructor-workspace h3,.desk-workspace-extra h3){font-size:17px;margin:0 0 10px}
+.school-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.school-section-heading h3{margin:0 0 4px}.school-section-heading p,.school-section-heading>span{font-size:12px;color:var(--school-muted);margin:0}
+.school-bento-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.school-bento-metrics>div{border:1px solid var(--school-border);border-radius:14px;background:#fff7fa;padding:14px;min-width:0}
+.school-bento-metrics dt{font-size:12px;color:var(--school-muted);margin-bottom:10px}
+.school-bento-metrics dd{font-size:21px;color:var(--rose-action);font-weight:750;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.school-bento-metrics small{display:block;font-size:11px;color:var(--school-muted);margin-top:7px}
+.school-bento-metrics [data-warning=true]{background:#fff0f1;border-color:#d48b99}
+.school-bento-metrics [data-warning=true] dd{color:#a12f4c}
+.school-hours-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.school-hours-card{padding:16px;background:#fff6f9;border:1px solid var(--school-border);border-radius:14px;min-width:0}
+.school-hours-card header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.school-hours-card h4{font-size:13px;margin:0;color:var(--school-muted)}
+.school-hours-card header>span{font-size:11px;color:#a12f4c}
+.school-hours-card>strong{display:block;margin:14px 0 12px;font-size:26px;color:var(--rose-action);font-variant-numeric:tabular-nums}
+.school-hours-card strong small{font-size:12px;font-weight:500;color:var(--school-muted)}
+.school-hours-card progress{display:block;width:100%;height:9px;border:0;border-radius:20px;overflow:hidden;accent-color:var(--rose-action)}
+.school-hours-card progress::-webkit-progress-bar{background:#efdee5}.school-hours-card progress::-webkit-progress-value{background:var(--rose-action);border-radius:20px}
+.school-hours-card[data-warning=true]{border-color:#d48b99}.school-hours-card[data-warning=true] strong{color:#a12f4c}
+.school-recent-records{margin-top:20px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.school-table-wrap,.instructor-table-scroll,.desk-workspace-extra-scroll){overflow-x:auto;max-width:100%;border:1px solid var(--school-border);border-radius:12px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.instructor-workspace,.school-planning) table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.instructor-workspace,.school-planning) caption{text-align:left;padding:10px 12px;font-size:12px;color:var(--school-muted)}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.instructor-workspace,.school-planning) th{background:#fff0f5;color:var(--rose-action);font-weight:650;white-space:nowrap}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.instructor-workspace,.school-planning) :is(td,th){padding:11px 12px;border:0;border-bottom:1px solid var(--school-border);text-align:left;line-height:1.6}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose :is(.instructor-workspace,.school-planning) tbody tr:nth-child(even){background:#fffbfc}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose [data-warning=true]{color:#a12f4c}
+.school-attention{background:#fff6e8;padding:10px;border-radius:10px;color:#795128;font-size:12px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .health-form{background:#fff5f8}
+@media(max-width:1050px){.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-header{padding:8px 14px}.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-title>span{display:none}.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:6px}.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-schoolbar{padding:6px 10px;margin-bottom:6px}.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .mint-content{padding:8px 14px}.school-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.school-previews>div:first-child{align-items:flex-start;flex-direction:column;gap:5px}.school-connect-card{padding:20px}.school-connect-safety{flex-wrap:wrap}.school-bento-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-workspace>nav button{font-size:12px;padding:7px}.school-section-heading{flex-wrap:wrap}}
+
+.school-instructor-overview>.school-bento-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.school-planning .school-bento-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1050px){.school-planning .school-bento-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}

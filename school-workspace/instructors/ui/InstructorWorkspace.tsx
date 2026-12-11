@@ -1,3 +1,4 @@
+import {DesktopOperatingOverview,BentoMetrics,money} from './desktop-overview.js';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {SurfaceDialog} from '../../../electron-p0/renderer/SurfaceDialog.js';
 import type {Bridge,Board,Action} from '../core/types.js';
@@ -80,8 +81,8 @@ export function InstructorWorkspace({bridge,school,client,extensions}:{bridge:Br
    </section></>}
 
    {inst&&docs&&calculation&&<>
-    {extensions?.({board,instructor:inst,month,tab,refresh:()=>act('read')})}
-    {tab==='대시보드'&&<><Dashboard calculation={calculation} documents={docs} instructor={inst} onOpenWorkLogs={()=>setTab('근무기록')}/>{budgetSummary&&<BudgetOverview summary={budgetSummary}/>}</>}
+    {(client!=='electron'||tab!=='대시보드')&&extensions?.({board,instructor:inst,month,tab,refresh:()=>act('read')})}
+    {tab==='대시보드'&&<>{client==='electron'?<DesktopOperatingOverview confirmed={!!confirmed} calculation={calculation} documents={docs} instructor={inst} onOpenWorkLogs={()=>setTab('근무기록')}/>:<Dashboard calculation={calculation} documents={docs} instructor={inst} onOpenWorkLogs={()=>setTab('근무기록')}/>}{budgetSummary&&<BudgetOverview summary={budgetSummary} desktop={client==='electron'}/>}</>}{client==='electron'&&tab==='대시보드'&&extensions?.({board,instructor:inst,month,tab,refresh:()=>act('read')})}
     {tab==='근무기록'&&<><WorkLogForm key={editing?.id??'new'} instructor={inst} month={month} editing={editing} busy={busy} save={async payload=>{if(await act('save',payload))setEditing(undefined);}} cancel={()=>setEditing(undefined)}/>
      <ReadOnlySchedule board={{...board,name:inst.name,schedule:board.schedule.filter(row=>board.logs.some(log=>log.id===row.id&&log.instructorId===inst.id))}}/><div className="instructor-actions"><button disabled={!files||busy} onClick={()=>void fileAction('workbookPick')}>Excel 근무자료 가져오기</button></div>
      {preview&&<section aria-label="Excel 가져오기 검토"><p>XLSX 근무기록 시트 · 원본 파일은 변경하지 않습니다. 중복·잘못된 행은 추가하지 않습니다. 한 번에 최대 1000행을 선택하세요.</p><ul>{preview.rows.map((r,i)=><li key={r.sourceRow}><label><input type="checkbox" disabled={r.status!=='ready'||busy} checked={r.selected} onChange={e=>setPreview({...preview,rows:preview.rows.map((x,n)=>n===i?{...x,selected:e.target.checked}:x)})}/>{r.sourceRow}행 {r.date} {r.startTime}~{r.endTime} · {r.status}{r.reason?' · '+r.reason:''}</label></li>)}</ul><button disabled={busy||!preview.rows.some(r=>r.selected&&r.status==='ready')||preview.rows.filter(r=>r.selected&&r.status==='ready').length>1000} onClick={()=>{if(!window.confirm('선택한 근무기록을 추가할까요? 기존 자료는 교체하지 않습니다.'))return;const rows=preview.rows.filter(r=>r.selected&&r.status==='ready').map(r=>({instructorId:r.instructorId,date:r.date,startTime:r.startTime,endTime:r.endTime,note:r.note}));void act('import',rows).then(ok=>{if(ok)setPreview(undefined);});}}>선택 행 추가</button><button disabled={busy} onClick={()=>setPreview(undefined)}>가져오기 취소</button></section>}
@@ -104,7 +105,16 @@ export function InstructorWorkspace({bridge,school,client,extensions}:{bridge:Br
 }
 
 function won(value:number){return new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2}).format(value)+'원';}
-function BudgetOverview({summary}:{summary:ReturnType<typeof summarizeSettlementBudget>}){return <section aria-label="예산 현황"><h3>예산 현황</h3><dl className="instructor-budget-grid"><div><dt>총 배정 예산</dt><dd>{won(summary.totalBudget)}</dd></div><div><dt>누적 실제 집행액</dt><dd>{won(summary.paid)}</dd></div><div><dt>실제 집행 기준 잔액</dt><dd>{won(summary.remaining)}</dd></div><div><dt>확정 미지급액</dt><dd>{won(summary.unpaid)}</dd></div><div><dt>미확정 예상액</dt><dd>{won(summary.estimated)}</dd></div><div><dt>예상 잔액</dt><dd>{won(summary.expectedRemaining)}</dd></div><div><dt>예산 집행률</dt><dd>{summary.executionRate.toFixed(1)}%</dd></div></dl>{summary.unconfirmedPastMonths.length>0&&<p role="status">과거 미확정 월 확인 필요: {summary.unconfirmedPastMonths.join(', ')}</p>}</section>;}
+function BudgetOverview({summary,desktop=false}:{summary:ReturnType<typeof summarizeSettlementBudget>;desktop?:boolean}){
+ if(desktop)return <section className="school-budget-overview" aria-label="예산 현황"><div className="school-section-heading"><div><h3>예산 현황</h3><p>확정 집행과 아직 지급하지 않은 금액을 구분합니다.</p></div><span>실제 집행률 {summary.executionRate.toFixed(1)}%</span></div><BentoMetrics items={[
+ {label:'총 배정 예산',value:money(summary.totalBudget)},
+ {label:'확정·지급 집행액',value:money(summary.paid),hint:'실제 지급 기준'},
+ {label:'실제 집행 기준 잔액',value:money(summary.remaining),warning:summary.remaining<0},
+ {label:'확정 미지급액',value:money(summary.unpaid),hint:'지급 전 확정 금액'},
+ {label:'미확정 예상액',value:money(summary.estimated),hint:'정산 확정 전 추정'},
+ {label:summary.expectedRemaining<0?'예산 부족액':'예상 잔액',value:money(Math.abs(summary.expectedRemaining)),hint:'확정 미지급·예상액 반영',warning:summary.expectedRemaining<0}
+ ]}/>{summary.unconfirmedPastMonths.length>0&&<p className="school-attention" role="status">과거 미확정 월 확인 필요: {summary.unconfirmedPastMonths.join(', ')}</p>}</section>;
+ return <section aria-label="예산 현황"><h3>예산 현황</h3><dl className="instructor-budget-grid"><div><dt>총 배정 예산</dt><dd>{won(summary.totalBudget)}</dd></div><div><dt>누적 실제 집행액</dt><dd>{won(summary.paid)}</dd></div><div><dt>실제 집행 기준 잔액</dt><dd>{won(summary.remaining)}</dd></div><div><dt>확정 미지급액</dt><dd>{won(summary.unpaid)}</dd></div><div><dt>미확정 예상액</dt><dd>{won(summary.estimated)}</dd></div><div><dt>예상 잔액</dt><dd>{won(summary.expectedRemaining)}</dd></div><div><dt>예산 집행률</dt><dd>{summary.executionRate.toFixed(1)}%</dd></div></dl>{summary.unconfirmedPastMonths.length>0&&<p role="status">과거 미확정 월 확인 필요: {summary.unconfirmedPastMonths.join(', ')}</p>}</section>;}
 
 function SettlementEditor({instructor,budgetPeriodId,month,snapshot,documents,busy,save}:{instructor:HealthSupportInstructor;budgetPeriodId:string;month:string;snapshot?:ConfirmedSettlement;documents:HealthSupportSettlementDocuments;busy:boolean;save:(payload:unknown)=>Promise<boolean>}){
  const status=snapshot?snapshot.wagesPaidOn&&snapshot.insurancePaidOn?'지급 완료':snapshot.wagesPaidOn||snapshot.insurancePaidOn?'일부 지급':'정산 확정':'정산 예정';

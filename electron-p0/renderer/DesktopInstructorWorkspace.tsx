@@ -1,3 +1,4 @@
+import {BentoMetrics,money} from '../../school-workspace/instructors/ui/desktop-overview';
 import {useEffect,useRef,useState} from 'react';
 import {z} from 'zod';
 import type {DesktopWorkspaceApi,DesktopExtraReply} from '../workspace-desktop-protocol';
@@ -34,8 +35,13 @@ function Planning({api,bridge,board,instructor,month,tab,refresh}:InstructorExte
  }
  if(!['대시보드','근무기록','월별 정산'].includes(tab)||!board.budgetPeriod)return null;
  const selected=data?.summary.rows.filter(r=>r.instructorId===instructor.id)??[];
- return <section className="desk-workspace-extra" aria-label="서버 근무계획 및 예산"><h3>근무시간 기반 계획·예산</h3><p>WEB과 같은 서버 계산입니다. 확정·지급 원장과 별개이며 기존 정산 기록을 자동 변경하지 않습니다.</p>
- {data&&<><p>배정 {won(data.summary.totalBudget)} · 실제 근무 소요 {won(data.summary.actualTotal)} · 예정 소요 {won(data.summary.plannedTotal)} · 계획 반영 잔액 {won(data.summary.expectedRemaining)}</p><div className="desk-workspace-extra-scroll"><table><thead><tr><th>월</th><th>실제 시간</th><th>예정 시간</th><th>인건비</th><th>보험료</th><th>소요</th><th>누적</th><th>잔액</th></tr></thead><tbody>{selected.map(r=><tr key={r.month}><td>{r.month}</td><td>{r.actualHours}</td><td>{r.plannedHours}</td><td>{won(r.wages)}</td><td>{won(r.insurance)}</td><td>{won(r.total)}</td><td>{won(r.cumulative)}</td><td>{won(r.remaining)}</td></tr>)}</tbody></table></div><p>추가 편성 상한 {data.additional.feasibleHours}시간 · {data.additional.reason}</p></>}
+ return <section className="desk-workspace-extra school-planning" aria-label="서버 근무계획 및 예산"><h3>근무시간 기반 계획·예산</h3><p>WEB과 같은 서버 계산입니다. 확정·지급 원장과 별개이며 기존 정산 기록을 자동 변경하지 않습니다.</p>
+ {data&&<><p>요약은 예산기간 전체, 아래 표는 선택 강사 기준입니다. 근무시간 기준 예상 소요이며 확정·지급 집행액이 아닙니다.</p><BentoMetrics items={[
+ {label:'예산기간 배정액',value:money(data.summary.totalBudget)},
+ {label:'실제 근무 기준 소요',value:money(data.summary.actualTotal),hint:'확정·지급 원장과 별도'},
+ {label:'예정 근무 예상 소요',value:money(data.summary.plannedTotal)},
+ {label:data.summary.expectedRemaining<0?'계획 기준 부족액':'계획 반영 잔액',value:money(Math.abs(data.summary.expectedRemaining)),warning:data.summary.expectedRemaining<0}
+ ]}/><div className="desk-workspace-extra-scroll"><table><caption>{instructor.name} 월별 근무시간·소요 계획</caption><thead><tr><th>월</th><th>실제 시간</th><th>예정 시간</th><th>인건비</th><th>보험료</th><th>근무 기준 소요</th><th>누적</th><th>잔액</th></tr></thead><tbody>{selected.map(r=><tr key={r.month}><td>{r.month}</td><td>{r.actualHours}</td><td>{r.plannedHours}</td><td>{won(r.wages)}</td><td>{won(r.insurance)}</td><td>{won(r.total)}</td><td>{won(r.cumulative)}</td><td data-warning={r.remaining<0||undefined}>{won(r.remaining)}</td></tr>)}</tbody></table></div><p>추가 편성 상한 {data.additional.feasibleHours}시간 · {data.additional.reason}</p></>}
  {tab==='월별 정산'&&conditions&&<form aria-label="서버 월별 보험료" onSubmit={e=>{e.preventDefault();void save('insurance',e.currentTarget);}}><label>{month} 기관 부담 보험료<input required name="insurance" type="number" min="0" max="999999999" step=".01" disabled={busy||blocked} defaultValue={conditions.conditions.find(c=>c.instructorId===instructor.id&&c.month===month)?.insurance??instructor.monthlyInsurance}/></label><button disabled={busy||blocked}>월별 보험료 저장</button></form>}
  {tab==='근무기록'&&conditions&&<><h4>예정 근무 등록</h4><form aria-label="예정 근무 등록" onSubmit={e=>{e.preventDefault();void save('plan',e.currentTarget);}}><label>예정 날짜<input name="date" required type="date" defaultValue={month+'-01'} disabled={busy||blocked}/></label><label>시작<input name="start" required type="time" disabled={busy||blocked}/></label><label>종료<input name="end" required type="time" disabled={busy||blocked}/></label><button disabled={busy||blocked}>예정 근무 저장</button></form><ul>{board.plannedLogs?.filter(log=>log.instructorId===instructor.id).map(log=><li key={log.id}>{log.date} · {log.startTime}~{log.endTime} · 예정</li>)}</ul></>}
  {message&&<p role="status">{message}</p>}{blocked&&<button disabled={busy} onClick={()=>void refresh()}>최신 자료 확인</button>}
