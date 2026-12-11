@@ -2,6 +2,8 @@ import {readFile,readdir,writeFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {chromium} from '@playwright/test';
 const root=resolve(process.env.REVIEW_ROOT),source=process.env.GITHUB_SHA,branch='codex/final-product-experience-fixes',repo='school-health-hub/BOGUNON_DESK',folder='docs/qa/final-product-experience/'+source;
+// Canonicalize only synthetic text evidence; leave PNGs and past commits unchanged.
+for(const phase of ['before','after'])for(const n of await readdir(join(root,phase))){if(/\.(json|txt|md)$/.test(n)){const p=join(root,phase,n);await writeFile(p,(await readFile(p,'utf8')).replace(/\r\n/g,'\n'));}}
 const browser=await chromium.launch({channel:'chrome',headless:true});
 for(const phase of ['before','after']){
  const dir=join(root,phase),r=JSON.parse(await readFile(join(dir,'RESULT.json'),'utf8')),page=await browser.newPage({viewport:{width:1200,height:800}});

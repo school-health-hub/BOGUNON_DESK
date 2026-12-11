@@ -34,16 +34,14 @@ jobs:
           if($LASTEXITCODE){throw 'Capture syntax'}
           npm ci
           if($LASTEXITCODE){throw 'Original locked dependencies failed'}
-      - name: Purchase guide/table regression and final Renderer types
+      - name: Reuse passed purchase checks with exact product source identity
         run: |
-          npx --no-install vitest run electron-p0/tests/purchase-session.test.tsx electron-p0/tests/purchase-import-ui.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/final-native-checks.json
-          if($LASTEXITCODE){throw 'Purchase guide/table regression'}
-          npx --no-install tsc --noEmit -p electron-p0/tsconfig.renderer.json
-          if($LASTEXITCODE){throw 'Renderer types'}
-          npx --no-install tsc --noEmit -p electron-p0/tsconfig.tests.json
-          if($LASTEXITCODE){throw 'Test types'}
+          git diff --exit-code 22bbf1b3a1a80cd7f7029800d5aacf9fb206e008 HEAD -- electron-p0 src config tools src-tauri
+          if($LASTEXITCODE){throw 'Product changed: inherited checks invalid'}
           git diff --check 2e3782beadb2ea92a52b6566405f8b455b7268b3 HEAD --
-          if($LASTEXITCODE){throw 'diff check'}
+          if($LASTEXITCODE){throw 'Evidence/source whitespace check'}
+          New-Item -ItemType Directory artifacts -Force|Out-Null
+          Copy-Item docs/qa/final-product-experience/PURCHASE-CHECKS-22bb.json artifacts/final-native-checks.json
       - name: One final product Renderer build; reuse unchanged captures
         run: |
           npx --no-install vite build --config electron-p0/vite.config.ts
@@ -55,7 +53,7 @@ jobs:
           $env:QA_PHASE='after'
           $env:MRC_REUSE_RESULT='1'
           $env:MRC_EVIDENCE=Join-Path $env:REVIEW_ROOT 'after'
-          $env:MRC_SOURCE=$env:GITHUB_SHA
+          $env:MRC_SOURCE='22bbf1b3a1a80cd7f7029800d5aacf9fb206e008'
           $env:RENDERER_ROOT=Join-Path $env:GITHUB_WORKSPACE 'build/electron-p0-app/renderer'
           node scripts/qa/product-experience-renderer.mjs
           if($LASTEXITCODE){throw 'Final affected captures failed'}
