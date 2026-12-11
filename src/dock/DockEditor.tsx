@@ -7,6 +7,7 @@ import { DOCK_LAYOUT_VERSION, type DockItemId, type DockLayout } from "./types";
 type DockEditorProps = {
   readonly dockLayout: DockLayout;
   readonly onClose: () => void;
+  readonly embedded?: boolean;
   readonly onUpdate: (layout: DockLayout) => void;
   readonly managedVisibilityIds?: readonly DockItemId[];
 };
@@ -22,7 +23,7 @@ const moveItem = (layout: DockLayout, sourceId: DockItemId, targetId: DockItemId
   return { version: DOCK_LAYOUT_VERSION, items };
 };
 
-export function DockEditor({ dockLayout, onClose, onUpdate, managedVisibilityIds = [] }: DockEditorProps) {
+export function DockEditor({ embedded = false, dockLayout, onClose, onUpdate, managedVisibilityIds = [] }: DockEditorProps) {
   const [draggingId, setDraggingId] = useState<DockItemId | null>(null);
   const visibleItems = dockLayout.items.filter((item) => item.visible);
 
@@ -35,7 +36,7 @@ export function DockEditor({ dockLayout, onClose, onUpdate, managedVisibilityIds
     <aside className="workspace-editor-panel dock-editor" id="workspace-dock-panel" aria-label="Dock 편집">
       <header>
         <div><strong>Dock에 표시할 아이콘과 순서를 설정합니다.</strong></div>
-        <button type="button" aria-label="Dock 편집 닫기" onClick={onClose}><X size={16} /></button>
+        {!embedded && <button type="button" aria-label="Dock 편집 닫기" onClick={onClose}><X size={16} /></button>}
       </header>
       <p className="workspace-editor-panel__intro">드래그하여 순서를 바꾸거나, 오른쪽 스위치로 표시 여부를 변경할 수 있습니다.</p>
       <section className="dock-editor__preview" aria-label="Dock 미리보기">

@@ -1,3 +1,4 @@
+import {useNativeWorkspace,useNativeWorkspaceClose} from '../workspace/NativeWorkspaceContext';
 import { BookOpenText, FilePlus2, ShieldCheck, X } from "lucide-react";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import type {ChatGptConnectionStatus,ChatGptModel,ChatGptPlanError} from "../../chatgpt/types";
@@ -235,8 +236,10 @@ export function RecordHelperWorkspacePanel({
     }
   };
 
+  const native=useNativeWorkspace();
+  useNativeWorkspaceClose(requestClose);
   return (
-    <div className="record-helper-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) requestClose(); }}>
+    <div className={`record-helper-backdrop${native?' native-tool-backdrop':''}`} onMouseDown={(event) => { if (event.target === event.currentTarget) requestClose(); }}>
       <section className="record-helper-panel" role="dialog" aria-modal="true" aria-labelledby="record-helper-title" aria-describedby="record-helper-description">
         <header>
           <div className="record-helper-panel__title-icon"><BookOpenText size={18} aria-hidden="true" /></div>
@@ -244,7 +247,7 @@ export function RecordHelperWorkspacePanel({
             <strong id="record-helper-title">생기부 도우미</strong>
             <span id="record-helper-description">학생 활동보고서를 불러와 학생별 기록 자료를 정리합니다.</span>
           </div>
-          <button type="button" aria-label="생기부 도우미 닫기" onClick={requestClose}><X size={16} aria-hidden="true" /></button>
+          {!native&&<button type="button" aria-label="생기부 도우미 닫기" onClick={requestClose}><X size={16} aria-hidden="true" /></button>}
         </header>
 
         <div className="record-helper-panel__body">

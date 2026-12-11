@@ -25,7 +25,7 @@ it('uses the in-app account confirmation with explicit actions and keyboard canc
  expect(screen.queryByRole('dialog',{name:'BOGUNON 계정 연결'})).toBeNull();
 });
 it.each([
- ['signingIn','Google 로그인 진행 중'],['signedIn','연결됨'],['expired','로그인 기간이 끝남'],['temporaryError','연결 상태를 확인하지 못함'],['storageError','이 PC의 보안 저장소를 사용할 수 없음'],
+ ['signingIn','Google 로그인 진행 중'],['signedIn','연결됨'],['expired','로그인 기간이 끝남'],['temporaryError','연결 상태를 확인하지 못함'],['storageError','저장된 계정 연결을 읽지 못함'],
 ] as const)('explains %s account state without exposing internal identifiers',async(status,label)=>{
  const api={status:vi.fn(async()=>({ok:true,data:{...state,status,user:status==='signedIn'?state.user:null,school:null}}))};
  vi.stubGlobal('electronWork',{account:api});

@@ -96,3 +96,16 @@ it('same-user account verification preserves calendar drafts while logout still 
  expect((await h.service.calendarStatus()).identity).toEqual(before.identity);expect(listener).not.toHaveBeenCalled();
  await h.service.signOut();expect(listener).toHaveBeenCalled();unsubscribe();
 });
+
+it('retries a transient encrypted-vault read without opening a browser or rewriting preserved bytes',async()=>{
+ const h=await setup();const original=h.vault.read.bind(h.vault),read=vi.spyOn(h.vault,'read').mockRejectedValueOnce(Error('synthetic unreadable file')).mockImplementation(original),write=vi.spyOn(h.vault,'write');
+ expect((await h.service.status()).status).toBe('storageError');
+ expect((await h.service.refresh()).status).toBe('signedOut');
+ expect(read).toHaveBeenCalledTimes(2);expect(write).not.toHaveBeenCalled();expect(h.open).not.toHaveBeenCalled();expect(h.fetcher).not.toHaveBeenCalled();
+});
+it('keeps an unreadable vault closed on repeated retry without deleting or rewriting it',async()=>{
+ const h=await setup();vi.spyOn(h.vault,'read').mockRejectedValue(Error('synthetic denied'));const write=vi.spyOn(h.vault,'write');
+ expect((await h.service.status()).secureStorage).toBe(true);
+ expect((await h.service.refresh()).status).toBe('storageError');
+ expect(write).not.toHaveBeenCalled();expect(h.open).not.toHaveBeenCalled();expect(h.fetcher).not.toHaveBeenCalled();
+});

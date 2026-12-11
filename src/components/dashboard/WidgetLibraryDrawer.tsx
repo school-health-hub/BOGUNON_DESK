@@ -7,11 +7,12 @@ import type { WidgetLayout, WidgetType } from "../../dashboard/types";
 type WidgetLibraryDrawerProps = {
   readonly widgets: readonly WidgetLayout[];
   readonly onClose: () => void;
+  readonly embedded?: boolean;
   readonly onHide: (type: WidgetType) => void;
   readonly onRestore: (type: WidgetType) => void;
 };
 
-export function WidgetLibraryDrawer({ widgets, onClose, onHide, onRestore }: WidgetLibraryDrawerProps) {
+export function WidgetLibraryDrawer({ embedded = false, widgets, onClose, onHide, onRestore }: WidgetLibraryDrawerProps) {
   const libraryId = useId();
   const visibleTypes = new Set(widgets.filter((widget) => widget.visible).map((widget) => widget.type));
 
@@ -21,7 +22,7 @@ export function WidgetLibraryDrawer({ widgets, onClose, onHide, onRestore }: Wid
         <div>
           <strong>위젯</strong>
         </div>
-        <button type="button" aria-label="위젯 편집 닫기" onClick={onClose}><X size={16} /></button>
+        {!embedded && <button type="button" aria-label="위젯 편집 닫기" onClick={onClose}><X size={16} /></button>}
       </header>
       <p className="workspace-editor-panel__intro">필요한 위젯을 선택하세요. 꺼도 데이터와 배치는 유지됩니다.</p>
       <div className="workspace-editor-panel__body">

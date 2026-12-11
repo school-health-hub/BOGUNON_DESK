@@ -11,7 +11,7 @@ const statusText: Record<AccountState['status'], string> = {
   signedIn: '연결됨',
   expired: '로그인 기간이 끝남',
   temporaryError: '연결 상태를 확인하지 못함',
-  storageError: '이 PC의 보안 저장소를 사용할 수 없음',
+  storageError: '저장된 계정 연결을 읽지 못함',
 };
 
 function AccountReviewModal({ review, onAnswer }: { readonly review: AccountReview; readonly onAnswer: (accepted: boolean) => void }) {
@@ -118,7 +118,8 @@ export function BogunonAccount({ local, onSchoolApplied, onVerifiedSchool, compa
     <strong>BOGUNON 계정 연결</strong>
     <p role="status">{state?statusText[state.status]:'계정 확인 중'}</p>
     {state?.status==='signedIn'?<p>확인된 계정 학교가 없습니다. 아래에서 학교를 검색하세요.</p>:
-     <button type="button" disabled={busy||!state?.configured||!state.secureStorage||state.status==='signingIn'} onClick={()=>action('signIn')}>Google 계정으로 연결하기</button>}
+     <button type="button" disabled={busy||!state?.configured||!state.secureStorage||(state.status==='signingIn'||state.status==='storageError')} onClick={()=>action('signIn')}>Google 계정으로 연결하기</button>}
+    {state?.status==='storageError'&&<><p role="alert">기존 암호화 계정 파일은 유지됩니다. 같은 Windows 사용자와 기존 프로필에서 연결 상태를 다시 확인해 주세요.</p><button type="button" disabled={busy} onClick={()=>action('refresh')}>연결 상태 다시 확인</button></>}
     {state?.status==='signingIn'&&<button type="button" onClick={()=>action('cancel')}>로그인 취소</button>}
     {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
     {review&&<AccountReviewModal review={review} onAnswer={answerReview}/>}
@@ -129,6 +130,7 @@ export function BogunonAccount({ local, onSchoolApplied, onVerifiedSchool, compa
     <p className="school-profile-status" role="status"><strong>연결 상태: {state ? statusText[state.status] : '확인 중'}</strong>{state?.status === 'signingIn' && <span> 기본 브라우저에서 로그인을 마치거나 아래에서 취소하세요.</span>}</p>
     {state&&!state.configured&&<p role="alert">계정 연결에 필요한 앱 설정이 준비되지 않았습니다. 로컬 업무 도구는 계속 사용할 수 있습니다. 관리자에게 문의해 주세요.</p>}
     {state&&state.configured&&!state.secureStorage&&<p role="alert">이 PC의 보안 저장소를 사용할 수 없어 계정 연결을 시작할 수 없습니다. 로컬 자료는 유지됩니다.</p>}
+    {state?.secureStorage&&state.status==='storageError'&&<p role="alert">암호화 기능은 사용 가능하지만 저장된 계정 연결을 읽지 못했습니다. 기존 파일은 삭제하거나 초기화하지 않습니다. 같은 Windows 사용자와 기존 프로필에서 다시 확인해 주세요.</p>}
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
     {state?.user && <p>현재 계정: {state.user.displayName ?? state.user.email ?? '연결된 계정'}</p>}
     <div className="account-actions"><button type="button" disabled={busy || !state?.configured || !state.secureStorage || state.status === 'signingIn' || state.status === 'storageError'} onClick={() => action('signIn')}>{state?.status === 'signedIn' ? '다른 Google 계정으로 연결' : state?.status === 'expired' ? 'Google 계정 다시 연결하기' : 'Google 계정으로 연결하기'}</button>

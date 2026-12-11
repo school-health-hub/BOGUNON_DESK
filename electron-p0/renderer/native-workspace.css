@@ -1,0 +1,23 @@
+/* Native-framed settings: the operating system owns the window controls.
+   Actual nested confirmation/editor dialogs retain their own close control. */
+.rose-overlay.is-native-window {padding:0;background:transparent;}
+.rose-overlay.is-native-window>.rose-dialog {width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;}
+.rose-overlay.is-native-window>.rose-dialog>.rose-dialog-header {padding:14px 20px 10px;min-height:0;background:var(--rose-surface,#fffaf8);}
+.rose-overlay.is-native-window>.rose-dialog>.rose-dialog-content {min-height:0;flex:1;overflow:hidden;padding:0;}
+.settings-window-surface .rose-settings {display:grid;grid-template-columns:164px minmax(0,1fr);height:100%;min-height:0;overflow:hidden;background:#fffaf8;}
+.settings-window-surface .rose-settings>nav {min-height:0;overflow-y:auto;padding:12px 10px;gap:4px;background:#faf1f2;border:0;border-right:1px solid #ebdce1;}
+.settings-window-surface .rose-settings>nav button {min-height:38px;justify-content:flex-start;text-align:left;border:0;box-shadow:none;border-radius:10px;background:transparent;color:#69555f;font-weight:500;padding:9px 12px;}
+.settings-window-surface .rose-settings>nav button[aria-pressed="true"] {background:#efd9e1;color:#723951;font-weight:700;}
+.settings-window-surface .rose-settings>nav button:hover {background:#f3e5ea;}
+.settings-window-surface .rose-settings button:focus-visible {outline:2px solid #98516b;outline-offset:2px;}
+.settings-window-surface .rose-settings>section {min-width:0;min-height:0;overflow:auto;padding:18px 22px;overscroll-behavior:contain;}
+.settings-window-surface .workspace-editor-panel {position:static;max-width:none;width:100%;max-height:none;border:0;box-shadow:none;background:transparent;padding:0;}
+.settings-window-surface .workspace-editor-panel>header {padding:0 0 12px;border:0;background:transparent;}
+.settings-window-surface .workspace-editor-panel__body {max-height:none;overflow:visible;}
+@media(max-width:960px){.settings-window-surface .rose-settings{grid-template-columns:136px minmax(0,1fr)}.settings-window-surface .rose-settings>section{padding:14px 16px}}
+
+.td2-workspace.is-native-workspace{border:0;border-radius:0;box-shadow:none;min-height:100%;}
+.is-native-workspace .td2-workspace-header{padding:14px 20px;box-shadow:none;}
+.is-native-workspace .td2-heading-meta:empty{display:none;}
+.native-tool-backdrop{padding:0;background:transparent;}
+.native-tool-backdrop>.purchase-helper-panel,.native-tool-backdrop>.record-helper-panel{width:100%;max-width:none;height:100%;max-height:none;border:0;border-radius:0;box-shadow:none;}

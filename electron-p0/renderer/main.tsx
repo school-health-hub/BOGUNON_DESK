@@ -21,3 +21,5 @@ document.body.classList.add('electron-soft-rose');
 document.body.classList.add('design-07-candidate');
 import { P0App } from './P0App';
 createRoot(document.getElementById('root')!).render(<React.StrictMode><P0App /></React.StrictMode>);
+
+import './native-workspace.css';

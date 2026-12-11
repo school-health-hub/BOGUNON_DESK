@@ -1,3 +1,4 @@
+import {useNativeWorkspace} from './NativeWorkspaceContext';
 import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { BrandLogo } from "../../branding/BrandLogo";
@@ -24,14 +25,15 @@ export function WorkspaceHeader({
   backDisabled = false,
   actions,
 }: WorkspaceHeaderProps) {
+  const native=useNativeWorkspace();
   return (
     <header className={`td2-workspace-header ${className}`.trim()}>
       <div className="td2-heading">
         <div className="td2-heading-meta">
-          <button type="button" className="td2-back" disabled={backDisabled} onClick={onBack}>
+          {!native&&<button type="button" className="td2-back" disabled={backDisabled} onClick={onBack}>
             <ArrowLeft size={16} aria-hidden="true" />
             보건 업무로
-          </button>
+          </button>}
           {context ? <span className="td2-context">{context}</span> : null}
         </div>
         <div className="td2-heading-identity">

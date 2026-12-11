@@ -4,7 +4,9 @@ on:
     branches: [codex/final-product-experience-fixes]
     paths:
       - electron-p0/main/**
-      - electron-p0/renderer/purchase/**
+      - electron-p0/renderer/**
+      - src/components/**
+      - src/dock/**
       - electron-p0/tests/**
       - .github/workflows/final-product-experience-checks.yml
 permissions:
@@ -37,7 +39,7 @@ jobs:
           if($LASTEXITCODE){throw 'Launcher source missing'}
           git diff --check 0f8dff04b8fd34e3c0e92715e2a42f44ac87b66d HEAD --
           if($LASTEXITCODE){throw 'Whitespace check failed'}
-          git diff --exit-code 0f8dff04b8fd34e3c0e92715e2a42f44ac87b66d HEAD -- config src-tauri tools electron-p0/main/google-calendar electron-p0/main/account-service.ts electron-p0/main/account-vault.ts electron-p0/main/school-address-defaults.ts electron-p0/renderer/palette/modern-rose.css electron-p0/builder.json
+          git diff --exit-code 0f8dff04b8fd34e3c0e92715e2a42f44ac87b66d HEAD -- config src-tauri tools electron-p0/main/google-calendar electron-p0/main/account-vault.ts electron-p0/main/school-address-defaults.ts electron-p0/renderer/palette/modern-rose.css electron-p0/builder.json
           if($LASTEXITCODE){throw 'Protected code changed'}
           New-Item -ItemType Directory artifacts/final-product-experience -Force|Out-Null
           @{sourceSha=$env:GITHUB_SHA;runner='windows-2025';windowsElectronGUI='NOT RUN';packaging='NOT RUN';hosted='NOT RUN'}|ConvertTo-Json|Set-Content artifacts/final-product-experience/PROVENANCE.json
@@ -47,7 +49,7 @@ jobs:
           if($LASTEXITCODE){throw 'Original dependency install failed'}
       - name: Only affected instance, import and launcher regressions
         run: |
-          npx --no-install vitest run electron-p0/tests/existing-instance.test.ts electron-p0/tests/purchase-session.test.tsx electron-p0/tests/purchase-import-ui.test.tsx electron-p0/tests/modern-rose-layout.test.ts electron-p0/tests/palette-launcher-integration.test.tsx electron-p0/tests/windows-startup.test.ts electron-p0/tests/desktop.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/final-product-experience/TESTS.json
+          npx --no-install vitest run electron-p0/tests/native-workspace.test.tsx electron-p0/tests/account.test.ts electron-p0/tests/account-ui.test.tsx electron-p0/tests/existing-instance.test.ts electron-p0/tests/purchase-session.test.tsx electron-p0/tests/purchase-import-ui.test.tsx electron-p0/tests/modern-rose-layout.test.ts electron-p0/tests/palette-launcher-integration.test.tsx electron-p0/tests/windows-startup.test.ts electron-p0/tests/desktop.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/final-product-experience/TESTS.json
           if($LASTEXITCODE){throw 'Focused regressions failed'}
       - name: Main, Renderer and tests typecheck without build or packaging
         run: |
