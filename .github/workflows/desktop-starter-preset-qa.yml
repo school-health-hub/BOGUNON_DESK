@@ -8,7 +8,7 @@ permissions:
   actions: read
 concurrency:
   group: workspace-account-callback
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   windows-package:
     runs-on: windows-2025
