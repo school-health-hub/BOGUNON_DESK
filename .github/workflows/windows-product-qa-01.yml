@@ -606,6 +606,7 @@ jobs:
           npx electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
           if($LASTEXITCODE -ne 0){throw 'Product packaging failed'}
       - name: Verify ASAR private input and record sanitized checksums
+        id: candidate_record
         run: |
           node ../qa/scripts/qa/google-oauth-product-final-01.mjs verify . $env:BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG "$env:GOOGLE_PRODUCT_ROOT/export/PRODUCT-CONFIG-RESULT.json"
           if($LASTEXITCODE -ne 0){throw 'ASAR product binding failed'}
@@ -630,9 +631,11 @@ jobs:
           $records|ConvertTo-Json -Compress|Write-Host
           $records|ForEach-Object{$_.sha256+'  '+$_.file}|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/SHA256SUMS.txt"
           Compress-Archive -Path $files.FullName -DestinationPath "$env:GOOGLE_PRODUCT_ROOT/private/candidates.zip"
+          "ready=true" >> $env:GITHUB_OUTPUT
       - name: Inspect both real embedded payloads without installation or GUI replay
         if: contains(github.event.head_commit.message, '[modern-rose-package-only]')
         run: |
+          @{status='NOT VERIFIED';sourceSha=$env:PRODUCT_SOURCE_SHA;reason='Independent embedded payload inspection pending; do not execute until final PASS'}|ConvertTo-Json|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/MODERN-ROSE-PACKAGE.json"
           foreach($kind in @('PORTABLE','NSIS')){
             $file=@(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe'|Where-Object {if($kind -eq 'NSIS'){$_.Name -like '*Setup*'}else{$_.Name -notlike '*Setup*'}})
             if($file.Count -ne 1){throw 'Candidate kind ambiguous'}
@@ -654,6 +657,8 @@ jobs:
           $signatures|ConvertTo-Json|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/AUTHENTICODE.json"
           $signatures|ConvertTo-Json -Compress|Write-Host
       - name: Encrypt private candidates and verify decryption in memory
+        id: candidate_seal
+        if: always() && steps.candidate_record.outputs.ready == 'true'
         env:
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
         run: |
@@ -661,6 +666,7 @@ jobs:
           if($LASTEXITCODE -ne 0){throw 'Private candidate encryption failed; no executable upload'}
           (Get-FileHash "$env:GOOGLE_PRODUCT_ROOT/export/candidates.zip.bogc").Hash+'  candidates.zip.bogc'|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/ENCRYPTED-SHA256SUMS.txt"
       - name: Export encrypted candidates and sanitized summaries only
+        if: always() && steps.candidate_seal.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: google-oauth-product-private-${{ github.run_id }}

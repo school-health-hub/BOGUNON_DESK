@@ -1,7 +1,7 @@
 // Packaging inspection only. No app execution, accounts, or profile access.
 import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {join,resolve} from 'node:path';
+import {join,resolve,normalize} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {extractFile,listPackage} from '@electron/asar';
 const fail=label=>{throw Error('Modern Rose package boundary: '+label+' (configuration values withheld)');};
@@ -17,7 +17,7 @@ for(const kind of ['PORTABLE','NSIS']){
  const asar=process.env['MRC_'+kind+'_ASAR'];check(!!asar,'embedded ASAR location');
  check(digest(await readFile(asar))===digest(await readFile(staged)),'embedded ASAR parity');
  const entries=listPackage(asar).map(p=>p.replaceAll('\\','/').replace(/^\//,''));
- const get=p=>extractFile(asar,p);
+ const get=p=>extractFile(asar,normalize(p));
  const meta=JSON.parse(get('build-meta.json').toString()),pkg=JSON.parse(get('package.json').toString());
  check(meta.sourceSha===source&&meta.dirty===false&&pkg.version==='2.0.0-beta.16','source/version/clean');
  check(entries.filter(p=>p==='google-calendar-product-oauth.json').length===1&&!entries.includes('google-calendar-oauth.json'),'OAuth product/QA boundary');
