@@ -27,3 +27,9 @@ body.electron-soft-rose .rose-overlay.settings-window-surface .rose-settings {ga
 body.electron-soft-rose .rose-overlay.settings-window-surface .rose-settings>nav {display:flex;flex-direction:column;flex-wrap:nowrap;}
 body.electron-soft-rose .rose-overlay.settings-window-surface .rose-settings>nav button {white-space:nowrap;word-break:keep-all;overflow-wrap:normal;}
 .rose-overlay.is-native-window:not(.settings-window-surface)>.rose-dialog>.rose-dialog-content {padding:16px 20px;overflow:auto;}
+
+/* An import/editor toolbar can exceed a short window. Keep one vertical
+   panel scroll instead of flex-shrinking the editable table to zero height. */
+body.electron-soft-rose .purchase-helper-panel {display:block;overflow-y:auto;}
+body.electron-soft-rose .purchase-helper-panel.has-items .purchase-helper-table-wrap {flex:none;min-height:200px;overflow-x:auto;}
+body.electron-soft-rose .purchase-helper-dropzone {cursor:default;white-space:normal;padding:10px;text-align:center;}

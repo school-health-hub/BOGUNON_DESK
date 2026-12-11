@@ -51,3 +51,13 @@ it('shows actual picker/OCR boundaries without the obsolete unsupported import t
  expect(screen.getByRole('button',{name:'CSV 가져오기'})).toBeTruthy();
  expect(screen.getByRole('button',{name:'품목 추가'})).toBeTruthy();
 });
+
+it('uses the full import guide only for an empty list and preserves the editable item table',()=>{
+ vi.stubGlobal('electronWork',{purchase:{cancelCsv:async()=>({ok:true,data:null})}});render(<PurchaseSession open onClose={vi.fn()}/>);
+ expect(screen.getByRole('region',{name:'파일 가져오기 안내'})).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'품목 추가'}));
+ expect(screen.queryByRole('region',{name:'파일 가져오기 안내'})).toBeNull();
+ edit('1행 품명','합성 검수 품목');expect((screen.getByLabelText('1행 품명') as HTMLInputElement).value).toBe('합성 검수 품목');
+ expect(document.querySelector('.purchase-helper-panel.has-items')).toBeTruthy();
+ fireEvent.click(screen.getByLabelText('1행 삭제'));expect(screen.getByRole('region',{name:'파일 가져오기 안내'})).toBeTruthy();
+});

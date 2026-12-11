@@ -16,7 +16,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.
 const browser=await chromium.launch({channel:'chrome',headless:true});
 
 const result={classification:'ACTUAL BUILT PRODUCT REACT RENDERER / SYNTHETIC PRELOAD / CLOUD CHROME — NOT WINDOWS ELECTRON',source:process.env.MRC_SOURCE,baseline:process.env.QA_PHASE==='before',checks:[],runtimeErrors:[],files:[],windowsNative:'NOT RUN',serverAuth:'NOT RUN'};
-if(process.env.MRC_REUSE_RESULT){const previous=JSON.parse(await readFile(join(out,'RESULT.json'),'utf8'));result.checks=previous.checks.map(c=>({...c,evidenceSource:previous.source,inherited:true}));result.files=[...previous.files];result.reusedFrom={source:previous.source,controller:'9c1224b478380d1fdd87fb9516abdbad65911947',reason:'unchanged presentation; affected settings and previously incomplete screens recaptured'};}
+if(process.env.MRC_REUSE_RESULT){const previous=JSON.parse(await readFile(join(out,'RESULT.json'),'utf8'));result.checks=previous.checks.map(c=>({...c,evidenceSource:c.evidenceSource??previous.source,inherited:true}));result.files=[...previous.files];result.reusedFrom={source:previous.source,controller:'89d92623393735fa9c521c45019867ce816904d2',reason:'unchanged presentation; purchase guide/table correction only; all other screen evidence sources retained'};}
 const contexts=[];let activePage;
 async function fixture(width,height,state){
  const base=layouts.createDefaultDashboardLayout(),seed=domain.reconcileDesktopProfiles({version:2,mode:'palette',profiles:{},dockProfileKey:null},[{id:1,label:'Cloud QA',primary:true,workArea:{x:0,y:0,width,height},scaleFactor:1}],base,'2026-12-14T00:41:26.000Z');
@@ -159,7 +159,7 @@ async function shot(page,name,detail){
  result.checks=result.checks.filter(c=>c.name!==name);result.checks.push({name,status:'CAPTURED—VISUAL REVIEW REQUIRED',evidenceSource:result.source,detail,...quality});if(!result.files.includes(name+'.png'))result.files.push(name+'.png');
 }
 async function scene(name,width,height,action,{state='populated',palette=false}={}){
- if(process.env.MRC_REUSE_RESULT&&!/^(settings-|tool-(official-document|finance|work-folder)|official-long|record-|purchase-filled|memo-popup)/.test(name))return;
+ if(process.env.MRC_REUSE_RESULT&&!/^(tool-purchase-helper|purchase-filled)/.test(name))return;
  let page;try{page=await open(width,height,state,palette);if(action)await action(page);await page.locator('body').evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await shot(page,name,{width,height,state});}
  catch(e){result.checks=result.checks.filter(c=>c.name!==name);result.checks.push({name,status:'NOT RUN',reason:String(e).slice(0,350)});const failed=page??activePage;if(failed&&!failed.isClosed()){await failed.screenshot({path:join(out,'BLOCKED-'+name+'.png')}).catch(()=>{});console.log('QA_SYNTHETIC_DIAGNOSTIC '+(await failed.locator('body').innerText()).slice(0,800));}}
  finally{if(page)await page.context().close();else if(activePage&&!activePage.isClosed())await activePage.context().close();console.log(JSON.stringify(result.checks.at(-1)));}
@@ -184,7 +184,7 @@ try{
 
 
  await scene('record-populated',900,680,async p=>{await tool('record-helper')(p);await p.getByRole('button',{name:'활동보고서 파일 추가',exact:true}).click();await p.getByText('12개 보고서',{exact:true}).waitFor();await p.getByLabel('교사 메모/관찰 내용').fill('합성 관찰 기록입니다.\n'.repeat(30));});
- await scene('purchase-filled',900,680,async p=>{await tool('purchase-helper')(p);await p.getByRole('button',{name:'품목 추가',exact:true}).click();});
+ await scene('purchase-filled',900,680,async p=>{await tool('purchase-helper')(p);await p.getByRole('button',{name:'품목 추가',exact:true}).click();const input=p.getByLabel('1행 품명',{exact:true});await input.scrollIntoViewIfNeeded();await input.fill('합성 검수 소모품');await input.press('Enter');await expect(input).toBeInViewport();expect(await p.getByRole('region',{name:'파일 가져오기 안내'}).count()).toBe(0);const box=await input.boundingBox();expect(box.height).toBeGreaterThan(20);});
  await scene('memo-popup',900,680,async p=>{await p.locator('.dock [data-dock-item="quick-memo"]').click();await p.locator('.quick-memo-surface').waitFor();});
 
  await scene('settings-storage-read-error',900,680,async p=>{await p.waitForFunction(()=>!!window.__qa);await p.evaluate(()=>window.__qa.settings());await p.getByRole('navigation',{name:'설정 카테고리'}).getByRole('button',{name:'학교 프로필',exact:true}).click();await p.getByText('계정 보안 정보를 확인하지 못함',{exact:false}).first().waitFor();},{state:'error'});

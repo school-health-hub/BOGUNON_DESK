@@ -34,10 +34,10 @@ jobs:
           if($LASTEXITCODE){throw 'Capture syntax'}
           npm ci
           if($LASTEXITCODE){throw 'Original locked dependencies failed'}
-      - name: Focused native close regression and final Renderer types
+      - name: Purchase guide/table regression and final Renderer types
         run: |
-          npx --no-install vitest run electron-p0/tests/native-workspace.test.tsx electron-p0/tests/record-helper-ui.test.tsx electron-p0/tests/account-ui.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/final-native-checks.json
-          if($LASTEXITCODE){throw 'Native close or account UI regression'}
+          npx --no-install vitest run electron-p0/tests/purchase-session.test.tsx electron-p0/tests/purchase-import-ui.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/final-native-checks.json
+          if($LASTEXITCODE){throw 'Purchase guide/table regression'}
           npx --no-install tsc --noEmit -p electron-p0/tsconfig.renderer.json
           if($LASTEXITCODE){throw 'Renderer types'}
           npx --no-install tsc --noEmit -p electron-p0/tsconfig.tests.json
@@ -50,8 +50,8 @@ jobs:
           if($LASTEXITCODE){throw 'Final Renderer build failed'}
           $env:REVIEW_ROOT=Join-Path $env:GITHUB_WORKSPACE 'artifacts/product-experience'
           New-Item -ItemType Directory $env:REVIEW_ROOT -Force|Out-Null
-          Copy-Item docs/qa/final-product-experience/9c1224b478380d1fdd87fb9516abdbad65911947/before $env:REVIEW_ROOT -Recurse
-          Copy-Item docs/qa/final-product-experience/9c1224b478380d1fdd87fb9516abdbad65911947/after $env:REVIEW_ROOT -Recurse
+          Copy-Item docs/qa/final-product-experience/89d92623393735fa9c521c45019867ce816904d2/before $env:REVIEW_ROOT -Recurse
+          Copy-Item docs/qa/final-product-experience/89d92623393735fa9c521c45019867ce816904d2/after $env:REVIEW_ROOT -Recurse
           $env:QA_PHASE='after'
           $env:MRC_REUSE_RESULT='1'
           $env:MRC_EVIDENCE=Join-Path $env:REVIEW_ROOT 'after'
