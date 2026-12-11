@@ -32,7 +32,7 @@ it('wires the single native shortcut end-to-end and prevents the initial-setup s
  expect(read('electron-p0/palette-protocol.ts')).toContain("PaletteToolId='school-health-room'|");
  expect(read('electron-p0/main/desktop-surface-controller.ts')).toContain("paletteTools:readonly PaletteToolId[]=['school-health-room',");
  expect(read('electron-p0/preload/palette-preload.cts')).toContain("call<void>('p0:palette:open-tool',tool)");
- expect(read('electron-p0/renderer/palette/PaletteApp.tsx')).toContain("([['school-health-room','우리 보건실'],");
+ const palette=read('electron-p0/renderer/palette/PaletteApp.tsx');expect(palette).toContain("openTool('school-health-room')");expect(palette.indexOf('우리 보건실 열기')).toBeLessThan(palette.indexOf('일정 관리 열기'));
  const source=read('electron-p0/renderer/P0App.tsx');
  expect(source).toContain("suspended={workspaceOpen||");expect(source).not.toContain('<div inert={workspaceOpen}');
  expect(source).toContain("paletteTool==='school-health-room'?workspaceOpen:");
