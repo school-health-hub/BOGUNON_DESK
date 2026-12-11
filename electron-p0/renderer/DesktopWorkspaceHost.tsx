@@ -41,7 +41,7 @@ function Connected({api,web,onClose}:{api:DesktopWorkspaceApi;web?:WorkspaceWebA
  const allowed=(id:Tab)=>role!=='HEALTH_ASSISTANT'||!selected||!status?.access?.capabilities.some(c=>c.school===selected)||id==='home'||id==='instructor'||(['events','tasks','notes'].includes(id)&&!!status.access.capabilities.find(c=>c.school===selected)?.allow.includes(id==='notes'?'handovers':id));
  const act=async(work:()=>Promise<unknown>)=>{if(pending.current)return;pending.current=true;setBusy(true);setMessage('');try{await work();}catch{setMessage('연결 또는 처리 결과를 확인하지 못했습니다. 다시 저장하기 전에 최신 자료를 조회해 주세요.');}finally{pending.current=false;if(live.current)setBusy(false);}};
  const account=()=>void act(async()=>{if(!web)throw Error();const r=await web.open('account');if(!r.opened)throw Error();});
- const attempted=useRef<string>();
+ const attempted=useRef<string|undefined>(undefined);
  const selectionKey=preferenceKey(status?.connected?status.userId:undefined);
  const chooseSchool=async(school:string)=>{setTab('home');await store.command('select',{school});if(selectionKey&&store.snapshot().selected===school&&store.snapshot().workspace.phase==='approved'){try{localStorage.setItem(selectionKey,school);}catch{/* A preference failure must not block server-authorized school access. */}}};
  useEffect(()=>{

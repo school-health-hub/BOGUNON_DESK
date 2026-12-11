@@ -60,3 +60,14 @@ it('keeps failures distinct from zero and filters assistant menu via existing ca
  expect(screen.getAllByText('조회 확인 필요').length).toBeGreaterThan(0);
  expect(screen.queryByText('0건')).toBeNull();
 });
+
+it('hides denied assistant capabilities without exposing their home cards',async()=>{
+ const {api}=fixture();const baseState=api.school.selectSchool;
+ api.status=async()=>({connected:true,configured:true,userId:'assistant',accountStatus:'signedIn',access:{schools:[],capabilities:[{school:'a',allow:['events']}]}});
+ api.school.selectSchool=async(i:any)=>{const s=await baseState(i);s.workspace.context.role='HEALTH_ASSISTANT';return s;};
+ render(<DesktopWorkspaceHost api={api} onClose={()=>{}}/>);
+ await waitFor(()=>expect(screen.getByRole('navigation',{name:'학교 공동 업무 메뉴'})).toBeTruthy());
+ const nav=screen.getByRole('navigation',{name:'학교 공동 업무 메뉴'});
+ expect(nav.textContent).toContain('공유 일정');expect(nav.textContent).not.toContain('공동 업무');expect(nav.textContent).not.toContain('인수인계');expect(nav.textContent).not.toContain('물품 관리');
+ expect(screen.queryByText('내 담당 공동 업무')).toBeNull();
+});
