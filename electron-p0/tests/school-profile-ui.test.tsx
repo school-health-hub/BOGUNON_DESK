@@ -18,8 +18,31 @@ async function setup(existing=true){
  return {root,store,admin,schoolApi,fetcher,openExternal,pick,copy,network,cleanup:async()=>{cleanup();handlers.dispose();adminHandlers.dispose();await store.flush();await admin.flush();await excel.flush();await rm(root,{recursive:true,force:true});}};
 }
 async function findSchool(scope:ReturnType<typeof within>){fireEvent.change(scope.getByLabelText('학교명'),{target:{value:'합성'}});fireEvent.click(scope.getByRole('button',{name:'NEIS 학교 검색'}));await scope.findByRole('button',{name:'학교 선택 · 합성중학교'});}
-it('connects initial setup to explicit NEIS selection and the shared launcher profile, without fake BOGUNON auth',async()=>{
- const h=await setup(false);try{render(<SchoolProfileProvider><SchoolInitialSetup/><SchoolLauncherProfile onConfigure={()=>{}}/></SchoolProfileProvider>);const dialog=await screen.findByRole('dialog',{name:'학교 초기 설정'}),scope=within(dialog);expect(scope.getByText(/이 PC에서 사용할 학교 정보를 설정합니다/)).toBeTruthy();await findSchool(scope);expect((await h.store.load()).document.school).toBeNull();fireEvent.click(scope.getByRole('button',{name:'학교 선택 · 합성중학교'}));await scope.findByRole('button',{name:'학교 설정 마치기'});expect((await h.store.load()).document.school).toEqual(second);await scope.findByText('초기값: https://goe.neis.go.kr');const neisChoice=scope.getByLabelText('나이스 초기 주소 적용 선택') as HTMLInputElement;expect(neisChoice.checked).toBe(false);fireEvent.click(neisChoice);fireEvent.click(scope.getByRole('button',{name:'선택한 초기 주소 확인 후 적용'}));await scope.findByText('선택한 주소 저장을 완료했습니다. 학교·다른 환경·복무 초안·Excel 데이터는 유지했습니다.');expect((await h.admin.load()).document.systems.neis).toBe('https://goe.neis.go.kr/');expect((await h.admin.load()).document.systems.portal).toBe('https://school.synthetic.eduptl.kr/');fireEvent.click(scope.getByRole('button',{name:'학교 설정 마치기'}));await waitFor(()=>expect(screen.queryByRole('dialog')).toBeNull());expect(within(screen.getByRole('region',{name:'행정 런처 학교 프로필'})).getByText(second.schoolName)).toBeTruthy();expect(h.network).not.toHaveBeenCalled();
+it('connects initial NEIS selection and explicit shortcut completion to the shared launcher address review',async()=>{
+ const h=await setup(false);
+ try{
+  render(<SchoolProfileProvider><SchoolInitialSetup/><SchoolLauncherProfile onConfigure={()=>{}}/></SchoolProfileProvider>);
+  const scope=within(await screen.findByRole('dialog',{name:'학교 초기 설정'}));
+  expect(scope.getByLabelText('학교명')).toBeTruthy();
+  await findSchool(scope);
+  expect((await h.store.load()).document.school).toBeNull();
+  fireEvent.click(scope.getByRole('button',{name:'학교 선택 · 합성중학교'}));
+  await scope.findByRole('button',{name:'설정 완료'});
+  expect((await h.store.load()).document.school).toEqual(second);
+  // Address review belongs to the launcher/settings, not the compact initial setup.
+  const launcher=within(screen.getByRole('region',{name:'행정 런처 학교 프로필'}));
+  await launcher.findByText('초기값: https://goe.neis.go.kr');
+  const neisChoice=launcher.getByLabelText('나이스 초기 주소 적용 선택') as HTMLInputElement;
+  expect(neisChoice.checked).toBe(false);
+  fireEvent.click(neisChoice);
+  fireEvent.click(launcher.getByRole('button',{name:'선택한 초기 주소 확인 후 적용'}));
+  await launcher.findByText('선택한 주소 저장을 완료했습니다. 학교·다른 환경·복무 초안·Excel 데이터는 유지했습니다.');
+  expect((await h.admin.load()).document.systems.neis).toBe('https://goe.neis.go.kr/');
+  expect((await h.admin.load()).document.systems.portal).toBe('https://school.synthetic.eduptl.kr/');
+  fireEvent.click(scope.getByRole('button',{name:'설정 완료'}));
+  await waitFor(()=>expect(screen.queryByRole('dialog',{name:'학교 초기 설정'})).toBeNull());
+  expect(launcher.getByText(second.schoolName)).toBeTruthy();
+  expect(h.network).not.toHaveBeenCalled();
  }finally{await h.cleanup();}
 });
 it('keeps original addresses, unsaved leave/URL text and real Excel review while the common school changes',async()=>{
