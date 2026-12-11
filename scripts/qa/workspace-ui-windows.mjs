@@ -45,10 +45,11 @@ try{
   const back=shared.getByRole('button',{name:'보건 업무로',exact:true});
   await expect(back).toBeFocused();
   const connect=shared.getByRole('button',{name:'기존 BOGUNON 계정 연결',exact:true});await expect(connect).toBeEnabled();
-  await connect.click();await expect.poll(()=>app.evaluate(()=>globalThis.__workspaceUi.signIn)).toBe(1);
+  await connect.click();await expect.poll(()=>app.evaluate(()=>globalThis.__workspaceUi.signIn)).toBe(1);await expect(connect).toBeEnabled();
+  await page.keyboard.press('Shift+Tab');
   for(let n=0;n<20&&!await connect.evaluate(el=>el===document.activeElement);n++)await page.keyboard.press('Tab');
   await expect(connect).toBeFocused();await page.keyboard.press('Enter');
-  await expect.poll(()=>app.evaluate(()=>globalThis.__workspaceUi.signIn)).toBe(2);record('Mouse and Tab/Enter reach account connection through existing preload/IPC; Auth safely stubbed');
+  await expect.poll(()=>app.evaluate(()=>globalThis.__workspaceUi.signIn)).toBe(2);await expect(connect).toBeEnabled();record('Mouse and Tab/Enter reach account connection through existing preload/IPC; Auth safely stubbed');
   for(const [width,height]of [[1280,800],[900,680]]){
    const w=await app.browserWindow(page);await w.evaluate((w,b)=>{w.unmaximize();w.setBounds({x:0,y:0,...b});},{width,height});
    await expect(back).toBeVisible();await screenshot(width+'x'+height);
