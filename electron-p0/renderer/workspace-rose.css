@@ -103,3 +103,6 @@
 .school-instructor-overview>.school-bento-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 .school-planning .school-bento-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1050px){.school-planning .school-bento-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Long planning tables scroll with the page, never in a second vertical viewport. */
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .desk-workspace-extra-scroll{max-height:none;overflow-y:visible}

@@ -17,7 +17,8 @@ export function connectionPresentation(status?:DesktopConnectionStatus,busy=fals
  if(!status||busy)return {kind:'checking',label:'연결 상태 확인 중',detail:'저장된 계정 연결 상태를 확인하고 있습니다.'};
  if(status.accountStatus==='expired')return {kind:'expired',label:'세션이 만료되었습니다',detail:'다시 연결해 주세요. 이 PC의 개인 자료는 유지됩니다.'};
  if(status.accountStatus==='signedIn')return {kind:'attention',label:'계정 연결됨 · 학교 연결 확인 필요',detail:'로그인은 완료됐습니다. 연결 다시 확인으로 학교 서비스 상태를 확인해 주세요.'};
- if(message||['temporaryError','storageError'].includes(status.accountStatus)||status.mode==='unavailable')return {kind:'error',label:'계정 연결을 확인하지 못했습니다',detail:message||status.message||'연결 상태를 확인한 뒤 다시 시도해 주세요.'};
+ if(status.accountStatus==='storageError')return {kind:'error',label:'계정 보안 저장소 확인 필요',detail:'저장된 계정 정보를 확인하지 못했습니다. 기존 암호화 파일과 개인 자료는 초기화하지 않습니다.'};
+ if(message||['temporaryError'].includes(status.accountStatus)||status.mode==='unavailable')return {kind:'error',label:'계정 연결을 확인하지 못했습니다',detail:message||status.message||'연결 상태를 확인한 뒤 다시 시도해 주세요.'};
  if(!status.configured)return {kind:'attention',label:'계정 연결 설정 확인 필요',detail:status.message||'앱의 계정 연결 설정을 확인해 주세요.'};
  return {kind:'idle',label:'계정 연결 전',detail:'기존 BOGUNON 계정으로 시작할 수 있습니다.'};
 }

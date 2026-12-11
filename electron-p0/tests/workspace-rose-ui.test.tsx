@@ -15,7 +15,7 @@ it('keeps eight previews inert and delegates only explicit existing actions',()=
  render(<WorkspaceConnectionCard status={status('signedOut')} busy={false} message="" onConnect={connect} onRefresh={refresh} onAccount={account} canOpenWeb/>);
  expect(screen.getAllByRole('article')).toHaveLength(8);expect(screen.queryByRole('navigation')).toBeNull();
  expect(screen.queryByRole('button',{name:'공동 업무'})).toBeNull();
- fireEvent.click(screen.getByRole('button',{name:'BOGUNON 계정 연결',exact:true}));expect(connect).toHaveBeenCalledOnce();
+ fireEvent.click(screen.getByRole('button',{name:'BOGUNON 계정 연결'}));expect(connect).toHaveBeenCalledOnce();
  fireEvent.click(screen.getByRole('button',{name:'연결 다시 확인'}));expect(refresh).toHaveBeenCalledOnce();
 });
 it('does not reconnect an already signed-in account or enable actions during sign-in',()=>{
@@ -23,7 +23,7 @@ it('does not reconnect an already signed-in account or enable actions during sig
  const view=render(<WorkspaceConnectionCard {...props} status={status('signingIn')}/>);
  expect((screen.getByRole('button',{name:'BOGUNON 계정 연결 중'}) as HTMLButtonElement).disabled).toBe(true);
  view.rerender(<WorkspaceConnectionCard {...props} status={status('signedIn')}/>);
- expect(screen.getByText('계정 연결됨 · 학교 연결 확인 필요')).toBeTruthy();expect((screen.getByRole('button',{name:'BOGUNON 계정 연결',exact:true}) as HTMLButtonElement).disabled).toBe(true);
+ expect(screen.getByText('계정 연결됨 · 학교 연결 확인 필요')).toBeTruthy();expect((screen.getByRole('button',{name:'BOGUNON 계정 연결'}) as HTMLButtonElement).disabled).toBe(true);
 });
 it('shows actual hours beyond the limit, bounds only the visual bar and handles no limit',()=>{
  const v=render(<HoursProgress label="월별 근무시간" hours={12.5} limit={10}/>);
