@@ -1,12 +1,12 @@
 /* Scoped to the desktop school workspace: personal tools and generic modals are unchanged. */
 .school-workspace-surface>.rose-dialog>.rose-dialog-content{overflow:hidden;display:flex;min-height:0}
 .school-workspace-surface .td2-workspace[data-workspace=school],.school-workspace-surface .td2-workspace[data-workspace=school-desktop-api]{height:100%;min-height:0;width:100%}
-.desk-school-mint{--mint:#267d6b;--mint-dark:#205c52;background:linear-gradient(145deg,#f2faf7,#fcfaf9 75%);border-radius:18px;overflow:hidden;color:#304741;font-size:14px}
-.desk-school-mint button,.desk-school-mint select{font:inherit}
-.desk-school-mint button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #c7dcd4;border-radius:11px;background:#fffdfd;color:#36574e;padding:9px 12px;cursor:pointer;line-height:1.35}
-.desk-school-mint button:hover{background:#eef8f3;border-color:#78ac99}
-.desk-school-mint button:focus-visible,.desk-school-mint select:focus-visible{outline:3px solid #449d89;outline-offset:2px}
-.desk-school-mint button:disabled{opacity:.55;cursor:wait}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint{--mint:#267d6b;--mint-dark:#205c52;background:linear-gradient(145deg,#f2faf7,#fcfaf9 75%);border-radius:18px;overflow:hidden;color:#304741;font-size:14px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint button,.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint select{font:inherit}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #c7dcd4;border-radius:11px;background:#fffdfd;color:#36574e;padding:9px 12px;cursor:pointer;line-height:1.35}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint button:hover{background:#eef8f3;border-color:#78ac99}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint button:focus-visible,.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint select:focus-visible{outline:3px solid #449d89;outline-offset:2px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint button:disabled{opacity:.55;cursor:wait}
 .mint-header{display:flex;align-items:center;gap:20px;padding:18px 22px;flex-shrink:0}
 .mint-brand{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:15px;color:#344852}
 .mint-brand>span{background:white;box-shadow:0 2px 10px #234b3c12;border-radius:8px;padding:3px 8px;color:#35ab87;font-weight:800;font-size:24px}
@@ -24,10 +24,10 @@
 .mint-connection{display:flex;align-items:center;gap:4px;background:#e8f6ed;border-radius:20px;padding:5px 8px}
 .mint-school-actions{display:flex;gap:6px}
 .mint-nav{display:flex;flex-shrink:0;gap:4px;padding:6px;margin:0 20px 12px;border:1px solid #d6e9de;background:#ffffffb8;border-radius:15px}
-.desk-school-mint .mint-nav button{flex:1;border-color:transparent;background:transparent;padding:10px 6px;white-space:normal;font-size:13px;font-weight:650;min-width:0}
-.desk-school-mint .mint-nav button[aria-pressed=true]{background:#2d8974;color:white;box-shadow:0 4px 9px #247a6420}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint .mint-nav button{flex:1;border-color:transparent;background:transparent;padding:10px 6px;white-space:normal;font-size:13px;font-weight:650;min-width:0}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint .mint-nav button[aria-pressed=true]{background:#2d8974;color:white;box-shadow:0 4px 9px #247a6420}
 .mint-nav button svg{flex-shrink:0}
-.desk-school-mint .mint-content{padding:4px 20px 14px;scrollbar-gutter:stable;overscroll-behavior:contain}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint .mint-content{padding:4px 20px 14px;scrollbar-gutter:stable;overscroll-behavior:contain}
 .mint-home{display:flex;flex-direction:column;gap:16px;min-width:0}
 .mint-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .mint-section-heading h2{font-size:22px;margin:3px 0 4px;letter-spacing:-.5px}
@@ -35,7 +35,7 @@
 .mint-section-heading p,.mint-section-heading>span{font-size:12px;color:#708078;margin:0}
 .mint-eyebrow{font-size:10px;letter-spacing:1.7px;color:var(--mint)}
 .mint-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.desk-school-mint .mint-metric{background:#fffeff;border:1px solid #d9e8e1;box-shadow:0 5px 14px #254c3e06;min-height:116px;padding:15px 12px;justify-content:flex-start;gap:10px;text-align:left;border-radius:18px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint .mint-metric{background:#fffeff;border:1px solid #d9e8e1;box-shadow:0 5px 14px #254c3e06;min-height:116px;padding:15px 12px;justify-content:flex-start;gap:10px;text-align:left;border-radius:18px}
 .mint-metric>svg{margin-left:auto;flex-shrink:0;color:#81948c}
 .mint-metric-icon{display:flex;align-items:center;justify-content:center;width:42px;height:45px;border-radius:15px;background:#eaf7f0;color:var(--mint);flex-shrink:0}
 .mint-icon-notes{background:#fff0f2;color:#d9788a}
@@ -48,17 +48,22 @@
 .mint-latest-grid article{min-width:0;background:#f5faf7;border-radius:12px;padding:12px}
 .mint-latest-grid header{display:flex;align-items:center;gap:7px;color:var(--mint)}
 .mint-latest-grid h4{font-size:14px;margin:0;flex:1}
-.desk-school-mint .mint-latest-grid header button{font-size:11px;padding:4px 6px;border:0;background:transparent;flex-shrink:0}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint .mint-latest-grid header button{font-size:11px;padding:4px 6px;border:0;background:transparent;flex-shrink:0}
 .mint-latest-grid ul{list-style:none;padding:0;margin:6px 0 0}
 .mint-latest-grid li{display:flex;flex-direction:column;gap:5px;padding:10px 0;border-top:1px solid #e0ebe5}
 .mint-latest-grid strong{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 .mint-latest-grid small,.mint-latest-grid p{font-size:12px;color:#73837a;line-height:1.6}
 .mint-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#7d8983;font-size:11px;padding:16px 2px 2px}
-.desk-school-mint .mint-footer button{font-size:11px;border:0;background:transparent;padding:4px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint .mint-footer button{font-size:11px;border:0;background:transparent;padding:4px}
 .mint-connect{padding:24px;border:1px solid #d8e8df;background:#fff;border-radius:16px}
 .mint-connect h2{font-size:19px;margin-top:0}
 .mint-connect button{margin-right:8px}
 .mint-notice{border-radius:10px;background:#fff5e8;padding:10px 12px;font-size:13px;color:#765738}
 .mint-tool{min-width:0}
-@media(max-width:1050px){.mint-header{gap:12px;padding:14px 18px}.mint-brand b{display:none}.mint-title{padding-left:12px}.mint-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.desk-school-mint .mint-metric{min-height:90px}.mint-latest-grid{grid-template-columns:1fr}.mint-latest-grid article{padding:10px 12px}.mint-latest-grid li{padding:7px 0}.mint-schoolbar{gap:8px}.mint-school-actions button span{display:none}.mint-schoolbar label{font-size:12px}.mint-nav{gap:1px}.desk-school-mint .mint-nav button{font-size:12px;gap:5px}.mint-nav button svg{width:17px}.mint-footer{flex-wrap:wrap}}
-@media(max-width:700px){.mint-header-actions button{font-size:12px}.mint-title>span{display:none}.mint-title h1{font-size:20px}.mint-schoolbar,.mint-nav{margin-left:12px;margin-right:12px}.desk-school-mint .mint-content{padding-left:12px;padding-right:12px}.mint-nav{flex-wrap:wrap}.desk-school-mint .mint-nav button{flex:1 0 28%}.mint-connection{font-size:10px}.mint-metric-icon{width:32px}.mint-section-heading>span{display:none}}
+@media(max-width:1050px){.mint-header{gap:12px;padding:14px 18px}.mint-brand b{display:none}.mint-title{padding-left:12px}.mint-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint .mint-metric{min-height:90px}.mint-latest-grid{grid-template-columns:1fr}.mint-latest-grid article{padding:10px 12px}.mint-latest-grid li{padding:7px 0}.mint-schoolbar{gap:8px}.mint-school-actions button span{display:none}.mint-schoolbar label{font-size:12px}.mint-nav{gap:1px}.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint .mint-nav button{font-size:12px;gap:5px}.mint-nav button svg{width:17px}.mint-footer{flex-wrap:wrap}}
+@media(max-width:700px){.mint-header-actions button{font-size:12px}.mint-title>span{display:none}.mint-title h1{font-size:20px}.mint-schoolbar,.mint-nav{margin-left:12px;margin-right:12px}.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint .mint-content{padding-left:12px;padding-right:12px}.mint-nav{flex-wrap:wrap}.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint .mint-nav button{flex:1 0 28%}.mint-connection{font-size:10px}.mint-metric-icon{width:32px}.mint-section-heading>span{display:none}}
+
+/* Shared shell decoration must not create nested padding around the school surface. */
+.electron-soft-rose .school-workspace-surface .td2-workspace[data-workspace=school],
+.electron-soft-rose .school-workspace-surface .td2-workspace[data-workspace=school-desktop-api]{padding:0;margin:0;border:0;box-shadow:none;background:transparent;overflow:hidden}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-mint button.danger{background:#fff0f3;color:#a73c53;border-color:#e5b7c3}
