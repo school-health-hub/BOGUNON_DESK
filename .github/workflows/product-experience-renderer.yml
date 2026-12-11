@@ -1,0 +1,75 @@
+name: Product Renderer visual review (NO PACKAGING)
+on:
+  push:
+    branches: [codex/final-product-experience-fixes]
+    paths:
+      - scripts/qa/product-experience-renderer.mjs
+      - scripts/qa/publish-product-experience-review.mjs
+      - .github/workflows/product-experience-renderer.yml
+permissions:
+  contents: write
+concurrency:
+  group: product-experience-renderer
+  cancel-in-progress: false
+jobs:
+  renderer:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Guardian and original dependencies
+        run: |
+          if(([double](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 1.5){throw 'Guardian Renderer RAM'}
+          npm ci
+          if($LASTEXITCODE){throw 'Original locked dependencies failed'}
+      - name: Build actual baseline and changed product Renderers only
+        run: |
+          $baseline=Join-Path $env:RUNNER_TEMP 'product-review-baseline'
+          git worktree add --detach $baseline a82fb4e7f64e84c48c1c66163950b128199100c6
+          if($LASTEXITCODE){throw 'Baseline checkout failed'}
+          New-Item -ItemType Junction -Path (Join-Path $baseline 'node_modules') -Target (Join-Path $env:GITHUB_WORKSPACE 'node_modules')|Out-Null
+          Push-Location $baseline
+          npx --no-install vite build --config electron-p0/vite.config.ts
+          if($LASTEXITCODE){throw 'Baseline Renderer build failed'}
+          Pop-Location
+          npx --no-install vite build --config electron-p0/vite.config.ts
+          if($LASTEXITCODE){throw 'Changed Renderer build failed'}
+      - name: Same fixtures and viewport before and after
+        run: |
+          $env:REVIEW_ROOT=Join-Path $env:GITHUB_WORKSPACE 'artifacts/product-experience'
+          $env:QA_PHASE='before'
+          $env:MRC_EVIDENCE=Join-Path $env:REVIEW_ROOT 'before'
+          $env:MRC_SOURCE='a82fb4e7f64e84c48c1c66163950b128199100c6'
+          $env:RENDERER_ROOT=Join-Path $env:RUNNER_TEMP 'product-review-baseline/build/electron-p0-app/renderer'
+          node scripts/qa/product-experience-renderer.mjs
+          if($LASTEXITCODE){throw 'Baseline capture framework failed'}
+          $env:QA_PHASE='after'
+          $env:MRC_EVIDENCE=Join-Path $env:REVIEW_ROOT 'after'
+          $env:MRC_SOURCE=$env:GITHUB_SHA
+          $env:RENDERER_ROOT=Join-Path $env:GITHUB_WORKSPACE 'build/electron-p0-app/renderer'
+          node scripts/qa/product-experience-renderer.mjs
+          if($LASTEXITCODE){throw 'Changed capture framework failed'}
+      - name: Preserve only synthetic PNG and review evidence on the same branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $env:REVIEW_ROOT=Join-Path $env:GITHUB_WORKSPACE 'artifacts/product-experience'
+          node scripts/qa/publish-product-experience-review.mjs
+          if($LASTEXITCODE){throw 'Evidence publish failed (artifact retained)'}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: PRODUCT-RENDERER-VISUAL-${{ github.run_id }}
+          path: artifacts/product-experience/
+          retention-days: 30
+          if-no-files-found: warn
