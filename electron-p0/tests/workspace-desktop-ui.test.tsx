@@ -34,3 +34,12 @@ describe('DESK internal collaborative navigation',()=>{
   render(<DesktopWorkspaceHost api={f.api} web={f.web} onClose={()=>{}}/>);await screen.findByText('운영 API 준비 중');expect((screen.getByRole('button',{name:'BOGUNON 계정 연결됨'}) as HTMLButtonElement).disabled).toBe(true);expect(screen.getByText(/개인 일정·메모·Inventory·MY FINANCE/)).toBeTruthy();expect(f.web.open).not.toHaveBeenCalled();
  });
 });
+
+it('automatically connects after a successful account notification without a manual refresh click',async()=>{
+ const f=fixture();let connected=false;
+ vi.mocked(f.api.status).mockImplementation(async()=>({transport:'desktop-api',configured:true,accountStatus:connected?'signedIn':'signedOut',connected,mode:'production',generation:connected?1:0,message:connected?'학교 연결 완료':'기존 계정 연결 대기',access:{schools:[],capabilities:[]}}));
+ Object.assign(f.api.school,{signIn:vi.fn(async()=>{connected=true;queueMicrotask(()=>f.changed());return {workspace:{phase:'signed_out'},directory:[],self:{memberships:[],space_requests:[]},transfers:[]};})});
+ render(<DesktopWorkspaceHost api={f.api} web={f.web} onClose={()=>{}}/>);
+ const button=await screen.findByRole('button',{name:'기존 BOGUNON 계정 연결'});await waitFor(()=>expect(button.hasAttribute('disabled')).toBe(false));fireEvent.click(button);
+ await screen.findByText('직접 일정·인수인계 화면');expect(f.api.school.signIn).toHaveBeenCalledOnce();
+});

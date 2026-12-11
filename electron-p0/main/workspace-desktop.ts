@@ -16,23 +16,35 @@ export async function readDesktopConfig(appPath:string){try{const text=await rea
 export function allowedDesktopRequest(raw:string,method:string){try{const u=new URL(raw);return method==='POST'&&u.origin==='https://bogunon.vercel.app'&&!u.username&&!u.password&&!u.search&&!u.hash&&['/api/desktop/workspace','/api/desktop/workspace/session'].includes(u.pathname);}catch{return false;}}
 const blank=()=>({workspace:{phase:'signed_out'},directory:[],self:{memberships:[],space_requests:[]},transfers:[]});
 const message=(code:string)=>code==='CLOSED'?'WEB 운영 API 연결 준비 중입니다. 개인 업무는 계속 사용할 수 있습니다.':code==='UNAUTHENTICATED'?'BOGUNON 계정에 로그인해 주세요.':code==='OUTCOME_UNKNOWN'||code==='ALREADY_PROCESSED'?'저장 결과를 다시 확인해 주세요. 중복 저장하지 않고 최신 자료를 조회합니다.':code==='CONFLICT'||code==='STALE'?'학교 또는 자료가 변경됐습니다. 새로고침해 주세요.':'학교 이용 권한과 서버 연결을 확인해 주세요.';
-type AccountPort=Pick<AccountService,'calendarStatus'|'withCalendarSession'|'subscribeCalendar'|'signIn'|'signOut'>;
+class AccountSessionUnavailable extends DesktopClientError{constructor(){super('UNAUTHENTICATED');}}
+type AccountPort=Pick<AccountService,'calendarStatus'|'withCalendarSession'|'subscribeCalendar'|'signIn'|'signOut'>&Partial<Pick<AccountService,'refresh'|'status'|'recordWorkspaceConnection'>>;
 export class DesktopHostedRuntime{
  private client:DesktopWorkspaceClient;private epoch=0;private disposed=false;
  private unsubscribe:()=>void;private listeners=new Set<()=>void>();private uncertain=new Set<string>();
  constructor(private account:AccountPort,readonly config:DesktopConfig,wire:typeof fetch=fetch){
-  this.client=new DesktopWorkspaceClient({withSession:async work=>{const s=await account.calendarStatus();if(!s.identity)throw new DesktopClientError('UNAUTHENTICATED');return account.withCalendarSession(s.identity,work);}},wire);
+  this.client=new DesktopWorkspaceClient({withSession:async work=>{const s=await account.calendarStatus();if(!s.identity)throw new DesktopClientError('UNAUTHENTICATED');try{return await account.withCalendarSession(s.identity,work);}catch(error){if((error as {code?:unknown})?.code===401)throw new AccountSessionUnavailable();throw error;}}},wire);
   this.unsubscribe=account.subscribeCalendar(()=>this.invalidate());
  }
  private invalidate(){this.client.invalidate();this.uncertain.clear();this.epoch++;for(const fn of this.listeners)fn();}
  subscribe(fn:()=>void){this.listeners.add(fn);return()=>this.listeners.delete(fn);}
  private checked(){if(this.disposed)throw new DesktopClientError('STALE');if(!this.config.enabled)throw new DesktopClientError('CLOSED');}
  async status():Promise<DesktopConnectionStatus>{
-  const a=await this.account.calendarStatus(),base={transport:'desktop-api' as const,configured:this.config.enabled,accountStatus:a.status,generation:this.epoch};
+  let a=await this.account.calendarStatus();
+  // Recheck a retained session after transient verification failure. Do not
+  // start OAuth, retry uncertain writes or replace an active login attempt.
+  if(this.config.enabled&&this.account.refresh&&['temporaryError','expired'].includes(a.status)){
+   await this.account.refresh();a=await this.account.calendarStatus();
+  }
+  const accountState=await this.account.status?.(),diagnostic=accountState?.diagnostic;
+  const base={transport:'desktop-api' as const,configured:this.config.enabled&&a.configured,accountStatus:a.status,generation:this.epoch,...(diagnostic?{accountDiagnostic:diagnostic}:{})};
   if(!this.config.enabled)return {...base,mode:'disabled',connected:false,message:message('CLOSED')};
-  if(!a.identity)return {...base,mode:'production',connected:false,message:message('UNAUTHENTICATED')};
-  try{this.checked();const view=await this.client.connect();return {...base,mode:'production',connected:true,message:'BOGUNON · 학교 공동 업무',userId:view.userId,access:view.access};}
-  catch(error){const code=error instanceof DesktopClientError?error.code:'NETWORK';return {...base,mode:'unavailable',connected:false,message:message(code)};}
+  if(!a.identity){
+   const code=diagnostic?.code;
+   const text=a.status==='signingIn'?'브라우저 로그인 응답을 확인하고 있습니다.':a.status==='storageError'?'Windows 보안 저장소에서 계정 세션을 확인하지 못했습니다. 기존 파일은 유지됩니다.':code==='SESSION_EXCHANGE_FAILED'?'로그인 응답은 받았지만 계정 세션 교환을 완료하지 못했습니다.':code==='CALLBACK_REJECTED'?'브라우저에서 계정 연결이 승인되지 않았습니다.':code==='NETWORK_UNAVAILABLE'||a.status==='temporaryError'?'계정 세션을 서버에서 확인하지 못했습니다. 연결 다시 확인은 저장된 세션을 재검증합니다.':a.status==='expired'?'저장된 계정 세션의 유효성을 확인하지 못했습니다.':message('UNAUTHENTICATED');
+   return {...base,mode:'production',connected:false,connectionStage:'account' as const,message:text};
+  }
+  try{this.checked();const view=await this.client.connect();this.account.recordWorkspaceConnection?.('ready');return {...base,accountDiagnostic:(await this.account.status?.())?.diagnostic??diagnostic,mode:'production',connected:true,message:'BOGUNON · 학교 공동 업무',userId:view.userId,access:view.access};}
+  catch(error){const code=error instanceof DesktopClientError?error.code:'NETWORK';if(!(error instanceof AccountSessionUnavailable))this.account.recordWorkspaceConnection?.(code==='DENIED'?'denied':'failed');return {...base,accountDiagnostic:(await this.account.status?.())?.diagnostic??diagnostic,mode:'unavailable',connected:false,connectionStage:error instanceof AccountSessionUnavailable?'account' as const:code==='DENIED'?'membership' as const:'grant' as const,connectionError:code,message:error instanceof AccountSessionUnavailable?'저장된 BOGUNON 계정 세션을 서버에서 재검증하지 못했습니다. 기존 보안 저장소는 유지됩니다.':code==='DENIED'?'BOGUNON 계정은 연결됐지만 학교 역할·이용기간·접근권한 확인이 필요합니다.':code==='UNAUTHENTICATED'?'BOGUNON 계정은 연결됐지만 학교 서버의 Desktop 세션 교환이 거부됐습니다.':message(code)};}
  }
  async call(group:keyof typeof WORKSPACE_METHODS,method:string,input:Record<string,unknown>){
   this.checked();

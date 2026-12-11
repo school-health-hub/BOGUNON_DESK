@@ -11,6 +11,7 @@ import {formatNewsletterAiConsentDetail} from './newsletter-ai-consent.js';
 import {createInstructorFiles} from './instructor-files.js';
 import {InstructorStampStore} from './instructor-stamp.js';
 import {AccountService} from './account-service.js';
+import {accountDiagnosticWriter} from './account-diagnostics.js';
 import {AccountVault} from './account-vault.js';
 import {createAccountHandlers} from './account-ipc.js';
 import {parseAccountConfig,allowedAccountRequest} from './account-network.js';
@@ -333,7 +334,7 @@ else {
   const accountSession=session.fromPartition('bogunon-account-egress');
   accountSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));accountSession.setPermissionCheckHandler(()=>false);accountSession.on('will-download',event=>event.preventDefault());accountSession.allowNTLMCredentialsForDomains('');
   accountSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!accountConfig||!allowedAccountRequest(details.url,details.method,accountConfig.origin)}));
-  const accountService=new AccountService({config:accountConfig,vault:new AccountVault(join(userData,'work-data','bogunon-account'),{available:process.platform==='win32'&&safeStorage.isEncryptionAvailable(),encrypt:text=>safeStorage.encryptString(text),decrypt:bytes=>safeStorage.decryptString(bytes)}),fetch:(input,init)=>accountSession.fetch(input instanceof URL?input.href:input,init),open:target=>shell.openExternal(target,{activate:true})});
+  const accountService=new AccountService({config:accountConfig,diagnostic:accountDiagnosticWriter(join(userData,'work-data','bogunon-account')),vault:new AccountVault(join(userData,'work-data','bogunon-account'),{available:process.platform==='win32'&&safeStorage.isEncryptionAvailable(),encrypt:text=>safeStorage.encryptString(text),decrypt:bytes=>safeStorage.decryptString(bytes)}),fetch:(input,init)=>accountSession.fetch(input instanceof URL?input.href:input,init),open:target=>shell.openExternal(target,{activate:true})});
   const desktopConfig=await readDesktopConfig(app.getAppPath());
   const workspaceSession=session.fromPartition('bogunon-workspace-desktop-egress');
   workspaceSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));workspaceSession.setPermissionCheckHandler(()=>false);

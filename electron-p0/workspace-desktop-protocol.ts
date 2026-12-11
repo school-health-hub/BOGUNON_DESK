@@ -3,7 +3,7 @@ export type DesktopCode='CLOSED'|'INPUT'|'UNAUTHENTICATED'|'DENIED'|'STALE'|'CON
 export interface AccessState{schools:{id:string;name:string;role:string|null;status:string;from:string;until:string|null}[];capabilities:{school:string;allow:string[]}[]}
 export type DesktopOperation={kind:'workspace';group:'school'|'tasks'|'activity'|'inventory'|'instructor';method:string;input:Record<string,unknown>}|{kind:'planning.conditions'|'planning.summary'|'planning.insurance'|'academic.status'|'academic.save';input:Record<string,unknown>};
 export interface DesktopSessionView{protocolVersion:1;userId:string;generation:number;schoolId:string|null;expiresAt:number;hardExpiresAt:number}
-export interface DesktopConnectionStatus extends WorkspaceProductStatus{transport:'desktop-api';configured:boolean;accountStatus:string;userId?:string;access?:AccessState}
+export interface DesktopConnectionStatus extends WorkspaceProductStatus{transport:'desktop-api';configured:boolean;accountStatus:string;accountDiagnostic?:import('./account-protocol.js').AccountDiagnostic;connectionStage?:'account'|'grant'|'membership';connectionError?:DesktopCode;userId?:string;access?:AccessState}
 export interface DesktopExtraReply{ok:boolean;value?:unknown;error?:{code:DesktopCode;message:string}}
 export interface DesktopWorkspaceApi extends Omit<WorkspaceProductApi,'status'>{
  status():Promise<DesktopConnectionStatus>;

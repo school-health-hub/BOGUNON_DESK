@@ -24,23 +24,24 @@ function Connected({api,web,onClose}:{api:DesktopWorkspaceApi;web?:WorkspaceWebA
  const[bridges]=useState(()=>productBridges(api)),[store]=useState(()=>new SchoolClientStore(bridges.school));
  const state=useSyncExternalStore(store.subscribe,store.snapshot,store.snapshot);
  const[status,setStatus]=useState<DesktopConnectionStatus>(),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[tab,setTab]=useState<Tab>('home');
- const pending=useRef(false),live=useRef(false);
+ const pending=useRef(false),live=useRef(false),refreshQueued=useRef(false);
  const refresh=useCallback(async()=>{
-  if(pending.current)return;pending.current=true;if(live.current)setBusy(true);
+  if(pending.current){refreshQueued.current=true;return;}pending.current=true;if(live.current)setBusy(true);
   try{const s=await api.status();if(!live.current)return;setStatus(s);if(s.connected)await store.command('state');}
   catch{if(live.current)setMessage('학교 서버 연결을 확인하지 못했습니다. 개인 자료는 유지됩니다.');}
-  finally{pending.current=false;if(live.current)setBusy(false);}
+  finally{pending.current=false;if(live.current){setBusy(false);if(refreshQueued.current){refreshQueued.current=false;void refresh();}}}
  },[api,store]);
  useEffect(()=>{live.current=true;void refresh();const focus=()=>{if(document.visibilityState==='visible')void refresh();};window.addEventListener('focus',focus);return()=>{live.current=false;window.removeEventListener('focus',focus);};},[refresh]);
  const selected=state.selected,role=state.workspace.context?.role,approved=state.workspace.phase==='approved'&&!!selected;
  const allowed=(id:Tab)=>role!=='HEALTH_ASSISTANT'||!selected||!status?.access?.capabilities.some(c=>c.school===selected)||id==='home'||id==='instructor'||(['events','tasks','notes'].includes(id)&&!!status.access.capabilities.find(c=>c.school===selected)?.allow.includes(id==='notes'?'handovers':id));
- const act=async(work:()=>Promise<unknown>)=>{if(pending.current)return;pending.current=true;setBusy(true);setMessage('');try{await work();}catch{setMessage('연결 또는 처리 결과를 확인하지 못했습니다. 다시 저장하기 전에 최신 자료를 조회해 주세요.');}finally{pending.current=false;if(live.current)setBusy(false);}};
+ const act=async(work:()=>Promise<unknown>)=>{if(pending.current)return;pending.current=true;setBusy(true);setMessage('');try{await work();}catch{setMessage('연결 또는 처리 결과를 확인하지 못했습니다. 다시 저장하기 전에 최신 자료를 조회해 주세요.');}finally{pending.current=false;if(live.current){setBusy(false);void refresh();}}};
  const account=()=>void act(async()=>{if(!web)throw Error();const r=await web.open('account');if(!r.opened)throw Error();});
  const key=selected+':'+state.workspace.context?.epoch+':'+state.workspace.context?.version+':'+role;
  return <WorkspaceShell name="school-desktop-api"><section className="desk-workspace-web" aria-label="우리 보건실 직접 연결">
  <WorkspaceHeader title="우리 보건실" context="학교 공동 업무" onBack={onClose} actions={<button type="button" disabled={busy} onClick={account}>학교·계정 관리 WEB</button>} description="WEB과 같은 서버 자료를 DESK에서 조회하고 저장합니다."/>
  <div className="desk-workspace-web-body"><p role="status">{message||status?.message||'BOGUNON 계정을 확인하고 있습니다.'}</p>
  <p>개인 일정·메모·Inventory·MY FINANCE는 공유하거나 이전하지 않습니다.</p>
+ {status?.accountDiagnostic?.code&&status.accountDiagnostic.code!=='NONE'&&status.accountDiagnostic.code!=='SIGNED_IN'&&status.accountDiagnostic.code!=='WORKSPACE_READY'&&<details><summary>연결 진단 정보</summary><p>확인 단계: {status.accountDiagnostic.stage} · {status.accountDiagnostic.code}</p></details>}
  {!status?.connected?<><button type="button" disabled={busy||!status?.configured||status.accountStatus==='signingIn'||status.accountStatus==='signedIn'} onClick={()=>void act(()=>api.school.signIn({}))}>{status?.accountStatus==='signedIn'?'BOGUNON 계정 연결됨':'기존 BOGUNON 계정 연결'}</button><button type="button" disabled={busy} onClick={()=>void refresh()}>연결 다시 확인</button></>:
  <><div className="desk-workspace-native-toolbar"><label>소속 학교<select aria-label="소속 학교" disabled={busy} value={selected??''} onChange={e=>{setTab('home');void act(()=>store.command('select',{school:e.target.value}));}}><option value="">학교 선택</option>{state.self.memberships.map(m=><option key={m.school_id} value={m.school_id} disabled={m.status!=='active'}>{m.school_name}{m.status!=='active'?' · 이용 상태 확인':''}</option>)}</select></label>
  <button type="button" disabled={busy} onClick={()=>void act(()=>store.command('refresh'))}>새로고침</button><button type="button" disabled={busy} onClick={()=>void act(()=>store.command('logout'))}>BOGUNON 로그아웃</button></div>

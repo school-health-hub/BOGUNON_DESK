@@ -1,7 +1,11 @@
 import type {IpcResult} from './protocol.js';
 import type {SchoolInfo,SchoolLoad} from './school-protocol.js';
+export type AccountStage='idle'|'browser'|'callback'|'exchange'|'storage'|'verification'|'school'|'ready'|'refresh'|'grant'|'membership';
+export type AccountDiagnosticCode='NONE'|'LOGIN_CANCELLED'|'CALLBACK_REJECTED'|'CALLBACK_TIMEOUT'|'SESSION_EXCHANGE_FAILED'|'SESSION_MISSING'|'SESSION_VERIFY_FAILED'|'SESSION_EXPIRED'|'NETWORK_UNAVAILABLE'|'SECURE_STORAGE_FAILED'|'SCHOOL_QUERY_FAILED'|'SIGNED_IN'|'GRANT_FAILED'|'SCHOOL_ACCESS_DENIED'|'WORKSPACE_READY';
+export type AccountDiagnostic=Readonly<{stage:AccountStage;code:AccountDiagnosticCode;callbackReceived:boolean;sessionStored:boolean;verified:boolean}>;
+export type AccountDiagnosticEvent=AccountDiagnostic&Readonly<{at:string}>;
 export type AccountUser=Readonly<{id:string;email:string|null;displayName:string|null}>;
-export type AccountState=Readonly<{status:'signedOut'|'signingIn'|'signingOut'|'signedIn'|'expired'|'temporaryError'|'storageError';configured:boolean;secureStorage:boolean;revision:number;user:AccountUser|null;school:SchoolInfo|null;schoolStatus:'none'|'ready'|'incomplete'|'error';message:string}>;
+export type AccountState=Readonly<{status:'signedOut'|'signingIn'|'signingOut'|'signedIn'|'expired'|'temporaryError'|'storageError';configured:boolean;secureStorage:boolean;revision:number;user:AccountUser|null;school:SchoolInfo|null;schoolStatus:'none'|'ready'|'incomplete'|'error';message:string;diagnostic?:AccountDiagnostic}>;
 export type AccountApply=Readonly<{accountRevision:number;expectedSchoolRevision:number}>;
 export type AccountReview=Readonly<{id:string;kind:'signIn'|'signOut'|'applySchool';message:string;detail:string}>;
 export type AccountBridge=Readonly<{status():Promise<IpcResult<AccountState>>;signIn():Promise<IpcResult<AccountState>>;cancel():Promise<IpcResult<AccountState>>;signOut():Promise<IpcResult<AccountState>>;refresh():Promise<IpcResult<AccountState>>;applySchool(input:AccountApply):Promise<IpcResult<SchoolLoad|null>>;onReview?(listener:(review:AccountReview)=>void):()=>void;answerReview?(answer:Readonly<{id:string;accepted:boolean}>):void}>;

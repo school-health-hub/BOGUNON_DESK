@@ -1,3 +1,6 @@
+import {DesktopHostedRuntime} from '../main/workspace-desktop';
+import {createAccountClient} from '../main/account-sdk';
+import {safeAccountDiagnostic,accountDiagnosticWriter} from '../main/account-diagnostics';
 import {it,expect,vi,afterEach} from 'vitest';import {mkdtemp,rm,readFile,writeFile} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {createCipheriv,createDecipheriv,randomBytes} from 'node:crypto';
 import {AccountVault} from '../main/account-vault';import {AccountService} from '../main/account-service';import {AccountLoopback,parseAccountReturn,type AccountReturn} from '../main/account-loopback';import {accountFetch,allowedAccountRequest,parseAccountConfig,SCHOOL_COLUMNS} from '../main/account-network';import {createAccountHandlers} from '../main/account-ipc';import {SchoolProfileStore} from '../main/school-profile';import {SCHOOL_INFO_SELECT_COLUMNS} from '../../src/school-info/schoolInfoRepository';import production from '../../config/production-supabase.json';
 vi.mock('../../src/auth/supabaseClient',()=>({getSupabaseClient:vi.fn()}));
@@ -95,4 +98,43 @@ it('same-user account verification preserves calendar drafts while logout still 
  const before=await h.service.calendarStatus();await h.service.refresh();
  expect((await h.service.calendarStatus()).identity).toEqual(before.identity);expect(listener).not.toHaveBeenCalled();
  await h.service.signOut();expect(listener).toHaveBeenCalled();unsubscribe();
+});
+
+it('recovers callback tokens after a transient user verification failure without a second login',async()=>{
+ const h=await setup(),normal=h.fetcher.getMockImplementation()!;let fail=true;
+ h.fetcher.mockImplementation(async(input,init)=>{if(new URL(String(input)).pathname==='/auth/v1/user'&&fail){fail=false;return Response.json({message:'PRIVATE must not escape'},{status:499});}return normal(input,init);});
+ await h.service.signIn();h.loop().fire();await vi.waitFor(async()=>expect((await h.service.status()).status).toBe('temporaryError'));
+ expect((await h.service.status()).diagnostic).toMatchObject({callbackReceived:true,sessionStored:true,verified:false,code:'NETWORK_UNAVAILABLE'});
+ const wire=vi.fn(async()=>Response.json({ok:true,value:{protocolVersion:1,userId:id1,generation:0,schoolId:null,expiresAt:Date.now()+600000,hardExpiresAt:Date.now()+43200000,access:{schools:[],capabilities:[]},sessionToken:'dws1_'+'a'.repeat(43)}}));
+ const runtime=new DesktopHostedRuntime(h.service,{version:1,enabled:true,origin:'https://bogunon.vercel.app'},wire);
+ try{const status=await runtime.status();expect(status).toMatchObject({accountStatus:'signedIn',connected:true});expect(h.open).toHaveBeenCalledTimes(1);expect(h.fetcher.mock.calls.filter(([url])=>String(url).includes('grant_type=pkce'))).toHaveLength(1);expect(wire).toHaveBeenCalledOnce();expect(status.accountDiagnostic?.code).toBe('WORKSPACE_READY');}finally{await runtime.dispose();}
+});
+it('does not turn a verified login into a logged-out state when legacy school lookup throws',async()=>{
+ const h=await setup();h.service.dispose();h.service=new AccountService({...h.ports,client:(...args)=>({...createAccountClient(...args),school:async()=>{throw Error('PRIVATE lookup failure');}})});services.push(h.service);
+ await h.service.signIn();h.loop().fire();await vi.waitFor(async()=>expect((await h.service.status()).schoolStatus).toBe('error'));
+ expect(await h.service.status()).toMatchObject({status:'signedIn',diagnostic:{verified:true,code:'SCHOOL_QUERY_FAILED'}});expect(JSON.stringify(await h.service.status())).not.toContain('PRIVATE lookup failure');
+});
+it('identifies rejected callback and failed code exchange without provider data or fabricated success',async()=>{
+ const h=await setup();await h.service.signIn();h.loop().callback({flowId:h.loop().flow,error:true,cancelled:true});
+ await vi.waitFor(async()=>expect((await h.service.status()).status).toBe('signedOut'));expect((await h.service.status()).diagnostic?.code).toBe('LOGIN_CANCELLED');
+ const normal=h.fetcher.getMockImplementation()!;h.fetcher.mockImplementation(async(input,init)=>new URL(String(input)).pathname==='/auth/v1/token'?Response.json({message:'PRIVATE exchange error'},{status:400}):normal(input,init));
+ await h.service.signIn();h.loop().fire();await vi.waitFor(async()=>expect((await h.service.status()).status).toBe('signedOut'));
+ const state=await h.service.status();expect(state.diagnostic).toMatchObject({stage:'exchange',code:'SESSION_EXCHANGE_FAILED',callbackReceived:true,verified:false});expect(JSON.stringify(state)).not.toContain('PRIVATE exchange error');
+});
+it('separates secure-storage failure after callback from token-exchange rejection',async()=>{
+ const h=await setup();await h.service.signIn();vi.spyOn(h.vault,'write').mockRejectedValueOnce(Error('PRIVATE storage failure'));h.loop().fire();
+ await vi.waitFor(async()=>expect((await h.service.status()).status).toBe('signedOut'));expect((await h.service.status()).diagnostic?.code).toBe('SECURE_STORAGE_FAILED');
+});
+it('retains a verified account on Desktop grant denial and distinguishes school access errors',async()=>{
+ const h=await setup();await login(h);
+ for(const code of ['UNAUTHENTICATED','DENIED'] as const){
+  const runtime=new DesktopHostedRuntime(h.service,{version:1,enabled:true,origin:'https://bogunon.vercel.app'},async()=>Response.json({ok:false,error:{code}},{status:code==='DENIED'?403:401}));
+  try{const state=await runtime.status();expect(state).toMatchObject({accountStatus:'signedIn',connected:false,connectionError:code,connectionStage:code==='DENIED'?'membership':'grant'});expect((await h.service.status()).status).toBe('signedIn');expect(Object.keys(await h.vault.read()).length).toBeGreaterThan(0);}finally{await runtime.dispose();}
+ }
+});
+it('writes only bounded credential-free diagnostic codes and refuses untrusted extra fields',async()=>{
+ const h=await setup(),root=join(h.root,'diagnostic'),writer=accountDiagnosticWriter(root),safe={at:new Date().toISOString(),stage:'exchange' as const,code:'NONE' as const,callbackReceived:true,sessionStored:false,verified:false};
+ expect(()=>safeAccountDiagnostic({...safe,access_token:'PRIVATE'})).toThrow();expect(()=>safeAccountDiagnostic({...safe,code:'PRIVATE_TOKEN'})).toThrow();
+ for(let n=0;n<30;n++)await writer(safe);const text=await readFile(join(root,'diagnostics.json'),'utf8'),value=JSON.parse(text);expect(value.events).toHaveLength(24);for(const forbidden of ['access_token','refresh_token','code_verifier','email',id1,'PRIVATE'])expect(text).not.toContain(forbidden);
+ await writeFile(join(root,'diagnostics.json'),'PRESERVE ORIGINAL');await expect(writer(safe)).rejects.toThrow();expect(await readFile(join(root,'diagnostics.json'),'utf8')).toBe('PRESERVE ORIGINAL');
 });
