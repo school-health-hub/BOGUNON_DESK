@@ -1,5 +1,6 @@
 import {getModernRoseStarterGeometry,schoolSystemsWidget,paletteStarterWidgetIds} from '../../desktop-surface-protocol';
 import type {DashboardLayout} from '../../../src/dashboard/types';
+import {launcherPositionAt,launcherSize,parseLauncherSettings} from '../../school-launcher-position';
 /** Exact C default only: never reinterpret a custom profile or legacy default as a new preset. */
 export function isModernRoseStarter(layout:DashboardLayout):boolean{
  if(layout.gridProfile!=='modern-rose-c')return false;
@@ -18,3 +19,19 @@ export function modernRoseGridMetrics(height:number,dockVisible:boolean,rows:num
  return {rowHeight,margin,contentHeight:rows*rowHeight+(rows+1)*margin,top};
 }
 export const modernRoseGridWidth=(width:number)=>Math.max(1,Math.min(1050,width-32));
+
+/** View-only default. Explicitly saved positions always win, even {x:0,y:0}. */
+export function modernRoseLauncherPosition(layout:DashboardLayout,viewport:Readonly<{width:number;height:number}>,dockVisible:boolean,rendered=projectModernRoseStarter(layout)){
+ const school=layout.widgets.find(w=>w.type==='school-systems'&&w.visible);
+ const saved=parseLauncherSettings(school?.settings)?.launcherPosition;
+ if(saved)return saved;
+ if(!school||layout.gridProfile!=='modern-rose-c')return undefined;
+ const widgets=rendered.filter(w=>w.visible&&w.type!=='school-systems');
+ if(!widgets.length)return undefined;
+ const rows=Math.max(...widgets.map(w=>w.y+w.h));
+ const metrics=modernRoseGridMetrics(viewport.height,dockVisible,rows),width=modernRoseGridWidth(viewport.width);
+ // Match the right-aligned workspace (16px edge) and RGL container margin.
+ const left=viewport.width-width-16+metrics.margin+Math.min(...widgets.map(w=>w.x))*(width-metrics.margin)/12;
+ const top=metrics.top+metrics.margin+Math.min(...widgets.map(w=>w.y))*(metrics.rowHeight+metrics.margin)-launcherSize.height-12;
+ return launcherPositionAt(left,top,viewport);
+}

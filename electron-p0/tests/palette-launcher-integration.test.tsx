@@ -7,6 +7,12 @@ import {createDefaultDashboardLayout} from '../../src/dashboard/layouts';
 import {createDefaultDockLayout} from '../../src/dock/storage';
 import {getPaletteStarterGeometry} from '../desktop-surface-protocol';
 import {PaletteApp} from '../renderer/palette/PaletteApp';
+import {reconcileDesktopProfiles} from '../main/desktop-surface-domain';
+import {modernRoseLauncherPosition} from '../renderer/palette/modern-rose-layout';
+import {launcherGeometry} from '../school-launcher-position';
+import {emptyAdmin} from '../admin-protocol';
+import {shortcutState} from '../school-launcher';
+import {parseDashboardLayoutValue} from '../../src/dashboard/storage';
 
 const providers=vi.hoisted(()=>({pass:({children}:{children:ReactNode})=>children}));
 vi.mock('../renderer/google-calendar/GoogleCalendarRuntime',()=>({GoogleCalendarRuntime:providers.pass}));
@@ -45,4 +51,20 @@ it('the actual Palette resize handler saves the independent launcher unchanged',
  expect(saved?.widgets).toHaveLength(layout.widgets.length);
  expect(saved?.widgets.find(widget=>widget.type==='school-systems')).toEqual(layout.widgets.find(widget=>widget.type==='school-systems'));
  expect(saved?.widgets.find(widget=>widget.type==='monthly-calendar')?.w).toBe(6);
+});
+it('the actual C Palette renders an unsaved launcher above its widget group without writing a layout',async()=>{
+ const reconciled=reconcileDesktopProfiles({version:2,mode:'palette',profiles:{},dockProfileKey:null},[{id:1,label:'synthetic',primary:true,workArea:{x:0,y:0,width:1440,height:900},scaleFactor:1}],createDefaultDashboardLayout(),'2026-12-12T00:00:00.000Z');
+ const connected=reconciled.displayProfiles.get(1)!,layout=parseDashboardLayoutValue(connected.layout)!;
+ const surface={...connected,dockVisible:true,profiles:[{profileKey:connected.profileKey,label:'synthetic',connected:true,ownedWidgetIds:connected.ownedWidgetIds}]};
+ const writeLayout=vi.fn();vi.stubGlobal('innerWidth',1440);vi.stubGlobal('innerHeight',900);
+ vi.stubGlobal('electronPalette',{readSettings:async()=>({version:1,dashboard:layout,dock:createDefaultDockLayout()}),readSurface:async()=>surface,readOnlineHealthRoom:async()=>({enabled:false,url:''}),onSurfaceChanged:()=>()=>{},onSettingsActive:()=>()=>{},setHitRegions:async()=>{},ready:async()=>{},setInteractive:async()=>{},writeLayout});
+ vi.stubGlobal('electronSchoolShortcuts',{load:async()=>({ok:true,data:shortcutState(null,emptyAdmin(),false)})});
+ vi.stubGlobal('ResizeObserver',class {observe(){}disconnect(){}});
+ vi.stubGlobal('requestAnimationFrame',(callback:FrameRequestCallback)=>setTimeout(()=>callback(0),0));
+ Object.defineProperty(document,'fonts',{configurable:true,value:{ready:Promise.resolve()}});
+ render(<PaletteApp/>);const toggle=await screen.findByRole('button',{name:'학교 업무 시스템'});
+ const root=toggle.closest('.compact-school-launcher') as HTMLElement;
+ const expected=launcherGeometry(modernRoseLauncherPosition(layout,{width:1440,height:900},true)!,{width:1440,height:900});
+ expect(parseFloat(root.style.left)).toBeCloseTo(expected.left);expect(parseFloat(root.style.top)).toBeCloseTo(expected.top);
+ expect(writeLayout).not.toHaveBeenCalled();
 });
