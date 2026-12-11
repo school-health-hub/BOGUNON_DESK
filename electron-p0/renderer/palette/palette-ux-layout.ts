@@ -1,4 +1,4 @@
-import {getPaletteStarterGeometry,paletteStarterWidgetIds} from '../../desktop-surface-protocol';
+import {getPaletteStarterGeometry,paletteStarterWidgetIds,schoolSystemsWidget} from '../../desktop-surface-protocol';
 import {widgetRegistry} from '../../../src/dashboard/widgetRegistry';
 import type {DashboardLayout,WidgetSize} from '../../../src/dashboard/types';
 
@@ -33,10 +33,14 @@ export function resizePaletteWidget(layout:DashboardLayout,widgetId:string,size:
 
 export function visibleStarterLayout(widgets:DashboardLayout['widgets']):boolean {
   const visible=widgets.filter(widget=>widget.visible);
-  return visible.length===paletteStarterWidgetIds.length&&visible.every(widget=>{
+  const shortcuts=visible.find(widget=>widget.id===schoolSystemsWidget.id);
+  if(shortcuts&&(shortcuts.x!==0||shortcuts.y!==0||shortcuts.w!==12||shortcuts.h!==2))return false;
+  const offset=shortcuts?.h??0;
+  return visible.length===paletteStarterWidgetIds.length+Number(!!shortcuts)&&visible.every(widget=>{
+    if(widget.id===schoolSystemsWidget.id)return true;
     const geometry=getPaletteStarterGeometry(widget.id);
-    if(widget.id==='widget-monthly-calendar'&&widget.x===4&&widget.y===2&&widget.w===5&&widget.h===5)return true;
-    return geometry&&widget.x===geometry.x&&widget.y===geometry.y&&widget.w===geometry.w&&widget.h===geometry.h;
+    if(widget.id==='widget-monthly-calendar'&&widget.x===4&&widget.y===2+offset&&widget.w===5&&widget.h===5)return true;
+    return geometry&&widget.x===geometry.x&&widget.y===geometry.y+offset&&widget.w===geometry.w&&widget.h===geometry.h;
   });
 }
 
@@ -62,5 +66,6 @@ export function projectStarterWidgets(widgets:DashboardLayout['widgets'],width:n
   'widget-today-summary':{x:7,y:2,w:5,h:3},
   'widget-today-tasks':{x:7,y:5,w:5,h:4},
  };
- return widgets.map(widget=>compact[widget.id]?{...widget,...compact[widget.id]}:widget);
+ const offset=widgets.find(widget=>widget.visible&&widget.id===schoolSystemsWidget.id)?.h??0;
+ return widgets.map(widget=>compact[widget.id]?{...widget,...compact[widget.id],y:compact[widget.id].y+offset}:widget);
 }

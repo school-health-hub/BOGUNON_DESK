@@ -1,11 +1,11 @@
 import {expect,it} from 'vitest';
-import {paletteStarterGeometry,paletteStarterWidgetIds} from '../desktop-surface-protocol';
+import {paletteStarterGeometry,paletteStarterWidgetIds,schoolSystemsWidget} from '../desktop-surface-protocol';
 import {createDefaultDashboardLayout} from '../../src/dashboard/layouts';
 import {mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {DesktopSurfaceModeStore} from '../main/desktop-surface-mode';
-import {applyPaletteStarter,reconcileDesktopProfiles,moveWidgetOwnership,selectDockProfile,projectLayoutInsideWorkArea,writeProfileLayout} from '../main/desktop-surface-domain';
+import {applyPaletteStarter,reconcileDesktopProfiles,moveWidgetOwnership,selectDockProfile,projectLayoutInsideWorkArea,writeProfileLayout,setWidgetVisible} from '../main/desktop-surface-domain';
 
 it('treats only an absent sidecar as the palette default without writing',async()=>{
   const root=await mkdtemp(join(tmpdir(),'surface-mode-'));
@@ -36,21 +36,21 @@ const displays=[
   {id:22,label:'Secondary',primary:false,workArea:{x:-1920,y:0,width:1920,height:1040},scaleFactor:1.25},
 ] as const;
 
-it('places the four starter widgets on the right of the new primary and keeps the secondary empty',()=>{
+it('places school systems above the starter widgets on the primary and keeps the secondary empty',()=>{
   const result=reconcileDesktopProfiles({version:2,mode:'palette',profiles:{},dockProfileKey:null},displays,createDefaultDashboardLayout(),'2026-11-19T00:00:00.000Z');
   const primary=result.displayProfiles.get(11);
   const layout=primary?.layout as ReturnType<typeof createDefaultDashboardLayout>;
-  expect(primary?.ownedWidgetIds).toEqual(paletteStarterWidgetIds);
+  expect(primary?.ownedWidgetIds).toEqual([...paletteStarterWidgetIds,schoolSystemsWidget.id]);
   const visible=layout.widgets.filter(widget=>widget.visible);
-  expect(visible.map(widget=>widget.id).sort()).toEqual(['widget-clock','widget-monthly-calendar','widget-today-summary','widget-today-tasks']);
-  expect(visible.map(widget=>widget.id).sort()).toEqual([...paletteStarterWidgetIds].sort());
+  expect(visible.find(widget=>widget.id===schoolSystemsWidget.id)).toMatchObject(schoolSystemsWidget);
+  expect(visible.map(widget=>widget.id).sort()).toEqual([...paletteStarterWidgetIds,schoolSystemsWidget.id].sort());
   for(const [id,position] of Object.entries(paletteStarterGeometry)){
-    expect(visible.find(widget=>widget.id===id)).toMatchObject(position);
+    expect(visible.find(widget=>widget.id===id)).toMatchObject({...position,y:position.y+2});
   }
   for(const widget of visible){
-    expect(widget.x).toBeGreaterThanOrEqual(widget.id==='widget-monthly-calendar'?3:4);
+    expect(widget.x).toBeGreaterThanOrEqual(0);
     expect(widget.x+widget.w).toBeLessThanOrEqual(12);
-    expect(widget.y+widget.h).toBeLessThanOrEqual(10);
+    expect(widget.y+widget.h).toBeLessThanOrEqual(12);
     expect(visible.filter(other=>other!==widget&&widget.x<other.x+other.w&&other.x<widget.x+widget.w&&widget.y<other.y+other.h&&other.y<widget.y+widget.h)).toEqual([]);
   }
   expect(result.displayProfiles.get(22)?.ownedWidgetIds).toEqual([]);
@@ -64,7 +64,7 @@ it('applies the preset explicitly without changing the saved appearance or assig
   if(!primary||!secondary)throw new Error('Missing monitor profiles');
   const next=applyPaletteStarter(first.document,secondary.profileKey,'2026-11-19T00:01:00.000Z');
   expect(next.profiles[secondary.profileKey]?.ownedWidgetIds).toEqual(paletteStarterWidgetIds);
-  expect(next.profiles[primary.profileKey]?.ownedWidgetIds).toEqual([]);
+  expect(next.profiles[primary.profileKey]?.ownedWidgetIds).toEqual([schoolSystemsWidget.id]);
   expect(next.profiles[secondary.profileKey]?.layout).toMatchObject({appearance:layout.appearance});
   expect(next.dockProfileKey).toBe(first.document.dockProfileKey);
 });
@@ -78,8 +78,26 @@ it('preserves every saved coordinate, size, visibility and ownership for existin
   const profileKey=initial.displayProfiles.get(11)?.profileKey;if(!profileKey)throw new Error('Missing primary profile');
   const saved={...initial.document,profiles:{...initial.document.profiles,[profileKey]:{...initial.document.profiles[profileKey]!,ownedWidgetIds:['widget-clock','widget-monthly-calendar'],layout}}};
   const reconciled=reconcileDesktopProfiles(saved,[displays[0]],layout,'2026-11-19T00:01:00.000Z');
-  expect(reconciled.document.profiles[profileKey]?.ownedWidgetIds).toEqual(['widget-clock','widget-monthly-calendar']);
-  expect(reconciled.document.profiles[profileKey]?.layout).toEqual(layout);
+  expect(reconciled.document.profiles[profileKey]?.ownedWidgetIds).toEqual(['widget-clock','widget-monthly-calendar',schoolSystemsWidget.id]);
+  expect(reconciled.document.profiles[profileKey]?.layout).toEqual({...layout,widgets:[...layout.widgets,schoolSystemsWidget]});
+});
+
+it('uses a free slot under an occupied top row and keeps the saved hide/move choice',()=>{
+  const layout={version:1,widgets:[
+    {id:'widget-monthly-calendar',type:'monthly-calendar',x:0,y:0,w:12,h:5,visible:true},
+  ]};
+  const first=reconcileDesktopProfiles({version:2,mode:'palette',dockProfileKey:null,profiles:{}},displays,layout,'initial');
+  const primary=first.displayProfiles.get(11)!.profileKey, secondary=first.displayProfiles.get(22)!.profileKey;
+  const saved={...first.document,profiles:{...first.document.profiles,[primary]:{
+    ...first.document.profiles[primary]!,layout,ownedWidgetIds:['widget-monthly-calendar'],
+  }}};
+  const added=reconcileDesktopProfiles(saved,displays,layout,'upgrade').document;
+  expect(added.profiles[primary]?.layout).toEqual({...layout,widgets:[...layout.widgets,{...schoolSystemsWidget,y:5}]});
+  const hidden=setWidgetVisible(added,primary,schoolSystemsWidget.id,false,'hide');
+  expect(reconcileDesktopProfiles(hidden,displays,layout,'restart').document.profiles[primary]?.layout).toEqual(hidden.profiles[primary]?.layout);
+  const moved=moveWidgetOwnership(hidden,schoolSystemsWidget.id,secondary,'move');
+  expect(moved.profiles[primary]?.ownedWidgetIds).not.toContain(schoolSystemsWidget.id);
+  expect(moved.profiles[secondary]?.ownedWidgetIds).toContain(schoolSystemsWidget.id);
 });
 
 it('uses the same compact starter contract when an empty primary profile receives its first layout',()=>{
@@ -136,7 +154,7 @@ it('supports one, two, and three displays without duplicating widget ownership',
   for(const topology of [[displays[0]],displays,[...displays,third]]){
     const result=reconcileDesktopProfiles(await new DesktopSurfaceModeStore(root).read(),topology,layout,'2026-11-19T00:00:00.000Z');
     const ids=[...result.displayProfiles.values()].flatMap(value=>value.ownedWidgetIds);
-    expect(ids).toHaveLength(3);expect(new Set(ids)).toHaveLength(3);
+    expect(ids).toHaveLength(4);expect(new Set(ids)).toHaveLength(4);
     expect([...result.displayProfiles.values()].filter(value=>value.dockVisible)).toHaveLength(1);
   }
 });

@@ -8,6 +8,7 @@ export type ShortcutState=Readonly<{schoolName:string|null;revision:number;envir
 export type ShortcutResult=Readonly<{status:string}>;
 export type ShortcutBridge=Readonly<{
  load():Promise<import('./protocol.js').IpcResult<ShortcutState>>;
+ onChange?(listener:()=>void):()=>void;
  save?(visibility:ShortcutVisibility,revision:number):Promise<import('./protocol.js').IpcResult<ShortcutState>>;
  environment?(mode:AdminEnvironment,revision:number):Promise<import('./protocol.js').IpcResult<ShortcutState>>;
  open?(system:SchoolSystem,revision:number):Promise<import('./protocol.js').IpcResult<ShortcutResult>>;

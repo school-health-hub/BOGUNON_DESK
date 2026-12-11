@@ -13,7 +13,7 @@ import {shortcutState,withVerifiedShortcutDefaults,type SchoolSystem} from '../s
 import {validateShortcutVisibility} from '../admin-protocol.js';
 class AdminActionError extends Error{}
 export type AdminPorts={store:AdminStore;smartLauncher?:SmartLauncherStore;excel:Pick<ExcelService,'table'|'review'>;protectedRoot:string;pick:()=>Promise<string|undefined>;save:()=>Promise<string|undefined>;openExternal:(url:string)=>Promise<void>;copy:(text:string)=>Promise<void>;review:(message:string,text:string,event?:Parameters<typeof assertSender>[0])=>Promise<boolean>;inspect?:(url:string,signal:AbortSignal)=>Promise<AdminConnectionCheck>;school?:()=>Promise<import('../school-protocol.js').SchoolInfo|null>;schoolProfile?:()=>Promise<import('../school-protocol.js').SchoolLoad>;write?:typeof writeSelectedExport;read?:typeof readSelectedPurchaseFile};
-export function createAdminHandlers(contents:Parameters<typeof assertSender>[1],url:string,ports:AdminPorts,assertPalette?:(event:Parameters<typeof assertSender>[0])=>void){
+export function createAdminHandlers(contents:Parameters<typeof assertSender>[1],url:string,ports:AdminPorts,assertPalette?:(event:Parameters<typeof assertSender>[0])=>void,notifyShortcuts?:()=>void){
  let generation=0,busy=false,table:AdminTable|undefined,review:AdminReview|undefined,controller:AbortController|undefined;
  const assertShortcutSender=(event:Parameters<typeof assertSender>[0])=>{try{assertSender(event,contents,url);}catch(error){if(!assertPalette)throw error;assertPalette(event);}};
  const fresh=(event:Parameters<typeof assertSender>[0],token:number)=>{assertShortcutSender(event);if(token!==generation||controller?.signal.aborted)throw Error('Canceled');};
@@ -67,11 +67,13 @@ export function createAdminHandlers(contents:Parameters<typeof assertSender>[1],
     const latest=await schoolState();fresh(event,token);
     if(latest.recovered||JSON.stringify(latest.document)!==identity)throw new AdminConflict();
    });
+   notifyShortcuts?.();
    return readShortcuts();
   },true),
   shortcutEnvironment:run(2,async([environment,revision])=>{
    if((await readShortcuts()).readonly)throw new AdminConflict();
    await ports.store.setEnvironment(environment,revision);
+   notifyShortcuts?.();
    return readShortcuts();
   },true,true),
   shortcutOpen:run(2,async([system,revision],event,token)=>{
@@ -93,7 +95,7 @@ export function createAdminHandlers(contents:Parameters<typeof assertSender>[1],
    await guard();return ports.store.save(next,request.expectedRevision,guard);
   },true),
   setEnvironment:run(2,async args=>ports.store.setEnvironment(args[0],args[1])),
-  save:run(2,async args=>{const next=validateAdminDocument(args[0]),current=(await ports.store.load()).document;for(const environment of ['school','evpn'] as const)for(const system of Object.keys(ADMIN_SYSTEMS) as AdminSystem[]){const target=adminAddresses(next,environment)[system];if(target&&target!==adminAddresses(current,environment)[system])safeAdminLaunchUrl(target);}if(next.launcher?.entryUrl&&next.launcher.entryUrl!==current.launcher?.entryUrl)safeAdminLaunchUrl(next.launcher.entryUrl);return ports.store.save(next,args[1]);}),
+  save:run(2,async args=>{const next=validateAdminDocument(args[0]),current=(await ports.store.load()).document;for(const environment of ['school','evpn'] as const)for(const system of Object.keys(ADMIN_SYSTEMS) as AdminSystem[]){const target=adminAddresses(next,environment)[system];if(target&&target!==adminAddresses(current,environment)[system])safeAdminLaunchUrl(target);}if(next.launcher?.entryUrl&&next.launcher.entryUrl!==current.launcher?.entryUrl)safeAdminLaunchUrl(next.launcher.entryUrl);const saved=await ports.store.save(next,args[1]);notifyShortcuts?.();return saved;}),
   openSystem:run(1,async(args,event,token)=>{if(typeof args[0]!=='string'||!Object.hasOwn(ADMIN_SYSTEMS,args[0]))throw Error();return openSystemOperation(args[0] as AdminSystem,event,token);},true),
   openEvpn:run(0,async(_args,event,token)=>openEvpnOperation(event,token),true),
   smartLauncherCatalog:run(0,async()=>SMART_WORK_ACTIONS),

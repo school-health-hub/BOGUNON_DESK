@@ -1,5 +1,5 @@
 import { GripVertical, Settings, X } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { widgetRegistry } from "../../dashboard/widgetRegistry";
 import type { WidgetLayout, WidgetType } from "../../dashboard/types";
 
@@ -18,9 +18,11 @@ const widgetFamilyByType = {
   meal: "info",
   weather: "info",
   "newsletter-shortcut": "utility",
+  "school-systems": "utility",
 } as const satisfies Record<WidgetType, "primary" | "utility" | "info">;
 
 type WidgetFrameProps = {
+  readonly content?: ReactNode;
   readonly externalSettingsId?: string;
   readonly externalSettingsOpen?: boolean;
   readonly isEditing: boolean;
@@ -31,7 +33,7 @@ type WidgetFrameProps = {
   readonly onSelect: () => void;
 };
 
-export function WidgetFrame({ externalSettingsId, externalSettingsOpen = false, isEditing, isSelected, widget, onHide, onOpenSettings, onSelect }: WidgetFrameProps) {
+export function WidgetFrame({ content, externalSettingsId, externalSettingsOpen = false, isEditing, isSelected, widget, onHide, onOpenSettings, onSelect }: WidgetFrameProps) {
   const detailsId = useId();
   const settingsTrigger = useRef<HTMLButtonElement>(null);
   const closeSettings = () => {
@@ -140,7 +142,7 @@ export function WidgetFrame({ externalSettingsId, externalSettingsOpen = false, 
         </div>
       )}
       <div className="widget-frame__body">
-        <WidgetComponent />
+        {content ?? <WidgetComponent />}
       </div>
     </section>
   );

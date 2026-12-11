@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {getPaletteStarterGeometry,paletteStarterWidgetIds} from '../desktop-surface-protocol.js';
+import {getPaletteStarterGeometry,paletteStarterWidgetIds,schoolSystemsWidget} from '../desktop-surface-protocol.js';
 import type {DesktopSurfaceDocument,DesktopSurfaceProfile,MonitorIdentity} from '../desktop-surface-protocol.js';
 
 export type DisplaySnapshot=Readonly<{id:number;label:string;primary:boolean;workArea:Readonly<{x:number;y:number;width:number;height:number}>;scaleFactor:number}>;
@@ -7,13 +7,29 @@ export type ConnectedProfile=Readonly<{profileKey:string;ownedWidgetIds:readonly
 export type ReconciledDesktopProfiles=Readonly<{document:DesktopSurfaceDocument;displayProfiles:ReadonlyMap<number,ConnectedProfile>} >;
 type LayoutWidget=Readonly<{id:string;type:string;x:number;y:number;w:number;h:number;visible:boolean}>;
 
-const newPaletteWidget=(id:string):LayoutWidget|undefined=>id==='widget-newsletter-shortcut'?{id,type:'newsletter-shortcut',x:0,y:15,w:3,h:2,visible:false}:undefined;
+const newPaletteWidget=(id:string):LayoutWidget|undefined=>id===schoolSystemsWidget.id?schoolSystemsWidget:id==='widget-newsletter-shortcut'?{id,type:'newsletter-shortcut',x:0,y:15,w:3,h:2,visible:false}:undefined;
 
 const record=(value:unknown):value is Record<string,unknown>=>typeof value==='object'&&value!==null&&!Array.isArray(value);
 const layoutWidgets=(layout:unknown):readonly LayoutWidget[]=>{
   if(!record(layout)||!Array.isArray(layout.widgets))return [];
   return layout.widgets.filter((widget):widget is LayoutWidget=>record(widget)&&typeof widget.id==='string'&&typeof widget.type==='string'&&typeof widget.x==='number'&&typeof widget.y==='number'&&typeof widget.w==='number'&&typeof widget.h==='number'&&typeof widget.visible==='boolean');
 };
+function placeSchoolSystems(layout:unknown,widget:LayoutWidget=schoolSystemsWidget):unknown{
+  if(!record(layout)||!Array.isArray(layout.widgets))return layout;
+  const widgets:unknown[]=layout.widgets;
+  const occupied=layoutWidgets(layout).filter(item=>item.id!==widget.id&&item.visible);
+  const put=(slot:LayoutWidget)=>({...layout,widgets:[...widgets.filter(item=>!record(item)||item.id!==widget.id),slot]});
+  const free=(slot:LayoutWidget)=>slot.y+slot.h<=40&&!occupied.some(item=>
+    slot.x<item.x+item.w&&slot.x+slot.w>item.x&&slot.y<item.y+item.h&&slot.y+slot.h>item.y);
+  if(free(widget))return put(widget);
+  for(let y=0;y<=40-widget.h;y++)for(const w of [...new Set([widget.w,6])]){
+    for(let x=0;x<=12-w;x++){
+      const slot={...widget,x,y,w};
+      if(free(slot))return put(slot);
+    }
+  }
+  return layout;
+}
 const withVisibility=(layout:unknown,visibleIds:ReadonlySet<string>):unknown=>{
   if(!record(layout)||!Array.isArray(layout.widgets))return layout;
   return {...layout,widgets:layout.widgets.map(widget=>record(widget)&&typeof widget.id==='string'?{...widget,visible:visibleIds.has(widget.id)}:widget)};
@@ -53,7 +69,16 @@ export function reconcileDesktopProfiles(document:DesktopSurfaceDocument,display
     const initialize=newDesktop&&display.id===primary?.id;
     const owned=existing?.ownedWidgetIds??(initialize?initialWidgetIds:[]);
     const sourceLayout=initialize?starterLayout(baseLayout):baseLayout;
-    const next=existing?{...existing,dormant:false,monitor:identity(display)}:profile(display,maskVisibility(sourceLayout,new Set(owned)),owned,updatedAt);
+    let next=existing?{...existing,dormant:false,monitor:identity(display)}:profile(display,maskVisibility(sourceLayout,new Set(owned)),owned,updatedAt);
+    if(display.id===primary?.id&&layoutWidgets(next.layout).length>0&&
+      !Object.values(document.profiles).some(item=>item.ownedWidgetIds.includes(schoolSystemsWidget.id))){
+      let useLayout=next.layout;
+      if(initialize&&record(useLayout)&&Array.isArray(useLayout.widgets)){
+        useLayout={...useLayout,widgets:useLayout.widgets.map(widget=>record(widget)&&widget.visible===true?{...widget,y:Number(widget.y)+schoolSystemsWidget.h}:widget)};
+      }
+      const placed=placeSchoolSystems(useLayout);
+      if(placed!==useLayout)next={...next,layout:placed,ownedWidgetIds:[...owned,schoolSystemsWidget.id],updatedAt};
+    }
     profiles[key]=next;used.add(key);
     mapping.set(display.id,{profileKey:key,ownedWidgetIds:[...next.ownedWidgetIds],layout:next.layout,dockVisible:false});
   }
@@ -79,6 +104,13 @@ export function moveWidgetOwnership(document:DesktopSurfaceDocument,widgetId:str
       const previouslyOwned=Object.values(document.profiles).some(profileValue=>profileValue.ownedWidgetIds.includes(widgetId));
       if(!previouslyOwned)sourceLayout={...sourceLayout,widgets:sourceLayout.widgets.map(widget=>record(widget)&&widget.id===widgetId?{...widget,w:4,h:5}:widget)};
     }
+    if(key===targetProfileKey&&widgetId===schoolSystemsWidget.id){
+      const saved=layoutWidgets(value.layout).find(widget=>widget.id===widgetId)??
+        layoutWidgets(seedLayout).find(widget=>widget.id===widgetId)??schoolSystemsWidget;
+      const placed=placeSchoolSystems(sourceLayout,{...saved,visible:true});
+      if(placed===sourceLayout)throw new Error('No free school systems widget slot');
+      sourceLayout=placed;
+    }
     const widgets=layoutWidgets(sourceLayout),visible=new Set(widgets.filter(widget=>widget.visible&&widget.id!==widgetId).map(widget=>widget.id));
     if(key===targetProfileKey)visible.add(widgetId);
     profiles[key]={...value,ownedWidgetIds:nextOwned,layout:withVisibility(sourceLayout,visible),updatedAt:key===targetProfileKey||owned.length!==value.ownedWidgetIds.length?updatedAt:value.updatedAt};
@@ -90,7 +122,13 @@ export function setWidgetVisible(document:DesktopSurfaceDocument,profileKeyValue
   const current=document.profiles[profileKeyValue];if(!current)throw new Error('Unknown monitor profile');
   if(!current.ownedWidgetIds.includes(widgetId))throw new Error('Widget is not owned by this monitor');
   if(!record(current.layout)||!Array.isArray(current.layout.widgets))return document;
-  const layout={...current.layout,widgets:current.layout.widgets.map(widget=>record(widget)&&widget.id===widgetId?{...widget,visible}:widget)};
+  let layout:unknown={...current.layout,widgets:current.layout.widgets.map(widget=>record(widget)&&widget.id===widgetId?{...widget,visible}:widget)};
+  if(widgetId===schoolSystemsWidget.id&&visible){
+    const saved=layoutWidgets(layout).find(widget=>widget.id===widgetId)??schoolSystemsWidget;
+    const placed=placeSchoolSystems(layout,saved);
+    if(placed===layout)throw new Error('No free school systems widget slot');
+    layout=placed;
+  }
   return{...document,profiles:{...document.profiles,[profileKeyValue]:{...current,layout,updatedAt}}};
 }
 
@@ -98,8 +136,13 @@ export function writeProfileLayout(document:DesktopSurfaceDocument,profileKeyVal
   const current=document.profiles[profileKeyValue];if(!current)throw new Error('Unknown monitor profile');
   const hasOwner=Object.values(document.profiles).some(profileValue=>profileValue.ownedWidgetIds.length>0);
   const initialize=document.dockProfileKey===profileKeyValue&&!hasOwner&&Object.values(document.profiles).every(value=>value.layout===null);
-  const owned=initialize?starterWidgetIds(layout):current.ownedWidgetIds;
-  const sourceLayout=initialize?starterLayout(layout):layout;
+  let owned=initialize?starterWidgetIds(layout):current.ownedWidgetIds;
+  let sourceLayout=initialize?starterLayout(layout):layout;
+  if(initialize&&record(sourceLayout)&&Array.isArray(sourceLayout.widgets)&&layoutWidgets(layout).some(widget=>widget.id===schoolSystemsWidget.id)){
+    const shifted={...sourceLayout,widgets:sourceLayout.widgets.map(widget=>record(widget)&&widget.visible===true?{...widget,y:Number(widget.y)+schoolSystemsWidget.h}:widget)};
+    sourceLayout=placeSchoolSystems(shifted);
+    owned=[...owned,schoolSystemsWidget.id];
+  }
   return{...document,profiles:{...document.profiles,[profileKeyValue]:{...current,ownedWidgetIds:owned,layout:maskVisibility(sourceLayout,new Set(owned)),updatedAt}}};
 }
 
@@ -122,7 +165,13 @@ export function applyPaletteStarter(document:DesktopSurfaceDocument,key:string,u
     const saved=previous.widgets.find(value=>record(value)&&value.id===widget.id);
     return record(saved)?{...widget,settings:saved.settings}:widget;
   });
-  return writeProfileLayout(next,key,{...layout,widgets},updatedAt);
+  let nextLayout:unknown={...layout,widgets};
+  const shortcuts=layoutWidgets(current.layout).find(widget=>widget.id===schoolSystemsWidget.id&&widget.visible);
+  if(shortcuts&&current.ownedWidgetIds.includes(shortcuts.id)){
+    const shifted=widgets.map(widget=>record(widget)&&widget.visible===true?{...widget,y:Number(widget.y)+schoolSystemsWidget.h}:widget);
+    nextLayout=placeSchoolSystems({...layout,widgets:shifted});
+  }
+  return writeProfileLayout(next,key,nextLayout,updatedAt);
 }
 
 export function selectDockProfile(input:Readonly<{preferredProfileKey:string|null;connectedProfileKeys:readonly string[];primaryProfileKey:string|null}>):Readonly<{activeProfileKey:string|null;preferredProfileKey:string|null}>{

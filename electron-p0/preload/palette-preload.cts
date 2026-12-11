@@ -22,6 +22,7 @@ const bridge:PaletteBridge=Object.freeze({
 contextBridge.exposeInMainWorld('electronPalette',bridge);
 contextBridge.exposeInMainWorld('electronSchoolShortcuts',Object.freeze({
  load:()=>call('p2:admin:shortcutState'),
+ onChange:(listener:()=>void)=>{const run=()=>listener();ipcRenderer.on('p0:palette:surface-changed',run);return()=>ipcRenderer.removeListener('p0:palette:surface-changed',run);},
  environment:(mode:import('../admin-protocol.js').AdminEnvironment,revision:number)=>call('p2:admin:shortcutEnvironment',mode,revision),
  open:(system:import('../school-launcher.js').SchoolSystem,revision:number)=>call('p2:admin:shortcutOpen',system,revision),
 } satisfies import('../school-launcher.js').ShortcutBridge));

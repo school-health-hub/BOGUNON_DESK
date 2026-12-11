@@ -17,6 +17,7 @@ export const widgetTypes = [
   "meal",
   "weather",
   "newsletter-shortcut",
+  "school-systems",
 ] as const;
 
 export type WidgetType = (typeof widgetTypes)[number];

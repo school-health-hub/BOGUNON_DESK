@@ -27,7 +27,7 @@ export const clipPaletteRegions=(values:readonly unknown[],bounds:Readonly<{widt
 const validatePaletteLayout=(value:unknown):unknown=>{
   if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('Invalid Desktop Palette layout');
   const candidate=value as Record<string,unknown>,widgets=candidate.widgets;
-  if(candidate.version!==1||!Array.isArray(widgets)||(widgets.length!==13&&widgets.length!==14)||JSON.stringify(value).length>65536)throw new Error('Invalid Desktop Palette layout');
+  if(candidate.version!==1||!Array.isArray(widgets)||![13,14,15].includes(widgets.length)||JSON.stringify(value).length>65536)throw new Error('Invalid Desktop Palette layout');
   const ids=new Set<string>();
   for(const widget of widgets){if(!widget||typeof widget!=='object'||Array.isArray(widget))throw new Error('Invalid Desktop Palette widget');const item=widget as Record<string,unknown>;if(typeof item.id!=='string'||typeof item.type!=='string'||typeof item.visible!=='boolean'||![item.x,item.y,item.w,item.h].every(number=>typeof number==='number'&&Number.isInteger(number))||Number(item.x)<0||Number(item.y)<0||Number(item.w)<1||Number(item.h)<1||Number(item.x)+Number(item.w)>12||Number(item.y)+Number(item.h)>40||ids.has(item.id))throw new Error('Invalid Desktop Palette widget');ids.add(item.id);}
   return structuredClone(value);

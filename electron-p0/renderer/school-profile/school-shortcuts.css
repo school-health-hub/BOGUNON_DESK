@@ -13,3 +13,13 @@
 .palette-toolbox .school-shortcut-modes [aria-pressed="true"]{background:#963f59;color:white}
 .school-shortcut-links button{justify-content:space-between;text-align:left}
 .school-shortcut-links button:disabled{opacity:.66}
+.school-shortcuts-widget{border:0;padding:0;display:grid;gap:5px}
+.school-shortcuts-widget header{display:flex;gap:4px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.school-shortcuts-widget h3{margin:0;font-size:12px;white-space:nowrap}
+.school-shortcuts-widget .school-shortcut-modes{display:flex;gap:3px;margin:0}
+.school-shortcuts-widget .school-shortcut-links{grid-template-columns:repeat(4,minmax(0,1fr));margin:0;gap:4px}
+.school-shortcuts-widget button{color:var(--d07-navy-900,#302532);border:1px solid var(--d07-rose-200,#dcc3cc);border-radius:8px;background:var(--d07-cream-50,#fff8fa);font:inherit;padding:3px}
+.school-shortcuts-widget [aria-pressed="true"]{background:#963f59;color:white}
+.school-shortcuts-widget .school-shortcut-links button{justify-content:center;flex-direction:column;gap:1px;font-size:11px;line-height:1.15;overflow-wrap:anywhere;min-width:0}
+.school-shortcuts-widget .school-shortcut-links small{font-size:9px}
+.school-shortcuts-widget p{margin:0;font-size:11px}

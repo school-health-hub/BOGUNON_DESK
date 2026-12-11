@@ -16,4 +16,5 @@ export const desktopComposition = {
   "quick-launcher": { x: 9, y: 7, w: 3, h: 3 },
   notifications: { x: 9, y: 10, w: 3, h: 3 },
   "newsletter-shortcut": { x: 0, y: 13, w: 3, h: 2 },
+  "school-systems": { x: 0, y: 0, w: 12, h: 2 },
 } as const satisfies Readonly<Record<WidgetType, Pick<WidgetLayout, "x" | "y" | "w" | "h">>>;

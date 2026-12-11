@@ -5,6 +5,8 @@ export const paletteStarterGeometry = {
   'widget-monthly-calendar': {x:3,y:2,w:6,h:8},
 } as const;
 
+export const schoolSystemsWidget={id:'widget-school-systems',type:'school-systems',x:0,y:0,w:12,h:2,visible:true} as const;
+
 export const paletteStarterWidgetIds = Object.keys(paletteStarterGeometry);
 
 export function getPaletteStarterGeometry(id: string) {
