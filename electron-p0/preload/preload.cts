@@ -162,3 +162,7 @@ const bogunonCalendar=Object.freeze({
  onData:(listener:()=>void)=>{const callback=()=>listener();ipcRenderer.on('p2:bogunon-calendar:data-changed',callback);return()=>ipcRenderer.removeListener('p2:bogunon-calendar:data-changed',callback);},
 } satisfies import('../bogunon-calendar-protocol.js').BogunonCalendarBridge);
 contextBridge.exposeInMainWorld('electronBogunonCalendar',bogunonCalendar);
+contextBridge.exposeInMainWorld('electronSchoolShortcuts',Object.freeze({
+ load:()=>projectCall('p2:admin:shortcutState'),
+ save:(visibility:import('../admin-protocol.js').ShortcutVisibility,revision:number)=>projectCall('p2:admin:shortcutSave',visibility,revision),
+} satisfies import('../school-launcher.js').ShortcutBridge));

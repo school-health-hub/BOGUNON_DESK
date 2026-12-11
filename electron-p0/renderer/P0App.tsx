@@ -284,7 +284,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
       {status&&<span className="p0-save" role="status" data-p0-save>{status}</span>}
       <div className="dock-zone"><AppDock activeActionId={active} dockLayout={onlineHealthRoomDock(dock,onlineHealthRoom.enabled)} onAction={navigate}/></div>
     </div>
-    {initial.info.onboardingComplete!==false&&<SchoolInitialSetup suspended={workspaceOpen||active==='settings'||paletteSettingsReturn!==null}/>}
+    {initial.info.onboardingComplete!==false&&<SchoolInitialSetup suspended={workspaceOpen||active==='settings'||paletteSettingsReturn!==null} onConfigure={()=>{setSettingsStartCategory('school');navigate('settings');}}/>}
     {aiSettingsOpen&&<SurfaceDialog title="AI 연결" onClose={()=>setAiSettingsOpen(false)}><AiSettings/></SurfaceDialog>}
     {adminOpen&&<Suspense fallback={<p role="status">학교 행정 업무를 불러오는 중…</p>}><WorkspaceShell name="school-admin"><SchoolAdmin onClose={()=>setAdminOpen(false)}/></WorkspaceShell></Suspense>}
     {financeOpen&&<Suspense fallback={<p role="status">MY FINANCE를 불러오는 중…</p>}><WorkspaceShell name="finance"><FinanceHost onClose={()=>setFinanceOpen(false)}/></WorkspaceShell></Suspense>}

@@ -9,19 +9,22 @@ import {mapAdminTable,selectAdminRows,validateAdminRows} from './admin-table.js'
 import type {ExcelService} from './purchase-excel.js';
 import {SMART_WORK_ACTIONS,findWorkAction} from '../smart-work-launcher.js';
 import type {SmartLauncherStore} from './smart-launcher-store.js';
+import {shortcutState,withVerifiedShortcutDefaults,type SchoolSystem} from '../school-launcher.js';
+import {validateShortcutVisibility} from '../admin-protocol.js';
 class AdminActionError extends Error{}
-export type AdminPorts={store:AdminStore;smartLauncher?:SmartLauncherStore;excel:Pick<ExcelService,'table'|'review'>;protectedRoot:string;pick:()=>Promise<string|undefined>;save:()=>Promise<string|undefined>;openExternal:(url:string)=>Promise<void>;copy:(text:string)=>Promise<void>;review:(message:string,text:string)=>Promise<boolean>;inspect?:(url:string,signal:AbortSignal)=>Promise<AdminConnectionCheck>;school?:()=>Promise<import('../school-protocol.js').SchoolInfo|null>;schoolProfile?:()=>Promise<import('../school-protocol.js').SchoolLoad>;write?:typeof writeSelectedExport;read?:typeof readSelectedPurchaseFile};
-export function createAdminHandlers(contents:Parameters<typeof assertSender>[1],url:string,ports:AdminPorts){
+export type AdminPorts={store:AdminStore;smartLauncher?:SmartLauncherStore;excel:Pick<ExcelService,'table'|'review'>;protectedRoot:string;pick:()=>Promise<string|undefined>;save:()=>Promise<string|undefined>;openExternal:(url:string)=>Promise<void>;copy:(text:string)=>Promise<void>;review:(message:string,text:string,event?:Parameters<typeof assertSender>[0])=>Promise<boolean>;inspect?:(url:string,signal:AbortSignal)=>Promise<AdminConnectionCheck>;school?:()=>Promise<import('../school-protocol.js').SchoolInfo|null>;schoolProfile?:()=>Promise<import('../school-protocol.js').SchoolLoad>;write?:typeof writeSelectedExport;read?:typeof readSelectedPurchaseFile};
+export function createAdminHandlers(contents:Parameters<typeof assertSender>[1],url:string,ports:AdminPorts,assertPalette?:(event:Parameters<typeof assertSender>[0])=>void){
  let generation=0,busy=false,table:AdminTable|undefined,review:AdminReview|undefined,controller:AbortController|undefined;
- const fresh=(event:Parameters<typeof assertSender>[0],token:number)=>{assertSender(event,contents,url);if(token!==generation||controller?.signal.aborted)throw Error('Canceled');};
+ const assertShortcutSender=(event:Parameters<typeof assertSender>[0])=>{try{assertSender(event,contents,url);}catch(error){if(!assertPalette)throw error;assertPalette(event);}};
+ const fresh=(event:Parameters<typeof assertSender>[0],token:number)=>{assertShortcutSender(event);if(token!==generation||controller?.signal.aborted)throw Error('Canceled');};
  const failure=(code:'FORBIDDEN'|'INVALID_INPUT'|'STORAGE_ERROR'|'CONFLICT'='STORAGE_ERROR'):IpcResult<never>=>({ok:false,error:{code,message:code==='CONFLICT'?'저장 대상 또는 설정이 변경됐습니다. 다시 불러와 확인해 주세요.':'학교 행정 작업을 완료하지 못했습니다. 기존 파일·초안·표는 유지합니다. 주소·입력 형식·파일 제한을 확인해 주세요.',retryable:code!=='FORBIDDEN'}});
- const run=(count:number,operation:(args:unknown[],event:Parameters<typeof assertSender>[0],token:number)=>Promise<unknown>,exclusive=false)=>async(event:Parameters<typeof assertSender>[0],...args:unknown[]):Promise<IpcResult<unknown>>=>{
-  try{assertSender(event,contents,url);}catch{return failure('FORBIDDEN');}if(args.length!==count)return failure('INVALID_INPUT');if(exclusive&&busy)return failure('INVALID_INPUT');
+ const run=(count:number,operation:(args:unknown[],event:Parameters<typeof assertSender>[0],token:number)=>Promise<unknown>,exclusive=false,shortcut=false)=>async(event:Parameters<typeof assertSender>[0],...args:unknown[]):Promise<IpcResult<unknown>>=>{
+  try{if(shortcut)assertShortcutSender(event);else assertSender(event,contents,url);}catch{return failure('FORBIDDEN');}if(args.length!==count)return failure('INVALID_INPUT');if(exclusive&&busy)return failure('INVALID_INPUT');
   if(exclusive){busy=true;controller=new AbortController();}const token=generation;
   try{return {ok:true,data:await operation(args,event,token)};}catch(error){if(token!==generation)return {ok:false,error:{code:'INTERNAL_ERROR',message:'처리를 취소했습니다. 이미 완료된 저장·복사는 되돌리지 않습니다. 기존 초안·표는 유지합니다.',retryable:false}};if(error instanceof AdminActionError)return {ok:false,error:{code:'INTERNAL_ERROR',message:error.message,retryable:true}};return failure(error instanceof AdminConflict||error instanceof ExportConflict?'CONFLICT':'STORAGE_ERROR');}finally{if(exclusive){busy=false;controller=undefined;}}
  };
  const reset=()=>{generation++;controller?.abort();};
- const confirm=async(event:Parameters<typeof assertSender>[0],token:number,message:string,text:string)=>{const approved=await ports.review(message,text);fresh(event,token);return approved;};
+ const confirm=async(event:Parameters<typeof assertSender>[0],token:number,message:string,text:string)=>{const approved=await ports.review(message,text,event);fresh(event,token);return approved;};
  const schoolIdentity=async()=>{const school=await ports.school?.();return school?`${school.officeCode} / ${school.schoolCode} · ${school.schoolName}`:'학교 프로필 미선택';};
  const schoolState=async()=>ports.schoolProfile?ports.schoolProfile():{document:{school:await ports.school?.()??null},recovered:false};
  const inspectLaunch=async(event:Parameters<typeof assertSender>[0],token:number,target:string):Promise<AdminConnectionCheck|undefined>=>{
@@ -32,24 +35,51 @@ export function createAdminHandlers(contents:Parameters<typeof assertSender>[1],
   if(checked.state==='reachable'||checked.state==='authentication-required')return true;
   return confirm(event,token,'자동 확인이 완료되지 않았습니다. 등록한 원래 주소를 브라우저에서 직접 확인할까요?',checked.message+(checked.redirectOrigin?'\n이동 요청 도메인: '+checked.redirectOrigin:'')+'\n인증정보를 보내거나 리디렉션 대상을 Main에서 따라가지 않습니다. 브라우저의 후속 이동은 앱에서 제어하지 못합니다.');
  };
- const openSystemOperation=async(system:AdminSystem,event:Parameters<typeof assertSender>[0],token:number)=>{
+ const openSystemOperation=async(system:AdminSystem,event:Parameters<typeof assertSender>[0],token:number,revision?:number)=>{
   const current=await ports.store.load(),environment=adminEnvironment(current.document),address=adminAddresses(current.document,environment)[system];fresh(event,token);
+  if(revision!==undefined&&(current.recovered||current.document.revision!==revision))throw new AdminConflict();
   if(!address)return {status:'needs-configuration' as const,system,environment};
   const target=safeAdminLaunchUrl(address),school=await schoolIdentity();fresh(event,token);
   if(!await confirm(event,token,`${ADMIN_ENVIRONMENTS[environment]} · ${ADMIN_SYSTEMS[system]} 공식 주소를 기본 브라우저로 열까요?`,target+'\n'+school+'\n'+adminNetworkGuide(environment)+'\n사용자 등록 주소입니다. 도메인 형식 검사만으로 공식 출처를 보증하지 않습니다. 비로그인 HEAD 확인 후 기본 브라우저 실행을 요청합니다. 인증서·비밀번호는 저장하지 않습니다.'))return {status:'canceled' as const};
   const connection=await inspectLaunch(event,token,target);if(!await consentForCheck(event,token,connection))return {status:connection&&['redirect-blocked','redirect-limit'].includes(connection.state)?'blocked' as const:'canceled' as const,...(connection?{connection}:{})};
   if(await schoolIdentity()!==school)throw new AdminActionError('학교 프로필이 변경되었습니다. 현재 학교와 주소를 다시 확인해 주세요.');const latest=(await ports.store.load()).document;fresh(event,token);
+  if(revision!==undefined&&latest.revision!==revision)throw new AdminConflict();
   if(adminEnvironment(latest)!==environment||adminAddresses(latest,environment)[system]!==target)throw new AdminActionError('선택 환경 또는 주소가 변경되어 실행하지 않았습니다. 현재 설정을 확인하고 다시 열어 주세요.');
   try{await ports.openExternal(target);}catch{throw new AdminActionError(`${ADMIN_ENVIRONMENTS[environment]} · ${ADMIN_SYSTEMS[system]} 브라우저 실행 요청에 실패했습니다. 등록 주소와 기본 브라우저를 확인하세요. 접속·로그인 오류는 해당 시스템 안내를 확인해 주세요.`);}fresh(event,token);return {status:'launched' as const,...(connection?{connection}:{})};
  };
- const openEvpnOperation=async(event:Parameters<typeof assertSender>[0],token:number)=>{
-  const current=(await ports.store.load()).document,address=current.launcher?.entryUrl;fresh(event,token);if(!address)return {status:'needs-configuration' as const};
+ const openEvpnOperation=async(event:Parameters<typeof assertSender>[0],token:number,revision?:number)=>{
+  const load=await ports.store.load(),current=load.document,address=current.launcher?.entryUrl;fresh(event,token);
+  if(revision!==undefined&&(load.recovered||current.revision!==revision))throw new AdminConflict();
+  if(!address)return {status:'needs-configuration' as const};
   const target=safeAdminLaunchUrl(address),school=await schoolIdentity();fresh(event,token);if(!await confirm(event,token,'등록한 eVPN 공식 접속 주소를 기본 브라우저로 열까요?',target+'\n'+school+'\n'+adminNetworkGuide('evpn')+'\n사용자 등록 주소의 공식 출처는 직접 대조하세요. 비로그인 HEAD 확인만 수행하며 인증서 로그인은 직접 진행합니다.'))return {status:'canceled' as const};
   const connection=await inspectLaunch(event,token,target);if(!await consentForCheck(event,token,connection))return {status:connection&&['redirect-blocked','redirect-limit'].includes(connection.state)?'blocked' as const:'canceled' as const,...(connection?{connection}:{})};
-  if(await schoolIdentity()!==school)throw new AdminActionError('학교 프로필이 변경되었습니다. eVPN 주소를 다시 확인해 주세요.');const latest=(await ports.store.load()).document;fresh(event,token);if(latest.launcher?.entryUrl!==target)throw new AdminActionError('eVPN 접속 주소가 변경되었습니다. 다시 확인해 주세요.');
+  if(await schoolIdentity()!==school)throw new AdminActionError('학교 프로필이 변경되었습니다. eVPN 주소를 다시 확인해 주세요.');const latest=(await ports.store.load()).document;fresh(event,token);if(revision!==undefined&&latest.revision!==revision)throw new AdminConflict();if(latest.launcher?.entryUrl!==target)throw new AdminActionError('eVPN 접속 주소가 변경되었습니다. 다시 확인해 주세요.');
   try{await ports.openExternal(target);}catch{throw new AdminActionError('eVPN 브라우저 실행 요청에 실패했습니다. 기본 브라우저와 등록 주소를 확인하세요.');}fresh(event,token);return {status:'launched' as const,...(connection?{connection}:{})};
  };
+ const readShortcuts=async()=>{const school=await schoolState(),admin=await ports.store.load();return shortcutState(school.document.school,admin.document,school.recovered||admin.recovered);};
  return {
+  shortcutState:run(0,readShortcuts,false,true),
+  shortcutSave:run(2,async([visibility,revision],event,token)=>{
+   const flags=validateShortcutVisibility(visibility),school=await schoolState(),admin=await ports.store.load();
+   if(school.recovered||admin.recovered||revision!==admin.document.revision)throw new AdminConflict();
+   const identity=JSON.stringify(school.document);
+   await ports.store.save(withVerifiedShortcutDefaults(school.document.school,admin.document,flags),revision,async()=>{
+    const latest=await schoolState();fresh(event,token);
+    if(latest.recovered||JSON.stringify(latest.document)!==identity)throw new AdminConflict();
+   });
+   return readShortcuts();
+  },true),
+  shortcutEnvironment:run(2,async([environment,revision])=>{
+   if((await readShortcuts()).readonly)throw new AdminConflict();
+   await ports.store.setEnvironment(environment,revision);
+   return readShortcuts();
+  },true,true),
+  shortcutOpen:run(2,async([system,revision],event,token)=>{
+   if(typeof system!=='string'||!Object.hasOwn(SCHOOL_SYSTEMS,system)||!Number.isSafeInteger(revision))throw Error('Invalid shortcut');
+   const view=await readShortcuts(),key=system as SchoolSystem;
+   if(view.readonly||view.revision!==revision||!view.visibility[key])throw new AdminConflict();
+   return key==='evpn'?openEvpnOperation(event,token,view.revision):openSystemOperation(key,event,token,view.revision);
+  },true,true),
   load:run(0,()=>ports.store.load()),
   schoolAddresses:run(0,async()=>{const school=await schoolState(),admin=await ports.store.load();return schoolAddressPreview(school.document.school,admin.document,school.recovered||admin.recovered);}),
   applySchoolAddresses:run(1,async(args,event,token)=>{

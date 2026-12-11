@@ -20,6 +20,11 @@ const bridge:PaletteBridge=Object.freeze({
   readMemo:()=>call<IpcResult<MemoDocument>>('p0:palette:memo:read'),writeMemo:(document:MemoDocument)=>call<IpcResult<MemoDocument>>('p0:palette:memo:write',document),readEvents:()=>call<IpcResult<EventLoad>>('p0:palette:events:load'),readTasks:()=>call<IpcResult<LocalTaskLoad>>('p0:palette:tasks:load'),
 });
 contextBridge.exposeInMainWorld('electronPalette',bridge);
+contextBridge.exposeInMainWorld('electronSchoolShortcuts',Object.freeze({
+ load:()=>call('p2:admin:shortcutState'),
+ environment:(mode:import('../admin-protocol.js').AdminEnvironment,revision:number)=>call('p2:admin:shortcutEnvironment',mode,revision),
+ open:(system:import('../school-launcher.js').SchoolSystem,revision:number)=>call('p2:admin:shortcutOpen',system,revision),
+} satisfies import('../school-launcher.js').ShortcutBridge));
 
 if(GOOGLE_CALENDAR_ENABLED){
 const googleCalendar = Object.freeze({

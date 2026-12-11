@@ -7,7 +7,8 @@ export type AdminEnvironment=keyof typeof ADMIN_ENVIRONMENTS;
 export type AdminAddresses=Readonly<Record<AdminSystem,string>>;
 export type AdminLauncher=Readonly<{environment:AdminEnvironment;evpn:AdminAddresses;entryUrl?:string}>;
 export type LeaveDraft=Readonly<{id:string;system:AdminSystem;kind:typeof LEAVE_KINDS[number];startDate:string;endDate:string;startTime:string;endTime:string;reason:string;text:string}>;
-export type AdminDocument=Readonly<{version:1;revision:number;systems:AdminAddresses;launcher?:AdminLauncher;templates:Readonly<Record<AdminSystem,string>>;drafts:readonly LeaveDraft[]}>;
+export type ShortcutVisibility=Readonly<Record<AdminSystem|'evpn',boolean>>;
+export type AdminDocument=Readonly<{version:1;revision:number;systems:AdminAddresses;launcher?:AdminLauncher;shortcuts?:ShortcutVisibility;templates:Readonly<Record<AdminSystem,string>>;drafts:readonly LeaveDraft[]}>;
 const DEFAULT_TEMPLATE='[{{유형}} 신청 검토용 초안]\n기간: {{시작일}} {{시작시간}} ~ {{종료일}} {{종료시간}}\n사유: {{사유}}\n\n기관 양식과 복무 규정을 확인한 뒤 직접 입력해 주세요.';
 export const emptyAdmin=():AdminDocument=>({version:1,revision:0,systems:{portal:'',neis:'',edufine:''},templates:{portal:DEFAULT_TEMPLATE,neis:DEFAULT_TEMPLATE,edufine:DEFAULT_TEMPLATE},drafts:[]});
 // Legacy systems remain the school profile. No write/migration takes place on read.
@@ -49,7 +50,8 @@ export function renderLeaveDraft(template:string,draft:Omit<LeaveDraft,'text'>){
  const result=validateAdminTemplate(template).replace(/\{\{([^{}]+)\}\}/g,(_match,key:keyof typeof fields)=>fields[key]);validateLeaveDraft({...draft,text:result});return result;
 }
 export function validateAdminDocument(value:unknown):AdminDocument{
- if(!keys(value,['version','revision','systems','templates','drafts',...(object(value)&&Object.prototype.hasOwnProperty.call(value,'launcher')?['launcher']:[])])||value.version!==1||!Number.isSafeInteger(value.revision)||Number(value.revision)<0||!keys(value.systems,Object.keys(ADMIN_SYSTEMS))||!keys(value.templates,Object.keys(ADMIN_SYSTEMS))||!Array.isArray(value.drafts)||value.drafts.length>200)throw Error('학교 행정 저장 형식을 확인해 주세요.');
+ if(!keys(value,['version','revision','systems','templates','drafts',...(object(value)?['launcher','shortcuts'].filter(key=>Object.hasOwn(value,key)):[])])||value.version!==1||!Number.isSafeInteger(value.revision)||Number(value.revision)<0||!keys(value.systems,Object.keys(ADMIN_SYSTEMS))||!keys(value.templates,Object.keys(ADMIN_SYSTEMS))||!Array.isArray(value.drafts)||value.drafts.length>200)throw Error('학교 행정 저장 형식을 확인해 주세요.');
+ if(Object.hasOwn(value,'shortcuts'))validateShortcutVisibility(value.shortcuts);
  if(Object.prototype.hasOwnProperty.call(value,'launcher')){
   if(!keys(value.launcher,['environment','evpn',...(object(value.launcher)&&Object.prototype.hasOwnProperty.call(value.launcher,'entryUrl')?['entryUrl']:[])])||typeof value.launcher.environment!=='string'||!Object.prototype.hasOwnProperty.call(ADMIN_ENVIRONMENTS,value.launcher.environment)||!keys(value.launcher.evpn,Object.keys(ADMIN_SYSTEMS)))throw Error('학교망/eVPN 설정 형식을 확인해 주세요.');
   if(Object.prototype.hasOwnProperty.call(value.launcher,'entryUrl')&&(typeof value.launcher.entryUrl!=='string'||value.launcher.entryUrl!==''&&officialAdminUrl(value.launcher.entryUrl)!==value.launcher.entryUrl))throw Error('eVPN 접속 주소를 확인해 주세요.');
@@ -60,6 +62,10 @@ export function validateAdminDocument(value:unknown):AdminDocument{
  if(new TextEncoder().encode(JSON.stringify(value)).length>2*1024*1024)throw Error('저장 크기 제한을 초과했습니다.');return structuredClone(value) as AdminDocument;
 }
 export type AdminLoad=Readonly<{document:AdminDocument;recovered:boolean}>;
+export function validateShortcutVisibility(value:unknown):ShortcutVisibility{
+ if(!keys(value,[...Object.keys(ADMIN_SYSTEMS),'evpn'])||Object.values(value).some(flag=>typeof flag!=='boolean'))throw Error('바로가기 표시 설정을 확인해 주세요.');
+ return structuredClone(value) as ShortcutVisibility;
+}
 export type AdminTable=Readonly<{generation:number;sourceName:string;sheetName:string;rows:readonly (readonly string[])[]}>;
 export type AdminColumn=Readonly<{label:string;sourceColumn:number;type:'text'|'number'|'date';required:boolean}>;
 export type AdminReview=Readonly<{id:string;generation:number;headers:readonly string[];rows:readonly Readonly<{sourceRow:number;values:readonly string[];issues:readonly string[]}>[]}>;

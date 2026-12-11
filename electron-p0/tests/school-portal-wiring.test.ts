@@ -15,6 +15,21 @@ async function setup(){
  const handlers=createAdminHandlers(contents,contents.getURL(),ports),request={officeCode:'B10',schoolCode:'1000001',expectedRevision:1,environment:'school' as const,systems:['neis','evpn']};
  return {root,store,profile,contents,event,review,openExternal,inspect,ports,handlers,request};
 }
+it('limits Palette to sanitized shortcut operations and reuses the checked external launch',async()=>{
+ const h=await setup(),palette={sender:{},senderFrame:{}};
+ const handlers=createAdminHandlers(h.contents,h.contents.getURL(),h.ports,event=>{if(event!==palette)throw Error('Invalid Palette sender');});
+ expect(await handlers.load(palette)).toMatchObject({ok:false,error:{code:'FORBIDDEN'}});
+ expect(await handlers.shortcutSave(palette,{portal:true,neis:true,edufine:true,evpn:true},1)).toMatchObject({ok:false,error:{code:'FORBIDDEN'}});
+ const prefs=await handlers.shortcutSave(h.event,{portal:true,neis:false,edufine:true,evpn:false},1);
+ expect(prefs).toMatchObject({ok:true,data:{revision:2,visibility:{neis:false},available:{portal:true}}});
+ expect(JSON.stringify(await handlers.shortcutState(palette))).not.toMatch(/https:|합성 원고/);
+ expect(await handlers.shortcutOpen(palette,'neis',2)).toMatchObject({ok:false});
+ expect(await handlers.shortcutOpen(palette,'portal',1)).toMatchObject({ok:false});
+ expect(await handlers.shortcutEnvironment(palette,'evpn',2)).toMatchObject({ok:true,data:{revision:3,environment:'evpn'}});
+ expect(await handlers.shortcutOpen(palette,'portal',3)).toMatchObject({ok:true,data:{status:'launched'}});
+ expect(h.openExternal).toHaveBeenCalledExactlyOnceWith('https://custom-remote.eduptl.kr/');
+ expect((await h.store.load()).document.drafts).toEqual([draft]);
+});
 it('keeps all 17 explicit office mappings verbatim and distinguishes missing/Gangwon K-Edufine and unverified sources',()=>{
  const expected=[['B10','sen'],['C10','pen'],['D10','dge'],['E10','ice'],['F10','gen'],['G10','dje'],['H10','use'],['I10','sje'],['J10','goe'],['K10','kwe'],['M10','cbe'],['N10','cne'],['P10','jbe'],['Q10','jne'],['R10','gbe'],['S10','gne'],['T10','jje']];
  expect(Object.keys(EDUCATION_OFFICES)).toEqual(expected.map(([code])=>code));const all=new Set<string>();
