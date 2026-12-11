@@ -1,0 +1,53 @@
+{
+  "classification": "WINDOWS GUI: Rose presentation only, actual Electron with synthetic purpose data; no Hosted auth/write",
+  "productSource": "015b03077d08e1a7260b45a718cdaaa0c71333fe",
+  "controllerSha": "51e157e75ff1e8605ed7add5bfc7e9dfac1ef65e",
+  "steps": [
+    {
+      "name": "Real status presentation, 8 non-interactive previews, connection action, contrast and disconnected access gate",
+      "status": "PASS"
+    },
+    {
+      "name": "1280 compact fixed chrome",
+      "status": "PASS",
+      "heights": {
+        "header": 77.578125,
+        "school": 56.890625,
+        "nav": 81
+      }
+    },
+    {
+      "name": "1280x800 Rose home/9 menus and 5 instructor tabs; no outer/horizontal overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "900 compact fixed chrome",
+      "status": "PASS",
+      "heights": {
+        "header": 60.390625,
+        "school": 50,
+        "nav": 81
+      }
+    },
+    {
+      "name": "900x680 Rose home/9 menus and 5 instructor tabs; no outer/horizontal overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "Keyboard focus remains in dialog and Escape restores DESK",
+      "status": "PASS"
+    }
+  ],
+  "hosted": "NOT RUN",
+  "osDpi125": "NOT RUN",
+  "osDpi150": "NOT RUN",
+  "status": "PASS",
+  "normalClose": true,
+  "run": 48732980225,
+  "artifact": {
+    "id": 16496206726,
+    "digest": "sha256:67d60493771016050139af9d9bdadde6aec9194220e1f06eae13b1a4462110a9",
+    "expires_at": "2027-01-10T07:04:31Z"
+  },
+  "focusedTests": 21
+}
