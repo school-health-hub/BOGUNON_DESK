@@ -35,6 +35,9 @@ try{
  notes:[{handover_id:'n',title:'합성 전달사항 확인',status:'OPEN',ack_required:true,acknowledged:false,targets:[{membership_id:member,epoch:2,active:true,acknowledged:false}]}],
  tasks:[{task_id:'t',title:'합성 건강 업무 담당',status:'TODO',archived_at:null,due_date:null,assignees:[{membership_id:member,epoch:2,active:true}]}]};
  });
+ for(const method of ['selectSchool','refresh'])install('p2:desktop-workspace:tasks:'+method,i=>({phase:'ready',school_id:i.school??globalThis.__mint.selected,school_name:'합성 학교',status:'',sort:'DUE',scope:'ALL',archives:false,board:{tasks:[],members:[],self:{membership_id:member,epoch:2,role:'HEALTH_TEACHER'},limit:100}}));
+ for(const method of ['selectSchool','refresh'])install('p2:desktop-workspace:inventory:'+method,i=>({phase:'ready',school_id:i.school??globalThis.__mint.selected,school_name:'합성 학교',context:{role:'HEALTH_TEACHER',manage:true,receive:true,use:true,adjust:true,dispose:true,today:'2026-12-11',soon_days:30},items:[],locations:[],lots:[],movements:[]}));
+ for(const method of ['conditions','summary','insurance','academicStatus','academicSave'])install('p2:desktop-workspace:extra:'+method,()=>({ok:false,error:{code:'CLOSED',message:'합성 QA: 추가 운영 연결 없음'}}));
  install('p2:desktop-workspace:instructor:read',i=>({phase:'ready',board:{school:i.school,role:'HEALTH_TEACHER',month:i.month,schedule:[],name:'합성',instructor:null,logs:[],version:1}}));
  });
  const initial=page.getByRole('dialog',{name:'학교 초기 설정',exact:true});await expect(initial).toBeVisible({timeout:15000});await initial.getByRole('button',{name:'나중에 설정',exact:true}).click();
@@ -52,8 +55,16 @@ try{
  await expect(home).toBeVisible();await page.waitForTimeout(150);
  const geometry=await shared.evaluate(el=>{const content=el.querySelector('.mint-content'),shell=el.querySelector('.desk-school-mint'),nav=el.querySelector('.mint-nav');return {horizontal:content.scrollWidth>content.clientWidth+1,shellOverflow:shell.scrollHeight>shell.clientHeight+1,navOverflow:nav.scrollWidth>nav.clientWidth+1,viewport:innerHeight,content:content.getBoundingClientRect().toJSON()};});
  expect(geometry.horizontal).toBe(false);expect(geometry.shellOverflow).toBe(false);expect(geometry.navOverflow).toBe(false);
- await shot(width+'x'+height);result.steps.push({name:width+'x'+height+' single content scroll, no shell/horizontal overflow',status:'PASS',geometry});
+ await shot(width+'x'+height);
+ if(width===1280){const preview=(await page.screenshot({type:'jpeg',quality:55})).toString('base64');for(let i=0;i<preview.length;i+=8000)console.log('MINT_PREVIEW '+preview.slice(i,i+8000));}result.steps.push({name:width+'x'+height+' single content scroll, no shell/horizontal overflow',status:'PASS',geometry});
  await shared.locator('.mint-content').evaluate(el=>el.scrollTop=el.scrollHeight);await expect(shared.locator('.mint-footer button')).toBeInViewport();await shot(width+'x'+height+'-bottom');await shared.locator('.mint-content').evaluate(el=>el.scrollTop=0);
+
+ for(const name of ['공유 일정','공동 업무','인수인계','물품 관리','보건지원강사 관리']){
+ await nav.getByRole('button',{name,exact:true}).click();await expect(nav.getByRole('button',{name,exact:true})).toHaveAttribute('aria-pressed','true');await page.waitForTimeout(150);
+ const overflow=await shared.locator('.mint-content').evaluate(el=>({x:el.scrollWidth>el.clientWidth+1,outer:el.parentElement.scrollHeight>el.parentElement.clientHeight+1}));
+ expect(overflow.x).toBe(false);expect(overflow.outer).toBe(false);await shot(width+'x'+height+'-'+name);record(width+'x'+height+' '+name+' menu and no nested shell overflow');
+ }
+ await nav.getByRole('button',{name:'보건실 홈',exact:true}).click();await expect(home).toBeVisible();
  }
  await shared.getByRole('button',{name:'보건 업무로',exact:true}).click();await expect(shared).toHaveCount(0);
  await app.evaluate(()=>{globalThis.__mint.schools.push('22222222-2222-4222-8222-222222222222');});
