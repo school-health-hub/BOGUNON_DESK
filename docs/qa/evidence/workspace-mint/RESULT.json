@@ -1,0 +1,195 @@
+{
+  "productSource": "cd7f900f6c1bc6558b965ecf4b62e4e6e1b9c723",
+  "controller": "faa5cf10e7aefd8d646694443b18cd4f68b0968e",
+  "run": 48699645265,
+  "unitTests": {
+    "passed": 6,
+    "failed": 0
+  },
+  "windowsGUI": {
+    "classification": "WINDOWS GUI: actual Electron; synthetic purpose IPC school data, no operating authentication",
+    "productSource": "cd7f900f6c1bc6558b965ecf4b62e4e6e1b9c723",
+    "controllerSha": "faa5cf10e7aefd8d646694443b18cd4f68b0968e",
+    "steps": [
+      {
+        "name": "Dock direct IPC + single active school auto selection + live synthetic activity summaries",
+        "status": "PASS"
+      },
+      {
+        "name": "1280x800 single content scroll, no shell/horizontal overflow",
+        "status": "PASS",
+        "geometry": {
+          "horizontal": false,
+          "shellOverflow": false,
+          "navOverflow": false,
+          "viewport": 761,
+          "content": {
+            "x": 8,
+            "y": 246.578125,
+            "width": 1233,
+            "height": 506.421875,
+            "top": 246.578125,
+            "right": 1241,
+            "bottom": 753,
+            "left": 8
+          }
+        }
+      },
+      {
+        "name": "1280x800 공유 일정 menu and no nested shell overflow",
+        "status": "PASS"
+      },
+      {
+        "name": "1280x800 공동 업무 menu and no nested shell overflow",
+        "status": "PASS"
+      },
+      {
+        "name": "1280x800 인수인계 menu and no nested shell overflow",
+        "status": "PASS"
+      },
+      {
+        "name": "1280x800 물품 관리 menu and no nested shell overflow",
+        "status": "PASS"
+      },
+      {
+        "name": "1280x800 보건지원강사 관리 menu and no nested shell overflow",
+        "status": "PASS"
+      },
+      {
+        "name": "900x680 single content scroll, no shell/horizontal overflow",
+        "status": "PASS",
+        "geometry": {
+          "horizontal": false,
+          "shellOverflow": false,
+          "navOverflow": false,
+          "viewport": 641,
+          "content": {
+            "x": 8,
+            "y": 238.578125,
+            "width": 853,
+            "height": 394.421875,
+            "top": 238.578125,
+            "right": 861,
+            "bottom": 633,
+            "left": 8
+          }
+        }
+      },
+      {
+        "name": "900x680 공유 일정 menu and no nested shell overflow",
+        "status": "PASS"
+      },
+      {
+        "name": "900x680 공동 업무 menu and no nested shell overflow",
+        "status": "PASS"
+      },
+      {
+        "name": "900x680 인수인계 menu and no nested shell overflow",
+        "status": "PASS"
+      },
+      {
+        "name": "900x680 물품 관리 menu and no nested shell overflow",
+        "status": "PASS"
+      },
+      {
+        "name": "900x680 보건지원강사 관리 menu and no nested shell overflow",
+        "status": "PASS"
+      },
+      {
+        "name": "School switch clears previous school home before displaying the new read",
+        "status": "PASS"
+      },
+      {
+        "name": "Reopening restores last active school via existing school-select IPC",
+        "status": "PASS"
+      },
+      {
+        "name": "Network failure is distinct from zero and no stale prior activity is retained",
+        "status": "PASS"
+      },
+      {
+        "name": "Back restores interactive personal DESK",
+        "status": "PASS"
+      }
+    ],
+    "hosted": "NOT RUN",
+    "osDpi125": "NOT RUN",
+    "osDpi150": "NOT RUN",
+    "status": "PASS",
+    "normalClose": true
+  },
+  "package": {
+    "workspaceGate": true,
+    "public": false,
+    "windowsGUI": "NOT RUN",
+    "apiOrigin": "https://bogunon.vercel.app",
+    "controllerSha": "faa5cf10e7aefd8d646694443b18cd4f68b0968e",
+    "liveAccount": "NOT RUN",
+    "cipherSha256": "035542A8DE98C6106639A635AEC71A9945BB710F6B0944F3470D36165D12275D",
+    "zipSha256": "D79DAAF22EFC179D6F8CB3F89DB98EB5F4FF377559F0090DDDD1675B181DF368",
+    "files": [
+      {
+        "authenticode": "NotSigned",
+        "sha256": "670B0FED4889FB617BCCB06FE037345A47035C36F322C32AB8EE5325009EF837",
+        "bytes": 196189403,
+        "file": "BOGUNON-DESK-2.0.0-beta.16-win-x64.exe"
+      },
+      {
+        "authenticode": "NotSigned",
+        "sha256": "E784CDCEE65EDB09AC76DE548BC35AE4320744DFD4672F36A7728F6441CC0C27",
+        "bytes": 215190544,
+        "file": "BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe"
+      }
+    ],
+    "googleCalendar": "EXCLUDED",
+    "sourceSha": "cd7f900f6c1bc6558b965ecf4b62e4e6e1b9c723",
+    "dirty": false,
+    "finance": "INCLUDED"
+  },
+  "artifacts": [
+    {
+      "id": 16481636724,
+      "name": "DESK-workspace-mint-encrypted-48699645265",
+      "size_in_bytes": 411435647,
+      "url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16481636724",
+      "archive_download_url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16481636724/zip",
+      "expired": false,
+      "created_at": "2026-12-11T02:45:54Z",
+      "expires_at": "2026-12-25T02:45:47Z",
+      "updated_at": "2026-12-11T02:45:54Z",
+      "digest": "sha256:7dd5c9d0fedff95a073567f0b4c92275717e8d10256486742b8250f7a9c1c1d4",
+      "workflow_run": {
+        "id": 48699645265,
+        "repository_id": 1400461684,
+        "head_repository_id": 1400461684,
+        "head_branch": "feature/workspace-soft-mint-ui",
+        "head_sha": "faa5cf10e7aefd8d646694443b18cd4f68b0968e"
+      }
+    },
+    {
+      "id": 16481246644,
+      "name": "DESK-workspace-mint-evidence-48699645265",
+      "size_in_bytes": 1859466,
+      "url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16481246644",
+      "archive_download_url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16481246644/zip",
+      "expired": false,
+      "created_at": "2026-12-11T02:45:56Z",
+      "expires_at": "2027-01-10T02:45:55Z",
+      "updated_at": "2026-12-11T02:45:56Z",
+      "digest": "sha256:e5453b73ae328653900062194dd192603faf4aca176c58382ff71b57ce39b4f9",
+      "workflow_run": {
+        "id": 48699645265,
+        "repository_id": 1400461684,
+        "head_repository_id": 1400461684,
+        "head_branch": "feature/workspace-soft-mint-ui",
+        "head_sha": "faa5cf10e7aefd8d646694443b18cd4f68b0968e"
+      }
+    }
+  ],
+  "visualReview": {
+    "900": "PASS",
+    "1280": "PASS",
+    "data": "SYNTHETIC"
+  },
+  "operatingAuth": "NOT RUN (existing user PASS preserved)"
+}
