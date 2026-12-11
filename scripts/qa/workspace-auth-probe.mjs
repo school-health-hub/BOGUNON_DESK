@@ -13,7 +13,7 @@ try{
  const page=await app.firstWindow();await page.waitForFunction(()=>!!window.electronP0);
  result.probe=await app.evaluate(async({app,session,safeStorage},root)=>{
   const path=process.getBuiltinModule('node:path'),url=process.getBuiltinModule('node:url'),fs=process.getBuiltinModule('node:fs/promises'),http=process.getBuiltinModule('node:http');
-  const base=app.getAppPath(),load=name=>import(url.pathToFileURL(path.join(base,'main',name+'.js')).href);
+  const base=app.getAppPath(),require=process.getBuiltinModule('node:module').createRequire(path.join(base,'package.json')),load=name=>require(path.join(base,'main',name+'.js'));
   const {AccountService}=await load('account-service'),{AccountVault}=await load('account-vault'),{allowedAccountRequest}=await load('account-network'),{DesktopHostedRuntime,allowedDesktopRequest}=await load('workspace-desktop');
   const production=JSON.parse(await fs.readFile(path.join(base,'account-config.json'),'utf8'));
   const output={publicProbe:[],fixtureTrace:[],blocked:[],stages:[],dpapiAvailable:safeStorage.isEncryptionAvailable()};
@@ -58,5 +58,5 @@ try{
   return output;
  },root);
  result.status='RECORDED';
-}catch(error){const text=String(error);result.status='PROBE_FAILED';result.failureKind=['ERR_MODULE_NOT_FOUND','ENOENT','ENOTDIR','ReferenceError','TypeError','Protocol','protocol','Cannot find module','not defined'].find(x=>text.includes(x))??'OTHER';result.safeMessage=text.replace(/https?:[^\\s)]+/g,'[URL]').replace(/[A-Za-z0-9_+\\/-]{40,}/g,'[REDACTED]').slice(0,400);process.exitCode=1;}
+}catch(error){const text=String(error);result.status='PROBE_FAILED';result.failureKind=['ERR_MODULE_NOT_FOUND','ENOENT','ENOTDIR','ReferenceError','TypeError','Protocol','protocol','Cannot find module','not defined'].find(x=>text.includes(x))??'OTHER';result.safeMessage=result.failureKind;process.exitCode=1;}
 finally{if(app)await app.close();await writeFile(join(process.env.RC_EVIDENCE,'AUTH-PROBE.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));}
