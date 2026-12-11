@@ -57,7 +57,7 @@ try{
  expect(geometry.horizontal).toBe(false);expect(geometry.shellOverflow).toBe(false);expect(geometry.navOverflow).toBe(false);
  const appearance=await nav.getByRole('button',{name:'보건실 홈',exact:true}).evaluate(el=>({background:getComputedStyle(el).backgroundColor,color:getComputedStyle(el).color}));expect(appearance.background).toBe('rgb(45, 137, 116)');expect(appearance.color).toBe('rgb(255, 255, 255)');
  await shot(width+'x'+height);
- if(width===1280){const preview=(await page.screenshot({type:'jpeg',quality:55})).toString('base64');for(let i=0;i<preview.length;i+=8000)console.log('MINT_PREVIEW '+preview.slice(i,i+8000));}result.steps.push({name:width+'x'+height+' single content scroll, no shell/horizontal overflow',status:'PASS',geometry});
+ {const preview=(await page.screenshot({type:'jpeg',quality:55})).toString('base64');for(let i=0;i<preview.length;i+=8000)console.log('MINT_PREVIEW_'+width+' '+preview.slice(i,i+8000));}result.steps.push({name:width+'x'+height+' single content scroll, no shell/horizontal overflow',status:'PASS',geometry});
  await shared.locator('.mint-content').evaluate(el=>el.scrollTop=el.scrollHeight);await expect(shared.locator('.mint-footer button')).toBeInViewport();await shot(width+'x'+height+'-bottom');await shared.locator('.mint-content').evaluate(el=>el.scrollTop=0);
 
  for(const name of ['공유 일정','공동 업무','인수인계','물품 관리','보건지원강사 관리']){
