@@ -6,8 +6,8 @@ run(['node_modules/typescript/bin/tsc','-p','electron-p0/tsconfig.json']);
 run(['node_modules/typescript/bin/tsc','-p','electron-p0/tsconfig.renderer.json']);
 run(['node_modules/typescript/bin/tsc','-p','electron-p0/tsconfig.tests.json']);
 // Root app intentionally has no runtime npm dependencies. Bundle this strict shared validator for Main.
-const {build:bundleHealth}=await import('esbuild');
-await bundleHealth({entryPoints:['electron-p0/workspace-health-protocol.ts'],bundle:true,platform:'node',format:'esm',target:'node24',outfile:'build/electron-p0-app/workspace-health-protocol.js'});
+const {build:bundleHealth}=await import('vite');
+await bundleHealth({configFile:false,publicDir:false,logLevel:'warn',build:{target:'node24',outDir:'build/electron-p0-app',emptyOutDir:false,copyPublicDir:false,minify:false,lib:{entry:'electron-p0/workspace-health-protocol.ts',formats:['es'],fileName:()=> 'workspace-health-protocol.js'}}});
 run(['node_modules/vite/bin/vite.js','build','--config','electron-p0/vite.account.config.ts']);
 run(['node_modules/vite/bin/vite.js','build','--config','school-workspace/production/deploy/vite.desktop.config.ts']);
 run(['node_modules/vite/bin/vite.js','build','--config','electron-p0/vite.instructor.config.ts']);

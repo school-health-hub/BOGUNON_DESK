@@ -30,8 +30,8 @@ it('assistant reads preparations/checks but cannot see management or private imp
  expect(screen.queryByRole('button',{name:'+ 학교 행사 등록'})).toBeNull();
  expect(screen.queryByText(/내 기존.*가져오기/)).toBeNull();
 });
-it('uncertain save blocks double submit and false success until explicit fresh read',async()=>{
- let fail=true;const r=vi.fn<HealthRequest>().mockImplementation(async(op,input)=>{if(op==='status')return status;if(op==='read')return {kind:input.kind,canManage:true,devices:[],checks:[],events:[],prep:[]};if(fail)throw Object.assign(Error('결과 확인 필요'),{code:'OUTCOME_UNKNOWN'});return {id};});
+it.each(['OUTCOME_UNKNOWN','CONFLICT'])('uncertain/conflicting save %s blocks resubmit until explicit fresh read',async(code)=>{
+ let fail=true;const r=vi.fn<HealthRequest>().mockImplementation(async(op,input)=>{if(op==='status')return status;if(op==='read')return {kind:input.kind,canManage:true,devices:[],checks:[],events:[],prep:[]};if(fail)throw Object.assign(Error('결과 확인 필요'),{code});return {id};});
  setup('aed',r);fireEvent.click(await screen.findByRole('button',{name:'+ 학교 AED 등록'}));fireEvent.change(screen.getByLabelText('AED 이름'),{target:{value:'합성'}});fireEvent.change(screen.getByLabelText('설치 위치'),{target:{value:'위치'}});
  const save=screen.getByRole('button',{name:'학교 자료 저장'});fireEvent.click(save);fireEvent.click(save);await screen.findByText(/중복 저장하지 말고/);
  expect(r.mock.calls.filter(c=>c[0]==='save_device')).toHaveLength(1);expect(screen.queryByText(/저장했습니다/)).toBeNull();expect((save.closest('fieldset') as HTMLFieldSetElement).disabled).toBe(true);
