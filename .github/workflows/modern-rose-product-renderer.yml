@@ -20,11 +20,11 @@ jobs:
         shell: pwsh
         working-directory: product
     env:
-      MRC_SOURCE: 09494159f509ed348781e93ca98fed1e1582c3e4
+      MRC_SOURCE: 0588bc541a18a75e814e6c32040c870ea50d6803
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 09494159f509ed348781e93ca98fed1e1582c3e4
+          ref: 0588bc541a18a75e814e6c32040c870ea50d6803
           path: product
           fetch-depth: 0
           persist-credentials: false

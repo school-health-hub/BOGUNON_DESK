@@ -66,13 +66,13 @@ async function geometry(page){
  const overlap=(a,b)=>a.x<b.right-1&&a.right>b.x+1&&a.y<b.bottom-1&&a.bottom>b.y+1;
  expect(g.horizontal).toBe(false);expect(g.background).toBe('rgba(0, 0, 0, 0)');expect(g.cards).toHaveLength(4);
  for(let i=0;i<g.cards.length;i++){const a=g.cards[i];expect(a.x).toBeGreaterThanOrEqual(0);expect(a.y).toBeGreaterThanOrEqual(0);expect(a.right).toBeLessThanOrEqual(g.width+1);expect(a.bottom).toBeLessThanOrEqual(g.height+1);expect(overlap(a,g.dock)).toBe(false);for(let j=i+1;j<g.cards.length;j++)expect(overlap(a,g.cards[j])).toBe(false);}
- for(const s of g.scopes)expect(s.overflow,'unexpected outer widget scroll '+s.cls).toBe(false);
+ console.log('MRC_GEOMETRY '+JSON.stringify(g));for(const s of g.scopes)expect(s.overflow,'unexpected outer widget scroll '+s.cls).toBe(false);
  return g;
 }
 try{
  for(const [width,height]of [[1440,900],[1024,720]])for(const state of ['populated','empty']){
  const {context,page,unexpected}=await open(width,height,state);const g=await geometry(page);expect(unexpected).toEqual([]);expect(await page.evaluate(()=>window.__mrcQA.calls.filter(x=>x==='writeLayout'))).toEqual([]);
- await capture(page,'C-PRODUCT-'+state+'-'+width);
+ if(state==='populated')await expect(page.locator('.mrc-event').first()).toBeVisible();await capture(page,'C-PRODUCT-'+state+'-'+width);
  record('Actual built Palette '+state+' '+width+'x'+height,{geometry:g});
  if(state==='populated'&&width===1440){
  await page.locator('.mrc-summary').getByRole('button',{name:'오늘 일정 목록',exact:true}).click();const day=page.locator('.palette-day-overlay .rose-dialog');await expect(day.getByRole('button',{name:/교직원 안전교육/})).toBeVisible();await expect(day.getByRole('button',{name:/건강검진 결과 확인/})).toBeVisible();await expect(day.getByRole('button',{name:/보건교육 협의/})).toBeVisible();await capture(page,'C-PRODUCT-day-panel');
