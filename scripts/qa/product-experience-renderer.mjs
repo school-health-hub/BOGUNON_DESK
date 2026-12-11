@@ -16,6 +16,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.
 const browser=await chromium.launch({channel:'chrome',headless:true});
 
 const result={classification:'ACTUAL BUILT PRODUCT REACT RENDERER / SYNTHETIC PRELOAD / CLOUD CHROME — NOT WINDOWS ELECTRON',source:process.env.MRC_SOURCE,baseline:process.env.QA_PHASE==='before',checks:[],runtimeErrors:[],files:[],windowsNative:'NOT RUN',serverAuth:'NOT RUN'};
+if(process.env.MRC_REUSE_RESULT){const previous=JSON.parse(await readFile(join(out,'RESULT.json'),'utf8'));result.checks=previous.checks.map(c=>({...c,evidenceSource:previous.source,inherited:true}));result.files=[...previous.files];result.reusedFrom={source:previous.source,controller:'9c1224b478380d1fdd87fb9516abdbad65911947',reason:'unchanged presentation; affected settings and previously incomplete screens recaptured'};}
 const contexts=[];let activePage;
 async function fixture(width,height,state){
  const base=layouts.createDefaultDashboardLayout(),seed=domain.reconcileDesktopProfiles({version:2,mode:'palette',profiles:{},dockProfileKey:null},[{id:1,label:'Cloud QA',primary:true,workArea:{x:0,y:0,width,height},scaleFactor:1}],base,'2026-12-14T00:41:26.000Z');
@@ -73,11 +74,11 @@ async function open(width,height,state='populated',palette=false){
  officialDocument:{pick:()=>ok(null),cancel:()=>ok(null),save:fail},
  ai:{status:()=>ok({connected:false,provider:null,model:null,models:[],textModel:null,imageModel:null,textModels:[],imageModels:[],stored:false,secureStorage:true,busy:false,chatGptSupported:true}),cancel:()=>ok(null)},
  chatgpt:{status:()=>ok({phase:'disconnected',identity:null,models:[],model:null,busy:false,planUsageEnabled:false,notice:'Cloud 합성 연결 상태 · 실제 계정 없음'}),cancel:()=>ok(null)},
- purchase:{settings:undefined,images:{},copy:()=>ok(null)},
+ purchase:{settings:{load:()=>ok({document:{version:1,revision:0,draftTemplates:[],importTemplates:[],outputColumns:['number','name','specification','quantity','unitPrice','amount','note']},recovered:false})},images:{cancel:()=>ok(null)},copy:()=>ok(null)},
  educationVideo:{load:()=>ok({library:{version:1,items:[]},recovered:false}),compat:{loadV2:()=>ok({library:{version:2,entries:[]},fingerprint:'synthetic',recovered:false})},searchProvider:undefined},
  finance:{status:()=>ok({available:true,reason:''}),load:()=>ok({identity:{schemaVersion:2,datasetId:uuid(701),revision:1,history:[uuid(701)]},income:[]}),close:()=>ok(null)},
  newsletter:{projects:{list:()=>ok([])},ai:{loadProjectAssets:()=>ok([])},saveJson:fail,exportOutput:fail},
- recordHelper:{cancel:()=>ok(null),clear:()=>ok(null),cancelAi:()=>ok(null),cancelImport:()=>ok(null)},fileDrop:{status:()=>ok(null),onOffer:noop,onDelivery:noop,onChanged:noop,cancel:()=>ok(null)}
+ recordHelper:{pick:()=>ok({reports:Array.from({length:12},(_,i)=>({sourceName:'synthetic-'+(i+1)+'.docx',format:'docx',text:'합성 학생 '+(i+1)+'의 보건교육 활동 보고입니다. 실제 개인정보가 없는 검수 자료입니다.\n'.repeat(20)})),failures:[]}),cancel:()=>ok(null),clear:()=>ok(null),cancelAi:()=>ok(null),cancelImport:()=>ok(null)},fileDrop:{status:()=>ok(null),onOffer:noop,onDelivery:noop,onChanged:noop,cancel:()=>ok(null)}
  };
  const id='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',member='33333333-3333-4333-8333-333333333333';
  globalThis.__mint={role:'SCHOOL_ADMIN',selected:null,schools:[id],calls:[],fail:false};
@@ -155,17 +156,18 @@ async function open(width,height,state='populated',palette=false){
 async function shot(page,name,detail){
  await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:join(out,name+'.png')});
  const quality=await page.evaluate(()=>({horizontalOverflow:document.documentElement.scrollWidth>innerWidth,dialogs:document.querySelectorAll('[role=dialog]').length,text:document.body.innerText.slice(0,260)}));
- result.checks.push({name,status:'CAPTURED—VISUAL REVIEW REQUIRED',detail,...quality});result.files.push(name+'.png');
+ result.checks=result.checks.filter(c=>c.name!==name);result.checks.push({name,status:'CAPTURED—VISUAL REVIEW REQUIRED',evidenceSource:result.source,detail,...quality});if(!result.files.includes(name+'.png'))result.files.push(name+'.png');
 }
 async function scene(name,width,height,action,{state='populated',palette=false}={}){
+ if(process.env.MRC_REUSE_RESULT&&!/^(settings-|tool-(official-document|finance|work-folder)|official-long|record-|purchase-filled|memo-popup)/.test(name))return;
  let page;try{page=await open(width,height,state,palette);if(action)await action(page);await page.locator('body').evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await shot(page,name,{width,height,state});}
- catch(e){result.checks.push({name,status:'NOT RUN',reason:String(e).slice(0,350)});const failed=page??activePage;if(failed&&!failed.isClosed()){await failed.screenshot({path:join(out,'BLOCKED-'+name+'.png')}).catch(()=>{});console.log('QA_SYNTHETIC_DIAGNOSTIC '+(await failed.locator('body').innerText()).slice(0,800));}}
+ catch(e){result.checks=result.checks.filter(c=>c.name!==name);result.checks.push({name,status:'NOT RUN',reason:String(e).slice(0,350)});const failed=page??activePage;if(failed&&!failed.isClosed()){await failed.screenshot({path:join(out,'BLOCKED-'+name+'.png')}).catch(()=>{});console.log('QA_SYNTHETIC_DIAGNOSTIC '+(await failed.locator('body').innerText()).slice(0,800));}}
  finally{if(page)await page.context().close();else if(activePage&&!activePage.isClosed())await activePage.context().close();console.log(JSON.stringify(result.checks.at(-1)));}
 }
-const tool=id=>async p=>{await p.waitForFunction(()=>!!window.__qa);await p.evaluate(id=>window.__qa.tool(id),id);const selectors={'purchase-helper':'.purchase-helper-panel','official-document':'[data-workspace="official"] textarea','inventory-local':'[data-workspace="inventory"]','education-video':'[data-workspace="finder"]','newsletter':'[data-workspace="newsletter"]','record-helper':'.record-helper-panel','work-folder':'[role="dialog"]','finance':'[data-workspace="finance"]','school-health-room':'.desk-school-rose','local-tasks':'[role="dialog"]','local-calendar':'[role="dialog"]'};await p.locator(selectors[id]).first().waitFor();};
+const tool=id=>async p=>{await p.waitForFunction(()=>!!window.__qa);await p.evaluate(id=>window.__qa.tool(id),id);const selectors={'purchase-helper':'.purchase-helper-panel','official-document':'[data-workspace="official"] .od-header','inventory-local':'[data-workspace="inventory"]','education-video':'[data-workspace="finder"]','newsletter':'[data-workspace="newsletter"]','record-helper':'.record-helper-panel','work-folder':'[role="dialog"]','finance':'.finance-screen','school-health-room':'.desk-school-rose','local-tasks':'[role="dialog"]','local-calendar':'[role="dialog"]'};await p.locator(selectors[id]).first().waitFor();await p.waitForFunction(()=>![...document.querySelectorAll('[role=status]')].some(e=>e.checkVisibility()&&/불러오는 중|확인하는 중/.test(e.textContent||'')));};
 try{
  for(const [w,h] of [[1280,800],[900,680]]){
-  await scene('home-'+w,w,h);if(!result.files.includes('home-'+w+'.png'))throw Error('Capture fixture boot failed: remaining screens NOT RUN; inspect synthetic diagnostic');
+  await scene('home-'+w,w,h);if(!process.env.MRC_REUSE_RESULT&&!result.files.includes('home-'+w+'.png'))throw Error('Capture fixture boot failed: remaining screens NOT RUN; inspect synthetic diagnostic');
   for(const category of ['화면','위젯','Dock','업무 폴더','온라인 보건실','Desktop Palette','앱 정보','시작 및 종료','학교 프로필','캘린더 연결','AI 연결']){
    await scene('settings-'+['화면','위젯','Dock','업무 폴더','온라인 보건실','Desktop Palette','앱 정보','시작 및 종료','학교 프로필','캘린더 연결','AI 연결'].indexOf(category)+'-'+w,w,h,async p=>{await p.waitForFunction(()=>!!window.__qa);await p.evaluate(()=>window.__qa.settings());const nav=p.getByRole('navigation',{name:'설정 카테고리'});const button=nav.getByRole('button',{name:category,exact:true});if(await button.count()===0)throw Error('Current product does not supply this settings category');await button.click();await p.getByRole('region',{name:category,exact:true}).waitFor();});
   }
@@ -178,13 +180,18 @@ try{
  for(const label of ['보건실 홈','공유 일정','공동 업무','인수인계','물품 관리','보건지원강사 관리','의약품 관리','행사 보건지원','AED 및 안전점검']){
   await scene('school-'+['보건실 홈','공유 일정','공동 업무','인수인계','물품 관리','보건지원강사 관리','의약품 관리','행사 보건지원','AED 및 안전점검'].indexOf(label),900,680,async p=>{await tool('school-health-room')(p);const nav=p.getByRole('navigation',{name:'학교 공동 업무 메뉴'});await nav.getByRole('button',{name:label,exact:true}).click();await p.locator('.mint-content').waitFor();});
  }
- await scene('official-long-input',900,680,async p=>{await tool('official-document')(p);await p.locator('textarea').first().fill('합성 공문: 개인정보 없는 보건교육 안내문과 업무 계획입니다.\n'.repeat(70));});
+ await scene('official-long-input',900,680,async p=>{await tool('official-document')(p);await p.locator('textarea:visible').first().fill('합성 공문: 개인정보 없는 보건교육 안내문과 업무 계획입니다.\n'.repeat(70));});
 
- await scene('settings-storage-read-error',900,680,async p=>{await p.waitForFunction(()=>!!window.__qa);await p.evaluate(()=>window.__qa.settings());await p.getByRole('navigation',{name:'설정 카테고리'}).getByRole('button',{name:'학교 프로필',exact:true}).click();await p.getByText('저장된 계정 연결을 읽지 못함',{exact:false}).first().waitFor();},{state:'error'});
+
+ await scene('record-populated',900,680,async p=>{await tool('record-helper')(p);await p.getByRole('button',{name:'활동보고서 파일 추가',exact:true}).click();await p.getByText('12개 보고서',{exact:true}).waitFor();await p.getByLabel('교사 메모/관찰 내용').fill('합성 관찰 기록입니다.\n'.repeat(30));});
+ await scene('purchase-filled',900,680,async p=>{await tool('purchase-helper')(p);await p.getByRole('button',{name:'품목 추가',exact:true}).click();});
+ await scene('memo-popup',900,680,async p=>{await p.locator('.dock [data-dock-item="quick-memo"]').click();await p.locator('.quick-memo-surface').waitFor();});
+
+ await scene('settings-storage-read-error',900,680,async p=>{await p.waitForFunction(()=>!!window.__qa);await p.evaluate(()=>window.__qa.settings());await p.getByRole('navigation',{name:'설정 카테고리'}).getByRole('button',{name:'학교 프로필',exact:true}).click();await p.getByText('계정 보안 정보를 확인하지 못함',{exact:false}).first().waitFor();},{state:'error'});
  for(const state of ['populated','empty'])await scene('desktop-'+state,1440,900,null,{state,palette:true});
 }finally{
  await writeFile(join(out,'RESULT.json'),JSON.stringify(result,null,2));
- for(const file of result.files){const b=await readFile(join(out,file));await writeFile(join(out,'SHA256SUMS.txt'),createHash('sha256').update(b).digest('hex')+'  '+file+'\n',{flag:'a'});}
+ await writeFile(join(out,'SHA256SUMS.txt'),'');for(const file of result.files){const b=await readFile(join(out,file));await writeFile(join(out,'SHA256SUMS.txt'),createHash('sha256').update(b).digest('hex')+'  '+file+'\n',{flag:'a'});}
  await browser.close();await new Promise(r=>server.close(r));
  console.log(JSON.stringify({source:result.source,captured:result.files.length,notRun:result.checks.filter(c=>c.status==='NOT RUN'),errors:result.runtimeErrors}));
 }

@@ -1,3 +1,5 @@
+import {NativeWorkspaceProvider} from '../../src/components/workspace/NativeWorkspaceContext';
+import {act} from '@testing-library/react';
 // @vitest-environment jsdom
 import {afterEach,it,expect,vi} from 'vitest';import {render,screen,fireEvent,waitFor,within,cleanup} from '@testing-library/react';
 import {RecordHelperHost} from '../renderer/record-helper/RecordHelperHost';
@@ -36,4 +38,15 @@ it('opens the existing AI settings modal without losing student work or closing 
  function Harness(){const [open,setOpen]=useState(false);return <>{open&&<SurfaceDialog title="AI 연결" onClose={()=>setOpen(false)}><button type="button">합성 연결 설정</button></SurfaceDialog>}<RecordHelperHost settingsOpen={open} onClose={vi.fn()} onOpenAiSettings={()=>setOpen(true)}/></>;}
  render(<Harness/>);await load();fireEvent.change(screen.getByLabelText('교사 메모/관찰 내용'),{target:{value:'설정 이동 전 합성 메모'}});fireEvent.click(await screen.findByRole('button',{name:'AI 설정 열기'}));
  const settings=screen.getByRole('dialog',{name:'AI 연결'});expect(document.activeElement).toBe(within(settings).getByRole('button',{name:'AI 연결 닫기'}));fireEvent.keyDown(settings,{key:'Escape'});expect(screen.queryByRole('dialog',{name:'AI 연결'})).toBeNull();expect(screen.queryByRole('dialog',{name:'생기부 도우미 닫기'})).toBeNull();expect((screen.getByLabelText('교사 메모/관찰 내용') as HTMLTextAreaElement).value).toBe('설정 이동 전 합성 메모');expect(api.generateReviewed).not.toHaveBeenCalled();
+});
+
+it('keeps native-window X on the existing discard confirmation and preserves input on cancel',async()=>{
+ setup();const close=vi.fn(),ref={current:null as (()=>void)|null};
+ render(<NativeWorkspaceProvider native closeRef={ref}><RecordHelperHost onClose={close} onOpenAiSettings={vi.fn()}/></NativeWorkspaceProvider>);
+ expect(screen.queryByRole('button',{name:'생기부 도우미 닫기'})).toBeNull();
+ await load();fireEvent.change(screen.getByLabelText('교사 메모/관찰 내용'),{target:{value:'보존할 합성 교사 메모'}});
+ act(()=>{ref.current?.();});
+ let dialog=screen.getByRole('dialog',{name:'생기부 도우미 닫기'});fireEvent.click(within(dialog).getByRole('button',{name:'취소'}));
+ expect(close).not.toHaveBeenCalled();expect((screen.getByLabelText('교사 메모/관찰 내용') as HTMLTextAreaElement).value).toBe('보존할 합성 교사 메모');
+ act(()=>{ref.current?.();});dialog=screen.getByRole('dialog',{name:'생기부 도우미 닫기'});fireEvent.click(within(dialog).getByRole('button',{name:'닫고 비우기'}));expect(close).toHaveBeenCalledOnce();
 });

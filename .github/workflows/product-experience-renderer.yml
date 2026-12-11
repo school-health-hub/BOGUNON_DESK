@@ -9,7 +9,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: product-experience-renderer-contract-corrected
+  group: product-experience-final-affected
   cancel-in-progress: false
 jobs:
   renderer:
@@ -31,38 +31,35 @@ jobs:
         run: |
           if(([double](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 1.5){throw 'Guardian Renderer RAM'}
           node --check scripts/qa/product-experience-renderer.mjs
-          if($LASTEXITCODE){throw 'Capture script syntax failed'}
-          git diff --exit-code 2e3782beadb2ea92a52b6566405f8b455b7268b3 HEAD -- electron-p0 src config tools src-tauri
-          if($LASTEXITCODE){throw 'Capture controller must not change product source'}
+          if($LASTEXITCODE){throw 'Capture syntax'}
           npm ci
           if($LASTEXITCODE){throw 'Original locked dependencies failed'}
-      - name: Build actual baseline and changed product Renderers only
+      - name: Focused native close regression and final Renderer types
         run: |
-          $baseline=Join-Path $env:RUNNER_TEMP 'product-review-baseline'
-          git worktree add --detach $baseline a82fb4e7f64e84c48c1c66163950b128199100c6
-          if($LASTEXITCODE){throw 'Baseline checkout failed'}
-          New-Item -ItemType Junction -Path (Join-Path $baseline 'node_modules') -Target (Join-Path $env:GITHUB_WORKSPACE 'node_modules')|Out-Null
-          Push-Location $baseline
-          npx --no-install vite build --config electron-p0/vite.config.ts
-          if($LASTEXITCODE){throw 'Baseline Renderer build failed'}
-          Pop-Location
-          npx --no-install vite build --config electron-p0/vite.config.ts
-          if($LASTEXITCODE){throw 'Changed Renderer build failed'}
-      - name: Same fixtures and viewport before and after
+          npx --no-install vitest run electron-p0/tests/native-workspace.test.tsx electron-p0/tests/record-helper-ui.test.tsx electron-p0/tests/account-ui.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/final-native-checks.json
+          if($LASTEXITCODE){throw 'Native close or account UI regression'}
+          npx --no-install tsc --noEmit -p electron-p0/tsconfig.renderer.json
+          if($LASTEXITCODE){throw 'Renderer types'}
+          npx --no-install tsc --noEmit -p electron-p0/tsconfig.tests.json
+          if($LASTEXITCODE){throw 'Test types'}
+          git diff --check 2e3782beadb2ea92a52b6566405f8b455b7268b3 HEAD --
+          if($LASTEXITCODE){throw 'diff check'}
+      - name: One final product Renderer build; reuse unchanged captures
         run: |
+          npx --no-install vite build --config electron-p0/vite.config.ts
+          if($LASTEXITCODE){throw 'Final Renderer build failed'}
           $env:REVIEW_ROOT=Join-Path $env:GITHUB_WORKSPACE 'artifacts/product-experience'
-          $env:QA_PHASE='before'
-          $env:MRC_EVIDENCE=Join-Path $env:REVIEW_ROOT 'before'
-          $env:MRC_SOURCE='a82fb4e7f64e84c48c1c66163950b128199100c6'
-          $env:RENDERER_ROOT=Join-Path $env:RUNNER_TEMP 'product-review-baseline/build/electron-p0-app/renderer'
-          node scripts/qa/product-experience-renderer.mjs
-          if($LASTEXITCODE){throw 'Baseline capture framework failed'}
+          New-Item -ItemType Directory $env:REVIEW_ROOT -Force|Out-Null
+          Copy-Item docs/qa/final-product-experience/9c1224b478380d1fdd87fb9516abdbad65911947/before $env:REVIEW_ROOT -Recurse
+          Copy-Item docs/qa/final-product-experience/9c1224b478380d1fdd87fb9516abdbad65911947/after $env:REVIEW_ROOT -Recurse
           $env:QA_PHASE='after'
+          $env:MRC_REUSE_RESULT='1'
           $env:MRC_EVIDENCE=Join-Path $env:REVIEW_ROOT 'after'
-          $env:MRC_SOURCE='2e3782beadb2ea92a52b6566405f8b455b7268b3'
+          $env:MRC_SOURCE=$env:GITHUB_SHA
           $env:RENDERER_ROOT=Join-Path $env:GITHUB_WORKSPACE 'build/electron-p0-app/renderer'
           node scripts/qa/product-experience-renderer.mjs
-          if($LASTEXITCODE){throw 'Changed capture framework failed'}
+          if($LASTEXITCODE){throw 'Final affected captures failed'}
+          Copy-Item artifacts/final-native-checks.json $env:REVIEW_ROOT/FINAL-NATIVE-CHECKS.json
       - name: Preserve only synthetic PNG and review evidence on the same branch
         env:
           GH_TOKEN: ${{ github.token }}

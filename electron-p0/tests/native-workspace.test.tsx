@@ -23,3 +23,11 @@ it('native close uses the current module guard and removes it on unmount',()=>{
  const view=render(<NativeWorkspaceProvider native closeRef={ref}><Editor/></NativeWorkspaceProvider>);
  ref.current?.();expect(close).toHaveBeenCalledOnce();view.unmount();expect(ref.current).toBeNull();
 });
+
+it('routes native X through the current header guard and respects a busy editor',()=>{
+ const back=vi.fn(),ref={current:null as (()=>void)|null};
+ const view=render(<NativeWorkspaceProvider native closeRef={ref}><WorkspaceHeader title="합성 공문" onBack={back} identity={null}/></NativeWorkspaceProvider>);
+ ref.current?.();expect(back).toHaveBeenCalledOnce();
+ view.rerender(<NativeWorkspaceProvider native closeRef={ref}><WorkspaceHeader title="합성 공문" onBack={back} backDisabled identity={null}/></NativeWorkspaceProvider>);
+ ref.current?.();expect(back).toHaveBeenCalledOnce();view.unmount();expect(ref.current).toBeNull();
+});

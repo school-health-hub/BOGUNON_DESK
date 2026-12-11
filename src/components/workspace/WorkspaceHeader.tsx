@@ -1,4 +1,4 @@
-import {useNativeWorkspace} from './NativeWorkspaceContext';
+import {useNativeWorkspace,useNativeWorkspaceClose} from './NativeWorkspaceContext';
 import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { BrandLogo } from "../../branding/BrandLogo";
@@ -26,6 +26,8 @@ export function WorkspaceHeader({
   actions,
 }: WorkspaceHeaderProps) {
   const native=useNativeWorkspace();
+  // Native X must retain the caller's existing unsaved-work and busy guard.
+  useNativeWorkspaceClose(()=>{if(!backDisabled)onBack();});
   return (
     <header className={`td2-workspace-header ${className}`.trim()}>
       <div className="td2-heading">
