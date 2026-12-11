@@ -1,13 +1,13 @@
-name: Shared health focused Windows integration
+name: Rose school presentation focused Windows checks (NO PACKAGING)
 on:
   push:
-    branches: [feature/desktop-shared-health]
-    paths: [.github/workflows/desktop-starter-preset-qa.yml, scripts/qa/workspace-health-*, scripts/qa/workspace-package-inspect.mjs]
+    branches: [feature/workspace-rose-final-ui]
+    paths: [.github/workflows/desktop-starter-preset-qa.yml, scripts/qa/workspace-rose-*, scripts/qa/workspace-health-package-inspect.mjs]
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: desktop-shared-health
+  group: workspace-rose-ui
   cancel-in-progress: true
 jobs:
   windows-package:
@@ -19,11 +19,11 @@ jobs:
         working-directory: product
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      RC_PRODUCT_SHA: ed2d66a9941431f47b68f30d9043b5e927e7a083
+      RC_PRODUCT_SHA: eaa27bc4ab775c71f9caeff6a4f40f5251e55d21
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ed2d66a9941431f47b68f30d9043b5e927e7a083
+          ref: eaa27bc4ab775c71f9caeff6a4f40f5251e55d21
           path: product
           fetch-depth: 0
           persist-credentials: false
@@ -65,34 +65,34 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
         run: pwsh -NoProfile -File ../qa-controller/scripts/qa/workspace-health-prepare.ps1
-      - name: Focused mint selection and actual read-model tests only
+      - name: Focused presentation and affected instructor regression
         run: |
-          npx --no-install vitest run electron-p0/tests/workspace-health.test.tsx electron-p0/tests/workspace-health-runtime.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:RC_EVIDENCE/MINT-TESTS.json"
-          if($LASTEXITCODE){throw 'Focused mint tests failed'}
-      - name: Exact Source Electron build with existing public BOGUNON configuration
+          npx --no-install vitest run electron-p0/tests/workspace-rose-ui.test.tsx electron-p0/tests/workspace-desktop-instructor.test.tsx school-workspace/instructors/tests/ui.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:RC_EVIDENCE/ROSE-TESTS.json"
+          if($LASTEXITCODE){throw 'Focused Rose regressions failed'}
+      - name: Exact Source typecheck and Electron production assets only
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           npm run electron:p0:build
-          if($LASTEXITCODE){throw 'Electron type/build failed'}
-          if(git status --porcelain){throw 'Product checkout became dirty'}
-      - name: Actual Windows new health menu and functional checks only
+          if($LASTEXITCODE){throw 'Electron build/type failed'}
+          if(git status --porcelain){throw 'Product became dirty'}
+      - name: Focused actual Windows screen checks without packaging
         run: |
-          node ../qa-controller/scripts/qa/workspace-health-windows.mjs
-          if($LASTEXITCODE){throw 'New health Windows GUI failed'}
-      - name: Hash focused evidence
+          node ../qa-controller/scripts/qa/workspace-rose-windows.mjs
+          if($LASTEXITCODE){throw 'Rose screen checks failed'}
+      - name: Hash safe evidence
         if: always()
         run: |
-          if($env:RC_EVIDENCE -and (Test-Path $env:RC_EVIDENCE)){Get-ChildItem $env:RC_EVIDENCE -File|ForEach-Object{(Get-FileHash $_.FullName).Hash+'  '+$_.Name}|Set-Content "$env:RC_EVIDENCE/SHA256SUMS.txt"}
+          if($env:RC_EVIDENCE -and (Test-Path $env:RC_EVIDENCE)){Get-ChildItem $env:RC_EVIDENCE -File|Where-Object Name -NE 'SHA256SUMS.txt'|ForEach-Object{(Get-FileHash $_.FullName).Hash+'  '+$_.Name}|Set-Content "$env:RC_EVIDENCE/SHA256SUMS.txt"}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: DESK-shared-health-focused-${{ github.run_id }}
+          name: DESK-Rose-UI-${{ github.run_id }}
           path: ${{ runner.temp }}/desk1516-${{ github.run_id }}/evidence/
           retention-days: 30
           if-no-files-found: warn
-      - name: Clean only own private generated files
+      - name: Clean own disposable private files
         if: always()
         run: |
           if($env:RC_PRIVATE -and (Test-Path $env:RC_PRIVATE)){Remove-Item -LiteralPath $env:RC_PRIVATE -Recurse -Force}
