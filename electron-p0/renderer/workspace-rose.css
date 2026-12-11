@@ -106,3 +106,19 @@
 
 /* Long planning tables scroll with the page, never in a second vertical viewport. */
 .electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .desk-workspace-extra-scroll{max-height:none;overflow-y:visible}
+
+/* Put the existing query beside the title, so the first progress row is useful even at 900px. */
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose details.desk-workspace-extra:not([open]){padding:8px 10px;margin:0 0 10px;background:transparent;border:0;box-shadow:none}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,auto);gap:0 12px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-workspace>*{grid-column:1/-1;min-width:0}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-header{grid-column:1;grid-row:1;align-self:center;border:0;padding:0;margin:0}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-header h2{font-size:18px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-header p{font-size:12px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-query{grid-column:2;grid-row:1;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-query label{flex-direction:row;align-items:center;gap:6px;font-size:12px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-query input{min-height:36px;padding:6px;width:165px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-workspace>nav{margin:10px 0 12px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .school-section-heading{margin-bottom:10px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .school-hours-card{padding:12px}
+.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .school-hours-card>strong{margin:8px 0 10px;font-size:24px}
+@media(max-width:760px){.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-workspace{grid-template-columns:minmax(0,1fr)}.electron-soft-rose .school-workspace-surface .td2-workspace .desk-school-rose .instructor-query{grid-column:1;grid-row:2;justify-content:flex-start;margin-top:8px}}
