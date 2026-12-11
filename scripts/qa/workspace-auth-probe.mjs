@@ -58,5 +58,5 @@ try{
   return output;
  },root);
  result.status='RECORDED';
-}catch{result.status='PROBE_FAILED';process.exitCode=1;}
+}catch(error){const text=String(error);result.status='PROBE_FAILED';result.failureKind=['ERR_MODULE_NOT_FOUND','ENOENT','ENOTDIR','ReferenceError','TypeError','Protocol','protocol','Cannot find module','not defined'].find(x=>text.includes(x))??'OTHER';result.safeMessage=text.replace(/https?:[^\\s)]+/g,'[URL]').replace(/[A-Za-z0-9_+\\/-]{40,}/g,'[REDACTED]').slice(0,400);process.exitCode=1;}
 finally{if(app)await app.close();await writeFile(join(process.env.RC_EVIDENCE,'AUTH-PROBE.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));}
