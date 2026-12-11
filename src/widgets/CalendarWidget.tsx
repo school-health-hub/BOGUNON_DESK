@@ -45,7 +45,7 @@ export const selectCalendarDate = (
   openQuickAddEventForDate: (selectedDate: string) => void,
 ): void => openQuickAddEventForDate(date);
 
-export function CalendarWidget() {
+export function CalendarWidget({modern=false}:{modern?:boolean}={}) {
   const panels = useDesktopPanels();
   const { now } = useWidgetSession();
   const [month, setMonth] = useState<Date>();
@@ -65,13 +65,13 @@ export function CalendarWidget() {
     const observer = new ResizeObserver(([entry]) => {
       if (!entry) return;
       const {width,height} = entry.contentRect;
-      const rowHeight = node.querySelector('.calendar-cell')?.getBoundingClientRect().height || (height-(node.firstElementChild?.getBoundingClientRect().height??20))/weekCount;
+      const rowHeight = node.querySelector(modern?'.mrc-day':'.calendar-cell')?.getBoundingClientRect().height || (height-(node.firstElementChild?.getBoundingClientRect().height??20))/weekCount;
       // Date row (18), gap/padding/border (4), and the +N row (14) remain visible.
-      setDensity(calendarPreviewDensity(width,rowHeight));
+      setDensity(calendarPreviewDensity(width,rowHeight-(modern?3:0)));
     });
     observer.observe(node);
     return () => observer.disconnect();
-  }, [panels.openCalendarDay, weekCount]);
+  }, [panels.openCalendarDay, weekCount,modern]);
   const move = (offset: number) => setMonth(new Date(year,monthIndex+offset,1,12));
   const openDay = (date: string, anchor?: DOMRect) => {
     setSelected(date);
@@ -81,18 +81,18 @@ export function CalendarWidget() {
 
   return (
     <Panel
-      title="월간 실무일정"
+      title={modern?`${monthIndex+1}월 ${year}`:"월간 실무일정"}
       icon={CalendarRange}
-      className={panels.openCalendarDay?"calendar-panel has-day-panel":"calendar-panel"}
-      action={<div className="calendar-nav">
+      className={modern?"mrc-widget mrc-calendar":panels.openCalendarDay?"calendar-panel has-day-panel":"calendar-panel"}
+      action={<div className={modern?"mrc-calendar-controls":"calendar-nav"}>
         {panels.openCalendarDay&&<button type="button" aria-label="이전 달" onClick={()=>move(-1)}><ChevronLeft size={14}/></button>}
-        <strong>{year}년 {monthIndex + 1}월</strong>
+        {!modern&&<strong>{year}년 {monthIndex + 1}월</strong>}
         {panels.openCalendarDay&&<>
           <button type="button" aria-label="다음 달" onClick={()=>move(1)}><ChevronRight size={14}/></button>
           <button type="button" onClick={()=>{setMonth(undefined);setSelected(formatWorkspaceDate(now));}}>오늘</button>
           {panels.openCalendarSettings&&<><button type="button" aria-label="Google Calendar 연결 설정" title={calendarStatus?.connected?'Google Calendar 연결됨':'Google Calendar 연결 설정'}
             onClick={e=>panels.openCalendarSettings?.(e.currentTarget.getBoundingClientRect())}>
-            <Link2 size={15}/>{calendarStatus?.connected&&<span className="calendar-connected-dot"/>}
+            <Link2 size={15}/>{calendarStatus?.connected&&<span className={modern?"mrc-connected-dot":"calendar-connected-dot"}/>}
           </button>
           <button type="button" aria-label="캘린더 표시 설정" onClick={e=>panels.openCalendarSettings?.(e.currentTarget.getBoundingClientRect())}><Settings2 size={14}/></button></>}
         </>}
@@ -101,11 +101,11 @@ export function CalendarWidget() {
       {state.status !== "ready" ? <WorkspaceDataNotice state={state} /> : (calendarStatus?.pending||calendarStatus?.failed||calendarStatus?.bogunonPending||calendarStatus?.bogunonFailed||events.length===0) && (
         <><WorkspaceDataEmpty>{calendarStatus?.bogunonPending?'BOGUNON 온라인 일정을 불러오는 중입니다.':calendarStatus?.bogunonFailed?'BOGUNON 온라인 일정을 확인할 수 없습니다.':calendarStatus?.pending?'Google 일정을 불러오는 중입니다.':calendarStatus?.failed?'Google 일정을 확인할 수 없습니다.':'이번 달 등록된 일정이 없습니다.'}</WorkspaceDataEmpty>{events.length===0&&<button type="button" className="agenda-event-link" onClick={()=>panels.openQuickAddEventForDate(formatWorkspaceDate(now))}>일정 추가</button>}</>
       )}
-      <div className="calendar-legend" aria-label="일정 카테고리">
+      <div className={modern?"mrc-calendar-legend":"calendar-legend"} aria-label="일정 카테고리">
         {scheduleCategories.map((category) => <span key={category}><i className={categoryClass[category]} />{category}</span>)}
       </div>
-      <div ref={grid} className={`calendar-grid has-${weekCount}-weeks density-${density}`}>
-        {weekdays.map((day) => <div className="calendar-weekday" key={day}>{day}</div>)}
+      <div ref={grid} className={`${modern?"mrc-calendar-grid":"calendar-grid"} has-${weekCount}-weeks density-${density}`}>
+        {weekdays.map((day) => <div className={modern?"mrc-weekday":"calendar-weekday"} key={day}>{day}</div>)}
         {cells.map((day, index) => {
           const date = day === null ? null : new Date(year, monthIndex, day);
           const dateKey = day === null ? null : getCalendarDateKey(year, monthIndex, day);
@@ -114,23 +114,23 @@ export function CalendarWidget() {
           const overflow = dateEvents.length-preview.length;
           const overflowTitle = overflow > 0 ? dateEvents.slice(preview.length).map(event => event.title).join(' · ') : undefined;
           return (
-            <div className={`calendar-cell${date !== null && isSameLocalDate(now, date) ? " is-today" : ""}${dateKey!==null&&dateKey===selected?" is-selected":""}`} key={`widget-cell-${index}`}>
+            <div className={`${modern?"mrc-day":"calendar-cell"}${date !== null && isSameLocalDate(now, date) ? " is-today" : ""}${dateKey!==null&&dateKey===selected?" is-selected":""}`} key={`widget-cell-${index}`}>
               {day !== null && <>
                 <button
                   type="button"
-                  className="calendar-date calendar-date-action"
+                  className={modern?"mrc-date":"calendar-date calendar-date-action"}
                   aria-label={`${year}년 ${monthIndex + 1}월 ${day}일 일정 추가`}
                   title={`${monthIndex + 1}월 ${day}일 일정 추가`}
                   onClick={e=>{if(dateKey)openDay(dateKey,e.currentTarget.getBoundingClientRect());}}
                 >
                   {day}
                 </button>
-                <div className="calendar-events">
+                <div className={modern?"mrc-events":"calendar-events"}>
                   {preview.map(event=>{
                     const id=event.id.slice(0,-event.targetDate.length-1);
                     const linked=id.startsWith('local-event:')||id.startsWith('["GOOGLE_CALENDAR",')||id.startsWith('["BOGUNON",');
                     const style=event.calendarColor&&/^#[0-9a-f]{6}$/i.test(event.calendarColor)?{borderInlineStartColor:event.calendarColor,color:density===0?event.calendarColor:undefined}:undefined;
-                    const className=`calendar-event ${categoryClass[event.category]}`;
+                    const className=`${modern?"mrc-event":"calendar-event"} ${categoryClass[event.category]}`;
                     const label=<>{density>=3&&event.timingLabel&&event.timingLabel!=='종일'&&<small>{event.timingLabel.replace(' KST','')} </small>}{event.title}</>;
                     return panels.openCalendarDay&&panels.openCalendarEvent&&linked&&dateKey
                       ? <button key={event.id} type="button" className={className} title={event.title} style={style}
@@ -138,9 +138,9 @@ export function CalendarWidget() {
                       : <span key={event.id} className={className} style={style} title={event.title}>{label}</span>;
                   })}
                   {overflow>0&&(panels.openCalendarDay&&dateKey
-                    ? <button type="button" className="calendar-event-overflow" title={overflowTitle} aria-label={`${overflow}개 일정 더 있음`}
+                    ? <button type="button" className={modern?"mrc-more":"calendar-event-overflow"} title={overflowTitle} aria-label={`${overflow}개 일정 더 있음`}
                         onClick={event=>openDay(dateKey,event.currentTarget.getBoundingClientRect())}>+{overflow}</button>
-                    : <span className="calendar-event-overflow" title={overflowTitle} aria-label={`${overflow}개 일정 더 있음`}>+{overflow}</span>)}
+                    : <span className={modern?"mrc-more":"calendar-event-overflow"} title={overflowTitle} aria-label={`${overflow}개 일정 더 있음`}>+{overflow}</span>)}
                 </div>
               </>}
             </div>

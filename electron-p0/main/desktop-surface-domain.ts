@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {getPaletteStarterGeometry,paletteStarterWidgetIds,schoolSystemsWidget} from '../desktop-surface-protocol.js';
+import {getPaletteStarterGeometry,getModernRoseStarterGeometry,paletteStarterWidgetIds,schoolSystemsWidget} from '../desktop-surface-protocol.js';
 import type {DesktopSurfaceDocument,DesktopSurfaceProfile,MonitorIdentity} from '../desktop-surface-protocol.js';
 
 export type DisplaySnapshot=Readonly<{id:number;label:string;primary:boolean;workArea:Readonly<{x:number;y:number;width:number;height:number}>;scaleFactor:number}>;
@@ -44,9 +44,9 @@ const starterWidgetIds=(layout:unknown):readonly string[]=>{
 };
 const starterLayout=(layout:unknown):unknown=>{
   if(!record(layout)||!Array.isArray(layout.widgets))return layout;
-  return {...layout,widgets:layout.widgets.map(widget=>{
+  return {...layout,gridProfile:'modern-rose-c',widgets:layout.widgets.map(widget=>{
     if(!record(widget)||typeof widget.id!=='string')return widget;
-    const geometry=getPaletteStarterGeometry(widget.id);
+    const geometry=getModernRoseStarterGeometry(widget.id);
     return geometry?{...widget,...geometry,visible:true}:{...widget,visible:false};
   })};
 };

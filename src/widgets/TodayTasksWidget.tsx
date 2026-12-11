@@ -13,7 +13,7 @@ const timingLabel = {
   scheduledToday: "오늘 수행",
 } as const;
 
-export function TodayTasksWidget() {
+export function TodayTasksWidget({modern=false}:{modern?:boolean}={}) {
   const { now } = useWidgetSession();
   const { openBogunonTask, openInbox, openQuickAddTask } = useDesktopPanels();
   const { state, setTaskCompleted, pendingTaskId, taskMutationError } = useWorkspaceData();
@@ -28,19 +28,19 @@ export function TodayTasksWidget() {
     <Panel
       title="오늘의 보건업무"
       icon={CheckSquare2}
-      className="task-panel"
-      action={<button type="button" className="agenda-event-link" title="할 일 추가" onClick={addTask}><Plus size={14}/>할 일 추가</button>}
+      className={modern?"mrc-widget mrc-tasks":"task-panel"}
+      action={<button type="button" className={modern?"mrc-add":"agenda-event-link"} aria-label="할 일 추가" title="할 일 추가" onClick={addTask}><Plus size={14}/>{!modern&&"할 일 추가"}</button>}
     >
       {state.status !== "ready" ? <WorkspaceDataNotice state={state} /> : tasks.length === 0 ? (
-        <><WorkspaceDataEmpty>등록된 할 일이 없습니다.</WorkspaceDataEmpty></>
+        modern?<div className="mrc-task-empty"><div><span className="mrc-empty-symbol"><CheckSquare2 size={19} aria-hidden="true"/></span><p>등록된 할 일이 없습니다.<small>오늘 할 일을 가볍게 적어 보세요.</small></p></div><button type="button" className="mrc-empty-add" onClick={addTask}><Plus size={14}/>할 일 추가</button></div>:<><WorkspaceDataEmpty>등록된 할 일이 없습니다.</WorkspaceDataEmpty></>
       ) : <>
-      <div className="task-progress"><span>{tasks.length}개 중 {completedCount}개 완료</span><strong>{completionRate}%</strong><label className="task-completed-filter"><input type="checkbox" checked={hideCompleted} onChange={event=>setHideCompleted(event.target.checked)}/>완료 항목 숨기기</label></div>
-      <div className="progress-track" aria-hidden="true"><span style={{ width: `${completionRate}%` }} /></div>
-      <ul className="task-list">
+      <div className={modern?"mrc-task-progress":"task-progress"}><span>{tasks.length}개 중 {completedCount}개 완료</span><strong>{completionRate}%</strong><label className={modern?"mrc-completed-filter":"task-completed-filter"}><input type="checkbox" checked={hideCompleted} onChange={event=>setHideCompleted(event.target.checked)} aria-label="완료 항목 숨기기"/>{modern?"완료 숨김":"완료 항목 숨기기"}</label></div>
+      <div className={modern?"mrc-track":"progress-track"} aria-hidden="true"><span style={{ width: `${completionRate}%` }} /></div>
+      <ul className={modern?"mrc-task-list":"task-list"} tabIndex={modern?0:undefined} aria-label={modern?"오늘의 보건업무 목록":undefined}>
         {visibleTasks.map((task) => (
           <li className={task.completed ? "is-complete" : ""} key={task.id}>
             <button
-              className="task-check"
+              className={modern?"mrc-task-check":"task-check"}
               type="button"
               role="checkbox"
               aria-label={`${task.title} ${task.completed ? "완료 해제" : "완료 처리"}`}
@@ -52,13 +52,14 @@ export function TodayTasksWidget() {
             </button>
             <button
               type="button"
-              className="task-title task-title-action"
+              className={modern?"mrc-task-title":"task-title task-title-action"}
+              title={task.title}
               aria-label={`${task.title} 상세보기`}
               onClick={() => void openTodayTask(openBogunonTask, task.id, now)}
             >
               {task.title}
             </button>
-            <span className={`task-row-meta ${task.completed ? "is-complete" : task.todayReason === "dueToday" ? "is-due" : "is-scheduled"}`}>
+            <span className={`${modern?"mrc-task-meta":"task-row-meta"} ${task.completed ? "is-complete" : task.todayReason === "dueToday" ? "is-due" : "is-scheduled"}`}>
               {task.completed ? "완료" : timingLabel[task.todayReason]}
             </span>
           </li>

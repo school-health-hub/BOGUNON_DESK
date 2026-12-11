@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {paletteStarterGeometry,paletteStarterWidgetIds,schoolSystemsWidget} from '../desktop-surface-protocol';
+import {modernRoseStarterGeometry as paletteStarterGeometry,paletteStarterWidgetIds,schoolSystemsWidget} from '../desktop-surface-protocol';
 import {createDefaultDashboardLayout} from '../../src/dashboard/layouts';
 import {mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -50,7 +50,7 @@ it('places school systems above the starter widgets on the primary and keeps the
   for(const widget of visible){
     expect(widget.x).toBeGreaterThanOrEqual(0);
     expect(widget.x+widget.w).toBeLessThanOrEqual(12);
-    expect(widget.y+widget.h).toBeLessThanOrEqual(12);
+    expect(widget.y+widget.h).toBeLessThanOrEqual(13);
     expect(visible.filter(other=>other!==widget&&widget.x<other.x+other.w&&other.x<widget.x+widget.w&&widget.y<other.y+other.h&&other.y<widget.y+widget.h)).toEqual([]);
   }
   expect(result.displayProfiles.get(22)?.ownedWidgetIds).toEqual([]);

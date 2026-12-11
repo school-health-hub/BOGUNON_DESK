@@ -5,6 +5,15 @@ export const paletteStarterGeometry = {
   'widget-monthly-calendar': {x:3,y:2,w:6,h:8},
 } as const;
 
+/** C preset is used only when creating a new profile or explicitly applying defaults. */
+export const modernRoseStarterGeometry = {
+ 'widget-clock':{x:3,y:0,w:3,h:3},
+ 'widget-today-summary':{x:6,y:0,w:6,h:3},
+ 'widget-monthly-calendar':{x:3,y:3,w:5,h:8},
+ 'widget-today-tasks':{x:8,y:3,w:4,h:6},
+} as const;
+export function getModernRoseStarterGeometry(id:string){return Object.hasOwn(modernRoseStarterGeometry,id)?modernRoseStarterGeometry[id as keyof typeof modernRoseStarterGeometry]:undefined;}
+
 export const schoolSystemsWidget={id:'widget-school-systems',type:'school-systems',x:0,y:0,w:12,h:2,visible:true} as const;
 
 export const paletteStarterWidgetIds = Object.keys(paletteStarterGeometry);
