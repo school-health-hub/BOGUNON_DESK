@@ -21,3 +21,13 @@ export const HEALTH_METHODS=['status','read','save_device','check_device','save_
 export type HealthMethod=typeof HEALTH_METHODS[number];
 export const HEALTH_READ=new Set<HealthMethod>(['status','read','preview_import']);
 export type HealthRequest=(method:HealthMethod,input:Record<string,unknown>)=>Promise<unknown>;
+
+/** Main-only consumers use the bundled form; Renderer builds reuse these same source schemas. */
+export function parseHealthResult(method:HealthMethod,value:unknown,expectedKind?:unknown):unknown{
+ if(method==='status')return healthStatus.parse(value);
+ if(method==='read'){const result=healthBoard.parse(value);if(result.kind!==expectedKind)throw Error('health_kind_mismatch');return result;}
+ if(method==='preview_import'){const result=importPreview.parse(value);if(result.kind!==expectedKind)throw Error('health_kind_mismatch');return result;}
+ if(method==='delegate_use')return z.object({ok:z.literal(true)}).parse(value);
+ if(method==='commit_import')return z.object({imported:z.number().int().nonnegative(),quantity:z.number()}).parse(value);
+ return z.object({id:z.uuid()}).parse(value);
+}

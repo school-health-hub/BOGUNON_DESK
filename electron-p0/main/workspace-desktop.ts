@@ -1,5 +1,4 @@
-import {healthInputs,healthStatus,healthBoard,importPreview,HEALTH_METHODS,HEALTH_READ,type HealthMethod} from '../workspace-health-protocol.js';
-import {z} from 'zod';
+import {healthInputs,parseHealthResult,HEALTH_METHODS,HEALTH_READ,type HealthMethod} from '../workspace-health-protocol.js';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
@@ -73,7 +72,7 @@ export class DesktopHostedRuntime{
    const value=await this.client.command({kind:'health',method,input:args},requestId);
    if(ticket!==this.epoch||this.disposed)throw new DesktopClientError('STALE');
    let result:unknown;
-   try{result=method==='status'?healthStatus.parse(value):method==='read'?healthBoard.parse(value):method==='preview_import'?importPreview.parse(value):method==='delegate_use'?z.object({ok:z.literal(true)}).parse(value):method==='commit_import'?z.object({imported:z.number().int().nonnegative(),quantity:z.number()}).parse(value):z.object({id:z.uuid()}).parse(value);}
+   try{result=parseHealthResult(method,value,args.kind);}
    catch{throw new DesktopClientError(write?'OUTCOME_UNKNOWN':'NETWORK');}
    if(method==='read'||method==='status')for(const key of this.healthUncertain)if(key.startsWith(scope))this.healthUncertain.delete(key);
    return result;

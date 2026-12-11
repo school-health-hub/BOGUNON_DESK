@@ -40,7 +40,8 @@
     "calendar-release.js",
     "workspace-web-protocol.js",
     "workspace-desktop-protocol.js",
-    "workspace-desktop.json"
+    "workspace-desktop.json",
+    "workspace-health-protocol.js"
   ],
   "asar": true,
   "npmRebuild": false,
