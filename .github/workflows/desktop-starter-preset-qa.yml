@@ -19,11 +19,11 @@ jobs:
         working-directory: product
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      RC_PRODUCT_SHA: eaa27bc4ab775c71f9caeff6a4f40f5251e55d21
+      RC_PRODUCT_SHA: ce9565a1edcb98d2d5a52e111f95232a078b4421
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: eaa27bc4ab775c71f9caeff6a4f40f5251e55d21
+          ref: ce9565a1edcb98d2d5a52e111f95232a078b4421
           path: product
           fetch-depth: 0
           persist-credentials: false
