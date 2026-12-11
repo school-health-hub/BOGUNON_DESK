@@ -87,7 +87,7 @@ jobs:
         env:
           UI_PHASE: fixed
         run: |
-          node ../qa-controller/scripts/qa/workspace-ui-windows.mjs
+          node ../qa-controller/scripts/qa/workspace-auth-fixed.mjs
           if($LASTEXITCODE){throw 'Focused real Windows GUI regression failed'}
       - name: One final NSIS and Portable set without publication
         run: |
