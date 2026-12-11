@@ -124,6 +124,13 @@ jobs:
           $rows|ForEach-Object{$_.sha256+'  '+$_.file}|Set-Content "$out/SHA256SUMS.txt"
           (Get-FileHash "$out/candidates.zip.bogc").Hash+'  candidates.zip.bogc'|Set-Content "$out/ENCRYPTED-SHA256SUMS.txt"
           Copy-Item "$env:RC_EVIDENCE/WORKSPACE-PACKAGE.json","$env:RC_EVIDENCE/ASAR.json","$env:RC_EVIDENCE/NATIVE-SHA256SUMS.txt","$env:RC_EVIDENCE/PROVENANCE.json" $out
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DESK-workspace-health-encrypted-${{ github.run_id }}
+          path: ${{ runner.temp }}/desk1516-${{ github.run_id }}/encrypted/
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
       - name: Start actual Portable payload with fresh isolated profile and no account
         run: |
           node ../qa-controller/scripts/qa/workspace-health-package-smoke.mjs
@@ -134,13 +141,6 @@ jobs:
           if($env:RC_EVIDENCE -and (Test-Path $env:RC_EVIDENCE)){
             Get-ChildItem $env:RC_EVIDENCE -File|Where-Object Name -NE 'SHA256SUMS.txt'|Sort-Object Name|ForEach-Object{(Get-FileHash $_.FullName).Hash+'  '+$_.Name}|Set-Content "$env:RC_EVIDENCE/SHA256SUMS.txt"
           }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: DESK-workspace-health-encrypted-${{ github.run_id }}
-          path: ${{ runner.temp }}/desk1516-${{ github.run_id }}/encrypted/
-          retention-days: 14
-          compression-level: 0
-          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
