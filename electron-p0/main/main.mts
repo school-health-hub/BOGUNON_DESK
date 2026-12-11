@@ -1,3 +1,4 @@
+import {activateExistingInstance,createInstanceActivationQueue} from './existing-instance.js';
 import {fillSchoolAddressDefaults} from './school-address-defaults.js';
 import {GOOGLE_CALENDAR_ENABLED} from '../calendar-release.js';
 import {registerBogunonCalendar} from './bogunon-calendar-ipc.js';
@@ -126,6 +127,8 @@ const inventoryStore=new InventoryStore(join(userData,'work-data','inventory'));
 let quitting = false;
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
+  const instanceActivation=createInstanceActivationQueue(()=>console.error('Existing instance surface could not be restored'));
+  app.on('second-instance',()=>instanceActivation.request());
   void app.whenReady().then(async()=>{
   const desktopStore=new SettingsStore<DesktopState>(join(userData,'poc-settings'),'desktop.json',validateDesktop);
   const desktopSurfaceStore=new DesktopSurfaceModeStore(join(userData,'poc-settings'));
@@ -717,7 +720,7 @@ else {
   window.on('move',changed);window.on('resize',changed);window.on('maximize',changed);window.on('unmaximize',changed);
   const adjust=()=>{const bounds=fitBounds(window.getNormalBounds(),screen.getAllDisplays().map(d=>d.workArea));window.setBounds(bounds);changed();};
   screen.on('display-added',adjust);screen.on('display-removed',adjust);screen.on('display-metrics-changed',adjust);
-  app.on('second-instance',show);
+
   window.once('ready-to-show',()=>{if(!onboardingComplete)return;if(desktop.maximized)window.maximize();if(!desktopSurface.isPaletteMode())window.show();});
   window.on('close',event=>{if(quitting)return;event.preventDefault();if(desktopSurface.isSettingsPresented()){window.webContents.send('p0:settings:close-requested');return;}if(desktopSurface.isToolPresented()){window.webContents.send('p0:tool:close-requested');return;}if(desktopSurface.isPaletteMode()){capture();window.hide();void persist().then(ok=>{if(!ok)show();});}else if(desktop.closeBehavior==='tray'&&tray){capture();window.hide();void persist().then(ok=>{if(!ok)show();});}else requestQuit();});
   app.on('before-quit',event=>{if(!quitting){event.preventDefault();requestQuit();}});
@@ -739,6 +742,7 @@ else {
     window.setMenuBarVisibility(false);
     window.show();window.focus();
   }
+  instanceActivation.ready(()=>activateExistingInstance({window,quitting:()=>quitting,onboardingComplete:()=>onboardingComplete,paletteMode:()=>desktopSurface.isPaletteMode(),restorePalette:()=>desktopSurface.restorePaletteVisibility()}));
   if(updates.status().phase==='idle')setTimeout(()=>{if(!quitting)void updates.check();},30000).unref();
   }).catch((error: unknown)=>{ console.error('Electron P0 startup failed:', error instanceof Error ? error.message : 'unknown'); app.exit(1); });
 }

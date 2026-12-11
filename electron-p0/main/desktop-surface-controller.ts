@@ -59,6 +59,12 @@ export class DesktopSurfaceController{
     this.registerIpc();
   }
   async start():Promise<void>{this.document=await this.ports.mode.read();if(!this.ports.onboardingComplete())return;if(this.document.mode==='palette')await this.activatePalette();else this.activateWindow();}
+  /** Restore the current surface without changing mode, layout, Home or a live tool. */
+  async restorePaletteVisibility():Promise<void>{
+    if(this.ports.quitting()||!this.ports.onboardingComplete()||!this.isPaletteMode())return;
+    if(this.entries.size===0){await this.reconcile();return;}
+    await Promise.all([...this.entries.values()].filter(entry=>!entry.window.isDestroyed()).map(entry=>entry.lifecycle.show()));
+  }
   isPaletteMode():boolean{return this.document.mode==='palette';}
   isSettingsPresented():boolean{return this.settingsHandoff?.restore!==undefined;}
   isToolPresented():boolean{return this.toolHandoff?.restore!==undefined;}

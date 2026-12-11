@@ -37,3 +37,17 @@ it('reports copy failure and keeps the edited item',async()=>{
  vi.stubGlobal('electronWork',{purchase:{cancelCsv:async()=>({ok:true,data:null}),copy:vi.fn(async()=>({ok:false,error:{code:'INTERNAL_ERROR',message:'실패',retryable:true}}))}});
  render(<PurchaseSession open onClose={vi.fn()}/>);fireEvent.click(screen.getByRole('button',{name:'품목 추가'}));edit('1행 품명','합성');edit('1행 수량','1');edit('1행 단가','1');fireEvent.click(screen.getByRole('button',{name:'표 복사'}));await screen.findByText('품목내역을 복사하지 못했습니다.');expect((screen.getByLabelText('1행 품명') as HTMLInputElement).value).toBe('합성');
 });
+
+it('shows actual picker/OCR boundaries without the obsolete unsupported import tooltip',()=>{
+ vi.stubGlobal('electronWork',{purchase:{cancelCsv:async()=>({ok:true,data:null})}});
+ render(<PurchaseSession open onClose={vi.fn()}/>);
+ const guide=screen.getByRole('region',{name:'파일 가져오기 안내'});
+ expect(guide.textContent).toContain('CSV · XLSX/XLS · 텍스트 PDF');
+ expect(guide.textContent).toContain('JPG/JPEG/PNG');
+ expect(guide.textContent).toContain('스캔 PDF OCR은 지원하지 않습니다');
+ expect(guide.textContent).toContain('앱 공통 드롭 확인창');
+ expect(guide.textContent).toContain('앱 종료 시 품목·초안 삭제');
+ expect(screen.queryByTitle('Electron 파일 가져오기는 아직 지원하지 않습니다.')).toBeNull();
+ expect(screen.getByRole('button',{name:'CSV 가져오기'})).toBeTruthy();
+ expect(screen.getByRole('button',{name:'품목 추가'})).toBeTruthy();
+});
