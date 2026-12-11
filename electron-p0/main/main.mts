@@ -1,3 +1,4 @@
+import {fillSchoolAddressDefaults} from './school-address-defaults.js';
 import {GOOGLE_CALENDAR_ENABLED} from '../calendar-release.js';
 import {registerBogunonCalendar} from './bogunon-calendar-ipc.js';
 import {allowedBogunonCalendarRequest} from './bogunon-calendar-http.js';
@@ -118,7 +119,7 @@ const taskStore=new LocalTaskStore(join(userData,'work-data','local-tasks'));
 const memoStore=new MemoStore(join(userData,'work-data','quick-memo'));
 const workFoldersStore=new WorkFoldersStore(join(userData,'work-data','work-folders'));
 const educationVideoStore=new EducationVideoLibraryStore(join(userData,'work-data','education-video'));
-const schoolStore=new SchoolProfileStore(join(userData,'work-data','school-profile'));
+const schoolStore=new SchoolProfileStore(join(userData,'work-data','school-profile'),undefined,(school,guard)=>fillSchoolAddressDefaults(adminStore,school,guard));
 const adminStore=new AdminStore(join(userData,'work-data','school-admin'));
 const smartLauncherStore=new SmartLauncherStore(join(userData,'work-data','smart-launcher'));
 const inventoryStore=new InventoryStore(join(userData,'work-data','inventory'));

@@ -24,7 +24,7 @@ function AccountReviewModal({ review, onAnswer }: { readonly review: AccountRevi
       <div className="account-review-icon" aria-hidden="true">{signIn ? <ShieldCheck size={28}/> : <CircleHelp size={28}/>}</div>
       <p className="account-review-lead">{signIn ? 'BOGUNON에서 사용하던 Google 계정을 연결하시겠어요?' : applySchool ? '계정에 등록된 학교를 이 PC의 학교 정보로 적용하시겠어요?' : '이 PC의 BOGUNON 계정 연결을 해제하시겠어요?'}</p>
       <ul>
-        {signIn ? <><li>기본 브라우저에서 Google 로그인 화면이 열립니다.</li><li>이 PC에 저장된 메모와 설정은 유지됩니다.</li><li>연결하지 않아도 지원되는 로컬 업무 도구를 사용할 수 있습니다.</li></> : applySchool ? <><li>선택한 학교 정보만 이 PC에 저장합니다.</li><li>기존 업무 자료와 학교 업무 주소는 자동으로 바뀌지 않습니다.</li></> : <><li>계정의 서버 조회 상태가 정리됩니다.</li><li>이 PC에서 직접 저장한 메모·학교 정보·업무 자료는 유지됩니다.</li></>}
+        {signIn ? <><li>기본 브라우저에서 Google 로그인 화면이 열립니다.</li><li>이 PC에 저장된 메모와 설정은 유지됩니다.</li><li>연결하지 않아도 지원되는 로컬 업무 도구를 사용할 수 있습니다.</li></> : applySchool ? <><li>선택한 학교와 교육청 기본 주소를 이 PC에 저장합니다.</li><li>학교망·외부 eVPN의 빈 주소만 채웁니다. 기존 주소와 업무 자료는 유지합니다. 학교 변경 시 기존 주소가 이전 교육청 주소인지 확인해 주세요.</li></> : <><li>계정의 서버 조회 상태가 정리됩니다.</li><li>이 PC에서 직접 저장한 메모·학교 정보·업무 자료는 유지됩니다.</li></>}
       </ul>
       {applySchool && <details><summary>적용할 학교 확인</summary><pre>{review.detail}</pre></details>}
       <div className="account-review-actions"><button type="button" className="account-review-primary" onClick={() => onAnswer(true)}>{action}</button><button type="button" onClick={() => onAnswer(false)}>{signIn ? '나중에 연결하기' : '취소'}</button></div>
@@ -101,7 +101,7 @@ export function BogunonAccount({ local, onSchoolApplied, onVerifiedSchool, compa
     if(!api||!local||!state||state.status!=='signedIn'||!state.school)return;
     const result=await api.applySchool({accountRevision:state.revision,expectedSchoolRevision:local.document.revision});
     if(!result.ok)throw Error(result.error.message);
-    if(result.data&&live.current)await onSchoolApplied();
+    if(result.data&&live.current){await onSchoolApplied();if(result.data.addressDefaults==='failed')throw Error('학교는 저장됐지만 기본 주소를 저장하지 못했습니다. 기존 주소는 유지됩니다. 학교 적용을 다시 시도해 주세요.');}
   });
   if(compact&&verified&&state.school){
     const same=local?.document.school?.schoolCode===state.school.schoolCode&&local.document.school.officeCode===state.school.officeCode;

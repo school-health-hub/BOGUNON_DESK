@@ -14,9 +14,9 @@ export type OfficeUrls=Readonly<Record<AdminEnvironment,Readonly<Partial<Record<
 // K-Edufine URL recorded in docs/school-admin/LAUNCHER_CONNECTION.md is added below.
 const initial=(url:string,office:OfficeCode,kind:'portal'|'neis'|'evpn'):VerifiedSchoolUrl=>Object.freeze({
  url,
- evidence:office==='R10'&&kind==='evpn'?'https://www.gbe.kr/main/main.do':`사용자 제공 전국 접속 주소 표 · 공식 확인 필요${office==='K10'?' · 강원 주소 우선 확인':''}`,
- verifiedOn:office==='R10'&&kind==='evpn'?'2026-11-04':'',
- verification:office==='R10'&&kind==='evpn'?'official-source-reviewed':'needs-official-confirmation',
+ evidence:office==='B10'?'https://evpn.sen.go.kr/custom/index.html':office==='R10'&&kind==='evpn'?'https://www.gbe.kr/main/main.do':`사용자 제공 전국 접속 주소 표 · 공식 확인 필요${office==='K10'?' · 강원 주소 우선 확인':''}`,
+ verifiedOn:office==='B10'?'2026-12-12':office==='R10'&&kind==='evpn'?'2026-11-04':'',
+ verification:office==='B10'?'official-source-reviewed':office==='R10'&&kind==='evpn'?'official-source-reviewed':'needs-official-confirmation',
 });
 const INITIAL_OFFICE_URLS:Readonly<Record<OfficeCode,readonly [portal:string,neis:string,evpn:string]>>={
  B10:['https://sen.eduptl.kr','https://sen.neis.go.kr','https://evpn.sen.go.kr'],
@@ -41,11 +41,11 @@ const INITIAL_OFFICE_URLS:Readonly<Record<OfficeCode,readonly [portal:string,nei
 // No user document is written or overwritten by registering these initial values.
 export const OFFICE_LAUNCHER_URLS:Readonly<Record<OfficeCode,OfficeUrls>>=Object.freeze(Object.fromEntries((Object.keys(EDUCATION_OFFICES) as OfficeCode[]).map(code=>{
  const [portal,neis,evpn]=INITIAL_OFFICE_URLS[code];
- const urls=Object.freeze({portal:initial(portal,code,'portal'),neis:initial(neis,code,'neis'),evpn:initial(evpn,code,'evpn'),...(code==='K10'?{edufine:Object.freeze({url:'https://klefedu.gwe.go.kr/',evidence:'사용자 확인 주소 · docs/school-admin/LAUNCHER_CONNECTION.md · 공식 최신성 추가 확인 필요',verifiedOn:'',verification:'needs-official-confirmation' as const})}:{})});
+ const urls=Object.freeze({portal:initial(portal,code,'portal'),neis:initial(neis,code,'neis'),evpn:initial(evpn,code,'evpn'),...(code==='B10'?{edufine:Object.freeze({url:'https://klef.sen.go.kr/keris_ui/main.do',evidence:'https://evpn.sen.go.kr/custom/index.html',verifiedOn:'2026-12-12',verification:'official-source-reviewed' as const})}:{}),...(code==='K10'?{edufine:Object.freeze({url:'https://klefedu.gwe.go.kr/',evidence:'사용자 확인 주소 · docs/school-admin/LAUNCHER_CONNECTION.md · 공식 최신성 추가 확인 필요',verifiedOn:'',verification:'needs-official-confirmation' as const})}:{})});
  return [code,Object.freeze({school:urls,evpn:urls})];
 })) as Record<OfficeCode,OfficeUrls>);
 export type SchoolDocument=Readonly<{version:1;revision:number;school:SchoolInfo|null}>;
-export type SchoolLoad=Readonly<{document:SchoolDocument;recovered:boolean;bogunon:'unavailable'}>;
+export type SchoolLoad=Readonly<{document:SchoolDocument;recovered:boolean;bogunon:'unavailable';addressDefaults?:'ready'|'failed'}>;
 export type SchoolQuery=Readonly<{name:string;officeCode:OfficeCode|''}>;
 export type SchoolCandidate=Readonly<{school:SchoolInfo;kind:string;location:string}>;
 export type SchoolSearch=Readonly<{searchId:string;results:readonly SchoolCandidate[];limited:true}>;

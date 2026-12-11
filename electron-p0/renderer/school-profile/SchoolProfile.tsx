@@ -16,7 +16,7 @@ export function SchoolProfileProvider({children}:{children:ReactNode}){
  const api=window.electronWork.school,[data,setData]=useState<SchoolLoad|null>(null),[loading,setLoading]=useState(!!api),[error,setError]=useState('');const mounted=useRef(true),generation=useRef(0);
  const refresh=async()=>{if(!api)return;const token=++generation.current;setLoading(true);try{const result=read(await api.load());if(mounted.current&&token===generation.current){setData(result);setError('');}}catch(e){if(mounted.current&&token===generation.current)setError(e instanceof Error?e.message:'학교 설정을 불러오지 못했습니다.');}finally{if(mounted.current&&token===generation.current)setLoading(false);}};
  useEffect(()=>{mounted.current=true;void refresh();return()=>{mounted.current=false;generation.current++;void api?.cancel();};},[api]);
- const selected=async(input:SchoolSelection)=>{if(!api)throw Error('학교 연결이 없습니다.');const result=read(await api.select(input));if(mounted.current){generation.current++;setLoading(false);setData(result);setError('');}};
+ const selected=async(input:SchoolSelection)=>{if(!api)throw Error('학교 연결이 없습니다.');const result=read(await api.select(input));if(mounted.current){generation.current++;setLoading(false);setData(result);setError(result.addressDefaults==='failed'?'학교는 저장됐지만 기본 주소를 저장하지 못했습니다. 기존 주소는 유지됩니다. 학교 적용을 다시 시도해 주세요.':'');}};
  return <Context.Provider value={{data,loading,error,refresh,selected}}>{children}</Context.Provider>;
 }
 export function SchoolInitialSetup({suspended=false,onConfigure}:{suspended?:boolean;onConfigure?:()=>void}={}){
@@ -45,7 +45,7 @@ function SchoolShortcutPreferences({complete=false,onComplete}:{complete?:boolea
  };
  return <section>
   <ShortcutToggles value={flags} onChange={setFlags} disabled={busy||!view||view.readonly}/>
-  <p>선택한 항목을 DESK Palette에 표시합니다. 주소가 없는 항목은 환경설정에서 등록하세요.</p>
+  <p>선택한 항목을 DESK Palette에 표시합니다. 학교 적용 시 공식 확인된 교육청 기본 주소로 빈 항목을 채웁니다. 기본 주소가 없는 항목만 직접 등록하세요.</p>
   <button type="button" disabled={busy||!view||view.readonly||!!onComplete&&!complete} onClick={()=>void save()}>{onComplete?'설정 완료':'표시 설정 저장'}</button>
   {notice&&<p role="status">{notice}</p>}
  </section>;
@@ -73,12 +73,12 @@ export function SchoolProfileSettings({showAddresses=true,initial=false}:{showAd
    <button type="submit" disabled={busy||name.trim().length<2}>NEIS 학교 검색</button>{searching&&<button type="button" onClick={()=>{epoch.current++;void api.cancel();setSearch(null);setNotice('학교 검색 취소를 요청했습니다. 기존 학교는 유지됩니다.');}}>학교 검색 취소</button>}
   </form>}
   <p role="status">{notice}</p>
-  {search&&<ul className="school-profile-results">{search.results.map(candidate=><li key={candidate.school.officeCode+candidate.school.schoolCode}><div><strong>{candidate.school.schoolName}</strong><p>{candidate.school.officeName} · {candidate.kind} · {candidate.location}<br/>교육청 {candidate.school.officeCode} · 학교 {candidate.school.schoolCode}</p></div><button type="button" disabled={busy||!state.data||state.data.recovered||state.loading} onClick={()=>void run(async()=>{if(!state.data||!window.confirm(`${candidate.school.schoolName}을 공통 학교로 저장할까요? 기존 시스템 주소·복무 초안·Excel·다른 로컬 데이터는 변경하지 않습니다. 주소가 새 학교에 맞는지 직접 확인해 주세요.`))return;await state.selected({searchId:search.searchId,officeCode:candidate.school.officeCode,schoolCode:candidate.school.schoolCode,expectedRevision:state.data.document.revision});if(mounted.current){setSearch(null);setNotice('학교 프로필을 저장했습니다. 기존 주소·초안·업무 데이터는 유지했습니다.');}})}>학교 선택 · {candidate.school.schoolName}</button></li>)}</ul>}
+  {search&&<ul className="school-profile-results">{search.results.map(candidate=><li key={candidate.school.officeCode+candidate.school.schoolCode}><div><strong>{candidate.school.schoolName}</strong><p>{candidate.school.officeName} · {candidate.kind} · {candidate.location}<br/>교육청 {candidate.school.officeCode} · 학교 {candidate.school.schoolCode}</p></div><button type="button" disabled={busy||!state.data||state.data.recovered||state.loading} onClick={()=>void run(async()=>{if(!state.data||!window.confirm(`${candidate.school.schoolName}을 공통 학교로 저장할까요? 공식 확인된 기본값으로 학교망·외부 eVPN의 빈 주소만 채웁니다. 기존 주소·복무 초안·Excel·다른 로컬 데이터는 유지합니다. 보존된 주소가 이전 교육청 주소일 수 있으므로 새 학교에 맞는지 확인해 주세요.`))return;await state.selected({searchId:search.searchId,officeCode:candidate.school.officeCode,schoolCode:candidate.school.schoolCode,expectedRevision:state.data.document.revision});if(mounted.current){setSearch(null);setNotice('학교 프로필을 저장했습니다. 기존 주소·초안·업무 데이터는 유지했습니다.');}})}>학교 선택 · {candidate.school.schoolName}</button></li>)}</ul>}
  </section>;
 }
 export function SchoolLauncherProfile({onConfigure,onApplied,onBusyChange,blocked=false,revision}:{onConfigure:()=>void;onApplied?:(load:AdminLoad)=>void;onBusyChange?:(busy:boolean)=>void;blocked?:boolean;revision?:number}){
  const state=useContext(Context);if(!state)return null;const school=state.data?.document.school;
- return <section className="school-profile school-launcher-profile" aria-label="행정 런처 학교 프로필"><h2>공통 학교</h2>{school?<><strong>{school.schoolName}</strong><p>{school.officeName} · {school.officeCode} / {school.schoolCode}</p><p>학교 변경만으로 기존 주소를 변경하지 않습니다. 아래 현재 주소와 초기값을 확인하고 적용할 항목을 직접 선택하세요.</p></>:<p>학교를 아직 선택하지 않았습니다. 기존 등록 주소는 계속 사용할 수 있습니다.</p>}{state.error&&<p role="alert">{state.error}</p>}
+ return <section className="school-profile school-launcher-profile" aria-label="행정 런처 학교 프로필"><h2>공통 학교</h2>{school?<><strong>{school.schoolName}</strong><p>{school.officeName} · {school.officeCode} / {school.schoolCode}</p><p>학교 적용 시 공식 확인된 기본값으로 빈 주소만 채웁니다. 기존 주소는 이전 교육청 주소일 수 있으므로 아래에서 확인하세요.</p></>:<p>학교를 아직 선택하지 않았습니다. 기존 등록 주소는 계속 사용할 수 있습니다.</p>}{state.error&&<p role="alert">{state.error}</p>}
  <SchoolSystemAddresses school={school??null} revision={revision} onApplied={onApplied} onBusyChange={onBusyChange} blocked={blocked||!!state.data?.recovered||state.loading} onConfigure={onConfigure}/>
  <button type="button" onClick={onConfigure}>현재 환경 주소 설정</button><details><summary>학교 선택·변경</summary><SchoolProfileSettings showAddresses={false}/></details></section>;
 }
