@@ -1,0 +1,204 @@
+{
+  "deskSource": "c773b028f7d86f3209c8148f97921460853cdec0",
+  "packageController": "9c1237e889d60664178872425ae0672d1c07c570",
+  "focusController": "47c9480383e864f1aed631b18cf33bdd842abde0",
+  "webSource": "6dec9aaa65f2decb157fc64fb2c0985a6905e5e8",
+  "webHandoffHead": "48bae261760d95d81832524be7a2ea51726c99f3",
+  "webTests": {
+    "passed": 48,
+    "run": 48702829512,
+    "mode": "loopback HTTP + synthetic signed Auth/business ports, not Hosted DB"
+  },
+  "deskTests": {
+    "passed": 11,
+    "run": 48704440550
+  },
+  "windows": {
+    "classification": "WINDOWS GUI: shared health actual Electron, synthetic purpose IPC; Hosted Auth/DB NOT RUN",
+    "productSource": "c773b028f7d86f3209c8148f97921460853cdec0",
+    "controllerSha": "47c9480383e864f1aed631b18cf33bdd842abde0",
+    "steps": [
+      {
+        "name": "Event create, preparation create and prepared quantity update use exact school/version/request purposes",
+        "status": "PASS"
+      },
+      {
+        "name": "Uncertain mutation blocks resubmit and does not show save success",
+        "status": "PASS"
+      },
+      {
+        "name": "AED create and safety check reread the current shared records",
+        "status": "PASS"
+      },
+      {
+        "name": "Personal import requires preview fingerprint and explicit consent; archive remains a purpose-only WEB link",
+        "status": "PASS"
+      },
+      {
+        "name": "1280x800 의약품 관리 single content scroll and no horizontal clipping",
+        "status": "PASS"
+      },
+      {
+        "name": "1280x800 행사 보건지원 single content scroll and no horizontal clipping",
+        "status": "PASS"
+      },
+      {
+        "name": "1280x800 AED 및 안전점검 single content scroll and no horizontal clipping",
+        "status": "PASS"
+      },
+      {
+        "name": "900x680 의약품 관리 single content scroll and no horizontal clipping",
+        "status": "PASS"
+      },
+      {
+        "name": "900x680 행사 보건지원 single content scroll and no horizontal clipping",
+        "status": "PASS"
+      },
+      {
+        "name": "900x680 AED 및 안전점검 single content scroll and no horizontal clipping",
+        "status": "PASS"
+      },
+      {
+        "name": "Assistant can read/check but cannot manage or import",
+        "status": "PASS"
+      },
+      {
+        "name": "CLOSED is explicit and keeps existing personal DESK intact",
+        "status": "PASS"
+      }
+    ],
+    "hosted": "NOT RUN",
+    "osDpi125": "NOT RUN",
+    "osDpi150": "NOT RUN",
+    "status": "PASS",
+    "normalClose": true
+  },
+  "package": {
+    "controllerSha": "9c1237e889d60664178872425ae0672d1c07c570",
+    "public": false,
+    "sourceSha": "c773b028f7d86f3209c8148f97921460853cdec0",
+    "cipherSha256": "74DCCE1C0B6F116327BF7D3BFD2234BD2C3A659CA9A336C1CA10B826E0542356",
+    "zipSha256": "B75D4ADC5268FDF25C781175A115B78A82D084D26ED66D276C5B534376977416",
+    "packagedStartup": "NOT RUN AT SEAL; see matching HEALTH-PACKAGE-BOOT.json evidence",
+    "dirty": false,
+    "workspaceGate": true,
+    "googleCalendar": "EXCLUDED",
+    "windowsGUI": "SAME_SOURCE_FOCUSED_PASS",
+    "apiOrigin": "https://bogunon.vercel.app",
+    "liveAccount": "NOT RUN",
+    "files": [
+      {
+        "sha256": "E2B3E4F10A7613ADE950A7DF97FE0EEAB4AE26FA88E77599962D61F215E287DA",
+        "bytes": 196226862,
+        "authenticode": "NotSigned",
+        "file": "BOGUNON-DESK-2.0.0-beta.16-win-x64.exe"
+      },
+      {
+        "sha256": "74E4C050EC14A875E26CD0613A0351D6DEE028D77E9F4FE3E4023FA7F4A08689",
+        "bytes": 215227763,
+        "authenticode": "NotSigned",
+        "file": "BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe"
+      }
+    ],
+    "finance": "INCLUDED"
+  },
+  "packagedBoot": {
+    "source": "c773b028f7d86f3209c8148f97921460853cdec0",
+    "classification": "Packaged Portable extracted payload startup, no operating login",
+    "status": "PASS",
+    "preloadHealth": true,
+    "unauthenticatedDenied": true,
+    "normalClose": true,
+    "mainProcessExited": true,
+    "mainExitCode": 0
+  },
+  "artifacts": [
+    {
+      "id": 16485245920,
+      "name": "DESK-workspace-health-evidence-48707447612",
+      "size_in_bytes": 162634,
+      "url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16485245920",
+      "archive_download_url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16485245920/zip",
+      "expired": false,
+      "created_at": "2026-12-11T03:45:23Z",
+      "expires_at": "2027-01-10T03:45:22Z",
+      "updated_at": "2026-12-11T03:45:23Z",
+      "digest": "sha256:00097696c2c4aaa5df1dd350d33949237e070cda1e76cdead9b02c280f0d3375",
+      "workflow_run": {
+        "id": 48707447612,
+        "repository_id": 1400461684,
+        "head_repository_id": 1400461684,
+        "head_branch": "feature/desktop-shared-health",
+        "head_sha": "9c1237e889d60664178872425ae0672d1c07c570"
+      }
+    },
+    {
+      "id": 16484281933,
+      "name": "DESK-workspace-health-encrypted-48707447612",
+      "size_in_bytes": 411511408,
+      "url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16484281933",
+      "archive_download_url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16484281933/zip",
+      "expired": false,
+      "created_at": "2026-12-11T03:45:19Z",
+      "expires_at": "2026-12-25T03:45:15Z",
+      "updated_at": "2026-12-11T03:45:19Z",
+      "digest": "sha256:63a9de3d819f52d6e74c24e8b38166ae7832edbe9c4a8632b97d8b4a21b31a6f",
+      "workflow_run": {
+        "id": 48707447612,
+        "repository_id": 1400461684,
+        "head_repository_id": 1400461684,
+        "head_branch": "feature/desktop-shared-health",
+        "head_sha": "9c1237e889d60664178872425ae0672d1c07c570"
+      }
+    }
+  ],
+  "focusArtifact": {
+    "id": 16481844347,
+    "name": "DESK-shared-health-focused-48704440550",
+    "size_in_bytes": 1214781,
+    "url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16481844347",
+    "archive_download_url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16481844347/zip",
+    "expired": false,
+    "created_at": "2026-12-11T03:18:05Z",
+    "expires_at": "2027-01-10T03:18:04Z",
+    "updated_at": "2026-12-11T03:18:05Z",
+    "digest": "sha256:403c87705fc250ca7f4bb810ef619fed08c53c60572ecaaa65cb66eefe65dfd3",
+    "workflow_run": {
+      "id": 48704440550,
+      "repository_id": 1400461684,
+      "head_repository_id": 1400461684,
+      "head_branch": "feature/desktop-shared-health",
+      "head_sha": "47c9480383e864f1aed631b18cf33bdd842abde0"
+    }
+  },
+  "protectedRefs": [
+    {
+      "repo": "school-health-hub/BOGUNON_DESK",
+      "branch": "main",
+      "sha": "b44c6c64995738af13a969352b4ccdac87af16e9"
+    },
+    {
+      "repo": "school-health-hub/BOGUNON_DESK",
+      "branch": "release/beta16-general-no-google",
+      "sha": "76afabfd0d0b8a671cbdd27f592f27eec3d1eb40"
+    },
+    {
+      "repo": "school-health-hub/BOGUNON_DESK",
+      "branch": "codex/google-oauth-review-prep-01",
+      "sha": "a0e9486e8b702abf74826e42821aadf6c91c3a54"
+    },
+    {
+      "repo": "school-health-hub/BOGUNON_DESK",
+      "branch": "feature/workspace-soft-mint-ui",
+      "sha": "14a3e91ee64ce204341741ecd1eacfa09a09eb93"
+    },
+    {
+      "repo": "sungandi86-max/bogunon",
+      "branch": "main",
+      "sha": "de8c947a4786a42abcc59bab0c3ab1f2f7ff882f"
+    }
+  ],
+  "operatingSQL": "NOT RUN / unchanged",
+  "hostedActualCRUD": "NOT RUN / requires Cloud C API deployment",
+  "localBuild": "NOT RUN / prohibited"
+}
