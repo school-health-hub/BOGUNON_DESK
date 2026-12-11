@@ -26,7 +26,7 @@ try{
  console.log('DESIGN_GEOMETRY '+JSON.stringify({variant,state,width,height,...g}));
  const overlaps=(a,b)=>a.x<b.right&&a.right>b.x&&a.y<b.bottom&&a.bottom>b.y;
  assert.equal(g.font,true,'Existing Pretendard must load');assert.equal(g.horizontal,false);assert.equal(g.widgets.length,4);assert.equal(g.days,35);assert.equal(g.today,1);assert.equal(g.tasks,state==='empty'?0:6);assert.equal(g.done,state==='empty'?0:2);assert.equal(unexpected.length,0,'No external API/assets');
- if(state==='populated')assert.deepEqual(g.more,['+2 더 보기']);
+ if(state==='populated')assert.deepEqual(g.more,['+2']);
  for(let i=0;i<g.widgets.length;i++){const a=g.widgets[i];assert(a.x>=0&&a.y>=0&&a.right<=width&&a.bottom<=height,'widget inside viewport '+a.id);assert.equal(a.overflow,false,'widget clipped '+a.id);assert(!overlaps(a,g.dock),'Dock collision '+a.id);assert(!overlaps(a,g.launcher),'Launcher collision '+a.id);for(let j=i+1;j<g.widgets.length;j++)assert(!overlaps(a,g.widgets[j]),'Widget collision');}
  assert.equal(g.launcher.w,196);assert.equal(g.launcher.h,40);
  report.checks.push({variant,state,viewport:{width,height},status:'PASS',geometry:g});

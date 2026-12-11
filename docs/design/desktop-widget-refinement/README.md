@@ -8,7 +8,7 @@ Full comparison: same 1440×900 CSS viewport, DPR 1, 100% browser scale. Compact
 
 Four independent widget surfaces only; there is no enclosing dashboard. Clock time dominates; summary separates counts/D-Day; calendar retains category labels and current date; tasks retain completed entries and add affordance. Empty task samples demonstrate a manually compact size, **not** automatic resizing or permission to overwrite user geometry.
 
-A uses 18px frames, 54px clock, low 142px summary/clock, 442px calendar and dense 280px task list. B uses role-based 22–26px frames, 60px clock, a split summary with D-Day band, right-side 474px calendar and left-side 248px list. This is an aspect-ratio/type/layout choice, not just a tint change. Large clock text is the sole deliberate exception to the older DESIGN.md focal-size range; the new user request authorizes proposal exploration, not product integration.
+A uses 18px frames, 54px clock, low 142px summary/clock, 442px calendar and dense 280px task list. B uses role-based 22–26px frames, 60px clock, a 152px split summary with D-Day band, right-side 474px calendar and left-side 248px list. This is an aspect-ratio/type/layout choice, not just a tint change. Large clock text is the sole deliberate exception to the older DESIGN.md focal-size range; the new user request authorizes proposal exploration, not product integration.
 
 Dock and 196×40 Compact Launcher are common static references: same default order/action names and unchanged on both images. They are simplified HTML presentation references, not a newly approved Dock or launcher implementation; the real components remain untouched. No sign-in, school API or user store is invoked.
 
