@@ -1,0 +1,47 @@
+name: Desktop widget A-B design images only
+on:
+  push:
+    branches: [codex/desktop-widget-design-refinement]
+    paths:
+      - docs/design/desktop-widget-refinement/index.html
+      - docs/design/desktop-widget-refinement/capture.mjs
+      - .github/workflows/desktop-widget-design-images.yml
+permissions:
+  contents: read
+concurrency:
+  group: desktop-widget-design-images
+  cancel-in-progress: true
+jobs:
+  render-proposals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Confirm base and proposal-only product diff
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin 479f086ee08df64c43bc7d116e8c577bff214a61
+          git diff --exit-code 479f086ee08df64c43bc7d116e8c577bff214a61 -- src electron-p0 DESIGN.md package.json package-lock.json
+          git diff --check
+          command -v google-chrome
+      - name: Standalone browser tool only, no product install or build
+        shell: bash
+        run: npm install --prefix "$RUNNER_TEMP/widget-design-tools" playwright@1.58.2 --ignore-scripts --no-audit --no-fund
+      - name: Render A-B full, empty, compact and mobile PNGs
+        shell: bash
+        env:
+          DESIGN_PLAYWRIGHT: ${{ runner.temp }}/widget-design-tools/node_modules/playwright/index.mjs
+          DESIGN_OUTPUT: ${{ runner.temp }}/widget-design-output
+        run: node docs/design/desktop-widget-refinement/capture.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Desktop-Widget-A-B-PNG-${{ github.run_id }}
+          path: ${{ runner.temp }}/widget-design-output/
+          retention-days: 90
+          if-no-files-found: warn
