@@ -12,6 +12,7 @@ import type {LocalTaskStore} from './local-tasks.js';
 import type {MemoStore} from './memo-ipc.js';
 import {applyPaletteStarter,moveWidgetOwnership,reconcileDesktopProfiles,setWidgetVisible,writeProfileLayout,type DisplaySnapshot} from './desktop-surface-domain.js';
 import type {OnlineHealthRoomService} from './online-health-room.js';
+import {parseLauncherSettings} from '../school-launcher-position.js';
 
 import { desktopBoardBounds } from './desktop-board-bounds.js';
 import type { BoardPlacement } from '../desktop-surface-protocol.js';
@@ -30,6 +31,7 @@ const validatePaletteLayout=(value:unknown):unknown=>{
   if(candidate.version!==1||!Array.isArray(widgets)||![13,14,15].includes(widgets.length)||JSON.stringify(value).length>65536)throw new Error('Invalid Desktop Palette layout');
   const ids=new Set<string>();
   for(const widget of widgets){if(!widget||typeof widget!=='object'||Array.isArray(widget))throw new Error('Invalid Desktop Palette widget');const item=widget as Record<string,unknown>;if(typeof item.id!=='string'||typeof item.type!=='string'||typeof item.visible!=='boolean'||![item.x,item.y,item.w,item.h].every(number=>typeof number==='number'&&Number.isInteger(number))||Number(item.x)<0||Number(item.y)<0||Number(item.w)<1||Number(item.h)<1||Number(item.x)+Number(item.w)>12||Number(item.y)+Number(item.h)>40||ids.has(item.id))throw new Error('Invalid Desktop Palette widget');ids.add(item.id);}
+  for(const widget of widgets){if(widget.type==='school-systems'&&parseLauncherSettings(widget.settings)===null)throw new Error('Invalid school launcher position');}
   return structuredClone(value);
 };
 
@@ -198,7 +200,7 @@ export class DesktopSurfaceController{
     handle('set-hit-regions',(_event,args,entry)=>{if(args.length!==1||!Array.isArray(args[0])||args[0].length>32)throw new Error('Invalid regions');entry.regions=clipPaletteRegions(args[0] as unknown[],entry.window.getContentBounds());});
     handle('set-interactive',(_event,args,entry)=>{if(args.length!==1||typeof args[0]!=='boolean')throw new Error('Invalid input mode');entry.lifecycle.setInteractive(args[0]);});
     handle('open-workspace',(_event,args)=>{if(args.length)throw new Error('Invalid arguments');if(this.settingsHandoff){this.ports.workspace.webContents.send('p0:settings:close-requested',true);return;}if(this.toolHandoff){this.ports.workspace.webContents.send('p0:tool:close-requested');return;}const window=this.ports.workspace;if(window.isMinimized())window.restore();window.show();window.focus();});
-    handle('open-settings',(_event,args,entry)=>{if(args.length>1||args.length===1&&args[0]!=='onlineHealthRoom')throw new Error('Invalid arguments');if(!this.ports.onboardingComplete())return;if(this.settingsHandoff){if(this.settingsHandoff.restore)this.presentSettings();return;}const returnToPalette=!this.ports.workspace.isVisible();this.settingsHandoff={returnToPalette,displayId:entry.displayId};this.setSettingsActive(true);this.ports.workspace.webContents.send('p0:open-settings',returnToPalette,args[0]);});
+    handle('open-settings',(_event,args,entry)=>{if(args.length>1||args.length===1&&args[0]!=='onlineHealthRoom'&&args[0]!=='school')throw new Error('Invalid arguments');if(!this.ports.onboardingComplete())return;if(this.settingsHandoff){if(this.settingsHandoff.restore)this.presentSettings();return;}const returnToPalette=!this.ports.workspace.isVisible();this.settingsHandoff={returnToPalette,displayId:entry.displayId};this.setSettingsActive(true);this.ports.workspace.webContents.send('p0:open-settings',returnToPalette,args[0]);});
     ipcMain.handle('p0:settings:ready',(event,...args:unknown[])=>{assertSender(event,this.ports.workspace.webContents,this.workspaceUrl);if(args.length)throw new Error('Invalid settings request');if(!this.settingsHandoff){this.settingsHandoff={returnToPalette:this.isPaletteMode()&&!this.ports.workspace.isVisible()};if(this.isPaletteMode())this.setSettingsActive(true);}this.presentSettings();});
     ipcMain.handle('p0:settings:dismissed',(event,...args:unknown[])=>{assertSender(event,this.ports.workspace.webContents,this.workspaceUrl);if(args.length!==1||typeof args[0]!=='boolean')throw new Error('Invalid settings request');const returnToPalette=this.settingsHandoff?.returnToPalette??false;if(returnToPalette&&!args[0]&&this.document.mode==='palette')this.ports.workspace.hide();this.clearSettingsHandoff();});
     handle('open-tool',(_event,args,entry)=>{if(args.length!==1||!paletteTools.includes(args[0] as PaletteToolId))throw new Error('Invalid Palette tool');this.openTool(args[0] as PaletteToolId,entry);});

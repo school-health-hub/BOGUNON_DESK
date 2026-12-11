@@ -22,7 +22,7 @@ export interface P0Bridge {
   writeSettings(settings: P0Settings): Promise<void>;
   readonly desktopSurface:DesktopSurfaceBridge;
   completeOnboarding?(mode:'window'|'palette'):Promise<void>;
-  onOpenSettings(listener:(returnToPalette:boolean,category?:'onlineHealthRoom')=>void):()=>void;
+  onOpenSettings(listener:(returnToPalette:boolean,category?:'onlineHealthRoom'|'school')=>void):()=>void;
   windowsStartup?():Promise<WindowsStartupStatus>;
   setWindowsStartup?(enabled:boolean):Promise<WindowsStartupStatus>;
   reportNewsletterPending?(pending:boolean):void;

@@ -1,5 +1,6 @@
 import { createDashboardLayout, createDefaultDashboardLayout, defaultWidgetLayouts } from "./layouts";
 import { widgetRegistry } from "./widgetRegistry";
+import {parseLauncherSettings} from '../../electron-p0/school-launcher-position';
 import {
   dashboardPresetIds,
   WIDGET_LAYOUT_VERSION,
@@ -88,7 +89,9 @@ const parseWidget = (value: unknown): WidgetLayout | null => {
   ) {
     return null;
   }
-  if (settings !== undefined) {
+  if (type === 'school-systems') {
+    if (parseLauncherSettings(settings) === null) return null;
+  } else if (settings !== undefined) {
     if (!isRecord(settings) || Object.keys(settings).length > 0) return null;
   }
   return {
@@ -99,7 +102,7 @@ const parseWidget = (value: unknown): WidgetLayout | null => {
     w,
     h,
     visible,
-    settings: undefined,
+    settings: type === 'school-systems' && parseLauncherSettings(settings)?.launcherPosition ? parseLauncherSettings(settings) ?? undefined : undefined,
   };
 };
 

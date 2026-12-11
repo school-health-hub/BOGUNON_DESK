@@ -25,7 +25,7 @@ export interface PaletteBridge{
   openWorkspace():Promise<void>;
   openBogunon():Promise<boolean>;
   openWorkFolder():Promise<'opened'|'manage'|'unconfigured'|'unavailable'>;
-  openSettings(category?:'onlineHealthRoom'):Promise<void>;
+  openSettings(category?:'onlineHealthRoom'|'school'):Promise<void>;
   openTool(tool:Exclude<PaletteToolId,'work-folder'>):Promise<void>;
   readMemo():Promise<IpcResult<MemoDocument>>;
   writeMemo(document:MemoDocument):Promise<IpcResult<MemoDocument>>;

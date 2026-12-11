@@ -16,7 +16,7 @@ const bridge:PaletteBridge=Object.freeze({
   applyStarter:()=>call<PaletteSurface>('p0:palette:apply-starter'),
   beginEdit:()=>call<void>('p0:palette:begin-edit'),finishEdit:(commit:boolean)=>call<PaletteSurface>('p0:palette:finish-edit',commit),
   readSettings:()=>call<P0Settings|null>('p0:palette:read-settings'),ready:()=>call<void>('p0:palette:ready'),setHitRegions:(regions:readonly PaletteRect[])=>call<void>('p0:palette:set-hit-regions',regions),setInteractive:(interactive:boolean)=>call<void>('p0:palette:set-interactive',interactive),
-  openWorkspace:()=>call<void>('p0:palette:open-workspace'),openSettings:(category?:'onlineHealthRoom')=>category?call<void>('p0:palette:open-settings',category):call<void>('p0:palette:open-settings'),openTool:(tool:Exclude<PaletteToolId,'work-folder'>)=>call<void>('p0:palette:open-tool',tool),
+  openWorkspace:()=>call<void>('p0:palette:open-workspace'),openSettings:(category?:'onlineHealthRoom'|'school')=>category?call<void>('p0:palette:open-settings',category):call<void>('p0:palette:open-settings'),openTool:(tool:Exclude<PaletteToolId,'work-folder'>)=>call<void>('p0:palette:open-tool',tool),
   readMemo:()=>call<IpcResult<MemoDocument>>('p0:palette:memo:read'),writeMemo:(document:MemoDocument)=>call<IpcResult<MemoDocument>>('p0:palette:memo:write',document),readEvents:()=>call<IpcResult<EventLoad>>('p0:palette:events:load'),readTasks:()=>call<IpcResult<LocalTaskLoad>>('p0:palette:tasks:load'),
 });
 contextBridge.exposeInMainWorld('electronPalette',bridge);

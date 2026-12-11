@@ -23,6 +23,7 @@
     "smart-launcher-preferences.js",
     "school-protocol.js",
     "school-launcher.js",
+    "school-launcher-position.js",
     "account-protocol.js",
     "bogunon-calendar-protocol.js",
     "google-calendar-protocol.js",
