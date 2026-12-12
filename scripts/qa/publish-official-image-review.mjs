@@ -7,7 +7,7 @@ const parent=await api('/git/commits/'+source),prefix='docs/qa/official-image-ta
 for(const name of await readdir(root)){if(!/^[a-zA-Z0-9-]+\.png$|^(RESULT|OCR-SMOKE)\.json$|^SHA256SUMS\.txt$/.test(name))continue;
  const bytes=await readFile(join(root,name)),blob=await api('/git/blobs',{encoding:'base64',content:bytes.toString('base64')});tree.push({path:prefix+'/'+name,mode:'100644',type:'blob',sha:blob.sha});}
 const result=JSON.parse(await readFile(join(root,'RESULT.json'),'utf8'));
-const content='# 공문 캡처 → 할 일 제품 Renderer 검수\\n\\nSource: '+source+'\\n\\n실제 빌드된 React Renderer / Cloud Chrome / 합성 Preload·OCR·AI 응답. Windows Electron·Clipboard·native picker·실제 AI 호출 PASS가 아닙니다.\\n\\n'+result.files.map(file=>'## '+file+'\\n\\n!['+file+']('+file+')\\n').join('\\n');
+const content='# 공문 캡처 → 할 일 제품 Renderer 검수\n\nSource: '+source+'\n\n실제 빌드된 React Renderer / Cloud Chrome / 합성 Preload·OCR·AI 응답. Windows Electron·Clipboard·native picker·실제 AI 호출 PASS가 아닙니다.\n\n'+result.files.map(file=>'## '+file+'\n\n!['+file+']('+file+')\n').join('\n');
 tree.push({path:prefix+'/README.md',mode:'100644',type:'blob',content});
 const t=await api('/git/trees',{base_tree:parent.tree.sha,tree}),c=await api('/git/commits',{message:'docs(qa): preserve synthetic official image product Renderer captures',tree:t.sha,parents:[source]});
 const fresh=await api('/git/ref/heads/'+branch);if(fresh.object.sha!==source)throw Error('Branch advanced; no ref change');

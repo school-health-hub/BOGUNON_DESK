@@ -72,7 +72,7 @@ async function open(width,height,state='populated',palette=false){
  school:{load:()=>ok({document:{version:1,revision:1,school:{officeCode:'B10',officeName:'서울특별시교육청',schoolCode:'1000001',schoolName:'합성 보건학교'}},recovered:false,bogunon:'unavailable'}),cancel:()=>ok(null),search:fail},account,
  workFolders:{load:()=>ok({revision:1,recovered:false,favorites:f.state==='empty'?[]:[{id:uuid(501),name:'합성 업무 자료',path:'[QA 외부 폴더]'}]}),pick:()=>ok(null),open:fail},
  inventory:{load:()=>ok({document:{version:1,updatedAt:stamp,items:f.state==='empty'?[]:[{itemId:uuid(601),name:'합성 응급처치 키트',baseUnit:'개',recommendedStock:10}],lots:f.state==='empty'?[]:[{lotId:uuid(602),itemId:uuid(601),balance:6,expirationDate:'2027-12-31',status:'usable'}],movements:[]},recovered:false}),save:fail},
- officialImages:{pick:()=>ok({token:'official-synthetic',sources:[{id:'p1',order:1,name:'synthetic.png',width:650,height:420,thumbnail:f.image,sha256:'synthetic',warning:null}]}),paste:()=>work.officialImages.pick(),prepare:async input=>{const image=new Image();image.src=f.image;await image.decode();const canvas=document.createElement('canvas');canvas.width=650;canvas.height=420;const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);ctx.fillStyle='black';for(const b of input.pages[0].boxes)ctx.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);return ok({revision:'masked-fixture',pages:[{id:'p1',dataUrl:canvas.toDataURL(),sha256:'synthetic-masked'}]});},analyze:()=>ok({revision:'masked-fixture',text:'시행 기관: 합성 교육청\\n자료 제출 2026-12-18\\n회의 참석 12월 20일'}),cancel:()=>ok(null),clear:()=>ok(null)},
+ officialImages:{pick:()=>ok({token:'official-synthetic',sources:[{id:'p1',order:1,name:'synthetic.png',width:650,height:420,thumbnail:f.image,sha256:'synthetic',warning:null}]}),paste:()=>work.officialImages.pick(),prepare:async input=>{const image=new Image();image.src=f.image;await image.decode();const canvas=document.createElement('canvas');canvas.width=650;canvas.height=420;const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);ctx.fillStyle='black';for(const b of input.pages[0].boxes)ctx.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);return ok({revision:'masked-fixture',pages:[{id:'p1',dataUrl:canvas.toDataURL(),sha256:'synthetic-masked'}]});},analyze:()=>ok({revision:'masked-fixture',text:'제목: 합성 공문\n시행 기관: 합성 교육청\n대상: 보건교사\n자료 제출 2026-12-18\n회의 참석 12월 20일'}),cancel:()=>ok(null),clear:()=>ok(null)},
  officialDocument:{pick:()=>ok(null),cancel:()=>ok(null),save:fail},
  ai:{status:()=>ok({connected:false,provider:null,model:null,models:[],textModel:null,imageModel:null,textModels:[],imageModels:[],stored:false,secureStorage:true,busy:false,chatGptSupported:true}),cancel:()=>ok(null)},
  chatgpt:{status:()=>ok({supported:true,phase:'ready',identity:null,models:[{id:'synthetic-text-model'}],model:'synthetic-text-model',busy:false,planUsageEnabled:true,notice:'합성 AI 응답, 실호출 아님'}),generate:input=>{call('synthetic-ai-text');if(input.prompt.includes('data:image'))throw Error('Image must not be sent');return ok({text:JSON.stringify({title:'합성 공문',issuer:'합성 교육청',target:'보건교사',summary:'자료 제출과 회의 참석',checks:'회의 연도 확인',tasks:[{title:'합성 자료 제출',deadline:'2026-12-18',evidence:'자료 제출 2026-12-18',destination:'업무 담당',method:'전자문서',uncertain:''},{title:'합성 회의 참석',deadline:'12월 20일',evidence:'회의 참석 12월 20일',destination:'',method:'',uncertain:'연도 확인 필요'}]})});},cancel:()=>ok(null)},
@@ -206,7 +206,7 @@ try{
   await p.getByRole('checkbox',{name:'가림 적용본과 순서를 확인했습니다',exact:true}).check();
   await p.getByRole('button',{name:'확인한 이미지 로컬 OCR',exact:true}).click();
   await expect(p.getByLabel('받은 공문 원문',{exact:true})).toHaveValue(/자료 제출 2026-12-18/);
-  const ai=p.getByRole('region',{name:'공문 AI 작업'});await ai.scrollIntoViewIfNeeded();
+  await p.locator('summary').filter({hasText:'AI 초안·수정·요약'}).click();const ai=p.getByRole('region',{name:'공문 AI 작업'});await ai.scrollIntoViewIfNeeded();
   await p.getByRole('button',{name:'전송 전 내용 검토',exact:true}).click();
   const consent=p.getByRole('dialog',{name:'공문 AI 전송 확인',exact:true});await consent.waitFor();await shot(p,'03-outbound-text-review-'+width,{width,height,state:'text-only consent'});
   await consent.getByRole('button',{name:'확인 후 전송',exact:true}).click();await p.getByText('요약 결과 · 교사 검토용',{exact:true}).waitFor();
@@ -232,7 +232,7 @@ try{
  }
 }finally{
  await writeFile(join(out,'RESULT.json'),JSON.stringify(result,null,2));
- await writeFile(join(out,'SHA256SUMS.txt'),'');for(const file of result.files){const b=await readFile(join(out,file));await writeFile(join(out,'SHA256SUMS.txt'),createHash('sha256').update(b).digest('hex')+'  '+file+'\\n',{flag:'a'});}
+ await writeFile(join(out,'SHA256SUMS.txt'),'');for(const file of result.files){const b=await readFile(join(out,file));await writeFile(join(out,'SHA256SUMS.txt'),createHash('sha256').update(b).digest('hex')+'  '+file+'\n',{flag:'a'});}
  await browser.close();await new Promise(r=>server.close(r));
  if(result.runtimeErrors.length)process.exitCode=1;
  console.log(JSON.stringify({source:result.source,captured:result.files.length,errors:result.runtimeErrors}));

@@ -18,3 +18,16 @@ it('accepts synthetic paste, previews reviewed masks, gates OCR and retains inpu
  await screen.findByText('합성 실패');expect(onText).not.toHaveBeenCalled();expect(screen.getByText(/이미지 1 · 256/)).toBeTruthy();
  fireEvent.click(screen.getByRole('button',{name:'이미지 1 제거'}));await waitFor(()=>expect(updateWorkRegistry.pending()).not.toContain('공문 이미지 검토'));
 });
+
+it('preserves selected page ordering and rejects late OCR after cancellation',async()=>{
+ const sources=['first','second'].map((id,i)=>({id,order:i+1,name:id+'.png',width:256,height:128,thumbnail:'data:image/png;base64,AA',sha256:id,warning:null}));
+ let finish!:(r:unknown)=>void;
+ const api={pick:vi.fn(async()=>ok({token:'t',sources})),paste:vi.fn(),prepare:vi.fn(async(request:{pages:{id:string}[]})=>ok({revision:'r',pages:request.pages.map(p=>({id:p.id,dataUrl:'data:image/png;base64,BB',sha256:'derived'}))})),analyze:vi.fn(()=>new Promise(resolve=>{finish=resolve;})),clear:vi.fn(async()=>ok(null)),cancel:vi.fn(async()=>ok(null))};
+ vi.stubGlobal('electronWork',{officialImages:api});const onText=vi.fn();render(<OfficialImageInput onText={onText} onInvalidate={vi.fn()} onPending={vi.fn()}/>);
+ fireEvent.click(screen.getByRole('button',{name:'공문 이미지 선택'}));await screen.findByText(/이미지 2 · 256/);
+ fireEvent.click(screen.getByRole('button',{name:'이미지 2 앞으로'}));fireEvent.click(screen.getByRole('button',{name:'가림 적용본 확인'}));
+ await screen.findByAltText('가림 적용본 2');expect(api.prepare.mock.calls[0][0].pages.map(p=>p.id)).toEqual(['second','first']);
+ fireEvent.click(screen.getByRole('checkbox'));fireEvent.click(screen.getByRole('button',{name:'확인한 이미지 로컬 OCR'}));await waitFor(()=>expect(api.analyze).toHaveBeenCalledOnce());
+ fireEvent.click(screen.getByRole('button',{name:'공문 이미지 처리 취소'}));finish(ok({text:'late synthetic text',revision:'r'}));
+ await waitFor(()=>expect(api.cancel).toHaveBeenCalledOnce());expect(onText).not.toHaveBeenCalled();
+});

@@ -15,6 +15,7 @@ export function parseOfficialImageAnalysis(raw:string,source:string):OfficialIma
  for(const t of r.tasks){if(!shape(t,['title','deadline','evidence','destination','method','uncertain'])||Object.values(t).some(s=>typeof s!=='string'||s.length>2000)||!t.title.trim()||t.title.length>120||!t.evidence.trim()||!source.includes(t.evidence))throw Error('업무 원문 근거를 확인하지 못했습니다. 기존 입력을 유지합니다.');
   if(t.deadline&&!t.evidence.includes(t.deadline))t.uncertain=[t.uncertain,'기한과 인용 근거를 직접 대조하세요.'].filter(Boolean).join(' ');
  }
+ for(const k of ['title','issuer','target']){const value=r[k] as string;if(value&&!source.includes(value)){r[k]='';r.checks=[r.checks,'원문에서 '+k+' 확인 필요'].filter(Boolean).join(' · ');}}
  return r as unknown as OfficialImageAnalysis;
 }
 export function imageTaskCandidates(analysis:OfficialImageAnalysis,date:string,ids:readonly string[]):SummaryTaskCandidate[]{
