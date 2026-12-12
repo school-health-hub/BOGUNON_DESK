@@ -31,10 +31,10 @@ it('preserves backup password/token/identity interfaces without browser persiste
 it('keeps a meaningful initial heading focus, backup access and guarded embedded Home return',async()=>{
  const {finance}=setup(),close=vi.fn();render(<FinanceHost onClose={close}/>);
  await screen.findByText('아직 등록된 수입이 없습니다');
- const title=screen.getByRole('heading',{name:'MY FINANCE',exact:true});expect(document.activeElement).toBe(title);
+ const title=screen.getByRole('heading',{name:'MY FINANCE'});expect(document.activeElement).toBe(title);
  expect((screen.getByRole('button',{name:'백업·복원'}) as HTMLButtonElement).disabled).toBe(false);
  fireEvent.click(screen.getByRole('button',{name:'수입 등록'}));fireEvent.change(screen.getByLabelText('지급처'),{target:{value:'보존할 합성 편집'}});
  fireEvent.click(screen.getByRole('button',{name:'보건 업무로'}));const dialog=await screen.findByRole('alertdialog',{name:'보건 업무로 돌아갈까요?'});
- expect(close).not.toHaveBeenCalled();fireEvent.click(within(dialog).getByRole('button',{name:'취소',exact:true}));
+ expect(close).not.toHaveBeenCalled();fireEvent.click(within(dialog).getByRole('button',{name:'취소'}));
  expect((screen.getByLabelText('지급처') as HTMLInputElement).value).toBe('보존할 합성 편집');expect(finance.createIncome).not.toHaveBeenCalled();
 });

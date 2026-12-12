@@ -25,7 +25,7 @@ it('compact official header retains privacy notice, real draft input and native 
  const close=vi.fn(),save=vi.fn();vi.stubGlobal('electronWork',{officialDocument:{pick:async()=>({ok:true,data:null}),save,cancel:async()=>({ok:true,data:null})}});
  const ref={current:null as (()=>void)|null};
  render(<NativeWorkspaceProvider native closeRef={ref}><WorkConfirmationProvider><OfficialDocumentWorkspace onClose={close}/></WorkConfirmationProvider></NativeWorkspaceProvider>);
- expect(screen.getByRole('heading',{name:'공문작업실',exact:true})).toBeTruthy();expect(screen.getByText('이 PC에서 편집 · AI 전송은 별도 확인')).toBeTruthy();
+ expect(screen.getByRole('heading',{name:'공문작업실'})).toBeTruthy();expect(screen.getByText('이 PC에서 편집 · AI 전송은 별도 확인')).toBeTruthy();
  fireEvent.click(screen.getByRole('button',{name:'빈 문서 작성'}));fireEvent.change(screen.getByLabelText('본문',{exact:true}),{target:{value:'보존할 합성 원고'}});
  act(()=>{ref.current?.();});const dialog=await screen.findByRole('dialog',{name:'공문 작업실'});fireEvent.click(within(dialog).getByRole('button',{name:'취소'}));
  expect(close).not.toHaveBeenCalled();expect((screen.getByLabelText('본문',{exact:true}) as HTMLTextAreaElement).value).toBe('보존할 합성 원고');expect(save).not.toHaveBeenCalled();
