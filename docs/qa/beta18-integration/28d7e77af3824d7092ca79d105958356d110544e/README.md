@@ -1,87 +1,36 @@
-# beta.18 SUDARI + NEWSLETTER 통합 제품 Renderer
+# beta.18 UI 보완 — 실제 제품 Renderer
 
-Source: 28d7e77af3824d7092ca79d105958356d110544e
+제품 Source: `28d7e77af3824d7092ca79d105958356d110544e`
 
-실제 통합 제품 React / Windows runner Chrome / 합성 Preload·업무·이미지. 실제 Electron OS 창·파일 선택·AI 호출·Windows 설치 검증이 아닙니다. 출력 UI와 실제 출력 bytes 검사는 분리하며 Main 저장소 테스트와 번들 import 검사 근거를 함께 확인합니다. 사용자 시각 승인 전 패키징 HOLD.
+Cloud Windows runner의 Chrome에서 실행한 실제 React 화면입니다. 학교·업무·파일 및 출력 응답은 합성이며 실제 Windows Electron 검증이 아닙니다.
 
-[통합 보고서](../../BETA18-SUDARI-NEWSLETTER-INTEGRATION-01.md)
+[통합 보고서](../../BETA18-INTEGRATION-VISUAL-POLISH-01.md) · [기존 8장](../9a466befb6cce4565ce16836aa7f55566f5e2851/README.md)
 
-## N01-method-cards-1280.png
+## SUDARI / Desktop Surface
 
-![N01-method-cards-1280.png](N01-method-cards-1280.png)
+- [P01-launcher-notice — 1440px](P01-launcher-notice-1440.png)
+- [P01-launcher-notice — 1280px](P01-launcher-notice-1280.png)
+- [P01-launcher-notice — 900px](P01-launcher-notice-900.png)
+- [P02-near-menu — 1440px](P02-near-menu-1440.png)
+- [P02-near-menu — 1280px](P02-near-menu-1280.png)
+- [P02-near-menu — 900px](P02-near-menu-900.png)
+- [P03-near-preferences — 1440px](P03-near-preferences-1440.png)
+- [P03-near-preferences — 1280px](P03-near-preferences-1280.png)
+- [P03-near-preferences — 900px](P03-near-preferences-900.png)
 
-## N01-method-cards-900.png
+## NEWSLETTER
 
-![N01-method-cards-900.png](N01-method-cards-900.png)
+- [N01-method-cards — 1280px](N01-method-cards-1280.png)
+- [N01-method-cards — 900px](N01-method-cards-900.png)
+- [N02-compact-manager — 1280px](N02-compact-manager-1280.png)
+- [N02-compact-manager — 900px](N02-compact-manager-900.png)
+- [N03-version-comparison — 1280px](N03-version-comparison-1280.png)
+- [N03-version-comparison — 900px](N03-version-comparison-900.png)
+- [N04-approval-output — 1280px](N04-approval-output-1280.png)
+- [N04-approval-output — 900px](N04-approval-output-900.png)
 
-## N02-compact-manager-1280.png
+## 실행 증거
 
-![N02-compact-manager-1280.png](N02-compact-manager-1280.png)
+[팝업 경계](PALETTE-UI.json) · [본문/출력 영역](RENDERER.json) · [집중 테스트](UI-TESTS.json)
 
-## N02-compact-manager-900.png
-
-![N02-compact-manager-900.png](N02-compact-manager-900.png)
-
-## N03-version-comparison-1280.png
-
-![N03-version-comparison-1280.png](N03-version-comparison-1280.png)
-
-## N03-version-comparison-900.png
-
-![N03-version-comparison-900.png](N03-version-comparison-900.png)
-
-## N04-approval-output-1280.png
-
-![N04-approval-output-1280.png](N04-approval-output-1280.png)
-
-## N04-approval-output-900.png
-
-![N04-approval-output-900.png](N04-approval-output-900.png)
-
-## P01-launcher-notice-1280.png
-
-![P01-launcher-notice-1280.png](P01-launcher-notice-1280.png)
-
-## P01-launcher-notice-1440.png
-
-![P01-launcher-notice-1440.png](P01-launcher-notice-1440.png)
-
-## P01-launcher-notice-900.png
-
-![P01-launcher-notice-900.png](P01-launcher-notice-900.png)
-
-## P02-near-menu-1280.png
-
-![P02-near-menu-1280.png](P02-near-menu-1280.png)
-
-## P02-near-menu-1440.png
-
-![P02-near-menu-1440.png](P02-near-menu-1440.png)
-
-## P02-near-menu-900.png
-
-![P02-near-menu-900.png](P02-near-menu-900.png)
-
-## P03-near-preferences-1280.png
-
-![P03-near-preferences-1280.png](P03-near-preferences-1280.png)
-
-## P03-near-preferences-1440.png
-
-![P03-near-preferences-1440.png](P03-near-preferences-1440.png)
-
-## P03-near-preferences-900.png
-
-![P03-near-preferences-900.png](P03-near-preferences-900.png)
-
-## 검사 원문
-
-- [newsletter-server-error.txt](newsletter-server-error.txt)
-- [newsletter-server.txt](newsletter-server.txt)
-- [palette-server-error.txt](palette-server-error.txt)
-- [palette-server.txt](palette-server.txt)
-- [PALETTE-UI.json](PALETTE-UI.json)
-- [RENDERER-BUILD.txt](RENDERER-BUILD.txt)
-- [RENDERER.json](RENDERER.json)
-- [SHA256SUMS.txt](SHA256SUMS.txt)
-- [UI-TESTS.json](UI-TESTS.json)
+네이티브 파일 선택, 실제 파일 출력, DPI, 다중 모니터, 설치 및 업데이트는 NOT RUN입니다.
