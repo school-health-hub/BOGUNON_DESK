@@ -35,3 +35,11 @@
 @media(max-width:680px){.od-task-review .od-task-row{grid-template-columns:repeat(2,minmax(0,1fr))}.od-task-row>label:has(input[maxlength]){grid-column:1/-1}}
 
 .od-task-row>.od-task-duplicate{grid-column:1/-1}
+
+/* Shared candidate review: short content stays a short field, not the AI-output canvas. */
+.od-task-review .od-task-row textarea{width:100%;min-width:0;min-height:60px!important;height:64px;max-height:180px;box-sizing:border-box;resize:vertical}
+.od-quick-capture{min-width:0;font-family:Pretendard,"Malgun Gothic",sans-serif}
+.od-quick-capture>p{font-size:13px;line-height:1.6;color:var(--td2-muted,#796a72);margin:8px 0}
+.od-quick-capture .od-ai-workflow{border:0;border-radius:0;padding:0;margin-top:16px;background:transparent}
+.od-quick-capture .od-image-pages svg{max-height:220px}
+.od-quick-capture .od-image-input:focus-visible{outline:2px solid #ad6c85;outline-offset:3px;border-radius:10px}
