@@ -43,3 +43,5 @@ export function LocalWorkspaceProvider({children}:{children:ReactNode}){
  return <Context.Provider value={{document,state,busy:loading||pendingTaskId!==null||conflict,recovered,error,refresh,commit,pendingTaskId,setTaskCompleted,setEventCompleted,configureTaskCalendar,syncCalendars}}>{children}</Context.Provider>
 }
 export function useLocalWorkspace(){const value=useContext(Context);if(!value)throw Error('LocalWorkspaceProvider required');return value}
+
+export function useOptionalLocalWorkspace(){return useContext(Context)}

@@ -266,6 +266,27 @@ try{
   await p.reload();await p.locator('.mrc-clock').waitFor();
   await expect(p.locator('.calendar-capture-host').getByRole('checkbox',{name:/합성 검수 자료 제출 완료 처리/}).first()).toHaveAttribute('aria-checked','false');
   await shot(p,'09-calendar-restored-'+width,{width,height,state:'persisted task restored; unfinished deadline preserved'});
+  await p.evaluate(()=>{
+   const base=window.__mrcQA.tasks().tasks[0],details={destination:'합성 교육청 담당부서',method:'자료집계시스템',materials:'합성 통계 자료',content:'결과를 확인하고 제출합니다.',evidence:'개인정보 없는 합성 근거',urgent:false};
+   const make=(n,title,scheduledDate,dueDate,urgent=false)=>({...base,id:'10000000-0000-4000-8000-'+String(n).padStart(12,'0'),title,scheduledDate,dueDate,completed:false,details:{...details,urgent}});
+   window.__mrcQA.replaceTasks([base,make(1,'합성 오늘 마감 업무','2026-12-10','2026-12-14'),make(2,'합성 긴급 확인 업무','2026-12-20','2026-12-21',true),make(3,'합성 기한 초과 업무','2026-12-10','2026-12-13'),make(4,'합성 미래 마감 업무','2026-12-19','2026-12-21')]);
+  });
+  await p.locator('.mrc-task-list').getByRole('button',{name:'합성 오늘 마감 업무 상세보기',exact:true}).waitFor();
+  await expect(p.locator('.mrc-task-list').getByRole('button',{name:'합성 긴급 확인 업무 상세보기',exact:true})).toBeVisible();
+  await expect(p.locator('.mrc-task-list').getByRole('button',{name:'합성 기한 초과 업무 상세보기',exact:true})).toBeVisible();
+  expect(await p.locator('.mrc-task-list').getByRole('button',{name:'합성 미래 마감 업무 상세보기',exact:true}).count()).toBe(0);
+  await shot(p,'12-priority-and-future-tasks-'+width,{width,height,state:'today due, explicit urgent and unfinished overdue; future only in calendar/DDay'});
+  await p.locator('.mrc-task-list').getByRole('button',{name:'합성 오늘 마감 업무 상세보기',exact:true}).click();
+  await p.getByRole('heading',{name:'공문 업무 정보',exact:true}).waitFor();
+  await shot(p,'13-submission-details-'+width,{width,height,state:'persisted destination, method and materials on existing task editor'});
+  await p.getByRole('button',{name:'할 일 관리 닫기',exact:true}).click();
+  await p.evaluate(()=>{const rows=window.__mrcQA.tasks().tasks;const base=rows[0];base.calendarLink={target:{service:'google',accountId:'synthetic-google',calendarId:'qa-calendar'},requestId:base.id.replace(/-/g,''),date:base.dueDate,title:base.title,description:'합성 제출 정보만 전송',state:'pending',eventId:null};window.__mrcQA.replaceTasks(rows);});
+  await p.locator('.mrc-task-list').getByRole('button',{name:'합성 검수 자료 제출 상세보기',exact:true}).click();
+  await p.getByRole('button',{name:'Calendar 연동만 다시 시도',exact:true}).click();
+  await p.getByRole('status').filter({hasText:'Calendar 연동을 완료하지 못했습니다. 로컬 업무는 유지됩니다.'}).waitFor();
+  expect(await p.evaluate(()=>window.__mrcQA.tasks().tasks.length)).toBe(5);
+  await shot(p,'14-calendar-link-failure-'+width,{width,height,state:'missing synthetic write bridge; local task retained; retry does not create another task'});
+  await p.getByRole('button',{name:'할 일 관리 닫기',exact:true}).click();
   // DataTransfer is a browser fixture. Native Windows file drag/drop remains NOT RUN.
   await p.locator('.calendar-capture-host').evaluate(el=>{const d=new DataTransfer();d.items.add(new File(['fixture'], 'synthetic.png',{type:'image/png'}));el.dispatchEvent(new DragEvent('dragenter',{bubbles:true,dataTransfer:d}));});
   await p.getByRole('status').filter({hasText:'공문 이미지를 놓으면'}).waitFor();
@@ -275,6 +296,23 @@ try{
   await quick.getByRole('dialog',{name:'공문으로 업무 만들기',exact:true}).waitFor();
   await quick.getByText('이미지 1 · 650 × 420',{exact:true}).waitFor();
   await shot(quick,'11-quick-capture-'+width,{width,height,state:'actual shared image workflow, seeded image, synthetic preload'});
+  await quick.getByRole('button',{name:'가림 적용본 확인',exact:true}).click();
+  await quick.getByRole('checkbox',{name:'가림 적용본과 순서를 확인했습니다',exact:true}).check();
+  await quick.getByRole('button',{name:'확인한 이미지 로컬 OCR',exact:true}).click();
+  await expect(quick.getByLabel('내용 확인 · OCR 텍스트',{exact:true})).toHaveValue(/자료 제출/);
+  await quick.getByRole('button',{name:'전송 전 내용 검토',exact:true}).click();
+  await quick.getByRole('dialog',{name:'공문 AI 전송 확인',exact:true}).getByRole('button',{name:'확인 후 전송',exact:true}).click();
+  await quick.getByRole('button',{name:'업무 확인',exact:true}).click();
+  const quickReview=quick.getByRole('region',{name:'요약 업무 검토',exact:true});
+  await expect(quickReview.locator('fieldset')).toHaveCount(2);
+  await quickReview.locator('fieldset').first().scrollIntoViewIfNeeded();
+  await shot(quick,'15-quick-multiple-work-review-'+width,{width,height,state:'shared AI response fixture; unselected candidates; separate dates and submission information'});
+  await quickReview.locator('fieldset').first().getByLabel('이 업무를 검토하고 선택',{exact:true}).check();
+  await quickReview.getByRole('button',{name:'선택한 업무 등록',exact:true}).click();
+  await quick.getByRole('dialog',{name:'업무 후보 등록',exact:true}).getByRole('button',{name:'등록',exact:true}).click();
+  await quick.getByText('선택한 업무가 등록되었습니다. 달력과 오늘의 보건업무에 반영했습니다.',{exact:true}).waitFor();
+  expect(await quick.evaluate(()=>window.__mrcQA.tasks().tasks.length)).toBe(1);
+  await shot(quick,'16-quick-single-work-saved-'+width,{width,height,state:'one selected task saved once; no external default selected'});
   await quick.context().close();
  }
 }finally{

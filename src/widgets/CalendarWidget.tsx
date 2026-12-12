@@ -1,4 +1,4 @@
-export const calendarPreviewDensity=(width:number,cellHeight:number)=>width<320?0:Math.max(0,Math.min(3,Math.floor((cellHeight-36)/14)));
+export const calendarPreviewDensity=(width:number,cellHeight:number)=>width<260?0:Math.max(0,Math.min(3,Math.floor((cellHeight-36)/14)));
 import { useEffect, useRef, useState } from "react";
 import { Check, CalendarRange, ChevronLeft, ChevronRight, Link2, Settings2 } from "lucide-react";
 import { scheduleCategories, type ScheduleCategory } from "../types/dashboard";
@@ -84,16 +84,17 @@ export function CalendarWidget({modern=false}:{modern?:boolean}={}) {
   const fileDrag=(event:React.DragEvent)=>Array.from(event.dataTransfer.types).includes('Files');
   const images=async(files:readonly File[])=>{setDropping(false);if(!panels.captureOfficial)return;if(!files.length||files.length>10||files.some(f=>!['image/png','image/jpeg'].includes(f.type)||f.size>10*1024*1024)){panels.notify('PNG/JPEG 공문 이미지만 넣어 주세요. 장당 10MiB, 최대 10장입니다.');return;}await panels.captureOfficial(files);};
   return (
-   <div className="calendar-capture-host" tabIndex={panels.captureOfficial?0:undefined} aria-label={panels.captureOfficial?'월간 달력 · 공문 이미지 붙여넣기':undefined}
-    onPaste={event=>{if(!panels.captureOfficial||event.target instanceof HTMLElement&&event.target.closest('input,textarea,[contenteditable=true]'))return;const files=Array.from(event.clipboardData.items).filter(i=>i.kind==='file'&&['image/png','image/jpeg'].includes(i.type)).map(i=>i.getAsFile()).filter((f):f is File=>f!==null);if(files.length){event.preventDefault();event.stopPropagation();void images(files);}}}
-    onDragEnter={event=>{if(panels.captureOfficial&&fileDrag(event)){event.preventDefault();event.stopPropagation();setDropping(true);}}}
-    onDragOver={event=>{if(panels.captureOfficial&&fileDrag(event)){event.preventDefault();event.stopPropagation();event.dataTransfer.dropEffect='copy';}}}
-    onDragLeave={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node))setDropping(false);}}
-    onDrop={event=>{if(!panels.captureOfficial||!fileDrag(event))return;event.preventDefault();event.stopPropagation();void images(Array.from(event.dataTransfer.files));}}>
     <Panel
+      surfaceProps={{tabIndex:panels.captureOfficial?0:undefined,'aria-label':panels.captureOfficial?'월간 달력 · 공문 이미지 붙여넣기':undefined,
+ onPaste:event=>{if(!panels.captureOfficial||event.target instanceof HTMLElement&&event.target.closest('input,textarea,[contenteditable=true]'))return;const files=Array.from(event.clipboardData.items).filter(i=>i.kind==='file'&&['image/png','image/jpeg'].includes(i.type)).map(i=>i.getAsFile()).filter((f):f is File=>f!==null);if(files.length){event.preventDefault();event.stopPropagation();void images(files);}},
+ onDragEnter:event=>{if(panels.captureOfficial&&fileDrag(event)){event.preventDefault();event.stopPropagation();setDropping(true);}},
+ onDragOver:event=>{if(panels.captureOfficial&&fileDrag(event)){event.preventDefault();event.stopPropagation();event.dataTransfer.dropEffect='copy';}},
+ onDragLeave:event=>{if(!event.currentTarget.contains(event.relatedTarget as Node))setDropping(false);},
+ onDrop:event=>{if(!panels.captureOfficial||!fileDrag(event))return;event.preventDefault();event.stopPropagation();void images(Array.from(event.dataTransfer.files));}
+}}
       title={modern?`${monthIndex+1}월 ${year}`:"월간 실무일정"}
       icon={CalendarRange}
-      className={modern?"mrc-widget mrc-calendar":panels.openCalendarDay?"calendar-panel has-day-panel":"calendar-panel"}
+      className={(modern?"mrc-widget mrc-calendar":panels.openCalendarDay?"calendar-panel has-day-panel":"calendar-panel")+" calendar-capture-host"}
       action={<div className={modern?"mrc-calendar-controls":"calendar-nav"}>
         {panels.openCalendarDay&&<button type="button" aria-label="이전 달" onClick={()=>move(-1)}><ChevronLeft size={14}/></button>}
         {!modern&&<strong>{year}년 {monthIndex + 1}월</strong>}
@@ -113,8 +114,9 @@ export function CalendarWidget({modern=false}:{modern?:boolean}={}) {
       )}
       <div className={modern?"mrc-calendar-legend":"calendar-legend"} aria-label="일정 카테고리">
         {scheduleCategories.map((category) => <span key={category}><i className={categoryClass[category]} />{category}</span>)}
+        <label className="mrc-calendar-completion-filter"><input type="checkbox" aria-label="달력 완료 업무 숨기기" checked={hideCompleted} onChange={e=>setHideCompleted(e.target.checked)}/>완료 숨김</label>
       </div>
-      <label className="mrc-calendar-completion-filter"><input type="checkbox" aria-label="달력 완료 업무 숨기기" checked={hideCompleted} onChange={e=>setHideCompleted(e.target.checked)}/>완료 숨김</label>
+      
       {taskMutationError&&<p role="status">{taskMutationError}</p>}
       <div ref={grid} className={`${modern?"mrc-calendar-grid":"calendar-grid"} has-${weekCount}-weeks density-${density}`}>
         {weekdays.map((day) => <div className={modern?"mrc-weekday":"calendar-weekday"} key={day}>{day}</div>)}
@@ -163,8 +165,7 @@ export function CalendarWidget({modern=false}:{modern?:boolean}={}) {
           );
         })}
       </div>
-    </Panel>
     {dropping&&<div className="calendar-capture-drop" role="status">공문 이미지를 놓으면 업무를 생성할 수 있어요.</div>}
-   </div>
+    </Panel>
   );
 }

@@ -10,3 +10,5 @@
 .calendar-capture-host{position:relative;min-width:0;height:100%}.calendar-capture-host>.panel{height:100%}
 .calendar-capture-host:focus-visible{outline:2px solid #ac647e;outline-offset:2px;border-radius:22px}
 .calendar-capture-drop{position:absolute;inset:4px;display:grid;place-items:center;padding:20px;text-align:center;border:2px dashed #bc7a91;border-radius:20px;background:#fff5f8f5;color:#783d54;font-weight:700;pointer-events:none;z-index:5}
+
+.mrc-calendar-legend .mrc-calendar-completion-filter{margin-inline-start:auto;white-space:nowrap;gap:2px}.mrc-calendar-completion-filter input{width:11px;height:11px;margin:0}

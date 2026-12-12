@@ -1,8 +1,9 @@
 import {useState} from 'react';
-import {useLocalWorkspace} from './LocalWorkspaceProvider';
+import {useOptionalLocalWorkspace} from './LocalWorkspaceProvider';
 import type {TaskCalendarTarget} from '../../task-links';
 export function TaskCalendarSettings(){
  const data=useLocalWorkspace(),[choices,setChoices]=useState<{title:string;target:TaskCalendarTarget}[]>([]),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
+ if(!data)return null;
  const load=async()=>{setBusy(true);try{
   const [google,bogunon]=await Promise.allSettled([window.electronGoogleCalendarRead?.calendars(),window.electronBogunonCalendar?.status()]);
   const next:typeof choices=[];

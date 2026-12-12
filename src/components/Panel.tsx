@@ -1,7 +1,8 @@
 import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactNode, HTMLAttributes } from "react";
 
 type PanelProps = {
+  readonly surfaceProps?: HTMLAttributes<HTMLElement>;
   readonly title: string;
   readonly icon: LucideIcon;
   readonly action?: ReactNode;
@@ -9,9 +10,9 @@ type PanelProps = {
   readonly children: ReactNode;
 };
 
-export function Panel({ title, icon: Icon, action, className = "", children }: PanelProps) {
+export function Panel({ title, icon: Icon, action, className = "", children, surfaceProps }: PanelProps) {
   return (
-    <section className={`panel ${className}`.trim()}>
+    <section {...surfaceProps} className={`panel ${className}`.trim()}>
       <header className="panel__header">
         <div className="panel__title-wrap">
           <span className="panel__icon" aria-hidden="true"><Icon size={17} strokeWidth={2} /></span>
