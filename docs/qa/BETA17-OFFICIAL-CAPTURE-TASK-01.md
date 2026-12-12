@@ -133,3 +133,8 @@
 ## 원격 보존
 
 제품 Source `2b30ce9cc5eed200c7f028392fb41642fdc8ea55`, 캡처 증거 HEAD `59d084f2f094efe2a431cbf3cc72e452c793d7c0`. 보고서 후속 commit은 문서만 변경한다. 기존 브랜치 일반 fast-forward push를 사용하고 원격 SHA를 재확인한다. Cloud 로컬 셸이 unavailable이므로 로컬 worktree clean/0·0 수치는 주장하지 않는다. 기존 beta.17 준비는 [BETA17-UPDATE-READINESS](BETA17-UPDATE-READINESS.md)를 유지한다.
+
+
+## 최종 UX 및 기능 동결
+
+기존 핵심 검증/Source는 유지한다. UI 간소화와 beta.17 기능 동결은 [BETA17-OFFICIAL-CAPTURE-UX-FINAL](BETA17-OFFICIAL-CAPTURE-UX-FINAL.md)을 참조한다. 사용자 시각 승인 전 패키징·공개 Release·운영 송출 HOLD는 동일하다.
