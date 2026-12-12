@@ -276,10 +276,12 @@ else {
     if(!approved||owner.isDestroyed()||quitting)return false;
     owner.webContents.send('p0:update:state',updates.status());
     if(!await protectNewsletter()||owner.isDestroyed()||quitting)return false;
+    // Prevent new edits while the verified installer is rechecked and armed.
+    window.setEnabled(false);
     approvedInstallOwner=owner;
     return true;
   },launchInstaller:async(path,manifest)=>{if(!approvedInstallOwner||approvedInstallOwner.isDestroyed()||quitting)throw Error('Update consent window unavailable');await startVerifiedUpdateInstaller({installerPath:path,applicationPath:app.getPath('exe'),resultPath:join(userData,'update-downloads','last-install-result.txt'),parentPid:process.pid,currentVersion:app.getVersion(),nextVersion:manifest.version,size:manifest.size,sha256:manifest.sha256});quit();}});
-  for(const action of ['status','check','download','cancel','install'] as const)ipcMain.handle(`p0:update:${action}`,(event,...args:unknown[])=>{if(event.sender===window.webContents)assertSender(event,window.webContents,url);else if(updateWindow&&!updateWindow.isDestroyed())assertSender(event,updateWindow.webContents,updateUrl);else throw new Error('Update IPC caller denied');if(args.length)throw new Error('Invalid update request');if(action==='status'&&event.sender===updateWindow?.webContents)return {...updates.status(),confirmationId:updateConsent.id};if(action!=='install')return updates[action]();if(quitting||quitConsent.id||installingRequest)return updates.status();installingRequest=true;return updates.install().finally(()=>{installingRequest=false;approvedInstallOwner=null;});});
+  for(const action of ['status','check','download','cancel','install'] as const)ipcMain.handle(`p0:update:${action}`,(event,...args:unknown[])=>{if(event.sender===window.webContents)assertSender(event,window.webContents,url);else if(updateWindow&&!updateWindow.isDestroyed())assertSender(event,updateWindow.webContents,updateUrl);else throw new Error('Update IPC caller denied');if(args.length)throw new Error('Invalid update request');if(action==='status'&&event.sender===updateWindow?.webContents)return {...updates.status(),confirmationId:updateConsent.id};if(action!=='install')return updates[action]();if(quitting||quitConsent.id||installingRequest)return updates.status();installingRequest=true;return updates.install().finally(()=>{installingRequest=false;approvedInstallOwner=null;if(!quitting&&!window.isDestroyed())window.setEnabled(true);});});
   ipcMain.handle('p0:update:release-details',(event,...args:unknown[])=>{
     if(quitting||!updateWindow||updateWindow.isDestroyed()||args.length)throw Error('Update details unavailable');
     assertSender(event,updateWindow.webContents,updateUrl);
