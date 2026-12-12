@@ -1,3 +1,4 @@
+import {FinishedNewsletterStudio} from "./finished/FinishedNewsletterStudio"
 // Source: newsletter-studio 7e7336b0bf1bd8adf75710e85290e4cdfc7a8813. Electron host I/O only; design/editor/renderer remain unchanged.
 import {NewsletterProjectControls} from "../../electron-p0/renderer/adapters/NewsletterProjectControls"
 import type {NewsletterHead,NewsletterPreview,NewsletterProjectRecord} from "../../electron-p0/protocol"
@@ -12,7 +13,8 @@ import {UserImageImportPanel} from "./UserImageImportPanel"
 import "./newsletter-studio.css"
 import {SurfaceDialog} from "../../electron-p0/renderer/SurfaceDialog"
 
-export function NewsletterStudio({ onClose,closeRequest,onCloseRequestResolved,onPendingChange,exitingApp=false,renderAiTools,onOpenAiSettings }: { readonly onClose: () => void;readonly closeRequest?:number;readonly exitingApp?:boolean;readonly onPendingChange?:(pending:boolean)=>void;readonly onCloseRequestResolved?:(closed:boolean)=>void;readonly renderAiTools?:(text:string)=>ReactNode;readonly onOpenAiSettings?:()=>void }) {
+type NewsletterStudioProps = { readonly onClose: () => void;readonly closeRequest?:number;readonly exitingApp?:boolean;readonly onPendingChange?:(pending:boolean)=>void;readonly onCloseRequestResolved?:(closed:boolean)=>void;readonly renderAiTools?:(text:string)=>ReactNode;readonly onOpenAiSettings?:()=>void }
+function TemplateNewsletterStudio({ onClose,closeRequest,onCloseRequestResolved,onPendingChange,exitingApp=false,renderAiTools,onOpenAiSettings }: NewsletterStudioProps) {
   const [creating,setCreating]=useState(false)
   const [month,setMonth]=useState(()=>{const now=new Date();return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`})
   const [schoolType,setSchoolType]=useState<NewsletterSchoolType>('coed-high')
@@ -158,4 +160,23 @@ export function NewsletterStudio({ onClose,closeRequest,onCloseRequestResolved,o
       </div>
     </SurfaceDialog>}
   </section>
+}
+
+
+export function NewsletterStudio(props:NewsletterStudioProps) {
+ const [mode,setMode]=useState<'choice'|'finished'|'template'>('choice');
+ const [opened,setOpened]=useState({finished:false,template:false});
+ const [pending,setPending]=useState(false);
+ const [closeSignals,setCloseSignals]=useState({template:0,finished:0});
+ const handledClose=useRef(0);
+ const reportPending=useMemo(()=>(value:boolean)=>{setPending(value);props.onPendingChange?.(value);},[props.onPendingChange]);
+ useEffect(()=>{if(props.closeRequest===undefined||props.closeRequest<=handledClose.current)return;handledClose.current=props.closeRequest;if(mode==='choice'){props.onClose();props.onCloseRequestResolved?.(true);}else{setCloseSignals(current=>({...current,[mode]:current[mode]+1}));}},[props.closeRequest]);
+ const choose=(next:'finished'|'template')=>{setOpened(current=>({...current,[next]:true}));setMode(next);};
+ return <section aria-label="보건소식지 제작 방식 선택">
+  <nav className="newsletter-workflow-choice" aria-label="제작 방식"><button disabled={pending} aria-pressed={mode==='finished'} onClick={()=>choose('finished')}>AI 완성 이미지로 제작</button><button disabled={pending} aria-pressed={mode==='template'} onClick={()=>choose('template')}>템플릿에서 직접 편집</button>{mode!=='template'&&<button disabled={pending} onClick={props.onClose}>보건 업무로</button>}</nav>
+  {pending&&<p role="note">선택한 파일 등록 또는 작업 저장을 마친 뒤 제작 방식을 바꿀 수 있습니다.</p>}
+  {mode==='choice'&&<div className="newsletter-workflow-intro"><h1>보건소식지 제작소</h1><p>AI가 디자인한 완성 페이지를 원본 그대로 관리하거나, 기존 템플릿에서 원고와 삽화를 직접 편집하세요. 기존 작업은 자동으로 변환되지 않습니다.</p></div>}
+  <div hidden={mode!=='finished'}>{opened.finished&&<FinishedNewsletterStudio onClose={props.onClose} onPendingChange={mode==='finished'?reportPending:undefined} closeRequest={closeSignals.finished} onCloseRequestResolved={props.onCloseRequestResolved}/>}</div>
+  <div hidden={mode!=='template'}>{opened.template&&<TemplateNewsletterStudio {...props} closeRequest={closeSignals.template} onPendingChange={mode==='template'?reportPending:undefined}/>}</div>
+ </section>;
 }

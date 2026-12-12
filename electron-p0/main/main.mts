@@ -1,3 +1,8 @@
+import {FINISHED_LABELS} from '../finished-newsletter-protocol.js';
+import {saveGeneratedExport as saveFinishedFiles} from './newsletter-export-storage.js';
+import {nativeImage as finishedPngImage} from 'electron';
+import {FinishedNewsletterStore} from './finished-newsletter.js';
+import {createFinishedHandler} from './finished-newsletter-ipc.js';
 import {OfficialCaptureInbox} from './official-capture.js';
 import {createOfficialImageHandlers} from './official-images.js';
 import {activateExistingInstance,createInstanceActivationQueue} from './existing-instance.js';
@@ -697,6 +702,11 @@ else {
    approve:async _summary=>showRoseConfirmation(window,{title:'보건소식지 저장',message:'현재 편집한 내용으로 파일을 저장할까요?',action:'저장하기'}),
    pick:async selection=>{if(selection==='card-pngs'){const r=await dialog.showOpenDialog(window,{title:'카드 PNG 새 묶음 폴더를 만들 위치',properties:['openDirectory']});return r.canceled?undefined:r.filePaths[0];}const png=selection==='a4-png';const r=await dialog.showSaveDialog(window,{title:'소식지 출력 저장',defaultPath:selection==='cards-pdf'?'newsletter-cards.pdf':png?'newsletter-a4.png':'newsletter-a4.pdf',filters:[{name:png?'PNG':'PDF',extensions:[png?'png':'pdf']}]});return r.canceled?undefined:r.filePath;},
    confirm:async()=>(await showRoseConfirmation(window,{title:'선택한 출력 파일을 덮어쓸까요?',message:'',action:'덮어쓰기',danger:true})),
+  }));
+  const finishedNewsletters=new FinishedNewsletterStore(join(userData,'work-data','finished-newsletters'),async bytes=>{const image=finishedPngImage.createFromBuffer(bytes);if(image.isEmpty())throw Error('Invalid PNG');return image.getSize();});
+  ipcMain.handle('p2:newsletter:finished',createFinishedHandler(window.webContents,url,finishedNewsletters,{
+   approve:async page=>showRoseConfirmation(window,{title:'이 이미지의 현재 버전을 승인할까요?',message:`${FINISHED_LABELS[page as keyof typeof FINISHED_LABELS]} · 한글 문구, 학교 식별자, 삽화와 출처를 확인한 완성 이미지만 승인해 주세요. 교체한 이미지는 다시 승인이 필요합니다.`,action:'현재 버전 승인'}),
+   save:async(selection,files,recheck)=>{let path:string|undefined;if(selection==='card-pngs'){const r=await dialog.showOpenDialog(window,{title:'완성 카드 PNG 저장 위치',properties:['openDirectory']});path=r.canceled?undefined:r.filePaths[0];}else{const png=selection==='a4-png';const r=await dialog.showSaveDialog(window,{title:'승인된 완성 이미지 출력',defaultPath:files[0]?.fileName,filters:[{name:png?'PNG':'PDF',extensions:[png?'png':'pdf']}]});path=r.canceled?undefined:r.filePath;}if(!path)return {saved:false};await recheck();return saveFinishedFiles(files,selection,path,async()=>{const ok=await showRoseConfirmation(window,{title:'출력 파일을 덮어쓸까요?',message:'승인된 원본으로 저장합니다.',action:'덮어쓰기',danger:true});await recheck();return ok;});},
   }));
   const projects=new NewsletterProjects(join(userData,'work-data','newsletter-projects'),async(json,barrier)=>{const normalized=await callOwnedNewsletter('validateStoredNewsletter',{json,barrier},renderer,dev);if(typeof normalized!=='string')throw Error('Invalid validated document');return normalized;});
   for(const action of PROJECT_ACTIONS)ipcMain.handle(`p2:newsletter:projects:${action}`,createProjectHandler(action,window.webContents,url,projects,async _info=>(await showRoseConfirmation(window,{title:'미리 본 원고와 디자인으로 복구할까요?',message:'현재 편집 내용은 선택한 저장 이력으로 바뀝니다. 다른 저장 이력은 남습니다. 이전 출력 승인은 복구되지 않으므로 출력 전 내용을 다시 확인해 주세요.',action:'복구하기',danger:true})),projectId=>newsletterAiAuthority.grant(newsletterAiOwnerId,`newsletter-${newsletterAiOwnerId}`,projectId)));
