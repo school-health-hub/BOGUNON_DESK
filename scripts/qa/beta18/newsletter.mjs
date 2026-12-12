@@ -32,6 +32,8 @@ async function checkWorkspace(){
  for(const name of ['프로젝트 저장','A4 PNG 출력','카드뉴스 PDF 출력']){
   const b=await p.getByRole('button',{name,exact:true}).boundingBox();if(!b||b.y+b.height>view.height+1)throw Error('Action outside viewport '+name);
  }
+ const clipped=await p.locator('.finished-page-grid button').evaluateAll(buttons=>buttons.some(button=>{const box=button.getBoundingClientRect();return [...button.querySelectorAll('strong,span')].some(text=>text.getBoundingClientRect().bottom>box.bottom-2);}));
+ if(clipped)throw Error('Page status or title clipped outside thumbnail card');
  const ratio=await p.getByAltText('A4 보건소식지 현재 원본').evaluate(img=>({fit:getComputedStyle(img).objectFit,natural:img.naturalWidth/img.naturalHeight}));if(ratio.fit!=='contain'||Math.abs(ratio.natural-565/800)>.001)throw Error('Original image ratio changed');
  checks.push({viewport:view,workspace:box,outputAccessible:true,originalFit:ratio.fit});
 }
