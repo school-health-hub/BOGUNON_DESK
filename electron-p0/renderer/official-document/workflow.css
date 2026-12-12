@@ -14,3 +14,6 @@
 .od-image-pages form{display:flex;gap:6px;flex-wrap:wrap}.od-image-pages form label{font-size:12px;max-width:85px}.od-image-pages input[type=number]{width:100%}
 .od-image-input figure{margin:12px 0}.od-image-input figure img{display:block;max-width:100%;max-height:420px;object-fit:contain}
 .od-image-input button{min-height:34px}.od-task-review fieldset p{font-size:12px;overflow-wrap:anywhere}
+
+.od-image-input label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;margin:10px 0}
+.od-image-input input[type=checkbox]{width:auto;flex:0 0 auto}

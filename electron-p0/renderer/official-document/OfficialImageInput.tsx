@@ -19,7 +19,7 @@ export function OfficialImageInput({onText,onInvalidate,onPending,locked:blocked
   if(pages.length&&!await confirm({title:'공문 이미지',message:'새 이미지로 바꿀까요? 현재 원문과 이미 등록한 할 일은 유지됩니다.',action:'이미지 바꾸기'}))return;
   locked.current=true;setBusy(true);const token=++epoch.current;
   try{const r=await (paste?api.paste():api.pick());if(!live.current||epoch.current!==token)return;
-   if(!r.ok){setNotice(r.error.message);return;}if(!r.data){setNotice('선택을 취소했습니다. 기존 입력을 유지합니다.');return;}
+   if(!r.ok){setNotice(r.error.message);return;}if(!r.data){setNotice(paste?'클립보드에 PNG/JPEG 이미지가 없거나 붙여넣기를 취소했습니다. 기존 입력을 유지합니다.':'선택을 취소했습니다. 기존 입력을 유지합니다.');return;}
    setSelection(r.data);setPages(r.data.sources.map(s=>({id:s.id,boxes:[]})));setPreview(null);setReviewed(false);props.current.onInvalidate();setNotice('이미지 순서와 개인정보를 확인하고 필요한 영역을 가려 주세요. 아직 분석·전송하지 않았습니다.');
   }catch{if(live.current)setNotice('이미지를 읽지 못했습니다. 기존 입력을 유지합니다.');}finally{locked.current=false;if(live.current)setBusy(false);}
  };
