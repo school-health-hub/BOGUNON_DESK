@@ -1,6 +1,6 @@
 # NEWSLETTER beta.17 실제 Renderer 검수 및 최소 수정 후보
 
-후속 원본 확보·계약 대조·승인 준비: [MASTER-APPROVAL-READINESS.md](MASTER-APPROVAL-READINESS.md).
+최신: [실제 9월 원본 ↔ 12월 8장 비교·승인 판정](master-comparison/README.md). 원본 검증 PASS, 디자인 NEEDS_REVISION입니다. 원본 수령 전 이력은 [MASTER-APPROVAL-READINESS.md](MASTER-APPROVAL-READINESS.md)에 보존합니다.
 
 현재 beta.17과 main을 변경하지 않은 독립 검토 후보입니다. PR·merge·패키징·배포를 하지 않았습니다.
 
@@ -19,7 +19,7 @@
 | B. 수칙 형식 불일치 시 일반 A4 전환 | IMPLEMENTED / PASS | 수정 전 실제 Scene 미리보기에서 일반 A4로 전환되고 캐릭터 clip 오류 발생. 수정 후 마스터 카드 6칸 유지, 해당 칸에 수칙 확인 안내. A4 전용 오류로 PNG/PDF 출력 계속 차단. |
 | C. 표지 주제 미리보기 | IMPLEMENTED / PASS | 마스터 설정 4개를 컴파일러가 6개로 강제하고 후속 Scene도 6개 표시. 4개·2열로 일치시킴. 주제 본문 카드 6장은 보존. |
 | D. 선택 계절 적용 | IMPLEMENTED / PASS | 겨울을 명시했는데 기존 표지·본문 7장에 가을 장식 각각 16개가 남는 Scene 재현. 가을 선택에만 가을 장식을 사용. 새 계절 삽화 제작 없음. 이미지 자체에 그려진 단풍은 원본 자산이므로 수정하지 않음. |
-| D. 9월 승인 원본과 시각적 충실도 | **BLOCKED** | 원본 3개의 바이트가 이 저장소와 Cloud 파일에 없음. 연결 Drive의 정확한 파일명 검색에도 원본 없음. 원본을 실제로 열지 못했으므로 폰트·삽화·여백·배경 일치 PASS를 선언하지 않음. 대체 이미지나 가짜 비교 이미지 제작 안 함. |
+| D. 9월 승인 원본과 시각적 충실도 | **NEEDS_REVISION** | 후속 첨부의 원본 3개 해시 일치·직접 열람·8장 비교 완료. 표지 구조·본문 마무리/삽화 누락 등으로 디자인 승인 불가. 최신 master-comparison 보고서 참조. |
 | E. 이미지 저장·복구 | CONDITIONAL | 새 브라우저 페이지에서 실제 저장 JSON 재로드·원본 재연결·변조 거부 확인. 프로젝트별 Main 저장/권한 테스트 PASS. 설치된 beta.17 앱 자체의 종료·재실행은 NOT RUN. 아래 범위 참조. Issue #37 수정 안 함. |
 | F. 승인·자산 검증 | PASS / CONDITIONAL | 실제 QA PNG/PDF는 생성되나 `reviewOnly=true`. 동일 입력의 일반 출판 요청은 출판 승인 대기로 차단. SHA·승인·다른 프로젝트 접근 테스트 PASS. native 파일 대화상자·설치 앱 출판 실행은 NOT RUN. |
 
@@ -72,15 +72,15 @@ QA 전용 재현 도구: `scripts/qa/newsletter-final/` (제품 진입점이나 
 - 본문 기존 `SEPTEMBER_INNER_TEMPLATE`·색상·서체 토큰 유지. 신규 폰트·공식 자산 제작 없음.
 - 내장 PretendardVariable, 수달쌤 및 삽화 파일의 **실제 bytes·SHA**: [bundled-assets.json](bundled-assets.json).
 - 공식 수달쌤 SHA: `fd90b63e8d78ee53eb796c130315ac71d4c5a2a8b4af92e8e03cefdccc3ce302`, 내용·승인 원장 변경 없음.
-- 9월 원본의 저장된 출처 기록: [september-master-status.json](september-master-status.json). 파일 크기와 SHA는 기존 `newsletter-skill-provenance.ts`에서 읽은 **기록값**이며, 원본 바이트를 다시 검증했다는 뜻이 아닙니다.
+- 9월 원본의 실제 검증 기록: [september-master-status.json](september-master-status.json). 후속 첨부 파일의 실제 크기·SHA가 기존 이미지 기록 3개와 일치함을 확인했습니다. [원본/계약서 전체 해시](master-comparison/original-verification.json).
 
-| 없는 원본 | 기록된 bytes | 기록된 SHA-256 |
+| 원본(현재 실제 검증 완료) | bytes | SHA-256 |
 |---|---:|---|
 | `a4-style-master.png` | 2,211,951 | `70392a60c0b2fb75e1aca3e19c4ebebb36b56ade7ca041db9c1166b47d178efb` |
 | `style-cover.jpg` | 151,521 | `af9c7eca6d94fd4c2fdf71dde24bf163caae515d21dc4406e56a5a9727e655df` |
 | `style-inner.jpg` | 149,795 | `ac6eb186e781ad674dc5bd6df561591add6b4f4ff721fc60b264805f7b248640` |
 
-이 3개 원본이 연결되기 전까지 요청하신 A4·표지·본문 각각의 9월 시각 비교와 충실도 최종 판정은 BLOCKED입니다.
+이 3개 원본을 후속 첨부로 확보하여 실제 비교를 완료했습니다. [8개 비교 이미지와 필수 수정/사용자 승인 분류](master-comparison/README.md)를 확인해 주세요. 시각 비교 미실시 BLOCKED는 해소됐으나 디자인 승인 판정은 NEEDS_REVISION입니다.
 
 ## 저장·이미지 복구의 실제 범위
 
@@ -120,6 +120,6 @@ node scripts/qa/newsletter-final/restore.mjs
 
 SIGNAGE로는 **출판 승인된 PNG를 사용자가 Google Drive에 저장하고 기존 Picker로 명시적으로 선택**하는 방식을 사용할 수 있습니다. 현재 합성 출력 8장은 각 3MiB·전체 32MiB 제한 안에 있습니다(월별 수치는 output-validation.json). 20장·2~60초 정책에 맞춰 사용자 재생목록을 구성하면 됩니다. 이번 QA 파일은 미승인 `reviewOnly`이므로 자동 업로드·송출하지 않았습니다. PDF는 현 중앙 Player 이미지 형식으로 직접 전달하지 않습니다. 별도 SIGNAGE API나 중복 저장 경로를 추가하지 않았습니다.
 
-**beta.17 판단:** 기존 beta.17을 변경하거나 앱 전체 출시를 차단하는 조치는 하지 않았습니다. 다만 보건소식지 제작소를 ‘승인 디자인에 충실한 출판 완료 기능’으로 판정하는 것은 **BLOCKED**입니다. 이유는 9월 원본 시각 비교 미실시, 기존 삽화/수달쌤 출판 승인 대기, 미배정 미니 삽화입니다. 실제 일반 출판 요청도 승인 대기로 차단됨을 확인했습니다. 이 상태를 출력 완료 PASS로 표시하면 안 됩니다.
+**beta.17 판단:** 기존 beta.17을 변경하거나 앱 전체 출시를 차단하는 조치는 하지 않았습니다. 다만 보건소식지 제작소를 ‘승인 디자인에 충실한 출판 완료 기능’ 판정은 **NEEDS_REVISION(미승인)**입니다. 원본 비교는 후속 작업으로 완료됐지만 표지 구성 차이·학교명·본문 마무리/삽화 누락과 기존 출판 승인 대기가 남아 있습니다. 실제 일반 출판 요청도 승인 대기로 차단됨을 확인했습니다. 이 상태를 출력 완료 PASS로 표시하면 안 됩니다.
 
-**beta.18 권장 최소 범위:** 이 후보의 제품 코드 6개와 회귀 테스트 2개를 개별 검토하고, 9월 원본 연결 후 실제 디자인 비교를 마무리합니다. 이미지 내용·출판 승인은 별도로 결정하며 임의 true 처리하지 않습니다. 사용자 이미지 재연결 UX는 #37 트랙에서만 후속 처리합니다. 편집기·AI 엔진·저장 구조·공식 자산 재개발은 권장하지 않습니다.
+**beta.18 권장 최소 범위:** 이 후보의 제품 코드 6개와 회귀 테스트 2개를 개별 검토하고, 완료된 원본 비교의 필수 수정 항목과 사용자 승인 항목을 먼저 반영합니다. 이미지 내용·출판 승인은 별도로 결정하며 임의 true 처리하지 않습니다. 사용자 이미지 재연결 UX는 #37 트랙에서만 후속 처리합니다. 편집기·AI 엔진·저장 구조·공식 자산 재개발은 권장하지 않습니다.

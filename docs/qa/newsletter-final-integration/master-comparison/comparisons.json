@@ -1,0 +1,163 @@
+{
+  "baseline": "3310207cc0e0da4fa042662820dea561e05e8c7a",
+  "rendererSourceSha": "88b731900133c55d54dbfc132ae0cf236023b21f",
+  "chromium": "154.0.8037.57",
+  "purpose": "reference side-by-side evidence, not newsletter deliverables",
+  "existingOutputReused": true,
+  "productRerendered": false,
+  "normalizedDisplay": "equal column width, original aspect ratio, complete image, no cropping",
+  "pairs": [
+    {
+      "comparison": "01-a4.png",
+      "master": {
+        "path": "assets/a4-style-master.png",
+        "bytes": 2211951,
+        "sha256": "70392a60c0b2fb75e1aca3e19c4ebebb36b56ade7ca041db9c1166b47d178efb",
+        "width": 1055,
+        "height": 1491
+      },
+      "output": {
+        "path": "12-rules/newsletter-a4.png",
+        "bytes": 2726289,
+        "sha256": "8b632ac1112689df7904fc8fdb5a7e4dc8e99a0ae7b2f7304c31adcfe458c647",
+        "width": 2480,
+        "height": 3508
+      },
+      "comparisonBytes": 2325081,
+      "comparisonSha256": "9389f8f6327732b74de868233b3e3e4027d4e43794aaa6ed4712e7ae6832e0f8"
+    },
+    {
+      "comparison": "02-cover.png",
+      "master": {
+        "path": "assets/style-cover.jpg",
+        "bytes": 151521,
+        "sha256": "af9c7eca6d94fd4c2fdf71dde24bf163caae515d21dc4406e56a5a9727e655df",
+        "width": 900,
+        "height": 900
+      },
+      "output": {
+        "path": "12-rules/01-card-cover.png",
+        "bytes": 1491290,
+        "sha256": "fd06a0e33a4bd608e58953fd624ee9d3c4891d1c13cb9b3296638191cb125d97",
+        "width": 1800,
+        "height": 1800
+      },
+      "comparisonBytes": 1369650,
+      "comparisonSha256": "4588b22f50cf86af9519dc0125d50a5335b6f8b6254f8fa413b0ccc80437ea61"
+    },
+    {
+      "comparison": "03-body-1.png",
+      "master": {
+        "path": "assets/style-inner.jpg",
+        "bytes": 149795,
+        "sha256": "ac6eb186e781ad674dc5bd6df561591add6b4f4ff721fc60b264805f7b248640",
+        "width": 900,
+        "height": 900
+      },
+      "output": {
+        "path": "12-rules/02-card-topic-1.png",
+        "bytes": 1666612,
+        "sha256": "7235ae66a1f63d96e5321ca7b058d0dd04afba2a63bd14577aab9430d09cf5d8",
+        "width": 1800,
+        "height": 1800
+      },
+      "comparisonBytes": 1380339,
+      "comparisonSha256": "e4bfc9bf9dd9366f29938e598374c448d9323c5fde2b98780085be3c2520b116"
+    },
+    {
+      "comparison": "04-body-2.png",
+      "master": {
+        "path": "assets/style-inner.jpg",
+        "bytes": 149795,
+        "sha256": "ac6eb186e781ad674dc5bd6df561591add6b4f4ff721fc60b264805f7b248640",
+        "width": 900,
+        "height": 900
+      },
+      "output": {
+        "path": "12-rules/03-card-topic-2.png",
+        "bytes": 1787535,
+        "sha256": "9f0cd5ebefff04ff37d6661d866ef32024ccdfe8fb9f2924e4f09ca82db50b0c",
+        "width": 1800,
+        "height": 1800
+      },
+      "comparisonBytes": 1423182,
+      "comparisonSha256": "48fcd693cbd2d3deb6051b38c3548e5b21c0c64fd740a91d4352604aa5a88e46"
+    },
+    {
+      "comparison": "05-body-3.png",
+      "master": {
+        "path": "assets/style-inner.jpg",
+        "bytes": 149795,
+        "sha256": "ac6eb186e781ad674dc5bd6df561591add6b4f4ff721fc60b264805f7b248640",
+        "width": 900,
+        "height": 900
+      },
+      "output": {
+        "path": "12-rules/04-card-topic-3.png",
+        "bytes": 1578311,
+        "sha256": "40ef286b34a76684594be6ce9ebacd297a6d8d8e2368ece16934c44b3997b75b",
+        "width": 1800,
+        "height": 1800
+      },
+      "comparisonBytes": 1354545,
+      "comparisonSha256": "f21f42de63ce041b8b833250c92d53ab4b9f87b0b6c7cf666bb8601498ea3f49"
+    },
+    {
+      "comparison": "06-body-4.png",
+      "master": {
+        "path": "assets/style-inner.jpg",
+        "bytes": 149795,
+        "sha256": "ac6eb186e781ad674dc5bd6df561591add6b4f4ff721fc60b264805f7b248640",
+        "width": 900,
+        "height": 900
+      },
+      "output": {
+        "path": "12-rules/05-card-topic-4.png",
+        "bytes": 1592714,
+        "sha256": "21463ba95e52ede6ea3e29920ab07f6d638222c5c2fb853874e22d7771c3ad84",
+        "width": 1800,
+        "height": 1800
+      },
+      "comparisonBytes": 1353569,
+      "comparisonSha256": "4812b0aaadfeeccb0a2a6b62e70925ed605590bef587303c476bf9fa593daa5f"
+    },
+    {
+      "comparison": "07-body-5.png",
+      "master": {
+        "path": "assets/style-inner.jpg",
+        "bytes": 149795,
+        "sha256": "ac6eb186e781ad674dc5bd6df561591add6b4f4ff721fc60b264805f7b248640",
+        "width": 900,
+        "height": 900
+      },
+      "output": {
+        "path": "12-rules/06-card-topic-5.png",
+        "bytes": 1669957,
+        "sha256": "54e185c4227bccccada101bd8423e487b4674e90aebc3015c2f6db0a396c0e5d",
+        "width": 1800,
+        "height": 1800
+      },
+      "comparisonBytes": 1387866,
+      "comparisonSha256": "51c1ad59e4f704b54376a0223193e26051ba525b5a03c20a2821dca962e183ae"
+    },
+    {
+      "comparison": "08-body-6.png",
+      "master": {
+        "path": "assets/style-inner.jpg",
+        "bytes": 149795,
+        "sha256": "ac6eb186e781ad674dc5bd6df561591add6b4f4ff721fc60b264805f7b248640",
+        "width": 900,
+        "height": 900
+      },
+      "output": {
+        "path": "12-rules/07-card-topic-6.png",
+        "bytes": 1738403,
+        "sha256": "036281a27cbb0a98435940f4246019bedf563d1ef1cf9a35b5dc47569a9279bd",
+        "width": 1800,
+        "height": 1800
+      },
+      "comparisonBytes": 1404599,
+      "comparisonSha256": "f044ea3b5929357c390a9317a55b84e31183c8588eebd734d3db61c2ad23ea20"
+    }
+  ]
+}

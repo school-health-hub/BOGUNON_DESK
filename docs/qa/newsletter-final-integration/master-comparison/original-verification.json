@@ -1,0 +1,100 @@
+{
+  "status": "PASS",
+  "archiveName": "NEWSLETTER_Skill_Original_Masters_Contracts_20261212.zip",
+  "archiveBytes": 2506496,
+  "archiveSha256": "ebfbf1fdf8643f15040180c12cfaa4da0dcad89338d3b017845a3fff3568ef56",
+  "zipCrc": "PASS",
+  "manifestEntriesVerified": 9,
+  "verificationMeaning": "Byte integrity and provided manifest consistency; image hashes also match prior repository provenance. No cryptographic signer authentication is claimed.",
+  "files": [
+    {
+      "path": "SKILL.md",
+      "size": 8478,
+      "sha256": "e5d58deaeeba40815ea009366ab841b1dfa39e1731fa0f597e02a39cb04afa81",
+      "actualBytes": 8478,
+      "actualSha256": "e5d58deaeeba40815ea009366ab841b1dfa39e1731fa0f597e02a39cb04afa81",
+      "manifestMatch": true
+    },
+    {
+      "path": "assets/a4-style-master.png",
+      "size": 2211951,
+      "sha256": "70392a60c0b2fb75e1aca3e19c4ebebb36b56ade7ca041db9c1166b47d178efb",
+      "actualBytes": 2211951,
+      "actualSha256": "70392a60c0b2fb75e1aca3e19c4ebebb36b56ade7ca041db9c1166b47d178efb",
+      "manifestMatch": true,
+      "priorProvenanceMatch": true
+    },
+    {
+      "path": "assets/style-cover.jpg",
+      "size": 151521,
+      "sha256": "af9c7eca6d94fd4c2fdf71dde24bf163caae515d21dc4406e56a5a9727e655df",
+      "actualBytes": 151521,
+      "actualSha256": "af9c7eca6d94fd4c2fdf71dde24bf163caae515d21dc4406e56a5a9727e655df",
+      "manifestMatch": true,
+      "priorProvenanceMatch": true
+    },
+    {
+      "path": "assets/style-inner.jpg",
+      "size": 149795,
+      "sha256": "ac6eb186e781ad674dc5bd6df561591add6b4f4ff721fc60b264805f7b248640",
+      "actualBytes": 149795,
+      "actualSha256": "ac6eb186e781ad674dc5bd6df561591add6b4f4ff721fc60b264805f7b248640",
+      "manifestMatch": true,
+      "priorProvenanceMatch": true
+    },
+    {
+      "path": "references/design-contract.md",
+      "size": 5174,
+      "sha256": "c416898d906fee3bc645609ea46b2f81f1f8f0ed3e5f5f2797de3516b7a263d3",
+      "actualBytes": 5174,
+      "actualSha256": "c416898d906fee3bc645609ea46b2f81f1f8f0ed3e5f5f2797de3516b7a263d3",
+      "manifestMatch": true
+    },
+    {
+      "path": "references/bogunon-desk-contract.md",
+      "size": 2905,
+      "sha256": "7476bd68f63df67594712d39950b548623b13b6b7d443a0bf1847bc23cb458b3",
+      "actualBytes": 2905,
+      "actualSha256": "7476bd68f63df67594712d39950b548623b13b6b7d443a0bf1847bc23cb458b3",
+      "manifestMatch": true
+    },
+    {
+      "path": "references/style-guide.md",
+      "size": 2510,
+      "sha256": "73c4f3028a5be8d11b64b124984c3291232834ba1c03894ea2d1ef6446e35e8d",
+      "actualBytes": 2510,
+      "actualSha256": "73c4f3028a5be8d11b64b124984c3291232834ba1c03894ea2d1ef6446e35e8d",
+      "manifestMatch": true
+    },
+    {
+      "path": "references/output-templates.md",
+      "size": 1134,
+      "sha256": "b564c26d729648181fb2b046363a1aaac97163d94f3066338e7af405958d1f4c",
+      "actualBytes": 1134,
+      "actualSha256": "b564c26d729648181fb2b046363a1aaac97163d94f3066338e7af405958d1f4c",
+      "manifestMatch": true
+    },
+    {
+      "path": "references/source-library.md",
+      "size": 1133,
+      "sha256": "55447640055d968b9abf447b12bbc6025bca46fe8bc68aa7dd793e2903794687",
+      "actualBytes": 1133,
+      "actualSha256": "55447640055d968b9abf447b12bbc6025bca46fe8bc68aa7dd793e2903794687",
+      "manifestMatch": true
+    }
+  ],
+  "skillVersion": {
+    "currentBytes": 8478,
+    "currentSha256": "e5d58deaeeba40815ea009366ab841b1dfa39e1731fa0f597e02a39cb04afa81",
+    "priorRecordedBytes": 9302,
+    "priorRecordedSha256": "5ec501099efc186dc48f21f8138fa1f28c905b2e3a8585c4308de7dd5e235dbb",
+    "sameVersion": false,
+    "handling": "Use supplied design-contract and bogunon-desk-contract for this comparison. Product provenance and source files are not edited."
+  },
+  "mastersOpened": true,
+  "designContractRead": true,
+  "deskContractRead": true,
+  "productRerendered": false,
+  "existingPassTestsRerun": false,
+  "productCodeChanged": false
+}

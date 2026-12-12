@@ -1,5 +1,7 @@
 # 9월 디자인 마스터 최종 비교·승인 준비
 
+> 이 문서는 원본 수령 전 `3310207` 시점의 이력입니다. 첨부 원본 수령·해시 확인·8장 직접 비교를 완료했습니다. 현재 판정은 **원본 검증 PASS / 디자인 NEEDS_REVISION**이며 [최신 실제 비교 보고서](master-comparison/README.md)를 우선합니다. 아래 BLOCKED 문구는 당시 이력입니다.
+
 ## 결론: 디자인 승인 BLOCKED
 
 기준 브랜치와 원격 HEAD `feature/newsletter-final-integration` / `7c9ceb7308716c7daf701a34ff1eecf237c73953`가 일치했습니다. 기존 12월 PNG 8개를 다시 열어 확인하고 기존 receipt의 SHA-256과 실제 파일을 대조했습니다. 8/8 일치합니다. 재렌더링·전체 QA·제품 코드 수정·출판 상태 변경을 하지 않았습니다.
