@@ -89,7 +89,7 @@ export function RecordHelperWorkspacePanel({
     }
     rawDispatch(action);
   };
-  useUpdateWorkGuard('생활기록부 도우미',workspace.importStatus==='importing'||workspace.reports.length>0||hasRecordHelperUserWork(workspace));
+  useUpdateWorkGuard('생활기록부 도우미',workspace.importStatus==='importing'||workspace.reports.length>0);
   const importButtonRef = useRef<HTMLButtonElement>(null);
   const requestIdRef = useRef(0);
   const [confirmation, setConfirmation] = useState<PendingConfirmation | null>(null);

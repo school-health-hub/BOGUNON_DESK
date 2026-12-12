@@ -121,7 +121,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
   const resolveAppQuit=(approved:boolean)=>{
     if(!appQuitId)return;
     setAppQuitId(null);
-    void window.electronP0.resolveAppQuit?.(appQuitId,approved);
+    void window.electronP0.resolveAppQuit?.(appQuitId,approved&&updateWorkRegistry.pending().length===0);
   };
   const [educationVideoOpen,setEducationVideoOpen]=useState(false);
   const [officialDocumentOpen,setOfficialDocumentOpen]=useState(false);
