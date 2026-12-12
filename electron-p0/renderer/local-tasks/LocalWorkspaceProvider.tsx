@@ -23,7 +23,7 @@ export function LocalWorkspaceProvider({children}:{children:ReactNode}){
   const document=documentRef.current;
   if(locked.current||reading.current||!document||recovered||conflict)return false
   locked.current=true;setPendingTaskId(id);setError(null)
-  try{const next=validateLocalTasks({...document,...patch,tasks}),r=await window.electronWork.tasks.save(next,document.revision);if(!r.ok){if(r.error.code==='CONFLICT'&&active.current)setConflict(true);throw Error(r.error.message)}const saved=validateLocalTasks(r.data.document);documentRef.current=saved;if(active.current)setDocument(saved);return true}
+  try{const next=validateLocalTasks({...document,...patch,tasks:tasks.map(t=>{const old=document.tasks.find(v=>v.id===t.id);return old&&old.completed!==t.completed?{...t,completedOn:t.completed?formatWorkspaceDate(now):null}:t;})}),r=await window.electronWork.tasks.save(next,document.revision);if(!r.ok){if(r.error.code==='CONFLICT'&&active.current)setConflict(true);throw Error(r.error.message)}const saved=validateLocalTasks(r.data.document);documentRef.current=saved;if(active.current)setDocument(saved);return true}
   catch(e){if(active.current)setError(e instanceof Error?e.message:'업무를 저장하지 못했습니다. 입력과 기존 데이터를 유지합니다.');return false}
   finally{locked.current=false;if(active.current){setPendingTaskId(null);if(refreshPending.current){refreshPending.current=false;void refresh()}}}
  }

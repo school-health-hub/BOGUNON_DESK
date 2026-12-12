@@ -1,3 +1,4 @@
+import {localTaskWorkspace} from '../local-tasks/selectors';
 import {taskLinkKey} from '../../task-links';
 import {useBogunonCalendar} from '../bogunon-calendar/BogunonCalendarRuntime';
 import {projectBogunon} from '../bogunon-calendar/model';
@@ -17,7 +18,10 @@ export function useWorkspaceData(calendarMonth?:Date){
  const anchor=calendarMonth??now;
  const date=formatWorkspaceDate(anchor),document=calendar?.document??null;
  const google=useGoogleCalendarRead(googleDashboardRange(anchor));
- const local=useMemo(()=>withLocalEvents(value.state,document,anchor),[value.state,document,date]);
+ const local=useMemo(()=>{
+  const state=calendarMonth&&value.document&&value.state.status==='ready'?{...value.state,data:{...value.state.data,calendarEvents:localTaskWorkspace(value.document,anchor).calendarEvents}}:value.state;
+  return withLocalEvents(state,document,anchor);
+ },[value.state,value.document,document,date]);
  const bogunon=useBogunonCalendar(googleDashboardRange(anchor));
  const links=new Set(value.document?.tasks.map(t=>t.calendarLink?taskLinkKey(t.calendarLink):null).filter(Boolean));
  const external=[...google.events,...bogunon.rows.map(projectBogunon)].filter(event=>!links.has(JSON.stringify([event.source,event.accountId,event.calendarId,event.eventId])));

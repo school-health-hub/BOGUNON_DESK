@@ -9,7 +9,7 @@ import {OfficialCaptureInbox} from '../main/official-capture';
 import {validateLocalTasks,type LocalTask,type LocalTaskDocument} from '../local-tasks';
 import {makeTaskLink,taskLinkKey} from '../task-links';
 import {localTaskWorkspace} from '../renderer/local-tasks/selectors';
-import {syncTaskCalendars} from '../renderer/local-tasks/taskCalendarSync';
+import {writeTaskCalendar,syncTaskCalendars} from '../renderer/local-tasks/taskCalendarSync';
 import {CalendarWidget} from '../../src/widgets/CalendarWidget';
 const qa=vi.hoisted(()=>({state:null as any,complete:vi.fn(),capture:vi.fn(),detail:vi.fn(),event:vi.fn(),notice:vi.fn()}));
 vi.mock('../../src/workspace-data/WorkspaceDataContext',()=>({useWorkspaceData:()=>({state:qa.state,pendingTaskId:null,taskMutationError:null,setTaskCompleted:qa.complete})}));
@@ -64,4 +64,23 @@ it('stages only bounded image bytes and removes the owned temporary handoff with
  try{await expect(inbox.stage(['C:/arbitrary-user-file'])).rejects.toThrow();await expect(inbox.stage([new Uint8Array([1,2])])).rejects.toThrow();
  const bytes=new Uint8Array(await readFile('electron-p0/tests/fixtures/file-drop/synthetic.jpg'));await inbox.stage([bytes]);const paths=inbox.take()!;expect(paths).toHaveLength(1);expect(await readFile(paths[0])).toEqual(Buffer.from(bytes));await inbox.clear();await expect(readFile(paths[0])).rejects.toThrow();expect(inbox.pending).toBe(false);
  }finally{await inbox.clear();await rm(root,{recursive:true,force:true});}
+});
+
+it('checks the approved Google account/calendar before a minimal all-day write and rejects another account',async()=>{
+ const t=task({details:{destination:'합성 부서',method:'자료집계',materials:'합성 통계',content:'확인 후 제출',evidence:'NEVER SEND FULL OCR',urgent:false}});
+ const link=makeTaskLink(t,{service:'google',accountId:'qa-account',calendarId:'qa-calendar'});
+ const calendars=vi.fn(async()=>({accountId:'another-account',data:[{id:'qa-calendar',accessRole:'owner'}]}));
+ const submit=vi.fn(async(_command:unknown)=>({ok:true,data:{eventId:link.requestId,accountId:'qa-account',calendarId:'qa-calendar'}}));
+ vi.stubGlobal('electronGoogleCalendarRead',{calendars});vi.stubGlobal('electronGoogleCalendarWrite',{submit});
+ await expect(writeTaskCalendar(link)).rejects.toThrow();expect(submit).not.toHaveBeenCalled();
+ calendars.mockResolvedValue({accountId:'qa-account',data:[{id:'qa-calendar',accessRole:'owner'}]});
+ expect(await writeTaskCalendar(link)).toBe(link.requestId);
+ const command=submit.mock.calls[0]?.[0] as any;expect(command.draft).toMatchObject({allDay:true,start:'2026-12-18',endExclusive:'2026-12-19'});expect(command.draft.description).toContain('제출처: 합성 부서');expect(command.draft.description).not.toContain('NEVER SEND FULL OCR');
+ vi.unstubAllGlobals();
+});
+it('uses only the approved BOGUNON owner/session and the original insert/idempotency contract',async()=>{
+ const link=makeTaskLink(task(),{service:'bogunon',accountId:'42345678-1234-4234-8234-123456789abc',calendarId:'bogunon'});
+ const row={id,user_id:link.target.accountId,title:link.title,area:'healthWork',start_date:link.date,end_date:link.date,is_all_day:true,start_time:null,end_time:null,location:'',description:link.description,memo:null,updated_at:'2026-12-14T00:00:00Z',recurrence_frequency:null,recurrence_source_id:null,project_id:null,practical_schedule_id:null,event_type:null};
+ const write=vi.fn(async(_command:unknown)=>({ok:true,data:row}));vi.stubGlobal('electronBogunonCalendar',{status:async()=>({ok:true,data:{configured:true,status:'signedIn',identity:{accountId:link.target.accountId,epoch:4}}}),write,onData:()=>()=>{}});
+ expect(await writeTaskCalendar(link)).toBe(id);expect(write).toHaveBeenCalledWith(expect.objectContaining({action:'insert',requestId:id,accountId:link.target.accountId,epoch:4}));vi.unstubAllGlobals();
 });
