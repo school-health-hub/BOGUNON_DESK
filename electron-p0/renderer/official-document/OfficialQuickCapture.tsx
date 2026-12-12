@@ -21,7 +21,7 @@ export function OfficialQuickCapture({onClose,onSettings}:{onClose:()=>void;onSe
  {notice&&<p role="status">{notice}</p>}
  <OfficialImageInput initialSelection={seed} locked={loading||dirty||busy} onPending={setPending} onInvalidate={()=>{setVersion(v=>v+1);setStale(true);}} onText={async text=>{setSource(text);setVersion(v=>v+1);setStale(false);return true;}}/>
  {stale&&source&&<p role="alert">이미지가 변경되었습니다. 가림 적용본으로 OCR을 다시 확인해 주세요.</p>}
- <label>내용 확인 · OCR 텍스트<textarea rows={5} maxLength={50000} disabled={dirty||busy||stale} value={source} onChange={e=>{setSource(e.target.value);setVersion(v=>v+1);}}/></label>
+ <label>내용 확인 · OCR 텍스트<textarea aria-label="내용 확인 · OCR 텍스트" rows={5} maxLength={50000} disabled={dirty||busy||stale} value={source} onChange={e=>{setSource(e.target.value);setVersion(v=>v+1);}}/></label>
  <OfficialAiWorkflow quick context={{version:String(version),sessionId:0,source,imageText:true,draft:null,input:createEmptyOfficialDocumentInput(),busy:busy||stale,apply:()=>false,onBusyChange:onBusy,onDirtyChange:onDirty}} onSettings={onSettings}/>
  </SurfaceDialog>;
 }
