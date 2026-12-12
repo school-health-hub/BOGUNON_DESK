@@ -76,11 +76,13 @@ async function expectPose(page, pose) {
 }
 const geometry=[];
 async function checkPanel(page,size){
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  const char=await page.locator('.sudari-character').boundingBox(),box=await page.getByRole('region',{name:/수다리 클릭 메뉴|수다리 환경설정/}).boundingBox();
  assert(box&&char,'Popup and character must exist');
  const viewport=page.viewportSize();assert(box.x>=7&&box.y>=7&&box.x+box.width<=viewport.width-7&&box.y+box.height<=viewport.height-7,'Popup outside viewport');
- const occupied=await page.locator('[data-widget-type], .palette-dock-region, .compact-school-launcher, .palette-edit-controls').evaluateAll(elements=>elements.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};}));
+ const occupied=await page.locator('[data-widget-type], .palette-dock-region, .compact-school-launcher, .palette-edit-controls').evaluateAll(elements=>elements.map(e=>{const r=e.getBoundingClientRect();return {className:e.className,x:r.x,y:r.y,width:r.width,height:r.height};}));
  const overlaps=r=>r.width>0&&r.height>0&&box.x<r.x+r.width-.5&&box.x+box.width>r.x+.5&&box.y<r.y+r.height-.5&&box.y+box.height>r.y+.5;
+ if(occupied.some(overlaps))console.log(JSON.stringify({viewport,box,char,collisions:occupied.filter(overlaps)}));
  assert(!occupied.some(overlaps),'Popup overlaps a widget/Dock/Launcher/control');
  const dx=Math.max(char.x-box.x-box.width,box.x-char.x-char.width,0),dy=Math.max(char.y-box.y-box.height,box.y-char.y-char.height,0);
  if(size.width===1440)assert(Math.hypot(dx,dy)<100,'Popup too far from character');

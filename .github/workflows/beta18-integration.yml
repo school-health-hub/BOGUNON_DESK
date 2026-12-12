@@ -143,9 +143,10 @@ jobs:
           try {
             for($i=0;$i -lt 40;$i++){try{Invoke-WebRequest http://127.0.0.1:5174/palette/ -UseBasicParsing|Out-Null;Invoke-WebRequest http://127.0.0.1:5182/scripts/qa/beta18/ -UseBasicParsing|Out-Null;break}catch{Start-Sleep -Milliseconds 500}}
             node scripts/qa/beta18/palette.mjs
-            if($LASTEXITCODE){throw 'Palette viewports'}
+            $paletteFailed=$LASTEXITCODE
             node scripts/qa/beta18/newsletter.mjs
-            if($LASTEXITCODE){throw 'Newsletter viewports'}
+            $newsletterFailed=$LASTEXITCODE
+            if($paletteFailed -or $newsletterFailed){throw 'Viewport checks failed; both diagnostic paths completed'}
           } finally {
             foreach($owned in @($palette,$news)){if(!$owned.HasExited){Stop-Process -Id $owned.Id}}
           }
