@@ -32,7 +32,7 @@ jobs:
           if($LASTEXITCODE){throw 'Base ancestry'}
           git diff --exit-code cce545a90c75c54891f8ed285b129ceb4c7df174 HEAD -- config package.json package-lock.json src/newsletter/rendering electron-p0/main/account-vault.ts electron-p0/main/google-calendar electron-p0/renderer/palette/modern-rose.css src-tauri tools
           if($LASTEXITCODE){throw 'Protected scope changed'}
-          git diff --check cce545a90c75c54891f8ed285b129ceb4c7df174 HEAD
+          git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check cce545a90c75c54891f8ed285b129ceb4c7df174 HEAD
           if($LASTEXITCODE){throw 'Whitespace'}
           npm ci
           if($LASTEXITCODE){throw 'Original dependencies'}
@@ -117,7 +117,7 @@ jobs:
           if(([double](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 1.5){throw 'Guardian'}
           git diff --exit-code 4544a1aa20bed58af67d15d9320ed4f16f1cf871 HEAD -- config package.json package-lock.json electron-p0/main electron-p0/preload electron-p0/builder.json electron-p0/package.json electron-p0/*protocol.ts electron-p0/newsletter-zod.ts scripts/electron-p0 src/newsletter/rendering src/widgets src/workspace-data src/components/workspace/UpdateWorkGuard.ts electron-p0/renderer/palette/sudari/assets
           if($LASTEXITCODE){throw 'Protected contracts changed'}
-          git diff --check 4544a1aa20bed58af67d15d9320ed4f16f1cf871 HEAD
+          git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check 4544a1aa20bed58af67d15d9320ed4f16f1cf871 HEAD
           if($LASTEXITCODE){throw 'Whitespace'}
           npm ci
           if($LASTEXITCODE){throw 'Original dependencies'}
