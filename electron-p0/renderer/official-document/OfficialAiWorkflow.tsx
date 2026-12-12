@@ -1,3 +1,4 @@
+import {officialImagePrompt,parseOfficialImageAnalysis,formatImageAnalysis,imageTaskCandidates,type OfficialImageAnalysis} from './imageAnalysis';
 import {useWorkConfirmation} from '../WorkConfirmation';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type {OfficialWorkflowContext} from '../../../src/official-document/electronWorkflow';
@@ -15,8 +16,8 @@ import {SummaryTaskReview} from './SummaryTaskReview';
 import {summaryTaskCandidates,type SummaryTaskCandidate} from './summaryTasks';
 import {OfficialCalendarHandoff} from './OfficialCalendarHandoff';
 import './workflow.css';
-type Result={mode:OfficialDocumentMode;text:string;title:string;version:string;id:string;stale:boolean};
-type Review={text:string;version:string;mode:OfficialDocumentMode;providerLabel:string};
+type Result={mode:OfficialDocumentMode;text:string;title:string;version:string;id:string;stale:boolean;image?:OfficialImageAnalysis};
+type Review={text:string;version:string;mode:OfficialDocumentMode;providerLabel:string;imageSource?:string};
 const read=<T,>(r:IpcResult<T>):T=>{if(!r.ok)throw Error('AI 연결·권한 또는 요청 상태를 확인해 주세요.');return r.data;};
 export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflowContext;onSettings:()=>void}){
  const confirmWork=useWorkConfirmation();
@@ -31,6 +32,7 @@ export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflo
   abandon();setResult(value=>value?{...value,stale:true}:null);setCandidates(null);
  },[context.version]);
  useEffect(()=>{live.current=true;return()=>{live.current=false;epoch.current++;owned.current?.cancel();owned.current=null;};},[]);
+ useEffect(()=>{if(context.imageText){setMode('summary');setTarget('source');}},[context.imageText,context.version]);
  const refresh=async()=>{
   try{const [a,c]=await Promise.all([api?.status(),chatgpt?.status()]);if(!live.current)return;setApiState(a?read(a):null);setChatState(c?read(c):null);setNotice('로컬 연결 상태를 확인했습니다. 로그인·모델 조회·유료 호출은 자동 실행하지 않습니다.');}catch{if(live.current)setNotice('연결 상태를 확인하지 못했습니다. 설정에서 연결을 확인해 주세요.');}
  };
@@ -41,8 +43,8 @@ export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflo
  const original=target==='source'?context.source:context.draft?context.draft.title+'\n\n'+context.draft.body:'';
  const prepare=()=>{
   if(busy||context.busy||!ready||mode!=='create'&&!original.trim()||mode==='revision'&&!request.trim())return;
-  const text=mode==='create'?buildCreatePrompt(context.input):mode==='revision'?buildRevisionPrompt({original,request}):buildSummaryPrompt(original);
-  setReview({text,version:context.version,mode,providerLabel});
+  const text=mode==='create'?buildCreatePrompt(context.input):mode==='revision'?buildRevisionPrompt({original,request}):context.imageText&&target==='source'?officialImagePrompt(original):buildSummaryPrompt(original);
+  setReview({text,version:context.version,mode,providerLabel,...(context.imageText&&target==='source'&&mode==='summary'?{imageSource:original}:{})});
  };
  const send=async(text:string)=>{
   const captured=review,bridge=route==='chatgpt'?chatgpt:api;
@@ -59,7 +61,7 @@ export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflo
   try{
    const response=await prepared.gate.confirm();
    if(!live.current||epoch.current!==token||captured.version!==current.current.version)return;
-   if(response){setResult({mode:captured.mode,text:response,title:current.current.draft?.title??'',version:captured.version,id:crypto.randomUUID(),stale:false});setCandidates(null);setNotice('AI 제안을 받았습니다. 공식 공문·사실로 확정되지 않습니다. 원문과 대조해 검토하세요.');}
+   if(response){const image=captured.imageSource?parseOfficialImageAnalysis(response,captured.imageSource):undefined;setResult({...(image?{image}:{}),mode:captured.mode,text:image?formatImageAnalysis(image):response,title:current.current.draft?.title??'',version:captured.version,id:crypto.randomUUID(),stale:false});setCandidates(null);setNotice('AI 제안을 받았습니다. 공식 공문·사실로 확정되지 않습니다. 원문과 대조해 검토하세요.');}
    else setNotice('전송을 취소했습니다. 원고와 이전 AI 결과는 유지했습니다.');
   }catch{if(live.current&&epoch.current===token)setNotice('AI 요청을 완료하지 못했습니다. 연결·권한·한도·시간 초과를 확인해 주세요. 원고와 이전 결과는 유지했습니다. 자동 재요청하지 않습니다.');}
   finally{if(live.current&&epoch.current===token){owned.current=null;locked.current=false;setBusy(false);}}
@@ -74,7 +76,7 @@ export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflo
  const taskReview=async (text:string,key:string)=>{
   if(candidates&&!(await confirmWork({title:"공문 작업실",message:'현재 업무 후보 검토를 바꿀까요? 이미 저장한 업무는 유지됩니다.',action:"변경 적용",danger:true})))return;
   if(!ids.current.has(key))ids.current.set(key,Array.from({length:10},()=>crypto.randomUUID()));
-  setCandidates(summaryTaskCandidates(text,formatWorkspaceDate(now),ids.current.get(key)!));
+  setCandidates(result?.image&&result.id===key?imageTaskCandidates(result.image,formatWorkspaceDate(now),ids.current.get(key)!):summaryTaskCandidates(text,formatWorkspaceDate(now),ids.current.get(key)!));
  };
  return <section className="od-ai-workflow electron-ai" aria-label="공문 AI 작업"><h2>AI 초안·수정·요약</h2>
   <p>원문·현재 원고·AI 제안은 별개입니다. AI는 사실을 추가할 수 있으므로 반드시 교사가 검토하세요. 작업 내용은 세션 메모리에서만 다룹니다.</p>
@@ -91,9 +93,10 @@ export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflo
   <p role="status">{notice}</p>
   {result&&<section aria-label="공문 AI 제안" className="od-ai-result"><h3>{result.mode==='summary'?'요약 결과 · 교사 검토용':'AI 제안 · 현재 원고와 별개'}</h3>{result.stale&&<p role="alert">원문·원고·작업 상태가 변경됐습니다. 이전 결과는 복사만 가능하며 적용·업무 전달은 차단됩니다. 다시 요청해 주세요.</p>}
    {result.mode!=='summary'&&<label>제안 제목<input maxLength={500} disabled={busy||context.busy} value={result.title} onChange={e=>setResult({...result,title:e.target.value})}/></label>}
-   <label>검토·수정할 제안<textarea data-od-ai-result aria-label="검토·수정할 제안" rows={10} maxLength={60000} disabled={busy||context.busy||!!candidates} value={result.text} onChange={e=>setResult({...result,text:e.target.value})}/></label>
+   <label>검토·수정할 제안<textarea data-od-ai-result aria-label="검토·수정할 제안" rows={10} maxLength={60000} disabled={busy||context.busy||!!candidates} value={result.text} readOnly={!!result.image} onChange={e=>setResult({...result,text:e.target.value})}/></label>
    <p>원문에 없는 사실·날짜를 확정하지 마세요. AI 출력의 제목·요약·체크리스트를 그대로 본문으로 저장하지 말고 필요한 내용을 직접 정리하세요.</p>
-   {result.mode==='summary'&&<OfficialCalendarHandoff key={result.id} text={result.text} titleHint={context.input.workName||context.draft?.title||''} disabled={busy||context.busy||result.stale||!!candidates} onBusyChange={context.onBusyChange}/>}
+   {result.image&&<p>구조화 분석의 개별 제목·수행일·마감일은 아래 업무 후보 검토에서 수정하세요. 대상·기관·제출처도 원문과 직접 대조하세요.</p>}
+   {result.mode==='summary'&&!result.image&&<OfficialCalendarHandoff key={result.id} text={result.text} titleHint={context.input.workName||context.draft?.title||''} disabled={busy||context.busy||result.stale||!!candidates} onBusyChange={context.onBusyChange}/>}
    <div className="od-ai-actions"><button onClick={()=>void copy(result.text)}>제안 복사</button>
     {result.mode!=='summary'?<><button disabled={busy||context.busy||result.stale||!result.text.trim()} onClick={()=>apply(false)}>검토한 제목·본문 적용</button><button disabled={busy||context.busy||result.stale} onClick={()=>apply(true)}>선택 부분을 본문 끝에 추가</button></>:<button disabled={busy||context.busy||result.stale||!result.text.trim()} onClick={()=>taskReview(result.text,result.id)}>요약 업무 후보 검토</button>}
     <button disabled={busy||context.busy} onClick={async ()=>{if(!(await confirmWork({title:"공문 작업실",message:'AI 제안과 미저장 업무 후보를 버릴까요? 원고와 저장한 업무는 유지됩니다.',action:"변경 내용 버리기",danger:true})))return;setResult(null);setCandidates(null);}}>제안 취소</button>

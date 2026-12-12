@@ -5,3 +5,12 @@
 .od-ai-confirm-embedded .official-document-ai-confirm>header{display:none}.od-ai-confirm-embedded textarea{width:100%;min-height:180px;max-width:100%;box-sizing:border-box}
 .od-ai-confirm-embedded footer{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:0;padding:12px;background:var(--widget-bg,#fffdfd)}
 .od-ai-confirm-embedded button{min-height:40px}.od-ai-confirm-embedded :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Existing Rose tokens; image review stays inside the official workspace. */
+.od-image-input{padding:12px 0;border-bottom:1px solid var(--td2-rim,#e9dde2);margin-bottom:14px}
+.od-image-input h2{font-size:17px;margin:0 0 6px}.od-image-input p{font-size:12px;line-height:1.6}
+.od-image-pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.od-image-pages article{min-width:0}.od-image-pages svg{width:100%;max-height:300px;touch-action:none;background:#fff;border:1px solid var(--td2-rim,#e9dde2);border-radius:10px}
+.od-image-pages form{display:flex;gap:6px;flex-wrap:wrap}.od-image-pages form label{font-size:12px;max-width:85px}.od-image-pages input[type=number]{width:100%}
+.od-image-input figure{margin:12px 0}.od-image-input figure img{display:block;max-width:100%;max-height:420px;object-fit:contain}
+.od-image-input button{min-height:34px}.od-task-review fieldset p{font-size:12px;overflow-wrap:anywhere}

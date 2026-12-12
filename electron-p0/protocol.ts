@@ -71,6 +71,7 @@ export interface WorkBridge {
  readonly events?:LocalEventsBridge;
  readonly tasks:Readonly<{load():Promise<IpcResult<LocalTaskLoad>>;save(document:LocalTaskDocument,expectedRevision:number):Promise<IpcResult<LocalTaskLoad>>;onChange?(listener:()=>void):()=>void}>;
   inventoryLocalQa?: { status: () => Promise<IpcResult<InventoryQaStatus>>; business?: InventoryQaApi };
+ readonly officialImages?:OfficialImageBridge;
  readonly officialDocument:Readonly<{pick():Promise<IpcResult<OfficialDocumentImported|null>>;save(document:OfficialDocumentSave):Promise<IpcResult<{fileName:string}|null>>;cancel():Promise<IpcResult<null>>}>;
  readonly educationVideo:EducationVideoBridge;
  readonly inventory:Readonly<{load():Promise<IpcResult<Readonly<{document:InventoryDocument|null;recovered:boolean}>>>;save(document:InventoryDocument,expectedUpdatedAt?:string|null):Promise<IpcResult<Readonly<{document:InventoryDocument;recovered:boolean}>>>}>;
@@ -141,3 +142,13 @@ export type AiBridge=Readonly<{
 }>;
 
 export type WindowsStartupStatus = {readonly available:boolean;readonly enabled:boolean;readonly writable:boolean};
+
+export type OfficialImageRequest=Readonly<{token:string;pages:readonly {id:string;boxes:readonly import('./purchase-image-protocol.js').ImageBox[]}[]}>;
+export type OfficialImagePreview=Readonly<{revision:string;pages:readonly {id:string;dataUrl:string;sha256:string}[]}>;
+export type OfficialImageBridge=Readonly<{
+ pick():Promise<IpcResult<import('./purchase-image-protocol.js').ImageSelection|null>>;
+ paste():Promise<IpcResult<import('./purchase-image-protocol.js').ImageSelection|null>>;
+ prepare(input:OfficialImageRequest):Promise<IpcResult<OfficialImagePreview>>;
+ analyze(input:{revision:string}):Promise<IpcResult<{text:string;revision:string}>>;
+ cancel():Promise<IpcResult<null>>;clear():Promise<IpcResult<null>>;
+}>;

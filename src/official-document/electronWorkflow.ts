@@ -4,6 +4,7 @@ export type OfficialWorkflowContext={
  readonly version:string;
  readonly sessionId:number;
  readonly source:string;
+ readonly imageText?:boolean;
  readonly draft:OfficialDocumentDraft|null;
  readonly input:OfficialDocumentInput;
  readonly busy:boolean;
