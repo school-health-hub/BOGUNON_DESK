@@ -6,7 +6,7 @@ import { useWidgetSession } from '../../../../src/dashboard/WidgetSessionContext
 import { useWorkspaceData } from '../../adapters/workspace';
 import { useLocalWorkspace } from '../../local-tasks/LocalWorkspaceProvider';
 import { koreaTime, planSudari, type SudariSnapshot, type SudariNotice, type SudariPose } from './rules';
-import { placeSudari } from './placement';
+import { placeSudari, placeSudariPanel } from './placement';
 import './sudari.css';
 
 type Status = { version: string | null; suppressed: boolean };
@@ -181,14 +181,8 @@ function ActiveSudari({ api, preferences, blocked, view, position, occupied, men
   const capture = useRef<{ pointer: number; x: number; y: number; origin: Point; moved: boolean } | null>(null);
   const button = useRef<HTMLButtonElement>(null), panel = useRef<HTMLElement>(null);
   const skipClick = useRef(false);
+  const panelPlacement=placeSudariPanel(view,{...point,width:w,height:h},occupied,settings?300:365);
   const menuWidth = Math.min(260, view.width - 16);
-  const proposedMenu = {
-    x: point.x >= menuWidth + 10 ? point.x - menuWidth - 10 : point.x + w + 10,
-    y: Math.max(8, Math.min(point.y - 72, view.height - 380)),
-  };
-  const menuPosition = placeSudari(view, { width: menuWidth, height: Math.min(365, view.height - 16) }, proposedMenu, obstacles) ?? proposedMenu;
-  const menuX = Math.max(8, Math.min(view.width - menuWidth - 8, menuPosition.x));
-  const menuY = Math.max(8, menuPosition.y);
   const bubblePosition = placeSudari(view, { width: menuWidth, height: 78 },
     { x: point.x + w / 2 - menuWidth / 2, y: point.y - 86 }, obstacles);
 
@@ -269,8 +263,8 @@ function ActiveSudari({ api, preferences, blocked, view, position, occupied, men
       role="status" style={{ left: bubblePosition.x, top: bubblePosition.y, width: menuWidth }}>
       <strong>수다리</strong><span>{notice.text}</span>
     </div>}
-    {(menu || settings) && <section ref={panel} data-palette-interactive className="sudari-panel" aria-label={settings ? '수다리 환경설정' : '수다리 클릭 메뉴'}
-      style={{ left: Math.max(8, menuX), top: menuY, width: menuWidth, maxHeight: Math.max(50, view.height - menuY - 8) }}>
+    {(menu || settings) && panelPlacement && <section ref={panel} data-palette-interactive className="sudari-panel" aria-label={settings ? '수다리 환경설정' : '수다리 클릭 메뉴'}
+      style={{ left: panelPlacement.x, top: panelPlacement.y, width: panelPlacement.width, maxHeight: panelPlacement.height }}>
       {menu ? <><header>SUDARI <span>수다리</span></header>{menuItems.map(([Icon, label, action]) =>
         <button type="button" key={label} onClick={action}><Icon size={16} aria-hidden="true"/>{label}</button>)}</> :
         <SudariControls preferences={preferences} save={save} close={close}/>}
@@ -284,8 +278,8 @@ function SudariControls({ preferences, save, close }: { preferences: SudariPrefe
   return <>
     <header>수다리 환경설정 <button type="button" onClick={close} aria-label="수다리 환경설정 닫기">×</button></header>
     <label><input type="checkbox" checked={preferences.enabled} onChange={e => save({ ...preferences, enabled: e.target.checked, hidden: false })}/> 수다리 사용</label>
-    <label>캐릭터 높이 <output>{height} DIP</output><input type="range" aria-label="캐릭터 높이" min="100" max="240" step="1" value={height} onChange={e => setHeight(Number(e.target.value))}/></label>
-    <button type="button" onClick={() => save({ ...preferences, height })}>높이 저장</button>
+    <label>캐릭터 크기 <output>기본의 {Math.round(height / 160 * 100)}%</output><input type="range" aria-label="캐릭터 높이" aria-valuetext={`기본 크기의 ${Math.round(height / 160 * 100)}퍼센트`} min="100" max="240" step="1" value={height} onChange={e => setHeight(Number(e.target.value))}/></label>
+    <button type="button" onClick={() => save({ ...preferences, height })}>크기 저장</button>
     <button type="button" onClick={() => save({ ...preferences, position: null })}>기본 위치로 복원</button>
     <strong>알림 잠시 끄기{paused ? ' · 일시 중지 중' : ''}</strong>
     <div className="sudari-pause">

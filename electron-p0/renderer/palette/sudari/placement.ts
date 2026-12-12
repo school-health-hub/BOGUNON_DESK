@@ -29,3 +29,30 @@ export function placeSudari(view: { width: number; height: number }, size: { wid
   }
   return best;
 }
+
+
+/** Keep popovers near the character; compact scrollable alternatives protect occupied work areas. */
+export function placeSudariPanel(view: {width:number;height:number}, character: Rect, occupied:readonly Rect[], preferredHeight=365): (Point&{width:number;height:number})|null {
+  const inset=8, area={width:view.width-inset*2,height:view.height-inset*2};
+  if(area.width<120||area.height<96)return null;
+  const char={...character,x:character.x-inset,y:character.y-inset};
+  const blocked=occupied.map(rect=>({...rect,x:rect.x-inset,y:rect.y-inset}));
+  let best:(Point&{width:number;height:number})|null=null,score=Infinity;
+  for(const width of [...new Set([260,220,184,168].map(w=>Math.min(w,area.width)))])
+   for(const height of [...new Set([preferredHeight,240,176,144].map(h=>Math.min(h,preferredHeight,area.height)))]) {
+    const anchors=[{x:char.x-width-10,y:char.y+char.height-height},{x:char.x+char.width+10,y:char.y+char.height-height},{x:char.x+(char.width-width)/2,y:char.y-height-10}];
+    for(const anchor of anchors){
+      const point=placeSudari(area,{width,height},anchor,[...blocked,char],8);
+      if(!point)continue;
+      const dx=Math.max(char.x-point.x-width,point.x-char.x-char.width,0);
+      const dy=Math.max(char.y-point.y-height,point.y-char.y-char.height,0);
+      const rank=dx*dx+dy*dy+(260-width)*4+(preferredHeight-height)*3;
+      if(rank<score){score=rank;best={x:point.x+inset,y:point.y+inset,width,height};}
+    }
+   }
+  if(best)return best;
+  // When the only free area contains the character, the popover may cover it, never the Dock/widgets.
+  const size={width:Math.min(168,area.width),height:Math.min(144,area.height)};
+  const fallback=placeSudari(area,size,char,blocked,8);
+  return fallback?{x:fallback.x+inset,y:fallback.y+inset,...size}:null;
+}

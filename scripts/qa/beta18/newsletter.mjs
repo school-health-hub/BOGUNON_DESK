@@ -23,25 +23,39 @@ await p.addInitScript(()=>{
  }}}};
  window.beta18Replacement=()=>image('a4',2);
 });
+const checks=[];
+async function capture(name){await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:out+'/'+name+'.png',fullPage:false});}
+async function checkWorkspace(){
+ const box=await p.locator('.finished-newsletter').boundingBox(),view=p.viewportSize();
+ if(!box||box.x<0||box.x+box.width>view.width+1||box.y+box.height>view.height+2)throw Error('Finished workspace exceeds viewport '+JSON.stringify({box,view}));
+ const overflow=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);if(overflow)throw Error('Horizontal page overflow');
+ for(const name of ['프로젝트 저장','A4 PNG 출력','카드뉴스 PDF 출력']){
+  const b=await p.getByRole('button',{name,exact:true}).boundingBox();if(!b||b.y+b.height>view.height+1)throw Error('Action outside viewport '+name);
+ }
+ const ratio=await p.getByAltText('A4 보건소식지 현재 원본').evaluate(img=>({fit:getComputedStyle(img).objectFit,natural:img.naturalWidth/img.naturalHeight}));if(ratio.fit!=='contain'||Math.abs(ratio.natural-565/800)>.001)throw Error('Original image ratio changed');
+ checks.push({viewport:view,workspace:box,outputAccessible:true,originalFit:ratio.fit});
+}
 try{
- await p.goto('http://127.0.0.1:5182/scripts/qa/beta18/');await p.evaluate(()=>document.fonts.ready);
- const snap=async name=>{await p.screenshot({path:out+'/'+name+'.png',fullPage:true});};
- await snap('04-newsletter-choice');
- await p.getByRole('button',{name:'AI 완성 이미지로 제작',exact:true}).click();
- await p.getByLabel('저장한 완성 이미지 프로젝트').selectOption('finished-00000000-0000-4000-8000-000000000000');
- await p.getByRole('button',{name:'프로젝트 불러오기',exact:true}).click();await p.locator('.finished-page-grid img').first().waitFor();
- await snap('05-finished-eight-pages');
- const replacement=await p.evaluate(()=>window.beta18Replacement());
- await p.getByLabel('완성 이미지 PNG 선택').setInputFiles({name:'synthetic-a4-replacement.png',mimeType:'image/png',buffer:Buffer.from(replacement,'base64')});
- await p.getByRole('checkbox').check();await p.getByRole('button',{name:'확인한 페이지 등록·저장',exact:true}).click();
- await expect(p.getByRole('status')).toContainText('새 버전');
- await p.getByLabel('비교할 이전 버전').selectOption('1');await p.getByAltText('A4 보건소식지 이전 원본').waitFor();
- await snap('06-replacement-comparison');
- await p.getByRole('button',{name:'현재 페이지 승인',exact:true}).click();await expect(p.getByRole('status')).toContainText('승인 상태');
- await p.getByRole('button',{name:'A4 PNG 출력',exact:true}).click();await expect(p.getByRole('status')).toContainText('출력 파일을 저장');
- await snap('07-approved-output');
- await p.getByRole('button',{name:'템플릿에서 직접 편집',exact:true}).click();await p.getByRole('button',{name:'새 소식지 작성',exact:true}).click();await p.getByRole('button',{name:'새 소식지 만들기',exact:true}).click();await p.getByRole('heading',{name:'출력 전 확인',exact:true}).waitFor();
- await snap('08-existing-scene');
+ for(const width of [1280,900]){
+  await p.setViewportSize({width,height:width===900?680:800});
+  await p.goto('http://127.0.0.1:5182/scripts/qa/beta18/');await p.getByRole('heading',{name:'어떤 방식으로 제작할까요?'}).waitFor();
+  await capture('N01-method-cards-'+width);
+  await p.getByRole('button',{name:'AI 완성 이미지로 제작',exact:true}).click();
+  await p.getByLabel('저장한 완성 이미지 프로젝트').selectOption('finished-00000000-0000-4000-8000-000000000000');
+  await p.getByRole('button',{name:'프로젝트 불러오기',exact:true}).click();await p.locator('.finished-page-grid img').first().waitFor();
+  await checkWorkspace();await capture('N02-compact-manager-'+width);
+  await expect(p.getByRole('button',{name:'A4 PNG 출력',exact:true})).toBeDisabled();
+  const replacement=await p.evaluate(()=>window.beta18Replacement());
+  await p.getByLabel('완성 이미지 PNG 선택').setInputFiles({name:'synthetic-a4-replacement.png',mimeType:'image/png',buffer:Buffer.from(replacement,'base64')});
+  await expect(p.getByRole('button',{name:'템플릿에서 직접 편집',exact:true})).toBeDisabled();
+  await p.getByRole('checkbox').check();await p.getByRole('button',{name:'확인한 페이지 등록·저장',exact:true}).click();await expect(p.getByRole('status')).toContainText('새 버전');
+  await p.getByLabel('비교할 이전 버전').selectOption('1');await p.getByAltText('A4 보건소식지 이전 원본').waitFor();await checkWorkspace();await capture('N03-version-comparison-'+width);
+  await p.getByRole('button',{name:'원본 크게 보기',exact:true}).click();await p.getByAltText('완성 이미지 원본 확대').waitFor();
+  await p.getByRole('button',{name:'A4 보건소식지 원본 확인 닫기',exact:true}).click();
+  await p.getByRole('button',{name:'현재 페이지 승인',exact:true}).click();await expect(p.getByRole('status')).toContainText('승인 상태');
+  await p.getByRole('button',{name:'A4 PNG 출력',exact:true}).click();await expect(p.getByRole('status')).toContainText('출력 파일을 저장');
+  await checkWorkspace();await capture('N04-approval-output-'+width);
+ }
  if(errors.length)throw Error(JSON.stringify(errors));
- await writeFile(out+'/RENDERER.json',JSON.stringify({source:process.env.GITHUB_SHA,scope:'Integrated product React components; Chrome on Windows runner; synthetic preload and in-memory sample images. NOT native Electron/Windows picker/AI/server/export-file verification.',checks:['SUDARI notice/menu/preferences','Finished workflow chooser/eight-page view','Replacement/comparison/approval/output UI','Existing Scene editor access'],pageErrors:errors},null,2));
+ await writeFile(out+'/RENDERER.json',JSON.stringify({source:process.env.GITHUB_SHA,scope:'Changed product React UI; Windows runner Chrome; synthetic preload, images and output response. Native picker/AI/Electron/real output NOT RUN.',checks,pageErrors:errors},null,2));
 }finally{await browser.close();}
