@@ -73,7 +73,10 @@ async function expectPose(page, pose) {
   await page.locator('.sudari-character img').evaluate(image => image.decode());
 }
 try {
- const p=await start([{...task,priority:'high',dueDate:day}],{skipGreeting:true});
+ const disabled=await start([],{disabled:true});
+ assert.equal(await disabled.getByRole('button',{name:'수다리 메뉴',exact:true}).count(),0);
+ assert.equal(await disabled.locator('[data-widget-type]').count(),4);await disabled.close();
+ const p=await start([{...task,priority:'high',dueDate:day}],{});
  await expectPose(p,'urgent');await capture(p,'01-integrated-palette-sudari');
  await p.getByRole('button',{name:'수다리 메뉴',exact:true}).click();await capture(p,'02-sudari-menu');
  await p.getByRole('button',{name:'환경설정',exact:true}).click();await capture(p,'03-sudari-preferences');

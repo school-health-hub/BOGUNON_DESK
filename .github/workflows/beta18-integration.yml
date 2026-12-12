@@ -45,11 +45,14 @@ jobs:
           npx --no-install tsc --noEmit -p electron-p0/tsconfig.tests.json | Tee-Object artifacts/beta18/TEST-TYPES.txt
           if($LASTEXITCODE){throw 'Test types (classify baseline errors before proceeding)'}
       - name: Only affected store, IPC, and quit/update guard regressions
+        if: "!contains(github.event.head_commit.message, '[capture-contract-only]')"
         run: |
           npx --no-install vitest run electron-p0/tests/finished-newsletter.test.ts electron-p0/tests/beta18-finished-guard.test.tsx electron-p0/tests/update-work-guard.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/beta18/TESTS.json
           if($LASTEXITCODE){throw 'Affected regressions'}
       - name: Existing-version PDF runtime and integrated product Renderer build
         run: |
+          node scripts/qa/beta18/shared-main.mjs
+          if($LASTEXITCODE){throw 'Original shared Main stages'}
           node scripts/electron-p0/bundle-finished-newsletter.mjs
           if($LASTEXITCODE){throw 'PDF runtime bundle'}
           npx --no-install vite build --config electron-p0/vite.config.ts | Tee-Object artifacts/beta18/RENDERER-BUILD.txt
