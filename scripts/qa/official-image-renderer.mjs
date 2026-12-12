@@ -15,7 +15,7 @@ const server=createServer(async(req,res)=>{try{const pathname=decodeURIComponent
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({channel:'chrome',headless:true});
 
-const sourcePage=await browser.newPage({viewport:{width:650,height:420}});await sourcePage.setContent('<main style="font:22px Arial;background:white;padding:24px"><h2>합성 공문 · 업무 처리 안내</h2><p>시행 기관: 합성 교육청</p><p>자료 제출 2026-12-18</p><p>회의 참석 12월 20일</p><p>SYNTHETIC NOTICE Submit report 2026-12-18</p><p>개인정보 없음 · QA 전용</p></main>');const sourceBytes=await sourcePage.screenshot();await writeFile(join(out,'SYNTHETIC-OCR-INPUT.png'),sourceBytes);const sourceImage='data:image/png;base64,'+sourceBytes.toString('base64');await sourcePage.close();
+const sourcePage=await browser.newPage({viewport:{width:650,height:420}});await sourcePage.setContent('<main style="font:18px Arial;background:white;padding:20px"><h2>합성 공문 · 업무 처리 안내</h2><p>시행 기관: 합성 교육청</p><p>대상: 보건교사</p><p>자료 제출 2026-12-18</p><p>회의 참석 12월 20일</p><p>SYNTHETIC NOTICE Submit report 2026-12-18</p><p>개인정보 없음 · QA 전용</p></main>');const sourceBytes=await sourcePage.screenshot();await writeFile(join(out,'SYNTHETIC-OCR-INPUT.png'),sourceBytes);const sourceImage='data:image/png;base64,'+sourceBytes.toString('base64');await sourcePage.close();
 const result={classification:'ACTUAL BUILT PRODUCT REACT RENDERER / SYNTHETIC PRELOAD / CLOUD CHROME — NOT WINDOWS ELECTRON',source:process.env.MRC_SOURCE,baseline:process.env.QA_PHASE==='before',checks:[],runtimeErrors:[],files:[],windowsNative:'NOT RUN',serverAuth:'NOT RUN'};
 if(process.env.MRC_REUSE_RESULT){const previous=JSON.parse(await readFile(join(out,'RESULT.json'),'utf8'));result.checks=previous.checks.map(c=>({...c,evidenceSource:c.evidenceSource??previous.source,inherited:true}));result.files=[...previous.files];result.reusedFrom={source:previous.source,controller:'5c917c082bf3a87febbf1e777bc87e6e3aff5758',reason:'FINAL VISUAL POLISH: only named module headers and working states recaptured; approved desktop/settings/Dock retained'};}
 const contexts=[];let activePage;
@@ -72,7 +72,7 @@ async function open(width,height,state='populated',palette=false){
  school:{load:()=>ok({document:{version:1,revision:1,school:{officeCode:'B10',officeName:'서울특별시교육청',schoolCode:'1000001',schoolName:'합성 보건학교'}},recovered:false,bogunon:'unavailable'}),cancel:()=>ok(null),search:fail},account,
  workFolders:{load:()=>ok({revision:1,recovered:false,favorites:f.state==='empty'?[]:[{id:uuid(501),name:'합성 업무 자료',path:'[QA 외부 폴더]'}]}),pick:()=>ok(null),open:fail},
  inventory:{load:()=>ok({document:{version:1,updatedAt:stamp,items:f.state==='empty'?[]:[{itemId:uuid(601),name:'합성 응급처치 키트',baseUnit:'개',recommendedStock:10}],lots:f.state==='empty'?[]:[{lotId:uuid(602),itemId:uuid(601),balance:6,expirationDate:'2027-12-31',status:'usable'}],movements:[]},recovered:false}),save:fail},
- officialImages:{pick:()=>ok({token:'official-synthetic',sources:[{id:'p1',order:1,name:'synthetic.png',width:650,height:420,thumbnail:f.image,sha256:'synthetic',warning:null}]}),paste:()=>work.officialImages.pick(),prepare:async input=>{const image=new Image();image.src=f.image;await image.decode();const canvas=document.createElement('canvas');canvas.width=650;canvas.height=420;const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);ctx.fillStyle='black';for(const b of input.pages[0].boxes)ctx.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);return ok({revision:'masked-fixture',pages:[{id:'p1',dataUrl:canvas.toDataURL(),sha256:'synthetic-masked'}]});},analyze:()=>ok({revision:'masked-fixture',text:'제목: 합성 공문\n시행 기관: 합성 교육청\n대상: 보건교사\n자료 제출 2026-12-18\n회의 참석 12월 20일'}),cancel:()=>ok(null),clear:()=>ok(null)},
+ officialImages:{pick:()=>ok({token:'official-synthetic',sources:[{id:'p1',order:1,name:'synthetic.png',width:650,height:420,thumbnail:f.image,sha256:'synthetic',warning:null}]}),paste:()=>work.officialImages.pick(),prepare:async input=>{window.__officialMaskRequest=input;const image=new Image();image.src=f.image;await image.decode();const canvas=document.createElement('canvas');canvas.width=650;canvas.height=420;const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);ctx.fillStyle='black';for(const b of input.pages[0].boxes)ctx.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);return ok({revision:'masked-fixture',pages:[{id:'p1',dataUrl:canvas.toDataURL(),sha256:'synthetic-masked'}]});},analyze:()=>ok({revision:'masked-fixture',text:'제목: 합성 공문\n시행 기관: 합성 교육청\n대상: 보건교사\n자료 제출 2026-12-18\n회의 참석 12월 20일'}),cancel:()=>ok(null),clear:()=>ok(null)},
  officialDocument:{pick:()=>ok(null),cancel:()=>ok(null),save:fail},
  ai:{status:()=>ok({connected:false,provider:null,model:null,models:[],textModel:null,imageModel:null,textModels:[],imageModels:[],stored:false,secureStorage:true,busy:false,chatGptSupported:true}),cancel:()=>ok(null)},
  chatgpt:{status:()=>ok({supported:true,phase:'ready',identity:null,models:[{id:'synthetic-text-model'}],model:'synthetic-text-model',busy:false,planUsageEnabled:true,notice:'합성 AI 응답, 실호출 아님'}),generate:input=>{call('synthetic-ai-text');if(input.prompt.includes('data:image'))throw Error('Image must not be sent');return ok({text:JSON.stringify({title:'합성 공문',issuer:'합성 교육청',target:'보건교사',summary:'자료 제출과 회의 참석',checks:'회의 연도 확인',tasks:[{title:'합성 자료 제출',deadline:'2026-12-18',evidence:'자료 제출 2026-12-18',destination:'업무 담당',method:'전자문서',uncertain:''},{title:'합성 회의 참석',deadline:'12월 20일',evidence:'회의 참석 12월 20일',destination:'',method:'',uncertain:'연도 확인 필요'}]})});},cancel:()=>ok(null)},
@@ -201,7 +201,11 @@ try{
   await p.getByText('이미지 1 · 650 × 420',{exact:true}).waitFor();
   await p.getByLabel('이미지 1 가림 x',{exact:true}).fill('0');await p.getByLabel('이미지 1 가림 y',{exact:true}).fill('80');await p.getByLabel('이미지 1 가림 w',{exact:true}).fill('30');await p.getByLabel('이미지 1 가림 h',{exact:true}).fill('10');
   await images.getByRole('button',{name:'가림 추가',exact:true}).click();
-  await p.getByRole('button',{name:'가림 적용본 확인',exact:true}).click();await p.getByAltText('가림 적용본 1').waitFor();
+  const svg=images.getByRole('img',{name:'이미지 1 개인정보 가림',exact:true});await svg.scrollIntoViewIfNeeded();
+  const points=await svg.evaluate(el=>{const m=el.getScreenCTM();return [[400,320],[620,370]].map(([x,y])=>{const p=new DOMPoint(x,y).matrixTransform(m);return {x:p.x,y:p.y};});});
+  await p.mouse.move(points[0].x,points[0].y);await p.mouse.down();await p.mouse.move(points[1].x,points[1].y);await p.mouse.up();
+  await p.getByRole('button',{name:'가림 적용본 확인',exact:true}).click();
+  const drawn=await p.evaluate(()=>window.__officialMaskRequest.pages[0].boxes.at(-1));[400,320,620,370].forEach((n,i)=>expect(Math.abs(drawn[i]-n)).toBeLessThanOrEqual(1));await p.getByAltText('가림 적용본 1').waitFor();
   await p.getByAltText('가림 적용본 1').scrollIntoViewIfNeeded();await shot(p,'02-input-masked-'+width,{width,height,state:'masked derived image'});
   await p.getByRole('checkbox',{name:'가림 적용본과 순서를 확인했습니다',exact:true}).check();
   await p.getByRole('button',{name:'확인한 이미지 로컬 OCR',exact:true}).click();
@@ -210,7 +214,7 @@ try{
   await p.getByRole('button',{name:'전송 전 내용 검토',exact:true}).click();
   const consent=p.getByRole('dialog',{name:'공문 AI 전송 확인',exact:true});await consent.waitFor();await shot(p,'03-outbound-text-review-'+width,{width,height,state:'text-only consent'});
   await consent.getByRole('button',{name:'확인 후 전송',exact:true}).click();await p.getByText('요약 결과 · 교사 검토용',{exact:true}).waitFor();
-  await p.getByLabel('검토·수정할 제안',{exact:true}).scrollIntoViewIfNeeded();await shot(p,'04-analysis-'+width,{width,height,state:'synthetic AI structured result'});
+  await p.getByLabel('공문 이미지 분석 결과',{exact:true}).scrollIntoViewIfNeeded();await shot(p,'04-analysis-'+width,{width,height,state:'synthetic AI structured result'});
   await p.getByRole('button',{name:'요약 업무 후보 검토',exact:true}).click();
   const review=p.getByRole('region',{name:'요약 업무 검토',exact:true});await review.scrollIntoViewIfNeeded();
   const fields=review.locator('fieldset');await expect(fields).toHaveCount(2);
@@ -219,6 +223,7 @@ try{
   await fields.nth(0).getByLabel('이 업무를 검토하고 선택',{exact:true}).check();
   await fields.nth(0).getByLabel('업무 제목',{exact:true}).fill('합성 검수 자료 제출');
   await shot(p,'05-task-review-'+width,{width,height,state:'separate dates and explicit selection'});
+  await fields.nth(1).scrollIntoViewIfNeeded();await shot(p,'05b-uncertain-date-'+width,{width,height,state:'missing year left blank'});
   await review.getByRole('button',{name:'선택 업무 저장 확인',exact:true}).click();
   const save=p.getByRole('dialog',{name:'업무 후보 등록',exact:true});await save.getByRole('button',{name:'등록',exact:true}).click();
   await p.getByText('선택 업무를 로컬에 저장했습니다. Dashboard에 반영됐습니다. 서버 동기화는 수행하지 않았습니다.',{exact:true}).waitFor();

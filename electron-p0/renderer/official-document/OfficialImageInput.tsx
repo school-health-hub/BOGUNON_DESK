@@ -40,7 +40,7 @@ export function OfficialImageInput({onText,onInvalidate,onPending,locked:blocked
  const cancel=()=>{epoch.current++;void api?.cancel();setNotice('처리를 취소했습니다. 원문과 선택 이미지를 유지합니다.');};
  const draw=(id:string,e:React.PointerEvent<SVGSVGElement>,finish:boolean)=>{
   const source=selection?.sources.find(s=>s.id===id);if(!source||busy||blocked)return;
-  const rect=e.currentTarget.getBoundingClientRect(),x=Math.max(0,Math.min(source.width,Math.round((e.clientX-rect.x)/rect.width*source.width))),y=Math.max(0,Math.min(source.height,Math.round((e.clientY-rect.y)/rect.height*source.height)));
+  const matrix=e.currentTarget.getScreenCTM();if(!matrix)return;const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse()),x=Math.max(0,Math.min(source.width,Math.round(point.x))),y=Math.max(0,Math.min(source.height,Math.round(point.y)));
   if(!finish){drag.current={id,x,y};e.currentTarget.setPointerCapture(e.pointerId);return;}
   const start=drag.current;drag.current=null;if(!start||start.id!==id)return;
   const box:ImageBox=[Math.min(x,start.x),Math.min(y,start.y),Math.max(x,start.x),Math.max(y,start.y)];
@@ -48,7 +48,7 @@ export function OfficialImageInput({onText,onInvalidate,onPending,locked:blocked
  };
  return <section className="od-image-input" tabIndex={0} aria-label="공문 캡처 이미지" onPaste={event=>{if([...event.clipboardData.items].some(i=>i.kind==='file'&&['image/png','image/jpeg'].includes(i.type))){event.preventDefault();void pick(true);}}}>
   <h2>공문 캡처 이미지</h2>{blocked&&<p>AI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.</p>}
-  <p>PNG/JPEG 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.</p>
+  <p>PNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.</p>
   <p>직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. 원본 이미지는 외부로 보내지 않습니다.</p>
   <div className="od-ai-actions"><button type="button" disabled={!api||busy||blocked} onClick={()=>void pick()}>공문 이미지 선택</button><button type="button" disabled={!api||busy} onClick={()=>void pick(true)}>클립보드 이미지 붙여넣기</button>
    {!!pages.length&&<button type="button" disabled={busy||blocked} onClick={async()=>{if(await confirm({title:'공문 이미지',message:'선택 이미지와 가림을 지울까요? 원문과 등록한 업무는 유지됩니다.',action:'이미지 정리'})){invalidate();void api?.clear();setSelection(null);setPages([]);}}}>이미지 정리</button>}
@@ -57,7 +57,7 @@ export function OfficialImageInput({onText,onInvalidate,onPending,locked:blocked
   <div className="od-image-pages">{pages.map((p,index)=>{const s=selection!.sources.find(s=>s.id===p.id)!;return <article key={p.id}>
    <strong>이미지 {index+1} · {s.width} × {s.height}</strong>
    <div className="od-ai-actions"><button disabled={busy||index===0} onClick={()=>{const next=[...pages];[next[index-1],next[index]]=[next[index],next[index-1]];change(next);}}>이미지 {index+1} 앞으로</button><button disabled={busy||index===pages.length-1} onClick={()=>{const next=[...pages];[next[index+1],next[index]]=[next[index],next[index+1]];change(next);}}>이미지 {index+1} 뒤로</button><button disabled={busy} onClick={()=>change(pages.filter(x=>x.id!==p.id))}>이미지 {index+1} 제거</button></div>
-   <svg aria-label={'이미지 '+(index+1)+' 개인정보 가림'} role="img" viewBox={'0 0 '+s.width+' '+s.height} onPointerDown={ev=>draw(p.id,ev,false)} onPointerUp={ev=>draw(p.id,ev,true)}>
+   <svg aria-label={'이미지 '+(index+1)+' 개인정보 가림'} role="img" viewBox={'0 0 '+s.width+' '+s.height} onPointerDown={ev=>draw(p.id,ev,false)} onPointerUp={ev=>draw(p.id,ev,true)} onPointerCancel={()=>{drag.current=null;}}>
     <image href={s.thumbnail} width={s.width} height={s.height}/>{p.boxes.map((b,i)=><rect key={i} x={b[0]} y={b[1]} width={b[2]-b[0]} height={b[3]-b[1]} fill="black"/>)}
    </svg>
    <p>가릴 영역을 드래그하거나 아래 비율을 입력하세요. 가림 후 실제 미리보기에서 다시 확인하세요.</p>

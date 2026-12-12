@@ -31,7 +31,7 @@ export function SummaryTaskReview({initial,onClose,onBusyChange}:{initial:readon
   finally{locked.current=false;if(live.current){setBusy(false);onBusyChange(false);}}
  };
  return <section aria-label="요약 업무 검토" className="od-task-review"><h3>요약에서 로컬 업무로 전달</h3>
-  <p>후보는 요약 문구를 로컬 규칙으로 정리한 것입니다. 원문과 대조해 항목별로 수정·선택하세요. 명확한 연월일만 마감에 채웁니다. 시간·기간 일정·서버 동기화·담당자·제출방법·붙임은 저장하지 않으며 원문과 요약에서 확인해야 합니다.</p>
+  <p>후보는 요약·분석 결과를 바탕으로 정리한 검토용 제안입니다. 원문과 대조해 항목별로 수정·선택하세요. 명확한 연월일만 마감에 채웁니다. 시간·기간 일정·서버 동기화·담당자·제출방법·붙임은 저장하지 않으며 원문과 요약에서 확인해야 합니다.</p>
   {rows.map((row,index)=>{const saved=data.document?.tasks.some(t=>t.id===row.id);return <fieldset key={row.id} disabled={busy||saved}><legend>업무 후보 {index+1}{saved?' · 이미 등록됨':''}</legend>
    <label><input type="checkbox" checked={row.selected} onChange={e=>change(row.id,{selected:e.target.checked})}/>이 업무를 검토하고 선택</label>
    {row.evidence&&<p>원문 근거: {row.evidence}</p>}{row.deadlineText&&<p>원문 기한: {row.deadlineText}</p>}{row.details&&<p>{row.details} · 이 정보는 원문/요약에서 확인하며 Task에는 추가 저장하지 않습니다.</p>}{row.uncertain&&<p role="note">{row.uncertain}</p>}
