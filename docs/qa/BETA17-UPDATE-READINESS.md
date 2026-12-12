@@ -1,5 +1,79 @@
 # BETA.17 UPDATE READINESS
 
+## 2026-12-12 동결 후보 및 업데이트 출시 준비 재확인
+
+이 절이 현재 상태이며 아래 내용은 과거 구현·검증 이력으로 보존한다.
+
+- 시각 동결 후보: **d860b0350a712abc88152c7b14e40ef909564583**. 출발 증거 HEAD: **d27535d9b69163c84587afb0f416bd8cd0f3fbfb**. 사용자 최종 시각 승인 전 확정 출시 Source로 취급하지 않는다.
+- 이번 패키징 준비 Source: **21fb635f935bc839cfe7ee2cd85c068bed624f2c**, 버전 **2.0.0-beta.17**. 화면/기능/저장 schema/계정/Google 설정은 동결 후보와 동일하다.
+- 확인된 출시 차단 결함 한 건만 수정: Main의 local-tasks.js가 runtime import하는 루트 task-links.js가 builder files whitelist에서 빠져 있었다. 기존 tsc 출력 구조를 유지하고 해당 파일만 포함했다. UI 재설계나 새로운 updater는 없다.
+- 변경 파일: electron-p0/builder.json, scripts/electron-p0/runtime-package.test.mjs, scripts/qa/beta17-update-release-preflight.mjs, .github/workflows/final-product-experience-checks.yml. 마지막 세 파일은 검사 전용이다.
+- **패키징 HOLD / 운영 자동 업데이트 HOLD**. 이번에는 installer/ASAR 생성·EXE 다운로드·키 사용·피드 변경을 수행하지 않는다.
+
+### 실제 출시 조건과 해결 방안
+
+|항목|현재 확인한 사실|필요한 다음 작업|
+|---|---|---|
+|Ed25519 키|beta.15 실제 서명 증거가 존재한다. “키 없음”으로 단정하지 않는다. 기존 signer는 보호된 Windows CurrentUser DPAPI 저장소 또는 BOGUNON_UPDATE_SIGN_KEY 입력을 지원하며 내장 public-key pin과 일치해야 한다.|원래 승인된 서명 머신/키 관리자가 현재 복호화 가능·pin 일치를 비밀값 없는 결과로 확인. 새 키 임의 생성·키 교체·DPAPI blob의 runner 복사는 금지.|
+|CI 승인 경로|추적 중인 workflow에는 Electron manifest signer 호출이나 해당 Secret binding이 없다. GitHub Secret 등록 존재·환경 승인 권한은 현재 connector에서 확인할 수 없으므로 NOT VERIFIED.|관리자가 승인한 protected job/환경에 기존 키 사용 경로를 연결하고 승인 주체·접근 범위 확정. 개인키/Secret 값을 채팅으로 제출하지 않는다.|
+|다른 서명 workflow|기존 main 전용 Tauri release workflow의 TAURI_SIGNING_PRIVATE_KEY는 별개 계약이다.|Electron 키로 오인하거나 main 보호를 우회하여 실행하지 않는다.|
+|Authenticode|builder signExecutable=false, feed에 publisherSubject pin 없음. Ed25519 manifest는 배포 metadata 무결성이며 Windows 게시자 신뢰를 대신하지 않는다. 현재 schema2는 pin이 없으면 미서명 EXE도 검증 경로를 통과할 수 있다.|일반 사용자 자동 송출 전에 승인된 신뢰 가능한 게시자 서명과 검증 정책 확정이 필요하다. QA 자체 서명을 정식 서명으로 대체하지 않는다. 유료 서비스 신청은 하지 않았다.|
+|NSIS 이전 호환성|appId kr.sungandi.schoolhealthdesk.electronp0, 사용자별 설치·승격 없음·설치경로 변경 UI 없음·제거 시 appData 삭제 false 유지.|격리 Windows에서 기존 설치 등록 경로를 실측하고 동일 경로 업그레이드를 확인한다. QA profile만 분리해도 설치 등록 충돌까지 격리되지는 않는다.|
+|공개 beta / Preview|현재 저장소와 beta feed는 공개이며 beta는 비공개 접근 제어가 아니다.|비공개 Preview는 승인 계정 기반 broker와 단기 다운로드 권한 등 별도 승인 설계가 필요하다. 공용 PAT/관리자 키 내장은 금지. 그 전 암호화 QA Artifact는 예외적 검수 수단으로만 유지.|
+|현재 공개 후보|v2.0.0-beta.15 공개 immutable prerelease, desktop-v2.0.0-beta.16은 Draft. 공개 beta.17 없음.|기존 Draft/태그/latest를 보존. beta.17도 prerelease이므로 stable 채널로 명칭만 바꾸지 않는다.|
+|패키징 workflow|기존 승인 OAuth QA job의 Source/version gate는 과거 beta.16에 고정되어 있다.|패키징 승인 뒤 새 Source/beta.17을 허용하는 좁은 opt-in gate만 보완. 기존 native helper·OAuth secret 변환·암호화 경로 재사용. 무수정 실행 가능하다고 보고하지 않는다.|
+
+키 실값, 인증 토큰, Vault 및 사용자 자료는 이 검사에서 읽지 않았다. 현재 Authenticode 조건이 미확정이므로 서명 manifest만으로 일반 자동 업데이트 출시 가능 판정을 내리지 않는다.
+
+### 재사용되는 updater 및 보호 범위
+
+기존 update-service / update-contract / update-installer / update-signature를 유지한다. numeric prerelease 비교로 beta.17 > beta.16을 판단한다. 공개 catalog는 non-Draft·immutable release, 정확한 NSIS asset와 bogunon-update.json을 요구한다. HTTPS/redirect 제한, channel·버전·만료·발행 시각·Ed25519·파일 크기·SHA-256·재생 방지 watermark를 검증한다. 동일 버전 수동 교체는 상위 버전 업데이트가 아니다.
+
+다운로드는 partial 파일을 거쳐 검증하며 취소 시 해당 임시 파일을 정리한다. 설치 승인 전후 파일을 다시 검증한다. Main 종료 보호와 UpdateWorkGuard는 공문/이미지 입력·검토·미등록 후보, 구매, 생기부, 물품, Finance, 제작소의 기존 미저장/처리 상태를 활용한다. Renderer 준비 실패·응답 지연도 fail closed이다. 사용자가 기존 저장·내보내기 또는 명시적 편집 취소를 해야 재시도할 수 있다. 세션 자료가 자동 저장·복원된다고 안내하지 않는다. 기존 집중 15 PASS 및 후속 공문 guard 증거를 재사용하며 전체 검사를 반복하지 않는다.
+
+bootstrap은 부모 종료 후 대기·파일 검증·NSIS 적용·설치 버전 확인·재실행을 수행한다. 실패 시 기존 실행 파일이 여전히 이전 버전으로 남아 있으면 재실행할 수 있지만 **부분 설치 손상을 되돌리는 완전 binary rollback이나 사용자 DB rollback은 구현되어 있지 않다**. 승인된 복구 설치본과 사전 백업이 필요하며 downgrade watermark를 임의 우회하지 않는다.
+
+### Portable → 최초 1회 NSIS 전환
+
+Portable 여부는 updater 지원을 차단하는 조건이며 Portable 옆 폴더를 자동 userData로 사용하는 계약이 아니다. 일반 기본 userData는 %APPDATA%/BOGUNON-DESK-ELECTRON-P0이다. 동일 Windows 사용자·동일 기본 profile이면 NSIS 전환은 통상 데이터 복사 없이 같은 profile을 사용한다. 실제 현재 profile을 확인하지 않고 보존 성공을 선언하지 않는다.
+
+후속 로컬 Codex/격리 QA 담당자는 읽기 전용으로 현재 appData/userData/sessionData, Windows 사용자, TEST_RUN 및 승인 QA wrapper를 식별한다. 정상 종료와 승인된 비공개 백업 후 NSIS를 한 번 설치하고 동일 profile을 사용한다. 기존 F: QA root가 따로 있다면 일반 운영 profile로 자동 이전하지 않는다. 계정 Vault/token 복사·초기화 금지. 같은 Windows 사용자/머신에서도 실제 복원을 확인하고, 새 PC/사용자는 재인증을 전제로 한다.
+
+전체 일반판 암호화 백업 UI는 후속 #35이며 현재 전 모듈 백업을 보장한다고 안내하지 않는다. 구매 영구 초안 #36, 제작소 이미지 재연결 #37도 별도 트랙이다.
+
+중요: installer bootstrap 재실행 환경은 allowlist로 제한되며 임의 QA 환경변수를 전달하지 않는다. 따라서 실제 자동 재실행/profile 보존 시험은 **별도 disposable Windows VM의 기본 profile에 합성 데이터만 넣어** 수행한다. 현재 사용자 QA wrapper를 일반 실행으로 대체하거나 allowlist를 임의 확대하지 않는다. Portable은 검수/복구용, 앱 내 installer 업데이트는 NSIS 설치판을 기준으로 운영한다.
+
+### 다음 한 번의 통합 후보와 실제 Windows 검증
+
+사전 조건: 최종 시각 승인·위 준비 Source 동결, 기존 키 승인 경로 확인, QA/일반 게시자 신뢰 정책 확정, 후보 생성 승인. 현재 어느 것도 포장된 출시 승인으로 간주하지 않는다.
+
+1. 기존 beta.16 NSIS의 Source/해시 증거를 확보한다. 없으면 적법한 beta.15 설치본 사용 여부를 별도 명시하고 beta.16→17 PASS라고 쓰지 않는다.
+2. 생산 계정·설치 등록·개인 자료가 없는 격리 Windows x64에 기존 설치본을 설치한다. 일정·할 일·메모·학교 정보·위젯 배치의 합성 기준값과 profile/설치 경로를 기록한다.
+3. 승인 후 최종 beta.17 NSIS 한 세트만 생성한다. Source 내장, appId, OAuth/업무 구성, 해시·서명·암호화 Artifact를 확인한다. Portable은 검수/복구용이다.
+4. 운영 feed를 사용하지 않는 승인된 격리 feed/서명 fixture에서 beta.16→17 감지·변경 내역·사용자 승인·다운로드 진행률·manifest/파일 검증을 확인한다. beta.16 내장 trust/config가 test key/feed를 허용하지 않으면 인증을 우회하지 말고 해당 end-to-end 항목을 NOT RUN으로 남긴다.
+5. 미저장 각 모듈과 이미지 검토/후보에서 설치가 차단되는지 확인하고 기존 저장/취소 후 NSIS 적용·재실행·기준값 보존을 확인한다.
+6. 계정 복원·Windows 보안 저장소는 기존 승인 계정에서 사용자 직접 인증이 필요한 범위만 수행한다. 현재 실제 오류 원인은 Windows 진단 전 미확정이다.
+7. 중단/손상 EXE/잘못된 서명/만료 manifest를 격리 fixture로 확인한다. installer 실패 시 기존 profile과 입력 보호, 지원되는 기존 실행본 복귀 범위를 관찰한다. 손상된 NSIS를 운영 profile에 적용하지 않는다.
+8. 실제 native 창·파일 대화상자·OS DPI·다중 모니터도 실행 환경별 결과로 구분한다. 증거 없이 PASS를 부여하지 않는다.
+
+현재 **beta.16→17 실제 설치·자동 재실행·데이터/계정 보존·Windows DPAPI 원인·실제 실패 복구 모두 NOT RUN**. 과거 Cloud 합성 15 PASS와 공개 beta.15 검증은 이 실제 결과를 대신하지 않는다.
+
+학교 PC 명령 실행은 요청하지 않는다. 로컬 인계가 필요하면 기존 Guardian 기준과 현재 승인 wrapper를 지키는 로컬 Codex 작업으로만 제공한다. 수다리 [DESK]16, 홈페이지 [DESK]14, SIGNAGE·제작소의 독립 트랙은 변경하지 않는다.
+
+### 이번 실행 결과
+
+[Windows Actions 48951157304](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/48951157304): **SUCCESS**. 새 파일 선택 회귀 1 PASS; 기존 ASAR/전체 제품 검사는 이름 필터로 실행하지 않았다. 원래 의존성 npm ci 및 diff 검사 성공. 제품 build/installer 생성 없음.
+
+기존 실제 updater로 공개 feed를 GET 조회하여 beta.14 기준 beta.15 available, 기존 Ed25519 pin·만료·catalog 검증 통과를 확인했다. beta.17 > beta.16 비교도 true. 이것은 역사적 공개 manifest의 현재 검증이며 현재 개인키 접근 가능성이나 beta.16→17 설치 PASS가 아니다.
+
+[검사 Artifact](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/48951157304/artifacts/16607176389): 848 bytes, SHA-256 `5e3bba5b724664803bee4934f7b0cec5efc4a5becc69de7cc5347219d5c2e2a0`, 만료 **2027-01-11 08:15:06 UTC / 17:15:06 KST**. 검사 JSON/로그만 포함하며 설치본·키·사용자 자료는 없다.
+
+이 보고서 커밋의 부모가 위 준비 Source다. 이후 문서만 추가하며 제품 파일 동일성을 유지한다. 원격 최종 HEAD는 이 문서가 포함된 GitHub commit/ref에서 확인할 수 있다.
+
+---
+
+## 보존: 이전 업데이트 준비 이력
+
 2026-12-12 KST. 기존 브랜치 `codex/final-product-experience-fixes`.
 디자인 승인 Source `d957ba81a18e32f97ac74c879fd230b441b2827e`/이전 증거 `2c1f46e7146656c53f04ce876e021a1935133e4e` 보존.
 새 제품 Source: **53d61a6b1b3880d224bf409c672ef9ced3c24626**. Electron 제품 버전 **2.0.0-beta.17**.
