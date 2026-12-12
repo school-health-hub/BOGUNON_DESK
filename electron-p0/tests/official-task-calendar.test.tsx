@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {afterEach,expect,it,vi} from 'vitest';
-import {render,screen,fireEvent,cleanup} from '@testing-library/react';
+import {render,screen,fireEvent,cleanup,waitFor} from '@testing-library/react';
 import {mkdtemp,rm,readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -10,6 +10,8 @@ import {validateLocalTasks,type LocalTask,type LocalTaskDocument} from '../local
 import {makeTaskLink,taskLinkKey} from '../task-links';
 import {localTaskWorkspace} from '../renderer/local-tasks/selectors';
 import {writeTaskCalendar,syncTaskCalendars} from '../renderer/local-tasks/taskCalendarSync';
+import {LocalWorkspaceProvider,useLocalWorkspace} from '../renderer/local-tasks/LocalWorkspaceProvider';
+import {LocalTasksPanel} from '../renderer/local-tasks/LocalTasksPanel';
 import {CalendarWidget} from '../../src/widgets/CalendarWidget';
 const qa=vi.hoisted(()=>({state:null as any,complete:vi.fn(),capture:vi.fn(),detail:vi.fn(),event:vi.fn(),notice:vi.fn()}));
 vi.mock('../../src/workspace-data/WorkspaceDataContext',()=>({useWorkspaceData:()=>({state:qa.state,pendingTaskId:null,taskMutationError:null,setTaskCompleted:qa.complete})}));
@@ -83,4 +85,16 @@ it('uses only the approved BOGUNON owner/session and the original insert/idempot
  const row={id,user_id:link.target.accountId,title:link.title,area:'healthWork',start_date:link.date,end_date:link.date,is_all_day:true,start_time:null,end_time:null,location:'',description:link.description,memo:null,updated_at:'2026-12-14T00:00:00Z',recurrence_frequency:null,recurrence_source_id:null,project_id:null,practical_schedule_id:null,event_type:null};
  const write=vi.fn(async(_command:unknown)=>({ok:true,data:row}));vi.stubGlobal('electronBogunonCalendar',{status:async()=>({ok:true,data:{configured:true,status:'signedIn',identity:{accountId:link.target.accountId,epoch:4}}}),write,onData:()=>()=>{}});
  expect(await writeTaskCalendar(link)).toBe(id);expect(write).toHaveBeenCalledWith(expect.objectContaining({action:'insert',requestId:id,accountId:link.target.accountId,epoch:4}));vi.unstubAllGlobals();
+});
+
+it('keeps task detail completion live and cannot revert a background completion when saving edited submission content',async()=>{
+ let current=doc([task({details:{destination:'합성 부서',method:'자료집계',materials:'합성 통계',content:'확인',evidence:'합성 근거',urgent:false}})]);
+ vi.stubGlobal('electronWork',{tasks:{load:async()=>({ok:true,data:{document:current,recovered:false}}),save:async(next:LocalTaskDocument,revision:number)=>{expect(revision).toBe(current.revision);current={...next,revision:revision+1};return {ok:true,data:{document:current,recovered:false}};}}});
+ function Outside(){const data=useLocalWorkspace();return <button onClick={()=>void data.setTaskCompleted(id,true)}>다른 위젯에서 완료</button>;}
+ render(<LocalWorkspaceProvider><LocalTasksPanel request={{key:'qa',id}} onClose={vi.fn()}/><Outside/></LocalWorkspaceProvider>);
+ const title=await screen.findByLabelText('로컬 업무 제목');fireEvent.change(title,{target:{value:'교사가 수정한 합성 제목'}});
+ fireEvent.click(screen.getByRole('button',{name:'다른 위젯에서 완료',exact:true}));
+ await waitFor(()=>expect((screen.getByLabelText('완료',{exact:true}) as HTMLInputElement).checked).toBe(true));
+ fireEvent.click(screen.getByRole('button',{name:'할 일 저장',exact:true}));
+ await waitFor(()=>expect(current.tasks[0].title).toBe('교사가 수정한 합성 제목'));expect(current.tasks[0].completed).toBe(true);expect(current.tasks[0].completedOn).toBe('2026-12-14');vi.unstubAllGlobals();
 });
