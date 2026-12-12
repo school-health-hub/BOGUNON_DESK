@@ -45,3 +45,24 @@ describe("September A4 review composition", () => {
     if (card !== undefined) expect(validateNewsletterScene({ projectId: doc.projectId, projectRevision: 1, designRevision: design.designRevision, pages: [buildCardScene(card)] })).toEqual([])
   })
 })
+
+it.each([11, 12])("uses the selected %s issue month, never a fixed November closing", async month => {
+  const now = "2026-12-16T04:00:00.000Z"
+  const project = await createNewsletterProject({ projectId: "month-regression", title: `${month}월 보건소식지`, now, topics: Array.from({length:6}, (_,i)=>({id:`t${i}`,title:`건강 주제 ${i}`,text:actions.map((s,j)=>`${j+1}. ${s}`).join("\n")})) })
+  const design = applySeptemberA4Preset(upgradeNewsletterDesignStateV2(createNewsletterDesignState({projectId:project.projectId,canonicalProjectRevision:1,issueLabel:`2026년 ${month}월`,now}),now),now)
+  const doc = compileRenderDocument({project,projectRevision:1,design,designRevision:design.designRevision})
+  const closing = buildA4PageScene(doc.a4).layers.find(layer=>layer.layerId==="a4-health-message")
+  expect(closing?.kind === "text" && closing.text).toBe(`내 생활에서 바꿀 한 가지, 함께 실천하는 건강한 ${month}월`)
+})
+
+it("retains master geometry and gives an A4-specific repair reason for unstructured copy", async () => {
+  const now="2026-12-16T04:00:00.000Z"
+  const project=await createNewsletterProject({projectId:"bad-rules",title:"12월 보건소식지",now,topics:Array.from({length:6},(_,i)=>({id:`t${i}`,title:`건강 주제 ${i}`,text:i===0?"건강한 생활을 실천합니다.":actions.map((s,j)=>`${j+1}. ${s}`).join("\n")}))})
+  const design=applySeptemberA4Preset(upgradeNewsletterDesignStateV2(createNewsletterDesignState({projectId:project.projectId,canonicalProjectRevision:1,now}),now),now)
+  const doc=compileRenderDocument({project,projectRevision:1,design,designRevision:design.designRevision})
+  const scene=buildA4PageScene(doc.a4)
+  expect(doc.issues.some(i=>i.pageId==="a4-page"&&i.message.includes("실천 수칙 4개"))).toBe(true)
+  expect(scene.layers.some(l=>l.layerId==="a4-theme")).toBe(true)
+  expect(scene.layers.some(l=>l.layerId.endsWith("actions-required"))).toBe(true)
+  expect(scene.layers.filter(l=>l.kind==="shape"&&l.layerId.endsWith("-surface"))).toHaveLength(6)
+})

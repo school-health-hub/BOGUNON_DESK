@@ -6,7 +6,7 @@ import { SEPTEMBER_INNER_TOKENS } from "./skillMasterCardDesign"
 
 const bounds = { x: 0, y: 0, width: 1200, height: 1200 }
 const safe = { x: 60, y: 60, width: 1080, height: 1080 }
-export const SEPTEMBER_COVER_VERSION = "november-reference-cover-3-final"
+export const SEPTEMBER_COVER_VERSION = "skill-master-cover-4-topic-preview"
 const palette = SEPTEMBER_INNER_TOKENS.color
 function surface(id: string, frame: Frame, fill: string, radius: number, stroke?: string, zOrder = 2): SceneLayer {
   return { kind: "shape", layerId: id, frame, fill, radius, zOrder, clipBounds: bounds, ...(stroke === undefined ? {} : { stroke, strokeWidth: 1.5 }) }
@@ -36,7 +36,7 @@ export function buildSkillMasterCoverScene(page: RenderPage): NewsletterPageScen
     heartLayer(`${id}-brand-heart-left`, { x: 315, y: 77, width: 27, height: 27 }),
     heartLayer(`${id}-brand-heart-right`, { x: 858, y: 77, width: 27, height: 27 }),
   ]
-  layers.push(...autumnBranchLayers(`${id}-autumn`).map(layer => layer.frame.y < 900 ? layer : { ...layer, frame: { x: 5 + layer.frame.x * 0.3, y: layer.frame.y, width: layer.frame.width * 0.3, height: layer.frame.height * 0.5 } }))
+  if (page.editorial?.season === "autumn") layers.push(...autumnBranchLayers(`${id}-autumn`).map(layer => layer.frame.y < 900 ? layer : { ...layer, frame: { x: 5 + layer.frame.x * 0.3, y: layer.frame.y, width: layer.frame.width * 0.3, height: layer.frame.height * 0.5 } }))
   layers.push(copy(page.title, { style: { ...page.title.style, align: "center", color: palette.ink } }))
   layers.push(surface(`${id}-title-underline`, { x: 465, y: 245, width: 540, height: 8 }, "#C1DDAE", 4))
   if (page.lead !== undefined) layers.push(copy(page.lead))
@@ -51,9 +51,9 @@ export function buildSkillMasterCoverScene(page: RenderPage): NewsletterPageScen
     layers.push(surface(`${id}-closing-strip`, { x: 65, y: 752, width: 1070, height: 62 }, "#EFF6EB", 31, palette.mintLine), copy(page.closing))
     layers.push(heartLayer(`${id}-closing-left`, { x: 90, y: 773, width: 24, height: 24 }), heartLayer(`${id}-closing-right`, { x: 1085, y: 773, width: 24, height: 24 }))
   }
-  for (const [index, topic] of (page.topicOverview ?? []).slice(0, 6).entries()) {
-    const x = 60 + index % 3 * 365, y = 840 + Math.floor(index / 3) * 140
-    layers.push(surface(`${id}-preview-surface-${index}`, { x, y, width: 350, height: 125 }, "#FFFCF2", 19, "#A8C6AA"), copy(topic))
+  for (const [index, topic] of (page.topicOverview ?? []).slice(0, 4).entries()) {
+    const x = 60 + index % 2 * 550, y = 840 + Math.floor(index / 2) * 140
+    layers.push(surface(`${id}-preview-surface-${index}`, { x, y, width: 535, height: 125 }, "#FFFCF2", 19, "#A8C6AA"), copy(topic))
     const art = previewArt(topic.text)
     if (art !== undefined) {
       const frame = { x: x + 12, y: y + 18, width: 94, height: 90 }

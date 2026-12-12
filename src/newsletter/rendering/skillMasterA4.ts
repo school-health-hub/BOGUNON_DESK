@@ -5,7 +5,7 @@ import { structureCanonicalText } from "./contentStructure"
 import { layoutText } from "./typography"
 import { autumnBranchLayers, heartLayer } from "./skillMasterLocalIllustrations"
 
-export const SEPTEMBER_A4_VERSION = "september-a4-1"
+export const SEPTEMBER_A4_VERSION = "september-a4-2"
 export function supportsSkillMasterA4(page: RenderDocument["a4"]): boolean {
   return page.modules.every(module => {
     const content = structureCanonicalText(module.body.provenance.kind === "canonical-section" ? module.body.provenance.sourceText : module.body.text)
@@ -69,7 +69,11 @@ export function buildSkillMasterA4Scene(page: RenderDocument["a4"]): NewsletterP
     layers.push({ ...module.image, kind: "image", layerId: `${module.moduleId}-main-art`, zOrder: 10, clipBounds: f, placeholderKind: "generic" })
     const source = module.body.provenance.kind === "canonical-section" ? module.body.provenance.sourceText : module.body.text
     const content = structureCanonicalText(source)
-    if (content.kind !== "list" || content.actions.length !== 4) throw new Error(`A4 needs exactly four canonical actions: ${module.sectionId}`)
+    if (content.kind !== "list" || content.actions.length !== 4) {
+      // Preserve the selected master in review; the compiler blocks export until repaired.
+      text(staticBlock(`${module.moduleId}-actions-required`, "실천 수칙 4개를 확인해 주세요."), module.body.frame, 20, "#8A421E")
+      continue
+    }
     const actions = content.actions.map(action => action.replace(/^\s*(?:\d+[.)]|[-*•])\s+/u, ""))
     const style: TextStyle = { ...module.body.style, fontSize: 20, fontWeight: 600, lineHeight: 1.23, color: "#243C43", align: "left" }
     const frame = module.body.frame
@@ -93,7 +97,9 @@ export function buildSkillMasterA4Scene(page: RenderDocument["a4"]): NewsletterP
     text(block, block.frame, 23, "#315443", 650)
   }
   shape("a4-closing-strip", { x: 59, y: 1580, width: 1122, height: 52 }, "#E6F0E3", undefined, 26)
-  text(staticBlock("a4-health-message", "내 생활에서 바꿀 한 가지, 함께 실천하는 건강한 11월"), { x: 110, y: 1591, width: 1020, height: 33 }, 25, "#28523B", 750, "center")
+  const month = page.publicationMeta.text.match(/(?:^|[^0-9])(1[0-2]|0?[1-9])월/u)?.[1]
+  const period = month === undefined ? "학교생활" : `${Number(month)}월`
+  text(staticBlock("a4-health-message", `내 생활에서 바꿀 한 가지, 함께 실천하는 건강한 ${period}`), { x: 110, y: 1591, width: 1020, height: 33 }, 25, "#28523B", 750, "center")
   layers.push({ ...heartLayer("a4-closing-heart", { x: 75, y: 1594, width: 25, height: 25 }), clipBounds: bounds })
   text(page.footer, page.footer.frame, 17, "#53635B", 500)
   return { pageId: page.pageId, width: page.width, height: page.height, templateVersion: page.templateVersion, layers }

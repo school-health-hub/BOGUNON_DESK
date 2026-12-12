@@ -220,7 +220,7 @@ export function compileRenderDocument(input: CompileInput): RenderDocument {
     const bodyFrame = structured ? expandedBodyFrame(layout.leadFrame, layout.actionListFrame, leadText.length > 0) : layout.bodyFrame
     const badgeStyle = { ...layout.bodyStyle, fontSize: Math.min(20, layout.bodyStyle.fontSize), fontWeight: 700, lineHeight: 1.2, color: structured ? layout.accent : layout.titleStyle.color, align: "left" as const }
     const badgeFrame = { x: 88, y: 72, width: 420, height: 36 }
-    const previewCount = structured && layout.editorial?.compositionPreset === "september-master" && index === 0 ? 6 : sections.some(section=>section.topicSelection!==undefined)?4:structured ? layout.brand?.previewTopicCount ?? 6 : 6
+    const previewCount = structured && layout.editorial?.compositionPreset === "september-master" && index === 0 ? 4 : sections.some(section=>section.topicSelection!==undefined)?4:structured ? layout.brand?.previewTopicCount ?? 6 : 6
     const topicOverview = index === 0 && structured ? renderTopics.slice(0, previewCount).map((topic, topicIndex) => {
       const columns = previewCount === 4 ? 4 : 2
       const column = topicIndex % columns
@@ -279,6 +279,13 @@ export function compileRenderDocument(input: CompileInput): RenderDocument {
       } : {}),
       footer: block("a4-footer", "a4-page", editorialA4 && isV2(snapshot) ? snapshot.a4Layout.brand?.sourceText ?? "" : "학교 보건소식 · 내용과 출처를 최종 확인해 주세요.", snapshot.a4Layout.footerFrame, footerStyle, editorialA4 ? { kind: "design-text", pageId: "a4-page", field: "sourceText" } : { kind: "template-static", templateVersion: snapshot.templateVersion }, issues, input.measureText, true, editorialA4),
     }, cards, issues,
+  }
+  if (base.a4.compositionPreset === "september-master") {
+    for (const module of base.a4.modules) {
+      const source = module.body.provenance.kind === "canonical-section" ? module.body.provenance.sourceText : module.body.text
+      const content = structureCanonicalText(source)
+      if (content.kind !== "list" || content.actions.length !== 4) issues.push({ kind: "missing-text", pageId: "a4-page", blockId: module.moduleId, message: "선택한 A4 디자인에는 실천 수칙 4개가 필요합니다. 원고를 확인해 주세요." })
+    }
   }
   const layoutIssues = validateNewsletterDocument(base).map((issue): RenderIssue => ({ kind: issue.kind, pageId: issue.pageId, blockId: issue.layerId, message: issue.message }))
   return { ...base, issues: [...issues, ...layoutIssues] }

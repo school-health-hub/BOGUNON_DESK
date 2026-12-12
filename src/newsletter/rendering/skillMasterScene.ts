@@ -35,7 +35,7 @@ export function buildSkillMasterScene(page: RenderPage): NewsletterPageScene {
   const cover = config.layoutType === "A"
   if (cover) return buildSkillMasterCoverScene(page)
   if (cover) layers.push(...seasonalSceneLayers(group, config.season, 80, 100))
-  else layers.push(...autumnBranchLayers(`${group}-autumn`))
+  else if (config.season === "autumn") layers.push(...autumnBranchLayers(`${group}-autumn`))
   layers.push(shape(`${group}-issue-pill-shadow`, { ...(cover ? { x: 390, y: 72, width: 420, height: 70 } : SEPTEMBER_INNER_TEMPLATE.badge), y: (cover ? 68 : SEPTEMBER_INNER_TEMPLATE.badge.y) + 5 }, "#0D4F31", cover ? 35 : SEPTEMBER_INNER_TOKENS.radius.pill))
   layers.push(shape(`${group}-issue-pill`, cover ? { x: 390, y: 68, width: 420, height: 70 } : SEPTEMBER_INNER_TEMPLATE.badge, SEPTEMBER_INNER_TOKENS.color.green, cover ? 35 : SEPTEMBER_INNER_TOKENS.radius.pill))
   if (!cover) layers.push(heartLayer(`${group}-badge-heart-left`, { x: 392, y: 87, width: 30, height: 30 }), heartLayer(`${group}-badge-heart-right`, { x: 778, y: 87, width: 30, height: 30 }))

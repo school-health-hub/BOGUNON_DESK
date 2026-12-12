@@ -25,7 +25,7 @@ export function compileSkillMaster(page: RenderPage, layout: CardDesignLayoutV2,
       ...(sourceImage?.assetId === undefined ? {} : { image: { ...sourceImage, frame: miniArtFrame, fit: "contain" as const, edgePolicy: "none" as const } }),
     }]
   })
-  const topicOverview = cover ? page.topicOverview?.slice(0, 6).map((topic, index) => make(topic.id, topic.text.split("\n")[0] ?? topic.text, { x: 175 + index % 3 * 365, y: 856 + Math.floor(index / 3) * 140, width: 220, height: 94 }, { ...layout.bodyStyle, fontSize: 24, fontWeight: 750, align: "left", lineHeight: 1.2 }, topic.provenance)) : page.topicOverview
+  const topicOverview = cover ? page.topicOverview?.slice(0, 4).map((topic, index) => make(topic.id, topic.text.split("\n")[0] ?? topic.text, { x: 175 + index % 2 * 550, y: 856 + Math.floor(index / 2) * 140, width: 400, height: 94 }, { ...layout.bodyStyle, fontSize: 24, fontWeight: 750, align: "left", lineHeight: 1.2 }, topic.provenance)) : page.topicOverview
   const closingText = config.closing ?? page.closing?.text ?? ""
   const leadText = config.slogan ?? (content.kind === "list" ? content.lead ?? "" : "")
   const titleStyle = septemberInnerTitleStyle(page.title.text)
