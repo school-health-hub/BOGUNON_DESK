@@ -19,7 +19,8 @@ export function createOfficialImageHandlers(contents:Parameters<typeof assertSen
  let prepared:{revision:string;pages:{id:string;png:Buffer;dataUrl:string;sha256:string}[]}|undefined;
  const jobs=new Set<Promise<unknown>>();
  const wipe=()=>{prepared?.pages.forEach(p=>p.png.fill(0));prepared=undefined;};
- const dispose=()=>{generation++;controller?.abort();session?.dispose();session=undefined;selection=undefined;if(!busy)wipe();};
+ const retire=(old:ReturnType<typeof createImageImportHandlers>|undefined)=>{if(!old)return;old.dispose();const job=old.flush().catch(()=>{});jobs.add(job);void job.finally(()=>jobs.delete(job));};
+ const dispose=()=>{generation++;controller?.abort();const old=session;session=undefined;selection=undefined;retire(old);if(!busy)wipe();};
  const fail=(forbidden=false):IpcResult<never>=>({ok:false,error:{code:forbidden?'FORBIDDEN':'INVALID_INPUT',message:forbidden?'공문 이미지 호출을 허용하지 않습니다.':'공문 이미지 형식·크기·순서·가림 상태를 확인해 주세요. 입력은 유지됩니다.',retryable:!forbidden}});
  const authorized=(event:Event)=>{try{assertSender(event,contents,url);return true;}catch{return false;}};
  const guard=<T>(count:number,fn:(event:Event,input:unknown,gen:number)=>Promise<T>)=>(event:Event,...args:unknown[]):Promise<IpcResult<T>>=>{
@@ -39,7 +40,7 @@ export function createOfficialImageHandlers(contents:Parameters<typeof assertSen
   }});
   try{const r=await candidate.pick(event);if(!r.ok)throw Error('Invalid selection');
    if(gen!==generation||!r.data){candidate.dispose();await candidate.flush();return null;}
-   session?.dispose();if(session)await session.flush();if(gen!==generation)throw Error('Stale selection');wipe();session=candidate;selection=r.data;return r.data;
+   if(gen!==generation)throw Error('Stale selection');const old=session;wipe();session=candidate;selection=r.data;retire(old);return r.data;
   }catch{candidate.dispose();await candidate.flush();throw Error('Invalid image');}
   finally{if(temporary)await rm(temporary,{recursive:true,force:true});}
  });
@@ -83,6 +84,6 @@ export function createOfficialImageHandlers(contents:Parameters<typeof assertSen
  return {pick:pick(false),paste:pick(true),prepare,analyze,
   cancel:async(event:Event,...args:unknown[]):Promise<IpcResult<null>>=>{if(!authorized(event))return fail(true);if(args.length)return fail();generation++;controller?.abort();return {ok:true,data:null};},
   clear:async(event:Event,...args:unknown[]):Promise<IpcResult<null>>=>{if(!authorized(event))return fail(true);if(args.length)return fail();dispose();return {ok:true,data:null};},
-  dispose,flush:async()=>{await Promise.allSettled([...jobs]);await session?.flush();if(!selection)wipe();},
+  dispose,flush:async()=>{while(jobs.size)await Promise.allSettled([...jobs]);await session?.flush();if(!selection)wipe();},
  };
 }
