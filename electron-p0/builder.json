@@ -16,6 +16,7 @@
     "purchase-image-protocol.js",
     "chatgpt-protocol.js",
     "newsletter-ai-protocol.js",
+    "newsletter-zod.js",
     "inventory-qa-protocol.js",
     "local-tasks.js",
     "task-links.js",

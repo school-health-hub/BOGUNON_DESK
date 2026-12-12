@@ -53,6 +53,8 @@ jobs:
         run: |
           node scripts/qa/beta18/shared-main.mjs
           if($LASTEXITCODE){throw 'Original shared Main stages'}
+          node scripts/electron-p0/bundle-newsletter-validation.mjs
+          if($LASTEXITCODE){throw 'Shared locked validation runtime'}
           node scripts/electron-p0/bundle-finished-newsletter.mjs
           if($LASTEXITCODE){throw 'PDF runtime bundle'}
           npx --no-install vite build --config electron-p0/vite.config.ts | Tee-Object artifacts/beta18/RENDERER-BUILD.txt

@@ -17,10 +17,13 @@ function visit(node){let id;if((ts.isImportDeclaration(node)||ts.isExportDeclara
 if(ts.isCallExpression(node)&&(node.expression.kind===ts.SyntaxKind.ImportKeyword||ts.isIdentifier(node.expression)&&node.expression.text==='require')&&node.arguments.length===1&&ts.isStringLiteral(node.arguments[0]))id=node.arguments[0].text;
 if(id?.startsWith('.'))queue.push(posix.normalize(posix.join(posix.dirname(file),id)));else if(id&&!id.startsWith('node:')&&id!=='electron')bare.add(id);ts.forEachChild(node,visit);}visit(source);}
 assert.deepEqual([...bare],[],'Unshipped Main package dependencies');
-for(const file of ['task-links.js','finished-newsletter-protocol.js','main/sudari-settings.js','main/sudari-fullscreen.js','main/finished-newsletter-ipc.js','main/finished-newsletter.js'])assert(seen.has(file),file);
+for(const file of ['task-links.js','newsletter-zod.js','finished-newsletter-protocol.js','main/sudari-settings.js','main/sudari-fullscreen.js','main/finished-newsletter-ipc.js','main/finished-newsletter.js'])assert(seen.has(file),file);
 const bundled=await readFile(join(root,'main/finished-newsletter.js'),'utf8');assert(!/from\s*['"]pdf-lib['"]/.test(bundled));
 const {FinishedNewsletterStore}=await import('../../../build/electron-p0-app/main/finished-newsletter.js');
 assert.equal(typeof FinishedNewsletterStore,'function');
+const {z}=await import('../../../build/electron-p0-app/newsletter-zod.js');
+const {newsletterAiBaselineSchema}=await import('../../../build/electron-p0-app/newsletter-ai-protocol.js');
+const invalid=newsletterAiBaselineSchema.safeParse({});assert(!invalid.success&&invalid.error instanceof z.ZodError,'Shared ZodError identity');
 const assetNames=['all-done','focus','goodbye','greeting','idle','reminder','success','update','urgent'],sprites={};
 for(const name of assetNames){const original=await readFile('electron-p0/renderer/palette/sudari/assets/'+name+'.png');const hash=createHash('sha256').update(original).digest('hex');let found=false;
 for(const file of included){if(!file.startsWith('renderer/')||!file.endsWith('.png'))continue;if(createHash('sha256').update(await readFile(join(root,file))).digest('hex')===hash){found=true;break;}}

@@ -5,6 +5,7 @@ run(['scripts/electron-p0/build-ocr.mjs']);
 run(['node_modules/typescript/bin/tsc','-p','electron-p0/tsconfig.json']);
 run(['node_modules/typescript/bin/tsc','-p','electron-p0/tsconfig.renderer.json']);
 run(['node_modules/typescript/bin/tsc','-p','electron-p0/tsconfig.tests.json']);
+run(['scripts/electron-p0/bundle-newsletter-validation.mjs']);
 run(['scripts/electron-p0/bundle-finished-newsletter.mjs']);
 // Root app intentionally has no runtime npm dependencies. Bundle this strict shared validator for Main.
 const {build:bundleHealth}=await import('vite');
