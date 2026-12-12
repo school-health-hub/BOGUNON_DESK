@@ -17,7 +17,7 @@ it('prioritizes OCR text and sends exactly the displayed regenerated full payloa
 });
 it('blocks empty OCR and privacy findings even though instructions remain nonempty',()=>{
  const c=setup(),text=screen.getByLabelText('공문 OCR 텍스트 확인'),button=screen.getByRole('button',{name:'확인 후 전송'}) as HTMLButtonElement;
- fireEvent.change(text,{target:{value:''}});expect(button.disabled).toBe(true);
+ fireEvent.change(text,{target:{value:''}});expect(button.disabled).toBe(true);expect(text.getAttribute('aria-invalid')).toBe('true');
  fireEvent.change(text,{target:{value:'연락처: 010-0000-0000'}});expect(button.disabled).toBe(true);
  fireEvent.click(button);expect(c.onConfirm).not.toHaveBeenCalled();
  fireEvent.click(screen.getByRole('button',{name:'취소'}));expect(c.onCancel).toHaveBeenCalledOnce();

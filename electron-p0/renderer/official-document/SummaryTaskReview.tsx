@@ -40,8 +40,8 @@ export function SummaryTaskReview({initial,onClose,onBusyChange}:{initial:readon
    <label>수행일<input type="date" value={row.date} onChange={e=>change(row.id,{date:e.target.value})}/></label>
    <label>마감일<input type="date" value={row.due} onChange={e=>change(row.id,{due:e.target.value})}/></label>
    <details className="od-task-details"><summary>세부 정보 · 분류·중요도·원문 근거</summary>
-    <label>분류<select value={row.category} onChange={e=>change(row.id,{category:e.target.value as SummaryTaskCandidate['category']})}>{['교육','검진','행사','보고'].map(v=><option key={v}>{v}</option>)}</select></label>
-    <label>중요도<select value={row.priority} onChange={e=>change(row.id,{priority:e.target.value as SummaryTaskCandidate['priority']})}><option value="normal">보통</option><option value="high">높음</option><option value="low">낮음</option></select></label>
+    <label>분류<select aria-label="분류" value={row.category} onChange={e=>change(row.id,{category:e.target.value as SummaryTaskCandidate['category']})}>{['교육','검진','행사','보고'].map(v=><option key={v}>{v}</option>)}</select></label>
+    <label>중요도<select aria-label="중요도" value={row.priority} onChange={e=>change(row.id,{priority:e.target.value as SummaryTaskCandidate['priority']})}><option value="normal">보통</option><option value="high">높음</option><option value="low">낮음</option></select></label>
     {row.evidence&&<p>원문 근거: {row.evidence}</p>}{row.deadlineText&&<p>원문 기한: {row.deadlineText}</p>}{row.details&&<p>{row.details} · 이 정보는 원문/요약에서 확인하며 Task에는추가 저장하지 않습니다.</p>}
    </details>
   </fieldset>;})}

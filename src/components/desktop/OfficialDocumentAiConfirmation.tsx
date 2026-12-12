@@ -77,7 +77,7 @@ export function OfficialDocumentAiConfirmation({
         <p className="official-document-ai-confirm__warning">자동 검사는 보조 기능이며 모든 개인정보를 탐지하지 못할 수 있습니다. 내용을 직접 확인한 뒤 전송해 주세요.</p>
         {documentReview?<div className="od-document-consent"><p>{confirmation.providerLabel}에 아래 공문 텍스트를 보냅니다.</p>
           <label className="official-document-ai-confirm__editor"><span>공문 OCR 텍스트 확인</span>
-            <textarea aria-label="공문 OCR 텍스트 확인" aria-describedby={validationMessageIds.length?validationMessageIds.join(' '):undefined} aria-invalid={!evaluation.canConfirm} value={documentText} onChange={event=>{const value=event.currentTarget.value;setDocumentText(value);setOutboundText(documentReview.build(value));}}/>
+            <textarea aria-label="공문 OCR 텍스트 확인" aria-describedby={validationMessageIds.length?validationMessageIds.join(' '):undefined} aria-invalid={isEmpty||!evaluation.canConfirm} value={documentText} onChange={event=>{const value=event.currentTarget.value;setDocumentText(value);setOutboundText(documentReview.build(value));}}/>
           </label>
           <p>오인식과 개인정보를 수정하세요. 수정은 전송본에만 반영됩니다. 이미지는 보내지 않으며 아래 전체 전송문이 그대로 전송됩니다.</p>
           <details className="od-help"><summary>전체 전송 내용 · 분석 지시문과 형식 포함</summary>
@@ -87,7 +87,7 @@ export function OfficialDocumentAiConfirmation({
           <span>AI 서비스로 전송될 내용</span>
           <textarea
             aria-describedby={validationMessageIds.length > 0 ? validationMessageIds.join(" ") : undefined}
-            aria-invalid={!evaluation.canConfirm}
+            aria-invalid={isEmpty||!evaluation.canConfirm}
             value={outboundText}
             onChange={(event) => setOutboundText(event.currentTarget.value)}
           />
