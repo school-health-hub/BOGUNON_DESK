@@ -91,11 +91,11 @@ QA 전용 재현 도구: `scripts/qa/newsletter-final/` (제품 진입점이나 
 
 ## 검증 결과
 
-- 집중 테스트 **13 files / 82 PASS**: [focused-tests.log](focused-tests.log). 월 표시·마스터 유지·겨울/none·표지 4개·원본 불변·출판 차단·SHA·JSON·프로젝트 저장·이미지 권한 범위만 실행.
-- 루트 TypeScript strict 검사 PASS: [typecheck.log](typecheck.log).
-- 실제 Electron Renderer TypeScript 검사 PASS: [product-renderer-typecheck.log](product-renderer-typecheck.log).
-- `npm run build` PASS: [build.log](build.log).
-- `vite build --config electron-p0/vite.config.ts` PASS: [product-renderer-build.log](product-renderer-build.log). 기존 큰 chunk 경고는 남음.
+- 집중 테스트 **13 files / 82 PASS**: [focused-tests.txt](focused-tests.txt). 월 표시·마스터 유지·겨울/none·표지 4개·원본 불변·출판 차단·SHA·JSON·프로젝트 저장·이미지 권한 범위만 실행.
+- 루트 TypeScript strict 검사 PASS: [typecheck.txt](typecheck.txt).
+- 실제 Electron Renderer TypeScript 검사 PASS: [product-renderer-typecheck.txt](product-renderer-typecheck.txt).
+- `npm run build` PASS: [build.txt](build.txt).
+- `vite build --config electron-p0/vite.config.ts` PASS: [product-renderer-build.txt](product-renderer-build.txt). 기존 큰 chunk 경고는 남음.
 - 별도 `lint` 명령은 이 package.json에 없음. TypeScript의 strict/noUnused 검사 및 `git diff --check` PASS로 기록하며 `npm run lint` PASS를 꾸미지 않음.
 - Cloud의 기존 공용 toolchain 사용(Vite 8.3.0, Vitest 5.0.1 등). clean `npm ci`와 Windows 패키지 재검증은 NOT RUN. 의존성 파일 변경 없음.
 - 외부 AI·실제 사용자 자료·SIGNAGE 업로드·패키징·배포: NOT RUN.

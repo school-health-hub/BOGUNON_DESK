@@ -1,0 +1,13 @@
+
+ RUN  v5.0.1 /workspace/work/newsletter-final-integration
+
+
+ Test Files  13 passed (13)
+      Tests  82 passed (82)
+   Start at  09:42:13
+   Duration  32.09s (import 40%, transform 36%, tests 21%, environment 3%)
+
+     Import  127 modules were evaluated 231 times · 12.13s total, 40% of tracked time
+             ~5.46s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
