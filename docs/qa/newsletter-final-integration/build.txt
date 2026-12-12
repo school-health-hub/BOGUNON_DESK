@@ -28,7 +28,7 @@ dist/assets/index-C1gwoyHt.css                            226.70 kB │ gzip:  3
 dist/assets/FinanceScreen-DVoieV9e.js                      49.27 kB │ gzip:  13.86 kB
 dist/assets/index-Dr6lI7UC.js                             891.62 kB │ gzip: 251.61 kB
 
-[plugin builtin:vite-reporter] 
+[plugin builtin:vite-reporter]
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting

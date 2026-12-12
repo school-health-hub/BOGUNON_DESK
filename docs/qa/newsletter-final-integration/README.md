@@ -91,6 +91,8 @@ QA 전용 재현 도구: `scripts/qa/newsletter-final/` (제품 진입점이나 
 
 ## 검증 결과
 
+검증 transcript는 Git 텍스트 검토를 위해 줄 끝 공백과 마지막 빈 줄만 정리했습니다.
+
 - 집중 테스트 **13 files / 82 PASS**: [focused-tests.txt](focused-tests.txt). 월 표시·마스터 유지·겨울/none·표지 4개·원본 불변·출판 차단·SHA·JSON·프로젝트 저장·이미지 권한 범위만 실행.
 - 루트 TypeScript strict 검사 PASS: [typecheck.txt](typecheck.txt).
 - 실제 Electron Renderer TypeScript 검사 PASS: [product-renderer-typecheck.txt](product-renderer-typecheck.txt).

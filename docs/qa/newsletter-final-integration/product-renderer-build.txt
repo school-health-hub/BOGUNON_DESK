@@ -64,7 +64,7 @@ build/electron-p0-app/renderer/assets/app-Dt7B22ez.js                           
 build/electron-p0-app/renderer/assets/exportWorker-DPo9CQFp.js                     3,171.10 kB │ gzip:  2,235.95 kB
 build/electron-p0-app/renderer/assets/svgRenderer-Dr9VDNuM.js                     56,199.98 kB │ gzip: 41,683.50 kB
 
-[plugin builtin:vite-reporter] 
+[plugin builtin:vite-reporter]
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
