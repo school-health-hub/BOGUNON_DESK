@@ -8,10 +8,10 @@ afterEach(cleanup);
 it('offers two explanatory workflow cards and opens the existing finished workflow only on selection',async()=>{
  Object.defineProperty(window,'electronWork',{configurable:true,value:{newsletter:{finished:{call:async()=>({ok:true,data:[]})},projects:{list:async()=>({ok:true,data:[]})}}}});
  render(<NewsletterStudio onClose={()=>{}}/>);
- expect(screen.getByText(/外部|외부 AI에서 제작한 A4/)).toBeTruthy();
+ expect(screen.getByText(/외부 AI에서 제작한 A4/)).toBeTruthy();
  expect(screen.getByText(/AI 원고 지원, 삽화 및 Scene/)).toBeTruthy();
  expect(screen.queryByText('완성 이미지 관리')).toBeNull();
- fireEvent.click(screen.getByRole('button',{name:'AI 완성 이미지로 제작',exact:true}));
+ fireEvent.click(screen.getByRole('button',{name:'AI 완성 이미지로 제작'}));
  expect(await screen.findByText('완성 이미지 관리')).toBeTruthy();
 });
 it('keeps approval and output guarded while moving SHA details out of the main view',async()=>{
@@ -21,7 +21,7 @@ it('keeps approval and output guarded while moving SHA details out of the main v
  render(<FinishedNewsletterStudio api={api} onClose={()=>{}}/>);
  await screen.findByRole('option',{name:/2026-12/});
  fireEvent.change(screen.getByLabelText('저장한 완성 이미지 프로젝트'),{target:{value:project.id}});
- fireEvent.click(screen.getByRole('button',{name:'프로젝트 불러오기',exact:true}));
+ fireEvent.click(screen.getByRole('button',{name:'프로젝트 불러오기'}));
  await screen.findByRole('button',{name:'PNG 파일 선택'});
  expect((screen.getByRole('button',{name:'A4 PNG 출력'}) as HTMLButtonElement).disabled).toBe(true);
  expect((screen.getByRole('button',{name:'카드뉴스 PDF 출력'}) as HTMLButtonElement).disabled).toBe(true);
