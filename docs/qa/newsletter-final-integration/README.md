@@ -1,5 +1,7 @@
 # NEWSLETTER beta.17 실제 Renderer 검수 및 최소 수정 후보
 
+후속 원본 확보·계약 대조·승인 준비: [MASTER-APPROVAL-READINESS.md](MASTER-APPROVAL-READINESS.md).
+
 현재 beta.17과 main을 변경하지 않은 독립 검토 후보입니다. PR·merge·패키징·배포를 하지 않았습니다.
 
 - 작업 브랜치: `feature/newsletter-final-integration`
@@ -64,7 +66,7 @@ QA 전용 재현 도구: `scripts/qa/newsletter-final/` (제품 진입점이나 
 
 ## 템플릿·자산 및 9월 원본
 
-- 저장 스키마·템플릿: V2 / `school-health-classic` / `templateVersion: 1` 유지.
+- 저장 스키마·템플릿: V2 / `school-health-classic` / `templateVersion: 2` 유지(실제 receipt 기준; 이전 문서의 1 표기를 정정).
 - A4 렌더 구현 식별자: `september-a4-2`.
 - 표지 렌더 구현 식별자: `skill-master-cover-4-topic-preview`.
 - 본문 기존 `SEPTEMBER_INNER_TEMPLATE`·색상·서체 토큰 유지. 신규 폰트·공식 자산 제작 없음.

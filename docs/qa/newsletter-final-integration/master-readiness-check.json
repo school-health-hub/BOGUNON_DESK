@@ -1,0 +1,59 @@
+{
+  "baseline": "7c9ceb7308716c7daf701a34ff1eecf237c73953",
+  "rendererSourceSha": "88b731900133c55d54dbfc132ae0cf236023b21f",
+  "templateVersion": 2,
+  "rerendered": false,
+  "fullQaRerun": false,
+  "originalsStatus": "BLOCKED",
+  "originalContractsRead": false,
+  "outputs": [
+    {
+      "path": "12-rules/newsletter-a4.png",
+      "bytes": 2726289,
+      "sha256": "8b632ac1112689df7904fc8fdb5a7e4dc8e99a0ae7b2f7304c31adcfe458c647",
+      "receiptMatch": true
+    },
+    {
+      "path": "12-rules/01-card-cover.png",
+      "bytes": 1491290,
+      "sha256": "fd06a0e33a4bd608e58953fd624ee9d3c4891d1c13cb9b3296638191cb125d97",
+      "receiptMatch": true
+    },
+    {
+      "path": "12-rules/02-card-topic-1.png",
+      "bytes": 1666612,
+      "sha256": "7235ae66a1f63d96e5321ca7b058d0dd04afba2a63bd14577aab9430d09cf5d8",
+      "receiptMatch": true
+    },
+    {
+      "path": "12-rules/03-card-topic-2.png",
+      "bytes": 1787535,
+      "sha256": "9f0cd5ebefff04ff37d6661d866ef32024ccdfe8fb9f2924e4f09ca82db50b0c",
+      "receiptMatch": true
+    },
+    {
+      "path": "12-rules/04-card-topic-3.png",
+      "bytes": 1578311,
+      "sha256": "40ef286b34a76684594be6ce9ebacd297a6d8d8e2368ece16934c44b3997b75b",
+      "receiptMatch": true
+    },
+    {
+      "path": "12-rules/05-card-topic-4.png",
+      "bytes": 1592714,
+      "sha256": "21463ba95e52ede6ea3e29920ab07f6d638222c5c2fb853874e22d7771c3ad84",
+      "receiptMatch": true
+    },
+    {
+      "path": "12-rules/06-card-topic-5.png",
+      "bytes": 1669957,
+      "sha256": "54e185c4227bccccada101bd8423e487b4674e90aebc3015c2f6db0a396c0e5d",
+      "receiptMatch": true
+    },
+    {
+      "path": "12-rules/07-card-topic-6.png",
+      "bytes": 1738403,
+      "sha256": "036281a27cbb0a98435940f4246019bedf563d1ef1cf9a35b5dc47569a9279bd",
+      "receiptMatch": true
+    }
+  ]
+}
