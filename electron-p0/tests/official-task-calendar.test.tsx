@@ -93,8 +93,8 @@ it('keeps task detail completion live and cannot revert a background completion 
  function Outside(){const data=useLocalWorkspace();return <button onClick={()=>void data.setTaskCompleted(id,true)}>다른 위젯에서 완료</button>;}
  render(<LocalWorkspaceProvider><LocalTasksPanel request={{key:'qa',id}} onClose={vi.fn()}/><Outside/></LocalWorkspaceProvider>);
  const title=await screen.findByLabelText('로컬 업무 제목');fireEvent.change(title,{target:{value:'교사가 수정한 합성 제목'}});
- fireEvent.click(screen.getByRole('button',{name:'다른 위젯에서 완료',exact:true}));
+ fireEvent.click(screen.getByRole('button',{name:'다른 위젯에서 완료'}));
  await waitFor(()=>expect((screen.getByLabelText('완료',{exact:true}) as HTMLInputElement).checked).toBe(true));
- fireEvent.click(screen.getByRole('button',{name:'할 일 저장',exact:true}));
+ fireEvent.click(screen.getByRole('button',{name:'할 일 저장'}));
  await waitFor(()=>expect(current.tasks[0].title).toBe('교사가 수정한 합성 제목'));expect(current.tasks[0].completed).toBe(true);expect(current.tasks[0].completedOn).toBe('2026-12-14');vi.unstubAllGlobals();
 });
