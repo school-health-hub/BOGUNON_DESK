@@ -1,0 +1,432 @@
+{
+  "rendererSourceSha": "88b731900133c55d54dbfc132ae0cf236023b21f",
+  "productBase": "21fb635f935bc839cfe7ee2cd85c068bed624f2c",
+  "browser": "154.0.8037.57",
+  "purpose": "review-only; not publication",
+  "outputBytes": [
+    {
+      "fileName": "newsletter-a4.png",
+      "bytes": 2726289,
+      "sha256": "8b632ac1112689df7904fc8fdb5a7e4dc8e99a0ae7b2f7304c31adcfe458c647"
+    },
+    {
+      "fileName": "01-card-cover.png",
+      "bytes": 1491290,
+      "sha256": "fd06a0e33a4bd608e58953fd624ee9d3c4891d1c13cb9b3296638191cb125d97"
+    },
+    {
+      "fileName": "02-card-topic-1.png",
+      "bytes": 1666612,
+      "sha256": "7235ae66a1f63d96e5321ca7b058d0dd04afba2a63bd14577aab9430d09cf5d8"
+    },
+    {
+      "fileName": "03-card-topic-2.png",
+      "bytes": 1787535,
+      "sha256": "9f0cd5ebefff04ff37d6661d866ef32024ccdfe8fb9f2924e4f09ca82db50b0c"
+    },
+    {
+      "fileName": "04-card-topic-3.png",
+      "bytes": 1578311,
+      "sha256": "40ef286b34a76684594be6ce9ebacd297a6d8d8e2368ece16934c44b3997b75b"
+    },
+    {
+      "fileName": "05-card-topic-4.png",
+      "bytes": 1592714,
+      "sha256": "21463ba95e52ede6ea3e29920ab07f6d638222c5c2fb853874e22d7771c3ad84"
+    },
+    {
+      "fileName": "06-card-topic-5.png",
+      "bytes": 1669957,
+      "sha256": "54e185c4227bccccada101bd8423e487b4674e90aebc3015c2f6db0a396c0e5d"
+    },
+    {
+      "fileName": "07-card-topic-6.png",
+      "bytes": 1738403,
+      "sha256": "036281a27cbb0a98435940f4246019bedf563d1ef1cf9a35b5dc47569a9279bd"
+    },
+    {
+      "fileName": "newsletter-a4.pdf",
+      "bytes": 2578281,
+      "sha256": "8ab2c2e3b7101ab1ea97a5980ca0fa08fe3aa317b5852110a1375cdfa205eccc"
+    },
+    {
+      "fileName": "newsletter-cards.pdf",
+      "bytes": 11501433,
+      "sha256": "38a799f7ca3f0bcf8c09bfa1d7fc7616f19b8c11831d2d18631c4d8403050357"
+    }
+  ],
+  "manifest": {
+    "reviewOnly": true,
+    "projectId": "synthetic-12-rules",
+    "projectRevision": 1,
+    "designRevision": 29,
+    "templateVersion": 2,
+    "assetSha256": [
+      "fd90b63e8d78ee53eb796c130315ac71d4c5a2a8b4af92e8e03cefdccc3ce302",
+      "6ed886bfb2ccc5894d6c757acbca77fd3caa2dfb22b81125741e2f2e45b628af",
+      "7f2fe2b3f1494409d5c50205c8b7e39f2ff21c235a22949d8a074350058426b8",
+      "48d290e964340c06f46705461beb8ddcc523166890f6ea3c3e21beb3f5a3f476",
+      "bd51ac4fd84f6ac0f44d1a5b0b6b528a946b4024ebbff245e9f7f0a9ee80f202",
+      "830c80fd045cbd95ed053e7be0e48156ec2213dbb8df07e6643bcc32c80f151c",
+      "a26409eeca4696582f735969f0e856bc2f4a3fdc0579c336710c6a4b4be151e8",
+      "4fe5cf9adbfd6ad2a77ba94984ca91d595967e395dff785e4c8189fa6c33e823"
+    ],
+    "createdAt": "2026-12-16T04:00:00.000Z",
+    "outputs": [
+      {
+        "stableId": "a4-page",
+        "fileName": "newsletter-a4.png",
+        "outputType": "a4-png",
+        "sha256": "8b632ac1112689df7904fc8fdb5a7e4dc8e99a0ae7b2f7304c31adcfe458c647",
+        "pixelSize": {
+          "width": 2480,
+          "height": 3508
+        },
+        "targetDpi": 300,
+        "dpiMetadata": "not-embedded"
+      },
+      {
+        "stableId": "card-cover",
+        "fileName": "01-card-cover.png",
+        "outputType": "card-png",
+        "sha256": "fd06a0e33a4bd608e58953fd624ee9d3c4891d1c13cb9b3296638191cb125d97",
+        "pixelSize": {
+          "width": 1800,
+          "height": 1800
+        },
+        "targetDpi": 300,
+        "dpiMetadata": "not-embedded"
+      },
+      {
+        "stableId": "card-topic-1",
+        "fileName": "02-card-topic-1.png",
+        "outputType": "card-png",
+        "sha256": "7235ae66a1f63d96e5321ca7b058d0dd04afba2a63bd14577aab9430d09cf5d8",
+        "pixelSize": {
+          "width": 1800,
+          "height": 1800
+        },
+        "targetDpi": 300,
+        "dpiMetadata": "not-embedded"
+      },
+      {
+        "stableId": "card-topic-2",
+        "fileName": "03-card-topic-2.png",
+        "outputType": "card-png",
+        "sha256": "9f0cd5ebefff04ff37d6661d866ef32024ccdfe8fb9f2924e4f09ca82db50b0c",
+        "pixelSize": {
+          "width": 1800,
+          "height": 1800
+        },
+        "targetDpi": 300,
+        "dpiMetadata": "not-embedded"
+      },
+      {
+        "stableId": "card-topic-3",
+        "fileName": "04-card-topic-3.png",
+        "outputType": "card-png",
+        "sha256": "40ef286b34a76684594be6ce9ebacd297a6d8d8e2368ece16934c44b3997b75b",
+        "pixelSize": {
+          "width": 1800,
+          "height": 1800
+        },
+        "targetDpi": 300,
+        "dpiMetadata": "not-embedded"
+      },
+      {
+        "stableId": "card-topic-4",
+        "fileName": "05-card-topic-4.png",
+        "outputType": "card-png",
+        "sha256": "21463ba95e52ede6ea3e29920ab07f6d638222c5c2fb853874e22d7771c3ad84",
+        "pixelSize": {
+          "width": 1800,
+          "height": 1800
+        },
+        "targetDpi": 300,
+        "dpiMetadata": "not-embedded"
+      },
+      {
+        "stableId": "card-topic-5",
+        "fileName": "06-card-topic-5.png",
+        "outputType": "card-png",
+        "sha256": "54e185c4227bccccada101bd8423e487b4674e90aebc3015c2f6db0a396c0e5d",
+        "pixelSize": {
+          "width": 1800,
+          "height": 1800
+        },
+        "targetDpi": 300,
+        "dpiMetadata": "not-embedded"
+      },
+      {
+        "stableId": "card-topic-6",
+        "fileName": "07-card-topic-6.png",
+        "outputType": "card-png",
+        "sha256": "036281a27cbb0a98435940f4246019bedf563d1ef1cf9a35b5dc47569a9279bd",
+        "pixelSize": {
+          "width": 1800,
+          "height": 1800
+        },
+        "targetDpi": 300,
+        "dpiMetadata": "not-embedded"
+      },
+      {
+        "stableId": "a4-pdf",
+        "fileName": "newsletter-a4.pdf",
+        "outputType": "a4-pdf",
+        "sha256": "8ab2c2e3b7101ab1ea97a5980ca0fa08fe3aa317b5852110a1375cdfa205eccc",
+        "pageSizePoints": {
+          "width": 595.275590551,
+          "height": 841.88976378
+        },
+        "pageCount": 1
+      },
+      {
+        "stableId": "cards-pdf",
+        "fileName": "newsletter-cards.pdf",
+        "outputType": "cards-pdf",
+        "sha256": "38a799f7ca3f0bcf8c09bfa1d7fc7616f19b8c11831d2d18631c4d8403050357",
+        "pageSizePoints": {
+          "width": 432,
+          "height": 432
+        },
+        "pageCount": 7
+      }
+    ]
+  },
+  "issues": [],
+  "publicationError": "NewsletterOutputBlockedError: newsletter output blocked: restore-cover-hero: print approval pending, otter-primary-v1: print approval pending, 01-winter-gut: print approval pending, 02-cold-commute: print approval pending, 03-antibiotics: print approval pending, 04-caffeine: print approval pending, 05-tobacco-refusal: print approval pending, 06-hotpack: print approval pending",
+  "design": {
+    "designRevision": 29,
+    "templateId": "school-health-classic",
+    "templateVersion": 2,
+    "publicationMeta": {
+      "schoolName": "합성고등학교",
+      "issueLabel": "2026년 12월"
+    },
+    "assetManifest": [
+      {
+        "id": "otter-primary-v1",
+        "sha256": "fd90b63e8d78ee53eb796c130315ac71d4c5a2a8b4af92e8e03cefdccc3ce302",
+        "mediaType": "image/png",
+        "approvalStatus": "approved",
+        "originalName": "otter-primary-alpha-clean-v1.png",
+        "exportApproval": "pending",
+        "localReference": "asset:fd90b63e8d78ee53eb796c130315ac71d4c5a2a8b4af92e8e03cefdccc3ce302",
+        "registry": {
+          "classification": "USER_CREATED",
+          "purpose": "mascot",
+          "usageScope": "newsletter-output"
+        }
+      },
+      {
+        "id": "restore-cover-hero",
+        "sha256": "6ed886bfb2ccc5894d6c757acbca77fd3caa2dfb22b81125741e2f2e45b628af",
+        "mediaType": "image/png",
+        "approvalStatus": "approved",
+        "originalName": "cover-hero.png",
+        "exportApproval": "pending",
+        "localReference": "asset:6ed886bfb2ccc5894d6c757acbca77fd3caa2dfb22b81125741e2f2e45b628af",
+        "registry": {
+          "classification": "AI_GENERATED",
+          "purpose": "illustration",
+          "usageScope": "newsletter-output"
+        }
+      },
+      {
+        "id": "01-winter-gut",
+        "sha256": "7f2fe2b3f1494409d5c50205c8b7e39f2ff21c235a22949d8a074350058426b8",
+        "mediaType": "image/png",
+        "approvalStatus": "approved",
+        "originalName": "01-winter-gut.png",
+        "exportApproval": "pending",
+        "localReference": "asset:7f2fe2b3f1494409d5c50205c8b7e39f2ff21c235a22949d8a074350058426b8",
+        "registry": {
+          "classification": "AI_GENERATED",
+          "purpose": "illustration",
+          "usageScope": "newsletter-output"
+        }
+      },
+      {
+        "id": "02-cold-commute",
+        "sha256": "48d290e964340c06f46705461beb8ddcc523166890f6ea3c3e21beb3f5a3f476",
+        "mediaType": "image/png",
+        "approvalStatus": "approved",
+        "originalName": "02-cold-commute.png",
+        "exportApproval": "pending",
+        "localReference": "asset:48d290e964340c06f46705461beb8ddcc523166890f6ea3c3e21beb3f5a3f476",
+        "registry": {
+          "classification": "AI_GENERATED",
+          "purpose": "illustration",
+          "usageScope": "newsletter-output"
+        }
+      },
+      {
+        "id": "03-antibiotics",
+        "sha256": "bd51ac4fd84f6ac0f44d1a5b0b6b528a946b4024ebbff245e9f7f0a9ee80f202",
+        "mediaType": "image/png",
+        "approvalStatus": "approved",
+        "originalName": "03-antibiotics.png",
+        "exportApproval": "pending",
+        "localReference": "asset:bd51ac4fd84f6ac0f44d1a5b0b6b528a946b4024ebbff245e9f7f0a9ee80f202",
+        "registry": {
+          "classification": "AI_GENERATED",
+          "purpose": "illustration",
+          "usageScope": "newsletter-output"
+        }
+      },
+      {
+        "id": "04-caffeine",
+        "sha256": "830c80fd045cbd95ed053e7be0e48156ec2213dbb8df07e6643bcc32c80f151c",
+        "mediaType": "image/png",
+        "approvalStatus": "approved",
+        "originalName": "04-caffeine.png",
+        "exportApproval": "pending",
+        "localReference": "asset:830c80fd045cbd95ed053e7be0e48156ec2213dbb8df07e6643bcc32c80f151c",
+        "registry": {
+          "classification": "AI_GENERATED",
+          "purpose": "illustration",
+          "usageScope": "newsletter-output"
+        }
+      },
+      {
+        "id": "05-tobacco-refusal",
+        "sha256": "a26409eeca4696582f735969f0e856bc2f4a3fdc0579c336710c6a4b4be151e8",
+        "mediaType": "image/png",
+        "approvalStatus": "approved",
+        "originalName": "05-tobacco-refusal.png",
+        "exportApproval": "pending",
+        "localReference": "asset:a26409eeca4696582f735969f0e856bc2f4a3fdc0579c336710c6a4b4be151e8",
+        "registry": {
+          "classification": "AI_GENERATED",
+          "purpose": "illustration",
+          "usageScope": "newsletter-output"
+        }
+      },
+      {
+        "id": "06-hotpack",
+        "sha256": "4fe5cf9adbfd6ad2a77ba94984ca91d595967e395dff785e4c8189fa6c33e823",
+        "mediaType": "image/png",
+        "approvalStatus": "approved",
+        "originalName": "06-hotpack.png",
+        "exportApproval": "pending",
+        "localReference": "asset:4fe5cf9adbfd6ad2a77ba94984ca91d595967e395dff785e4c8189fa6c33e823",
+        "registry": {
+          "classification": "AI_GENERATED",
+          "purpose": "illustration",
+          "usageScope": "newsletter-output"
+        }
+      }
+    ]
+  },
+  "project": {
+    "projectId": "synthetic-12-rules",
+    "title": "12월 보건소식지",
+    "projectRevision": 1,
+    "topics": [
+      {
+        "id": "t0",
+        "title": "손 위생과 기침 예절"
+      },
+      {
+        "id": "t1",
+        "title": "추워지는 날씨, 안전한 학교생활"
+      },
+      {
+        "id": "t2",
+        "title": "올바른 약 복용"
+      },
+      {
+        "id": "t3",
+        "title": "건강한 음료 선택"
+      },
+      {
+        "id": "t4",
+        "title": "담배 권유 거절하기"
+      },
+      {
+        "id": "t5",
+        "title": "핫팩 안전하게 사용하기"
+      }
+    ],
+    "canonicalCopy": {
+      "sections": [
+        {
+          "id": "section-t0",
+          "topicId": "t0",
+          "aiGenerated": {
+            "text": "건강한 생활을 함께 실천해요.\n1. 비누로 손 씻기\n2. 기침할 때 입 가리기\n3. 사용한 휴지 버리기\n4. 불편하면 선생님께 알리기",
+            "generatedAt": "2026-12-16T04:00:00.000Z"
+          },
+          "revision": 1,
+          "semanticHash": "e88f8f5248b8bc9a2c7da79b8eb8db44693159a349b4095f3d2af804ae283ae2"
+        },
+        {
+          "id": "section-t1",
+          "topicId": "t1",
+          "aiGenerated": {
+            "text": "건강한 생활을 함께 실천해요.\n1. 날씨에 맞게 옷 입기\n2. 복도에서 천천히 걷기\n3. 미끄러운 바닥 살피기\n4. 위험한 곳 선생님께 알리기",
+            "generatedAt": "2026-12-16T04:00:00.000Z"
+          },
+          "revision": 1,
+          "semanticHash": "61dbe6e96a02d541fdd6168ed90afc4b201021d6466563b1708454a5da1639c6"
+        },
+        {
+          "id": "section-t2",
+          "topicId": "t2",
+          "aiGenerated": {
+            "text": "건강한 생활을 함께 실천해요.\n1. 약 복용 방법 확인하기\n2. 정해진 시간 지키기\n3. 다른 사람 약 먹지 않기\n4. 불편하면 보건실 방문하기",
+            "generatedAt": "2026-12-16T04:00:00.000Z"
+          },
+          "revision": 1,
+          "semanticHash": "adf96bbe23771417a3b956a23b448097af8cbd294e94f3b5c7a1f7503572334d"
+        },
+        {
+          "id": "section-t3",
+          "topicId": "t3",
+          "aiGenerated": {
+            "text": "건강한 생활을 함께 실천해요.\n1. 목마르면 물 마시기\n2. 카페인 표시 확인하기\n3. 단 음료 줄이기\n4. 잠들기 전 카페인 피하기",
+            "generatedAt": "2026-12-16T04:00:00.000Z"
+          },
+          "revision": 1,
+          "semanticHash": "d116da109b390d23aacf117f0414ae5c83020dcfea46dc76bf65c9aead3a14e3"
+        },
+        {
+          "id": "section-t4",
+          "topicId": "t4",
+          "aiGenerated": {
+            "text": "건강한 생활을 함께 실천해요.\n1. 담배 권유 거절하기\n2. 금연 구역 지키기\n3. 친구의 선택 존중하기\n4. 도움이 필요하면 상담하기",
+            "generatedAt": "2026-12-16T04:00:00.000Z"
+          },
+          "revision": 1,
+          "semanticHash": "a58310dcef705043a20f048b3c4e578bde6f158d24bdbfa6c81600f99932c68a"
+        },
+        {
+          "id": "section-t5",
+          "topicId": "t5",
+          "aiGenerated": {
+            "text": "건강한 생활을 함께 실천해요.\n1. 핫팩 사용법 확인하기\n2. 맨살에 오래 대지 않기\n3. 잠들기 전 핫팩 떼기\n4. 피부가 불편하면 알리기",
+            "generatedAt": "2026-12-16T04:00:00.000Z"
+          },
+          "revision": 1,
+          "semanticHash": "2e3d0226ee759c2b04c13a379a6a540b36edb6f05a7623eee668c5a91d894aa9"
+        }
+      ]
+    }
+  },
+  "sceneChecks": {
+    "coverTopicCount": 4,
+    "autumnLayerCounts": {
+      "a4-page": 0,
+      "card-cover": 0,
+      "card-topic-1": 0,
+      "card-topic-2": 0,
+      "card-topic-3": 0,
+      "card-topic-4": 0,
+      "card-topic-5": 0,
+      "card-topic-6": 0
+    },
+    "a4Closing": [
+      "내 생활에서 바꿀 한 가지, 함께 실천하는 건강한 12월"
+    ]
+  }
+}

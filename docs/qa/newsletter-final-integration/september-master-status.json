@@ -1,0 +1,28 @@
+{
+  "status": "BLOCKED",
+  "reason": "Original bytes absent from repository and current Cloud workspace; exact-name connected Drive search returned no master files. No surrogate reference generated.",
+  "source": "electron-p0/newsletter-skill-provenance.ts",
+  "entries": [
+    {
+      "path": "references/a4-style-master.png",
+      "recordedBytes": 2211951,
+      "recordedSha256": "70392a60c0b2fb75e1aca3e19c4ebebb36b56ade7ca041db9c1166b47d178efb",
+      "byteVerification": "NOT RUN",
+      "visualComparison": "NOT RUN"
+    },
+    {
+      "path": "references/style-cover.jpg",
+      "recordedBytes": 151521,
+      "recordedSha256": "af9c7eca6d94fd4c2fdf71dde24bf163caae515d21dc4406e56a5a9727e655df",
+      "byteVerification": "NOT RUN",
+      "visualComparison": "NOT RUN"
+    },
+    {
+      "path": "references/style-inner.jpg",
+      "recordedBytes": 149795,
+      "recordedSha256": "ac6eb186e781ad674dc5bd6df561591add6b4f4ff721fc60b264805f7b248640",
+      "byteVerification": "NOT RUN",
+      "visualComparison": "NOT RUN"
+    }
+  ]
+}

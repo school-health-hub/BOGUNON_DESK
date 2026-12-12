@@ -1,0 +1,112 @@
+[
+  {
+    "path": "src/newsletter/rendering/assets/otter-primary-v1.png",
+    "bytes": 1689816,
+    "sha256": "fd90b63e8d78ee53eb796c130315ac71d4c5a2a8b4af92e8e03cefdccc3ce302"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/01-winter-gut.png",
+    "bytes": 2242248,
+    "sha256": "7f2fe2b3f1494409d5c50205c8b7e39f2ff21c235a22949d8a074350058426b8"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/02-cold-commute.png",
+    "bytes": 2707401,
+    "sha256": "48d290e964340c06f46705461beb8ddcc523166890f6ea3c3e21beb3f5a3f476"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/03-antibiotics.png",
+    "bytes": 2143626,
+    "sha256": "bd51ac4fd84f6ac0f44d1a5b0b6b528a946b4024ebbff245e9f7f0a9ee80f202"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/04-caffeine.png",
+    "bytes": 2085152,
+    "sha256": "830c80fd045cbd95ed053e7be0e48156ec2213dbb8df07e6643bcc32c80f151c"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/05-tobacco-refusal.png",
+    "bytes": 2389524,
+    "sha256": "a26409eeca4696582f735969f0e856bc2f4a3fdc0579c336710c6a4b4be151e8"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/06-hotpack.png",
+    "bytes": 2448799,
+    "sha256": "4fe5cf9adbfd6ad2a77ba94984ca91d595967e395dff785e4c8189fa6c33e823"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/cover-students-composition-candidate.png",
+    "bytes": 1904047,
+    "sha256": "6d6cbf9d42b8205525598772684a689e043fa6dec77a773e3ae38486a0023a71"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/handwash-composition-candidate.png",
+    "bytes": 1749465,
+    "sha256": "79778701e41c14a559c3926e6d5f2ef95a2ffcc1a24921eb90db8f69575eacce"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/ns3e-b-candidate-cover-students.png",
+    "bytes": 2047056,
+    "sha256": "3bcd44ce906241fb5fdbfaa58f6dca4ff561cf077769b9227400f2be685a2279"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/ns3e-b-candidate-inner-boiling.png",
+    "bytes": 1960426,
+    "sha256": "a762cfedbb871a17e72fb4dff81e920fc2abb2500ec201b8f98dde535108e4d8"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/ns3e-b-candidate-inner-cooking.png",
+    "bytes": 1382644,
+    "sha256": "dfb500637b750e0614cae68d21fdaf5162cf413a5daaea9a6e5d1cd6d15115f1"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/ns3e-b-candidate-inner-handwash.png",
+    "bytes": 1767359,
+    "sha256": "6318470453ef15bf60e0b1a8fc500b1d60ef34166144e439bdd597c780af26db"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/ns3e-b-candidate-inner-reporting.png",
+    "bytes": 1624637,
+    "sha256": "123aaaaaaa6a68f16c0526c6ea73970f28bd02628d4bd7aab8c85f16141d2c16"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/ns3e-b-framed-cover-students.png",
+    "bytes": 1774877,
+    "sha256": "49f950389a5ec325e3ced7bc829c6da3d922db7408868c7155cb2c5466f51936"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/ns3e-b-framed-inner-boiling.png",
+    "bytes": 2396332,
+    "sha256": "f485d34dd7207d0419d3a65e64bf6f9ec967b4d78dc0b3e52020b3cc06e875e9"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/ns3e-b-framed-inner-cooking.png",
+    "bytes": 1686538,
+    "sha256": "69caf7781dcd6280d5ca2d2158e674d475b4f25160e4f1b9e08c01c47e48e500"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/ns3e-b-framed-inner-handwash.png",
+    "bytes": 2063340,
+    "sha256": "ae4fe6645cf4ab8417ab73b3e0d76025487b370330d7db181f01b2cd68f18537"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/ns3e-b-framed-inner-reporting.png",
+    "bytes": 1965342,
+    "sha256": "94697a665a324a87f66af9cd1fb8981d870eb04b865a3f504d5a85d62c5c1330"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/restore-cover-hero.png",
+    "bytes": 2328591,
+    "sha256": "6ed886bfb2ccc5894d6c757acbca77fd3caa2dfb22b81125741e2f2e45b628af"
+  },
+  {
+    "path": "src/newsletter/rendering/assets/students/restore-gut-handwash.png",
+    "bytes": 1667831,
+    "sha256": "fb1b4a6b1d3afae7afbe341e44d435ffe4cc5e260c0d7405400928a7e97e4bb5"
+  },
+  {
+    "path": "src/newsletter/rendering/fonts/PretendardVariable.woff2",
+    "bytes": 2057688,
+    "sha256": "9599f12fd42fc0bce1cd50b47a0c022e108d7aa64dd0d1bb0ed44f3282d900b4"
+  }
+]

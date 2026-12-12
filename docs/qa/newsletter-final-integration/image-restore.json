@@ -1,0 +1,8 @@
+{
+  "scope": "fresh browser page; not a packaged Electron relaunch",
+  "missing": "StudioDocumentError: 이 문서의 이미지 원본을 다시 선택해 주세요. SHA-256을 확인한 뒤 연결합니다.",
+  "tampered": "StudioDocumentError: 원장에 없는 이미지입니다: wrong.png",
+  "restored": true,
+  "exportApproval": "pending",
+  "jsonContainsImageBytes": false
+}
