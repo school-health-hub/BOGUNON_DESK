@@ -13,7 +13,7 @@ const task = {
 };
 const other = { ...task, id: '22222222-2222-4222-8222-222222222222', title: '합성 점검 업무' };
 const widgets = [
-  ['clock',3,0,3,3], ['today-summary',6,0,6,3], ['monthly-calendar',3,3,5,8], ['today-tasks',8,3,4,6], ['school-systems',0,0,4,2],
+  ['clock',3,0,3,3], ['today-summary',6,0,6,3], ['monthly-calendar',3,3,5,8], ['today-tasks',8,3,4,6], ['school-systems',0,0,12,2],
 ].map(([type,x,y,w,h]) => ({ id: 'widget-' + type, type, x,y,w,h,visible: true }));
 const layout = { version: 1, gridProfile: 'modern-rose-c', widgets, appearance: { background: 'warm-gray', cardStyle: 'default', cornerStyle: 'soft' } };
 const dock = { version: 2, items: ['home', 'toolbox', 'official-document', 'quick-memo', 'settings'].map(id => ({id,visible:true})) };
@@ -62,7 +62,7 @@ async function start(tasks = [], options = {}) {
       suppress: value => { suppressed = value; statusListener?.(); } };
   }, {layout,dock,tasks,options});
   await page.goto(origin + '/palette/');
-  await page.getByRole('main', { name: 'BOGUNON DESK 바탕화면 위젯' }).waitFor();
+  try{await page.getByRole('main', { name: 'BOGUNON DESK 바탕화면 위젯' }).waitFor();}catch(error){console.log(JSON.stringify({errors:failures,body:await page.locator('body').innerText()}));throw error;}
   await page.getByRole('button', { name: '수다리 설정', exact: true }).waitFor();
   if (!options.disabled) {
     await page.getByRole('button', { name: '수다리 메뉴', exact: true }).waitFor();

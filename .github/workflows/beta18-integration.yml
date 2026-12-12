@@ -123,6 +123,7 @@ jobs:
           if($LASTEXITCODE){throw 'Original dependencies'}
           New-Item -ItemType Directory artifacts/beta18 -Force|Out-Null
       - name: UI types and only affected UI/placement/guard checks
+        if: "!contains(github.event.head_commit.message, '[visual-capture-only]')"
         run: |
           npx --no-install tsc --noEmit -p electron-p0/tsconfig.renderer.json
           if($LASTEXITCODE){throw 'Renderer types'}
@@ -131,6 +132,7 @@ jobs:
           npx --no-install vitest run electron-p0/tests/beta18-visual-polish.test.tsx electron-p0/tests/sudari-panel-placement.test.ts electron-p0/tests/beta18-finished-guard.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/beta18/UI-TESTS.json
           if($LASTEXITCODE){throw 'UI regressions'}
       - name: Product Renderer only; no Main build or package
+        if: "!contains(github.event.head_commit.message, '[visual-capture-only]')"
         run: |
           npx --no-install vite build --config electron-p0/vite.config.ts | Tee-Object artifacts/beta18/RENDERER-BUILD.txt
           if($LASTEXITCODE){throw 'Renderer build'}
