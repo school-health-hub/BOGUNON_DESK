@@ -116,7 +116,7 @@ export function CalendarWidget({modern=false}:{modern?:boolean}={}) {
         {scheduleCategories.map((category) => <span key={category}><i className={categoryClass[category]} />{category}</span>)}
         <label className="mrc-calendar-completion-filter"><input type="checkbox" aria-label="달력 완료 업무 숨기기" checked={hideCompleted} onChange={e=>setHideCompleted(e.target.checked)}/>완료 숨김</label>
       </div>
-      
+
       {taskMutationError&&<p role="status">{taskMutationError}</p>}
       <div ref={grid} className={`${modern?"mrc-calendar-grid":"calendar-grid"} has-${weekCount}-weeks density-${density}`}>
         {weekdays.map((day) => <div className={modern?"mrc-weekday":"calendar-weekday"} key={day}>{day}</div>)}
