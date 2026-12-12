@@ -43,3 +43,6 @@
 .od-quick-capture .od-ai-workflow{border:0;border-radius:0;padding:0;margin-top:16px;background:transparent}
 .od-quick-capture .od-image-pages svg{max-height:220px}
 .od-quick-capture .od-image-input:focus-visible{outline:2px solid #ad6c85;outline-offset:3px;border-radius:10px}
+
+.od-image-manage{margin:8px 0;font-size:12px}.od-image-manage>summary{cursor:pointer;color:#7b4058;padding:5px 0}
+.od-quick-capture .od-image-input h2{margin-bottom:4px}.od-quick-capture .od-image-input>p{margin:6px 0}

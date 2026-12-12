@@ -192,6 +192,52 @@ async function purchaseEntry(p){
 
 
 try{
+
+ if(process.env.MRC_VISUAL_POLISH==='1'){
+  for(const [width,height] of [[1280,800],[900,680]]){
+   const p=await open(width,height,'empty',true);
+   await p.evaluate(()=>window.__mrcQA.replaceTasks([{id:'50000000-0000-4000-8000-000000000001',title:'합성 검수 자료 제출',scheduledDate:'2026-12-14',dueDate:'2026-12-18',completed:false,priority:'high',category:'교육',dday:true,details:{destination:'합성 교육청 담당부서',method:'자료집계시스템',materials:'합성 통계 자료',content:'결과를 확인하고 제출합니다.',evidence:'개인정보 없는 합성 근거',urgent:false}}]));
+   const cal=p.locator('.calendar-capture-host');
+   await cal.getByRole('checkbox',{name:'합성 검수 자료 제출 완료 처리',exact:true}).first().waitFor();
+   const title=cal.locator('.mrc-calendar-task .mrc-event').first();
+   const quality=await title.evaluate(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {width:r.width,height:r.height,wrap:s.whiteSpace,clamp:s.webkitLineClamp,font:s.fontSize};});
+   expect(quality.wrap).not.toBe('nowrap');expect(quality.width).toBeGreaterThan(20);expect(quality.height).toBeLessThanOrEqual(24);
+   await shot(p,'P01-calendar-readable-'+width,{width,height,state:'same synthetic saved task as previous gallery; fixed user widget geometry',textQuality:quality});
+   await cal.getByRole('checkbox',{name:'합성 검수 자료 제출 완료 처리',exact:true}).first().click();
+   await cal.getByRole('checkbox',{name:'합성 검수 자료 제출 완료 해제',exact:true}).first().waitFor();
+   await shot(p,'P02-calendar-completed-'+width,{width,height,state:'original completion, strike and same widget geometry'});
+   await p.getByLabel('달력 완료 업무 숨기기',{exact:true}).check();
+   expect(await cal.getByRole('checkbox',{name:'합성 검수 자료 제출 완료 해제',exact:true}).count()).toBe(0);
+   await p.getByLabel('달력 완료 업무 숨기기',{exact:true}).uncheck();
+   await p.locator('.mrc-task-list').getByRole('button',{name:'합성 검수 자료 제출 상세보기',exact:true}).click();
+   await p.locator('.task-submission-fields').waitFor();
+   expect(await p.locator('.task-submission-fields input').count()).toBe(2);expect(await p.locator('.task-submission-fields textarea').count()).toBe(2);
+   await expect(p.getByLabel('로컬 업무 날짜',{exact:true})).toHaveAttribute('type','date');
+   await p.getByRole('heading',{name:'공문 업무 정보',exact:true}).scrollIntoViewIfNeeded();
+   await shot(p,'P03-short-submission-details-'+width,{width,height,state:'two single-line submission fields and two short text areas; unchanged metadata'});
+   await p.context().close();
+   const q=await open(width,height,'empty');await q.evaluate(()=>window.__qa.tool('official-capture'));
+   await q.getByText('이미지 1 · 650 × 420',{exact:true}).waitFor();
+   await expect(q.getByRole('button',{name:'공문 이미지 선택',exact:true})).toBeHidden();
+   expect(await q.getByRole('button',{name:'이미지 1 앞으로',exact:true}).count()).toBe(0);
+   await shot(q,'P04-quick-seeded-single-'+width,{width,height,state:'transferred single image; change/picker controls in collapsed details'});
+   await q.getByRole('button',{name:'가림 적용본 확인',exact:true}).click();
+   await q.getByAltText('가림 적용본 1').waitFor();
+   await expect(q.getByRole('button',{name:'확인한 이미지 로컬 OCR',exact:true})).toBeDisabled();
+   await q.getByRole('checkbox',{name:'가림 적용본과 순서를 확인했습니다',exact:true}).check();
+   await expect(q.getByRole('button',{name:'확인한 이미지 로컬 OCR',exact:true})).toBeEnabled();
+   await shot(q,'P05-quick-privacy-review-'+width,{width,height,state:'existing masked preview and explicit OCR review; no AI call'});
+   await q.context().close();
+   const multi=await open(width,height,'empty');
+   await multi.evaluate(()=>{const api=window.electronWork.officialImages,pick=api.pick;api.take=async()=>{const r=await pick();return {...r,data:{...r.data,sources:[r.data.sources[0],{...r.data.sources[0],id:'p2',order:2}]}};};window.__qa.tool('official-capture');});
+   await multi.getByText('이미지 2 · 650 × 420',{exact:true}).waitFor();
+   await expect(multi.getByRole('button',{name:'이미지 1 뒤로',exact:true})).toBeEnabled();
+   await multi.getByRole('button',{name:'이미지 2 앞으로',exact:true}).scrollIntoViewIfNeeded();
+   await shot(multi,'P06-quick-multiple-controls-'+width,{width,height,state:'multiple-page ordering/removal preserved; synthetic images only'});
+   await multi.context().close();
+  }
+ }else{
+
  for(const [width,height]of [[1280,800],[900,680]]){
   const p=await open(width,height,'empty');await tool('official-document')(p);
   await p.getByRole('button',{name:'공문 핵심정리',exact:true}).click();
@@ -314,6 +360,7 @@ try{
   expect(await quick.evaluate(()=>window.__mrcQA.tasks().tasks.length)).toBe(1);
   await shot(quick,'16-quick-single-work-saved-'+width,{width,height,state:'one selected task saved once; no external default selected'});
   await quick.context().close();
+ }
  }
 }finally{
  await writeFile(join(out,'RESULT.json'),JSON.stringify(result,null,2));

@@ -4,7 +4,7 @@ import {useUpdateWorkGuard} from '../../../src/components/workspace/UpdateWorkGu
 import type {ImageSelection,ImageBox} from '../../purchase-image-protocol';
 import type {OfficialImagePreview} from '../../protocol';
 type Page={id:string;boxes:ImageBox[]};
-export function OfficialImageInput({onText,onInvalidate,onPending,locked:blocked=false,initialSelection}:{initialSelection?:ImageSelection|null;locked?:boolean;onText:(text:string)=>void|Promise<boolean>;onInvalidate:()=>void;onPending:(pending:boolean)=>void}){
+export function OfficialImageInput({onText,onInvalidate,onPending,locked:blocked=false,initialSelection,compact=false}:{compact?:boolean;initialSelection?:ImageSelection|null;locked?:boolean;onText:(text:string)=>void|Promise<boolean>;onInvalidate:()=>void;onPending:(pending:boolean)=>void}){
  const api=window.electronWork?.officialImages,confirm=useWorkConfirmation();
  const [selection,setSelection]=useState<ImageSelection|null>(null),[pages,setPages]=useState<Page[]>([]);
  const [preview,setPreview]=useState<OfficialImagePreview|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[reviewed,setReviewed]=useState(false);
@@ -48,18 +48,19 @@ export function OfficialImageInput({onText,onInvalidate,onPending,locked:blocked
   const box:ImageBox=[Math.min(x,start.x),Math.min(y,start.y),Math.max(x,start.x),Math.max(y,start.y)];
   if(box[2]>box[0]&&box[3]>box[1])change(pages.map(p=>p.id===id?{...p,boxes:[...p.boxes,box].slice(0,24)}:p));
  };
- return <section className="od-image-input" tabIndex={0} aria-label="공문 캡처 이미지" onPaste={event=>{if([...event.clipboardData.items].some(i=>i.kind==='file'&&['image/png','image/jpeg'].includes(i.type))){event.preventDefault();void pick(true);}}}>
-  <h2>1. 공문 입력</h2><p>공문을 캡처한 뒤 이 영역에서 <strong>Ctrl+V</strong>를 누르거나 이미지를 선택하세요.</p>{blocked&&<p>AI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.</p>}
-  <details className="od-help"><summary>지원 형식·용량 및 처리 방식</summary>  <p>PNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.</p>
+ const controls=<><details className="od-help"><summary>지원 형식·용량 및 처리 방식</summary>  <p>PNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.</p>
   <p>직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. 원본 이미지는 외부로 보내지 않습니다.</p>
 </details>
   <div className="od-ai-actions"><button type="button" className="rose-primary" disabled={!api||busy||blocked} onClick={()=>void pick()}>공문 이미지 선택</button><button type="button" className="rose-primary" disabled={!api||busy||blocked} onClick={()=>void pick(true)}>클립보드 이미지 붙여넣기</button>
    {!!pages.length&&<button type="button" disabled={busy||blocked} onClick={async()=>{if(await confirm({title:'공문 이미지',message:'선택 이미지와 가림을 지울까요? 원문과 등록한 업무는 유지됩니다.',action:'이미지 정리'})){invalidate();void api?.clear();setSelection(null);setPages([]);}}}>이미지 정리</button>}
-  </div>
+  </div></>;
+ return <section className="od-image-input" tabIndex={0} aria-label="공문 캡처 이미지" onPaste={event=>{if([...event.clipboardData.items].some(i=>i.kind==='file'&&['image/png','image/jpeg'].includes(i.type))){event.preventDefault();void pick(true);}}}>
+  <h2>{compact&&pages.length?'1. 공문 이미지 확인':'1. 공문 입력'}</h2>{compact&&pages.length?<p>개인정보가 있으면 이미지에서 드래그해 가려 주세요.</p>:<p>공문을 캡처한 뒤 이 영역에서 <strong>Ctrl+V</strong>를 누르거나 이미지를 선택하세요.</p>}{blocked&&<p>AI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.</p>}
+  {compact&&pages.length>0?<details className="od-image-manage"><summary>이미지 변경·관리</summary>{controls}</details>:controls}
   {!api&&<p role="status">이 실행본에는 공문 이미지 연결이 없습니다. 텍스트·문서 가져오기를 이용하세요.</p>}
   <div className="od-image-pages">{pages.map((p,index)=>{const s=selection!.sources.find(s=>s.id===p.id)!;return <article key={p.id}>
    <strong>이미지 {index+1} · {s.width} × {s.height}</strong>
-   <div className="od-ai-actions"><button disabled={busy||blocked||index===0} onClick={()=>{const next=[...pages];[next[index-1],next[index]]=[next[index],next[index-1]];change(next);}}>이미지 {index+1} 앞으로</button><button disabled={busy||blocked||index===pages.length-1} onClick={()=>{const next=[...pages];[next[index+1],next[index]]=[next[index],next[index+1]];change(next);}}>이미지 {index+1} 뒤로</button><button disabled={busy||blocked} onClick={()=>change(pages.filter(x=>x.id!==p.id))}>이미지 {index+1} 제거</button></div>
+   {(!compact||pages.length>1)&&<div className="od-ai-actions"><button disabled={busy||blocked||index===0} onClick={()=>{const next=[...pages];[next[index-1],next[index]]=[next[index],next[index-1]];change(next);}}>이미지 {index+1} 앞으로</button><button disabled={busy||blocked||index===pages.length-1} onClick={()=>{const next=[...pages];[next[index+1],next[index]]=[next[index],next[index+1]];change(next);}}>이미지 {index+1} 뒤로</button><button disabled={busy||blocked} onClick={()=>change(pages.filter(x=>x.id!==p.id))}>이미지 {index+1} 제거</button></div>}
    <svg aria-label={'이미지 '+(index+1)+' 개인정보 가림'} role="img" viewBox={'0 0 '+s.width+' '+s.height} onPointerDown={ev=>draw(p.id,ev,false)} onPointerUp={ev=>draw(p.id,ev,true)} onPointerCancel={()=>{drag.current=null;}}>
     <image href={s.thumbnail} width={s.width} height={s.height}/>{p.boxes.map((b,i)=><rect key={i} x={b[0]} y={b[1]} width={b[2]-b[0]} height={b[3]-b[1]} fill="black"/>)}
    </svg>

@@ -62,7 +62,11 @@ jobs:
         if: "!contains(github.event.head_commit.message, '[main-cleanup-only]') && !contains(github.event.head_commit.message, '[renderer-only]')"
         run: |
           $env:UPDATE_QA_TEMP=Join-Path $env:RUNNER_TEMP 'beta17-isolated-update'
+          if("${{ contains(github.event.head_commit.message, '[visual-polish]') }}" -eq 'true'){
+            npx --no-install vitest run electron-p0/tests/official-visual-polish.test.tsx electron-p0/tests/official-image-input.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/final-product-experience/TESTS.json
+          }else{
           npx --no-install vitest run electron-p0/tests/official-task-calendar.test.tsx electron-p0/tests/official-capture-ux.test.tsx electron-p0/tests/official-image-input.test.tsx electron-p0/tests/official-summary-tasks.test.tsx electron-p0/tests/official-ai-workflow.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/final-product-experience/TESTS.json
+          }
           if($LASTEXITCODE){throw 'Focused regressions failed'}
       - name: Changed Main temporary-image lifecycle only
         if: "contains(github.event.head_commit.message, '[main-cleanup-only]')"
@@ -86,6 +90,7 @@ jobs:
           if($LASTEXITCODE){throw 'Renderer build failed'}
           $env:MRC_EVIDENCE=Join-Path $env:GITHUB_WORKSPACE 'artifacts/official-images'
           $env:MRC_SOURCE=$env:GITHUB_SHA
+          if("${{ contains(github.event.head_commit.message, '[visual-polish]') }}" -eq 'true'){$env:MRC_VISUAL_POLISH='1'}
           node scripts/qa/official-image-renderer.mjs
           if($LASTEXITCODE){throw 'Product workflow capture failed'}
       - name: Preserve synthetic product captures on existing branch

@@ -36,6 +36,13 @@ export const getCalendarEventPreview = (
   overflowCount: Math.max(0, events.length - 1),
 });
 
+/** Keep two readable task lines within the existing, user-sized date cell. */
+export function visibleCalendarRows(events:readonly WorkspaceCalendarEvent[],density:number,space:number,modern:boolean){
+ let used=0;const rows:WorkspaceCalendarEvent[]=[];
+ for(const event of events){const height=modern&&(event.taskId||event.completionKey)?(space>=24?24:14):14;if(rows.length>=density||used+height>space)break;rows.push(event);used+=height;}
+ return rows;
+}
+
 export const getCalendarDateKey = (year: number, monthIndex: number, day: number): string => (
   formatWorkspaceDate(new Date(year, monthIndex, day))
 );
@@ -51,6 +58,7 @@ export function CalendarWidget({modern=false}:{modern?:boolean}={}) {
   const [month, setMonth] = useState<Date>();
   const [selected, setSelected] = useState<string>();
   const [density, setDensity] = useState(1);
+  const [eventSpace,setEventSpace]=useState(28);
   const grid = useRef<HTMLDivElement>(null);
   const viewed = month ?? now;
   const { state, calendarStatus, setEventCompleted, setTaskCompleted, pendingTaskId, taskMutationError } = useWorkspaceData(month);
@@ -67,6 +75,7 @@ export function CalendarWidget({modern=false}:{modern?:boolean}={}) {
       if (!entry) return;
       const {width,height} = entry.contentRect;
       const rowHeight = node.querySelector(modern?'.mrc-day':'.calendar-cell')?.getBoundingClientRect().height || (height-(node.firstElementChild?.getBoundingClientRect().height??20))/weekCount;
+      setEventSpace(Math.max(0,rowHeight-(modern?24:36)));
       // Date row (18), gap/padding/border (4), and the +N row (14) remain visible.
       setDensity(calendarPreviewDensity(width,rowHeight-(modern?3:0)));
     });
@@ -118,13 +127,13 @@ export function CalendarWidget({modern=false}:{modern?:boolean}={}) {
       </div>
 
       {taskMutationError&&<p role="status">{taskMutationError}</p>}
-      <div ref={grid} className={`${modern?"mrc-calendar-grid":"calendar-grid"} has-${weekCount}-weeks density-${density}`}>
+      <div ref={grid} className={`${modern?"mrc-calendar-grid":"calendar-grid"} has-${weekCount}-weeks density-${density} ${eventSpace<24?'task-lines-1':'task-lines-2'}`}>
         {weekdays.map((day) => <div className={modern?"mrc-weekday":"calendar-weekday"} key={day}>{day}</div>)}
         {cells.map((day, index) => {
           const date = day === null ? null : new Date(year, monthIndex, day);
           const dateKey = day === null ? null : getCalendarDateKey(year, monthIndex, day);
           const dateEvents = dateKey === null ? [] : events.filter((event) => event.targetDate === dateKey);
-          const preview = dateEvents.slice(0,density);
+          const preview = visibleCalendarRows(dateEvents,density,eventSpace,modern);
           const overflow = dateEvents.length-preview.length;
           const overflowTitle = overflow > 0 ? dateEvents.slice(preview.length).map(event => event.title).join(' · ') : undefined;
           return (
@@ -146,8 +155,8 @@ export function CalendarWidget({modern=false}:{modern?:boolean}={}) {
                     const style=event.calendarColor&&/^#[0-9a-f]{6}$/i.test(event.calendarColor)?{borderInlineStartColor:event.calendarColor,color:density===0?event.calendarColor:undefined}:undefined;
                     const className=`${modern?"mrc-event":"calendar-event"} ${categoryClass[event.category]}`;
                     const label=<>{density>=3&&event.timingLabel&&event.timingLabel!=='종일'&&<small>{event.timingLabel.replace(' KST','')} </small>}{event.title}</>;
-                    if(event.taskId||event.completionKey&&setEventCompleted)return <span key={event.id} className={`mrc-calendar-task${event.completed?' is-complete':''}`}>
-                      <button type="button" role="checkbox" aria-checked={event.completed===true} aria-label={event.title+(event.completed?' 완료 해제':' 완료 처리')} title={event.completionKey?'이 PC에서 나만 완료 표시합니다. 원본 일정과 학교 전체 상태는 변경하지 않습니다.':undefined} className="mrc-calendar-check" disabled={pendingTaskId!==null} onClick={()=>{if(event.taskId)void setTaskCompleted(event.taskId,!event.completed);else if(event.completionKey)void setEventCompleted?.(event.completionKey,!event.completed);}}>{event.completed&&<Check size={10}/>}</button>
+                    if(event.taskId||event.completionKey&&setEventCompleted)return <span key={event.id} className={`mrc-calendar-task ${categoryClass[event.category]}${event.completed?' is-complete':''}`}>
+                      <button type="button" role="checkbox" aria-checked={event.completed===true} aria-label={event.title+(event.completed?' 완료 해제':' 완료 처리')} title={event.completionKey?'이 PC에서 나만 완료 표시합니다. 원본 일정과 학교 전체 상태는 변경하지 않습니다.':undefined} style={event.calendarColor&&!event.completed?{color:event.calendarColor}:undefined} className="mrc-calendar-check" disabled={pendingTaskId!==null} onClick={()=>{if(event.taskId)void setTaskCompleted(event.taskId,!event.completed);else if(event.completionKey)void setEventCompleted?.(event.completionKey,!event.completed);}}>{event.completed&&<Check size={8}/>}</button>
                       <button type="button" className={className} style={style} title={event.title} onClick={e=>{if(event.taskId)void panels.openBogunonTask(event.taskId,dateKey);else if(dateKey)panels.openCalendarEvent?.(dateKey,id,e.currentTarget.getBoundingClientRect());}}>{label}</button>
                     </span>;
                     return panels.openCalendarDay&&panels.openCalendarEvent&&linked&&dateKey

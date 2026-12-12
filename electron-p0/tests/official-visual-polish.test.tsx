@@ -1,0 +1,54 @@
+// @vitest-environment jsdom
+import {afterEach,expect,it,vi} from 'vitest';
+import {render,screen,fireEvent,cleanup,waitFor} from '@testing-library/react';
+import {visibleCalendarRows} from '../../src/widgets/CalendarWidget';
+import type {WorkspaceCalendarEvent} from '../../src/workspace-data/types';
+import {LocalTasksPanel} from '../renderer/local-tasks/LocalTasksPanel';
+import {OfficialImageInput} from '../renderer/official-document/OfficialImageInput';
+const qa=vi.hoisted(()=>({value:null as any}));
+vi.mock('../renderer/local-tasks/LocalWorkspaceProvider',()=>({useLocalWorkspace:()=>qa.value,useOptionalLocalWorkspace:()=>null}));
+vi.mock('../../src/dashboard/WidgetSessionContext',()=>({useWidgetSession:()=>({now:new Date('2026-12-14T12:00:00')})}));
+afterEach(()=>{cleanup();vi.unstubAllGlobals();});
+const event=(id:string,task=false):WorkspaceCalendarEvent=>({id,targetDate:'2026-12-14',title:id,category:'교육',...(task?{taskId:id,completed:false}:{})});
+it('fits two-line tasks and ordinary events into the existing date cell without dropping overflow access',()=>{
+ const a=event('a',true),b=event('b',true),plain=event('plain');
+ expect(visibleCalendarRows([a,b],3,46,true)).toEqual([a]);
+ expect(visibleCalendarRows([a,plain,b],3,38,true)).toEqual([a,plain]);
+ expect(visibleCalendarRows([a,b],3,20,true)).toEqual([a]);
+ expect(visibleCalendarRows([a],0,48,true)).toEqual([]);
+ expect(visibleCalendarRows([a,b],3,28,false)).toEqual([a,b]);
+});
+it('uses single-line submission inputs and preserves the saved task contract on editing',async()=>{
+ const details={destination:'합성 부서',method:'자료집계시스템',materials:'합성 자료',content:'제출 내용을 확인합니다.',evidence:'합성 원문 근거',urgent:false};
+ const task={id:'50000000-0000-4000-8000-000000000001',title:'합성 업무',scheduledDate:'2026-12-14',dueDate:'2026-12-18',completed:false,priority:'normal',category:'보고',dday:true,details};
+ const commit=vi.fn(async(_tasks:unknown,_id?:string)=>true);
+ qa.value={document:{version:1,revision:1,tasks:[task]},busy:false,recovered:false,error:null,pendingTaskId:null,refresh:vi.fn(),commit,setTaskCompleted:vi.fn()};
+ const view=render(<LocalTasksPanel request={{key:'synthetic',id:task.id}} onClose={vi.fn()}/>);
+ const destination=screen.getByRole('textbox',{name:/제출처/}),method=screen.getByRole('textbox',{name:/제출방법/});
+ expect(destination.tagName).toBe('INPUT');expect(method.tagName).toBe('INPUT');
+ expect(view.container.ownerDocument.querySelectorAll('.task-submission-fields textarea')).toHaveLength(2);
+ expect((screen.getByLabelText('로컬 업무 날짜') as HTMLInputElement).type).toBe('date');
+ fireEvent.change(destination,{target:{value:'교사가 확인한 합성 부서'}});
+ fireEvent.click(screen.getByRole('button',{name:'할 일 저장'}));
+ await waitFor(()=>expect(commit).toHaveBeenCalledOnce());
+ expect(commit.mock.calls[0]?.[0]).toEqual([{...task,details:{...details,destination:'교사가 확인한 합성 부서'}}]);
+});
+it('starts seeded quick input with collapsed management, hides single-page ordering and keeps explicit OCR review',async()=>{
+ const page={id:'p',order:1,name:'synthetic.png',width:650,height:420,thumbnail:'data:image/png;base64,AA',sha256:'synthetic',warning:null};
+ const ok=<T,>(data:T)=>({ok:true as const,data});
+ const api={pick:vi.fn(),paste:vi.fn(),prepare:vi.fn(async()=>ok({revision:'r',pages:[{id:'p',dataUrl:'data:image/png;base64,AA',sha256:'derived'}]})),analyze:vi.fn(async()=>ok({revision:'r',text:'합성 확인 문서'})),clear:vi.fn(async()=>ok(null)),cancel:vi.fn()};
+ vi.stubGlobal('electronWork',{officialImages:api});const onText=vi.fn(),props={onText,onInvalidate:vi.fn(),onPending:vi.fn()};
+ const view=render(<OfficialImageInput compact initialSelection={{token:'t',sources:[page]}} {...props}/>);
+ await screen.findByText('이미지 1 · 650 × 420');
+ expect(screen.queryByText(/공문을 캡처한 뒤 이 영역에서/)).toBeNull();
+ expect(screen.queryByRole('button',{name:'이미지 1 앞으로'})).toBeNull();
+ const management=view.container.querySelector<HTMLDetailsElement>('.od-image-manage');expect(management?.open).toBe(false);expect(management?.querySelectorAll('button').length).toBe(3);
+ expect(api.pick).not.toHaveBeenCalled();expect(api.paste).not.toHaveBeenCalled();expect(api.analyze).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'가림 적용본 확인'}));await screen.findByAltText('가림 적용본 1');
+ const analyze=screen.getByRole('button',{name:'확인한 이미지 로컬 OCR'}) as HTMLButtonElement;expect(analyze.disabled).toBe(true);
+ fireEvent.click(screen.getByRole('checkbox',{name:'가림 적용본과 순서를 확인했습니다'}));fireEvent.click(analyze);
+ await waitFor(()=>expect(onText).toHaveBeenCalledWith('합성 확인 문서'));
+ view.unmount();
+ render(<OfficialImageInput compact initialSelection={{token:'multi',sources:[page,{...page,id:'p2',order:2}]}} {...props}/>);
+ expect(await screen.findByRole('button',{name:'이미지 2 앞으로'})).toBeTruthy();
+});

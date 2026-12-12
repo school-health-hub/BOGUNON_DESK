@@ -1,3 +1,4 @@
+import './task-detail.css';
 import {TaskCalendarSettings} from './TaskCalendarSettings';
 import {useWorkConfirmation} from '../WorkConfirmation';
 import {useState,type FormEvent} from 'react'
@@ -32,7 +33,7 @@ function TaskEditor({request}:{request:LocalTaskRequest}){
    <label className="td2-wide">업무 제목<input aria-label="로컬 업무 제목" required maxLength={120} value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>
    <label>업무 날짜<input aria-label="로컬 업무 날짜" type="date" required value={form.scheduledDate} onChange={e=>setForm({...form,scheduledDate:e.target.value})}/></label>
    <label>마감일<input aria-label="로컬 업무 마감일" type="date" value={form.dueDate??''} onChange={e=>setForm({...form,dueDate:e.target.value||null})}/></label>
-   {form.details&&<div className="td2-wide"><h3>공문 업무 정보</h3>{(['destination','method','materials','content'] as const).map((key,i)=><label key={key}>{['제출처','제출방법','제출 자료','업무 내용'][i]}<textarea maxLength={2000} rows={2} value={form.details![key]} onChange={e=>setForm({...form,details:{...form.details!,[key]:e.target.value}})}/></label>)}<details><summary>원문 근거</summary><p>{form.details.evidence}</p></details></div>}
+   {form.details&&<div className="td2-wide task-submission-details"><h3>공문 업무 정보</h3><div className="task-submission-fields">{(['destination','method','materials','content'] as const).map((key,i)=><label key={key}>{['제출처','제출방법','제출 자료','업무 내용'][i]}{key==='destination'||key==='method'?<input type="text" maxLength={2000} value={form.details![key]} onChange={e=>setForm({...form,details:{...form.details!,[key]:e.target.value}})}/>:<textarea maxLength={2000} rows={2} value={form.details![key]} onChange={e=>setForm({...form,details:{...form.details!,[key]:e.target.value}})}/>}</label>)}</div><details><summary>원문 근거</summary><p>{form.details.evidence}</p></details></div>}
    <label>분류<select aria-label="로컬 업무 분류" value={form.category} onChange={e=>setForm({...form,category:e.target.value as LocalTask['category']})}>{['교육','검진','행사','보고'].map(v=><option key={v}>{v}</option>)}</select></label>
    <label>중요도<select aria-label="로컬 업무 중요도" value={form.priority} onChange={e=>setForm({...form,priority:e.target.value as LocalTask['priority']})}><option value="high">높음</option><option value="normal">보통</option><option value="low">낮음</option></select></label>
    <label><input type="checkbox" checked={persisted?.completed??form.completed} onChange={e=>{const completed=e.target.checked;if(persisted)void data.setTaskCompleted(form.id,completed).then(result=>{if(result!=='success')setMessage('완료 상태를 저장하지 못했습니다. 기존 상태를 유지합니다.');});else setForm({...form,completed});}}/>완료</label>

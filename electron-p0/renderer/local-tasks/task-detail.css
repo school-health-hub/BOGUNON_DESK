@@ -1,0 +1,7 @@
+.task-submission-details{min-width:0}.task-submission-details h3{font-size:14px;margin:8px 0}
+.task-submission-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.task-submission-fields>label{display:flex;flex-direction:column;gap:4px;min-width:0;margin:0}
+.task-submission-fields input,.task-submission-fields textarea{box-sizing:border-box;width:100%;min-width:0}
+.task-submission-fields textarea{min-height:60px!important;height:68px;max-height:200px;resize:vertical}
+.task-submission-details>details{margin-top:8px}
+@media(max-width:640px){.task-submission-fields{grid-template-columns:minmax(0,1fr)}}
