@@ -230,6 +230,14 @@ try{
   expect(await p.evaluate(()=>window.__mrcQA.tasks().tasks.length)).toBe(1);
   expect(await p.evaluate(()=>window.__mrcQA.calls.filter(c=>c==='task-save').length)).toBe(1);
   await shot(p,'06-saved-'+width,{width,height,state:'one selected local task, no calendar API'});
+  await p.getByRole('button',{name:'전송 전 내용 검토',exact:true}).click();
+  const replace=p.getByRole('dialog',{name:'공문 업무 후보',exact:true});await replace.getByRole('button',{name:'취소',exact:true}).click();
+  await expect(review).toBeVisible();await expect(fields.nth(0).getByLabel('업무 제목',{exact:true})).toHaveValue('합성 검수 자료 제출');
+  await p.getByRole('button',{name:'전송 전 내용 검토',exact:true}).click();await replace.getByRole('button',{name:'다시 분석',exact:true}).click();
+  await p.getByRole('dialog',{name:'공문 AI 전송 확인',exact:true}).getByRole('button',{name:'취소',exact:true}).click();
+  expect(await p.getByRole('region',{name:'요약 업무 검토',exact:true}).count()).toBe(0);
+  expect(await p.evaluate(()=>window.__mrcQA.tasks().tasks.length)).toBe(1);
+  expect(await p.evaluate(()=>window.__mrcQA.calls.filter(c=>c==='synthetic-ai-text').length)).toBe(1);
   await p.goto(origin+'/palette/index.html');await p.locator('.mrc-clock').waitFor();
   await p.getByText('합성 검수 자료 제출',{exact:false}).first().waitFor();
   await shot(p,'07-desktop-projection-'+width,{width,height,state:'actual product widgets with persisted synthetic task'});

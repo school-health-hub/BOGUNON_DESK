@@ -44,6 +44,7 @@ export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflo
  const prepare=async()=>{
   if(busy||context.busy||!ready||mode!=='create'&&!original.trim()||mode==='revision'&&!request.trim())return;
   if(candidates&&!(await confirmWork({title:'공문 업무 후보',message:'미등록 업무 후보를 정리하고 다시 분석할까요? 기존 등록 업무는 유지됩니다.',action:'다시 분석'})))return;
+  if(candidates)setCandidates(null);
   const text=mode==='create'?buildCreatePrompt(context.input):mode==='revision'?buildRevisionPrompt({original,request}):context.imageText&&target==='source'?officialImagePrompt(original):buildSummaryPrompt(original);
   setReview({text,version:context.version,mode,providerLabel,...(context.imageText&&target==='source'&&mode==='summary'?{imageSource:original}:{})});
  };
