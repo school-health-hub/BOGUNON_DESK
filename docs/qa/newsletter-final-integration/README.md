@@ -1,5 +1,7 @@
 # NEWSLETTER beta.17 실제 Renderer 검수 및 최소 수정 후보
 
+> **현재 제품 방향:** 마스터 프레임·삽화 슬롯 중심의 추가 수정은 HOLD. [AI 완성 이미지 중심 최소 구현 계획](AI-FINISHED-IMAGE-PLAN.md)을 우선합니다. 기존 검수와 출력 증거는 보존하며, 아래 수정 권고는 현재 실행 계획이 아닙니다.
+
 최신: [실제 9월 원본 ↔ 12월 8장 비교·승인 판정](master-comparison/README.md). 원본 검증 PASS, 디자인 NEEDS_REVISION입니다. 원본 수령 전 이력은 [MASTER-APPROVAL-READINESS.md](MASTER-APPROVAL-READINESS.md)에 보존합니다.
 
 현재 beta.17과 main을 변경하지 않은 독립 검토 후보입니다. PR·merge·패키징·배포를 하지 않았습니다.
