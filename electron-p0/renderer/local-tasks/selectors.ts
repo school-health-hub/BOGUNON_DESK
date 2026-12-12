@@ -1,3 +1,4 @@
+import {compareTodayTasks} from '../../../src/workspace-data/workspaceTodayTaskAdapter';
 import {formatWorkspaceDate} from '../../../src/workspace-data/workspaceDataAdapter';
 import type {LocalTaskDocument} from '../../local-tasks'
 import {adaptWorkspaceData} from '../../../src/workspace-data/workspaceDataAdapter'
@@ -12,7 +13,12 @@ export function localTaskWorkspace(document:LocalTaskDocument,now:Date){
  const today=formatWorkspaceDate(now);
  const todayIds=new Set(result.todayTasks.map(t=>t.id));
  const extra=tasks.filter(t=>!todayIds.has(t.id)&&((t.status!=='completed'&&((t.due_date!==null&&t.due_date<today)||document.tasks.find(d=>d.id===t.id)?.details?.urgent))||document.tasks.find(d=>d.id===t.id)?.completedOn===today)).map(t=>({id:t.id,title:t.title,completed:t.status==='completed',status:t.status,priority:t.priority,todayReason:t.due_date!==null&&t.due_date<today?'overdue' as const:'urgent' as const}));
- const todayTasks=[...result.todayTasks,...extra].sort((a,b)=>Number(a.completed)-Number(b.completed)||Number(b.priority==='high')-Number(a.priority==='high')||a.title.localeCompare(b.title));
+ const todayTasks=[...result.todayTasks,...extra].map(task=>{
+  const source=document.tasks.find(t=>t.id===task.id)!;
+  if(!task.completed&&source.dueDate&&source.dueDate<today)return {...task,todayReason:'overdue' as const};
+  if(!task.completed&&source.details?.urgent&&task.todayReason!=='dueToday')return {...task,todayReason:'urgent' as const};
+  return task;
+ }).sort(compareTodayTasks);
  const calendarEvents=result.calendarEvents.map(event=>{const task=document.tasks.find(t=>event.id===t.id+':'+event.targetDate+':'+event.targetDate);return task?{...event,taskId:task.id,completed:task.completed}:event;});
  return {...result,todayTasks,calendarEvents,weekSchedule:calendar.weekSchedule,summary:{...result.summary,todayEventCount:0,todayTaskCount:todayTasks.length,incompleteTaskCount:todayTasks.filter(t=>!t.completed).length}}
 }

@@ -44,6 +44,9 @@ it('projects scheduled/due dates with one Task ID and excludes completed work fr
  const now=new Date('2026-12-14T12:00:00'),current=task(),overdue=task({id:'22345678-1234-4234-8234-123456789abc',scheduledDate:'2026-12-01',dueDate:'2026-12-13'}),future=task({id:'32345678-1234-4234-8234-123456789abc',scheduledDate:'2026-12-20',dueDate:'2026-12-21'});
  const data=localTaskWorkspace(doc([current,overdue,future]),now);expect(data.todayTasks.map(t=>t.id)).toEqual(expect.arrayContaining([id,overdue.id]));expect(data.todayTasks.some(t=>t.id===future.id)).toBe(false);
  expect(data.calendarEvents.filter(e=>e.taskId===id)).toHaveLength(2);
+ const urgent=task({id:'42345678-1234-4234-8234-123456789abc',scheduledDate:'2026-12-20',dueDate:'2026-12-21',details:{destination:'',method:'',materials:'',content:'',evidence:'긴급',urgent:true}});
+ const ordered=localTaskWorkspace(doc([current,overdue,future,urgent]),now);
+ expect(ordered.todayTasks.map(t=>t.id)).toEqual([overdue.id,urgent.id,current.id]);expect(ordered.todayTasks[1].todayReason).toBe('urgent');expect(urgent.dueDate).toBe('2026-12-21');
  const done=localTaskWorkspace(doc([{...current,completed:true}]),now);expect(done.summary.incompleteTaskCount).toBe(0);expect(done.ddayItems).toHaveLength(0);expect(done.calendarEvents.every(e=>e.completed)).toBe(true);
 });
 it('separates the task checkbox, task detail and hidden-completed filtering on the actual calendar',()=>{
