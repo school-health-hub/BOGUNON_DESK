@@ -16,6 +16,7 @@ type WorkspaceDataContextValue = {
   readonly state: WorkspaceDataState;
   readonly calendarStatus?: {readonly connected: boolean; readonly pending: boolean; readonly failed: boolean; readonly loadedAt?: string; readonly bogunonPending?:boolean; readonly bogunonFailed?:boolean};
   readonly refresh: () => void;
+  readonly setEventCompleted?: (key:string,completed:boolean)=>Promise<'success'|'error'>;
   readonly setTaskCompleted: (taskId: string, completed: boolean) => Promise<TaskCompletionOutcome>;
   readonly setTaskActionState: (input: TaskActionStateInput) => Promise<TaskActionStateOutcome>;
   readonly pendingTaskId: string | null;

@@ -19,7 +19,7 @@ import './workflow.css';
 type Result={mode:OfficialDocumentMode;text:string;title:string;version:string;id:string;stale:boolean;image?:OfficialImageAnalysis};
 type Review={text:string;version:string;mode:OfficialDocumentMode;providerLabel:string;imageSource?:string};
 const read=<T,>(r:IpcResult<T>):T=>{if(!r.ok)throw Error('AI 연결·권한 또는 요청 상태를 확인해 주세요.');return r.data;};
-export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflowContext;onSettings:()=>void}){
+export function OfficialAiWorkflow({context,onSettings,quick=false}:{context:OfficialWorkflowContext;onSettings:()=>void;quick?:boolean}){
  const confirmWork=useWorkConfirmation();
  const {now}=useWidgetSession(),api=window.electronWork?.ai,chatgpt=window.electronWork?.chatgpt;
  const [mode,setMode]=useState<OfficialDocumentMode>('revision'),[target,setTarget]=useState<'source'|'draft'>('draft'),[route,setRoute]=useState<'chatgpt'|'api'>(chatgpt?'chatgpt':'api');
@@ -81,13 +81,13 @@ export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflo
   if(!ids.current.has(key))ids.current.set(key,Array.from({length:10},()=>crypto.randomUUID()));
   setCandidates(result?.image&&result.id===key?imageTaskCandidates(result.image,formatWorkspaceDate(now),ids.current.get(key)!):summaryTaskCandidates(text,formatWorkspaceDate(now),ids.current.get(key)!));
  };
- return <section className="od-ai-workflow electron-ai" aria-label="공문 AI 작업"><h2>AI 초안·수정·요약</h2>
+ return <section className="od-ai-workflow electron-ai" aria-label="공문 AI 작업"><h2>{quick?'2. 내용 확인':'AI 초안·수정·요약'}</h2>
   <p>원문·현재 원고·AI 제안은 별개입니다. AI는 사실을 추가할 수 있으므로 반드시 교사가 검토하세요. 작업 내용은 세션 메모리에서만 다룹니다.</p>
   <fieldset disabled={busy||context.busy||!!review}>
-   <label>공문 AI 작업<select value={mode} onChange={e=>{setMode(e.target.value as OfficialDocumentMode);setNotice('작업 종류만 변경했습니다. 기존 결과와 원고는 유지합니다.');}}><option value="create">AI 초안 작성</option><option value="revision">AI 수정·다듬기</option><option value="summary">AI 문서 요약</option></select></label>
+   <div hidden={quick}><label>공문 AI 작업<select value={mode} onChange={e=>{setMode(e.target.value as OfficialDocumentMode);setNotice('작업 종류만 변경했습니다. 기존 결과와 원고는 유지합니다.');}}><option value="create">AI 초안 작성</option><option value="revision">AI 수정·다듬기</option><option value="summary">AI 문서 요약</option></select></label>
    {mode!=='create'&&<label>분석할 문서<select value={target} onChange={e=>setTarget(e.target.value as 'source'|'draft')}><option value="draft">현재 편집 원고</option><option value="source">가져온 원문</option></select></label>}
    {mode==='revision'&&<label>수정 요청 사항<textarea rows={3} maxLength={10000} value={request} onChange={e=>setRequest(e.target.value)}/></label>}
-   <label>공문 AI 연결<select value={route} onChange={e=>setRoute(e.target.value as 'api'|'chatgpt')}><option value="chatgpt" disabled={!chatgpt}>ChatGPT 계정</option><option value="api" disabled={!api}>OpenAI / Gemini API Key</option></select></label>
+   </div><label>공문 AI 연결<select value={route} onChange={e=>setRoute(e.target.value as 'api'|'chatgpt')}><option value="chatgpt" disabled={!chatgpt}>ChatGPT 계정</option><option value="api" disabled={!api}>OpenAI / Gemini API Key</option></select></label>
    <p>{providerLabel} · {ready?'로컬 연결 상태 사용 가능 · 실제 호출은 별도 승인':'연결·권한·모델 확인 필요'}</p>
    <div className="od-ai-actions"><button onClick={()=>void refresh()}>연결 상태 확인</button><button onClick={onSettings}>공통 AI 연결 설정</button><button disabled={!ready||mode!=='create'&&!original.trim()||mode==='revision'&&!request.trim()} onClick={prepare}>전송 전 내용 검토</button></div>
    <button disabled={!original.trim()} onClick={()=>{setResult({mode:'summary',text:formatOfficialDocumentSummary(extractOfficialDocumentSummary(original)),title:'',version:context.version,id:crypto.randomUUID(),stale:false});setCandidates(null);setNotice('외부 전송 없는 로컬 핵심정리입니다. 명시된 항목만 사용합니다.');}}>선택 문서 로컬 핵심정리</button>
@@ -96,12 +96,12 @@ export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflo
   <p role="status">{notice}</p>
   {result&&<section aria-label="공문 AI 제안" className="od-ai-result"><h3>{result.mode==='summary'?'요약 결과 · 교사 검토용':'AI 제안 · 현재 원고와 별개'}</h3>{result.stale&&<p role="alert">원문·원고·작업 상태가 변경됐습니다. 이전 결과는 복사만 가능하며 적용·업무 전달은 차단됩니다. 다시 요청해 주세요.</p>}
    {result.mode!=='summary'&&<label>제안 제목<input maxLength={500} disabled={busy||context.busy} value={result.title} onChange={e=>setResult({...result,title:e.target.value})}/></label>}
-   <label>{result.image?'공문 이미지 분석 결과 · 업무는 아래에서 수정':'검토·수정할 제안'}<textarea data-od-ai-result aria-label={result.image?'공문 이미지 분석 결과':'검토·수정할 제안'} rows={10} maxLength={60000} disabled={busy||context.busy||!!candidates} value={result.text} readOnly={!!result.image} onChange={e=>setResult({...result,text:e.target.value})}/></label>
+   <label>{result.image?'공문 이미지 분석 결과 · 업무는 아래에서 수정':'검토·수정할 제안'}<textarea data-od-ai-result aria-label={result.image?'공문 이미지 분석 결과':'검토·수정할 제안'} rows={quick?5:10} maxLength={60000} disabled={busy||context.busy||!!candidates} value={result.text} readOnly={!!result.image} onChange={e=>setResult({...result,text:e.target.value})}/></label>
    <p>원문에 없는 사실·날짜를 확정하지 마세요. AI 출력의 제목·요약·체크리스트를 그대로 본문으로 저장하지 말고 필요한 내용을 직접 정리하세요.</p>
    {result.image&&<p>구조화 분석의 개별 제목·수행일·마감일은 아래 업무 후보 검토에서 수정하세요. 대상·기관·제출처도 원문과 직접 대조하세요.</p>}
    {result.mode==='summary'&&!result.image&&<OfficialCalendarHandoff key={result.id} text={result.text} titleHint={context.input.workName||context.draft?.title||''} disabled={busy||context.busy||result.stale||!!candidates} onBusyChange={context.onBusyChange}/>}
    <div className="od-ai-actions"><button onClick={()=>void copy(result.text)}>제안 복사</button>
-    {result.mode!=='summary'?<><button disabled={busy||context.busy||result.stale||!result.text.trim()} onClick={()=>apply(false)}>검토한 제목·본문 적용</button><button disabled={busy||context.busy||result.stale} onClick={()=>apply(true)}>선택 부분을 본문 끝에 추가</button></>:<button disabled={busy||context.busy||result.stale||!result.text.trim()} onClick={()=>taskReview(result.text,result.id)}>요약 업무 후보 검토</button>}
+    {result.mode!=='summary'?<><button disabled={busy||context.busy||result.stale||!result.text.trim()} onClick={()=>apply(false)}>검토한 제목·본문 적용</button><button disabled={busy||context.busy||result.stale} onClick={()=>apply(true)}>선택 부분을 본문 끝에 추가</button></>:<button disabled={busy||context.busy||result.stale||!result.text.trim()} onClick={()=>taskReview(result.text,result.id)}>{quick?'업무 확인':'요약 업무 후보 검토'}</button>}
     <button disabled={busy||context.busy} onClick={async ()=>{if(!(await confirmWork({title:"공문 작업실",message:'AI 제안과 미저장 업무 후보를 버릴까요? 원고와 저장한 업무는 유지됩니다.',action:"변경 내용 버리기",danger:true})))return;setResult(null);setCandidates(null);}}>제안 취소</button>
    </div>
   </section>}

@@ -146,6 +146,7 @@ export type WindowsStartupStatus = {readonly available:boolean;readonly enabled:
 export type OfficialImageRequest=Readonly<{token:string;pages:readonly {id:string;boxes:readonly import('./purchase-image-protocol.js').ImageBox[]}[]}>;
 export type OfficialImagePreview=Readonly<{revision:string;pages:readonly {id:string;dataUrl:string;sha256:string}[]}>;
 export type OfficialImageBridge=Readonly<{
+ take?():Promise<IpcResult<import('./purchase-image-protocol.js').ImageSelection|null>>;
  pick():Promise<IpcResult<import('./purchase-image-protocol.js').ImageSelection|null>>;
  paste():Promise<IpcResult<import('./purchase-image-protocol.js').ImageSelection|null>>;
  prepare(input:OfficialImageRequest):Promise<IpcResult<OfficialImagePreview>>;

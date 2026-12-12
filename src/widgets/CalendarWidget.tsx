@@ -1,6 +1,6 @@
 export const calendarPreviewDensity=(width:number,cellHeight:number)=>width<320?0:Math.max(0,Math.min(3,Math.floor((cellHeight-36)/14)));
 import { useEffect, useRef, useState } from "react";
-import { CalendarRange, ChevronLeft, ChevronRight, Link2, Settings2 } from "lucide-react";
+import { Check, CalendarRange, ChevronLeft, ChevronRight, Link2, Settings2 } from "lucide-react";
 import { scheduleCategories, type ScheduleCategory } from "../types/dashboard";
 import { Panel } from "../components/Panel";
 import { useDesktopPanels } from "../components/desktop/DesktopPanelContext";
@@ -53,12 +53,13 @@ export function CalendarWidget({modern=false}:{modern?:boolean}={}) {
   const [density, setDensity] = useState(1);
   const grid = useRef<HTMLDivElement>(null);
   const viewed = month ?? now;
-  const { state, calendarStatus } = useWorkspaceData(month);
+  const { state, calendarStatus, setEventCompleted, setTaskCompleted, pendingTaskId, taskMutationError } = useWorkspaceData(month);
+  const [hideCompleted,setHideCompleted]=useState(false);
   const year = viewed.getFullYear();
   const monthIndex = viewed.getMonth();
   const cells = getCalendarMonthCells(year, monthIndex);
   const weekCount = cells.length / 7;
-  const events = state.status === "ready" ? state.data.calendarEvents : [];
+  const events = state.status === "ready" ? state.data.calendarEvents.filter(e=>!hideCompleted||(!e.taskId&&!e.completionKey)||!e.completed) : [];
   useEffect(() => {
     const node = grid.current;
     if (!panels.openCalendarDay || !node || !window.ResizeObserver) return;
@@ -79,7 +80,16 @@ export function CalendarWidget({modern=false}:{modern?:boolean}={}) {
     else selectCalendarDate(date,panels.openQuickAddEventForDate);
   };
 
+  const [dropping,setDropping]=useState(false);
+  const fileDrag=(event:React.DragEvent)=>Array.from(event.dataTransfer.types).includes('Files');
+  const images=async(files:readonly File[])=>{setDropping(false);if(!panels.captureOfficial)return;if(!files.length||files.length>10||files.some(f=>!['image/png','image/jpeg'].includes(f.type)||f.size>10*1024*1024)){panels.notify('PNG/JPEG 공문 이미지만 넣어 주세요. 장당 10MiB, 최대 10장입니다.');return;}await panels.captureOfficial(files);};
   return (
+   <div className="calendar-capture-host" tabIndex={panels.captureOfficial?0:undefined} aria-label={panels.captureOfficial?'월간 달력 · 공문 이미지 붙여넣기':undefined}
+    onPaste={event=>{if(!panels.captureOfficial||event.target instanceof HTMLElement&&event.target.closest('input,textarea,[contenteditable=true]'))return;const files=Array.from(event.clipboardData.items).filter(i=>i.kind==='file'&&['image/png','image/jpeg'].includes(i.type)).map(i=>i.getAsFile()).filter((f):f is File=>f!==null);if(files.length){event.preventDefault();event.stopPropagation();void images(files);}}}
+    onDragEnter={event=>{if(panels.captureOfficial&&fileDrag(event)){event.preventDefault();event.stopPropagation();setDropping(true);}}}
+    onDragOver={event=>{if(panels.captureOfficial&&fileDrag(event)){event.preventDefault();event.stopPropagation();event.dataTransfer.dropEffect='copy';}}}
+    onDragLeave={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node))setDropping(false);}}
+    onDrop={event=>{if(!panels.captureOfficial||!fileDrag(event))return;event.preventDefault();event.stopPropagation();void images(Array.from(event.dataTransfer.files));}}>
     <Panel
       title={modern?`${monthIndex+1}월 ${year}`:"월간 실무일정"}
       icon={CalendarRange}
@@ -104,6 +114,8 @@ export function CalendarWidget({modern=false}:{modern?:boolean}={}) {
       <div className={modern?"mrc-calendar-legend":"calendar-legend"} aria-label="일정 카테고리">
         {scheduleCategories.map((category) => <span key={category}><i className={categoryClass[category]} />{category}</span>)}
       </div>
+      <label className="mrc-calendar-completion-filter"><input type="checkbox" aria-label="달력 완료 업무 숨기기" checked={hideCompleted} onChange={e=>setHideCompleted(e.target.checked)}/>완료 숨김</label>
+      {taskMutationError&&<p role="status">{taskMutationError}</p>}
       <div ref={grid} className={`${modern?"mrc-calendar-grid":"calendar-grid"} has-${weekCount}-weeks density-${density}`}>
         {weekdays.map((day) => <div className={modern?"mrc-weekday":"calendar-weekday"} key={day}>{day}</div>)}
         {cells.map((day, index) => {
@@ -132,6 +144,10 @@ export function CalendarWidget({modern=false}:{modern?:boolean}={}) {
                     const style=event.calendarColor&&/^#[0-9a-f]{6}$/i.test(event.calendarColor)?{borderInlineStartColor:event.calendarColor,color:density===0?event.calendarColor:undefined}:undefined;
                     const className=`${modern?"mrc-event":"calendar-event"} ${categoryClass[event.category]}`;
                     const label=<>{density>=3&&event.timingLabel&&event.timingLabel!=='종일'&&<small>{event.timingLabel.replace(' KST','')} </small>}{event.title}</>;
+                    if(event.taskId||event.completionKey&&setEventCompleted)return <span key={event.id} className={`mrc-calendar-task${event.completed?' is-complete':''}`}>
+                      <button type="button" role="checkbox" aria-checked={event.completed===true} aria-label={event.title+(event.completed?' 완료 해제':' 완료 처리')} title={event.completionKey?'이 PC에서 나만 완료 표시합니다. 원본 일정과 학교 전체 상태는 변경하지 않습니다.':undefined} className="mrc-task-check" disabled={pendingTaskId!==null} onClick={()=>{if(event.taskId)void setTaskCompleted(event.taskId,!event.completed);else if(event.completionKey)void setEventCompleted?.(event.completionKey,!event.completed);}}>{event.completed&&<Check size={10}/>}</button>
+                      <button type="button" className={className} style={style} title={event.title} onClick={e=>{if(event.taskId)void panels.openBogunonTask(event.taskId,dateKey);else if(dateKey)panels.openCalendarEvent?.(dateKey,id,e.currentTarget.getBoundingClientRect());}}>{label}</button>
+                    </span>;
                     return panels.openCalendarDay&&panels.openCalendarEvent&&linked&&dateKey
                       ? <button key={event.id} type="button" className={className} title={event.title} style={style}
                           onClick={e=>panels.openCalendarEvent?.(dateKey,id,e.currentTarget.getBoundingClientRect())}>{label}</button>
@@ -148,5 +164,7 @@ export function CalendarWidget({modern=false}:{modern?:boolean}={}) {
         })}
       </div>
     </Panel>
+    {dropping&&<div className="calendar-capture-drop" role="status">공문 이미지를 놓으면 업무를 생성할 수 있어요.</div>}
+   </div>
   );
 }

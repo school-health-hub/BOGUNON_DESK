@@ -5,7 +5,7 @@ export type BogunonArea = WorkspaceArea;
 export type BogunonTaskStatus = "planned" | "inProgress" | "waitingForReply" | "needsCheck" | "completed" | "onHold";
 export type BogunonNonCompletedTaskStatus = Exclude<BogunonTaskStatus, "completed">;
 export type BogunonTaskPriority = "low" | "normal" | "high";
-export type WorkspaceTodayTaskReason = "dueToday" | "scheduledToday";
+export type WorkspaceTodayTaskReason = "dueToday" | "scheduledToday" | "urgent" | "overdue";
 
 export type BogunonTaskRow = {
   readonly id: string;
@@ -59,6 +59,9 @@ export type WorkspaceTask = {
 };
 
 export type WorkspaceCalendarEvent = {
+  readonly taskId?: string;
+  readonly completionKey?: string;
+  readonly completed?: boolean;
   readonly calendarColor?: string;
   readonly timingLabel?: string;
   readonly id: string;

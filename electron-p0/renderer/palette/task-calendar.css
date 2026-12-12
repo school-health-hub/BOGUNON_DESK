@@ -1,0 +1,12 @@
+
+.mrc-calendar-completion-filter{display:flex;gap:4px;align-items:center;font-size:10px;color:#796a72;justify-content:flex-end;margin:0}
+.mrc-calendar-task{display:flex;align-items:center;gap:3px;min-width:0;width:100%}
+.mrc-calendar-task .mrc-task-check{width:13px;height:13px;min-width:13px;min-height:13px;padding:0;border-radius:50%;border:1px solid #b5798d;background:#fff9fa;display:grid;place-items:center;color:#8b5165}
+.mrc-calendar-task .mrc-event{flex:1;min-width:0}
+.mrc-calendar-task.is-complete .mrc-event{text-decoration:line-through;color:#858087!important;filter:saturate(.2)}
+.mrc-calendar-task.is-complete .mrc-task-check{background:#e6e0e3;border-color:#b5acb1;color:#6c6268}
+.mrc-calendar-task button:focus-visible{outline:2px solid #9c4566;outline-offset:1px}
+
+.calendar-capture-host{position:relative;min-width:0;height:100%}.calendar-capture-host>.panel{height:100%}
+.calendar-capture-host:focus-visible{outline:2px solid #ac647e;outline-offset:2px;border-radius:22px}
+.calendar-capture-drop{position:absolute;inset:4px;display:grid;place-items:center;padding:20px;text-align:center;border:2px dashed #bc7a91;border-radius:20px;background:#fff5f8f5;color:#783d54;font-weight:700;pointer-events:none;z-index:5}

@@ -1,3 +1,5 @@
+import './task-calendar.css';
+import {LocalTasksPanel,type LocalTaskRequest} from '../local-tasks/LocalTasksPanel';
 import {GOOGLE_CALENDAR_ENABLED} from '../../calendar-release';
 import {BogunonCalendarRuntime} from '../bogunon-calendar/BogunonCalendarRuntime';
 import {ClockWidget} from '../../../src/widgets/ClockWidget';
@@ -57,6 +59,7 @@ export function PaletteApp(){
  const [viewport,setViewport]=useState(()=>({width:window.innerWidth,height:window.innerHeight}));
  useEffect(()=>{const resize=()=>setViewport({width:window.innerWidth,height:window.innerHeight});window.addEventListener('resize',resize);return()=>window.removeEventListener('resize',resize);},[]);
  const [calendar,setCalendar]=useState<{date?:string;eventKey?:string;compact?:boolean;settings?:boolean;anchor?:DOMRect}|null>(null);
+ const [taskDetail,setTaskDetail]=useState<LocalTaskRequest|null>(null);
  const [taskComposer,setTaskComposer]=useState<{key:string;date?:string;title?:string}|null>(null);
  const taskGuard=useRef<(()=>Promise<boolean>)|null>(null);
  const calendarGuard=useRef<(()=>Promise<boolean>)|null>(null);
@@ -150,7 +153,7 @@ export function PaletteApp(){
  const settingsWidget=settingsWidgetId===null?undefined:layout.widgets.find(widget=>widget.id===settingsWidgetId);
  const closeWidgetSettings=()=>{setSettingsWidgetId(null);requestAnimationFrame(()=>{if(settingsTrigger.current?.isConnected)settingsTrigger.current.focus();else document.querySelector<HTMLButtonElement>('.palette-edit-controls button')?.focus();});};
  const saveWidgetSettings=async(draft:WidgetSettingsDraft)=>{if(!settingsWidget)throw new Error('설정할 위젯을 찾지 못했습니다.');const owner=ownerOf(settingsWidget.id);let updated=surface;if(owner?.profileKey!==draft.targetProfileKey)updated=await window.electronPalette.updateWidget({action:owner?'move':'claim',widgetId:settingsWidget.id,targetProfileKey:draft.targetProfileKey});if(draft.visible!==settingsWidget.visible)updated=await window.electronPalette.updateWidget({action:draft.visible?'show':'hide',widgetId:settingsWidget.id});setSurface(updated);await load();};
- return <WidgetSessionProvider><GoogleCalendarRuntime><BogunonCalendarRuntime><WorkConfirmationProvider><LocalCalendarProvider><LocalWorkspaceProvider><PersistentMemoProvider><DesktopPanelProvider notify={setLinkNotice} openInbox={openTasks} openQuickAddTask={(date,title)=>void composeTask(date,title)} openBogunonTask={open} openQuickAddEventForDate={date=>void openCalendar({date,compact:true})}
+ return <WidgetSessionProvider><GoogleCalendarRuntime><BogunonCalendarRuntime><WorkConfirmationProvider><LocalCalendarProvider><LocalWorkspaceProvider><PersistentMemoProvider><DesktopPanelProvider captureOfficial={editing||settingsActive?undefined:async files=>{try{const bytes=await Promise.all(files.map(async f=>new Uint8Array(await f.arrayBuffer())));const r=await window.electronPalette.captureOfficial(bytes);if(!r.ok)setLinkNotice(r.message??'공문 이미지를 가져오지 못했습니다.');}catch{setLinkNotice('공문 이미지를 가져오지 못했습니다. 기존 입력은 유지됩니다.');}}} notify={setLinkNotice} openInbox={openTasks} openQuickAddTask={(date,title)=>void composeTask(date,title)} openBogunonTask={async(id,date)=>setTaskDetail({key:crypto.randomUUID(),id,date:date??undefined})} openQuickAddEventForDate={date=>void openCalendar({date,compact:true})}
    openCalendarDay={(date,anchor)=>void openCalendar({date,anchor,compact:true})}
    openCalendarEvent={(date,eventKey,anchor)=>void openCalendar({date,eventKey,anchor,compact:true})}
    openCalendarSettings={GOOGLE_CALENDAR_ENABLED?anchor=>void openCalendar({anchor,settings:true,compact:true}):undefined} openQuickAddFromMemo={title=>void composeTask(undefined,title)} openQuickMemoUrl={open} runDesktopAction={runAction} primaryWorkFolderName={primaryWorkFolderName} workFolderFavorites={[]} openWorkFolderFavorite={open}>
@@ -164,6 +167,7 @@ export function PaletteApp(){
   {!settingsActive&&linkNotice&&<div className="palette-link-notice" role="alert" data-palette-interactive>{linkNotice}<button type="button" aria-label="안내 닫기" onClick={()=>setLinkNotice(null)}><X size={14}/></button></div>}
   {surface.dockVisible&&!settingsActive&&<div className="palette-dock-region" data-palette-interactive><AppDock dockLayout={onlineHealthRoomDock(dock,onlineHealthRoom.enabled)} activeActionId="home" onAction={value=>void runAction(value)}/></div>}</main>
   {memoOpen&&!settingsActive&&<QuickMemoSurface onClose={()=>setMemoOpen(false)}><MemoWidget compact/></QuickMemoSurface>}
+  {taskDetail&&<LocalTasksPanel desktop request={taskDetail} onClose={()=>setTaskDetail(null)}/>}
   {taskComposer&&<LocalTaskComposer key={taskComposer.key} date={taskComposer.date} title={taskComposer.title} desktop navigationGuard={taskGuard} onClose={()=>setTaskComposer(null)} onSaved={()=>setLinkNotice('할 일을 저장했습니다.')}/>}
   {calendar&&<LocalCalendarPanel key={JSON.stringify([calendar.date,calendar.eventKey,calendar.settings,calendar.compact])} date={calendar.date} initialEventKey={calendar.eventKey}
     palette navigationGuard={calendarGuard} compact={calendar.compact} initialSettings={calendar.settings} anchor={calendar.anchor} onClose={()=>setCalendar(null)}/>}

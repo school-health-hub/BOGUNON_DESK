@@ -72,7 +72,7 @@ async function open(width,height,state='populated',palette=false){
  school:{load:()=>ok({document:{version:1,revision:1,school:{officeCode:'B10',officeName:'서울특별시교육청',schoolCode:'1000001',schoolName:'합성 보건학교'}},recovered:false,bogunon:'unavailable'}),cancel:()=>ok(null),search:fail},account,
  workFolders:{load:()=>ok({revision:1,recovered:false,favorites:f.state==='empty'?[]:[{id:uuid(501),name:'합성 업무 자료',path:'[QA 외부 폴더]'}]}),pick:()=>ok(null),open:fail},
  inventory:{load:()=>ok({document:{version:1,updatedAt:stamp,items:f.state==='empty'?[]:[{itemId:uuid(601),name:'합성 응급처치 키트',baseUnit:'개',recommendedStock:10}],lots:f.state==='empty'?[]:[{lotId:uuid(602),itemId:uuid(601),balance:6,expirationDate:'2027-12-31',status:'usable'}],movements:[]},recovered:false}),save:fail},
- officialImages:{pick:()=>ok({token:'official-synthetic',sources:[{id:'p1',order:1,name:'synthetic.png',width:650,height:420,thumbnail:f.image,sha256:'synthetic',warning:null}]}),paste:()=>work.officialImages.pick(),prepare:async input=>{window.__officialMaskRequest=input;const image=new Image();image.src=f.image;await image.decode();const canvas=document.createElement('canvas');canvas.width=650;canvas.height=420;const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);ctx.fillStyle='black';for(const b of input.pages[0].boxes)ctx.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);return ok({revision:'masked-fixture',pages:[{id:'p1',dataUrl:canvas.toDataURL(),sha256:'synthetic-masked'}]});},analyze:()=>ok({revision:'masked-fixture',text:'제목: 합성 공문\n시행 기관: 합성 교육청\n대상: 보건교사\n자료 제출 2026-12-18\n회의 참석 12월 20일'}),cancel:()=>ok(null),clear:()=>ok(null)},
+ officialImages:{take:()=>work.officialImages.pick(),pick:()=>ok({token:'official-synthetic',sources:[{id:'p1',order:1,name:'synthetic.png',width:650,height:420,thumbnail:f.image,sha256:'synthetic',warning:null}]}),paste:()=>work.officialImages.pick(),prepare:async input=>{window.__officialMaskRequest=input;const image=new Image();image.src=f.image;await image.decode();const canvas=document.createElement('canvas');canvas.width=650;canvas.height=420;const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);ctx.fillStyle='black';for(const b of input.pages[0].boxes)ctx.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);return ok({revision:'masked-fixture',pages:[{id:'p1',dataUrl:canvas.toDataURL(),sha256:'synthetic-masked'}]});},analyze:()=>ok({revision:'masked-fixture',text:'제목: 합성 공문\n시행 기관: 합성 교육청\n대상: 보건교사\n자료 제출 2026-12-18\n회의 참석 12월 20일'}),cancel:()=>ok(null),clear:()=>ok(null)},
  officialDocument:{pick:()=>ok(null),cancel:()=>ok(null),save:fail},
  ai:{status:()=>ok({connected:false,provider:null,model:null,models:[],textModel:null,imageModel:null,textModels:[],imageModels:[],stored:false,secureStorage:true,busy:false,chatGptSupported:true}),cancel:()=>ok(null)},
  chatgpt:{status:()=>ok({supported:true,phase:'ready',identity:null,models:[{id:'synthetic-text-model'}],model:'synthetic-text-model',busy:false,planUsageEnabled:true,notice:'합성 AI 응답, 실호출 아님'}),generate:input=>{window.__officialOutbound=input.prompt;call('synthetic-ai-text');if(input.prompt.includes('data:image'))throw Error('Image must not be sent');return ok({text:JSON.stringify({title:'합성 공문',issuer:'합성 교육청',target:'보건교사',summary:'자료 제출과 회의 참석',checks:'회의 연도 확인',tasks:[{title:'합성 자료 제출',deadline:'2026-12-18',evidence:'자료 제출 2026-12-18',destination:'업무 담당',method:'전자문서',uncertain:''},{title:'합성 회의 참석',deadline:'12월 20일',evidence:'회의 참석 12월 20일',destination:'',method:'',uncertain:'연도 확인 필요'}]})});},cancel:()=>ok(null)},
@@ -148,7 +148,7 @@ async function open(width,height,state='populated',palette=false){
  window.electronWorkspaceWeb={open:async()=>({opened:false})};
 
  window.electronP0=p0;window.electronWork=work;
- window.__qa={closeTool:()=>{if(!closeTool)throw Error('Synthetic tool close listener unavailable');closeTool();},tool:id=>{if(!openTool)throw Error('Tool listener unavailable');openTool(id,['purchase-helper','official-document','inventory-local','education-video','newsletter','record-helper','work-folder','school-health-room','local-tasks'].includes(id));},settings:()=>{if(!openSettings)throw Error('Settings listener unavailable');openSettings(true);}};
+ window.__qa={closeTool:()=>{if(!closeTool)throw Error('Synthetic tool close listener unavailable');closeTool();},tool:id=>{if(!openTool)throw Error('Tool listener unavailable');openTool(id,['purchase-helper','official-document','official-capture','inventory-local','education-video','newsletter','record-helper','work-folder','school-health-room','local-tasks'].includes(id));},settings:()=>{if(!openSettings)throw Error('Settings listener unavailable');openSettings(true);}};
 
  },{...await fixture(width,height,state),source:process.env.MRC_SOURCE});
  await page.goto(origin+(palette?'/palette/index.html':'/index.html'));await page.waitForFunction(palette=>palette?!!document.querySelector('.mrc-clock'):!!document.querySelector('.workspace-shell'),palette);
@@ -235,9 +235,9 @@ try{
   await details.locator('summary').click();
   await shot(p,'05-task-review-'+width,{width,height,state:'separate dates and explicit selection'});
   await fields.nth(1).scrollIntoViewIfNeeded();await shot(p,'05b-uncertain-date-'+width,{width,height,state:'missing year left blank'});
-  await review.getByRole('button',{name:'선택 업무 저장 확인',exact:true}).click();
+  await review.getByRole('button',{name:'선택한 업무 등록',exact:true}).click();
   const save=p.getByRole('dialog',{name:'업무 후보 등록',exact:true});await save.getByRole('button',{name:'등록',exact:true}).click();
-  await p.getByText('선택 업무를 로컬에 저장했습니다. Dashboard에 반영됐습니다. 서버 동기화는 수행하지 않았습니다.',{exact:true}).waitFor();
+  await p.getByText('선택한 업무가 등록되었습니다. 달력과 오늘의 보건업무에 반영했습니다.',{exact:true}).waitFor();
   expect(await p.evaluate(()=>window.__mrcQA.tasks().tasks.length)).toBe(1);
   expect(await p.evaluate(()=>window.__mrcQA.tasks().tasks[0].category)).toBe('교육');expect(await p.evaluate(()=>window.__mrcQA.tasks().tasks[0].priority)).toBe('high');
   expect(await p.evaluate(()=>window.__mrcQA.calls.filter(c=>c==='task-save').length)).toBe(1);
@@ -253,7 +253,29 @@ try{
   await p.goto(origin+'/palette/index.html');await p.locator('.mrc-clock').waitFor();
   await p.getByText('합성 검수 자료 제출',{exact:false}).first().waitFor();
   await shot(p,'07-desktop-projection-'+width,{width,height,state:'actual product widgets with persisted synthetic task'});
+  // One logical task, two date projections: completion travels through the existing task provider.
+  const calendar=p.locator('.calendar-capture-host');
+  await calendar.getByRole('checkbox',{name:/합성 검수 자료 제출 완료 처리/}).first().click();
+  await expect(calendar.getByRole('checkbox',{name:/합성 검수 자료 제출 완료 해제/}).first()).toHaveAttribute('aria-checked','true');
+  expect(await p.evaluate(()=>window.__mrcQA.tasks().tasks[0].completed)).toBe(true);
+  await shot(p,'08-calendar-completed-'+width,{width,height,state:'same Task completion; no external event mutation'});
+  await p.getByRole('checkbox',{name:'달력 완료 업무 숨기기',exact:true}).check();
+  expect(await calendar.getByRole('checkbox',{name:/합성 검수 자료 제출 완료 해제/}).count()).toBe(0);
+  await p.getByRole('checkbox',{name:'달력 완료 업무 숨기기',exact:true}).uncheck();
+  await calendar.getByRole('checkbox',{name:/합성 검수 자료 제출 완료 해제/}).first().click();
+  await p.reload();await p.locator('.mrc-clock').waitFor();
+  await expect(p.locator('.calendar-capture-host').getByRole('checkbox',{name:/합성 검수 자료 제출 완료 처리/}).first()).toHaveAttribute('aria-checked','false');
+  await shot(p,'09-calendar-restored-'+width,{width,height,state:'persisted task restored; unfinished deadline preserved'});
+  // DataTransfer is a browser fixture. Native Windows file drag/drop remains NOT RUN.
+  await p.locator('.calendar-capture-host').evaluate(el=>{const d=new DataTransfer();d.items.add(new File(['fixture'], 'synthetic.png',{type:'image/png'}));el.dispatchEvent(new DragEvent('dragenter',{bubbles:true,dataTransfer:d}));});
+  await p.getByRole('status').filter({hasText:'공문 이미지를 놓으면'}).waitFor();
+  await shot(p,'10-calendar-image-drop-'+width,{width,height,state:'synthetic DataTransfer on actual calendar; not native Windows drag'});
   await p.context().close();
+  const quick=await open(width,height,'empty');await quick.evaluate(()=>window.__qa.tool('official-capture'));
+  await quick.getByRole('dialog',{name:'공문으로 업무 만들기',exact:true}).waitFor();
+  await quick.getByText('이미지 1 · 650 × 420',{exact:true}).waitFor();
+  await shot(quick,'11-quick-capture-'+width,{width,height,state:'actual shared image workflow, seeded image, synthetic preload'});
+  await quick.context().close();
  }
 }finally{
  await writeFile(join(out,'RESULT.json'),JSON.stringify(result,null,2));

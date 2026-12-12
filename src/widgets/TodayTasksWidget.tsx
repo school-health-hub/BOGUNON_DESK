@@ -9,6 +9,8 @@ import { useWidgetSession } from "../dashboard/WidgetSessionContext";
 import { openTodayTask } from "./todayTaskNavigation";
 
 const timingLabel = {
+  urgent: "긴급",
+  overdue: "기한 초과",
   dueToday: "오늘 마감",
   scheduledToday: "오늘 수행",
 } as const;

@@ -1,8 +1,15 @@
-name: Official capture final UX checks (NO PACKAGING)
+name: Official calendar task integration checks (NO PACKAGING)
 on:
   push:
     branches: [codex/final-product-experience-fixes]
     paths:
+      - electron-p0/task-links.ts
+      - electron-p0/local-tasks.ts
+      - electron-p0/palette-protocol.ts
+      - electron-p0/protocol.ts
+      - electron-p0/preload/**
+      - src/widgets/**
+      - src/workspace-data/**
       - src/official-document/**
       - scripts/qa/official-image-renderer.mjs
       - scripts/qa/publish-official-image-review.mjs
@@ -55,7 +62,7 @@ jobs:
         if: "!contains(github.event.head_commit.message, '[main-cleanup-only]')"
         run: |
           $env:UPDATE_QA_TEMP=Join-Path $env:RUNNER_TEMP 'beta17-isolated-update'
-          npx --no-install vitest run electron-p0/tests/official-capture-ux.test.tsx electron-p0/tests/official-image-input.test.tsx electron-p0/tests/official-summary-tasks.test.tsx electron-p0/tests/official-ai-workflow.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/final-product-experience/TESTS.json
+          npx --no-install vitest run electron-p0/tests/official-task-calendar.test.tsx electron-p0/tests/official-capture-ux.test.tsx electron-p0/tests/official-image-input.test.tsx electron-p0/tests/official-summary-tasks.test.tsx electron-p0/tests/official-ai-workflow.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/final-product-experience/TESTS.json
           if($LASTEXITCODE){throw 'Focused regressions failed'}
       - name: Changed Main temporary-image lifecycle only
         if: "contains(github.event.head_commit.message, '[main-cleanup-only]')"

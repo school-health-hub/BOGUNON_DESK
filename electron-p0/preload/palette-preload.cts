@@ -7,6 +7,7 @@ import type {LocalTaskLoad} from '../local-tasks.js';
 if(!process.sandboxed||!process.contextIsolated)throw new Error('Desktop Palette requires a sandboxed isolated preload');
 const call=<T,>(channel:string,...args:readonly unknown[])=>ipcRenderer.invoke(channel,...args) as Promise<T>;
 const bridge:PaletteBridge=Object.freeze({
+  captureOfficial:(images:readonly Uint8Array[])=>call<Readonly<{ok:boolean;message?:string}>>('p0:palette:official-capture',images),
   readOnlineHealthRoom:()=>call<import('../online-health-room-protocol.js').OnlineHealthRoomSettings>('p0:palette:read-online-health-room'),openOnlineHealthRoom:()=>call<import('../online-health-room-protocol.js').OnlineHealthRoomOpenResult>('p0:palette:open-online-health-room'),
   openBogunon:()=>call<boolean>('p0:palette:open-bogunon'),
   openWorkFolder:()=>call<Awaited<ReturnType<PaletteBridge['openWorkFolder']>>>('p0:palette:open-work-folder'),

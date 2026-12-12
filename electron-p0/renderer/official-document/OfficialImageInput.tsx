@@ -4,7 +4,7 @@ import {useUpdateWorkGuard} from '../../../src/components/workspace/UpdateWorkGu
 import type {ImageSelection,ImageBox} from '../../purchase-image-protocol';
 import type {OfficialImagePreview} from '../../protocol';
 type Page={id:string;boxes:ImageBox[]};
-export function OfficialImageInput({onText,onInvalidate,onPending,locked:blocked=false}:{locked?:boolean;onText:(text:string)=>void|Promise<boolean>;onInvalidate:()=>void;onPending:(pending:boolean)=>void}){
+export function OfficialImageInput({onText,onInvalidate,onPending,locked:blocked=false,initialSelection}:{initialSelection?:ImageSelection|null;locked?:boolean;onText:(text:string)=>void|Promise<boolean>;onInvalidate:()=>void;onPending:(pending:boolean)=>void}){
  const api=window.electronWork?.officialImages,confirm=useWorkConfirmation();
  const [selection,setSelection]=useState<ImageSelection|null>(null),[pages,setPages]=useState<Page[]>([]);
  const [preview,setPreview]=useState<OfficialImagePreview|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[reviewed,setReviewed]=useState(false);
@@ -13,6 +13,8 @@ export function OfficialImageInput({onText,onInvalidate,onPending,locked:blocked
  useUpdateWorkGuard('공문 이미지 검토',busy||pages.length>0);
  useEffect(()=>{props.current.onPending(busy||pages.length>0);},[busy,pages.length]);
  useEffect(()=>{live.current=true;return()=>{live.current=false;epoch.current++;void api?.clear();props.current.onPending(false);};},[api]);
+ const adopted=useRef<string|null>(null);
+ useEffect(()=>{if(!initialSelection||adopted.current===initialSelection.token)return;adopted.current=initialSelection.token;setSelection(initialSelection);setPages(initialSelection.sources.map(source=>({id:source.id,boxes:[]})));setPreview(null);setReviewed(false);props.current.onInvalidate();setNotice('달력에서 가져온 이미지입니다. 개인정보를 확인하고 필요한 영역을 가려 주세요.');},[initialSelection]);
  const invalidate=()=>{epoch.current++;setPreview(null);setReviewed(false);props.current.onInvalidate();};
  const pick=async(paste=false)=>{
   if(!api||blocked||locked.current)return;
