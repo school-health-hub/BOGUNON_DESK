@@ -56,3 +56,8 @@
 5. **기존 저장/표시 재사용:** LocalWorkspaceProvider 및 완료 처리/Task projection/창 간 change. 불명확한 기한을 오늘로 확정하거나 모든 후보를 자동 등록하지 않는다.
 
 이번에는 조사만 수행했다. 위 신규 adapter의 구현, beta.17 범위 편입, 패키징은 하지 않았다. 실제 이미지→AI→Task end-to-end, Windows Ctrl+V·파일 대화상자·실제 AI 호출은 **NOT RUN**이다. 기존 테스트 수치를 새 실연동 PASS로 승격하지 않는다.
+
+
+## 후속 공문 이미지 기능
+
+이 문서의 기존 Source/증거는 유지한다. beta.17 공문 캡처→로컬 OCR→기존 AI 검토→DESK 할 일 구현 및 새 집중 검증은 [BETA17-OFFICIAL-CAPTURE-TASK-01](BETA17-OFFICIAL-CAPTURE-TASK-01.md)을 참조한다. Windows 패키징/실제 AI/일반 자동 송출 승인으로 간주하지 않는다.

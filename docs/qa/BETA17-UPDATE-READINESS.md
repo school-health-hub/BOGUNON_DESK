@@ -121,3 +121,8 @@ bootstrap은 installer 직전 hash를 다시 검사하고 parent 종료를 기�
 
 #35 전체 암호화 백업, #36 구매 초안 영구저장, #37 제작소 이미지 재연결은 기존 별도 이슈로 유지. SIGNAGE/제작소 별도 개발 소스 변경 없음.
 [공문 이미지·할 일 기존 구현 조사](OFFICIAL-DOCUMENT-IMAGE-TASK-AUDIT.md)는 신규 범위를 임의 추가하지 않고 별도 기록했다.
+
+
+## 후속 공문 이미지 기능
+
+이 문서의 기존 Source/증거는 유지한다. beta.17 공문 캡처→로컬 OCR→기존 AI 검토→DESK 할 일 구현 및 새 집중 검증은 [BETA17-OFFICIAL-CAPTURE-TASK-01](BETA17-OFFICIAL-CAPTURE-TASK-01.md)을 참조한다. Windows 패키징/실제 AI/일반 자동 송출 승인으로 간주하지 않는다.
