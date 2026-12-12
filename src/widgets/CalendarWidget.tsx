@@ -1,4 +1,4 @@
-export const calendarPreviewDensity=(width:number,cellHeight:number)=>width<260?0:Math.max(0,Math.min(3,Math.floor((cellHeight-36)/14)));
+export const calendarPreviewDensity=(width:number,cellHeight:number)=>width<260||cellHeight<36?0:Math.max(1,Math.min(3,Math.floor((cellHeight-36)/14)));
 import { useEffect, useRef, useState } from "react";
 import { Check, CalendarRange, ChevronLeft, ChevronRight, Link2, Settings2 } from "lucide-react";
 import { scheduleCategories, type ScheduleCategory } from "../types/dashboard";
