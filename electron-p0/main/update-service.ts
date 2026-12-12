@@ -165,7 +165,7 @@ export class UpdateService{
       verifyUpdateManifest(this.candidate,feed,currentVersion);
       if((await stat(this.downloadedPath)).size!==this.candidate.size||await this.hashFile(this.downloadedPath)!==this.candidate.sha256)return this.set({...ready,message:'다운로드 파일이 변경됐습니다. 다시 다운로드해 주세요.'});
       if(feed.publisherSubject&&(!verifySignature||!await verifySignature(this.downloadedPath,feed.publisherSubject)))return this.set({...ready,message:'Windows 설치 파일의 서명 또는 게시자를 확인하지 못했습니다. 설치하지 않았습니다.'});
-      if(!await confirmClose())return this.set({...ready,message:'업데이트 설치를 취소했습니다. 기존 앱과 작업은 유지됩니다.'});
+      if(!await confirmClose())return this.set({...ready,message:'업데이트를 보류했습니다. 작성 중인 자료를 해당 업무에서 저장·내보내거나 편집을 취소한 뒤 다시 시도해 주세요. 세션 자료는 자동 복원되지 않습니다. 기존 앱과 입력은 유지됩니다.'});
       verifyUpdateManifest(this.candidate,feed,currentVersion);
       if((await stat(this.downloadedPath)).size!==this.candidate.size||await this.hashFile(this.downloadedPath)!==this.candidate.sha256||feed.publisherSubject&&(!verifySignature||!await verifySignature(this.downloadedPath,feed.publisherSubject)))return this.set({...ready,message:'설치 직전 파일 검증에 실패했습니다. 다시 다운로드해 주세요.'});
       const installing=this.set({phase:'installing',currentVersion,nextVersion:this.candidate.version,notes:this.candidate.notes,progress:100,message:'설치 프로그램을 여는 중입니다. 저장된 작업을 유지합니다.'});

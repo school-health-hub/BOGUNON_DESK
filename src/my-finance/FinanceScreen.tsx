@@ -1,3 +1,4 @@
+import {useUpdateWorkGuard} from '../components/workspace/UpdateWorkGuard';
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowUpRight, CircleDollarSign, Clock3, LockKeyhole, Pencil, Plus, RefreshCw, Trash2, Wallet } from "lucide-react";
 import { createFinanceIncome, deleteFinanceIncome, listFinanceIncome, replaceFinancePhase2, updateFinanceIncome, type FinanceIdentity, type FinanceSnapshot } from "./repository";
@@ -29,6 +30,7 @@ export function FinanceScreen({ onClose, qa = false, compact = false }: { onClos
   const [dirty, setDirty] = useState(false);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [workspace, setWorkspace] = useState<"income" | "planning">("income");
+  useUpdateWorkGuard('MY FINANCE',dirty||busy||editor!==null||confirmation!==null||transferOpen||workspace==='planning');
   const mounted = useRef(false);
   const sequence = useRef(0);
   const locked = useRef(false);

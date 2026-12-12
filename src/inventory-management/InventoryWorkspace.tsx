@@ -1,3 +1,4 @@
+import {useUpdateWorkGuard} from '../components/workspace/UpdateWorkGuard';
 import {useNativeWorkspace,useNativeWorkspaceClose} from '../components/workspace/NativeWorkspaceContext';
 import {useWorkConfirmation} from '../../electron-p0/renderer/WorkConfirmation';
 import {useEffect,useMemo,useRef,useState} from 'react';
@@ -18,6 +19,7 @@ export function InventoryWorkspace({onClose,onPurchase}:{readonly onClose:()=>vo
  const rows=useMemo(()=>document?filterInventory(document,{query,state:filter},today()):[],[document,query,filter]);
  const all=document?filterInventory(document,{query:'',state:'all'},today()):[],summary=document?inventorySummary(document,today()):null,detail=all.find(row=>row.itemId===selected);
  const dirty=editor!==null||action!==null,disabled=saving||locked||!document;
+ useUpdateWorkGuard('물품관리',dirty||saving);
  const leave=async ()=>!dirty||(await confirmWork({title:"물품관리",message:'저장하지 않은 입력을 버리시겠습니까?',action:"변경 내용 버리기",danger:true}));
  const requestClose=async()=>{if(saving||busy.current)return;if(!dirty||await leave())onClose();};
  useNativeWorkspaceClose(()=>{void requestClose();});

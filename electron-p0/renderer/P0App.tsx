@@ -1,3 +1,4 @@
+import {updateWorkRegistry} from '../../src/components/workspace/UpdateWorkGuard';
 import {NativeWorkspaceProvider} from '../../src/components/workspace/NativeWorkspaceContext';
 import {BogunonCalendarRuntime} from './bogunon-calendar/BogunonCalendarRuntime';
 import {useWorkConfirmation,WorkConfirmationProvider} from './WorkConfirmation';
@@ -108,6 +109,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
   newsletterLoadedRef.current=newsletterLoaded;
   useEffect(()=>{
     const dispose=window.electronP0.onAppQuitRequested?.(id=>{
+      if(updateWorkRegistry.pending().length){void window.electronP0.resolveAppQuit?.(id,false);return;}
       if(!newsletterLoadedRef.current){void window.electronP0.resolveAppQuit?.(id,true);return;}
       setNewsletterOpen(true);
       setAppQuitId(id);

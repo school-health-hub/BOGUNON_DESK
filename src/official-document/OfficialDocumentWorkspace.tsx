@@ -1,3 +1,4 @@
+import {useUpdateWorkGuard} from '../components/workspace/UpdateWorkGuard';
 import {useWorkConfirmation} from '../../electron-p0/renderer/WorkConfirmation';
 import {buildCreatePrompt,buildSummaryPrompt} from './promptBuilder';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
@@ -49,6 +50,7 @@ export function OfficialDocumentWorkspace({onClose,renderAiTools,renderAiWorkflo
  const confirmReplace=()=>confirm({title:'공문 작업실',message:'현재 편집 원고를 새 원고로 바꿀까요? 기존 저장 파일은 변경하지 않습니다.',action:'원고 바꾸기',danger:true});
  const replaceDraft=(value:OfficialDocumentDraft)=>{setDraft(value);setLastSaved(null);setMode('create');};
  const hasInput=officialDocumentFieldDefinitions.some(field=>input[field.name].trim());
+ useUpdateWorkGuard('공문작업실',Boolean(busy||saving||handoffBusy||aiDirty||source.trim()||hasInput||(draft&&officialDraftSnapshot(draft)!==lastSaved?.snapshot)));
  const close=async()=>{if(busy||handoffBusy)return;if((aiDirty||source.trim()||hasInput||(draft&&officialDraftSnapshot(draft)!==lastSaved?.snapshot))&&!(await confirm({title:'공문 작업실',message:'저장하지 않은 입력이나 가져온 원문이 있습니다. 작업실을 닫으면 임시 입력은 사라집니다. 닫을까요?',action:'작업실 닫기',danger:true})))return;onClose();};
  const version=JSON.stringify([session,mode,input,source,draft]);
  const current=useRef(version);current.current=version;

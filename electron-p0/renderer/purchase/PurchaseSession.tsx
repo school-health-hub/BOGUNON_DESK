@@ -1,3 +1,4 @@
+import {useUpdateWorkGuard} from '../../../src/components/workspace/UpdateWorkGuard';
 import {useWorkConfirmation} from '../WorkConfirmation';
 import type {DropDelivery,DropFile} from '../../file-drop-protocol';
 import {usePurchaseSettings} from './usePurchaseSettings';
@@ -28,6 +29,7 @@ export function PurchaseSession({open,onClose,incoming,onIncomingApplied,dropped
 
  const [settlement,setSettlement]=useState<PurchaseSettlement|null>(null);
  useEffect(()=>{if(settlement!==null){const next=reconcilePurchaseSettlement(settlement,editing.items);if(next!==settlement)setSettlement(next);}},[settlement,editing.items]);
+ useUpdateWorkGuard('구매 도우미',editing.items.length>0||draft!==null||settlement!==null||settings.busy||Boolean(dropFile||dropImages));
  const [notice,setNotice]=useState('');
  const received=useRef(new Set<string>());
  useEffect(()=>{if(!open||!incoming||received.current.has(incoming.id))return;

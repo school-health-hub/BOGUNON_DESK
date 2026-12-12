@@ -1,3 +1,4 @@
+import {useUpdateWorkGuard} from '../../../src/components/workspace/UpdateWorkGuard';
 import {useWorkConfirmation} from '../WorkConfirmation';
 import {PurchaseAiControls} from './PurchaseAiControls';
 import {aiImageReview} from './aiImageReview';
@@ -13,6 +14,7 @@ export function PurchaseImageImport({items,onApply,onNotice,dropRequest,onDropSe
  const confirmWork=useWorkConfirmation();
  const api=window.electronWork?.purchase.images;
  const [selection,setSelection]=useState<ImageSelection|null>(null),[analysis,setAnalysis]=useState<ImageAnalysis|null>(null),[rows,setRows]=useState<ImageReviewRow[]>([]),[charges,setCharges]=useState<ImageCharge[]>([]),[busy,setBusy]=useState(false),[replace,setReplace]=useState(false),[status,setStatus]=useState('');
+ useUpdateWorkGuard('구매 이미지 검토',busy||selection!==null);
  const [settings,setSettings]=useState<Record<string,ImageOcrOptions>>({}),[evidence,setEvidence]=useState<EvidenceRequest|null>(null);const opener=useRef<HTMLElement|null>(null);
  const [method,setMethod]=useState<'ai'|'ocr'>(api?.ai?'ai':'ocr'),[aiResult,setAiResult]=useState<import('../../purchase-ai-protocol').ImageAiAnalysis|null>(null),[aiStale,setAiStale]=useState(false);
  const manualSequence=useRef(0);

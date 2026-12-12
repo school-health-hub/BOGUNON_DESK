@@ -217,7 +217,7 @@ else {
     if(args.length!==2||!quitConsent.answer(args[0],args[1]))throw Error('Invalid or expired quit response');
   });
   const protectNewsletter=()=>{
-    if(window.isDestroyed()||!quitGuardReady)return Promise.resolve(true);
+    if(window.isDestroyed()||!quitGuardReady)return Promise.resolve(false);
     return quitConsent.request(id=>{
       window.show();
       window.focus();
