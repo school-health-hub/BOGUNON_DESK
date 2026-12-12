@@ -27,6 +27,6 @@
 .mrc-calendar-grid.task-lines-1 .mrc-calendar-task .mrc-event{-webkit-line-clamp:1;height:14px!important;min-height:14px!important}
 
 @media(max-width:1100px){
- .desktop-palette.modern-rose-workspace .mrc-calendar-grid .mrc-day{grid-template-rows:18px minmax(0,1fr)}
- .desktop-palette.modern-rose-workspace .mrc-calendar-grid .mrc-date{height:18px;width:18px;line-height:18px;font-size:14px}
+ body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.workspace-shell.modern-rose-workspace .mrc-calendar-grid .mrc-day{grid-template-rows:18px minmax(0,1fr)}
+ body.electron-soft-rose.design-07-candidate.desktop-palette-root .desktop-palette.workspace-shell.modern-rose-workspace .mrc-calendar-grid .mrc-date{height:18px;width:18px;line-height:18px;font-size:14px}
 }
