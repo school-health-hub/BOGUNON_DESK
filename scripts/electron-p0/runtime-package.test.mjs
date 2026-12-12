@@ -134,3 +134,18 @@ test('ASAR Win32 nested lookup reproduces POSIX failure and accepts native paths
  assert.throws(()=>make().getFile('main/inventory-connection/transport.js'),/was not found in this archive/);
  assert.equal(make().getFile(win32.normalize('main/inventory-connection/transport.js')).size,1);
 });
+
+test('Task details validator is selected with its Main task contract without building a package',async()=>{
+ const appDir=resolve(root),destination=join(tmpdir(),'desk-selection-inspection-only');
+ const select=builder=>{
+  const matchers=getMainFileMatchers(appDir,destination,value=>value,builder.win,{info:{config:builder,projectDir:process.cwd(),buildResourcesDir:'build',isPrepackedAppAsar:false,debugLogger:{isEnabled:false}}},resolve(builder.directories.output),false);
+  assert.equal(matchers.length,1);
+  return matchers[0].createFilter();
+ };
+ const metadata=await stat('electron-p0/task-links.ts'),path=resolve(appDir,'task-links.js');
+ assert.match(await readFile('electron-p0/local-tasks.ts','utf8'),/from ['"]\.\/task-links\.js['"]/);
+ assert.match(await readFile('scripts/electron-p0/build.mjs','utf8'),/typescript\/bin\/tsc/);
+ const old={...config,files:config.files.filter(file=>file!=='task-links.js')};
+ assert.equal(select(old)(path,metadata),false,'The prior whitelist excludes this runtime dependency');
+ assert.equal(select(config)(path,metadata),true,'The approved candidate must include the task validator');
+});

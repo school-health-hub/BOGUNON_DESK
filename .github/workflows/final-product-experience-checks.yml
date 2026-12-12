@@ -3,6 +3,9 @@ on:
   push:
     branches: [codex/final-product-experience-fixes]
     paths:
+      - electron-p0/builder.json
+      - scripts/electron-p0/runtime-package.test.mjs
+      - scripts/qa/beta17-update-release-preflight.mjs
       - electron-p0/task-links.ts
       - electron-p0/local-tasks.ts
       - electron-p0/palette-protocol.ts
@@ -26,7 +29,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   focused:
-    if: "!contains(github.event.head_commit.message, '[visual-affected]')"
+    if: "!contains(github.event.head_commit.message, '[visual-affected]') && !contains(github.event.head_commit.message, '[update-readiness-only]')"
     runs-on: windows-2025
     timeout-minutes: 20
     defaults:
@@ -110,5 +113,48 @@ jobs:
         with:
           name: FINAL-PRODUCT-EXPERIENCE-${{ github.run_id }}
           path: artifacts/
+          retention-days: 30
+          if-no-files-found: warn
+
+  update-readiness:
+    if: contains(github.event.head_commit.message, '[update-readiness-only]')
+    runs-on: windows-2025
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Guardian and original dependencies; no product build
+        run: |
+          if(([double](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 1.5){throw 'Guardian'}
+          npm ci
+          if($LASTEXITCODE){throw 'Dependencies'}
+          git diff --check HEAD~1 HEAD
+          if($LASTEXITCODE){throw 'Diff check'}
+      - name: Only the new runtime-selection regression; no ASAR or package
+        run: |
+          New-Item -ItemType Directory artifacts/update-readiness -Force|Out-Null
+          node --test --test-name-pattern="Task details validator is selected" scripts/electron-p0/runtime-package.test.mjs | Tee-Object artifacts/update-readiness/runtime-selection.txt
+          if($LASTEXITCODE){throw 'Runtime selection'}
+      - name: Existing public feed and signature read only; no signing key access
+        run: |
+          node scripts/qa/beta17-update-release-preflight.mjs
+          if($LASTEXITCODE){throw 'Read-only inspection'}
+          if(git status --porcelain --untracked-files=no){throw 'Tracked source changed'}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: BETA17-UPDATE-PREPARATION-${{ github.run_id }}
+          path: artifacts/update-readiness
           retention-days: 30
           if-no-files-found: warn

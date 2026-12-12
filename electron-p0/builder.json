@@ -17,6 +17,7 @@
     "newsletter-ai-protocol.js",
     "inventory-qa-protocol.js",
     "local-tasks.js",
+    "task-links.js",
     "local-events.js",
     "admin-protocol.js",
     "smart-work-launcher.js",
