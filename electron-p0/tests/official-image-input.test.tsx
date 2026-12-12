@@ -31,3 +31,16 @@ it('preserves selected page ordering and rejects late OCR after cancellation',as
  fireEvent.click(screen.getByRole('button',{name:'공문 이미지 처리 취소'}));finish(ok({text:'late synthetic text',revision:'r'}));
  await waitFor(()=>expect(api.cancel).toHaveBeenCalledOnce());expect(onText).not.toHaveBeenCalled();
 });
+
+it('shows the existing work lock consistently on input, ordering, mask and OCR controls',async()=>{
+ const selection={token:'t',sources:[{id:'p',order:1,name:'synthetic.png',width:256,height:128,thumbnail:'data:image/png;base64,AA',sha256:'x',warning:null}]};
+ const api={pick:vi.fn(async()=>ok(selection)),paste:vi.fn(async()=>ok(selection)),prepare:vi.fn(),analyze:vi.fn(),cancel:vi.fn(async()=>ok(null)),clear:vi.fn(async()=>ok(null))};
+ vi.stubGlobal('electronWork',{officialImages:api});const props={onText:vi.fn(),onInvalidate:vi.fn(),onPending:vi.fn()};
+ const view=render(<OfficialImageInput {...props}/>);
+ fireEvent.click(screen.getByRole('button',{name:'공문 이미지 선택'}));await screen.findByText(/이미지 1 · 256/);
+ view.rerender(<OfficialImageInput {...props} locked/>);
+ for(const name of ['공문 이미지 선택','클립보드 이미지 붙여넣기','이미지 1 제거','가림 적용본 확인']){
+  expect((screen.getByRole('button',{name}) as HTMLButtonElement).disabled).toBe(true);
+ }
+ expect(api.prepare).not.toHaveBeenCalled();expect(api.analyze).not.toHaveBeenCalled();
+});

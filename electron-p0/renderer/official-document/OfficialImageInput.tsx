@@ -57,18 +57,18 @@ export function OfficialImageInput({onText,onInvalidate,onPending,locked:blocked
   {!api&&<p role="status">이 실행본에는 공문 이미지 연결이 없습니다. 텍스트·문서 가져오기를 이용하세요.</p>}
   <div className="od-image-pages">{pages.map((p,index)=>{const s=selection!.sources.find(s=>s.id===p.id)!;return <article key={p.id}>
    <strong>이미지 {index+1} · {s.width} × {s.height}</strong>
-   <div className="od-ai-actions"><button disabled={busy||index===0} onClick={()=>{const next=[...pages];[next[index-1],next[index]]=[next[index],next[index-1]];change(next);}}>이미지 {index+1} 앞으로</button><button disabled={busy||index===pages.length-1} onClick={()=>{const next=[...pages];[next[index+1],next[index]]=[next[index],next[index+1]];change(next);}}>이미지 {index+1} 뒤로</button><button disabled={busy} onClick={()=>change(pages.filter(x=>x.id!==p.id))}>이미지 {index+1} 제거</button></div>
+   <div className="od-ai-actions"><button disabled={busy||blocked||index===0} onClick={()=>{const next=[...pages];[next[index-1],next[index]]=[next[index],next[index-1]];change(next);}}>이미지 {index+1} 앞으로</button><button disabled={busy||blocked||index===pages.length-1} onClick={()=>{const next=[...pages];[next[index+1],next[index]]=[next[index],next[index+1]];change(next);}}>이미지 {index+1} 뒤로</button><button disabled={busy||blocked} onClick={()=>change(pages.filter(x=>x.id!==p.id))}>이미지 {index+1} 제거</button></div>
    <svg aria-label={'이미지 '+(index+1)+' 개인정보 가림'} role="img" viewBox={'0 0 '+s.width+' '+s.height} onPointerDown={ev=>draw(p.id,ev,false)} onPointerUp={ev=>draw(p.id,ev,true)} onPointerCancel={()=>{drag.current=null;}}>
     <image href={s.thumbnail} width={s.width} height={s.height}/>{p.boxes.map((b,i)=><rect key={i} x={b[0]} y={b[1]} width={b[2]-b[0]} height={b[3]-b[1]} fill="black"/>)}
    </svg>
    <p>개인정보가 있는 부분을 드래그해 가리세요. 적용본에서 한 번 더 확인합니다.</p>
    <details className="od-help"><summary>가림 상세 옵션 · 숫자로 영역 지정</summary><form onSubmit={ev=>{ev.preventDefault();const f=new FormData(ev.currentTarget),v=['x','y','w','h'].map(k=>Number(f.get(k)));if(v.some(n=>!Number.isFinite(n))||v[2]<=0||v[3]<=0||v[0]+v[2]>100||v[1]+v[3]>100)return;const b:ImageBox=[Math.floor(v[0]*s.width/100),Math.floor(v[1]*s.height/100),Math.ceil((v[0]+v[2])*s.width/100),Math.ceil((v[1]+v[3])*s.height/100)];change(pages.map(x=>x.id===p.id?{...x,boxes:[...x.boxes,b].slice(0,24)}:x));}}>
-    {['x','y','w','h'].map((k,i)=><label key={k}>{['왼쪽','위','너비','높이'][i]} %<input aria-label={'이미지 '+(index+1)+' 가림 '+k} name={k} type="number" min="0" max="100" defaultValue={i<2?0:10} disabled={busy}/></label>)}<button disabled={busy}>가림 추가</button>
+    {['x','y','w','h'].map((k,i)=><label key={k}>{['왼쪽','위','너비','높이'][i]} %<input aria-label={'이미지 '+(index+1)+' 가림 '+k} name={k} type="number" min="0" max="100" defaultValue={i<2?0:10} disabled={busy||blocked}/></label>)}<button disabled={busy||blocked}>가림 추가</button>
    </form></details>
-   {p.boxes.map((_,i)=><button key={i} disabled={busy} onClick={()=>change(pages.map(x=>x.id===p.id?{...x,boxes:x.boxes.filter((_,j)=>j!==i)}:x))}>이미지 {index+1} 가림 {i+1} 해제</button>)}
+   {p.boxes.map((_,i)=><button key={i} disabled={busy||blocked} onClick={()=>change(pages.map(x=>x.id===p.id?{...x,boxes:x.boxes.filter((_,j)=>j!==i)}:x))}>이미지 {index+1} 가림 {i+1} 해제</button>)}
   </article>;})}</div>
-  {!!pages.length&&<button type="button" disabled={busy} onClick={()=>void prepare()}>가림 적용본 확인</button>}
-  {preview&&<div aria-label="실제 OCR 입력 이미지">{preview.pages.map((p,i)=><figure key={p.id}><img src={p.dataUrl} alt={'가림 적용본 '+(i+1)}/><figcaption>로컬 OCR 입력 {i+1} · 원본 파일은 변경하지 않음</figcaption></figure>)}<label><input type="checkbox" checked={reviewed} disabled={busy} onChange={ev=>setReviewed(ev.target.checked)}/>가림 적용본과 순서를 확인했습니다</label><button disabled={busy||!reviewed} onClick={()=>void analyze()}>확인한 이미지 로컬 OCR</button></div>}
+  {!!pages.length&&<button type="button" disabled={busy||blocked} onClick={()=>void prepare()}>가림 적용본 확인</button>}
+  {preview&&<div aria-label="실제 OCR 입력 이미지">{preview.pages.map((p,i)=><figure key={p.id}><img src={p.dataUrl} alt={'가림 적용본 '+(i+1)}/><figcaption>로컬 OCR 입력 {i+1} · 원본 파일은 변경하지 않음</figcaption></figure>)}<label><input type="checkbox" checked={reviewed} disabled={busy||blocked} onChange={ev=>setReviewed(ev.target.checked)}/>가림 적용본과 순서를 확인했습니다</label><button disabled={busy||blocked||!reviewed} onClick={()=>void analyze()}>확인한 이미지 로컬 OCR</button></div>}
   {busy&&<button onClick={cancel}>공문 이미지 처리 취소</button>}<p role="status">{notice}</p>
  </section>;
 }
