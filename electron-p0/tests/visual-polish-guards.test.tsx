@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {afterEach,it,expect,vi} from 'vitest';
-import {act,cleanup,fireEvent,render,screen,within} from '@testing-library/react';
+import {act,cleanup,fireEvent,render,screen,within,waitFor} from '@testing-library/react';
 import {NativeWorkspaceProvider} from '../../src/components/workspace/NativeWorkspaceContext';
 import {WorkConfirmationProvider} from '../renderer/WorkConfirmation';
 import {InventoryWorkspace} from '../../src/inventory-management/InventoryWorkspace';
@@ -14,7 +14,7 @@ it('native Inventory removes duplicate return but keeps discard/cancel and no si
  fireEvent.click(screen.getByRole('button',{name:'물품 등록'}));fireEvent.change(screen.getByLabelText('물품명'),{target:{value:'보존할 합성 품목'}});
  act(()=>{ref.current?.();});let dialog=await screen.findByRole('dialog',{name:'물품관리'});fireEvent.click(within(dialog).getByRole('button',{name:'취소'}));
  expect(close).not.toHaveBeenCalled();expect((screen.getByLabelText('물품명') as HTMLInputElement).value).toBe('보존할 합성 품목');expect(save).not.toHaveBeenCalled();
- act(()=>{ref.current?.();});dialog=await screen.findByRole('dialog',{name:'물품관리'});fireEvent.click(within(dialog).getByRole('button',{name:'변경 내용 버리기'}));expect(close).toHaveBeenCalledOnce();
+ act(()=>{ref.current?.();});dialog=await screen.findByRole('dialog',{name:'물품관리'});fireEvent.click(within(dialog).getByRole('button',{name:'변경 내용 버리기'}));await waitFor(()=>expect(close).toHaveBeenCalledOnce());
 });
 it('embedded Inventory retains its Home return',async()=>{
  const close=vi.fn();vi.stubGlobal('electronWork',{inventory:{load:async()=>({ok:true,data:{document:null,recovered:false}}),save:vi.fn()}});

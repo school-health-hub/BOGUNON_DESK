@@ -3,6 +3,8 @@ on:
   push:
     branches: [codex/final-product-experience-fixes]
     paths:
+      - electron-p0/tests/finance-ui.test.tsx
+      - electron-p0/tests/visual-polish-guards.test.tsx
       - scripts/qa/product-experience-renderer.mjs
       - scripts/qa/publish-product-experience-review.mjs
       - .github/workflows/product-experience-renderer.yml
