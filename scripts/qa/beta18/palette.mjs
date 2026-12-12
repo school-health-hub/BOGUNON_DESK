@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 // Run against the repository's Vite Palette renderer with isolated synthetic preload data.
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
@@ -18,7 +19,7 @@ const layout = { version: 1, gridProfile: 'modern-rose-c', widgets, appearance: 
 const dock = { version: 2, items: ['home', 'toolbox', 'official-document', 'quick-memo', 'settings'].map(id => ({id,visible:true})) };
 const failures = [];
 const capture = async (page, name) => {
-  await page.screenshot({ path: new URL(name + '.png', output).pathname, animations: 'disabled' });
+  await page.screenshot({ path: fileURLToPath(new URL(name + '.png', output)), animations: 'disabled' });
 };
 async function start(tasks = [], options = {}) {
   const page = await browser.newPage({ viewport: options.viewport ?? { width: 1440, height: 900 }, timezoneId: 'Asia/Seoul' });

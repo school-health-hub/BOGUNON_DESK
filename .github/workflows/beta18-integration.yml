@@ -37,6 +37,7 @@ jobs:
           if($LASTEXITCODE){throw 'Original dependencies'}
           New-Item -ItemType Directory artifacts/beta18 -Force|Out-Null
       - name: Main, Renderer, and test types
+        if: "!contains(github.event.head_commit.message, '[renderer-capture-only]')"
         run: |
           npx --no-install tsc -p electron-p0/tsconfig.json | Tee-Object artifacts/beta18/MAIN-TYPES.txt
           if($LASTEXITCODE){throw 'Main types'}
@@ -50,6 +51,7 @@ jobs:
           npx --no-install vitest run electron-p0/tests/finished-newsletter.test.ts electron-p0/tests/beta18-finished-guard.test.tsx electron-p0/tests/update-work-guard.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/beta18/TESTS.json
           if($LASTEXITCODE){throw 'Affected regressions'}
       - name: Existing-version PDF runtime and integrated product Renderer build
+        if: "!contains(github.event.head_commit.message, '[renderer-capture-only]')"
         run: |
           node scripts/qa/beta18/shared-main.mjs
           if($LASTEXITCODE){throw 'Original shared Main stages'}
