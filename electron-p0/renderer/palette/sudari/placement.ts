@@ -36,7 +36,7 @@ export function placeSudariPanel(view: {width:number;height:number}, character: 
   const inset=8, area={width:view.width-inset*2,height:view.height-inset*2};
   if(area.width<120||area.height<96)return null;
   const char={...character,x:character.x-inset,y:character.y-inset};
-  const blocked=occupied.map(rect=>({...rect,x:rect.x-inset,y:rect.y-inset}));
+  const blocked=occupied.map(rect=>({x:rect.x-inset,y:rect.y-inset,width:rect.width,height:rect.height}));
   let best:(Point&{width:number;height:number})|null=null,score=Infinity;
   for(const width of [...new Set([260,220,184,168].map(w=>Math.min(w,area.width)))])
    for(const height of [...new Set([preferredHeight,240,176,144].map(h=>Math.min(h,preferredHeight,area.height)))]) {
