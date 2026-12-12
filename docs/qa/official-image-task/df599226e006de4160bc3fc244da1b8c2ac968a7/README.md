@@ -221,3 +221,11 @@ Source: df599226e006de4160bc3fc244da1b8c2ac968a7
 원본: [16-quick-single-work-saved-900.png](16-quick-single-work-saved-900.png)
 
 ![16-quick-single-work-saved-900.png](16-quick-single-work-saved-900.png)
+
+## 후속 시각 보완 — 별도 Source
+
+기존 36장과 이 Source의 기능 증거는 그대로 보존합니다.
+
+[시각 보완 12장](../d860b0350a712abc88152c7b14e40ef909564583/README.md) · [수정 전·후 보고서](../../BETA17-OFFICIAL-VISUAL-POLISH-01.md)
+
+후속 제품 Source: `d860b0350a712abc88152c7b14e40ef909564583`. 사용자 최종 시각 승인 전 패키징·공개 배포 HOLD.
