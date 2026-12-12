@@ -41,8 +41,9 @@ export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflo
  const ready=route==='chatgpt'?!!(chatState?.supported&&chatState.phase==='ready'&&chatState.planUsageEnabled&&!chatState.busy&&chatState.model&&chatState.models.some(m=>m.id===chatState.model)):!!(apiState?.connected&&!apiState.busy&&apiState.model&&apiState.models.some(m=>m.id===apiState.model));
  const providerLabel=route==='chatgpt'?`ChatGPT 계정 · ${chatState?.model??'미연결'}`:`${apiState?.provider??'API'} · ${apiState?.model??'미연결'} (API 요금 별도)`;
  const original=target==='source'?context.source:context.draft?context.draft.title+'\n\n'+context.draft.body:'';
- const prepare=()=>{
+ const prepare=async()=>{
   if(busy||context.busy||!ready||mode!=='create'&&!original.trim()||mode==='revision'&&!request.trim())return;
+  if(candidates&&!(await confirmWork({title:'공문 업무 후보',message:'미등록 업무 후보를 정리하고 다시 분석할까요? 기존 등록 업무는 유지됩니다.',action:'다시 분석'})))return;
   const text=mode==='create'?buildCreatePrompt(context.input):mode==='revision'?buildRevisionPrompt({original,request}):context.imageText&&target==='source'?officialImagePrompt(original):buildSummaryPrompt(original);
   setReview({text,version:context.version,mode,providerLabel,...(context.imageText&&target==='source'&&mode==='summary'?{imageSource:original}:{})});
  };

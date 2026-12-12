@@ -4,7 +4,7 @@ import {useUpdateWorkGuard} from '../../../src/components/workspace/UpdateWorkGu
 import type {ImageSelection,ImageBox} from '../../purchase-image-protocol';
 import type {OfficialImagePreview} from '../../protocol';
 type Page={id:string;boxes:ImageBox[]};
-export function OfficialImageInput({onText,onInvalidate,onPending}:{onText:(text:string)=>void|Promise<boolean>;onInvalidate:()=>void;onPending:(pending:boolean)=>void}){
+export function OfficialImageInput({onText,onInvalidate,onPending,locked:blocked=false}:{locked?:boolean;onText:(text:string)=>void|Promise<boolean>;onInvalidate:()=>void;onPending:(pending:boolean)=>void}){
  const api=window.electronWork?.officialImages,confirm=useWorkConfirmation();
  const [selection,setSelection]=useState<ImageSelection|null>(null),[pages,setPages]=useState<Page[]>([]);
  const [preview,setPreview]=useState<OfficialImagePreview|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[reviewed,setReviewed]=useState(false);
@@ -15,7 +15,7 @@ export function OfficialImageInput({onText,onInvalidate,onPending}:{onText:(text
  useEffect(()=>{live.current=true;return()=>{live.current=false;epoch.current++;void api?.clear();props.current.onPending(false);};},[api]);
  const invalidate=()=>{epoch.current++;setPreview(null);setReviewed(false);props.current.onInvalidate();};
  const pick=async(paste=false)=>{
-  if(!api||locked.current)return;
+  if(!api||blocked||locked.current)return;
   if(pages.length&&!await confirm({title:'공문 이미지',message:'새 이미지로 바꿀까요? 현재 원문과 이미 등록한 할 일은 유지됩니다.',action:'이미지 바꾸기'}))return;
   locked.current=true;setBusy(true);const token=++epoch.current;
   try{const r=await (paste?api.paste():api.pick());if(!live.current||epoch.current!==token)return;
@@ -23,7 +23,7 @@ export function OfficialImageInput({onText,onInvalidate,onPending}:{onText:(text
    setSelection(r.data);setPages(r.data.sources.map(s=>({id:s.id,boxes:[]})));setPreview(null);setReviewed(false);props.current.onInvalidate();setNotice('이미지 순서와 개인정보를 확인하고 필요한 영역을 가려 주세요. 아직 분석·전송하지 않았습니다.');
   }catch{if(live.current)setNotice('이미지를 읽지 못했습니다. 기존 입력을 유지합니다.');}finally{locked.current=false;if(live.current)setBusy(false);}
  };
- const change=(next:Page[])=>{if(busy)return;invalidate();setPages(next);};
+ const change=(next:Page[])=>{if(busy||blocked)return;invalidate();setPages(next);};
  const prepare=async()=>{
   if(!api||!selection||!pages.length||locked.current)return;locked.current=true;setBusy(true);const token=++epoch.current;
   try{const r=await api.prepare({token:selection.token,pages});if(!live.current||epoch.current!==token)return;if(!r.ok){setNotice(r.error.message);return;}setPreview(r.data);setReviewed(false);setNotice('아래 가림 적용본을 확인하세요. 이 이미지로 로컬 OCR만 실행하며 이미지는 외부 AI에 보내지 않습니다.');}
@@ -39,7 +39,7 @@ export function OfficialImageInput({onText,onInvalidate,onPending}:{onText:(text
  };
  const cancel=()=>{epoch.current++;void api?.cancel();setNotice('처리를 취소했습니다. 원문과 선택 이미지를 유지합니다.');};
  const draw=(id:string,e:React.PointerEvent<SVGSVGElement>,finish:boolean)=>{
-  const source=selection?.sources.find(s=>s.id===id);if(!source||busy)return;
+  const source=selection?.sources.find(s=>s.id===id);if(!source||busy||blocked)return;
   const rect=e.currentTarget.getBoundingClientRect(),x=Math.max(0,Math.min(source.width,Math.round((e.clientX-rect.x)/rect.width*source.width))),y=Math.max(0,Math.min(source.height,Math.round((e.clientY-rect.y)/rect.height*source.height)));
   if(!finish){drag.current={id,x,y};e.currentTarget.setPointerCapture(e.pointerId);return;}
   const start=drag.current;drag.current=null;if(!start||start.id!==id)return;
@@ -47,11 +47,11 @@ export function OfficialImageInput({onText,onInvalidate,onPending}:{onText:(text
   if(box[2]>box[0]&&box[3]>box[1])change(pages.map(p=>p.id===id?{...p,boxes:[...p.boxes,box].slice(0,24)}:p));
  };
  return <section className="od-image-input" tabIndex={0} aria-label="공문 캡처 이미지" onPaste={event=>{if([...event.clipboardData.items].some(i=>i.kind==='file'&&['image/png','image/jpeg'].includes(i.type))){event.preventDefault();void pick(true);}}}>
-  <h2>공문 캡처 이미지</h2>
+  <h2>공문 캡처 이미지</h2>{blocked&&<p>AI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.</p>}
   <p>PNG/JPEG 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.</p>
   <p>직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. 원본 이미지는 외부로 보내지 않습니다.</p>
-  <div className="od-ai-actions"><button type="button" disabled={!api||busy} onClick={()=>void pick()}>공문 이미지 선택</button><button type="button" disabled={!api||busy} onClick={()=>void pick(true)}>클립보드 이미지 붙여넣기</button>
-   {!!pages.length&&<button type="button" disabled={busy} onClick={async()=>{if(await confirm({title:'공문 이미지',message:'선택 이미지와 가림을 지울까요? 원문과 등록한 업무는 유지됩니다.',action:'이미지 정리'})){invalidate();void api?.clear();setSelection(null);setPages([]);}}}>이미지 정리</button>}
+  <div className="od-ai-actions"><button type="button" disabled={!api||busy||blocked} onClick={()=>void pick()}>공문 이미지 선택</button><button type="button" disabled={!api||busy} onClick={()=>void pick(true)}>클립보드 이미지 붙여넣기</button>
+   {!!pages.length&&<button type="button" disabled={busy||blocked} onClick={async()=>{if(await confirm({title:'공문 이미지',message:'선택 이미지와 가림을 지울까요? 원문과 등록한 업무는 유지됩니다.',action:'이미지 정리'})){invalidate();void api?.clear();setSelection(null);setPages([]);}}}>이미지 정리</button>}
   </div>
   {!api&&<p role="status">이 실행본에는 공문 이미지 연결이 없습니다. 텍스트·문서 가져오기를 이용하세요.</p>}
   <div className="od-image-pages">{pages.map((p,index)=>{const s=selection!.sources.find(s=>s.id===p.id)!;return <article key={p.id}>

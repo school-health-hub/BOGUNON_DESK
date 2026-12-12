@@ -33,8 +33,9 @@ it('denies foreign IPC, invalid page IDs, duplicate pages, invalid masks and sta
  api.dispose();await api.flush();
 });
 it('keeps the old session on picker cancel and cancel does not send any network request',async()=>{
- const {api,event}=await setup();const first=await api.paste(event);if(!first.ok||!first.data)throw Error('selection');
+ const {api,event,bytes}=await setup();const first=await api.paste(event);if(!first.ok||!first.data)throw Error('selection');
  expect(await api.pick(event)).toEqual({ok:true,data:null});
+ bytes.fill(0);expect((await api.paste(event)).ok).toBe(false);
  expect((await api.prepare(event,{token:first.data.token,pages:[{id:first.data.sources[0].id,boxes:[]}]})).ok).toBe(true);
  await api.cancel(event);api.dispose();await api.flush();
 });
