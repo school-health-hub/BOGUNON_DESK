@@ -78,3 +78,17 @@ contextBridge.exposeInMainWorld('electronPaletteTasks',Object.freeze({
  save:(document:import('../local-tasks.js').LocalTaskDocument,expectedRevision:number)=>ipcRenderer.invoke('p2:tasks:save',document,expectedRevision),
  onChange:(listener:()=>void)=>{const callback=()=>listener();ipcRenderer.on('p2:tasks:changed',callback);return()=>ipcRenderer.removeListener('p2:tasks:changed',callback);},
 } satisfies import('../protocol.js').WorkBridge['tasks']));
+
+type SudariPreferences = import('../sudari-protocol.js').SudariPreferences;
+contextBridge.exposeInMainWorld('electronSudari',Object.freeze({
+  read:()=>call<SudariPreferences>('p0:sudari:read'),
+  save:(preferences:SudariPreferences)=>call<SudariPreferences>('p0:sudari:save',preferences),
+  claim:(keys:readonly string[])=>call<import('../sudari-protocol.js').SudariClaim>('p0:sudari:claim',keys),
+  action:(action:'updates'|'quit'|'capture')=>call<void>(`p0:sudari:${action}`),
+  status:()=>call<{version:string|null;suppressed:boolean}>('p0:sudari:status'),
+  onStatusChanged:(listener:()=>void)=>{
+    const run=()=>listener();
+    ipcRenderer.on('p0:sudari:status-changed',run);
+    return()=>ipcRenderer.removeListener('p0:sudari:status-changed',run);
+  },
+}));

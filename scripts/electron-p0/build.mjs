@@ -5,6 +5,7 @@ run(['scripts/electron-p0/build-ocr.mjs']);
 run(['node_modules/typescript/bin/tsc','-p','electron-p0/tsconfig.json']);
 run(['node_modules/typescript/bin/tsc','-p','electron-p0/tsconfig.renderer.json']);
 run(['node_modules/typescript/bin/tsc','-p','electron-p0/tsconfig.tests.json']);
+run(['scripts/electron-p0/bundle-finished-newsletter.mjs']);
 // Root app intentionally has no runtime npm dependencies. Bundle this strict shared validator for Main.
 const {build:bundleHealth}=await import('vite');
 await bundleHealth({configFile:false,publicDir:false,logLevel:'warn',build:{target:'node24',outDir:'build/electron-p0-app',emptyOutDir:false,copyPublicDir:false,minify:false,lib:{entry:'electron-p0/workspace-health-protocol.ts',formats:['es'],fileName:()=> 'workspace-health-protocol.js'}}});

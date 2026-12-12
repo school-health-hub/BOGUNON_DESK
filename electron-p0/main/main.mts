@@ -1,3 +1,10 @@
+import {systemAllowsSudariNotice} from './sudari-fullscreen.js';
+import {SudariSettings} from './sudari-settings.js';
+import {FINISHED_LABELS} from '../finished-newsletter-protocol.js';
+import {saveGeneratedExport as saveFinishedFiles} from './newsletter-export-storage.js';
+import {nativeImage as finishedPngImage} from 'electron';
+import {FinishedNewsletterStore} from './finished-newsletter.js';
+import {createFinishedHandler} from './finished-newsletter-ipc.js';
 import {OfficialCaptureInbox} from './official-capture.js';
 import {createOfficialImageHandlers} from './official-images.js';
 import {activateExistingInstance,createInstanceActivationQueue} from './existing-instance.js';
@@ -134,6 +141,7 @@ else {
   void app.whenReady().then(async()=>{
   const desktopStore=new SettingsStore<DesktopState>(join(userData,'poc-settings'),'desktop.json',validateDesktop);
   const desktopSurfaceStore=new DesktopSurfaceModeStore(join(userData,'poc-settings'));
+  const sudari=new SudariSettings(join(userData,'poc-settings'));
   const onboardingStore=new OnboardingStore(join(userData,'poc-settings'));
   const hadUserData=existsSync(join(userData,'poc-settings','layout.json'))||existsSync(join(userData,'poc-settings','desktop.json'))||existsSync(join(userData,'poc-settings','desktop-surface.json'))||existsSync(join(userData,'work-data'));
   const savedOnboarding=await onboardingStore.read();
@@ -204,6 +212,7 @@ else {
     if(quitting||typeof enabled!=='boolean'||args.length)throw Error('Invalid startup request');
     return startup.set(enabled);
   });
+  let finishedNewsletters:FinishedNewsletterStore|undefined;
   let quitGuardReady=false;
   let installingRequest=false;
   let approvedInstallOwner:BrowserWindow|null=null;
@@ -219,12 +228,12 @@ else {
     if(args.length!==2||!quitConsent.answer(args[0],args[1]))throw Error('Invalid or expired quit response');
   });
   const protectNewsletter=()=>{
-    if(window.isDestroyed()||!quitGuardReady)return Promise.resolve(false);
+    if(window.isDestroyed()||!quitGuardReady||finishedNewsletters?.pending)return Promise.resolve(false);
     return quitConsent.request(id=>{
       window.show();
       window.focus();
       window.webContents.send('p0:quit:request',id);
-    });
+    }).then(approved=>approved&&!finishedNewsletters?.pending);
   };
   const updateBounds=()=>{
     const display=screen.getAllDisplays().find(item=>item.id===desktopSurface.dockDisplayId())??screen.getDisplayMatching(window.getBounds());
@@ -269,7 +278,7 @@ else {
     }catch{return false;}
   });
   await notice.load();
-  updates=new UpdateService({currentVersion:app.getVersion(),feed:updateFeed,cacheDir:join(userData,'update-downloads'),enabled:app.isPackaged&&process.platform==='win32'&&!process.env.PORTABLE_EXECUTABLE_FILE,emit:state=>{if(!window.isDestroyed())window.webContents.send('p0:update:state',state);if(updateWindow&&!updateWindow.isDestroyed())updateWindow.webContents.send('p0:update:state',state);if(menuPhase!==state.phase){menuPhase=state.phase;refreshUpdateMenu();}void notice.observe(state).catch(()=>{});},verifySignature:verifyWindowsUpdateSignature,confirmClose:async()=>{
+  updates=new UpdateService({currentVersion:app.getVersion(),feed:updateFeed,cacheDir:join(userData,'update-downloads'),enabled:app.isPackaged&&process.platform==='win32'&&!process.env.PORTABLE_EXECUTABLE_FILE,emit:state=>{if(!window.isDestroyed())window.webContents.send('p0:update:state',state);if(updateWindow&&!updateWindow.isDestroyed())updateWindow.webContents.send('p0:update:state',state);if(menuPhase!==state.phase){menuPhase=state.phase;refreshUpdateMenu();desktopSurface.notifySudariStatus();}void notice.observe(state).catch(()=>{});},verifySignature:verifyWindowsUpdateSignature,confirmClose:async()=>{
     if(quitting||quitConsent.id)return false;
     openUpdate();
     const owner=updateWindow;
@@ -698,6 +707,12 @@ else {
    pick:async selection=>{if(selection==='card-pngs'){const r=await dialog.showOpenDialog(window,{title:'카드 PNG 새 묶음 폴더를 만들 위치',properties:['openDirectory']});return r.canceled?undefined:r.filePaths[0];}const png=selection==='a4-png';const r=await dialog.showSaveDialog(window,{title:'소식지 출력 저장',defaultPath:selection==='cards-pdf'?'newsletter-cards.pdf':png?'newsletter-a4.png':'newsletter-a4.pdf',filters:[{name:png?'PNG':'PDF',extensions:[png?'png':'pdf']}]});return r.canceled?undefined:r.filePath;},
    confirm:async()=>(await showRoseConfirmation(window,{title:'선택한 출력 파일을 덮어쓸까요?',message:'',action:'덮어쓰기',danger:true})),
   }));
+  finishedNewsletters=new FinishedNewsletterStore(join(userData,'work-data','finished-newsletters'),async bytes=>{const image=finishedPngImage.createFromBuffer(bytes);if(image.isEmpty())throw Error('Invalid PNG');return image.getSize();});
+  ipcMain.handle('p2:newsletter:finished',createFinishedHandler(window.webContents,url,finishedNewsletters,{
+   available:()=>!quitting&&!installingRequest&&!quitConsent.id,
+   approve:async page=>showRoseConfirmation(window,{title:'이 이미지의 현재 버전을 승인할까요?',message:`${FINISHED_LABELS[page as keyof typeof FINISHED_LABELS]} · 한글 문구, 학교 식별자, 삽화와 출처를 확인한 완성 이미지만 승인해 주세요. 교체한 이미지는 다시 승인이 필요합니다.`,action:'현재 버전 승인'}),
+   save:async(selection,files,recheck)=>{let path:string|undefined;if(selection==='card-pngs'){const r=await dialog.showOpenDialog(window,{title:'완성 카드 PNG 저장 위치',properties:['openDirectory']});path=r.canceled?undefined:r.filePaths[0];}else{const png=selection==='a4-png';const r=await dialog.showSaveDialog(window,{title:'승인된 완성 이미지 출력',defaultPath:files[0]?.fileName,filters:[{name:png?'PNG':'PDF',extensions:[png?'png':'pdf']}]});path=r.canceled?undefined:r.filePath;}if(!path)return {saved:false};await recheck();return saveFinishedFiles(files,selection,path,async()=>{const ok=await showRoseConfirmation(window,{title:'출력 파일을 덮어쓸까요?',message:'승인된 원본으로 저장합니다.',action:'덮어쓰기',danger:true});await recheck();return ok;});},
+  }));
   const projects=new NewsletterProjects(join(userData,'work-data','newsletter-projects'),async(json,barrier)=>{const normalized=await callOwnedNewsletter('validateStoredNewsletter',{json,barrier},renderer,dev);if(typeof normalized!=='string')throw Error('Invalid validated document');return normalized;});
   for(const action of PROJECT_ACTIONS)ipcMain.handle(`p2:newsletter:projects:${action}`,createProjectHandler(action,window.webContents,url,projects,async _info=>(await showRoseConfirmation(window,{title:'미리 본 원고와 디자인으로 복구할까요?',message:'현재 편집 내용은 선택한 저장 이력으로 바뀝니다. 다른 저장 이력은 남습니다. 이전 출력 승인은 복구되지 않으므로 출력 전 내용을 다시 확인해 주세요.',action:'복구하기',danger:true})),projectId=>newsletterAiAuthority.grant(newsletterAiOwnerId,`newsletter-${newsletterAiOwnerId}`,projectId)));
   // A prevented close only hides this live window. Terminal service cleanup
@@ -708,20 +723,56 @@ else {
     catch{desktop.closeBehavior='quit';refreshMenu();return false;}
   };
   const capture=()=>{if(onboardingComplete&&!window.isDestroyed()&&!window.isMinimized()&&!desktopSurface.isSettingsPresented()&&!desktopSurface.isToolPresented()){desktop.bounds=fitBounds(window.getNormalBounds(),screen.getAllDisplays().map(d=>d.workArea));desktop.maximized=window.isMaximized();}};
-  const quit=()=>{if(quitting)return;quitting=true;updateConsent.cancel();quitConsent.cancel();updates.cancel();clearInterval(updateCheckTimer);activeNotification?.close();desktopSurface.beginQuit();instructorFiles.dispose();accountHandlers.dispose();fileDrop.dispose();workFolderHandlers.dispose();recordHandlers.dispose();finderCompat.dispose();finderV2Export.dispose();finderSearch.dispose();purchaseAi?.dispose();chatgptService.dispose();aiService.dispose();inventoryQa.close();imageImport.dispose();officialImages.dispose();schoolHandlers.dispose();adminHandlers.dispose();officialFiles.dispose();educationVideoExport.dispose();specialOutputs.forEach(o=>o.dispose());purchaseExport.dispose();excelHandlers.dispose();pdfHandlers.dispose();clearTimeout(timer);capture();void persist().then(()=>Promise.allSettled([instructorFiles.flush(),accountHandlers.flush(),fileDrop.flush(),workFoldersStore.flush(),recordHandlers.flush(),finderSearch.flush(),finderV2Export.flush(),chatgptService.flush(),imageImport.flush(),officialImages.flush(),officialCapture.clear(),adminStore.flush(),smartLauncherStore.flush(),schoolStore.flush(),financeService.close(),store.flush(),onlineHealthRoomStore.flush(),purchaseSettingsStore.flush(),desktopStore.flush(),desktopSurfaceStore.flush(),memoStore.flush(),taskStore.flush(),eventStore.flush(),educationVideoStore.flush(),educationVideoExport.flush(),inventoryStore.flush(),projects.flush(),excelService.flush(),officialService.flush(),purchaseExport.flush(),...specialOutputs.map(o=>o.flush())])).then(results=>{
+  const quit=()=>{if(quitting)return;quitting=true;updateConsent.cancel();quitConsent.cancel();updates.cancel();clearInterval(updateCheckTimer);activeNotification?.close();desktopSurface.beginQuit();instructorFiles.dispose();accountHandlers.dispose();fileDrop.dispose();workFolderHandlers.dispose();recordHandlers.dispose();finderCompat.dispose();finderV2Export.dispose();finderSearch.dispose();purchaseAi?.dispose();chatgptService.dispose();aiService.dispose();inventoryQa.close();imageImport.dispose();officialImages.dispose();schoolHandlers.dispose();adminHandlers.dispose();officialFiles.dispose();educationVideoExport.dispose();specialOutputs.forEach(o=>o.dispose());purchaseExport.dispose();excelHandlers.dispose();pdfHandlers.dispose();clearTimeout(timer);capture();void persist().then(()=>Promise.allSettled([instructorFiles.flush(),accountHandlers.flush(),fileDrop.flush(),workFoldersStore.flush(),recordHandlers.flush(),finderSearch.flush(),finderV2Export.flush(),chatgptService.flush(),imageImport.flush(),officialImages.flush(),officialCapture.clear(),adminStore.flush(),smartLauncherStore.flush(),schoolStore.flush(),financeService.close(),store.flush(),onlineHealthRoomStore.flush(),purchaseSettingsStore.flush(),desktopStore.flush(),desktopSurfaceStore.flush(),sudari.flush(),memoStore.flush(),taskStore.flush(),eventStore.flush(),educationVideoStore.flush(),educationVideoExport.flush(),inventoryStore.flush(),projects.flush(),finishedNewsletters?.flush(),excelService.flush(),officialService.flush(),purchaseExport.flush(),...specialOutputs.map(o=>o.flush())])).then(results=>{
     if(results.some(result=>result.status==='rejected'))console.error('A data store failed to flush during shutdown');
   }).finally(()=>workspaceProduct.dispose()).finally(()=>{tray?.destroy();app.quit();}).catch(()=>console.error('Shutdown cleanup failed'));};
   const requestQuit=()=>{
     if(quitting||quitConsent.id||installingRequest)return;
     void protectNewsletter().then(approved=>{if(approved)quit();});
   };
+  const checkForUpdates=()=>{
+    openUpdate();
+    const phase=updates.status().phase;
+    if(phase!=='available'&&phase!=='downloading'&&phase!=='ready'&&phase!=='installing')void updates.check();
+  };
+  const sudariVersion=()=>{
+    const status=updates.status();
+    return ['available','downloading','ready'].includes(status.phase)?status.nextVersion:null;
+  };
+  const mayShowSudari=()=>!quitting&&!BrowserWindow.getAllWindows().some(candidate=>candidate.isVisible()&&candidate.isFullScreen());
+  for(const action of ['read','save','claim','updates','quit','capture'] as const){
+    ipcMain.handle(`p0:sudari:${action}`,(event,...args:unknown[])=>{
+      desktopSurface.assertPaletteSender(event);
+      if(quitting||args.length!==(action==='save'||action==='claim'?1:0))throw Error('Invalid SUDARI action');
+      switch(action){
+        case 'read':return sudari.preferences();
+        case 'save':return sudari.save(args[0]);
+        case 'claim':return sudari.claim(args[0],async()=>mayShowSudari()&&await systemAllowsSudariNotice()&&mayShowSudari());
+        case 'updates':return checkForUpdates();
+        case 'quit':return requestQuit();
+        case 'capture':return desktopSurface.openOfficialCapture(event);
+      }
+    });
+  }
+  ipcMain.handle('p0:sudari:status',(event,...args:unknown[])=>{
+    desktopSurface.assertPaletteSender(event);
+    if(args.length)throw Error('Invalid SUDARI status request');
+    return {version:sudariVersion()??null,suppressed:!mayShowSudari()};
+  });
+  const notifySudari=()=>desktopSurface.notifySudariStatus();
+  app.on('browser-window-created',(_event,created)=>{
+    created.on('enter-full-screen',notifySudari);
+    created.on('leave-full-screen',notifySudari);
+  });
+  window.on('enter-full-screen',notifySudari);
+  window.on('leave-full-screen',notifySudari);
   const refreshMenu=()=>{
     const items:Electron.MenuItemConstructorOptions[]=[
       {label:'업무 창 열기',click:show},
       {label:'바탕화면 다시 표시',click:()=>{void desktopSurface.setMode('palette').catch(show);}},
       {label:'일반 창으로 복구',click:()=>{void desktopSurface.setMode('window').then(show).catch(show);}},
       {type:'separator'},
-      {label:'업데이트 확인',click:()=>{openUpdate();const phase=updates.status().phase;if(phase!=='available'&&phase!=='downloading'&&phase!=='ready'&&phase!=='installing')void updates.check();}},
+      {label:'업데이트 확인',click:checkForUpdates},
       ...(updates.status().phase==='available'||updates.status().phase==='ready'?[{label:'새 버전 보기',click:()=>openUpdate()} satisfies Electron.MenuItemConstructorOptions]:[]),
       {label:'최소화',click:()=>window.minimize()},
       {label:'닫을 때 트레이로 숨기기',type:'checkbox',checked:desktop.closeBehavior==='tray',enabled:tray!==null,click:async item=>{desktop.closeBehavior=item.checked?'tray':'quit';await persist();refreshMenu();}},

@@ -1,0 +1,88 @@
+name: Beta18 selective integration (NO INSTALLER)
+on:
+  push:
+    branches: [integration/beta18-sudari-newsletter]
+    paths-ignore: ['docs/**']
+permissions:
+  contents: write
+concurrency:
+  group: beta18-integration
+  cancel-in-progress: true
+jobs:
+  scoped:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Guardian, base, original locked dependencies
+        run: |
+          if(([double](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 1.5){throw 'Guardian'}
+          git merge-base --is-ancestor cce545a90c75c54891f8ed285b129ceb4c7df174 HEAD
+          if($LASTEXITCODE){throw 'Base ancestry'}
+          git diff --exit-code cce545a90c75c54891f8ed285b129ceb4c7df174 HEAD -- config package.json package-lock.json src/newsletter/rendering electron-p0/main/account-vault.ts electron-p0/main/google-calendar electron-p0/renderer/palette/modern-rose.css src-tauri tools
+          if($LASTEXITCODE){throw 'Protected scope changed'}
+          git diff --check cce545a90c75c54891f8ed285b129ceb4c7df174 HEAD
+          if($LASTEXITCODE){throw 'Whitespace'}
+          npm ci
+          if($LASTEXITCODE){throw 'Original dependencies'}
+          New-Item -ItemType Directory artifacts/beta18 -Force|Out-Null
+      - name: Main, Renderer, and test types
+        run: |
+          npx --no-install tsc -p electron-p0/tsconfig.json | Tee-Object artifacts/beta18/MAIN-TYPES.txt
+          if($LASTEXITCODE){throw 'Main types'}
+          npx --no-install tsc --noEmit -p electron-p0/tsconfig.renderer.json | Tee-Object artifacts/beta18/RENDERER-TYPES.txt
+          if($LASTEXITCODE){throw 'Renderer types'}
+          npx --no-install tsc --noEmit -p electron-p0/tsconfig.tests.json | Tee-Object artifacts/beta18/TEST-TYPES.txt
+          if($LASTEXITCODE){throw 'Test types (classify baseline errors before proceeding)'}
+      - name: Only affected store, IPC, and quit/update guard regressions
+        run: |
+          npx --no-install vitest run electron-p0/tests/finished-newsletter.test.ts electron-p0/tests/beta18-finished-guard.test.tsx electron-p0/tests/update-work-guard.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/beta18/TESTS.json
+          if($LASTEXITCODE){throw 'Affected regressions'}
+      - name: Existing-version PDF runtime and integrated product Renderer build
+        run: |
+          node scripts/electron-p0/bundle-finished-newsletter.mjs
+          if($LASTEXITCODE){throw 'PDF runtime bundle'}
+          npx --no-install vite build --config electron-p0/vite.config.ts | Tee-Object artifacts/beta18/RENDERER-BUILD.txt
+          if($LASTEXITCODE){throw 'Renderer build'}
+          node scripts/qa/beta18/runtime.mjs
+          if($LASTEXITCODE){throw 'Emitted imports / matcher / sprites'}
+      - name: Product components, synthetic state, no native GUI claims
+        run: |
+          $palette=Start-Process node -ArgumentList 'node_modules/vite/bin/vite.js','--config','electron-p0/vite.config.ts' -PassThru -RedirectStandardOutput artifacts/beta18/palette-server.txt -RedirectStandardError artifacts/beta18/palette-server-error.txt
+          $news=Start-Process node -ArgumentList 'node_modules/vite/bin/vite.js','--config','scripts/qa/beta18/vite.config.mjs' -PassThru -RedirectStandardOutput artifacts/beta18/newsletter-server.txt -RedirectStandardError artifacts/beta18/newsletter-server-error.txt
+          try {
+            for($i=0;$i -lt 40;$i++){try{Invoke-WebRequest http://127.0.0.1:5174/palette/ -UseBasicParsing|Out-Null;Invoke-WebRequest http://127.0.0.1:5182/scripts/qa/beta18/ -UseBasicParsing|Out-Null;break}catch{Start-Sleep -Milliseconds 500}}
+            node scripts/qa/beta18/palette.mjs
+            if($LASTEXITCODE){throw 'Integrated Palette'}
+            node scripts/qa/beta18/newsletter.mjs
+            if($LASTEXITCODE){throw 'Integrated newsletter'}
+          } finally {
+            foreach($owned in @($palette,$news)){if(!$owned.HasExited){Stop-Process -Id $owned.Id}}
+          }
+      - name: Evidence only; no staged app or private data
+        if: always()
+        run: |
+          if(Test-Path artifacts/beta18){Get-ChildItem artifacts/beta18 -File|Where-Object Name -NE SHA256SUMS.txt|ForEach-Object{(Get-FileHash $_.FullName).Hash+'  '+$_.Name}|Set-Content artifacts/beta18/SHA256SUMS.txt}
+      - name: Preserve scoped evidence and product images on integration branch only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/qa/beta18/publish.mjs
+          if($LASTEXITCODE){throw 'Evidence publish (artifact retained)'}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: BETA18-INTEGRATION-${{ github.run_id }}
+          path: artifacts/beta18
+          retention-days: 30
+          if-no-files-found: warn
