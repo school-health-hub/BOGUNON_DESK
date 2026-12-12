@@ -1,10 +1,13 @@
 // Inspect staged emitted files with electron-builder's real matcher. No ASAR/installer.
 import assert from 'node:assert/strict';
-import {readFile,readdir,stat,mkdir,writeFile} from 'node:fs/promises';
-import {resolve,join,posix} from 'node:path';
+import {readFile,readdir,stat,mkdir,writeFile,mkdtemp,copyFile,rm} from 'node:fs/promises';
+import {resolve,join,posix,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 import {getMainFileMatchers} from 'app-builder-lib/out/fileMatcher.js';
 import ts from 'typescript';
+import {tmpdir} from 'node:os';
+import {pathToFileURL} from 'node:url';
+import {createRequire} from 'node:module';
 const root=resolve('build/electron-p0-app'),builder=JSON.parse(await readFile('electron-p0/builder.json','utf8'));
 const matcher=getMainFileMatchers(root,resolve('artifacts/matcher-only'),v=>v,builder.win,{info:{config:builder,projectDir:process.cwd(),buildResourcesDir:'build',isPrepackedAppAsar:false,debugLogger:{isEnabled:false}}},resolve(builder.directories.output),false)[0].createFilter();
 const included=new Set();
@@ -18,9 +21,22 @@ if(ts.isCallExpression(node)&&(node.expression.kind===ts.SyntaxKind.ImportKeywor
 if(id?.startsWith('.'))queue.push(posix.normalize(posix.join(posix.dirname(file),id)));else if(id&&!id.startsWith('node:')&&id!=='electron')bare.add(id);ts.forEachChild(node,visit);}visit(source);}
 assert.deepEqual([...bare],[],'Unshipped Main package dependencies');
 for(const file of ['task-links.js','newsletter-zod.js','finished-newsletter-protocol.js','main/sudari-settings.js','main/sudari-fullscreen.js','main/finished-newsletter-ipc.js','main/finished-newsletter.js'])assert(seen.has(file),file);
-const bundled=await readFile(join(root,'main/finished-newsletter.js'),'utf8');assert(!/from\s*['"]pdf-lib['"]/.test(bundled));
+// AST traversal above checks real imports, not import examples in bundled PDF JSDoc.
 const {FinishedNewsletterStore}=await import('../../../build/electron-p0-app/main/finished-newsletter.js');
 assert.equal(typeof FinishedNewsletterStore,'function');
+const isolated=await mkdtemp(join(tmpdir(),'beta18-emitted-runtime-'));
+try{
+ for(const file of seen){const target=join(isolated,file);await mkdir(dirname(target),{recursive:true});await copyFile(join(root,file),target);}
+ await writeFile(join(isolated,'package.json'),JSON.stringify({type:'module'}));
+ const isolatedModule=await import(pathToFileURL(join(isolated,'main/finished-newsletter.js')).href);
+ const {PNG}=createRequire(import.meta.url)('pngjs'),png=new PNG({width:141,height:200});png.data.fill(255);
+ const bytes=PNG.sync.write(png),store=new isolatedModule.FinishedNewsletterStore(join(isolated,'synthetic-data'),async()=>({width:141,height:200}));
+ let project=await store.create('2026-12');project=await store.import(project.project.id,project.head,[{page:'a4',bytesBase64:bytes.toString('base64')}]);
+ project=await store.approve(project.project.id,project.head,'a4',async()=>true);
+ let pdf=false;await store.export(project.project.id,project.head,'a4-pdf',async files=>{assert.equal(files[0].bytes.subarray(0,4).toString(),'%PDF');pdf=true;});
+ assert(pdf);await store.flush();
+}finally{await rm(isolated,{recursive:true,force:true});}
+
 const {z}=await import('../../../build/electron-p0-app/newsletter-zod.js');
 const {newsletterAiBaselineSchema}=await import('../../../build/electron-p0-app/newsletter-ai-protocol.js');
 const invalid=newsletterAiBaselineSchema.safeParse({});assert(!invalid.success&&invalid.error instanceof z.ZodError,'Shared ZodError identity');
