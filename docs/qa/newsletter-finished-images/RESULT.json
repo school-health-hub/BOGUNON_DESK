@@ -1,0 +1,127 @@
+{
+  "status": "PASS",
+  "sourceSha": "6cbe7b339cf70e89a61a61972de56ada62c5fb7c",
+  "runtime": {
+    "electron": "45.2.1",
+    "chrome": "156.0.8078.75"
+  },
+  "scope": "Real Electron 45; product NewsletterStudio and preload; real production Main handler/store/nativeImage and Rose confirmation. Isolated feature host, not packaged/full application. Only export destination picker replaced by test-owned folder.",
+  "checks": [
+    "8 actual PNG originals imported; SHA identical",
+    "4 unapproved output requests denied by real Main handler",
+    "Real native Rose approval cancellation leaves page unapproved",
+    "8 pages explicitly approved via real native confirmation windows",
+    "Single replacement preserves 7 page bytes/SHA/approvals; replacement needs approval",
+    "Restored version 1 as new version 3; historical approval preserved; new approval required and confirmed",
+    "Exported A4 PNG and 7 card PNGs are byte-identical to approved originals",
+    "PDFs contain 1/7 ordered pages; embedded RGB pixels match originals; no clipping operators",
+    "Actual Electron process closed/restarted; original selected source directory moved; disk-managed images, histories and approvals restored identically",
+    "Existing Scene/SVG editor opens and creates a blank project through original flow"
+  ],
+  "pdfChecks": [
+    {
+      "file": "newsletter-a4.pdf",
+      "page": 1,
+      "source": "a4",
+      "pixelsIdentical": true,
+      "noClipOperator": true,
+      "size": {
+        "width": 595.275590551,
+        "height": 841.88976378
+      }
+    },
+    {
+      "file": "newsletter-cards.pdf",
+      "page": 1,
+      "source": "cover",
+      "pixelsIdentical": true,
+      "noClipOperator": true,
+      "size": {
+        "width": 432,
+        "height": 432
+      }
+    },
+    {
+      "file": "newsletter-cards.pdf",
+      "page": 2,
+      "source": "topic-1",
+      "pixelsIdentical": true,
+      "noClipOperator": true,
+      "size": {
+        "width": 432,
+        "height": 432
+      }
+    },
+    {
+      "file": "newsletter-cards.pdf",
+      "page": 3,
+      "source": "topic-2",
+      "pixelsIdentical": true,
+      "noClipOperator": true,
+      "size": {
+        "width": 432,
+        "height": 432
+      }
+    },
+    {
+      "file": "newsletter-cards.pdf",
+      "page": 4,
+      "source": "topic-3",
+      "pixelsIdentical": true,
+      "noClipOperator": true,
+      "size": {
+        "width": 432,
+        "height": 432
+      }
+    },
+    {
+      "file": "newsletter-cards.pdf",
+      "page": 5,
+      "source": "topic-4",
+      "pixelsIdentical": true,
+      "noClipOperator": true,
+      "size": {
+        "width": 432,
+        "height": 432
+      }
+    },
+    {
+      "file": "newsletter-cards.pdf",
+      "page": 6,
+      "source": "topic-5",
+      "pixelsIdentical": true,
+      "noClipOperator": true,
+      "size": {
+        "width": 432,
+        "height": 432
+      }
+    },
+    {
+      "file": "newsletter-cards.pdf",
+      "page": 7,
+      "source": "topic-6",
+      "pixelsIdentical": true,
+      "noClipOperator": true,
+      "size": {
+        "width": 432,
+        "height": 432
+      }
+    }
+  ],
+  "pageErrors": [],
+  "projectId": "finished-80e04ebc-2e07-4abb-ac3b-f194969a4e45",
+  "heads": {
+    "before": "1ba352af7fd8ee682ec5104888739ee47b4a2cdf4c7bf45743a24c638023a28d",
+    "after": "5e78ad52c79557a6507364e5039fe95404d53554249bcc2a9c8f4ec8e1394460"
+  },
+  "sha256": {
+    "a4": "a84bf4107095c850206a7c2a743914ce621e1a12f0d6ef920bb1cc40fd592b37",
+    "cover": "1a4ed9c49d336b4af55266dd10c8dcb89ececc553919194762a9e2198688598d",
+    "topic-1": "a9ca472ea13b4a7979edaf93b0bdedd18ae123f69097692c4188243b5a837534",
+    "topic-2": "61899353ec9ce5c631f609f0d7fc6784c6e25e85605467e979c2346143f7e38a",
+    "topic-3": "b005a358945383ad43fab220e9c2ef9b3d576a34c773225a1c375c267d63eb3c",
+    "topic-4": "9576357515aee25e4c1b63e59654f148e7bfb68a997b3ebd5fdbd3ad5022d40e",
+    "topic-5": "a253dada83d97dc80c8f2daa80707d1f8ef648dd8d246a00179d70d9370a7dbd",
+    "topic-6": "edcdc4a65089326db9020196f36ec753dc52df0b804cbf4ab77987b31fdbfa4f"
+  }
+}

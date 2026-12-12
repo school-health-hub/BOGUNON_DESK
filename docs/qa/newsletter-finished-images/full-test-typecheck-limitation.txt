@@ -1,0 +1,2 @@
+electron-p0/tests/finance-provenance.test.ts(14,31): error TS2307: Cannot find module 'app-builder-lib/out/fileMatcher.js' or its corresponding type declarations.
+electron-p0/tests/finance-provenance.test.ts(17,317): error TS7006: Parameter 'm' implicitly has an 'any' type.

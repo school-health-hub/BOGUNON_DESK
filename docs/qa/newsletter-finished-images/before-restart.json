@@ -1,0 +1,117 @@
+{
+  "project": {
+    "kind": "finished-images-v1",
+    "id": "finished-80e04ebc-2e07-4abb-ac3b-f194969a4e45",
+    "month": "2026-12",
+    "revision": 13,
+    "pages": {
+      "a4": [
+        {
+          "revision": 1,
+          "sha256": "a84bf4107095c850206a7c2a743914ce621e1a12f0d6ef920bb1cc40fd592b37",
+          "bytes": 66113,
+          "width": 1055,
+          "height": 1491,
+          "createdAt": "2026-12-12T12:43:36.489Z",
+          "approvedAt": "2026-12-12T12:43:37.747Z"
+        }
+      ],
+      "cover": [
+        {
+          "revision": 1,
+          "sha256": "1a4ed9c49d336b4af55266dd10c8dcb89ececc553919194762a9e2198688598d",
+          "bytes": 51616,
+          "width": 900,
+          "height": 900,
+          "createdAt": "2026-12-12T12:43:36.489Z",
+          "approvedAt": "2026-12-12T12:43:38.144Z"
+        }
+      ],
+      "topic-1": [
+        {
+          "revision": 1,
+          "sha256": "a9ca472ea13b4a7979edaf93b0bdedd18ae123f69097692c4188243b5a837534",
+          "bytes": 50802,
+          "width": 900,
+          "height": 900,
+          "createdAt": "2026-12-12T12:43:36.489Z",
+          "approvedAt": "2026-12-12T12:43:38.536Z"
+        }
+      ],
+      "topic-2": [
+        {
+          "revision": 1,
+          "sha256": "61899353ec9ce5c631f609f0d7fc6784c6e25e85605467e979c2346143f7e38a",
+          "bytes": 51559,
+          "width": 900,
+          "height": 900,
+          "createdAt": "2026-12-12T12:43:36.489Z",
+          "approvedAt": "2026-12-12T12:43:38.914Z"
+        }
+      ],
+      "topic-3": [
+        {
+          "revision": 1,
+          "sha256": "b005a358945383ad43fab220e9c2ef9b3d576a34c773225a1c375c267d63eb3c",
+          "bytes": 51712,
+          "width": 900,
+          "height": 900,
+          "createdAt": "2026-12-12T12:43:36.489Z",
+          "approvedAt": "2026-12-12T12:43:39.345Z"
+        },
+        {
+          "revision": 2,
+          "sha256": "4562c1d4eab46e115b13abee7bc42becd074fdae29c1c6cbd6460de631b5cc33",
+          "bytes": 56696,
+          "width": 900,
+          "height": 900,
+          "createdAt": "2026-12-12T12:43:40.892Z"
+        },
+        {
+          "revision": 3,
+          "sha256": "b005a358945383ad43fab220e9c2ef9b3d576a34c773225a1c375c267d63eb3c",
+          "bytes": 51712,
+          "width": 900,
+          "height": 900,
+          "createdAt": "2026-12-12T12:43:41.279Z",
+          "restoredFrom": 1,
+          "approvedAt": "2026-12-12T12:43:41.878Z"
+        }
+      ],
+      "topic-4": [
+        {
+          "revision": 1,
+          "sha256": "9576357515aee25e4c1b63e59654f148e7bfb68a997b3ebd5fdbd3ad5022d40e",
+          "bytes": 50981,
+          "width": 900,
+          "height": 900,
+          "createdAt": "2026-12-12T12:43:36.489Z",
+          "approvedAt": "2026-12-12T12:43:39.701Z"
+        }
+      ],
+      "topic-5": [
+        {
+          "revision": 1,
+          "sha256": "a253dada83d97dc80c8f2daa80707d1f8ef648dd8d246a00179d70d9370a7dbd",
+          "bytes": 51475,
+          "width": 900,
+          "height": 900,
+          "createdAt": "2026-12-12T12:43:36.489Z",
+          "approvedAt": "2026-12-12T12:43:40.075Z"
+        }
+      ],
+      "topic-6": [
+        {
+          "revision": 1,
+          "sha256": "edcdc4a65089326db9020196f36ec753dc52df0b804cbf4ab77987b31fdbfa4f",
+          "bytes": 51917,
+          "width": 900,
+          "height": 900,
+          "createdAt": "2026-12-12T12:43:36.489Z",
+          "approvedAt": "2026-12-12T12:43:40.511Z"
+        }
+      ]
+    }
+  },
+  "head": "5e78ad52c79557a6507364e5039fe95404d53554249bcc2a9c8f4ec8e1394460"
+}

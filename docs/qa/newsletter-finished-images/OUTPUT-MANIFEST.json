@@ -1,0 +1,59 @@
+{
+  "implementationSource": "6cbe7b339cf70e89a61a61972de56ada62c5fb7c",
+  "baseline": "e23ed12c1f96b749166c912a50333605180ba9c3",
+  "format": "finished-images-v1",
+  "fixture": "Synthetic canvas pages, not AI artwork or production user materials",
+  "pngOriginalsPreserved": true,
+  "outputs": [
+    {
+      "file": "01-card-cover.png",
+      "bytes": 51616,
+      "sha256": "1a4ed9c49d336b4af55266dd10c8dcb89ececc553919194762a9e2198688598d"
+    },
+    {
+      "file": "02-card-topic-1.png",
+      "bytes": 50802,
+      "sha256": "a9ca472ea13b4a7979edaf93b0bdedd18ae123f69097692c4188243b5a837534"
+    },
+    {
+      "file": "03-card-topic-2.png",
+      "bytes": 51559,
+      "sha256": "61899353ec9ce5c631f609f0d7fc6784c6e25e85605467e979c2346143f7e38a"
+    },
+    {
+      "file": "04-card-topic-3.png",
+      "bytes": 51712,
+      "sha256": "b005a358945383ad43fab220e9c2ef9b3d576a34c773225a1c375c267d63eb3c"
+    },
+    {
+      "file": "05-card-topic-4.png",
+      "bytes": 50981,
+      "sha256": "9576357515aee25e4c1b63e59654f148e7bfb68a997b3ebd5fdbd3ad5022d40e"
+    },
+    {
+      "file": "06-card-topic-5.png",
+      "bytes": 51475,
+      "sha256": "a253dada83d97dc80c8f2daa80707d1f8ef648dd8d246a00179d70d9370a7dbd"
+    },
+    {
+      "file": "07-card-topic-6.png",
+      "bytes": 51917,
+      "sha256": "edcdc4a65089326db9020196f36ec753dc52df0b804cbf4ab77987b31fdbfa4f"
+    },
+    {
+      "file": "newsletter-a4.pdf",
+      "bytes": 26628,
+      "sha256": "c0313364a4781a6001001ad128e28140d5062aa4720332135ee006ada0ebf968"
+    },
+    {
+      "file": "newsletter-a4.png",
+      "bytes": 66113,
+      "sha256": "a84bf4107095c850206a7c2a743914ce621e1a12f0d6ef920bb1cc40fd592b37"
+    },
+    {
+      "file": "newsletter-cards.pdf",
+      "bytes": 177554,
+      "sha256": "e89315b2efff6e51835e5ea3178811614122f71a314888ad7673772b14f0e7df"
+    }
+  ]
+}

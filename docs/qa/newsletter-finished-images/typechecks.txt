@@ -1,0 +1,5 @@
+Root strict TypeScript: PASS
+Electron Main TypeScript: PASS
+Product Renderer TypeScript: PASS
+Changed finished-newsletter.test.ts standalone strict TypeScript: PASS
+Each successful compiler produced no diagnostic output. Full tests config limitation is separately preserved.
