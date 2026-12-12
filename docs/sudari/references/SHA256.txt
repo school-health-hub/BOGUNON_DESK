@@ -1,0 +1,5 @@
+de314f5aec36e507e2fd6e1e684e7093ddf863934d447c3a269a243444fa6472  docs/sudari/references/approved-state-sheet.png
+0a4a627fd403bcb30415228a0f98ff8c044c6909c619f8d854a2460dcdb20c88  docs/sudari/references/character-guide.png
+601b73d0bb4765c1cb089421880aee000827143cfd78957ef7037c42aff2c00c  docs/sudari/references/desktop-idle.png
+b8ece7a4fcecaad35e6882499659feef57e21134c503af06ff8b57f9b034c5f7  docs/sudari/references/desktop-menu.png
+6659ee3e3928420af3eb815896d8204eddd9ec99780e7ffe81c03e9fd65add56  docs/sudari/references/desktop-reminder.png
