@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "engine": "existing offline Tesseract runtime",
+  "synthetic": true,
+  "lineCount": 6,
+  "explicitYearRecognized": true,
+  "network": "disabled by existing OCR worker guard",
+  "windowsElectron": "NOT RUN"
+}
