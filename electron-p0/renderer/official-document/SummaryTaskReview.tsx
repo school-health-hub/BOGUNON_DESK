@@ -46,6 +46,6 @@ export function SummaryTaskReview({initial,onClose,onBusyChange}:{initial:readon
    </details>
   </fieldset>;})}
   {data.error&&<p role="alert">로컬 업무를 저장·불러오지 못했습니다. 기존 자료를 유지합니다.</p>}{data.recovered&&<p role="alert">백업 읽기 전용 상태에서는 등록할 수 없습니다.</p>}
-  <p role="status">{notice}</p><div className="od-ai-actions od-task-register"><strong aria-live="polite">{rows.filter(row=>row.selected&&!data.document?.tasks.some(t=>t.id===row.id)).length}건 선택</strong><button disabled={busy||data.pendingTaskId!==null} onClick={()=>void data.refresh()}>업무 다시 불러오기</button><button disabled={busy||data.busy||data.recovered||!data.document} onClick={()=>void save()}>선택 업무 저장 확인</button><button disabled={busy} onClick={onClose}>업무 전달 닫기</button></div>
+  <p role="status">{notice}</p><div className="od-ai-actions od-task-register"><strong aria-live="polite">{rows.filter(row=>row.selected).length}건 선택</strong><button disabled={busy||data.pendingTaskId!==null} onClick={()=>void data.refresh()}>업무 다시 불러오기</button><button disabled={busy||data.busy||data.recovered||!data.document} onClick={()=>void save()}>선택 업무 저장 확인</button><button disabled={busy} onClick={onClose}>업무 전달 닫기</button></div>
  </section>;
 }

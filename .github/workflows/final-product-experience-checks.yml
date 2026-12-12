@@ -6,7 +6,6 @@ on:
       - src/official-document/**
       - scripts/qa/official-image-renderer.mjs
       - scripts/qa/publish-official-image-review.mjs
-      - src/official-document/**
       - electron-p0/main/**
       - electron-p0/renderer/**
       - src/components/**

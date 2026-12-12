@@ -229,12 +229,17 @@ try{
   await fields.nth(0).getByLabel('이 업무를 검토하고 선택',{exact:true}).check();
   await expect(review.getByText('1건 선택',{exact:true})).toBeVisible();
   await fields.nth(0).getByLabel('업무 제목',{exact:true}).fill('합성 검수 자료 제출');
+  const details=fields.nth(0).locator('.od-task-details');await details.locator('summary').click();
+  await fields.nth(0).getByLabel('분류',{exact:true}).selectOption('교육');await fields.nth(0).getByLabel('중요도',{exact:true}).selectOption('high');
+  await shot(p,'05c-details-expanded-'+width,{width,height,state:'editable classification, priority and evidence'});
+  await details.locator('summary').click();
   await shot(p,'05-task-review-'+width,{width,height,state:'separate dates and explicit selection'});
   await fields.nth(1).scrollIntoViewIfNeeded();await shot(p,'05b-uncertain-date-'+width,{width,height,state:'missing year left blank'});
   await review.getByRole('button',{name:'선택 업무 저장 확인',exact:true}).click();
   const save=p.getByRole('dialog',{name:'업무 후보 등록',exact:true});await save.getByRole('button',{name:'등록',exact:true}).click();
   await p.getByText('선택 업무를 로컬에 저장했습니다. Dashboard에 반영됐습니다. 서버 동기화는 수행하지 않았습니다.',{exact:true}).waitFor();
   expect(await p.evaluate(()=>window.__mrcQA.tasks().tasks.length)).toBe(1);
+  expect(await p.evaluate(()=>window.__mrcQA.tasks().tasks[0].category)).toBe('교육');expect(await p.evaluate(()=>window.__mrcQA.tasks().tasks[0].priority)).toBe('high');
   expect(await p.evaluate(()=>window.__mrcQA.calls.filter(c=>c==='task-save').length)).toBe(1);
   await shot(p,'06-saved-'+width,{width,height,state:'one selected local task, no calendar API'});
   await p.getByRole('button',{name:'전송 전 내용 검토',exact:true}).click();

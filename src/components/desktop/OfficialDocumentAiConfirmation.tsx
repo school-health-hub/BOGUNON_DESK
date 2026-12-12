@@ -79,7 +79,7 @@ export function OfficialDocumentAiConfirmation({
           <label className="official-document-ai-confirm__editor"><span>공문 OCR 텍스트 확인</span>
             <textarea aria-label="공문 OCR 텍스트 확인" aria-describedby={validationMessageIds.length?validationMessageIds.join(' '):undefined} aria-invalid={!evaluation.canConfirm} value={documentText} onChange={event=>{const value=event.currentTarget.value;setDocumentText(value);setOutboundText(documentReview.build(value));}}/>
           </label>
-          <p>오인식과 개인정보를 수정하세요. 이미지는 보내지 않으며 아래 전체 전송문이 그대로 전송됩니다.</p>
+          <p>오인식과 개인정보를 수정하세요. 수정은 전송본에만 반영됩니다. 이미지는 보내지 않으며 아래 전체 전송문이 그대로 전송됩니다.</p>
           <details className="od-help"><summary>전체 전송 내용 · 분석 지시문과 형식 포함</summary>
             <label className="official-document-ai-confirm__editor"><span>AI 서비스로 전송될 내용 전체</span><textarea aria-label="AI 서비스로 전송될 내용 전체" value={outboundText} readOnly/></label>
           </details>
