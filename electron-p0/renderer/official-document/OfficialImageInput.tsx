@@ -14,7 +14,7 @@ export function OfficialImageInput({onText,onInvalidate,onPending,locked:blocked
  useEffect(()=>{props.current.onPending(busy||pages.length>0);},[busy,pages.length]);
  useEffect(()=>{live.current=true;return()=>{live.current=false;epoch.current++;void api?.clear();props.current.onPending(false);};},[api]);
  const adopted=useRef<string|null>(null);
- useEffect(()=>{if(!initialSelection||adopted.current===initialSelection.token)return;adopted.current=initialSelection.token;setSelection(initialSelection);setPages(initialSelection.sources.map(source=>({id:source.id,boxes:[]})));setPreview(null);setReviewed(false);props.current.onInvalidate();setNotice('달력에서 가져온 이미지입니다. 개인정보를 확인하고 필요한 영역을 가려 주세요.');},[initialSelection]);
+ useEffect(()=>{if(!initialSelection||adopted.current===initialSelection.token)return;adopted.current=initialSelection.token;setSelection(initialSelection);setPages(initialSelection.sources.map(source=>({id:source.id,boxes:[]})));setPreview(null);setReviewed(false);props.current.onInvalidate();setNotice(compact?'':'달력에서 가져온 이미지입니다. 개인정보를 확인하고 필요한 영역을 가려 주세요.');},[initialSelection]);
  const invalidate=()=>{epoch.current++;setPreview(null);setReviewed(false);props.current.onInvalidate();};
  const pick=async(paste=false)=>{
   if(!api||blocked||locked.current)return;
@@ -55,7 +55,7 @@ export function OfficialImageInput({onText,onInvalidate,onPending,locked:blocked
    {!!pages.length&&<button type="button" disabled={busy||blocked} onClick={async()=>{if(await confirm({title:'공문 이미지',message:'선택 이미지와 가림을 지울까요? 원문과 등록한 업무는 유지됩니다.',action:'이미지 정리'})){invalidate();void api?.clear();setSelection(null);setPages([]);}}}>이미지 정리</button>}
   </div></>;
  return <section className="od-image-input" tabIndex={0} aria-label="공문 캡처 이미지" onPaste={event=>{if([...event.clipboardData.items].some(i=>i.kind==='file'&&['image/png','image/jpeg'].includes(i.type))){event.preventDefault();void pick(true);}}}>
-  <h2>{compact&&pages.length?'1. 공문 이미지 확인':'1. 공문 입력'}</h2>{compact&&pages.length?<p>개인정보가 있으면 이미지에서 드래그해 가려 주세요.</p>:<p>공문을 캡처한 뒤 이 영역에서 <strong>Ctrl+V</strong>를 누르거나 이미지를 선택하세요.</p>}{blocked&&<p>AI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.</p>}
+  <h2>{compact&&pages.length?'1. 공문 이미지 확인':'1. 공문 입력'}</h2>{compact&&pages.length?null:<p>공문을 캡처한 뒤 이 영역에서 <strong>Ctrl+V</strong>를 누르거나 이미지를 선택하세요.</p>}{blocked&&<p>AI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.</p>}
   {compact&&pages.length>0?<details className="od-image-manage"><summary>이미지 변경·관리</summary>{controls}</details>:controls}
   {!api&&<p role="status">이 실행본에는 공문 이미지 연결이 없습니다. 텍스트·문서 가져오기를 이용하세요.</p>}
   <div className="od-image-pages">{pages.map((p,index)=>{const s=selection!.sources.find(s=>s.id===p.id)!;return <article key={p.id}>
@@ -72,6 +72,6 @@ export function OfficialImageInput({onText,onInvalidate,onPending,locked:blocked
   </article>;})}</div>
   {!!pages.length&&<button type="button" disabled={busy||blocked} onClick={()=>void prepare()}>가림 적용본 확인</button>}
   {preview&&<div aria-label="실제 OCR 입력 이미지">{preview.pages.map((p,i)=><figure key={p.id}><img src={p.dataUrl} alt={'가림 적용본 '+(i+1)}/><figcaption>로컬 OCR 입력 {i+1} · 원본 파일은 변경하지 않음</figcaption></figure>)}<label><input type="checkbox" checked={reviewed} disabled={busy||blocked} onChange={ev=>setReviewed(ev.target.checked)}/>가림 적용본과 순서를 확인했습니다</label><button disabled={busy||blocked||!reviewed} onClick={()=>void analyze()}>확인한 이미지 로컬 OCR</button></div>}
-  {busy&&<button onClick={cancel}>공문 이미지 처리 취소</button>}<p role="status">{notice}</p>
+  {busy&&<button onClick={cancel}>공문 이미지 처리 취소</button>}{(!compact||notice)&&<p role="status">{notice}</p>}
  </section>;
 }

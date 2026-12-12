@@ -201,7 +201,7 @@ try{
    await cal.getByRole('checkbox',{name:'합성 검수 자료 제출 완료 처리',exact:true}).first().waitFor();
    const title=cal.locator('.mrc-calendar-task .mrc-event').first();
    const quality=await title.evaluate(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {width:r.width,height:r.height,wrap:s.whiteSpace,clamp:s.webkitLineClamp,font:s.fontSize};});
-   expect(quality.wrap).not.toBe('nowrap');expect(quality.width).toBeGreaterThan(20);expect(quality.height).toBeLessThanOrEqual(24);
+   expect(quality.clamp).toBe('2');expect(quality.wrap).not.toBe('nowrap');expect(quality.width).toBeGreaterThan(20);expect(quality.height).toBeLessThanOrEqual(24);
    await shot(p,'P01-calendar-readable-'+width,{width,height,state:'same synthetic saved task as previous gallery; fixed user widget geometry',textQuality:quality});
    await cal.getByRole('checkbox',{name:'합성 검수 자료 제출 완료 처리',exact:true}).first().click();
    await cal.getByRole('checkbox',{name:'합성 검수 자료 제출 완료 해제',exact:true}).first().waitFor();

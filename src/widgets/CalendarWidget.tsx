@@ -75,7 +75,8 @@ export function CalendarWidget({modern=false}:{modern?:boolean}={}) {
       if (!entry) return;
       const {width,height} = entry.contentRect;
       const rowHeight = node.querySelector(modern?'.mrc-day':'.calendar-cell')?.getBoundingClientRect().height || (height-(node.firstElementChild?.getBoundingClientRect().height??20))/weekCount;
-      setEventSpace(Math.max(0,rowHeight-(modern?24:36)));
+      const eventRegion=modern?node.querySelector<HTMLElement>('.mrc-events')?.getBoundingClientRect().height:undefined;
+      setEventSpace(Math.max(0,Math.floor(eventRegion??rowHeight-(modern?24:36))));
       // Date row (18), gap/padding/border (4), and the +N row (14) remain visible.
       setDensity(calendarPreviewDensity(width,rowHeight-(modern?3:0)));
     });
