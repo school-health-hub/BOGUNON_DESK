@@ -4,7 +4,7 @@ import {useUpdateWorkGuard} from '../../../src/components/workspace/UpdateWorkGu
 import type {ImageSelection,ImageBox} from '../../purchase-image-protocol';
 import type {OfficialImagePreview} from '../../protocol';
 type Page={id:string;boxes:ImageBox[]};
-export function OfficialImageInput({onText,onInvalidate,onPending}:{onText:(text:string)=>void;onInvalidate:()=>void;onPending:(pending:boolean)=>void}){
+export function OfficialImageInput({onText,onInvalidate,onPending}:{onText:(text:string)=>void|Promise<boolean>;onInvalidate:()=>void;onPending:(pending:boolean)=>void}){
  const api=window.electronWork?.officialImages,confirm=useWorkConfirmation();
  const [selection,setSelection]=useState<ImageSelection|null>(null),[pages,setPages]=useState<Page[]>([]);
  const [preview,setPreview]=useState<OfficialImagePreview|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[reviewed,setReviewed]=useState(false);
@@ -33,7 +33,7 @@ export function OfficialImageInput({onText,onInvalidate,onPending}:{onText:(text
  const analyze=async()=>{
   if(!api||!preview||!reviewed||locked.current)return;locked.current=true;setBusy(true);const token=++epoch.current;
   try{const r=await api.analyze({revision:preview.revision});if(!live.current||epoch.current!==token)return;if(!r.ok){setNotice(r.error.message);return;}
-   props.current.onText(r.data.text);setNotice('가림 적용본의 OCR 텍스트를 원문에 반영했습니다. 오인식·개인정보를 수정한 뒤 기존 AI 전송 검토에서 직접 승인하세요.');
+   if(await props.current.onText(r.data.text)===false){setNotice('원문 교체를 취소했습니다. OCR 입력과 기존 원문을 유지합니다.');return;}setNotice('가림 적용본의 OCR 텍스트를 원문에 반영했습니다. 오인식·개인정보를 수정한 뒤 기존 AI 전송 검토에서 직접 승인하세요.');
   }catch{if(live.current)setNotice('OCR을 완료하지 못했습니다. 기존 원문과 이미지는 유지합니다.');}
   finally{locked.current=false;if(live.current)setBusy(false);}
  };

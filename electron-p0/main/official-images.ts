@@ -47,7 +47,7 @@ export function createOfficialImageHandlers(contents:Parameters<typeof assertSen
   const r=input as OfficialImageRequest;
   if(!r||Object.keys(r).sort().join(',')!=='pages,token'||r.token!==selection?.token||!Array.isArray(r.pages)||!r.pages.length||r.pages.length>10)throw Error('Invalid request');
   const seen=new Set<string>();
-  for(const p of r.pages){const source=selection?.sources.find(s=>s.id===p.id);if(!source||seen.has(p.id)||Object.keys(p).sort().join(',')!=='boxes,id'||!Array.isArray(p.boxes)||p.boxes.length>24)throw Error('Invalid page');seen.add(p.id);p.boxes.forEach(box=>previewRegion(box,source.width,source.height));}
+  for(const p of r.pages){const source=selection?.sources.find(s=>s.id===p.id);if(!source||seen.has(p.id)||Object.keys(p).sort().join(',')!=='boxes,id'||!Array.isArray(p.boxes)||p.boxes.length>24)throw Error('Invalid page');seen.add(p.id);p.boxes.forEach((box:unknown)=>previewRegion(box,source.width,source.height));}
   return r;
  };
  const prepare=guard(1,async(_event,input,gen):Promise<OfficialImagePreview>=>{

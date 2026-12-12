@@ -61,7 +61,7 @@ export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflo
   try{
    const response=await prepared.gate.confirm();
    if(!live.current||epoch.current!==token||captured.version!==current.current.version)return;
-   if(response){const image=captured.imageSource?parseOfficialImageAnalysis(response,captured.imageSource):undefined;setResult({...(image?{image}:{}),mode:captured.mode,text:image?formatImageAnalysis(image):response,title:current.current.draft?.title??'',version:captured.version,id:crypto.randomUUID(),stale:false});setCandidates(null);setNotice('AI 제안을 받았습니다. 공식 공문·사실로 확정되지 않습니다. 원문과 대조해 검토하세요.');}
+   if(response){const image=captured.imageSource?parseOfficialImageAnalysis(response,captured.imageSource):undefined;if(image&&image.tasks.some(task=>!text.includes(task.evidence)))throw Error('Unreviewed evidence');setResult({...(image?{image}:{}),mode:captured.mode,text:image?formatImageAnalysis(image):response,title:current.current.draft?.title??'',version:captured.version,id:crypto.randomUUID(),stale:false});setCandidates(null);setNotice('AI 제안을 받았습니다. 공식 공문·사실로 확정되지 않습니다. 원문과 대조해 검토하세요.');}
    else setNotice('전송을 취소했습니다. 원고와 이전 AI 결과는 유지했습니다.');
   }catch{if(live.current&&epoch.current===token)setNotice('AI 요청을 완료하지 못했습니다. 연결·권한·한도·시간 초과를 확인해 주세요. 원고와 이전 결과는 유지했습니다. 자동 재요청하지 않습니다.');}
   finally{if(live.current&&epoch.current===token){owned.current=null;locked.current=false;setBusy(false);}}

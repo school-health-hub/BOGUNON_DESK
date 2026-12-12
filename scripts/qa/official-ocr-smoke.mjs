@@ -1,0 +1,11 @@
+import {readFile,writeFile} from 'node:fs/promises';import {resolve,join} from 'node:path';import {createRequire} from 'node:module';import ts from 'typescript';
+const require=createRequire(import.meta.url);
+const module=async(path,deps)=>{const exports={};const js=ts.transpileModule(await readFile(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+new Function('require','exports',js)(name=>name in deps?deps[name]:name.startsWith('node:')?require(name):(()=>{throw Error('Unexpected OCR source dependency')})(),exports);return exports;};
+const protocol=await module('electron-p0/purchase-image-protocol.ts',{});
+const ocr=await module('electron-p0/main/purchase-image-ocr.ts',{'../purchase-image-protocol.js':protocol});
+const root=resolve('build/purchase-ocr'),out=resolve(process.env.MRC_EVIDENCE);await ocr.verifyOcrRuntime(root);
+const lines=await ocr.recognizeImage(root,join(out,'SYNTHETIC-OCR-INPUT.png'),new AbortController().signal);
+const text=lines.map(l=>l.text).join(' ');if(!/2026/.test(text)||!/12/.test(text))throw Error('Synthetic OCR date not recognized');
+await writeFile(join(out,'OCR-SMOKE.json'),JSON.stringify({status:'PASS',engine:'existing offline Tesseract runtime',synthetic:true,lineCount:lines.length,explicitYearRecognized:true,network:'disabled by existing OCR worker guard',windowsElectron:'NOT RUN'},null,2));
+console.log('Synthetic offline OCR PASS');

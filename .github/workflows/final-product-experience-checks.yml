@@ -3,6 +3,7 @@ on:
   push:
     branches: [codex/final-product-experience-fixes]
     paths:
+      - scripts/qa/official-ocr-smoke.mjs
       - scripts/qa/official-image-renderer.mjs
       - scripts/qa/publish-official-image-review.mjs
       - src/official-document/**
@@ -73,6 +74,13 @@ jobs:
           $env:MRC_SOURCE=$env:GITHUB_SHA
           node scripts/qa/official-image-renderer.mjs
           if($LASTEXITCODE){throw 'Product workflow capture failed'}
+      - name: Existing offline OCR runtime and actual synthetic OCR
+        run: |
+          node scripts/electron-p0/build-ocr.mjs
+          if($LASTEXITCODE){throw 'Existing OCR staging failed'}
+          $env:MRC_EVIDENCE=Join-Path $env:GITHUB_WORKSPACE 'artifacts/official-images'
+          node scripts/qa/official-ocr-smoke.mjs
+          if($LASTEXITCODE){throw 'Actual offline OCR smoke failed'}
       - name: Preserve synthetic product captures on existing branch
         env:
           GH_TOKEN: ${{ github.token }}
