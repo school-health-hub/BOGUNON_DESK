@@ -70,6 +70,7 @@ export class DesktopSurfaceController{
   isToolPresented():boolean{return this.toolHandoff?.restore!==undefined;}
   read():DesktopSurfaceDocument{return structuredClone(this.document);}
   notifySettingsChanged():void{this.broadcast();}
+  notifySudariStatus():void{for(const entry of this.entries.values())if(!entry.window.isDestroyed())entry.window.webContents.send('p0:sudari:status-changed');}
   async placeBoard(boardPlacement: BoardPlacement): Promise<DesktopSurfaceDocument> {
     if (this.editCheckpoints.size > 0) throw new Error('Finish editing widgets before changing screen layout');
     if (boardPlacement.target !== null && !Object.hasOwn(this.document.profiles, boardPlacement.target))

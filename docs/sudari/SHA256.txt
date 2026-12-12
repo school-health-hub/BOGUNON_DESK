@@ -1,0 +1,9 @@
+894af1e336f8c2d3998e6bdc48aeb16e2aa884308be9f5ba9b98754482ee14ea  electron-p0/renderer/palette/sudari/assets/all-done.png
+a8a422ed34e12233435f600c09acede31140fdcf0c17f355bb2197a07e4b9815  electron-p0/renderer/palette/sudari/assets/focus.png
+29d27e5d978dc74121cb155fb90b8bdcf3d0ac0a1c2a07c10a4961a2b0c388f6  electron-p0/renderer/palette/sudari/assets/goodbye.png
+061a8b85d92cd9c33fae263ecd627148fd63a2411c7bd51cdb8617f982661124  electron-p0/renderer/palette/sudari/assets/greeting.png
+8ce6e26f93e159946c6b18a49e5c4579d342731b950bcc9cd04323c1973f3c19  electron-p0/renderer/palette/sudari/assets/idle.png
+8eb06de64e6d2f198dad9ff7dcce8a42d8a6c655400cf666d1292ed5fa179d68  electron-p0/renderer/palette/sudari/assets/reminder.png
+b29bc5199dad523dbb540843ed630278ab6bdc826cd019c5f74d03f88b9f5fc4  electron-p0/renderer/palette/sudari/assets/success.png
+2034792211fbcea74d7adf1609801e4af072f0382a6c8b0c1aff29964031e87b  electron-p0/renderer/palette/sudari/assets/update.png
+4a4afc1fb5416e206f84b3d6d561aa7d1598596626aed267d1013273d4c88e1b  electron-p0/renderer/palette/sudari/assets/urgent.png
