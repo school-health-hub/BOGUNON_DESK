@@ -16,7 +16,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.
 const browser=await chromium.launch({channel:'chrome',headless:true});
 
 const result={classification:'ACTUAL BUILT PRODUCT REACT RENDERER / SYNTHETIC PRELOAD / CLOUD CHROME — NOT WINDOWS ELECTRON',source:process.env.MRC_SOURCE,baseline:process.env.QA_PHASE==='before',checks:[],runtimeErrors:[],files:[],windowsNative:'NOT RUN',serverAuth:'NOT RUN'};
-if(process.env.MRC_REUSE_RESULT){const previous=JSON.parse(await readFile(join(out,'RESULT.json'),'utf8'));result.checks=previous.checks.map(c=>({...c,evidenceSource:c.evidenceSource??previous.source,inherited:true}));result.files=[...previous.files];result.reusedFrom={source:previous.source,controller:'89d92623393735fa9c521c45019867ce816904d2',reason:'unchanged presentation; purchase guide/table correction only; all other screen evidence sources retained'};}
+if(process.env.MRC_REUSE_RESULT){const previous=JSON.parse(await readFile(join(out,'RESULT.json'),'utf8'));result.checks=previous.checks.map(c=>({...c,evidenceSource:c.evidenceSource??previous.source,inherited:true}));result.files=[...previous.files];result.reusedFrom={source:previous.source,controller:'5c917c082bf3a87febbf1e777bc87e6e3aff5758',reason:'FINAL VISUAL POLISH: only named module headers and working states recaptured; approved desktop/settings/Dock retained'};}
 const contexts=[];let activePage;
 async function fixture(width,height,state){
  const base=layouts.createDefaultDashboardLayout(),seed=domain.reconcileDesktopProfiles({version:2,mode:'palette',profiles:{},dockProfileKey:null},[{id:1,label:'Cloud QA',primary:true,workArea:{x:0,y:0,width,height},scaleFactor:1}],base,'2026-12-14T00:41:26.000Z');
@@ -61,9 +61,9 @@ async function open(width,height,state='populated',palette=false){
 
  const fail=()=>Promise.resolve({ok:false,error:{code:'FORBIDDEN',message:'Cloud 합성 검수: 이 작업은 실제 서비스/OS 없이 실행하지 않습니다.',retryable:false}});
  const noop=()=>()=>{},updates={phase:'current',currentVersion:'2.0.0-beta.16',available:null};
- let openTool,openSettings;
+ let openTool,openSettings,closeTool;
  const p0={info:async()=>({appId:'kr.sungandi.schoolhealthdesk.electronp0',productName:'BOGUNON DESK',version:'2.0.0-beta.16',userData:'[synthetic QA profile]',sourceSha:f.source,electron:'Cloud Chromium (NOT Electron)',onboardingComplete:true}),readSettings:async()=>f.settings,writeSettings:async()=>{},onlineHealthRoom:{read:async()=>({enabled:false,url:''}),onChanged:noop,save:async v=>v,open:async()=>'disabled'},
- onOpenTool:fn=>{openTool=fn;return()=>{openTool=undefined}},onOpenSettings:fn=>{openSettings=fn;return()=>{openSettings=undefined}},onToolCloseRequested:noop,onSettingsCloseRequested:noop,onAppQuitRequested:noop,toolRendererReady:async()=>{},toolReady:async()=>{},toolDismissed:async()=>{},settingsReady:async()=>{},settingsDismissed:async()=>{},appQuitReady:async()=>{},
+ onOpenTool:fn=>{openTool=fn;return()=>{openTool=undefined}},onOpenSettings:fn=>{openSettings=fn;return()=>{openSettings=undefined}},onToolCloseRequested:fn=>{closeTool=fn;return()=>{closeTool=undefined}},onSettingsCloseRequested:noop,onAppQuitRequested:noop,toolRendererReady:async()=>{},toolReady:async()=>{},toolDismissed:async()=>{},settingsReady:async()=>{},settingsDismissed:async()=>{},appQuitReady:async()=>{},
  desktopSurface:{read:async()=>({version:2,mode:'palette',displays:[],profiles:[]}),status:async()=>({mode:'palette',displays:[],profiles:[]}),setMode:async()=>{},onChanged:noop},windowsStartup:async()=>({available:true,enabled:false,writable:false}),readLifecycle:async()=>({closeBehavior:'quit'}),updates:{status:async()=>updates,onState:noop}};
  const account={status:()=>ok({status:f.state==='error'?'storageError':'signedOut',configured:true,secureStorage:true,revision:1,user:null,school:null,schoolStatus:'none',message:f.state==='error'?'합성 암호화 파일 읽기 오류 · 원본 유지':''}),refresh:()=>account.status(),onReview:noop};
  const work={tasks:window.electronPaletteTasks,events:window.electronPaletteCalendarEvents,
@@ -146,7 +146,7 @@ async function open(width,height,state='populated',palette=false){
  window.electronWorkspaceWeb={open:async()=>({opened:false})};
 
  window.electronP0=p0;window.electronWork=work;
- window.__qa={tool:id=>{if(!openTool)throw Error('Tool listener unavailable');openTool(id,['purchase-helper','official-document','inventory-local','education-video','newsletter','record-helper','work-folder','school-health-room','local-tasks'].includes(id));},settings:()=>{if(!openSettings)throw Error('Settings listener unavailable');openSettings(true);}};
+ window.__qa={closeTool:()=>{if(!closeTool)throw Error('Synthetic tool close listener unavailable');closeTool();},tool:id=>{if(!openTool)throw Error('Tool listener unavailable');openTool(id,['purchase-helper','official-document','inventory-local','education-video','newsletter','record-helper','work-folder','school-health-room','local-tasks'].includes(id));},settings:()=>{if(!openSettings)throw Error('Settings listener unavailable');openSettings(true);}};
 
  },{...await fixture(width,height,state),source:process.env.MRC_SOURCE});
  await page.goto(origin+(palette?'/palette/index.html':'/index.html'));await page.waitForFunction(palette=>palette?!!document.querySelector('.mrc-clock'):!!document.querySelector('.workspace-shell'),palette);
@@ -155,16 +155,39 @@ async function open(width,height,state='populated',palette=false){
 }
 async function shot(page,name,detail){
  await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:join(out,name+'.png')});
- const quality=await page.evaluate(()=>({horizontalOverflow:document.documentElement.scrollWidth>innerWidth,dialogs:document.querySelectorAll('[role=dialog]').length,text:document.body.innerText.slice(0,260)}));
+ const quality=await page.evaluate(()=>({headers:[...document.querySelectorAll('.purchase-helper-panel__header,.od-header,.finance-hero,.ev-header,.inventory-header')].filter(e=>e.checkVisibility()).map(e=>({class:e.className,height:e.getBoundingClientRect().height,background:getComputedStyle(e).backgroundColor,image:getComputedStyle(e).backgroundImage})),horizontalOverflow:document.documentElement.scrollWidth>innerWidth,dialogs:document.querySelectorAll('[role=dialog]').length,text:document.body.innerText.slice(0,260)}));
  result.checks=result.checks.filter(c=>c.name!==name);result.checks.push({name,status:'CAPTURED—VISUAL REVIEW REQUIRED',evidenceSource:result.source,detail,...quality});if(!result.files.includes(name+'.png'))result.files.push(name+'.png');
 }
 async function scene(name,width,height,action,{state='populated',palette=false}={}){
- if(process.env.MRC_REUSE_RESULT&&!/^(tool-purchase-helper|purchase-filled)/.test(name))return;
+ if(process.env.MRC_REUSE_RESULT&&!/^(tool-(purchase-helper|official-document|finance|education-video|inventory-local)|purchase-filled|official-long-input|finance-|inventory-native)/.test(name))return;
  let page;try{page=await open(width,height,state,palette);if(action)await action(page);await page.locator('body').evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await shot(page,name,{width,height,state});}
  catch(e){result.checks=result.checks.filter(c=>c.name!==name);result.checks.push({name,status:'NOT RUN',reason:String(e).slice(0,350)});const failed=page??activePage;if(failed&&!failed.isClosed()){await failed.screenshot({path:join(out,'BLOCKED-'+name+'.png')}).catch(()=>{});console.log('QA_SYNTHETIC_DIAGNOSTIC '+(await failed.locator('body').innerText()).slice(0,800));}}
  finally{if(page)await page.context().close();else if(activePage&&!activePage.isClosed())await activePage.context().close();console.log(JSON.stringify(result.checks.at(-1)));}
 }
-const tool=id=>async p=>{await p.waitForFunction(()=>!!window.__qa);await p.evaluate(id=>window.__qa.tool(id),id);const selectors={'purchase-helper':'.purchase-helper-panel','official-document':'[data-workspace="official"] .od-header','inventory-local':'[data-workspace="inventory"]','education-video':'[data-workspace="finder"]','newsletter':'[data-workspace="newsletter"]','record-helper':'.record-helper-panel','work-folder':'[role="dialog"]','finance':'.finance-screen','school-health-room':'.desk-school-rose','local-tasks':'[role="dialog"]','local-calendar':'[role="dialog"]'};await p.locator(selectors[id]).first().waitFor();await p.waitForFunction(()=>![...document.querySelectorAll('[role=status]')].some(e=>e.checkVisibility()&&/불러오는 중|확인하는 중/.test(e.textContent||'')));};
+const tool=id=>async p=>{await p.waitForFunction(()=>!!window.__qa);await p.evaluate(id=>window.__qa.tool(id),id);const selectors={'purchase-helper':'.purchase-helper-panel','official-document':'[data-workspace="official"] .od-header','inventory-local':'[data-workspace="inventory"]','education-video':'[data-workspace="finder"]','newsletter':'[data-workspace="newsletter"]','record-helper':'.record-helper-panel','work-folder':'[role="dialog"]','finance':'.finance-screen','school-health-room':'.desk-school-rose','local-tasks':'[role="dialog"]','local-calendar':'[role="dialog"]'};await p.locator(selectors[id]).first().waitFor();await p.waitForFunction(()=>![...document.querySelectorAll('[role=status]')].some(e=>e.checkVisibility()&&/불러오는 중|확인하는 중/.test(e.textContent||'')));
+ if(!result.baseline){
+  if(id==='official-document'){expect((await p.locator('.od-header').boundingBox()).height).toBeLessThan(110);}
+  if(id==='finance'){const h=p.locator('.finance-hero h1');await expect(h).toBeFocused();expect((await p.locator('.finance-hero').boundingBox()).height).toBeLessThan(130);await expect(p.getByRole('button',{name:'보건 업무로',exact:true})).toBeVisible();}
+  if(id==='education-video')expect(await p.locator('.ev-header').getByRole('button',{name:'보건 업무로'}).count()).toBe(0);
+  if(id==='inventory-local')expect(await p.locator('.inventory-header').getByRole('button',{name:'대시보드로'}).count()).toBe(0);
+ }
+};
+
+async function purchaseEntry(p){
+ await tool('purchase-helper')(p);
+ for(const name of ['품목 추가','새 작업','가져오기 설정']){
+  const button=p.getByRole('button',{name,exact:true});await expect(button).toBeInViewport();
+  const exposed=await button.evaluate(el=>{const r=el.getBoundingClientRect();const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return top===el||el.contains(top);});
+  expect(exposed).toBe(true);
+ }
+ await p.getByRole('button',{name:'품목 추가',exact:true}).click();
+ const input=p.getByLabel('1행 품명',{exact:true});await input.scrollIntoViewIfNeeded();await input.fill('합성 검수 소모품');await input.press('Enter');await expect(input).toBeInViewport();
+ if(!result.baseline){
+  const paint=await p.locator('.purchase-helper-panel__header').evaluate(el=>{const s=getComputedStyle(el);return {image:s.backgroundImage,color:s.backgroundColor,opacity:s.opacity,filter:s.backdropFilter};});
+  expect(paint.image).toBe('none');expect(paint.opacity).toBe('1');expect(paint.filter).toBe('none');expect(paint.color).toMatch(/^rgb\(/);
+ }
+}
+
 try{
  for(const [w,h] of [[1280,800],[900,680]]){
   await scene('home-'+w,w,h);if(!process.env.MRC_REUSE_RESULT&&!result.files.includes('home-'+w+'.png'))throw Error('Capture fixture boot failed: remaining screens NOT RUN; inspect synthetic diagnostic');
@@ -184,7 +207,16 @@ try{
 
 
  await scene('record-populated',900,680,async p=>{await tool('record-helper')(p);await p.getByRole('button',{name:'활동보고서 파일 추가',exact:true}).click();await p.getByText('12개 보고서',{exact:true}).waitFor();await p.getByLabel('교사 메모/관찰 내용').fill('합성 관찰 기록입니다.\n'.repeat(30));});
- await scene('purchase-filled',900,680,async p=>{await tool('purchase-helper')(p);await p.getByRole('button',{name:'품목 추가',exact:true}).click();const input=p.getByLabel('1행 품명',{exact:true});await input.scrollIntoViewIfNeeded();await input.fill('합성 검수 소모품');await input.press('Enter');await expect(input).toBeInViewport();expect(await p.getByRole('region',{name:'파일 가져오기 안내'}).count()).toBe(0);const box=await input.boundingBox();expect(box.height).toBeGreaterThan(20);});
+
+ for(const [width,height]of [[900,680],[1280,800]])await scene(width===900?'purchase-filled':'purchase-filled-1280',width,height,purchaseEntry);
+ for(const [width,height]of [[900,680],[1280,800]]){
+  await scene('finance-edit-'+width,width,height,async p=>{await tool('finance')(p);await p.getByRole('button',{name:'수입 등록',exact:true}).click();await p.getByLabel('지급처',{exact:true}).fill('합성 미저장 입력');await expect(p.getByLabel('지급처',{exact:true})).toBeInViewport();});
+  await scene('finance-assets-'+width,width,height,async p=>{await tool('finance')(p);await p.getByRole('button',{name:'세금·투자·자산',exact:true}).click();await p.locator('.finance-area-tabs').waitFor();});
+ }
+ await scene('inventory-native-discard',900,680,async p=>{await tool('inventory-local')(p);await p.getByRole('button',{name:'물품 등록',exact:true}).click();await p.getByLabel('물품명',{exact:true}).fill('보존할 합성 입력');
+  if(result.baseline){await p.getByRole('button',{name:'대시보드로',exact:true}).click();}else{await p.evaluate(()=>window.__qa.closeTool());}
+  const dialog=p.getByRole('dialog',{name:'물품관리',exact:true});await dialog.waitFor();await dialog.getByRole('button',{name:'취소',exact:true}).click();await expect(p.getByLabel('물품명',{exact:true})).toHaveValue('보존할 합성 입력');
+ });
  await scene('memo-popup',900,680,async p=>{await p.locator('.dock [data-dock-item="quick-memo"]').click();await p.locator('.quick-memo-surface').waitFor();});
 
  await scene('settings-storage-read-error',900,680,async p=>{await p.waitForFunction(()=>!!window.__qa);await p.evaluate(()=>window.__qa.settings());await p.getByRole('navigation',{name:'설정 카테고리'}).getByRole('button',{name:'학교 프로필',exact:true}).click();await p.getByText('계정 보안 정보를 확인하지 못함',{exact:false}).first().waitFor();},{state:'error'});
@@ -193,5 +225,6 @@ try{
  await writeFile(join(out,'RESULT.json'),JSON.stringify(result,null,2));
  await writeFile(join(out,'SHA256SUMS.txt'),'');for(const file of result.files){const b=await readFile(join(out,file));await writeFile(join(out,'SHA256SUMS.txt'),createHash('sha256').update(b).digest('hex')+'  '+file+'\n',{flag:'a'});}
  await browser.close();await new Promise(r=>server.close(r));
+ const failures=result.checks.filter(c=>!c.inherited&&c.status==='NOT RUN');if(failures.length||result.runtimeErrors.length)process.exitCode=1;
  console.log(JSON.stringify({source:result.source,captured:result.files.length,notRun:result.checks.filter(c=>c.status==='NOT RUN'),errors:result.runtimeErrors}));
 }

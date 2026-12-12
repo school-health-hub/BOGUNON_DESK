@@ -7,14 +7,14 @@ for(const phase of ['before','after'])for(const n of await readdir(join(root,pha
 const browser=await chromium.launch({channel:'chrome',headless:true});
 for(const phase of ['before','after']){
  const dir=join(root,phase),r=JSON.parse(await readFile(join(dir,'RESULT.json'),'utf8')),page=await browser.newPage({viewport:{width:1200,height:800}});
- const chosen=r.files.filter(n=>/home-1280|settings-(0|1|2|8|10)-900|tool-(purchase-helper|record-helper|inventory-local|finance|newsletter)-900|desktop-populated/.test(n));
+ const chosen=r.files.filter(n=>/^(purchase-filled|tool-(official-document|finance|education-video|inventory-local)-900|finance-assets-900|inventory-native-discard)/.test(n));
  let html='<html lang="ko"><meta charset="utf-8"><body style="background:#eee8eb;font:15px sans-serif;margin:20px"><h1>'+phase+' · actual React Renderer / synthetic data</h1><p>Not Windows Electron. No account/OS/server PASS.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">';
  for(const n of chosen)html+='<article style="background:white;padding:10px"><p>'+n+'</p><img style="width:100%" src="data:image/png;base64,'+(await readFile(join(dir,n))).toString('base64')+'"></article>';
  await page.setContent(html+'</div></body></html>');await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));await page.screenshot({path:join(dir,'CONTACT-SHEET.png'),fullPage:true});await page.close();
 }
 await browser.close();
 const before=JSON.parse(await readFile(join(root,'before','RESULT.json'),'utf8')),after=JSON.parse(await readFile(join(root,'after','RESULT.json'),'utf8'));
-let md='# Product Renderer visual review\n\nSource: `'+source+'` · baseline `a82fb4e7f64e84c48c1c66163950b128199100c6`\n\nActual built React Renderer, Cloud Chrome, synthetic preload and school/task/event data. **NOT actual Windows Electron, DPAPI, native dialogs, live OAuth or server QA.** Captured does not mean visual PASS. Failed/unavailable scenarios are recorded in RESULT.json. No installation or packaging performed.\n\n[Before overview](before/CONTACT-SHEET.png) · [After overview](after/CONTACT-SHEET.png)\n\n|Screen|Before|After|\n|---|---|---|\n';
+let md='# FINAL VISUAL POLISH — Product Renderer review\n\nSource: `'+source+'` · baseline `22bbf1b3a1a80cd7f7029800d5aacf9fb206e008`\n\nActual built React Renderer, Cloud Chrome, synthetic preload and school/task/event data. **NOT actual Windows Electron, DPAPI, native dialogs, live OAuth or server QA.** Captured does not mean visual PASS. Failed/unavailable scenarios are recorded in RESULT.json. No installation or packaging performed.\n\n[Before overview](before/CONTACT-SHEET.png) · [After overview](after/CONTACT-SHEET.png)\n\n|Screen|Before|After|\n|---|---|---|\n';
 for(const n of new Set([...before.files,...after.files]))md+='|'+n+'|'+(before.files.includes(n)?'[PNG](before/'+n+')':'NOT RUN')+'|'+(after.files.includes(n)?'[PNG](after/'+n+')':'NOT RUN')+'|\n';
 md+='\n## Scenario records\n\n[Before](before/RESULT.json) · [After](after/RESULT.json)\n\nAll PNGs are full-resolution and can be enlarged on mobile. Contact sheets use only these real Renderer screenshots. No fabricated screen/UI composition. Runtime errors and unsupported fixture paths remain separate from visual review.\n';
 await writeFile(join(root,'README.md'),md);

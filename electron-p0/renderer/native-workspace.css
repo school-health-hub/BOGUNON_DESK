@@ -33,3 +33,46 @@ body.electron-soft-rose .rose-overlay.settings-window-surface .rose-settings>nav
 body.electron-soft-rose .purchase-helper-panel {display:block;overflow-y:auto;}
 body.electron-soft-rose .purchase-helper-panel.has-items .purchase-helper-table-wrap {flex:none;min-height:200px;overflow-x:auto;}
 body.electron-soft-rose .purchase-helper-dropzone {cursor:default;white-space:normal;padding:10px;text-align:center;}
+
+/* FINAL VISUAL POLISH: keep scrolling work below an opaque sticky title.
+   A later Glass gradient previously overrode the solid purchase background. */
+body.electron-soft-rose.design-07-candidate .td2-workspace .purchase-helper-panel {isolation:isolate;}
+body.electron-soft-rose.design-07-candidate .td2-workspace .purchase-helper-panel__header {
+ background:var(--td2-opaque,#fff9fb);background-image:none;opacity:1;
+ backdrop-filter:none;-webkit-backdrop-filter:none;z-index:4;
+ box-shadow:0 1px 0 var(--td2-rim,#e9dde2);
+}
+/* Functional headers, not introductory cards. Scope to reviewed modules only. */
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-header.td2-workspace-header,
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finder"] .ev-header,
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="inventory"] .inventory-header,
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-screen.is-compact-workspace .finance-hero {
+ margin:0 0 12px;padding:8px 0 12px;gap:12px;border:0;
+ border-bottom:1px solid var(--td2-rim,#e9dde2);border-radius:0;
+ background:transparent;box-shadow:none;backdrop-filter:none;
+}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-header.td2-workspace-header {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-header .td2-heading {gap:0;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-header .td2-heading-identity {gap:10px;align-items:center;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-header h1,
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finder"] .ev-header h1,
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="inventory"] .inventory-header h1,
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-screen.is-compact-workspace .finance-hero h1 {margin:0;font-size:21px;line-height:1.35;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-form {padding:12px 0;border:0;background:transparent;box-shadow:none;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-paper {padding:14px;border-radius:12px;box-shadow:none;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-grid {gap:16px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-actions {margin-top:8px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finder"] .ev-header p,
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="inventory"] .inventory-header p {font-size:12px;margin:4px 0 0;line-height:1.5;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="inventory"] .inventory-kicker {margin:0 0 3px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-header {padding-bottom:8px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-hero-actions {flex-wrap:wrap;gap:6px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-hero p {font-size:12px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-beta-note {padding:9px 12px;margin-bottom:12px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-summary {gap:10px;margin-bottom:16px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-summary-card {padding:14px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-summary-card strong {margin:9px 0 5px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-hero h1:focus {outline:2px solid var(--td2-rose,#87465f);outline-offset:4px;border-radius:3px;}
+@media(max-width:720px){
+ body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-header.td2-workspace-header {grid-template-columns:minmax(0,1fr);}
+}

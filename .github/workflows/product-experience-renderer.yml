@@ -1,4 +1,4 @@
-name: Product Renderer visual review (NO PACKAGING)
+name: Final visual polish (NO PACKAGING)
 on:
   push:
     branches: [codex/final-product-experience-fixes]
@@ -9,12 +9,12 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: product-experience-final-affected
+  group: product-experience-final-polish
   cancel-in-progress: false
 jobs:
   renderer:
     runs-on: windows-2025
-    timeout-minutes: 35
+    timeout-minutes: 30
     defaults:
       run:
         shell: pwsh
@@ -27,48 +27,75 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - name: Guardian and original dependencies
+      - name: Guardian, provenance and protected product contracts
         run: |
-          if(([double](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 1.5){throw 'Guardian Renderer RAM'}
+          if(([double](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 1.5){throw 'Guardian single-browser RAM'}
+          git merge-base --is-ancestor 22bbf1b3a1a80cd7f7029800d5aacf9fb206e008 HEAD
+          if($LASTEXITCODE){throw 'Base missing'}
+          git diff --check 52f65b57b336d9b0391ddf665f1c264de063dcc3 HEAD --
+          if($LASTEXITCODE){throw 'Whitespace'}
+          git diff --exit-code 22bbf1b3a1a80cd7f7029800d5aacf9fb206e008 HEAD -- config tools src-tauri school-workspace electron-p0/main electron-p0/preload electron-p0/renderer/palette src/dashboard src/dock src/styles src/my-finance/domain.ts src/my-finance/repository.ts src/my-finance/FinanceTransfer.tsx
+          if($LASTEXITCODE){throw 'Protected product contract changed'}
           node --check scripts/qa/product-experience-renderer.mjs
           if($LASTEXITCODE){throw 'Capture syntax'}
-          npm ci
-          if($LASTEXITCODE){throw 'Original locked dependencies failed'}
-      - name: Reuse passed purchase checks with exact product source identity
-        run: |
-          git diff --exit-code 22bbf1b3a1a80cd7f7029800d5aacf9fb206e008 HEAD -- electron-p0 src config tools src-tauri
-          if($LASTEXITCODE){throw 'Product changed: inherited checks invalid'}
-          git diff --check 2e3782beadb2ea92a52b6566405f8b455b7268b3 HEAD --
-          if($LASTEXITCODE){throw 'Evidence/source whitespace check'}
           New-Item -ItemType Directory artifacts -Force|Out-Null
-          Copy-Item docs/qa/final-product-experience/PURCHASE-CHECKS-22bb.json artifacts/final-native-checks.json
-      - name: One final product Renderer build; reuse unchanged captures
+      - name: Original locked dependencies
         run: |
+          npm ci
+          if($LASTEXITCODE){throw 'Original dependencies failed'}
+      - name: Only affected view focus, return and unsaved-work guards
+        run: |
+          npx --no-install vitest run electron-p0/tests/finance-ui.test.tsx electron-p0/tests/visual-polish-guards.test.tsx electron-p0/tests/native-workspace.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/FINAL-POLISH-TESTS.json
+          if($LASTEXITCODE){throw 'Focused UI regression'}
+          npx --no-install tsc --noEmit -p electron-p0/tsconfig.renderer.json
+          if($LASTEXITCODE){throw 'Renderer types'}
+          npx --no-install tsc --noEmit -p electron-p0/tsconfig.tests.json
+          if($LASTEXITCODE){throw 'Test types'}
+      - name: Build actual before and changed Renderers only
+        run: |
+          $base=Join-Path $env:RUNNER_TEMP 'polish-renderer-before'
+          git worktree add --detach $base 22bbf1b3a1a80cd7f7029800d5aacf9fb206e008
+          if($LASTEXITCODE){throw 'Before checkout'}
+          New-Item -ItemType Junction -Path (Join-Path $base 'node_modules') -Target (Join-Path $env:GITHUB_WORKSPACE 'node_modules')|Out-Null
+          Push-Location $base
           npx --no-install vite build --config electron-p0/vite.config.ts
-          if($LASTEXITCODE){throw 'Final Renderer build failed'}
+          if($LASTEXITCODE){throw 'Before Renderer build'}
+          Pop-Location
+          npx --no-install vite build --config electron-p0/vite.config.ts
+          if($LASTEXITCODE){throw 'After Renderer build'}
+      - name: Same conditions, changed screens only; preserve other evidence sources
+        run: |
           $env:REVIEW_ROOT=Join-Path $env:GITHUB_WORKSPACE 'artifacts/product-experience'
           New-Item -ItemType Directory $env:REVIEW_ROOT -Force|Out-Null
-          Copy-Item docs/qa/final-product-experience/89d92623393735fa9c521c45019867ce816904d2/before $env:REVIEW_ROOT -Recurse
-          Copy-Item docs/qa/final-product-experience/89d92623393735fa9c521c45019867ce816904d2/after $env:REVIEW_ROOT -Recurse
-          $env:QA_PHASE='after'
+          $old='docs/qa/final-product-experience/5c917c082bf3a87febbf1e777bc87e6e3aff5758/after'
+          Copy-Item $old (Join-Path $env:REVIEW_ROOT 'before') -Recurse
+          Copy-Item $old (Join-Path $env:REVIEW_ROOT 'after') -Recurse
           $env:MRC_REUSE_RESULT='1'
-          $env:MRC_EVIDENCE=Join-Path $env:REVIEW_ROOT 'after'
+          $env:QA_PHASE='before'
+          $env:MRC_EVIDENCE=Join-Path $env:REVIEW_ROOT 'before'
           $env:MRC_SOURCE='22bbf1b3a1a80cd7f7029800d5aacf9fb206e008'
+          $env:RENDERER_ROOT=Join-Path $env:RUNNER_TEMP 'polish-renderer-before/build/electron-p0-app/renderer'
+          node scripts/qa/product-experience-renderer.mjs
+          if($LASTEXITCODE){throw 'Before changed-screen capture'}
+          $env:QA_PHASE='after'
+          $env:MRC_EVIDENCE=Join-Path $env:REVIEW_ROOT 'after'
+          $env:MRC_SOURCE=$env:GITHUB_SHA
           $env:RENDERER_ROOT=Join-Path $env:GITHUB_WORKSPACE 'build/electron-p0-app/renderer'
           node scripts/qa/product-experience-renderer.mjs
-          if($LASTEXITCODE){throw 'Final affected captures failed'}
-          Copy-Item artifacts/final-native-checks.json $env:REVIEW_ROOT/FINAL-NATIVE-CHECKS.json
-      - name: Preserve only synthetic PNG and review evidence on the same branch
+          if($LASTEXITCODE){throw 'After changed-screen capture'}
+          Copy-Item artifacts/FINAL-POLISH-TESTS.json $env:REVIEW_ROOT/FINAL-POLISH-TESTS.json
+          if(git status --porcelain --untracked-files=no){throw 'Tracked files changed'}
+      - name: Preserve synthetic visual evidence with non-force branch update
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $env:REVIEW_ROOT=Join-Path $env:GITHUB_WORKSPACE 'artifacts/product-experience'
           node scripts/qa/publish-product-experience-review.mjs
-          if($LASTEXITCODE){throw 'Evidence publish failed (artifact retained)'}
+          if($LASTEXITCODE){throw 'Evidence publish; artifact retained'}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: PRODUCT-RENDERER-VISUAL-${{ github.run_id }}
-          path: artifacts/product-experience/
+          name: FINAL-VISUAL-POLISH-${{ github.run_id }}
+          path: artifacts/
           retention-days: 30
           if-no-files-found: warn

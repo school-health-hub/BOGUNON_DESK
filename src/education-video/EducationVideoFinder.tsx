@@ -1,3 +1,4 @@
+import {useNativeWorkspace,useNativeWorkspaceClose} from '../components/workspace/NativeWorkspaceContext';
 import type {FinderCompatBridge} from '../../electron-p0/finder-v2-protocol';
 import {FinderCompatibility} from '../../electron-p0/renderer/finder/FinderCompatibility';
 import type {FinderSearchBridge,FinderSearchStatus} from '../../electron-p0/finder-search-protocol';
@@ -17,6 +18,7 @@ export function EducationVideoFinder({ onClose,renderAiTools,searchBridge,compat
     readonly renderAiTools?:(text:string)=>ReactNode;
     readonly allowMockSearch?:boolean;
 }) {
+    const native=useNativeWorkspace();useNativeWorkspaceClose(onClose);
     const mockEnabled=import.meta.env.DEV&&allowMockSearch;
     const [mode,setMode]=useState<'youtube'|'mock'>(mockEnabled&&!searchBridge?'mock':'youtube');
     const [provider,setProvider]=useState<FinderSearchStatus|null>(null),[connectionBusy,setConnectionBusy]=useState(false),[searchBusy,setSearchBusy]=useState(false),[consent,setConsent]=useState(false),[nextCursor,setNextCursor]=useState<string|null>(null);
@@ -88,7 +90,7 @@ export function EducationVideoFinder({ onClose,renderAiTools,searchBridge,compat
     const shown = filterVideos(videos, searched?.minutes ?? conditions.minutes, windowMinutes);
     return <main className="ev-finder">
  <header className="ev-header"><div>
- <button type="button" onClick={onClose}><ArrowLeft size={16}/>보건 업무로</button>
+ {!native&&<button type="button" onClick={onClose}><ArrowLeft size={16}/>보건 업무로</button>}
  <span className="ev-eyebrow">보건교육 자료</span>
  <h1>교육영상 찾기</h1>
  <p>교육에 맞는 영상을 비교하고, 선생님의 안내문으로 정리하세요.</p>
