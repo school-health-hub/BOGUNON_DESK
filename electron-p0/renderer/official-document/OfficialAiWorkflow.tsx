@@ -48,9 +48,10 @@ export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflo
   const text=mode==='create'?buildCreatePrompt(context.input):mode==='revision'?buildRevisionPrompt({original,request}):context.imageText&&target==='source'?officialImagePrompt(original):buildSummaryPrompt(original);
   setReview({text,version:context.version,mode,providerLabel,...(context.imageText&&target==='source'&&mode==='summary'?{imageSource:original}:{})});
  };
- const send=async(text:string)=>{
+ const send=async(text:string,documentText?:string)=>{
   const captured=review,bridge=route==='chatgpt'?chatgpt:api;
   if(!captured||locked.current||!bridge||!ready||captured.version!==current.current.version||current.current.busy||!evaluateOfficialDocumentOutbound(text).canConfirm)return;
+  if(captured.imageSource&&documentText!==undefined&&text!==officialImagePrompt(documentText))return;
   const token=++epoch.current;
   const prepared=prepareOfficialDocumentAiSend({outboundText:text,generate:async prompt=>{
    const reply=read(await bridge.generate({tool:'official-document',prompt}));
@@ -63,7 +64,7 @@ export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflo
   try{
    const response=await prepared.gate.confirm();
    if(!live.current||epoch.current!==token||captured.version!==current.current.version)return;
-   if(response){const image=captured.imageSource?parseOfficialImageAnalysis(response,captured.imageSource):undefined;if(image&&image.tasks.some(task=>!text.includes(task.evidence)))throw Error('Unreviewed evidence');setResult({...(image?{image}:{}),mode:captured.mode,text:image?formatImageAnalysis(image):response,title:current.current.draft?.title??'',version:captured.version,id:crypto.randomUUID(),stale:false});setCandidates(null);setNotice('AI 제안을 받았습니다. 공식 공문·사실로 확정되지 않습니다. 원문과 대조해 검토하세요.');}
+   if(response){const image=captured.imageSource?parseOfficialImageAnalysis(response,documentText??captured.imageSource):undefined;if(image&&image.tasks.some(task=>!text.includes(task.evidence)))throw Error('Unreviewed evidence');setResult({...(image?{image}:{}),mode:captured.mode,text:image?formatImageAnalysis(image):response,title:current.current.draft?.title??'',version:captured.version,id:crypto.randomUUID(),stale:false});setCandidates(null);setNotice('AI 제안을 받았습니다. 공식 공문·사실로 확정되지 않습니다. 원문과 대조해 검토하세요.');}
    else setNotice('전송을 취소했습니다. 원고와 이전 AI 결과는 유지했습니다.');
   }catch{if(live.current&&epoch.current===token)setNotice('AI 요청을 완료하지 못했습니다. 연결·권한·한도·시간 초과를 확인해 주세요. 원고와 이전 결과는 유지했습니다. 자동 재요청하지 않습니다.');}
   finally{if(live.current&&epoch.current===token){owned.current=null;locked.current=false;setBusy(false);}}
@@ -105,6 +106,6 @@ export function OfficialAiWorkflow({context,onSettings}:{context:OfficialWorkflo
    </div>
   </section>}
   {candidates&&<SummaryTaskReview key={result?.id} initial={candidates} onClose={()=>setCandidates(null)} onBusyChange={context.onBusyChange}/>}
-  {review&&<SurfaceDialog title="공문 AI 전송 확인" onClose={()=>setReview(null)}><OfficialDocumentAiConfirmation embedded confirmation={{outboundText:review.text,providerLabel:review.providerLabel}} onCancel={()=>setReview(null)} onConfirm={value=>void send(value.outboundText)}/></SurfaceDialog>}
+  {review&&<SurfaceDialog title="공문 AI 전송 확인" onClose={()=>setReview(null)}><OfficialDocumentAiConfirmation embedded documentReview={review.imageSource?{text:review.imageSource,build:officialImagePrompt}:undefined} confirmation={{outboundText:review.text,providerLabel:review.providerLabel}} onCancel={()=>setReview(null)} onConfirm={value=>void send(value.outboundText,value.documentText)}/></SurfaceDialog>}
  </section>;
 }

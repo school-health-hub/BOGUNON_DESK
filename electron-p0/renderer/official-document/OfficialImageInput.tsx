@@ -47,10 +47,11 @@ export function OfficialImageInput({onText,onInvalidate,onPending,locked:blocked
   if(box[2]>box[0]&&box[3]>box[1])change(pages.map(p=>p.id===id?{...p,boxes:[...p.boxes,box].slice(0,24)}:p));
  };
  return <section className="od-image-input" tabIndex={0} aria-label="공문 캡처 이미지" onPaste={event=>{if([...event.clipboardData.items].some(i=>i.kind==='file'&&['image/png','image/jpeg'].includes(i.type))){event.preventDefault();void pick(true);}}}>
-  <h2>공문 캡처 이미지</h2>{blocked&&<p>AI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.</p>}
-  <p>PNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.</p>
+  <h2>1. 공문 입력</h2><p>공문을 캡처한 뒤 이 영역에서 <strong>Ctrl+V</strong>를 누르거나 이미지를 선택하세요.</p>{blocked&&<p>AI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.</p>}
+  <details className="od-help"><summary>지원 형식·용량 및 처리 방식</summary>  <p>PNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.</p>
   <p>직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. 원본 이미지는 외부로 보내지 않습니다.</p>
-  <div className="od-ai-actions"><button type="button" disabled={!api||busy||blocked} onClick={()=>void pick()}>공문 이미지 선택</button><button type="button" disabled={!api||busy} onClick={()=>void pick(true)}>클립보드 이미지 붙여넣기</button>
+</details>
+  <div className="od-ai-actions"><button type="button" className="rose-primary" disabled={!api||busy||blocked} onClick={()=>void pick()}>공문 이미지 선택</button><button type="button" className="rose-primary" disabled={!api||busy||blocked} onClick={()=>void pick(true)}>클립보드 이미지 붙여넣기</button>
    {!!pages.length&&<button type="button" disabled={busy||blocked} onClick={async()=>{if(await confirm({title:'공문 이미지',message:'선택 이미지와 가림을 지울까요? 원문과 등록한 업무는 유지됩니다.',action:'이미지 정리'})){invalidate();void api?.clear();setSelection(null);setPages([]);}}}>이미지 정리</button>}
   </div>
   {!api&&<p role="status">이 실행본에는 공문 이미지 연결이 없습니다. 텍스트·문서 가져오기를 이용하세요.</p>}
@@ -60,10 +61,10 @@ export function OfficialImageInput({onText,onInvalidate,onPending,locked:blocked
    <svg aria-label={'이미지 '+(index+1)+' 개인정보 가림'} role="img" viewBox={'0 0 '+s.width+' '+s.height} onPointerDown={ev=>draw(p.id,ev,false)} onPointerUp={ev=>draw(p.id,ev,true)} onPointerCancel={()=>{drag.current=null;}}>
     <image href={s.thumbnail} width={s.width} height={s.height}/>{p.boxes.map((b,i)=><rect key={i} x={b[0]} y={b[1]} width={b[2]-b[0]} height={b[3]-b[1]} fill="black"/>)}
    </svg>
-   <p>가릴 영역을 드래그하거나 아래 비율을 입력하세요. 가림 후 실제 미리보기에서 다시 확인하세요.</p>
-   <form onSubmit={ev=>{ev.preventDefault();const f=new FormData(ev.currentTarget),v=['x','y','w','h'].map(k=>Number(f.get(k)));if(v.some(n=>!Number.isFinite(n))||v[2]<=0||v[3]<=0||v[0]+v[2]>100||v[1]+v[3]>100)return;const b:ImageBox=[Math.floor(v[0]*s.width/100),Math.floor(v[1]*s.height/100),Math.ceil((v[0]+v[2])*s.width/100),Math.ceil((v[1]+v[3])*s.height/100)];change(pages.map(x=>x.id===p.id?{...x,boxes:[...x.boxes,b].slice(0,24)}:x));}}>
+   <p>개인정보가 있는 부분을 드래그해 가리세요. 적용본에서 한 번 더 확인합니다.</p>
+   <details className="od-help"><summary>가림 상세 옵션 · 숫자로 영역 지정</summary><form onSubmit={ev=>{ev.preventDefault();const f=new FormData(ev.currentTarget),v=['x','y','w','h'].map(k=>Number(f.get(k)));if(v.some(n=>!Number.isFinite(n))||v[2]<=0||v[3]<=0||v[0]+v[2]>100||v[1]+v[3]>100)return;const b:ImageBox=[Math.floor(v[0]*s.width/100),Math.floor(v[1]*s.height/100),Math.ceil((v[0]+v[2])*s.width/100),Math.ceil((v[1]+v[3])*s.height/100)];change(pages.map(x=>x.id===p.id?{...x,boxes:[...x.boxes,b].slice(0,24)}:x));}}>
     {['x','y','w','h'].map((k,i)=><label key={k}>{['왼쪽','위','너비','높이'][i]} %<input aria-label={'이미지 '+(index+1)+' 가림 '+k} name={k} type="number" min="0" max="100" defaultValue={i<2?0:10} disabled={busy}/></label>)}<button disabled={busy}>가림 추가</button>
-   </form>
+   </form></details>
    {p.boxes.map((_,i)=><button key={i} disabled={busy} onClick={()=>change(pages.map(x=>x.id===p.id?{...x,boxes:x.boxes.filter((_,j)=>j!==i)}:x))}>이미지 {index+1} 가림 {i+1} 해제</button>)}
   </article>;})}</div>
   {!!pages.length&&<button type="button" disabled={busy} onClick={()=>void prepare()}>가림 적용본 확인</button>}

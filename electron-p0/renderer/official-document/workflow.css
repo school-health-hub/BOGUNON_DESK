@@ -17,3 +17,21 @@
 
 .od-image-input label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;margin:10px 0}
 .od-image-input input[type=checkbox]{width:auto;flex:0 0 auto}
+
+/* Final beta.17 UX: existing review steps, progressive detail only. */
+.od-flow{display:flex;gap:10px;list-style:none;padding:0;margin:10px 0 16px;flex-wrap:wrap;font-size:13px;color:var(--text,#283041)}
+.od-flow li{display:flex;align-items:center;gap:6px}.od-flow b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f7e5ec;color:#8a3f5b}
+.od-help{margin:8px 0;font-size:12px}.od-help summary,.od-task-details summary{cursor:pointer;color:#7b4058;padding:5px 0}
+.od-image-input>.od-ai-actions>button.rose-primary{background:#8a3f5b;color:#fff;border-color:#8a3f5b}
+.od-task-review .od-task-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;padding:12px;margin:10px 0;border:1px solid var(--td2-rim,#e9dde2);border-radius:12px;min-width:0}
+.od-task-review .od-task-row>label{margin:0;min-width:0}.od-task-review .od-task-row>.od-task-select{display:flex;align-items:center;gap:7px;grid-column:1/-1}
+.od-task-row input:not([type=checkbox]),.od-task-row select{width:100%;min-width:0;box-sizing:border-box}
+.od-task-row>p,.od-task-row>.od-task-details{grid-column:1/-1;margin:0}
+.od-task-details{border-top:1px solid var(--td2-rim,#e9dde2);font-size:12px}
+.od-date-warning{background:#fff4d9;color:#785318;border-radius:7px;padding:6px 8px;font-weight:600}
+.od-task-register{position:sticky;bottom:0;z-index:3;background:#fff9fb;border-top:1px solid var(--td2-rim,#e9dde2);padding:10px 0;align-items:center}
+.od-document-consent>p{font-size:12px}.od-document-consent textarea{min-height:170px}
+.od-task-details select{max-width:240px}
+@media(max-width:680px){.od-task-review .od-task-row{grid-template-columns:repeat(2,minmax(0,1fr))}.od-task-row>label:has(input[maxlength]){grid-column:1/-1}}
+
+.od-task-row>.od-task-duplicate{grid-column:1/-1}

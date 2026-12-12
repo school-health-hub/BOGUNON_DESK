@@ -30,18 +30,22 @@ export function SummaryTaskReview({initial,onClose,onBusyChange}:{initial:readon
   }catch{if(live.current)setNotice('저장하지 못했거나 기존 업무와 충돌했습니다. 중복 후보도 확인해 주세요. 기존 자료와 검토 내용을 유지합니다. 다시 불러온 뒤 확인해 주세요.');}
   finally{locked.current=false;if(live.current){setBusy(false);onBusyChange(false);}}
  };
- return <section aria-label="요약 업무 검토" className="od-task-review"><h3>요약에서 로컬 업무로 전달</h3>
-  <p>후보는 요약·분석 결과를 바탕으로 정리한 검토용 제안입니다. 원문과 대조해 항목별로 수정·선택하세요. 명확한 연월일만 마감에 채웁니다. 시간·기간 일정·서버 동기화·담당자·제출방법·붙임은 저장하지 않으며 원문과 요약에서 확인해야 합니다.</p>
-  {rows.map((row,index)=>{const saved=data.document?.tasks.some(t=>t.id===row.id);return <fieldset key={row.id} disabled={busy||saved}><legend>업무 후보 {index+1}{saved?' · 이미 등록됨':''}</legend>
-   <label><input type="checkbox" checked={row.selected} onChange={e=>change(row.id,{selected:e.target.checked})}/>이 업무를 검토하고 선택</label>
-   {row.evidence&&<p>원문 근거: {row.evidence}</p>}{row.deadlineText&&<p>원문 기한: {row.deadlineText}</p>}{row.details&&<p>{row.details} · 이 정보는 원문/요약에서 확인하며 Task에는 추가 저장하지 않습니다.</p>}{row.uncertain&&<p role="note">{row.uncertain}</p>}
-   {(()=>{const d=duplicateSummaryTask(data.document?.tasks??[],row);return d.exact?<p role="alert">같은 제목·수행일·마감일의 업무가 이미 있습니다. 다시 등록하지 않습니다.</p>:d.similar?<label><input type="checkbox" checked={!!duplicateApproved[row.id]} onChange={ev=>setDuplicateApproved(v=>({...v,[row.id]:ev.target.checked}))}/>같은 제목의 기존 업무를 확인했고 다른 날짜의 별도 업무로 등록합니다</label>:null;})()}
+ return <section aria-label="요약 업무 검토" className="od-task-review"><h3>3. 업무 등록</h3>
+  <p>원문과 날짜를 확인하고 등록할 업무만 선택하세요. 이 PC의 할 일에 저장되며 Google 일정은 만들지 않습니다.</p>
+  {rows.map((row,index)=>{const saved=data.document?.tasks.some(t=>t.id===row.id),duplicate=duplicateSummaryTask(data.document?.tasks??[],row);return <fieldset className="od-task-row" key={row.id} disabled={busy||saved}><legend>업무 후보 {index+1}{saved?' · 이미 등록됨':''}</legend>
+   <label className="od-task-select"><input type="checkbox" checked={row.selected} onChange={e=>change(row.id,{selected:e.target.checked})}/>이 업무를 검토하고 선택</label>
+   {row.uncertain&&<p className="od-date-warning" role="note">날짜 확인 필요 · {row.uncertain}</p>}
+   {duplicate.exact?<p role="alert">같은 제목·수행일·마감일의 업무가 이미 있습니다. 다시 등록하지 않습니다.</p>:duplicate.similar?<label className="od-task-duplicate"><input type="checkbox" checked={!!duplicateApproved[row.id]} onChange={ev=>setDuplicateApproved(v=>({...v,[row.id]:ev.target.checked}))}/>같은 제목의 기존 업무를 확인했고 다른 날짜의 별도 업무로 등록합니다</label>:null}
    <label>업무 제목<input maxLength={120} value={row.title} onChange={e=>change(row.id,{title:e.target.value})}/></label>
-   <label>수행일<input type="date" value={row.date} onChange={e=>change(row.id,{date:e.target.value})}/></label><label>마감일<input type="date" value={row.due} onChange={e=>change(row.id,{due:e.target.value})}/></label>
-   <label>분류<select value={row.category} onChange={e=>change(row.id,{category:e.target.value as SummaryTaskCandidate['category']})}>{['교육','검진','행사','보고'].map(v=><option key={v}>{v}</option>)}</select></label>
-   <label>중요도<select value={row.priority} onChange={e=>change(row.id,{priority:e.target.value as SummaryTaskCandidate['priority']})}><option value="normal">보통</option><option value="high">높음</option><option value="low">낮음</option></select></label>
+   <label>수행일<input type="date" value={row.date} onChange={e=>change(row.id,{date:e.target.value})}/></label>
+   <label>마감일<input type="date" value={row.due} onChange={e=>change(row.id,{due:e.target.value})}/></label>
+   <details className="od-task-details"><summary>세부 정보 · 분류·중요도·원문 근거</summary>
+    <label>분류<select value={row.category} onChange={e=>change(row.id,{category:e.target.value as SummaryTaskCandidate['category']})}>{['교육','검진','행사','보고'].map(v=><option key={v}>{v}</option>)}</select></label>
+    <label>중요도<select value={row.priority} onChange={e=>change(row.id,{priority:e.target.value as SummaryTaskCandidate['priority']})}><option value="normal">보통</option><option value="high">높음</option><option value="low">낮음</option></select></label>
+    {row.evidence&&<p>원문 근거: {row.evidence}</p>}{row.deadlineText&&<p>원문 기한: {row.deadlineText}</p>}{row.details&&<p>{row.details} · 이 정보는 원문/요약에서 확인하며 Task에는추가 저장하지 않습니다.</p>}
+   </details>
   </fieldset>;})}
   {data.error&&<p role="alert">로컬 업무를 저장·불러오지 못했습니다. 기존 자료를 유지합니다.</p>}{data.recovered&&<p role="alert">백업 읽기 전용 상태에서는 등록할 수 없습니다.</p>}
-  <p role="status">{notice}</p><div className="od-ai-actions"><button disabled={busy||data.pendingTaskId!==null} onClick={()=>void data.refresh()}>업무 다시 불러오기</button><button disabled={busy||data.busy||data.recovered||!data.document} onClick={()=>void save()}>선택 업무 저장 확인</button><button disabled={busy} onClick={onClose}>업무 전달 닫기</button></div>
+  <p role="status">{notice}</p><div className="od-ai-actions od-task-register"><strong aria-live="polite">{rows.filter(row=>row.selected&&!data.document?.tasks.some(t=>t.id===row.id)).length}건 선택</strong><button disabled={busy||data.pendingTaskId!==null} onClick={()=>void data.refresh()}>업무 다시 불러오기</button><button disabled={busy||data.busy||data.recovered||!data.document} onClick={()=>void save()}>선택 업무 저장 확인</button><button disabled={busy} onClick={onClose}>업무 전달 닫기</button></div>
  </section>;
 }

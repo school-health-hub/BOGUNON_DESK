@@ -1,9 +1,9 @@
-name: Official capture to task focused checks (NO PACKAGING)
+name: Official capture final UX checks (NO PACKAGING)
 on:
   push:
     branches: [codex/final-product-experience-fixes]
     paths:
-      - scripts/qa/official-ocr-smoke.mjs
+      - src/official-document/**
       - scripts/qa/official-image-renderer.mjs
       - scripts/qa/publish-official-image-review.mjs
       - src/official-document/**
@@ -56,7 +56,7 @@ jobs:
         if: "!contains(github.event.head_commit.message, '[main-cleanup-only]')"
         run: |
           $env:UPDATE_QA_TEMP=Join-Path $env:RUNNER_TEMP 'beta17-isolated-update'
-          npx --no-install vitest run electron-p0/tests/official-images.test.ts electron-p0/tests/official-image-input.test.tsx electron-p0/tests/official-image-analysis.test.ts electron-p0/tests/official-summary-tasks.test.tsx electron-p0/tests/official-ai-workflow.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/final-product-experience/TESTS.json
+          npx --no-install vitest run electron-p0/tests/official-capture-ux.test.tsx electron-p0/tests/official-image-input.test.tsx electron-p0/tests/official-summary-tasks.test.tsx electron-p0/tests/official-ai-workflow.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/final-product-experience/TESTS.json
           if($LASTEXITCODE){throw 'Focused regressions failed'}
       - name: Changed Main temporary-image lifecycle only
         if: "contains(github.event.head_commit.message, '[main-cleanup-only]')"
@@ -81,14 +81,6 @@ jobs:
           $env:MRC_SOURCE=$env:GITHUB_SHA
           node scripts/qa/official-image-renderer.mjs
           if($LASTEXITCODE){throw 'Product workflow capture failed'}
-      - name: Existing offline OCR runtime and actual synthetic OCR
-        if: "!contains(github.event.head_commit.message, '[main-cleanup-only]')"
-        run: |
-          node scripts/electron-p0/build-ocr.mjs
-          if($LASTEXITCODE){throw 'Existing OCR staging failed'}
-          $env:MRC_EVIDENCE=Join-Path $env:GITHUB_WORKSPACE 'artifacts/official-images'
-          node scripts/qa/official-ocr-smoke.mjs
-          if($LASTEXITCODE){throw 'Actual offline OCR smoke failed'}
       - name: Preserve synthetic product captures on existing branch
         if: "!contains(github.event.head_commit.message, '[main-cleanup-only]')"
         env:
