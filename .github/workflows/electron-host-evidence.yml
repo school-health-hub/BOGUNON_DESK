@@ -22,9 +22,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cmd /d /c "gh api /repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16659169415/zip > evidence.zip"
+          cmd /d /c "gh api /repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16660161161/zip > evidence.zip"
           if($LASTEXITCODE){throw 'Evidence download'}
-          if((Get-FileHash evidence.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'c9b34f846f3894361809881146210e1dd9e7bf4c4e2ce6def682b96c86341775'){throw 'Evidence digest'}
+          if((Get-FileHash evidence.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '7fa951bbfdd76ac4e39dad0af97804a19fe1deeb59f8305f813dcaf735fd6110'){throw 'Evidence digest'}
           Expand-Archive evidence.zip artifacts/electron-host -ErrorAction Stop
       - name: Preserve PNG and safe JSON only with branch lease
         env:

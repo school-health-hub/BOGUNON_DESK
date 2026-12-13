@@ -1,4 +1,4 @@
-import React,{useState,useEffect,useRef,Suspense,Component} from 'react';
+import {useState,useEffect,useRef,Suspense,Component,type ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
 import {WidgetSessionProvider} from '../../../src/dashboard/WidgetSessionContext';
 import {LocalWorkspaceProvider} from '../../../electron-p0/renderer/local-tasks/LocalWorkspaceProvider';
@@ -32,11 +32,13 @@ import '../../../electron-p0/renderer/p0.css';
 import '../../../electron-p0/renderer/soft-rose.css';
 import '../../../electron-p0/renderer/native-workspace.css';
 import '../../../electron-p0/renderer/palette/modern-rose.css';
-class Boundary extends Component<any,{error:string}>{state={error:''};static getDerivedStateFromError(e:Error){return {error:e.message};}render(){return this.state.error?<p role="alert" data-host-boundary>Host integration error: {this.state.error}</p>:this.props.children;}}
+class Boundary extends Component<{children:ReactNode},{error:string}>{state={error:''};static getDerivedStateFromError(e:Error){return {error:e.message};}render(){return this.state.error?<p role="alert" data-host-boundary>Host integration error: {this.state.error}</p>:this.props.children;}}
 function Folders({onClose}:{onClose:()=>void}){const state=useWorkFolders();return <WorkFoldersContent state={state} onClose={onClose}/>;}
 const modules=['official','tasks','calendar','newsletter','purchase','inventory','finance','finder','widgets','sudari','ai','settings','folders','record','account'];
 function Host(){
  const closeRef=useRef<(()=>void)|null>(null);
+ const [view,setView]=useState({width:innerWidth,height:innerHeight});
+ useEffect(()=>{const update=()=>setView({width:innerWidth,height:innerHeight});addEventListener('resize',update);return()=>removeEventListener('resize',update);},[]);
  const [module,setModule]=useState(new URLSearchParams(location.search).get('module')||'official'),[message,setMessage]=useState(''),[pending,setPending]=useState(false);
  const open=(next:string)=>{if(updateWorkRegistry.pending().length||pending){setMessage('HOST: 미저장 자료 보호 — 기존 모듈에서 저장 또는 취소하세요.');return;}setModule(next);setMessage('');};
  const close=()=>setModule('home');
@@ -55,7 +57,7 @@ function Host(){
    {module==='finance'&&<FinanceHost onClose={close}/>}
    {module==='finder'&&<EducationVideoFinder onClose={close}/>}
    {module==='widgets'&&<div className="modern-rose-workspace qa-widget-grid"><CalendarWidget modern/><TodayTasksWidget modern/><MemoWidget compact/></div>}
-   {module==='sudari'&&<div className="desktop-palette" style={{height:440}}><Sudari blocked={false} controls={null} view={{width:innerWidth,height:innerHeight}} openTasks={async()=>open('tasks')} openCalendar={async()=>open('calendar')} openDesk={async()=>open('official')}/></div>}
+   {module==='sudari'&&<div className="desktop-palette" style={{height:440}}><Sudari blocked={false} controls={null} view={view} openTasks={async()=>open('tasks')} openCalendar={async()=>open('calendar')} openDesk={async()=>open('official')}/></div>}
    {module==='ai'&&<AiSettings/>}
    {module==='settings'&&<SurfaceSettings appearance={<p>전체 화면 설정 연결 NOT RUN — 승인된 제품 디자인 유지</p>} widgets={<p>widgets Host에서 검수</p>} dock={<p>네이티브 Dock NOT RUN</p>} about={<p>합성 전용 개발 Host</p>} ai={<AiSettings/>} saveStatus="QA 전용 격리 저장"/>}
    {module==='folders'&&<Folders onClose={close}/>}

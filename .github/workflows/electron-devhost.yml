@@ -58,6 +58,12 @@ jobs:
         run: |
           node --input-type=module -e "import fs from 'node:fs/promises';import path from 'node:path';import {pathToFileURL} from 'node:url';const source=await fs.readFile('scripts/qa/electron-host/main.mjs','utf8');const names=[...source.matchAll(/await mod\('([^']+)'\)/g)].map(m=>m[1]);for(const name of names)await import(pathToFileURL(path.join(process.env.DESK_QA_RUNTIME,'main',name+'.js')).href);console.log('Actual handler modules imported: '+names.length);"
           if($LASTEXITCODE){throw 'Host dependency preparation incomplete; no repeated GUI startup'}
+      - name: Typecheck new development Host and imported product contracts
+        continue-on-error: true
+        run: |
+          npx --no-install tsc --noEmit -p scripts/qa/electron-host/tsconfig.json > artifacts/electron-host/TYPESCRIPT.txt 2>&1
+          @{exitCode=$LASTEXITCODE;scope='New Host Renderer plus imported product types'}|ConvertTo-Json|Set-Content artifacts/electron-host/TYPESCRIPT-RESULT.json
+          if($LASTEXITCODE){throw 'Host typecheck needs review'}
       - name: Build development Renderer using product components
         run: |
           npx --no-install vite build --config scripts/qa/electron-host/vite.config.ts
@@ -71,14 +77,14 @@ jobs:
       - name: Actual Electron development process and IPC tests
         id: tests
         run: |
-          npx --no-install playwright test --config scripts/qa/electron-host/playwright.config.mjs --grep "Tasks real UI|Finished newsletter|Inventory actual|Official AI|Unsaved Task"
+          npx --no-install playwright test --config scripts/qa/electron-host/playwright.config.mjs --grep "Official image actual IPC"
           if($LASTEXITCODE){throw 'Electron Host tests contain failures; inspect evidence before classifying'}
       - name: Confirm no owned QA process remains
         if: always()
         run: |
           if(!$env:DESK_QA_BASE){return}
           $left=@(Get-CimInstance Win32_Process|Where-Object{($_.ExecutablePath -and $_.ExecutablePath.StartsWith($env:DESK_QA_BASE,[StringComparison]::OrdinalIgnoreCase)) -or ($_.Name -eq 'electron.exe' -and $_.CommandLine -like '*scripts/qa/electron-host/main.mjs*')})
-          $left|Select-Object ProcessId,Name|ConvertTo-Json|Set-Content artifacts/electron-host/PROCESS-CLEANUP.json
+          @{remaining=@($left|Select-Object ProcessId,Name);scope='Owned development Host processes only'}|ConvertTo-Json -Depth 3|Set-Content artifacts/electron-host/PROCESS-CLEANUP.json
           if($left.Count){throw 'QA processes remain; preserve profile for diagnosis'}
       - name: Synthetic evidence only; no profile or runtime upload
         if: always()

@@ -113,7 +113,7 @@ test('Finished newsletter real UI upload and Main store approval/output/restart'
  }finally{await h.app.close();}
 });
 
-test('Inventory actual product UI CRUD and restore',async()=>{
+test('Inventory actual product UI create and restore',async()=>{
  let h=await launch();try{
   await go(h.page,'inventory');await h.page.getByRole('button',{name:'물품 등록',exact:true}).click();
   await h.page.getByLabel('물품명',{exact:true}).fill('합성 장갑');await h.page.getByLabel('기본 단위',{exact:true}).fill('개');await h.page.getByLabel('권장 재고',{exact:true}).fill('4');await h.page.getByRole('button',{name:'물품 저장',exact:true}).click();
@@ -195,4 +195,36 @@ test('Remaining product modules: renderability and small-window scope inventory'
  }
  await writeFile(join(evidence,'MODULE-MATRIX.json'),JSON.stringify(matrix,null,2));
  expect(matrix.length).toBe(10);
+});
+
+test('Official image actual IPC preview/redaction and synthetic OCR exposes response-parser boundary',async()=>{
+ const h=await launch();try{
+  const p=new PNG({width:512,height:256});p.data.fill(255);
+  const source=join(h.root,'outputs','synthetic-official.png');await writeFile(source,PNG.sync.write(p));await ctl(h.app,{pick:source,aiMode:'success'});
+  expect(await h.page.evaluate(()=>window.electronWork.ai.connectFromClipboard({provider:'openai',remember:false}))).toMatchObject({ok:true});
+  await h.page.getByRole('button',{name:'공문 핵심정리',exact:true}).click();
+  await h.page.getByRole('button',{name:'공문 이미지 선택',exact:true}).click();
+  await expect(h.page.getByRole('img',{name:'이미지 1 개인정보 가림',exact:true})).toBeVisible();
+  const box=h.page.getByRole('img',{name:'이미지 1 개인정보 가림',exact:true});const bounds=await box.boundingBox();expect(bounds).not.toBeNull();
+  await h.page.mouse.move(bounds.x+10,bounds.y+10);await h.page.mouse.down();await h.page.mouse.move(bounds.x+60,bounds.y+30);await h.page.mouse.up();
+  await h.page.getByRole('button',{name:'가림 적용본 확인',exact:true}).click();
+  await expect(h.page.getByRole('img',{name:'가림 적용본 1',exact:true})).toBeVisible();
+  await h.page.getByRole('checkbox',{name:'가림 적용본과 순서를 확인했습니다',exact:true}).check();
+  await h.page.getByRole('button',{name:'확인한 이미지 로컬 OCR',exact:true}).click();
+  await expect(h.page.getByLabel('받은 공문 원문',{exact:true})).toHaveValue('합성 업무 안내 2026년 12월 18일까지 합성 자료를 제출합니다.');
+  await h.page.getByRole('combobox',{name:'공문 AI 작업',exact:true}).selectOption('summary');
+  await h.page.getByRole('combobox',{name:'분석할 문서',exact:true}).selectOption('source');
+  await h.page.getByRole('combobox',{name:'공문 AI 연결',exact:true}).selectOption('api');
+  await h.page.getByRole('button',{name:'연결 상태 확인',exact:true}).click();
+  const before=(await snapshot(h.app)).calls.filter(c=>c.channel==='SYNTHETIC_PROVIDER').length;
+  await h.page.getByRole('button',{name:'전송 전 내용 검토',exact:true}).click();
+  expect((await snapshot(h.app)).calls.filter(c=>c.channel==='SYNTHETIC_PROVIDER').length).toBe(before);
+  await h.page.getByRole('button',{name:'확인 후 전송',exact:true}).click();
+  await expect(h.page.locator('.od-ai-workflow').getByRole('status')).toContainText('AI 요청을 완료하지 못했습니다.');
+  const calls=(await snapshot(h.app)).calls;
+  expect(calls.some(c=>c.channel==='p2:ai:generate'&&c.ok===true)).toBe(true);
+  await h.app.evaluate(()=>globalThis.__DESK_QA__.requestQuit());await expect.poll(()=>h.app.evaluate(()=>globalThis.__DESK_QA__.control.quitReply?.approved)).toBe(false);
+  await shot(h.page,'07-official-image-parser');
+  await writeFile(join(evidence,'AI-PARSER-PATH.json'),JSON.stringify({nativeImage:true,realMainPreloadIpc:true,ocr:'SYNTHETIC fixture, NOT actual engine',provider:'SYNTHETIC plaintext response, NOT actual AI',mainGenerateOk:true,rendererRejectedNonJson:true,approvalRequired:true,quitBlocked:true,originalIncidentCause:'UNKNOWN',calls},null,2));
+ }finally{await h.app.close();}
 });
