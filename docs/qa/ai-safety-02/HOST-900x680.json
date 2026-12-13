@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "viewport": {
+    "width": 900,
+    "height": 680
+  },
+  "counts": {
+    "realAi": 0,
+    "realOutbound": 0,
+    "blockedGuardProbes": 0,
+    "syntheticCatalog": 1,
+    "syntheticProvider": 5,
+    "privacyBlocked": 1,
+    "approvalBlocked": 0,
+    "responseRejected": 1,
+    "legacyBlocked": 0,
+    "cancelled": 1,
+    "externalProcess": 0,
+    "taskWrites": 1
+  },
+  "pending": 0,
+  "taskCount": 1,
+  "actualNativeRose": true,
+  "fullProductionMain": "NOT RUN",
+  "Windows": "NOT RUN"
+}

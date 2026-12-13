@@ -1,0 +1,23 @@
+{
+  "sourceManifestMatches": true,
+  "requiredEvidenceFiles": {
+    "UNIT.json": true,
+    "FOCUSED.json": true,
+    "EXPANDED.json": true,
+    "D01.json": true,
+    "BASELINE-DEFECTS.json": true,
+    "HOST-RESULTS.json": true,
+    "HOST-SECURITY.json": true,
+    "NETWORK-CALLS.json": true,
+    "SOURCE-MANIFEST.json": true,
+    "PROTECTED.json": true,
+    "RESOURCES.json": true,
+    "LOG-SAFETY.json": true,
+    "TRACEABILITY.md": true,
+    "gallery.html": true
+  },
+  "internalReportLinks": {
+    "AI-SAFETY-02-REPORT.md": true,
+    "docs/qa/ai-safety-02/REPORT.md": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "base": "99ed065f0c10de6381968906ed9be42034d18681",
+  "archive": "/workspace/scratch/ai02-baseline",
+  "focusedBase": {
+    "pass": 11,
+    "fail": 4
+  },
+  "baseReproduced": [
+    "does not duplicate an already committed task when its acknowledgement was lost",
+    "keeps backup-recovered storage read-only and never silently overwrites a conflicting existing ID",
+    "preserves prior proposal on cancelled, failed, or incomplete responses; keeps the API route",
+    "preserves review/current data on cancel or write failure and retries with the same ID"
+  ],
+  "newFocusedFailure": [
+    "exposes only named AI operations, never token/key reads, URL, fetch or arbitrary invoke"
+  ],
+  "expandedBase": {
+    "pass": 54,
+    "fail": 0
+  },
+  "newExpandedFailures": [
+    "never reads clipboard/fetches on status or denied consent; returns no key to Renderer",
+    "cancels native review and rejects stale generation output after disconnect",
+    "times out without automatic replay and keeps a prior valid connection on failed replacement",
+    "does not expose echoed credentials from model or text responses",
+    "only sends after Main consent, binds account/model and never retries on errors",
+    "cancels and discards late replies without changing the previous successful output",
+    "clears models on account changes and rejects mismatched inference identity",
+    "does not carry an inference success claim to a newly selected replacement model",
+    "API image use keeps keys inside Main, requires the cached authenticated model and preserves text selection",
+    "ChatGPT image adapter binds scope/account/catalog and emits a separate native image request",
+    "runs authenticated API context through Main preparation/consent and common review validation"
+  ],
+  "classification": "4 existing Base selector/workflow defects; 1 approved API surface addition incompatibility; 11 approved shared free-generation HOLD incompatibilities. New failures are NOT labelled Base defects. No original tests or expected values changed."
+}

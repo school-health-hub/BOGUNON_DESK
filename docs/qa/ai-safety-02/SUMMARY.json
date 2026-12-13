@@ -1,0 +1,131 @@
+{
+  "base": "99ed065f0c10de6381968906ed9be42034d18681",
+  "productSource": "3e05b49ef1c4633d924b0114ed470ac70395efe1",
+  "sourceCommits": [
+    "b118f8c542bbd0d832cac87308534904868e159c",
+    "3e05b49ef1c4633d924b0114ed470ac70395efe1"
+  ],
+  "branch": "feature/common-ai-safety-integration",
+  "overall": "PARTIAL; independently implemented bounded API path, explicit HOLDs and regression incompatibilities",
+  "judgments": [
+    {
+      "item": "02B 단일 authority",
+      "status": "PASS",
+      "basis": "제한 공문 정책의 Main authority 하나. A/B 승인 Map 미운영."
+    },
+    {
+      "item": "초기 개인정보 전송 정책",
+      "status": "PASS",
+      "basis": "B의 세 업무/enum/절대 날짜 제한 유지. 일반 익명화 아님."
+    },
+    {
+      "item": "로컬 공문 후보 연결",
+      "status": "PARTIAL / HOLD",
+      "basis": "Main clone snapshot의 strict projection만. 일반 문서 의미·독립 원본 provenance 검증 HOLD, 기존 로컬 분석 유지."
+    },
+    {
+      "item": "최종 Provider payload 결합",
+      "status": "PASS",
+      "basis": "한 번 직렬화한 URL/body와 승인 결합, 실제 fetch 직전 동기 소비."
+    },
+    {
+      "item": "Main Rose·수명주기",
+      "status": "PARTIAL",
+      "basis": "실제 승인/거부/취소/120초 만료 PASS. 전체 Main 종료·업데이트 OS 상태 NOT RUN."
+    },
+    {
+      "item": "Legacy 우회 차단",
+      "status": "PASS — 적용 Main 경계",
+      "basis": "generic/다른 tool/raw bridge/ChatGPT 생성 Service gate 차단. 공유 자유 생성 기능 HOLD라는 제한 적용."
+    },
+    {
+      "item": "OpenAI 안전 경로",
+      "status": "PASS — 합성",
+      "basis": "실제 서비스·builder·preload·Main·native Rose·최종 fetch fixture."
+    },
+    {
+      "item": "Gemini 안전 경로",
+      "status": "PASS — 합성",
+      "basis": "같은 공통 authority, 실제 Gemini body 생성 및 최종 fixture."
+    },
+    {
+      "item": "ChatGPT Rust 경계",
+      "status": "HOLD",
+      "basis": "실제 ApiRequest/PlanTransport 읽기 전용 조사, wire/account attestation 미구현·미검증."
+    },
+    {
+      "item": "ChatGPT 안전 경로",
+      "status": "HOLD",
+      "basis": "안전 공문 실행 전에 차단, 별도 runner 우회도 차단."
+    },
+    {
+      "item": "응답·날짜 검증",
+      "status": "PASS — 제한 schema",
+      "basis": "구조/근거/날짜/크기/control 문자 검증, prose 의미 정확성 보증 안함."
+    },
+    {
+      "item": "D01 보호",
+      "status": "PARTIAL",
+      "basis": "registry 2/2 및 실제 Host pending dirty 연결. full Main 종료 consent NOT RUN."
+    },
+    {
+      "item": "D02 계약",
+      "status": "PASS — 적용 범위",
+      "basis": "기존 code/stage/requestId, 단일 reason; 날짜/근거 오류 분리. 종료·업데이트 unavailable은 SHUTTING_DOWN 공통 범주."
+    },
+    {
+      "item": "02C 통합 집중 검수",
+      "status": "PARTIAL",
+      "basis": "신규 110/110. 관련169/174 및 확대43/54의 실패를 보존·구분. 전체 검사 PASS 아님."
+    },
+    {
+      "item": "기존 제품 회귀",
+      "status": "PARTIAL",
+      "basis": "Base 재현4건 외 신규 호환성 실패12건: API 목록1, 자유 생성 HOLD11. 기대값 수정 없음."
+    },
+    {
+      "item": "독립 원격 보존",
+      "status": "HOLD — receipt 확인 전",
+      "basis": "QA commit 이후 승인 branch 일반 push 및 실제 remote 조회로 확정."
+    },
+    {
+      "item": "전체 제품 AI 안전성",
+      "status": "PARTIAL",
+      "basis": "Tauri·기타 operation·일반 문서·ChatGPT 미적용/HOLD."
+    },
+    {
+      "item": "SUDARI AI 스킬",
+      "status": "HOLD",
+      "basis": "4종 그대로, 임의 이식·연결·해제 없음."
+    },
+    {
+      "item": "실제 Windows 제품",
+      "status": "NOT RUN",
+      "basis": "Linux sandboxed Electron Host이며 전체 Windows 검수 아님."
+    }
+  ],
+  "tests": {
+    "new": {
+      "passed": 110,
+      "failed": 0
+    },
+    "focused": {
+      "passed": 169,
+      "failed": 5
+    },
+    "expanded": {
+      "passed": 43,
+      "failed": 11
+    },
+    "d01": {
+      "passed": 2,
+      "failed": 0
+    },
+    "host": "actual per-case records, see HOST-RESULTS.json; do not sum reruns"
+  },
+  "actualAiRequests": 0,
+  "externalBusinessPrograms": 0,
+  "actualAccounts": false,
+  "integrationMerge": false,
+  "release": false
+}

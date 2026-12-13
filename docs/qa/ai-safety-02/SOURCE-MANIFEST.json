@@ -1,0 +1,112 @@
+{
+  "base": "99ed065f0c10de6381968906ed9be42034d18681",
+  "productSource": "3e05b49ef1c4633d924b0114ed470ac70395efe1",
+  "sourceFiles": [
+    {
+      "path": "electron-p0/ai-failure.ts",
+      "sha256": "2842339972e8808a39ec700793f1d1ee43eddcdb712319f9e8f77b038de61481",
+      "blob": "2a8885931029f6315caf4b1cf88a7139ab1634a0"
+    },
+    {
+      "path": "electron-p0/main/ai-network.ts",
+      "sha256": "a50e4e9f9a81946d0495bd4c22cd7e1f5f8434e5d9e46232fce6034a8653e4c0",
+      "blob": "4ee2665bd29e8a9d2beb2c53f8763dc82eb502f6"
+    },
+    {
+      "path": "electron-p0/main/ai-safety/authority.ts",
+      "sha256": "3e8a5d2802c6c4b6b9008acc9e9cdc21b7d8c2fa6da8f9b68ba94fbf97ba8d1e",
+      "blob": "d1e4d762246707227e68d3a4e2863d9505db1218"
+    },
+    {
+      "path": "electron-p0/main/ai-safety/local-candidate.ts",
+      "sha256": "2d2f0aebb6b2827217849ba153946ae3e3bd6d338c98c15a580c3b7954dbb89e",
+      "blob": "f47b8a3b469263a7cb59f4e8eeaa5c07c3c76288"
+    },
+    {
+      "path": "electron-p0/main/ai-safety/official-analysis.ts",
+      "sha256": "dd824b26261575276f6c755eba774c4e7adc5663b52edf7d963fd10b5e8282b4",
+      "blob": "87e6567eb63add28ec0ccbbd03decd6cdebcb90b"
+    },
+    {
+      "path": "electron-p0/main/ai-safety/privacy.ts",
+      "sha256": "d0032b32ac653e2de1653b19df46bd6a6e7011e22c698036a263ca7694bc37f5",
+      "blob": "bb7db04c90fbb642c1c95e76b1cd935fbe00277c"
+    },
+    {
+      "path": "electron-p0/main/ai-safety/protocol.ts",
+      "sha256": "74c9816641ef31f086a9a6b3f764470b33e392c81772ce2575115e88e6448014",
+      "blob": "45d0d30b2bb36b5831d83530778acc584a122a53"
+    },
+    {
+      "path": "electron-p0/main/ai-safety/response.ts",
+      "sha256": "29fb78d323cb9066f73a92e6366236f13d7858b892bc00e3a3e60b3953aa89b7",
+      "blob": "e87b42f127edfe4d99b7f4e3a45ecab1121c3dc4"
+    },
+    {
+      "path": "electron-p0/main/ai-service.ts",
+      "sha256": "1eedc9656cf765654081377033b946f9be10bd062de00308e2ce5abddfc76b65",
+      "blob": "7b99f18ecb3952660611c65f338f3e0ab709d3a5"
+    },
+    {
+      "path": "electron-p0/main/chatgpt-service.ts",
+      "sha256": "bf157738b97492f1d5b3685d48d0a41d1aedf5669624582a257f3a12c3faee2b",
+      "blob": "25b03b1fd0666ae9a8d6d75866c464a1e527dd39"
+    },
+    {
+      "path": "electron-p0/main/main.mts",
+      "sha256": "86a33fd484a0b9175bafe78f469b1df4f257798436aab648bf30a5b4b32a2685",
+      "blob": "128cc724a6963dee1125a14af0c422715bab6512"
+    },
+    {
+      "path": "electron-p0/main/rose-confirmation.ts",
+      "sha256": "d86d72c18fdebb4d31c2bc1ec8be137892b4fe764c852d6fa91ae1ec8d628220",
+      "blob": "0f5ad17b14b0f72ebc0d9dbaac19fe0232b455eb"
+    },
+    {
+      "path": "electron-p0/preload/preload.cts",
+      "sha256": "09fdae908a713392dd7a86856df946cbdc420f7dd31ec4581558c54eb33ca1c1",
+      "blob": "458bbb8b7c4c1538bf21730ef9c1326fb002b85d"
+    },
+    {
+      "path": "electron-p0/protocol.ts",
+      "sha256": "a2505e6782263f082350561134a5e52eafaace2faf686eddecfb392514b206d0",
+      "blob": "d0c92bcfaa1fc6c192fe22fb2171df157866ce47"
+    },
+    {
+      "path": "electron-p0/renderer/official-document/OfficialAiWorkflow.tsx",
+      "sha256": "1cb314159a4fd78967693b8b02ad6d260baa9976eee90276f03c2c86d74c8b79",
+      "blob": "241ee666a37da359c555738d039b716cc20a6cfb"
+    },
+    {
+      "path": "electron-p0/renderer/official-document/SafeOfficialSummary.tsx",
+      "sha256": "dc247ac6aa62eeefb69b602ee54c5af85c8bc3c537e4e691ccb32a5d4682197b",
+      "blob": "4259e799c4a8f03e3e4b70bac5e1d693c28285b0"
+    },
+    {
+      "path": "electron-p0/renderer/official-document/imageAnalysis.ts",
+      "sha256": "f42010caeb3b650c4b38288e46800f2ca7446c31d49699eae2275bc6d0ce4988",
+      "blob": "3ba9744219d108c9e30034bfdf37a249ca578330"
+    },
+    {
+      "path": "electron-p0/tests/ai-safety-integration.test.ts",
+      "sha256": "414260ed87797b33bd80066dc421a9958044a8ca2312349b7b69bbc820916469",
+      "blob": "b2310a44f1a0702251de43bf21a45bcef747e66a"
+    },
+    {
+      "path": "electron-p0/tests/ai-safety-preload-contract.test.ts",
+      "sha256": "ff4e3c26c98f6b5a6db59ef21270947cb2a76232a5243a0b3e5c20d1ec2a0f63",
+      "blob": "ed945e30e0cbfb375826c2120c3813e9444838f9"
+    },
+    {
+      "path": "src/components/desktop/OfficialDocumentAiConfirmation.tsx",
+      "sha256": "279d8c086569d4f873089fc30b4e70324d46661634caaba208c4b3d6df56d640",
+      "blob": "10ff1e67756f27fcae847bfac7e587ee1b34a66c"
+    }
+  ],
+  "runtime": {
+    "main": "00b2a1f61d645a88552b96ca3657065c164df97bfc2e1dd065816c431b45c577",
+    "preload": "c9f7e4231b5af818450949656982022a2ec192e7c7293be77fb2da6670f2f454"
+  },
+  "noMergeOrCherryPick": true,
+  "originalBranchesModified": false
+}

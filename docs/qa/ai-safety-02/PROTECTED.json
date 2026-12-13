@@ -1,0 +1,81 @@
+{
+  "before": [
+    "9a5027530c191efee0bbee1afb56de3a08e6202d\trefs/heads/feature/common-ai-safety",
+    "5e2ed1f933db0a0de2e34a524f3baf94a99341c3\trefs/heads/feature/common-ai-safety-bounded-proof",
+    "f0a084b3590e771e0e7f53a9a71c0c15a2629cb5\trefs/heads/feature/sudari-ai-skills",
+    "b5f69e8c41e3396204b9f104aa5e168a382a141d\trefs/heads/fix/beta18-stabilization",
+    "9a2654921c6a383b72addf2b55be6b31b1326534\trefs/heads/integration/beta18-sudari-newsletter",
+    "b44c6c64995738af13a969352b4ccdac87af16e9\trefs/heads/main"
+  ],
+  "afterBeforePush": [
+    "9a5027530c191efee0bbee1afb56de3a08e6202d\trefs/heads/feature/common-ai-safety",
+    "5e2ed1f933db0a0de2e34a524f3baf94a99341c3\trefs/heads/feature/common-ai-safety-bounded-proof",
+    "f0a084b3590e771e0e7f53a9a71c0c15a2629cb5\trefs/heads/feature/sudari-ai-skills",
+    "b5f69e8c41e3396204b9f104aa5e168a382a141d\trefs/heads/fix/beta18-stabilization",
+    "9a2654921c6a383b72addf2b55be6b31b1326534\trefs/heads/integration/beta18-sudari-newsletter",
+    "b44c6c64995738af13a969352b4ccdac87af16e9\trefs/heads/main"
+  ],
+  "unchanged": true,
+  "originalBCheckout": {
+    "head": "5e2ed1f933db0a0de2e34a524f3baf94a99341c3",
+    "clean": true
+  },
+  "unchangedSourcePaths": [
+    {
+      "path": "electron-p0/main/ai-vault.ts",
+      "unchanged": true
+    },
+    {
+      "path": "electron-p0/main/local-tasks.ts",
+      "unchanged": true
+    },
+    {
+      "path": "electron-p0/main/local-events.ts",
+      "unchanged": true
+    },
+    {
+      "path": "electron-p0/builder.json",
+      "unchanged": true
+    },
+    {
+      "path": "package.json",
+      "unchanged": true
+    },
+    {
+      "path": "src-tauri/src/chatgpt/plan.rs",
+      "unchanged": true
+    },
+    {
+      "path": "tools/chatgpt-auth-cli/src/main.rs",
+      "unchanged": true
+    }
+  ],
+  "assetsChanged": [],
+  "sourceChangedFiles": [
+    "electron-p0/ai-failure.ts",
+    "electron-p0/main/ai-network.ts",
+    "electron-p0/main/ai-safety/authority.ts",
+    "electron-p0/main/ai-safety/local-candidate.ts",
+    "electron-p0/main/ai-safety/official-analysis.ts",
+    "electron-p0/main/ai-safety/privacy.ts",
+    "electron-p0/main/ai-safety/protocol.ts",
+    "electron-p0/main/ai-safety/response.ts",
+    "electron-p0/main/ai-service.ts",
+    "electron-p0/main/chatgpt-service.ts",
+    "electron-p0/main/main.mts",
+    "electron-p0/main/rose-confirmation.ts",
+    "electron-p0/preload/preload.cts",
+    "electron-p0/protocol.ts",
+    "electron-p0/renderer/official-document/OfficialAiWorkflow.tsx",
+    "electron-p0/renderer/official-document/SafeOfficialSummary.tsx",
+    "electron-p0/renderer/official-document/imageAnalysis.ts",
+    "electron-p0/tests/ai-safety-integration.test.ts",
+    "electron-p0/tests/ai-safety-preload-contract.test.ts",
+    "src/components/desktop/OfficialDocumentAiConfirmation.tsx"
+  ],
+  "bundleRetained": {
+    "path": "/workspace/AI-SAFETY-01-local.bundle",
+    "sha256": "d4587e3c310486bc8b6b45eaa0a26fe9efd099009403118f6d2eca663c99578a"
+  },
+  "fullProductRegression": "PARTIAL; shared generation HOLD impacts existing AI success tests"
+}

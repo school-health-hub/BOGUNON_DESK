@@ -1,0 +1,5 @@
+{
+  "sameMainRuntime": true,
+  "reason": "removing obsolete optional error.safetyCode was type-only",
+  "sha256": "b6b8861abf500681e42d11f6735606f0b28c72fc7b047f4e7a3871660b7a1acc"
+}

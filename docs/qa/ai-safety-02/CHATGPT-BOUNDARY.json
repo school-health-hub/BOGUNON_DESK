@@ -1,0 +1,26 @@
+{
+  "status": "HOLD",
+  "sourceInspection": [
+    {
+      "path": "electron-p0/main/chatgpt-process.ts",
+      "sha256": "3a7a924e8b4be8da995bf9bdcbde45adc42a79b7cdd26b7209f576447d956252",
+      "modified": false
+    },
+    {
+      "path": "tools/chatgpt-auth-cli/src/main.rs",
+      "sha256": "fd06f6a8dfb201ff72e0a820d31166228c67221e74d15e95b0be083998ebeee7",
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/chatgpt/plan.rs",
+      "sha256": "160d73c5668169e02866456e0066b5957aea0b7733ea693f23c45fbebf8fb351",
+      "modified": false
+    }
+  ],
+  "boundary": "plan.rs ApiRequest -> PlanTransport::send -> reqwest builder.send; JS DTO is not final wire proof",
+  "helperExecution": "NOT RUN",
+  "rustProtocolChanges": false,
+  "actualAccounts": false,
+  "protectedBypass": "blocked before runner in ChatGptService; actual IPC verification added",
+  "restoreCondition": "approve and verify final URL/body/account attestation protocol at Rust dispatch without a second authority"
+}

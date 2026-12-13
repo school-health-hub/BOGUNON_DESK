@@ -1,0 +1,83 @@
+{
+  "scope": "latest successful isolated Host execution for each of four distinct cases; does not aggregate repeated runs or unit/expanded suites",
+  "cases": {
+    "HOST-SECURITY.json": {
+      "realAi": 0,
+      "realOutbound": 0,
+      "blockedGuardProbes": 1,
+      "syntheticCatalog": 2,
+      "syntheticProvider": 2,
+      "privacyBlocked": 3,
+      "approvalBlocked": 6,
+      "responseRejected": 0,
+      "legacyBlocked": 3,
+      "cancelled": 2,
+      "externalProcess": 0,
+      "taskWrites": 0
+    },
+    "HOST-900x680.json": {
+      "realAi": 0,
+      "realOutbound": 0,
+      "blockedGuardProbes": 0,
+      "syntheticCatalog": 1,
+      "syntheticProvider": 5,
+      "privacyBlocked": 1,
+      "approvalBlocked": 0,
+      "responseRejected": 1,
+      "legacyBlocked": 0,
+      "cancelled": 1,
+      "externalProcess": 0,
+      "taskWrites": 1
+    },
+    "HOST-1280x800.json": {
+      "realAi": 0,
+      "realOutbound": 0,
+      "blockedGuardProbes": 0,
+      "syntheticCatalog": 1,
+      "syntheticProvider": 5,
+      "privacyBlocked": 1,
+      "approvalBlocked": 0,
+      "responseRejected": 1,
+      "legacyBlocked": 0,
+      "cancelled": 1,
+      "externalProcess": 0,
+      "taskWrites": 1
+    },
+    "HOST-EXPIRY.json": {
+      "realAi": 0,
+      "realOutbound": 0,
+      "blockedGuardProbes": 0,
+      "syntheticCatalog": 1,
+      "syntheticProvider": 0,
+      "privacyBlocked": 0,
+      "approvalBlocked": 1,
+      "responseRejected": 0,
+      "legacyBlocked": 0,
+      "cancelled": 0,
+      "externalProcess": 0,
+      "taskWrites": 0
+    }
+  },
+  "hostTotals": {
+    "realOutbound": 0,
+    "syntheticCatalog": 5,
+    "responseRejected": 2,
+    "privacyBlocked": 5,
+    "externalProcess": 0,
+    "legacyBlocked": 3,
+    "blockedGuardProbes": 1,
+    "realAi": 0,
+    "taskWrites": 2,
+    "syntheticProvider": 12,
+    "cancelled": 4,
+    "approvalBlocked": 7
+  },
+  "actualAiApiRequests": 0,
+  "externalBusinessProgramExecution": 0,
+  "syntheticProviderCalls": 12,
+  "syntheticCatalogCalls": 5,
+  "unitAndRegressionSyntheticTotal": "NOT SEPARATELY INSTRUMENTED; fake fetch/runner dependencies, not included in Host totals",
+  "categoriesMayOverlap": true,
+  "guardCanary": "intentional denied fetch counted separately as blockedGuardProbes; not an actual AI attempt",
+  "chatgptDenial": "actual Main handler/preload assertion in Host; no helper invocation. AiService wrapper legacy counter does not include ChatGPT handler denials."
+}

@@ -1,0 +1,24 @@
+{
+  "source": "3e05b49ef1c4633d924b0114ed470ac70395efe1",
+  "distinctCases": 4,
+  "passed": 4,
+  "actualMainRose": true,
+  "cases": [
+    "HOST-SECURITY.json",
+    "HOST-900x680.json",
+    "HOST-1280x800.json",
+    "HOST-EXPIRY.json"
+  ],
+  "fullRunLog": "HOST-FINAL.log",
+  "d01IntegrationRerun": "HOST-D01-FINAL.log (two viewports, replaces earlier viewport records, not additive)",
+  "fullProductionMain": "NOT RUN",
+  "nativeApprovalDecision": "actual Rose BrowserWindow, not synthetic Boolean port",
+  "syntheticPorts": [
+    "credential clipboard",
+    "catalog",
+    "final Provider fetch",
+    "unrelated IPC stubs"
+  ],
+  "Windows": "NOT RUN",
+  "nativeOsShutdownUpdate": "NOT RUN"
+}

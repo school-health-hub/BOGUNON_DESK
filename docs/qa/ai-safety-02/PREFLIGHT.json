@@ -1,0 +1,15 @@
+{
+  "base": "99ed065f0c10de6381968906ed9be42034d18681",
+  "protectedRefs": [
+    "9a5027530c191efee0bbee1afb56de3a08e6202d\trefs/heads/feature/common-ai-safety",
+    "5e2ed1f933db0a0de2e34a524f3baf94a99341c3\trefs/heads/feature/common-ai-safety-bounded-proof",
+    "f0a084b3590e771e0e7f53a9a71c0c15a2629cb5\trefs/heads/feature/sudari-ai-skills",
+    "b5f69e8c41e3396204b9f104aa5e168a382a141d\trefs/heads/fix/beta18-stabilization",
+    "9a2654921c6a383b72addf2b55be6b31b1326534\trefs/heads/integration/beta18-sudari-newsletter",
+    "b44c6c64995738af13a969352b4ccdac87af16e9\trefs/heads/main"
+  ],
+  "disk": "Filesystem       1B-blocks       Used   Available Use% Mounted on\noverlay        33770192896 2362724352 29672706048   8% /\n",
+  "mem": "MemTotal:       18440076 kB\nMemFree:        17170324 kB\nMemAvailable:   17379832 kB\nBuffers:            6008 kB\nCached:           427820 kB\nSwapCached:            0 kB\nActive:            90944 kB\nInactive:         576612 kB\nActive(anon):       3480 kB\nInactive(anon):   263288 kB\nActive(file):      87464 kB\nInactive(file):   313324 kB\nUnevictable:       29944 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:              1324 kB\nWriteback:             0 kB\nAnonPages:        263620 kB\nMapped:           212692 kB\nShmem:              3236 kB\nKReclaimable:     149224 kB\nSlab:             204212 kB\nSReclaimable:     149224 kB\nSUnreclaim:        54988 kB\nKernelStack:        4992 kB\nPageTables:        10120 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     9220036 kB\nCommitted_AS:    1975332 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:        7324 kB\nVmallocChunk:          0 kB\nPercpu:             1344 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:     12288 kB\nFilePmdMapped:         0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      182272 kB\nDirectMap2M:     6559744 kB\nDirectMap1G:    32505856 kB\n",
+  "branchAbsentBeforeCreation": true,
+  "originalCheckoutClean": true
+}

@@ -1,0 +1,18 @@
+{
+  "scope": "final Host stdout/stderr and content-free diagnostic assertions; QA fixture source/DOM/PNG are deliberately excluded",
+  "scans": [
+    {
+      "file": "HOST-FINAL.log",
+      "canaryHits": []
+    },
+    {
+      "file": "HOST-D01-FINAL.log",
+      "canaryHits": []
+    }
+  ],
+  "newProductionLogCalls": [],
+  "newProductionLogger": "none",
+  "diagnosticTest": "UNIT: D02 request correlation and one reason without payload/key",
+  "approvalToken": "Main state only; no Renderer token generated",
+  "limitations": "No live production account or Windows runtime log audit. Historical failed QA selector logs may contain synthetic DOM/input; not production execution history."
+}

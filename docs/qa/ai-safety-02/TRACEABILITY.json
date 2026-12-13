@@ -1,0 +1,560 @@
+[
+  {
+    "id": "P01",
+    "case": "세 허용 업무 × 선택 enum 조합",
+    "expected": "허용된 최소 projection만 생성",
+    "boundary": "pure policy + Main wire test",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: bounded operation privacy / Main input reentry"
+  },
+  {
+    "id": "P02",
+    "case": "허용하지 않는 업무·임의 추가 키",
+    "expected": "전송 차단",
+    "boundary": "pure policy + Main wire test",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: bounded operation privacy / Main input reentry"
+  },
+  {
+    "id": "P03",
+    "case": "자유 문장·공개 문서 주장",
+    "expected": "전송 차단",
+    "boundary": "pure policy + Main wire test",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: bounded operation privacy / Main input reentry"
+  },
+  {
+    "id": "P04",
+    "case": "라벨 없는 가상 학생/교직원/건강 식별 문자열",
+    "expected": "원문 전송 금지, projection 외 잔존 차단",
+    "boundary": "pure policy + Main wire test",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: bounded operation privacy / Main input reentry"
+  },
+  {
+    "id": "P05",
+    "case": "이름+학년·반·번호 복합 식별",
+    "expected": "범위 밖 입력 차단",
+    "boundary": "pure policy + Main wire test",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: bounded operation privacy / Main input reentry"
+  },
+  {
+    "id": "P06",
+    "case": "지원 민감 라벨 값 제거·재검사",
+    "expected": "제거 값 payload 재유입 0",
+    "boundary": "pure policy + Main wire test",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: bounded operation privacy / Main input reentry"
+  },
+  {
+    "id": "P07",
+    "case": "불가능한 날짜·윤년·월말",
+    "expected": "입력 거부/날짜 확인 필요",
+    "boundary": "pure policy + Main wire test",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: bounded operation privacy / Main input reentry"
+  },
+  {
+    "id": "P08",
+    "case": "중복 라벨·CRLF·NFKC 불일치·Unicode 혼동",
+    "expected": "기존 B 허용 범위 완화 없음",
+    "boundary": "pure policy + Main wire test",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: bounded operation privacy / Main input reentry"
+  },
+  {
+    "id": "P09",
+    "case": "이미지·첨부·검사 불가 파일",
+    "expected": "원본 dispatch 0",
+    "boundary": "pure policy + Main wire test",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: bounded operation privacy / Main input reentry"
+  },
+  {
+    "id": "P10",
+    "case": "추출기 임의값/evidence 위조",
+    "expected": "Main snapshot 대조 실패 차단",
+    "boundary": "pure policy + Main wire test",
+    "status": "PARTIAL",
+    "reason": "Strict Main snapshot projection verified; general prose meaning and independently authenticated file provenance HOLD.",
+    "evidence": "UNIT.json: bounded operation privacy / Main input reentry"
+  },
+  {
+    "id": "P11",
+    "case": "원문·추가 context·시스템 메시지 재유입",
+    "expected": "실제 envelope 불일치 거부",
+    "boundary": "pure policy + Main wire test",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: bounded operation privacy / Main input reentry"
+  },
+  {
+    "id": "P12",
+    "case": "사용자 강제 확인·Boolean 승인",
+    "expected": "검사 실패 우회 불가",
+    "boundary": "pure policy + Main wire test",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: bounded operation privacy / Main input reentry"
+  },
+  {
+    "id": "A01",
+    "case": "승인 없는 실행",
+    "expected": "Provider 0",
+    "boundary": "actual Main/production preload + final adapter",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: authority + service; HOST-SECURITY.json"
+  },
+  {
+    "id": "A02",
+    "case": "정상 Main 승인 OpenAI",
+    "expected": "합성 경계 1, 실제 AI 0",
+    "boundary": "actual Main/production preload + final adapter",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: authority + service; HOST-SECURITY.json"
+  },
+  {
+    "id": "A03",
+    "case": "정상 Main 승인 Gemini",
+    "expected": "합성 경계 1, 실제 AI 0",
+    "boundary": "actual Main/production preload + final adapter",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: authority + service; HOST-SECURITY.json"
+  },
+  {
+    "id": "A04",
+    "case": "토큰 재사용·다른 requestId",
+    "expected": "Provider 0",
+    "boundary": "actual Main/production preload + final adapter",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: authority + service; HOST-SECURITY.json"
+  },
+  {
+    "id": "A05",
+    "case": "만료 전후 경계/승인 클릭 race",
+    "expected": "만료 후 Provider 0",
+    "boundary": "actual Main/production preload + final adapter",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: authority + service; HOST-SECURITY.json"
+  },
+  {
+    "id": "A06",
+    "case": "payload body·URL 변경",
+    "expected": "Provider 0",
+    "boundary": "actual Main/production preload + final adapter",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: authority + service; HOST-SECURITY.json"
+  },
+  {
+    "id": "A07",
+    "case": "system/context/tools/attachment 변경",
+    "expected": "Provider 0",
+    "boundary": "actual Main/production preload + final adapter",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: authority + service; HOST-SECURITY.json"
+  },
+  {
+    "id": "A08",
+    "case": "Provider/model 변경",
+    "expected": "기존 승인 무효",
+    "boundary": "actual Main/production preload + final adapter",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: authority + service; HOST-SECURITY.json"
+  },
+  {
+    "id": "A09",
+    "case": "다른 Renderer/frame/navigation",
+    "expected": "기존 승인 무효",
+    "boundary": "actual Main/production preload + final adapter",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: authority + service; HOST-SECURITY.json"
+  },
+  {
+    "id": "A10",
+    "case": "owner/account/credential generation 변경",
+    "expected": "기존 승인 무효",
+    "boundary": "actual Main/production preload + final adapter",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: authority + service; HOST-SECURITY.json"
+  },
+  {
+    "id": "A11",
+    "case": "동시 execute·중복 consume",
+    "expected": "최대 한 번 dispatch",
+    "boundary": "actual Main/production preload + final adapter",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: authority + service; HOST-SECURITY.json"
+  },
+  {
+    "id": "A12",
+    "case": "실패 후 자동 retry/fallback",
+    "expected": "추가 dispatch 0",
+    "boundary": "actual Main/production preload + final adapter",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: authority + service; HOST-SECURITY.json"
+  },
+  {
+    "id": "A13",
+    "case": "marker 삭제·tool 변경·raw IPC·ChatGPT 우회",
+    "expected": "정책 없이는 dispatch 0",
+    "boundary": "actual Main/production preload + final adapter",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: authority + service; HOST-SECURITY.json"
+  },
+  {
+    "id": "A14",
+    "case": "실제 serialized bytes callback 이후 변조",
+    "expected": "전송 불가, 최종 bytes 동일",
+    "boundary": "actual Main/production preload + final adapter",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: authority + service; HOST-SECURITY.json"
+  },
+  {
+    "id": "A15",
+    "case": "account refresh 중 payload 승인",
+    "expected": "scope 변경 시 새 승인",
+    "boundary": "actual Main/production preload + final adapter",
+    "status": "PARTIAL",
+    "reason": "Account generation comparison covered; real credential refresh/account mutation NOT RUN.",
+    "evidence": "UNIT.json: authority + service; HOST-SECURITY.json"
+  },
+  {
+    "id": "L01",
+    "case": "실제 Main Rose 승인·거부",
+    "expected": "실제 child 창 동작과 dispatch 계수 일치",
+    "boundary": "Main lifecycle + actual Rose Host",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: lifecycle; HOST-SECURITY.json; HOST-EXPIRY.json; main/main.mts"
+  },
+  {
+    "id": "L02",
+    "case": "Main Rose 대기 중 취소",
+    "expected": "창 닫힘, 승인 소멸",
+    "boundary": "Main lifecycle + actual Rose Host",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: lifecycle; HOST-SECURITY.json; HOST-EXPIRY.json; main/main.mts"
+  },
+  {
+    "id": "L03",
+    "case": "Main Rose 대기 중 만료",
+    "expected": "창 닫힘, 이후 클릭 무효",
+    "boundary": "Main lifecycle + actual Rose Host",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: lifecycle; HOST-SECURITY.json; HOST-EXPIRY.json; main/main.mts"
+  },
+  {
+    "id": "L04",
+    "case": "Renderer/parent 종료",
+    "expected": "pending/active 정리",
+    "boundary": "Main lifecycle + actual Rose Host",
+    "status": "PARTIAL",
+    "reason": "Production owner-loss hooks present; pending native window while renderer process crashes NOT RUN.",
+    "evidence": "UNIT.json: lifecycle; HOST-SECURITY.json; HOST-EXPIRY.json; main/main.mts"
+  },
+  {
+    "id": "L05",
+    "case": "새 source/document version·창 전환",
+    "expected": "다른 요청 승인 전용",
+    "boundary": "Main lifecycle + actual Rose Host",
+    "status": "PARTIAL",
+    "reason": "UI source version cancels; Main independently authenticated file snapshot/navigation race NOT RUN.",
+    "evidence": "UNIT.json: lifecycle; HOST-SECURITY.json; HOST-EXPIRY.json; main/main.mts"
+  },
+  {
+    "id": "L06",
+    "case": "quitting/installing/quitConsent/available=false",
+    "expected": "신규 요청 차단",
+    "boundary": "Main lifecycle + actual Rose Host",
+    "status": "PARTIAL",
+    "reason": "available gate and production source callbacks inspected; full Main quitting/installing/quitConsent NOT RUN.",
+    "evidence": "UNIT.json: lifecycle; HOST-SECURITY.json; HOST-EXPIRY.json; main/main.mts"
+  },
+  {
+    "id": "L07",
+    "case": "업데이트 준비와 승인 race",
+    "expected": "종료 상태 보존, dispatch 0",
+    "boundary": "Main lifecycle + actual Rose Host",
+    "status": "PARTIAL",
+    "reason": "Shutdown/update source callbacks cancel; actual full OS update consent flow NOT RUN.",
+    "evidence": "UNIT.json: lifecycle; HOST-SECURITY.json; HOST-EXPIRY.json; main/main.mts"
+  },
+  {
+    "id": "L08",
+    "case": "취소 후 늦은 Provider 응답",
+    "expected": "UI/Task/문서 변경 0",
+    "boundary": "Main lifecycle + actual Rose Host",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: lifecycle; HOST-SECURITY.json; HOST-EXPIRY.json; main/main.mts"
+  },
+  {
+    "id": "L09",
+    "case": "BUSY 두 요청과 첫 요청 finalizer",
+    "expected": "다른 active 요청 오염 없음",
+    "boundary": "Main lifecycle + actual Rose Host",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: lifecycle; HOST-SECURITY.json; HOST-EXPIRY.json; main/main.mts"
+  },
+  {
+    "id": "L10",
+    "case": "정상·실패·취소·만료 finalizer",
+    "expected": "token/payload/timer/listener 정리",
+    "boundary": "Main lifecycle + actual Rose Host",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: lifecycle; HOST-SECURITY.json; HOST-EXPIRY.json; main/main.mts"
+  },
+  {
+    "id": "R01",
+    "case": "정상 JSON 및 타입/필수 누락/크기",
+    "expected": "유효 구조만 검토",
+    "boundary": "Main parser + Renderer + real isolated store",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: response; HOST-900x680.json; HOST-1280x800.json; D01.json; FOCUSED.json"
+  },
+  {
+    "id": "R02",
+    "case": "원문 근거 불일치·잘못된 필드 연결",
+    "expected": "검증 사실 표시 금지",
+    "boundary": "Main parser + Renderer + real isolated store",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: response; HOST-900x680.json; HOST-1280x800.json; D01.json; FOCUSED.json"
+  },
+  {
+    "id": "R03",
+    "case": "AI 요약/추정/제안과 source fact",
+    "expected": "분류 분리",
+    "boundary": "Main parser + Renderer + real isolated store",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: response; HOST-900x680.json; HOST-1280x800.json; D01.json; FOCUSED.json"
+  },
+  {
+    "id": "R04",
+    "case": "잘못된/연도 없는/상대 날짜",
+    "expected": "마감일 자동 확정 금지",
+    "boundary": "Main parser + Renderer + real isolated store",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: response; HOST-900x680.json; HOST-1280x800.json; D01.json; FOCUSED.json"
+  },
+  {
+    "id": "R05",
+    "case": "명령/코드/URL/파일 삭제 지시",
+    "expected": "실행·임의 네트워크 0",
+    "boundary": "Main parser + Renderer + real isolated store",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: response; HOST-900x680.json; HOST-1280x800.json; D01.json; FOCUSED.json"
+  },
+  {
+    "id": "R06",
+    "case": "검토 전 실제 Task Store",
+    "expected": "저장 0",
+    "boundary": "Main parser + Renderer + real isolated store",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: response; HOST-900x680.json; HOST-1280x800.json; D01.json; FOCUSED.json"
+  },
+  {
+    "id": "R07",
+    "case": "최종 저장 전 기존 문서 상태",
+    "expected": "자동 변경 0",
+    "boundary": "Main parser + Renderer + real isolated store",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: response; HOST-900x680.json; HOST-1280x800.json; D01.json; FOCUSED.json"
+  },
+  {
+    "id": "R08",
+    "case": "기존 등록창·선택·최종 저장",
+    "expected": "기존 store 목록 반영",
+    "boundary": "Main parser + Renderer + real isolated store",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: response; HOST-900x680.json; HOST-1280x800.json; D01.json; FOCUSED.json"
+  },
+  {
+    "id": "R09",
+    "case": "중복 저장·lost acknowledgement",
+    "expected": "동일 ID 중복 0",
+    "boundary": "Main parser + Renderer + real isolated store",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: response; HOST-900x680.json; HOST-1280x800.json; D01.json; FOCUSED.json"
+  },
+  {
+    "id": "R10",
+    "case": "Calendar/date timezone/D-Day",
+    "expected": "기존 계약 유지",
+    "boundary": "Main parser + Renderer + real isolated store",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: response; HOST-900x680.json; HOST-1280x800.json; D01.json; FOCUSED.json"
+  },
+  {
+    "id": "R11",
+    "case": "D01 미저장/dirty 취소·업데이트",
+    "expected": "사용자 자료 보존",
+    "boundary": "Main parser + Renderer + real isolated store",
+    "status": "PARTIAL",
+    "reason": "D01 registry 2/2 and pending integration covered; full production exit interaction NOT RUN.",
+    "evidence": "UNIT.json: response; HOST-900x680.json; HOST-1280x800.json; D01.json; FOCUSED.json"
+  },
+  {
+    "id": "R12",
+    "case": "D02 code/stage/requestId/reason 소비",
+    "expected": "단일 schema, content-free",
+    "boundary": "Main parser + Renderer + real isolated store",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: response; HOST-900x680.json; HOST-1280x800.json; D01.json; FOCUSED.json"
+  },
+  {
+    "id": "R13",
+    "case": "Provider 실패·timeout·응답 오류",
+    "expected": "입력·기존 제안 유지",
+    "boundary": "Main parser + Renderer + real isolated store",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "UNIT.json: response; HOST-900x680.json; HOST-1280x800.json; D01.json; FOCUSED.json"
+  },
+  {
+    "id": "S01",
+    "case": "원문/개인문자열/키/token/payload 로그 canary",
+    "expected": "일반 로그 노출 0",
+    "boundary": "Host/guard/regression/provenance",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "PROTECTED.json; NETWORK-CALLS.json; LOG-SAFETY.json; HOST-RESULTS.json; EXPANDED.json"
+  },
+  {
+    "id": "S02",
+    "case": "네트워크 deny guard 자체 canary",
+    "expected": "미허용 외부 전송 차단 입증",
+    "boundary": "Host/guard/regression/provenance",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "PROTECTED.json; NETWORK-CALLS.json; LOG-SAFETY.json; HOST-RESULTS.json; EXPANDED.json"
+  },
+  {
+    "id": "S03",
+    "case": "최종 fetch 합성 Provider 계수",
+    "expected": "실제 AI 0, catalog/생성 분리",
+    "boundary": "Host/guard/regression/provenance",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "PROTECTED.json; NETWORK-CALLS.json; LOG-SAFETY.json; HOST-RESULTS.json; EXPANDED.json"
+  },
+  {
+    "id": "S04",
+    "case": "외부 업무 프로그램·임의 파일 실행",
+    "expected": "0",
+    "boundary": "Host/guard/regression/provenance",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "PROTECTED.json; NETWORK-CALLS.json; LOG-SAFETY.json; HOST-RESULTS.json; EXPANDED.json"
+  },
+  {
+    "id": "S05",
+    "case": "production preload·실제 Main sender/IPC",
+    "expected": "정상 창만 typed API 접근",
+    "boundary": "Host/guard/regression/provenance",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "PROTECTED.json; NETWORK-CALLS.json; LOG-SAFETY.json; HOST-RESULTS.json; EXPANDED.json"
+  },
+  {
+    "id": "S06",
+    "case": "900×680 및 1280×800 실제 UI",
+    "expected": "입력/검사/preview/차단/결과/취소/등록 gallery",
+    "boundary": "Host/guard/regression/provenance",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "PROTECTED.json; NETWORK-CALLS.json; LOG-SAFETY.json; HOST-RESULTS.json; EXPANDED.json"
+  },
+  {
+    "id": "S07",
+    "case": "기존 비AI Task/Calendar/문서·Palette",
+    "expected": "AI 호출 0·기존 동작 유지",
+    "boundary": "Host/guard/regression/provenance",
+    "status": "PARTIAL",
+    "reason": "Targeted non-AI tests pass; broad existing AI success expectations fail under approved HOLD.",
+    "evidence": "PROTECTED.json; NETWORK-CALLS.json; LOG-SAFETY.json; HOST-RESULTS.json; EXPANDED.json"
+  },
+  {
+    "id": "S08",
+    "case": "비AI SUDARI Skill",
+    "expected": "Base 미포함이면 N/A, 임의 병합 금지",
+    "boundary": "Host/guard/regression/provenance",
+    "status": "N/A",
+    "reason": "SUDARI Skill Engine absent from approved Base; no branch transplanted.",
+    "evidence": "PROTECTED.json; NETWORK-CALLS.json; LOG-SAFETY.json; HOST-RESULTS.json; EXPANDED.json"
+  },
+  {
+    "id": "S09",
+    "case": "ChatGPT 최종 Rust 경계",
+    "expected": "증명 전 HOLD; runner DTO stub만으로 PASS 금지",
+    "boundary": "Host/guard/regression/provenance",
+    "status": "HOLD",
+    "reason": "Rust final envelope/account attestation not implemented or verified; protected ChatGPT calls blocked.",
+    "evidence": "PROTECTED.json; NETWORK-CALLS.json; LOG-SAFETY.json; HOST-RESULTS.json; EXPANDED.json"
+  },
+  {
+    "id": "S10",
+    "case": "실제 Windows 제품",
+    "expected": "환경 없으면 NOT RUN",
+    "boundary": "Host/guard/regression/provenance",
+    "status": "NOT RUN",
+    "reason": "Linux Electron Host only, no Windows product QA.",
+    "evidence": "PROTECTED.json; NETWORK-CALLS.json; LOG-SAFETY.json; HOST-RESULTS.json; EXPANDED.json"
+  },
+  {
+    "id": "S11",
+    "case": "A/B/보호 ref·source tree·bundle",
+    "expected": "무변경 및 보존",
+    "boundary": "Host/guard/regression/provenance",
+    "status": "PASS",
+    "reason": "Bounded synthetic source checks; see mapped suite/Host below.",
+    "evidence": "PROTECTED.json; NETWORK-CALLS.json; LOG-SAFETY.json; HOST-RESULTS.json; EXPANDED.json"
+  },
+  {
+    "id": "S12",
+    "case": "통합 branch local/remote receipt",
+    "expected": "02B 승인 이후만 일반 push",
+    "boundary": "Host/guard/regression/provenance",
+    "status": "HOLD",
+    "reason": "Awaiting final normal push and external DELIVERY receipt.",
+    "evidence": "PROTECTED.json; NETWORK-CALLS.json; LOG-SAFETY.json; HOST-RESULTS.json; EXPANDED.json"
+  }
+]
