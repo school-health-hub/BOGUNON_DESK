@@ -41,6 +41,7 @@ import '../../../electron-p0/renderer/p0.css';
 import '../../../electron-p0/renderer/soft-rose.css';
 import '../../../electron-p0/renderer/native-workspace.css';
 import '../../../electron-p0/renderer/palette/modern-rose.css';
+import '../../../electron-p0/renderer/palette/task-calendar.css';
 class Boundary extends Component<{children:ReactNode},{error:string}>{state={error:''};static getDerivedStateFromError(e:Error){return {error:e.message};}render(){return this.state.error?<p role="alert" data-host-boundary>Host integration error: {this.state.error}</p>:this.props.children;}}
 function Folders({onClose}:{onClose:()=>void}){const state=useWorkFolders();return <WorkFoldersContent state={state} onClose={onClose}/>;}
 const modules=['official','tasks','calendar','newsletter','purchase','inventory','finance','finder','widgets','sudari','ai','settings','folders','record','account'];

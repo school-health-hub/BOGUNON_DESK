@@ -237,9 +237,10 @@ test('Widget actual product CSS and task projection after UI save',async()=>{
   await h.page.getByRole('button',{name:'할 일 관리 닫기',exact:true}).click();
   await go(h.page,'widgets');await expect(h.page.locator('.mrc-calendar')).toBeVisible();
   await expect(h.page.locator('.mrc-task-title').filter({hasText:'합성 오늘 업무'})).toBeVisible();
-  await h.page.evaluate(()=>scrollTo(0,0));await shot(h.page,'08-widgets-1280');
-  const geometry=await h.page.evaluate(()=>{const grid=document.querySelector('.mrc-calendar-grid');return {calendarGrid:!!grid,columns:grid?getComputedStyle(grid).gridTemplateColumns:null,horizontalOverflow:document.documentElement.scrollWidth>innerWidth+1};});
-  await writeFile(join(evidence,'WIDGET-HOST-SCOPE.json'),JSON.stringify({actualComponents:true,actualPaletteStyles:true,profile:'synthetic tasks',nativeDesktop:false,freeMoveResize:'NOT RUN',geometry},null,2));
+  await h.page.evaluate(()=>scrollTo(0,0));await shot(h.page,'08-widgets-initial');
+  const geometry=await h.page.evaluate(()=>{const grid=document.querySelector('.mrc-calendar-grid');return {calendarGrid:!!grid,columns:grid?getComputedStyle(grid).gridTemplateColumns:null,completionCircle:!!document.querySelector('.mrc-calendar-check')&&getComputedStyle(document.querySelector('.mrc-calendar-check'),'::after').borderRadius==='50%',horizontalOverflow:document.documentElement.scrollWidth>innerWidth+1};});
+  expect(geometry.completionCircle).toBe(true);
+  await writeFile(join(evidence,'WIDGET-HOST-SCOPE.json'),JSON.stringify({initialWindow:(await snapshot(h.app)).window,actualComponents:true,actualPaletteStyles:true,profile:'synthetic tasks',nativeDesktop:false,freeMoveResize:'NOT RUN',geometry},null,2));
   await h.app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(900,680));await shot(h.page,'08-widgets-900');
  }finally{await h.app.close();}
 });
