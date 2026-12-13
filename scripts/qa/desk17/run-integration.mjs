@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir,unlink} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {join,resolve} from 'node:path';
-import {randomUUID,createHash} from 'node:crypto';
+import {randomUUID,createHash,createHmac} from 'node:crypto';
 import {chromium,_electron as electron,expect} from '@playwright/test';
 import {startTransport} from './transport-server.mjs';
 if(process.env.CI!=='true'||!process.env.RUNNER_TEMP)throw Error('Disposable CI only');
@@ -20,6 +20,7 @@ const headers=token=>({apikey:anonKey,Authorization:'Bearer '+token,'Content-Typ
 const rpc=(token,name,body={})=>fetch(authOrigin+'/rest/v1/rpc/'+name,{method:'POST',headers:headers(token),body:JSON.stringify(body)});
 const unauthorized=await rpc(anonKey,'work_item_sync_snapshot');assert.ok(!unauthorized.ok);
 assert.equal((await fetch(authOrigin+'/auth/v1/user',{headers:headers(a.access_token+'invalid')})).status,401);pass('real Auth signup and invalid/anonymous bearer rejection');
+if(status.JWT_SECRET){const head=Buffer.from(JSON.stringify({alg:'HS256',typ:'JWT'})).toString('base64url'),payload=Buffer.from(JSON.stringify({sub:a.user.id,role:'authenticated',aud:'authenticated',exp:1})).toString('base64url'),unsigned=head+'.'+payload,expired=unsigned+'.'+createHmac('sha256',status.JWT_SECRET).update(unsigned).digest('base64url');assert.equal((await fetch(authOrigin+'/auth/v1/user',{headers:headers(expired)})).status,401);pass('real Auth expired signed token rejection');}else throw Error('Local JWT signing secret unavailable for expired-token verification');
 const transport=await startTransport({origin:authOrigin,anonKey});let app,browser;
 try{
  const authInput=join(root,'input.json');await writeFile(authInput,JSON.stringify({authOrigin,apiOrigin:transport.origin,anonKey,session:a}),{mode:0o600});
@@ -27,7 +28,7 @@ try{
  const desk=await app.firstWindow();desk.setDefaultTimeout(15000);
  await expect(desk.getByRole('heading',{name:'BOGUNON 온라인 할 일'})).toBeVisible();
  await unlink(authInput);pass('actual AccountService + encrypted vault + authorized Electron IPC');
- browser=await chromium.launch();const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const mobile=await context.newPage();
+ browser=await chromium.launch();const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());const mobile=await context.newPage();
  await mobile.goto(transport.origin+'/qa/mobile');
  const mobileRequest=async(operation,token=a.access_token)=>mobile.evaluate(async({operation,token})=>{const result=await fetch('/api/desktop/work-items',{method:operation?'POST':'GET',headers:{Authorization:'Bearer '+token,...(operation?{'Content-Type':'application/json'}:{})},...(operation?{body:JSON.stringify(operation)}:{})});return {status:result.status,body:await result.json()};},{operation,token});
  const mobileTask={operationId:randomUUID(),kind:'task',action:'create',values:{title:'DESK17 mobile '+runId,status:'planned',area:'healthWork',priority:'normal',category:'보고',scheduled_date:'2026-12-13',due_date:null,memo:null}};

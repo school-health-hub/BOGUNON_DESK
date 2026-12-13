@@ -1,3 +1,4 @@
+import {WorkItemsPanel} from '../bogunon-calendar/WorkItemsPanel';
 import {GOOGLE_CALENDAR_ENABLED} from '../../calendar-release';
 import {useBogunonCalendar,submitBogunonWrite} from '../bogunon-calendar/BogunonCalendarRuntime';
 import {BogunonEventEditor} from '../bogunon-calendar/BogunonEventEditor';
@@ -230,7 +231,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
   {notice&&<p role="status">{notice}</p>}
   <details className="lc-account-details" aria-label="BOGUNON 온라인 연결 상태">
    <summary>BOGUNON 온라인 · {bogunon.available?'연결됨':'연결 안 됨'}</summary>
-   <div><p>{bogunon.available?(bogunon.pending?'온라인 일정을 확인하는 중입니다.':bogunon.failed||bogunon.stale?'온라인 조회에 실패했습니다. 지난 일정은 읽기 전용입니다.':'온라인 일정 '+bogunon.rows.length+'개'):'DESK 로컬 일정은 연결 없이 사용할 수 있습니다. 온라인 일정은 앱 연결 설정에서 BOGUNON 계정을 연결해 주세요.'}</p>
+   <div><p>{bogunon.available?(bogunon.pending?'온라인 일정을 확인하는 중입니다.':bogunon.failed||bogunon.stale?'온라인 조회에 실패했습니다. 지난 일정은 읽기 전용입니다.':'온라인 일정 '+bogunon.rows.length+'개'):'DESK 로컬 일정은 연결 없이 사용할 수 있습니다. 온라인 일정은 앱 연결 설정에서 BOGUNON 계정을 연결해 주세요.'}</p><WorkItemsPanel queueOnly/>
    <button type="button" aria-label="BOGUNON 온라인 새로고침" disabled={pending||bogunon.pending} onClick={bogunon.refresh}>새로고침</button></div>
   </details>
   {calendarSettings&&bridge?<section className="lc-card lc-settings">

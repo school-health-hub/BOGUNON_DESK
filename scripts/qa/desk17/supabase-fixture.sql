@@ -36,6 +36,7 @@ begin
   insert into public.desk17_qa_items(user_id,kind,payload) values(owner_id,k,
    (case when k='event' then '{"memo":null,"description":null,"location":null,"recurrence_frequency":null,"recurrence_source_id":null,"project_id":null,"practical_schedule_id":null,"event_type":"work","updated_at":"2026-12-13T00:00:00Z"}'::jsonb else '{}'::jsonb end)||p_request->'values') returning * into current;
  else
+  if not (p_request ? 'expectedVersion') or (p_request->>'expectedVersion')::bigint<1 then raise exception 'SYNC_INVALID';end if;
   select * into current from public.desk17_qa_items where user_id=owner_id and id=item and kind=k for update;
   if not found or current.sync_version<>(p_request->>'expectedVersion')::bigint then raise exception 'SYNC_CONFLICT';end if;
   if p_request->>'action'='delete' then

@@ -29,7 +29,7 @@ export function createBogunonCalendarHandlers(service:Pick<AccountService,'calen
   try{authorize(event);}catch{return {ok:false,code:403,message:'허용되지 않은 일정 요청입니다.'};}
   if(args.length!==arity)return {ok:false,code:400,message:'일정 요청 형식을 확인해 주세요.'};
   try{return {ok:true,data:await action(args[0])};}
-  catch(error){const code=error instanceof BogunonCalendarError?error.code:(error as {code?:unknown})?.code===401?401:400;return {ok:false,code,message:new BogunonCalendarError(code).message};}
+  catch(error){const code=error instanceof BogunonCalendarError||error instanceof WorkSyncError?error.code:(error as {code?:unknown})?.code===401?401:400;return {ok:false,code,message:error instanceof WorkSyncError&&error.reason==='SYNC_QUEUED'?'전송 결과를 확인하지 못했습니다. 온라인 동기화의 대기 요청 재시도를 이용해 주세요.':new BogunonCalendarError(code).message};}
  };
  const withSession=<T,>(identity:BogunonIdentity,action:Parameters<AccountService['withCalendarSession']>[1])=>{
   if(!api)throw new BogunonCalendarError(503);
@@ -80,4 +80,4 @@ export function registerBogunonCalendar(service:AccountService,config:AccountCon
  return ()=>{unsubscribe();for(const method of Object.keys(handlers))ipcMain.removeHandler('p2:bogunon-calendar:'+method);};
 }
 
-function eventRelations(snapshot:WorkSnapshot,key:'eventLinks'|'eventReminders',id:string){return snapshot[key].filter(r=>r.event_id===id).map(r=>key==='eventLinks'?{title:r.title,url:r.url}:{offsetMinutes:r.offset_minutes,referenceType:r.reference_type});}
+function eventRelations(snapshot:WorkSnapshot,key:'eventLinks'|'eventReminders',id:string){return snapshot[key].filter(r=>r.event_id===id).sort((a,b)=>Number(a.position??0)-Number(b.position??0)).map(r=>key==='eventLinks'?{title:r.title,url:r.url}:{offsetMinutes:r.offset_minutes,referenceType:r.reference_type});}
