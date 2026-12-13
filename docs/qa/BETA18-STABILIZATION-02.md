@@ -133,3 +133,21 @@ Host는 제어 함수를 Renderer load 전에 등록하고, 제품 종료 승인
 - 완료 업무 제목 접두사 selector 불일치는 별도 미해결 항목. 실제 달력 완료 체크·취소선 UX와 비교 전 수정하지 않았다. 실제 현장 공문 AI 실패 원인은 여전히 미확정.
 
 다음 승인 단계에서만 통합 브랜치 반영 및 하나의 새 검수 설치본을 검토한다. 기존 실행본·사용자 자료·beta.17·통합/독립 브랜치·main·OAuth·Ed25519 키·공개 Release·운영 피드는 변경하지 않았다.
+
+## 최종 원격 보존 확인
+
+제품 및 emit 해시 동일성 검증 후 증거 commit `ada933fce4b549228de42d065fd092075238c051`에 두 검수 Source와 PNG 33장(종료 시 캡처 포함)을 보존했다. [갤러리](beta18-stabilization-02/README.md)의 캡처는 합성 자료를 사용하는 실제 개발 Electron Renderer이며, production OS 합성 화면의 시각 PASS를 뜻하지 않는다. 구매 도우미의 빈 합성 품목과 Host 설정 연결 경고는 종료 보호 검수 상태이며 가져오기·설정 저장 성공 증거로 해석하지 않는다.
+
+정상 종료는 실제 `app.quit`·두 창 `closed`·`will-quit`·ElectronApplication close·최종 소유 프로세스 0으로 확인했다. 원본 `C01-NATIVE-HOST-QUIT.json`의 `diagnostic.exitCode:0`은 검수 코드가 close 이벤트 성공을 0으로 표현한 값이다. OS 프로세스 종료 코드를 별도로 측정한 값으로 주장하지 않는다. [측정 의미](beta18-stabilization-02/NATIVE-QUIT-INTERPRETATION.json)
+
+최종 제품 Source 이후 제품 경로 diff 0을 재확인했다. 다음 보호 브랜치는 작업 전후 SHA가 같다. 모든 소스 및 증거 push는 `fix/beta18-stabilization`의 fast-forward만 사용했다.
+
+|보호 브랜치|확인된 SHA|
+|---|---|
+|`integration/beta18-sudari-newsletter`|`9a2654921c6a383b72addf2b55be6b31b1326534`|
+|`codex/final-product-experience-fixes`|`cce545a90c75c54891f8ed285b129ceb4c7df174`|
+|`main`|`b44c6c64995738af13a969352b4ccdac87af16e9`|
+|`feature/sudari-beta18`|`100a20d598a1507fed9d9ee1a9d316159b9e6710`|
+|`feature/newsletter-final-integration`|`5956077299a54ead1f4635ecdb9cb9cea8a0ac3f`|
+
+통합 브랜치 병합·Windows 재패키징·main 병합·공개 Release·운영 업데이트 송출은 계속 HOLD다.
