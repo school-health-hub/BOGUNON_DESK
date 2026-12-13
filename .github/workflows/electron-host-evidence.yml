@@ -1,4 +1,4 @@
-name: preserve isolated Electron Host evidence
+name: preserve C01 verified multi-window evidence
 on:
   push:
     branches: [fix/beta18-stabilization]
@@ -17,34 +17,20 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Download and verify existing synthetic evidence only
+      - name: Download original synthetic evidence and verify both ZIP hashes
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cmd /d /c "gh api /repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16665272873/zip > evidence.zip"
+          cmd /d /c "gh api /repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16666358229/zip > evidence-0.zip"
           if($LASTEXITCODE){throw 'Evidence download'}
-          if((Get-FileHash evidence.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'be1b3c6d7147fc328bd8fa6dd8032f833eafcf38ba684f4f38276c4d8f78688f'){throw 'Evidence digest'}
-          Expand-Archive evidence.zip artifacts/electron-host -ErrorAction Stop
-      - name: Inspect native probe trace metadata
-        shell: pwsh
-        run: |
-          $rows=@()
-          foreach($trace in Get-ChildItem artifacts/electron-host/traces -Filter trace.zip -Recurse){
-            $out=Join-Path $env:RUNNER_TEMP ('c01-trace-'+[guid]::NewGuid())
-            Expand-Archive $trace.FullName $out
-            $calls=@()
-            foreach($part in Get-ChildItem $out -Filter '*.trace'){
-              foreach($line in Get-Content $part.FullName){
-                try{$item=$line|ConvertFrom-Json;if($item.type -in @('before','after')){$calls+=[pscustomobject]@{type=$item.type;callId=$item.callId;method=$item.method;title=$item.title;stack=$item.stack}}}catch{}
-              }
-            }
-            $rows+=[pscustomobject]@{case=$trace.Directory.Name;last=@($calls|Select-Object -Last 35)}
-          }
-          $rows|ConvertTo-Json -Depth 10|Set-Content artifacts/electron-host/C01-TRACE-SUMMARY.json
-          foreach($context in Get-ChildItem artifacts/electron-host/traces -Filter error-context.md -Recurse){Copy-Item $context.FullName artifacts/electron-host/C01-NATIVE-ERROR-CONTEXT.txt}
-          Get-Content artifacts/electron-host/C01-TRACE-SUMMARY.json
-      - name: Preserve PNG and safe JSON only with branch lease
+          if((Get-FileHash evidence-0.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '2aaa45c2e8dcd0ca140ec12b2dfb2db714f52f7e4b0090763b1fbf3e38284971'){throw 'Evidence digest'}
+          Expand-Archive evidence-0.zip artifacts/electron-host-previous -ErrorAction Stop
+          cmd /d /c "gh api /repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16667160023/zip > evidence-1.zip"
+          if($LASTEXITCODE){throw 'Evidence download'}
+          if((Get-FileHash evidence-1.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'c8d022de762e85d124b732c2f769e17bad2b777ad6768792825fd72b97364744'){throw 'Evidence digest'}
+          Expand-Archive evidence-1.zip artifacts/electron-host-final -ErrorAction Stop
+      - name: Verify source reuse and preserve PNG and safe JSON with branch lease
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/qa/publish-electron-host.mjs
