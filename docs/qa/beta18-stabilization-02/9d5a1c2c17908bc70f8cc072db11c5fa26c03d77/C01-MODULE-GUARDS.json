@@ -1,0 +1,27 @@
+[
+  {
+    "module": "official",
+    "dirtyExit": "PASS",
+    "source": "9d5a1c2c17908bc70f8cc072db11c5fa26c03d77"
+  },
+  {
+    "module": "purchase",
+    "dirtyExit": "PASS",
+    "source": "9d5a1c2c17908bc70f8cc072db11c5fa26c03d77"
+  },
+  {
+    "module": "inventory",
+    "dirtyExit": "PASS",
+    "source": "9d5a1c2c17908bc70f8cc072db11c5fa26c03d77"
+  },
+  {
+    "module": "finance",
+    "dirtyExit": "PASS",
+    "source": "9d5a1c2c17908bc70f8cc072db11c5fa26c03d77"
+  },
+  {
+    "module": "newsletter",
+    "dirtyExit": "PASS",
+    "source": "9d5a1c2c17908bc70f8cc072db11c5fa26c03d77"
+  }
+]

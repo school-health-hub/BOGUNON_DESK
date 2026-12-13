@@ -1,0 +1,18 @@
+{
+  "source": "679783f1705b0e327a59595dc68dce0dcf550589",
+  "modules": [
+    "src/official-document/OfficialDocumentWorkspace.tsx",
+    "src/inventory-management/InventoryWorkspace.tsx",
+    "src/my-finance/FinanceScreen.tsx",
+    "src/components/desktop/RecordHelperWorkspacePanel.tsx",
+    "src/newsletter/finished/FinishedNewsletterStudio.tsx",
+    "electron-p0/renderer/purchase/PurchaseSession.tsx",
+    "electron-p0/renderer/local-tasks/LocalTasksPanel.tsx",
+    "electron-p0/renderer/local-tasks/LocalTaskComposer.tsx",
+    "electron-p0/renderer/local-calendar/LocalCalendarPanel.tsx",
+    "electron-p0/renderer/adapters/PersistentMemo.tsx"
+  ],
+  "wholeProductionMainExecuted": false,
+  "normalAndUpdateShareCoordinator": true,
+  "nativeInstaller": "NOT RUN"
+}

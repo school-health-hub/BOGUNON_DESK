@@ -1,0 +1,313 @@
+{
+  "test": "C01 Palette unsaved composer blocks global exit; close cancellation retains input",
+  "errors": [],
+  "root": "D:\\a\\_temp\\desk-electron-devhost\\profiles\\43e77e4b-9c09-4168-a664-3b3c3f6cf0dd",
+  "outputs": "D:\\a\\_temp\\desk-electron-devhost\\profiles\\43e77e4b-9c09-4168-a664-3b3c3f6cf0dd\\outputs",
+  "primaryId": 1,
+  "moduleSource": "679783f1705b0e327a59595dc68dce0dcf550589",
+  "lifecycleReady": true,
+  "profile": "D:\\a\\_temp\\desk-electron-devhost\\profiles\\43e77e4b-9c09-4168-a664-3b3c3f6cf0dd\\user-data",
+  "appPath": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host",
+  "executable": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\node_modules\\electron\\dist\\electron.exe",
+  "packaged": false,
+  "registered": [
+    "p2:tasks:load",
+    "p2:tasks:save",
+    "p2:events:load",
+    "p2:events:save",
+    "p2:events:remove",
+    "p2:memo:read",
+    "p2:memo:write",
+    "p0:palette:memo:read",
+    "p0:palette:memo:write",
+    "p2:education-video:load",
+    "p2:education-video:save",
+    "p2:education-video:import",
+    "p2:education-video:export",
+    "p2:education-video:recover",
+    "p2:education-video:compat:loadV2",
+    "p2:education-video:compat:prepareImport",
+    "p2:education-video:compat:applyImport",
+    "p2:education-video:compat:discardImport",
+    "p2:education-video:compat:editV2",
+    "p2:purchase:settings:load",
+    "p2:purchase:settings:save",
+    "p2:inventory:load",
+    "p2:inventory:save",
+    "p2:newsletter:finished",
+    "p2:purchase:excel:pick",
+    "p2:purchase:excel:cancel",
+    "p2:purchase:excel:map",
+    "p2:purchase:pdf:pick",
+    "p2:purchase:pdf:cancel",
+    "p2:purchase:pdf:map",
+    "p2:purchase:export",
+    "p2:official-document:pick",
+    "p2:official-document:save",
+    "p2:official-document:cancel",
+    "p2:finance:status",
+    "p2:finance:close",
+    "p2:finance:load",
+    "p2:finance:createIncome",
+    "p2:finance:updateIncome",
+    "p2:finance:deleteIncome",
+    "p2:finance:replacePhase2",
+    "p2:finance:exportBackup",
+    "p2:finance:selectBackup",
+    "p2:finance:inspectBackup",
+    "p2:finance:restoreBackup",
+    "p2:finance:cancelBackup",
+    "p2:work-folders:load",
+    "p2:work-folders:pick",
+    "p2:work-folders:rename",
+    "p2:work-folders:remove",
+    "p2:work-folders:reorder",
+    "p2:work-folders:open",
+    "p2:work-folders:openMemoUrl",
+    "p2:ai:status",
+    "p2:ai:connectFromClipboard",
+    "p2:ai:restore",
+    "p2:ai:selectModel",
+    "p2:ai:generate",
+    "p2:ai:cancel",
+    "p2:ai:disconnect",
+    "p2:chatgpt:status",
+    "p2:chatgpt:connect",
+    "p2:chatgpt:restore",
+    "p2:chatgpt:generate",
+    "p2:chatgpt:cancel",
+    "p2:chatgpt:disconnect",
+    "p2:chatgpt:selectModel",
+    "p2:official-images:pick",
+    "p2:official-images:paste",
+    "p2:official-images:prepare",
+    "p2:official-images:analyze",
+    "p2:official-images:cancel",
+    "p2:official-images:clear",
+    "p2:official-images:take",
+    "p0:sudari:read",
+    "p0:sudari:save",
+    "p0:sudari:claim",
+    "p0:sudari:status",
+    "p0:sudari:updates",
+    "p0:sudari:quit",
+    "p0:sudari:capture",
+    "p0:quit:ready",
+    "p0:quit:resolve",
+    "p0:info",
+    "p0:windows-startup:read"
+  ],
+  "quitReply": null,
+  "exit": {
+    "phase": "idle",
+    "participants": [
+      {
+        "id": 1,
+        "role": "workspace",
+        "ready": true
+      },
+      {
+        "id": 2,
+        "role": "palette",
+        "ready": true
+      }
+    ]
+  },
+  "windowStates": [
+    {
+      "id": 1,
+      "enabled": true
+    },
+    {
+      "id": 2,
+      "enabled": true
+    }
+  ],
+  "window": {
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 720
+    },
+    "contentBounds": {
+      "x": 8,
+      "y": 31,
+      "width": 1008,
+      "height": 681
+    }
+  },
+  "calls": [
+    {
+      "requestId": "cd6ac26d-c92e-435f-9083-54c72412169c",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p2:ai:status",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "1dcbea15-0cc1-4192-bd3a-3e01101d1e8c",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p2:chatgpt:status",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "a7eec53b-ad79-425c-badb-a7ef0d060d42",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p2:official-document:cancel",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "66ad7dd9-f3f0-4fc0-a230-0549b4dc577f",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p0:quit:ready",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "f120cdf2-bd4a-4c7e-86ff-c322680b0150",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p2:memo:read",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "57656a97-6737-4757-bd5c-55fff17abdf6",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p2:purchase:settings:load",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "a07fc98d-39d8-4923-993b-b4f553c20110",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p2:tasks:load",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "da8fa742-1b3b-4401-a81f-e27a5d69e060",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p2:events:load",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "45232908-2fdd-4281-898d-5aecdb35eeed",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p2:official-document:cancel",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "6cb80748-6a98-41cc-b5a3-67c64b71824f",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p2:official-images:clear",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "7b3f45c6-0421-4a6a-8c79-bb3592e8439b",
+      "stage": "ipc-response",
+      "ownerId": 2,
+      "channel": "p0:quit:ready",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "7ff9a7ad-4cbf-4283-9cb5-eddd685e9c5b",
+      "stage": "ipc-response",
+      "ownerId": 2,
+      "channel": "p0:palette:memo:read",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "4767961c-bfbb-49e9-b444-95364969048c",
+      "stage": "ipc-response",
+      "ownerId": 2,
+      "channel": "p2:tasks:load",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "25a3cafa-f9a6-4f53-a0d9-1c02607651d8",
+      "stage": "ipc-response",
+      "ownerId": 2,
+      "channel": "p2:events:load",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "118b4c27-a7d9-4ee7-9c1f-2e46533e4810",
+      "stage": "ipc-response",
+      "ownerId": 2,
+      "channel": "p0:quit:resolve",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "0cd20aa0-03f5-4da5-a796-2fd5c5ccff37",
+      "stage": "ipc-response",
+      "ownerId": 2,
+      "channel": "p0:quit:resolve",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "46cd8490-aea2-44e3-a0ad-184bf83f74f6",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p0:quit:resolve",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    }
+  ],
+  "blockedNetwork": 0
+}
