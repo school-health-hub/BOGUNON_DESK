@@ -58,10 +58,16 @@ jobs:
         run: |
           npx --no-install vite build --config scripts/qa/electron-host/vite.config.ts
           if($LASTEXITCODE){throw 'Development Renderer build failed'}
+      - name: Development Host boot and isolation gate
+        env:
+          HOST_RESULT_NAME: artifacts/electron-host/BOOT.json
+        run: |
+          npx --no-install playwright test --config scripts/qa/electron-host/playwright.config.mjs --grep "Host isolation"
+          if($LASTEXITCODE){throw 'Host boot/isolation blocked; do not repeat every module startup'}
       - name: Actual Electron development process and IPC tests
         id: tests
         run: |
-          npx --no-install playwright test --config scripts/qa/electron-host/playwright.config.mjs
+          npx --no-install playwright test --config scripts/qa/electron-host/playwright.config.mjs --grep-invert "Host isolation"
           if($LASTEXITCODE){throw 'Electron Host tests contain failures; inspect evidence before classifying'}
       - name: Confirm no owned QA process remains
         if: always()

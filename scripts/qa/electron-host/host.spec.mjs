@@ -13,7 +13,10 @@ async function launch(root=join(base,'profiles',randomUUID())){
  const env={};for(const k of ['SystemRoot','WINDIR','PATH','Path'])if(process.env[k])env[k]=process.env[k];
  Object.assign(env,{DESK_QA_HOST:'1',DESK_QA_ROOT:root,DESK_QA_RUNTIME:process.env.DESK_QA_RUNTIME,DESK_QA_RESOURCES:process.env.DESK_QA_RESOURCES,DESK_QA_RENDERER:process.env.DESK_QA_RENDERER,RUNNER_TEMP:process.env.RUNNER_TEMP,USERPROFILE:join(root,'home'),HOME:join(root,'home'),APPDATA:join(root,'app-data'),LOCALAPPDATA:join(root,'local'),TEMP:join(root,'temp'),TMP:join(root,'temp')});
  const app=await electron.launch({args:[resolve('scripts/qa/electron-host/main.mjs')],env,chromiumSandbox:true,timeout:60000});
- const page=await app.firstWindow();await page.waitForSelector('.qa-host-header',{timeout:60000});
+ const page=await app.firstWindow();const errors=[];page.on('pageerror',e=>{if(errors.length<30)errors.push(e.message);});page.on('console',e=>{if(e.type()==='error'&&errors.length<30)errors.push(e.text().slice(0,2000));});
+ const originalClose=app.close.bind(app);const tag=createHash('sha256').update(test.info().title+root).digest('hex').slice(0,10);
+ app.close=async()=>{try{await page.screenshot({path:join(evidence,'last-'+tag+'.png')});const state=await app.evaluate(()=>globalThis.__DESK_QA__.snapshot());await writeFile(join(evidence,'last-'+tag+'.json'),JSON.stringify({test:test.info().title,errors,...state},null,2));}catch{}await originalClose();};
+ try{await page.waitForSelector('.qa-host-header',{timeout:15000});}catch(e){await app.close();throw e;}
  return {app,page,root};
 }
 const go=async(page,name)=>{await page.locator('.qa-host-header').getByRole('button',{name,exact:true}).click();await expect(page.locator('[data-host-module]')).toHaveAttribute('data-host-module',name);};
@@ -162,4 +165,31 @@ test('Purchase actual native XLSX generation and output cancellation',async()=>{
   await ctl(h.app,{save:undefined});const cancel=await h.page.evaluate(r=>window.electronWork.purchase.exportItems(r),request);expect(cancel).toMatchObject({ok:true,data:{status:'canceled'}});
   await shot(h.page,'06-purchase');await writeFile(join(evidence,'XLSX-RESULT.json'),JSON.stringify({native:true,reopened:true,rows,cancel:true},null,2));
  }finally{await h.app.close();}
+});
+
+test('Unsaved Task editor must block update quit consent — product expectation',async()=>{
+ const h=await launch();try{
+  await go(h.page,'tasks');await h.page.getByLabel('로컬 업무 제목',{exact:true}).fill('합성 미저장 할 일');
+  await h.app.evaluate(()=>globalThis.__DESK_QA__.requestQuit());
+  await expect.poll(()=>h.app.evaluate(()=>globalThis.__DESK_QA__.control.quitReply?.approved)).toBe(false);
+ }finally{await h.app.close();}
+});
+test('Remaining product modules: renderability and small-window scope inventory',async()=>{
+ const matrix=[];
+ for(const module of ['finder','widgets','sudari','ai','settings','folders','record','account','purchase','finance']){
+  let h;
+  try{
+   h=await launch();await go(h.page,module);await h.page.waitForTimeout(400);
+   await h.app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(900,680));
+   await h.page.waitForTimeout(200);
+   const boundary=await h.page.locator('[data-host-boundary]').allTextContents();
+   const geometry=await h.page.evaluate(()=>({width:innerWidth,height:innerHeight,horizontalOverflow:document.documentElement.scrollWidth>innerWidth+1}));
+   const trace=(await snapshot(h.app)).calls;
+   matrix.push({module,render:module==='account'||boundary.length?'BLOCKED':'PASS',layout:geometry.horizontalOverflow?'FAIL':'PASS',geometry,boundary,missingOrFailed:trace.filter(r=>r.ok===false),scope:'Development Renderer/IPC only; not full feature PASS'});
+   await shot(h.page,'module-'+module+'-900');
+  }catch(e){matrix.push({module,render:'BLOCKED',reason:e.message.slice(0,500)});}
+  finally{if(h)await h.app.close();}
+ }
+ await writeFile(join(evidence,'MODULE-MATRIX.json'),JSON.stringify(matrix,null,2));
+ expect(matrix.length).toBe(10);
 });

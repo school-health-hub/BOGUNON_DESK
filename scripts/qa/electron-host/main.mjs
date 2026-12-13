@@ -3,6 +3,8 @@ import {app,BrowserWindow,ipcMain,session,nativeImage,safeStorage} from 'electro
 import {mkdirSync,existsSync} from 'node:fs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {join,resolve,relative,isAbsolute} from 'node:path';
+import {AsyncLocalStorage} from 'node:async_hooks';
+import {randomUUID} from 'node:crypto';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 const root=resolve(process.env.DESK_QA_ROOT??''),runtime=resolve(process.env.DESK_QA_RUNTIME??''),renderer=resolve(process.env.DESK_QA_RENDERER??'');
 const owned=resolve(process.env.RUNNER_TEMP??'', 'desk-electron-devhost');
@@ -37,7 +39,8 @@ const {createWorkFolderHandlers}=await mod('work-folders-ipc');
 const tasks=new LocalTaskStore(join(data,'local-tasks')),events=new LocalEventStore(join(data,'local-events')),memo=new MemoStore(join(data,'memo')),inventory=new InventoryStore(join(data,'inventory')),finder=new EducationVideoLibraryStore(join(data,'finder')),sudari=new SudariSettings(join(data,'sudari'));
 const finished=new FinishedNewsletterStore(join(data,'finished'),async bytes=>{const im=nativeImage.createFromBuffer(bytes);if(im.isEmpty())throw Error('Invalid PNG');return im.getSize();});
 const control={aiMode:'success',sendAllowed:true,approve:true,pick:undefined,save:undefined,ocrText:'합성 업무 안내 2026년 12월 18일까지 합성 자료를 제출합니다.',calls:[],blockedNetwork:0,quitReply:null};
-const record=(channel,result)=>{control.calls.push({channel,ok:result?.ok??true,code:result?.error?.code??null});if(control.calls.length>1000)control.calls.shift();};
+const ipcScope=new AsyncLocalStorage();
+const record=(channel,result)=>{const message=result?.error?.message??'';const classification=message.includes('API Key')?'AI_AUTH':message.includes('한도')?'AI_LIMIT':message.includes('응답')?'AI_RESPONSE':null;control.calls.push({requestId:ipcScope.getStore()?.id??null,stage:'ipc-response',channel,ok:result?.ok??true,code:result?.error?.code??null,classification});if(control.calls.length>1000)control.calls.shift();};
 globalThis.__DESK_QA__={control,root,outputs,source:'954eb97338592e19b6d301166fe7d3fb05a1fe5c',host:true};
 globalThis.fetch=async()=>{control.blockedNetwork++;throw Error('Outbound network disabled in development Host');};
 await app.whenReady();
@@ -61,7 +64,7 @@ const win=new BrowserWindow({title:'BOGUNON Development Test Host — synthetic'
 win.setMenuBarVisibility(false);win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',(event,target)=>{if(target!==url)event.preventDefault();});
 const ownedSender=e=>assertSender(e,win.webContents,url);
 const handlers=new Map();
-const register=(channel,fn)=>{handlers.set(channel,fn);ipcMain.handle(channel,async(e,...args)=>{const result=await fn(e,...args);record(channel,result);return result;});};
+const register=(channel,fn)=>{handlers.set(channel,fn);ipcMain.handle(channel,(e,...args)=>ipcScope.run({id:randomUUID(),channel},async()=>{try{const result=await fn(e,...args);record(channel,result);return result;}catch{record(channel,{ok:false,error:{code:'HOST_OR_UNCAUGHT_ERROR'}});throw Error('Development Host capability failed; inspect registered capability coverage');}}));};
 const factory=(prefix,obj)=>{for(const [name,fn]of Object.entries(obj))if(typeof fn==='function'&&!['dispose','flush'].includes(name))register(prefix+name,fn);};
 const ok=data=>({ok:true,data}),blocked=()=>({ok:false,error:{code:'FORBIDDEN',message:'Development Host: external or unsupported capability BLOCKED',retryable:false}});
 factory('p2:tasks:',createLocalTaskHandlers(win.webContents,url,tasks));
@@ -91,7 +94,7 @@ const folders=createWorkFolderHandlers(win.webContents,url,new WorkFoldersStore(
 factory('p2:work-folders:',folders);
 const fixtureKey='QA-SYNTHETIC-NOT-A-REAL-KEY';
 const syntheticVault={available:false,exists:async()=>false,read:async()=>null,write:async()=>{throw Error('No fixture credentials on disk');},clear:async()=>{}};
-const ai=new AiService({vault:syntheticVault,fetch:async(url,init)=>{if(!/^https:\/\/api\.openai\.com\/v1\/(models|responses)$/.test(url))throw Error('Unexpected provider contract');if(url.endsWith('/models'))return Response.json({data:[{id:'gpt-4.1-mini'}]});control.calls.push({channel:'SYNTHETIC_PROVIDER',mode:control.aiMode});if(control.aiMode==='401'||control.aiMode==='429')return Response.json({error:'synthetic'},{status:Number(control.aiMode)});if(control.aiMode==='malformed')return Response.json({unexpected:true});if(control.aiMode==='delay')return new Promise((_r,reject)=>init.signal.addEventListener('abort',()=>reject(Error('Cancelled')),{once:true}));return Response.json({status:'completed',output:[{content:[{type:'output_text',text:'합성 업무: 합성 자료 제출\n제출기한: 2026년 12월 18일\n제출처: 합성 부서\n제출방법: 합성 시스템'}]}]});},readClipboard:async()=>fixtureKey,clearClipboard:async()=>{},reviewKey:async()=>control.approve,reviewSend:async()=>control.sendAllowed,timeoutMs:1500});
+const ai=new AiService({vault:syntheticVault,fetch:async(url,init)=>{if(!/^https:\/\/api\.openai\.com\/v1\/(models|responses)$/.test(url))throw Error('Unexpected provider contract');if(url.endsWith('/models'))return Response.json({data:[{id:'gpt-4.1-mini'}]});control.calls.push({requestId:ipcScope.getStore()?.id??null,stage:'provider-fixture',channel:'SYNTHETIC_PROVIDER',mode:control.aiMode});if(control.aiMode==='401'||control.aiMode==='429')return Response.json({error:'synthetic'},{status:Number(control.aiMode)});if(control.aiMode==='malformed')return Response.json({unexpected:true});if(control.aiMode==='delay')return new Promise((_r,reject)=>init.signal.addEventListener('abort',()=>reject(Error('Cancelled')),{once:true}));return Response.json({status:'completed',output:[{content:[{type:'output_text',text:'합성 업무: 합성 자료 제출\n제출기한: 2026년 12월 18일\n제출처: 합성 부서\n제출방법: 합성 시스템'}]}]});},readClipboard:async()=>fixtureKey,clearClipboard:async()=>{},reviewKey:async()=>control.approve,reviewSend:async()=>control.sendAllowed,timeoutMs:1500});
 factory('p2:ai:',createAiHandlers(win.webContents,url,ai));
 register('p2:chatgpt:status',async e=>{ownedSender(e);return ok({connected:false,model:null,models:[],busy:false,supported:false,stored:false,secureStorage:false});});
 for(const a of ['connect','restore','generate','cancel','disconnect','selectModel'])register('p2:chatgpt:'+a,blocked);
@@ -103,7 +106,7 @@ for(const [a,fn]of Object.entries({read:()=>sudari.preferences(),save:p=>sudari.
 for(const a of ['updates','quit','capture'])register('p0:sudari:'+a,blocked);
 register('p0:quit:ready',async e=>{ownedSender(e);return;});
 register('p0:quit:resolve',async(e,id,approved)=>{ownedSender(e);control.quitReply={id,approved};});
-globalThis.__DESK_QA__.requestQuit=()=>{const id=crypto.randomUUID();control.quitReply=null;win.webContents.send('p0:quit:request',id);return id;};
+globalThis.__DESK_QA__.requestQuit=()=>{const id=randomUUID();control.quitReply=null;win.webContents.send('p0:quit:request',id);return id;};
 globalThis.__DESK_QA__.securityProbe=async()=>handlers.get('p2:tasks:load')({sender:{},senderFrame:{}});
 globalThis.__DESK_QA__.snapshot=()=>({root,outputs,profile:app.getPath('userData'),appPath:app.getAppPath(),executable:process.execPath,packaged:app.isPackaged,registered:[...handlers.keys()],calls:control.calls,blockedNetwork:control.blockedNetwork});
 register('p0:info',async e=>{ownedSender(e);return {appId:'development.test-host',version:'0.0.0-qa',userData:app.getPath('userData'),sourceSha:'954eb97338592e19b6d301166fe7d3fb05a1fe5c',electron:process.versions.electron};});
