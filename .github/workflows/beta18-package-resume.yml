@@ -134,7 +134,7 @@ jobs:
           Copy-Item artifacts/beta18/RUNTIME.json "$env:GOOGLE_PRODUCT_ROOT/export/PACKAGED-RUNTIME.json"
           node ../qa/scripts/qa/beta18/package-inspect.mjs
           if($LASTEXITCODE){throw 'Embedded candidate contract failed'}
-          node scripts/qa/bogunon-calendar-config-check.mjs release-electron-p0/win-unpacked/resources/app.asar
+          node scripts/qa/bogunon-calendar-config-check.mjs "$env:MRC_PORTABLE_ASAR"
           if($LASTEXITCODE){throw 'Packaged account config unsafe'}
           $signatures=@(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe'|ForEach-Object{@{file=$_.Name;status=(Get-AuthenticodeSignature $_.FullName).Status.ToString();publicRelease='NOT APPROVED'}})
           $signatures|ConvertTo-Json|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/AUTHENTICODE.json"
