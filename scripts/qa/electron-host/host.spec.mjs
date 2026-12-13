@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import {test,expect,_electron as electron} from '@playwright/test';
 import {join,resolve} from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
@@ -17,9 +18,9 @@ async function launch(root=join(base,'profiles',randomUUID())){
  const tag=createHash('sha256').update(test.info().title+root).digest('hex').slice(0,10);
  app.close=async()=>{const bounded=(promise,ms,fallback)=>Promise.race([promise,new Promise(resolve=>{const t=setTimeout(()=>resolve(fallback),ms);t.unref?.();})]);await bounded(app.evaluate(()=>globalThis.__DESK_QA__.cancelExit()).catch(()=>{}),3000,null);await bounded((async()=>{try{const state=await app.evaluate(()=>globalThis.__DESK_QA__.snapshot());await writeFile(join(evidence,'last-'+tag+'.json'),JSON.stringify({test:test.info().title,errors,...state},null,2));await page.screenshot({path:join(evidence,'last-'+tag+'.png'),timeout:5000});}catch{}})(),7000,null);// Fixture teardown is intentionally separate from product quit approval/flush.
   await bounded(app.evaluate(()=>globalThis.__DESK_QA__.disposeFixture()).catch(()=>{}),8000,null);
-  const process=app.process(),closed=new Promise(resolve=>process.once('exit',()=>resolve(true)));
+  const process=app.process(),closed=app.waitForEvent('close',{timeout:10000}).then(()=>true,()=>false);
   void app.evaluate(()=>globalThis.__DESK_QA__.exitFixture()).catch(()=>{});
-  if(!await bounded(closed,10000,false)){process.kill();throw Error('Owned development Host fixture exit exceeded deadline');}
+  if(!await bounded(closed,10000,false)){try{execFileSync('taskkill',['/PID',String(process.pid),'/T','/F'],{stdio:'ignore'});}catch{}throw Error('Owned development Host fixture exit exceeded deadline; exact QA PID tree cleaned');}
  };
  try{await page.waitForSelector('.qa-host-header',{timeout:15000});}catch(e){await app.close();throw e;}
  return {app,page,root};
@@ -373,14 +374,16 @@ async function c01Child(h,module='composer',mode='normal',role='tool'){
 test('C01 native development Host quit after all Renderer approvals',async()=>{
  const h=await launch();let exited=false;
  try{
-  await c01Primary(h);await c01Child(h,'composer','normal','palette');
+  await c01Primary(h);const palette=await c01Child(h,'composer','normal','palette');
   expect(await c01Acquire(h)).toBe(true);expect(await h.app.evaluate(()=>globalThis.__DESK_QA__.sealExit())).toBe(true);
-  const proc=h.app.process(),exit=new Promise(resolve=>proc.once('exit',code=>resolve(code)));
+  expect(await palette.page.evaluate(()=>document.body.inert)).toBe(true);
+  const exit=h.app.waitForEvent('close',{timeout:10000}).then(()=>0,()=>'TIMEOUT');
   expect(await h.app.evaluate(()=>typeof globalThis.__DESK_QA__.scheduleNormalQuit)).toBe('function');
   void h.app.evaluate(()=>globalThis.__DESK_QA__.scheduleNormalQuit()).catch(()=>{});
   const outcome=await Promise.race([exit,new Promise(resolve=>setTimeout(()=>resolve('TIMEOUT'),10000))]);
   exited=outcome!=='TIMEOUT';
-  const diagnostic=exited?{exitCode:outcome}:await h.app.evaluate(()=>({events:globalThis.__DESK_QA__.control.exitEvents,exit:globalThis.__DESK_QA__.snapshot().exit}));
+  if(exited){const lines=(await readFile(join(evidence,'C01-NATIVE-LIFECYCLE.txt'),'utf8')).trim().split('\n').map(row=>JSON.parse(row));expect(lines.some(row=>row.event==='will-quit')).toBe(true);expect(lines.filter(row=>row.event==='closed').length).toBeGreaterThanOrEqual(2);}
+  const diagnostic=exited?{exitCode:outcome}:await Promise.race([h.app.evaluate(()=>({events:globalThis.__DESK_QA__.control.exitEvents,exit:globalThis.__DESK_QA__.snapshot().exit})).catch(()=>({transport:'closed'})),new Promise(resolve=>setTimeout(()=>resolve({transport:'Main unresponsive after quit request'}),2000))]);
   await writeFile(join(evidence,'C01-NATIVE-HOST-QUIT.json'),JSON.stringify({source:process.env.DESK_QA_SOURCE,developmentHost:true,productionMainExecuted:false,allRenderersApproved:true,normalAppQuit:exited,diagnostic},null,2));
   expect(exited,'Native development Host quit must exit; fixture app.exit is not this assertion').toBe(true);
  }finally{if(!exited)await h.app.close();}

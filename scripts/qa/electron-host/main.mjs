@@ -1,6 +1,6 @@
 // Development-only entry. Never imported by production Main or packaged app.
 import {app,BrowserWindow,ipcMain,session,nativeImage,safeStorage} from 'electron';
-import {mkdirSync,existsSync} from 'node:fs';
+import {mkdirSync,existsSync,appendFileSync} from 'node:fs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {join,resolve,relative,isAbsolute} from 'node:path';
 import {AsyncLocalStorage} from 'node:async_hooks';
@@ -154,8 +154,13 @@ let serviceDisposal;const disposeServices=()=>serviceDisposal??=(async()=>{ai.di
 globalThis.__DESK_QA__.disposeFixture=async()=>{exit.cancel();await disposeServices();};
 globalThis.__DESK_QA__.exitFixture=()=>{setImmediate(()=>app.exit(0));return true;};
 globalThis.__DESK_QA__.scheduleNormalQuit=()=>{
- const rows=control.exitEvents=[];for(const w of BrowserWindow.getAllWindows()){w.on('close',e=>rows.push({event:'close',id:w.id,prevented:e.defaultPrevented}));w.on('closed',()=>rows.push({event:'closed'}));w.webContents.on('will-prevent-unload',()=>rows.push({event:'will-prevent-unload'}));}
- app.on('will-quit',()=>rows.push({event:'will-quit'}));setImmediate(()=>app.quit());return true;
+ const rows=control.exitEvents=[];
+ const log=event=>{rows.push(event);appendFileSync('artifacts/electron-host/C01-NATIVE-LIFECYCLE.txt',JSON.stringify(event)+'\n');};
+ log({event:'approved-before-native-release',pid:process.pid,windows:BrowserWindow.getAllWindows().map(w=>({id:w.id,enabled:w.isEnabled()}))});
+ if(!exit.prepareNativeQuit())throw Error('Native quit lease unavailable');
+ log({event:'native-release-renderer-input-still-reserved',windows:BrowserWindow.getAllWindows().map(w=>({id:w.id,enabled:w.isEnabled()}))});
+ for(const w of BrowserWindow.getAllWindows()){w.on('close',e=>log({event:'close',id:w.id,prevented:e.defaultPrevented}));w.on('closed',()=>log({event:'closed'}));w.webContents.on('will-prevent-unload',()=>log({event:'will-prevent-unload'}));}
+ app.on('will-quit',()=>log({event:'will-quit'}));setImmediate(()=>{log({event:'app-quit-request'});app.quit();log({event:'app-quit-returned'});});return true;
 };
 app.on('before-quit',()=>{void disposeServices();});
 await win.loadURL(url);

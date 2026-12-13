@@ -62,6 +62,11 @@ export class WorkExitCoordinator{
  }
  canCommit(){const c=this.cycle;return !!c&&c.settled&&c.entries.every(e=>e.window.isDestroyed()||e.ready&&c.approved.has(e.window.webContents.id));}
  seal(){if(!this.canCommit())return false;this.cycle!.sealed=true;return true;}
+ /** Keep Renderer input inert, but allow native destruction after all work is committed. */
+ prepareNativeQuit(){
+  const c=this.cycle;if(!c?.sealed)return false;
+  try{for(const e of c.entries)if(!e.window.isDestroyed())e.window.setEnabled(true);return true;}catch{return false;}
+ }
  cancel(blocked?:Entry){
   const c=this.cycle;if(!c)return;this.cycle=null;clearTimeout(c.timer);
   for(const e of c.entries){if(e.window.isDestroyed())continue;try{e.window.setEnabled(c.original.get(e.window.webContents.id)??true);e.window.webContents.send('p0:quit:release',c.id);}catch{/* closed/crashed Renderer remains unready */}}
