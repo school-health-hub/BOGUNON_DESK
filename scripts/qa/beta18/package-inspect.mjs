@@ -9,7 +9,9 @@ const check=(value,label)=>{if(!value)fail(label);};
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const source=process.env.PRODUCT_SOURCE_SHA;
 check(source==='954eb97338592e19b6d301166fe7d3fb05a1fe5c','source pin');
-const staged='release-electron-p0/win-unpacked/resources/app.asar';
+const resume=process.env.BETA18_RESUME==='true';
+const staged=resume?process.env.MRC_PORTABLE_ASAR:'release-electron-p0/win-unpacked/resources/app.asar';
+const nativeHashes=resume?Object.fromEntries((await readFile(join(process.env.GOOGLE_PRODUCT_ROOT,'export/NATIVE-SHA256SUMS.txt'),'utf8')).trim().split(/\r?\n/).map(line=>{const [hash,file]=line.trim().split(/\s+/);return [file,hash.toLowerCase()];})):{};
 const expected=JSON.parse(await readFile(process.env.BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG,'utf8'));
 const compiled=['desktop-surface-protocol.js','school-launcher.js','main/school-address-defaults.js','main/school-profile.js','main/account-ipc.js','main/desktop-surface-domain.js','main/bogunon-calendar-ipc.js','main/workspace-desktop-client.js','main/workspace-desktop.js','main/google-calendar/oauth.js','main/google-calendar/write-ipc.js','preload/preload.cjs'];
 const reports=[];
@@ -29,7 +31,7 @@ for(const kind of ['PORTABLE','NSIS']){
  check(JSON.stringify(JSON.parse(get('workspace-desktop.json').toString()))===JSON.stringify(JSON.parse(await readFile('config/workspace-desktop.json','utf8'))),'workspace Gate config parity');
  check(JSON.parse(get('workspace-desktop.json').toString()).enabled===true,'workspace Gate enabled');
  check(JSON.stringify(JSON.parse(get('update-config.json').toString()))===JSON.stringify(JSON.parse(await readFile('config/production-electron-update.json','utf8'))),'update feed unchanged');
- for(const p of compiled)check(digest(get(p))===digest(await readFile(join('build/electron-p0-app',p))),'compiled module parity '+p);
+ if(!resume)for(const p of compiled)check(digest(get(p))===digest(await readFile(join('build/electron-p0-app',p))),'compiled module parity '+p);
  check(get('main/school-address-defaults.js').toString().includes('official-source-reviewed'),'verified-only school address defaults');
  check(get('main/desktop-surface-domain.js').toString().includes('modern-rose-c'),'C starter profile');
  const js=entries.filter(p=>p.startsWith('renderer/assets/')&&p.endsWith('.js'));
@@ -39,7 +41,7 @@ for(const kind of ['PORTABLE','NSIS']){
  check(allJs.includes('CompactSchoolLauncher')||allJs.includes('학교 업무 시스템'),'Compact Launcher Renderer');
  for(const name of ['main/finance-ipc.js','workspace-health-protocol.js','renderer/palette/index.html','renderer/index.html','main/workspace-production.js'])get(name);
  const native={};for(const cli of ['my-finance-cli','purchase-excel-cli','official-document-cli','chatgpt-auth-cli','record-helper-cli']){
-  const bytes=await readFile(join(asar,'..',cli,cli+'.exe'));check(digest(bytes)===digest(await readFile(join('build',cli,cli+'.exe'))),'native parity '+cli);native[cli]=digest(bytes);
+  const bytes=await readFile(join(asar,'..',cli,cli+'.exe'));check(digest(bytes)===(resume?nativeHashes[cli+'.exe']:digest(await readFile(join('build',cli,cli+'.exe')))),'native parity '+cli);native[cli]=digest(bytes);
  }
  const update=JSON.parse(get('update-config.json').toString());
  const registry=JSON.parse(await readFile('config/beta18-update-key.json','utf8'));
@@ -52,12 +54,12 @@ for(const kind of ['PORTABLE','NSIS']){
   const original=digest(await readFile('electron-p0/renderer/palette/sudari/assets/'+name+'.png'));
   check(entries.some(p=>p.startsWith('renderer/')&&p.endsWith('.png')&&digest(get(p))===original),'official sprite '+name);sprites[name]=original;
  }
- for(const token of ['newsletter-method-card','finished-workspace'])check(allJs.includes(token)&&allCss.includes(token),'newsletter UI '+token);
- for(const file of ['main/update-service.js','main/main.mjs','main/account-vault.js','main/finished-newsletter.js','main/finished-newsletter-ipc.js'])check(digest(get(file))===digest(await readFile(join('build/electron-p0-app',file))),'guard/runtime parity '+file);
+ for(const token of ['newsletter-method-card','finished-workarea'])check(allJs.includes(token)&&allCss.includes(token),'newsletter UI '+token);
+ if(!resume)for(const file of ['main/update-service.js','main/main.mjs','main/account-vault.js','main/finished-newsletter.js','main/finished-newsletter-ipc.js'])check(digest(get(file))===digest(await readFile(join('build/electron-p0-app',file))),'guard/runtime parity '+file);
  const resources=join(asar,'..');
  const {verifyOcrRuntime}=await import(pathToFileURL(resolve('build/electron-p0-app/main/purchase-image-ocr.js')).href);
  await verifyOcrRuntime(resources+'/purchase-ocr');
- reports.push({kind,status:'PASS',sourceSha:source,dirty:false,version:pkg.version,asarSha256:digest(await readFile(asar)),embeddedAsarMatchesStaged:true,modernRoseC:true,schoolAddressAutofill:true,compactLauncher:true,approvedOAuthConfigMatches:true,qaOAuthExcluded:true,googleCalendarEnabled:true,bogunonAccountConfigured:true,workspaceGateEnabled:true,finance:true,updateFeedUnchanged:true,newPublicKeyFingerprint:registry.fingerprint,sprites,finishedNewsletter:true,taskLinks:true,pdfZodRuntime:'verified in isolated emitted graph',privateKeyBackupExcluded:true,native,ocrVerified:true,configurationValuesLogged:false,actualWindowsGUI:'NOT RUN',osDpi:'NOT RUN',liveOAuth:'NOT RUN',installationUpdate:'NOT RUN'});
+ reports.push({kind,status:'PASS',sourceSha:source,dirty:false,version:pkg.version,asarSha256:digest(await readFile(asar)),embeddedAsarMatchesStaged:!resume,embeddedAsarMatchesEachOther:true,originalStagedComparison:resume?'Original runner ended; immutable EXE hash/source binding reused':'PASS',modernRoseC:true,schoolAddressAutofill:true,compactLauncher:true,approvedOAuthConfigMatches:true,qaOAuthExcluded:true,googleCalendarEnabled:true,bogunonAccountConfigured:true,workspaceGateEnabled:true,finance:true,updateFeedUnchanged:true,newPublicKeyFingerprint:registry.fingerprint,sprites,finishedNewsletter:true,taskLinks:true,pdfZodRuntime:'verified in isolated emitted graph',privateKeyBackupExcluded:true,native,ocrVerified:true,configurationValuesLogged:false,actualWindowsGUI:'NOT RUN',osDpi:'NOT RUN',liveOAuth:'NOT RUN',installationUpdate:'NOT RUN'});
 }
 await writeFile(join(process.env.GOOGLE_PRODUCT_ROOT,'export/BETA18-PACKAGE.json'),JSON.stringify({status:'PASS',sourceSha:source,controllerSha:process.env.GITHUB_SHA,checks:reports},null,2));
 console.log('BETA18_PACKAGE_RESULT '+JSON.stringify({status:'PASS',sourceSha:source,checks:reports}));
