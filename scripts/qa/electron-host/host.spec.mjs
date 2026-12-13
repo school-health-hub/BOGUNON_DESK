@@ -14,7 +14,7 @@ async function launch(root=join(base,'profiles',randomUUID())){
  Object.assign(env,{DESK_QA_SOURCE:process.env.DESK_QA_SOURCE,DESK_QA_HOST:'1',DESK_QA_ROOT:root,DESK_QA_RUNTIME:process.env.DESK_QA_RUNTIME,DESK_QA_RESOURCES:process.env.DESK_QA_RESOURCES,DESK_QA_RENDERER:process.env.DESK_QA_RENDERER,RUNNER_TEMP:process.env.RUNNER_TEMP,USERPROFILE:join(root,'home'),HOME:join(root,'home'),APPDATA:join(root,'app-data'),LOCALAPPDATA:join(root,'local'),TEMP:join(root,'temp'),TMP:join(root,'temp')});
  const app=await electron.launch({args:[resolve('scripts/qa/electron-host/main.mjs')],env,chromiumSandbox:true,timeout:60000});
  const page=await app.firstWindow();const errors=[];page.on('pageerror',e=>{if(errors.length<30)errors.push(e.message);});page.on('console',e=>{if(e.type()==='error'&&errors.length<30)errors.push(e.text().slice(0,2000));});
- const originalClose=app.close.bind(app);const tag=createHash('sha256').update(test.info().title+root).digest('hex').slice(0,10);
+ const tag=createHash('sha256').update(test.info().title+root).digest('hex').slice(0,10);
  app.close=async()=>{const bounded=(promise,ms,fallback)=>Promise.race([promise,new Promise(resolve=>{const t=setTimeout(()=>resolve(fallback),ms);t.unref?.();})]);await bounded(app.evaluate(()=>globalThis.__DESK_QA__.cancelExit()).catch(()=>{}),3000,null);await bounded((async()=>{try{const state=await app.evaluate(()=>globalThis.__DESK_QA__.snapshot());await writeFile(join(evidence,'last-'+tag+'.json'),JSON.stringify({test:test.info().title,errors,...state},null,2));await page.screenshot({path:join(evidence,'last-'+tag+'.png'),timeout:5000});}catch{}})(),7000,null);// Fixture teardown is intentionally separate from product quit approval/flush.
   await bounded(app.evaluate(()=>globalThis.__DESK_QA__.disposeFixture()).catch(()=>{}),8000,null);
   const process=app.process(),closed=new Promise(resolve=>process.once('exit',()=>resolve(true)));
@@ -376,6 +376,7 @@ test('C01 native development Host quit after all Renderer approvals',async()=>{
   await c01Primary(h);await c01Child(h,'composer','normal','palette');
   expect(await c01Acquire(h)).toBe(true);expect(await h.app.evaluate(()=>globalThis.__DESK_QA__.sealExit())).toBe(true);
   const proc=h.app.process(),exit=new Promise(resolve=>proc.once('exit',code=>resolve(code)));
+  expect(await h.app.evaluate(()=>typeof globalThis.__DESK_QA__.scheduleNormalQuit)).toBe('function');
   void h.app.evaluate(()=>globalThis.__DESK_QA__.scheduleNormalQuit()).catch(()=>{});
   const outcome=await Promise.race([exit,new Promise(resolve=>setTimeout(()=>resolve('TIMEOUT'),10000))]);
   exited=outcome!=='TIMEOUT';
@@ -475,4 +476,3 @@ test('C01 primary official/purchase/inventory/finance/finished newsletter guard 
  }
  await writeFile(join(evidence,'C01-MODULE-GUARDS.json'),JSON.stringify(rows,null,2));expect(rows).toHaveLength(5);
 });
-

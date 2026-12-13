@@ -104,8 +104,8 @@ jobs:
         if: always()
         run: |
           if(!$env:DESK_QA_BASE){return}
-          $left=@(Get-CimInstance Win32_Process|Where-Object{($_.ExecutablePath -and $_.ExecutablePath.StartsWith($env:DESK_QA_BASE,[StringComparison]::OrdinalIgnoreCase)) -or ($_.Name -eq 'electron.exe' -and $_.CommandLine -like '*scripts/qa/electron-host/main.mjs*')})
-          @{remaining=@($left|Select-Object ProcessId,Name);scope='Owned development Host processes only'}|ConvertTo-Json -Depth 3|Set-Content artifacts/electron-host/PROCESS-CLEANUP.json
+          $left=@(Get-CimInstance Win32_Process|Where-Object{($_.ExecutablePath -and $_.ExecutablePath.StartsWith($env:DESK_QA_BASE,[StringComparison]::OrdinalIgnoreCase)) -or ($_.Name -eq 'electron.exe' -and ($_.CommandLine -like '*scripts/qa/electron-host/main.mjs*' -or $_.CommandLine -like ('*'+$env:DESK_QA_BASE+'*')))})
+          @{remaining=@($left|Select-Object ProcessId,Name);scope='Owned development Host Main and Renderer processes only'}|ConvertTo-Json -Depth 3|Set-Content artifacts/electron-host/PROCESS-CLEANUP.json
           if($left.Count){throw 'QA processes remain; preserve profile for diagnosis'}
       - name: Synthetic evidence only; no profile or runtime upload
         if: always()

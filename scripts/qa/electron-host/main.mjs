@@ -144,13 +144,11 @@ globalThis.__DESK_QA__.openWindow=async(module='composer',mode='normal',role='to
  await child.loadURL(childUrl);return child.webContents.id;
 };
 globalThis.__DESK_QA__.securityProbe=async()=>handlers.get('p2:tasks:load')({sender:{},senderFrame:{}});
-globalThis.__DESK_QA__.snapshot=()=>({root,outputs,primaryId:win.webContents.id,moduleSource:proof.source,profile:app.getPath('userData'),appPath:app.getAppPath(),executable:process.execPath,packaged:app.isPackaged,registered:[...handlers.keys()],quitReply:control.quitReply,exit:exit.status(),windowStates:[...owners.values()].map(e=>({id:e.window.webContents.id,enabled:e.window.isEnabled()})),window:{bounds:win.getBounds(),contentBounds:win.getContentBounds()},calls:control.calls,blockedNetwork:control.blockedNetwork});
+globalThis.__DESK_QA__.snapshot=()=>({root,outputs,primaryId:win.webContents.id,moduleSource:proof.source,lifecycleReady:typeof globalThis.__DESK_QA__.exitFixture==='function',profile:app.getPath('userData'),appPath:app.getAppPath(),executable:process.execPath,packaged:app.isPackaged,registered:[...handlers.keys()],quitReply:control.quitReply,exit:exit.status(),windowStates:[...owners.values()].map(e=>({id:e.window.webContents.id,enabled:e.window.isEnabled()})),window:{bounds:win.getBounds(),contentBounds:win.getContentBounds()},calls:control.calls,blockedNetwork:control.blockedNetwork});
 register('p0:info',async e=>{ownedSender(e);return {appId:'development.test-host',version:'0.0.0-qa',userData:app.getPath('userData'),sourceSha:proof.source,electron:process.versions.electron};});
 register('p0:windows-startup:read',async()=>({supported:false,enabled:false}));
 await sudari.save({...await sudari.preferences(),enabled:true});
 console.log('HOST_STAGE: handlers-ready');
-await win.loadURL(url);
-console.log('HOST_STAGE: renderer-loaded');
 app.on('window-all-closed',()=>app.quit());
 let serviceDisposal;const disposeServices=()=>serviceDisposal??=(async()=>{ai.dispose();images.dispose();officialHandlers.dispose();purchaseExport.dispose();await finance.close();})();
 globalThis.__DESK_QA__.disposeFixture=async()=>{exit.cancel();await disposeServices();};
@@ -160,6 +158,9 @@ globalThis.__DESK_QA__.scheduleNormalQuit=()=>{
  app.on('will-quit',()=>rows.push({event:'will-quit'}));setImmediate(()=>app.quit());return true;
 };
 app.on('before-quit',()=>{void disposeServices();});
+await win.loadURL(url);
+console.log('HOST_STAGE: renderer-loaded');
+
 
 }
 void boot().catch(error=>{console.error('HOST_BOOT_ERROR: '+(error?.code??error?.name??'unknown')+' '+String(error?.message??'').slice(0,400));app.exit(1);});
