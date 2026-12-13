@@ -1,0 +1,49 @@
+
+Running 3 tests using 1 worker
+
+(node:16438) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 scripts/qa/ai-safety-02/safety.spec.mjs:10:1 › production preload/Main sender, real Rose approve deny cancel, final OpenAI Gemini and legacy denial (1.6s)
+  ✘  2 scripts/qa/ai-safety-02/safety.spec.mjs:27:51 › actual workflow and store 900x680 (1.5s)
+(node:16723) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 scripts/qa/ai-safety-02/safety.spec.mjs:27:51 › actual workflow and store 1280x800 (2.9s)
+
+
+  1) scripts/qa/ai-safety-02/safety.spec.mjs:27:51 › actual workflow and store 900x680 ─────────────
+
+    Error: locator.click: Target page, context or browser has been closed
+    Call log:
+      - waiting for locator('#approve')
+        - locator resolved to <button id="approve" type="button" class="primary">확인 후 외부 전송</button>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - performing click action
+
+
+       7 | const unwrap=v=>{if(!v.ok)throw Error(JSON.stringify(v.error.diagnostic));return v.data;};
+       8 | async function launch(){const root=join('/workspace/scratch/ai-safety-02-qa',randomUUID());await mkdir(root,{recursive:true});const app=await _electron.launch({args:[resolve('artifacts/ai-safety-02/main.mjs')],env:{...process.env,DISPLAY:':0',XAUTHORITY:process.env.XAUTHORITY,AI_SAFETY_QA_HOST:'1',AI_SAFETY_QA_ROOT:root},chromiumSandbox:true,timeout:20000});const page=await app.firstWindow();await page.getByText(/AI-SAFETY-02 Electron QA Host/).waitFor();return {app,page};}
+    >  9 | async function native(app,start,decision='approve',name){const win=app.waitForEvent('window');const result=start();const popup=await win;await popup.locator('#approve').waitFor();if(name)await popup.screenshot({path:join(evidence,name+'.png')});if(decision==='cancel')await popup.locator('#cancel').click();else if(decision==='approve')await popup.locator('#approve').click();return {result,popup};}
+         |                                                                                                                                                                                                                                                                                                                                                                                 ^
+      10 | test('production preload/Main sender, real Rose approve deny cancel, final OpenAI Gemini and legacy denial',async()=>{const {app,page}=await launch();try{
+      11 |  expect(await app.evaluate(()=>globalThis.__AI_SAFETY_QA__.probe())).toBe(true);
+      12 |  const prefs=(await snapshot(app)).preferences;expect(prefs).toEqual({sandbox:true,contextIsolation:true,nodeIntegration:false});
+        at native (/workspace/worktrees/common-ai-safety-integration/scripts/qa/ai-safety-02/safety.spec.mjs:9:369)
+        at /workspace/worktrees/common-ai-safety-integration/scripts/qa/ai-safety-02/safety.spec.mjs:35:10
+
+    Error Context: artifacts/ai-safety-02/traces/safety-actual-workflow-and-store-900x680/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    artifacts/ai-safety-02/traces/safety-actual-workflow-and-store-900x680/trace.zip
+    Usage:
+
+        npx playwright show-trace artifacts/ai-safety-02/traces/safety-actual-workflow-and-store-900x680/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    scripts/qa/ai-safety-02/safety.spec.mjs:27:51 › actual workflow and store 900x680 ──────────────
+  2 passed (7.1s)

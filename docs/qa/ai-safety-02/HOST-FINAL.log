@@ -1,0 +1,11 @@
+
+Running 4 tests using 1 worker
+
+(node:20861) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 scripts/qa/ai-safety-02/safety.spec.mjs:10:1 › production preload/Main sender, real Rose approve deny cancel, final OpenAI Gemini and legacy denial (1.5s)
+  ✓  2 scripts/qa/ai-safety-02/safety.spec.mjs:28:51 › actual workflow and store 900x680 (3.9s)
+  ✓  3 scripts/qa/ai-safety-02/safety.spec.mjs:28:51 › actual workflow and store 1280x800 (3.9s)
+  ✓  4 scripts/qa/ai-safety-02/safety.spec.mjs:46:1 › real Main Rose expires after production 120 seconds and closes pending approval (2.0m)
+
+  4 passed (2.2m)
