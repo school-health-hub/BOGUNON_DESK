@@ -20,3 +20,7 @@ Production Preload: electron-p0/preload/preload.cts의 WorkBridge.ai/chatgpt/new
 D01: LocalTasksPanel/LocalTaskComposer 및 src/components/workspace/UpdateWorkGuard. D02: electron-p0/ai-failure.ts AiFailureDiagnostic{code,stage,requestId}, AiError.failureCode, createAiHandlers/createChatGptHandlers, OfficialAiWorkflow 및 imageAnalysis/SummaryTaskReview. 안전 오류도 허용 code/stage/UUID만 반환. 원시 예외·원문/토큰 로그 금지.
 
 미적용 경로는 기존 generic generate/CLI를 통해 새 safety 계약을 거치지 않으므로 전체 AI 안전 PASS 불가. 새 안전 operation은 전용 prepare/approve/execute를 강제하고 기존 generic generate의 tool whitelist에는 그 operation을 추가하지 않는다. 기존 임의 prompt 경로를 전면 비활성화하거나 안전하다고 재분류하지 않는다.
+
+## 최종 읽기 전용 보충 조사
+
+별도 Tauri 경로도 존재한다. src/ai/aiConnectionService.ts의 invoke("generate_ai_text")→src-tauri/src/ai_generation.rs:request_generation→OpenAI Responses/Gemini generateContent, src/chatgpt/chatgptPlanService.ts의 invoke("chatgpt_generate_text")→src-tauri/src/chatgpt/plan.rs:generate_text→기존 PlanTransport가 실제 경계다. 이 Electron 공통 모듈이 해당 Rust 경로를 보호하지 않는다. 이번 적용/실행 NOT RUN, 기존 계약 유지·후속 적용 필요. Tauri Provider/인증/네트워크 코드는 수정하지 않았다.

@@ -1,0 +1,10 @@
+electron-p0/main/skills/engine.ts
+electron-p0/main/skills/registry.ts
+electron-p0/renderer/palette/sudari/Sudari.tsx
+electron-p0/renderer/skills/DocumentReview.tsx
+electron-p0/renderer/skills/SkillPanel.tsx
+electron-p0/renderer/skills/skills.css
+electron-p0/skill-protocol.ts
+electron-p0/tests/skills-ai-boundary.test.ts
+electron-p0/tests/skills-document-review.test.tsx
+electron-p0/tests/skills-engine.test.ts

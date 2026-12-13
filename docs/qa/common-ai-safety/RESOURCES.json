@@ -1,0 +1,36 @@
+{
+  "preflight": {
+    "diskAvailableGiBApprox": 29,
+    "ramAvailableGiBApprox": 16,
+    "platform": "Cloud Linux",
+    "windowsFDrive": "N/A"
+  },
+  "after": {
+    "diskBytes": {
+      "total": 33770192896,
+      "used": 1968975872,
+      "free": 30066454528
+    },
+    "memory": {
+      "MemTotal": "18440076 kB",
+      "MemAvailable": "17366176 kB",
+      "SwapTotal": "0 kB"
+    }
+  },
+  "paths": {
+    "source": "/workspace/BOGUNON_DESK",
+    "tools": "/workspace/scratch/sudari-skill05-tools",
+    "userData": "/workspace/scratch/common-ai-safety-qa/<unique>",
+    "output": "artifacts/common-ai-safety",
+    "evidence": "docs/qa/common-ai-safety"
+  },
+  "dependencyReinstall": false,
+  "runtimeDownload": false,
+  "existingCachesSourcesEvidenceDeleted": false,
+  "runtime": {
+    "version": "45.2.1",
+    "officialArchiveSha256": "616efc1ae4784af1a4f3f0e8774e73e7030e7bd1708da9d09bcf543dfa499beb"
+  },
+  "builds": "three reduced Host builds: initial + Provider UI fix + relocation to existing packaged main/**; no full product/package",
+  "testRuns": "sequential workloads; extra targeted rechecks only after changes/failures"
+}

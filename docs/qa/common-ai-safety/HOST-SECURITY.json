@@ -1,0 +1,23 @@
+{
+  "preferences": {
+    "sandbox": true,
+    "contextIsolation": true,
+    "nodeIntegration": false
+  },
+  "counts": {
+    "realAi": 0,
+    "realOutbound": 0,
+    "blockedGuardProbes": 1,
+    "syntheticCatalog": 1,
+    "syntheticProvider": 1,
+    "privacyBlocked": 3,
+    "approvalBlocked": 4,
+    "cancelled": 0,
+    "externalProcess": 0,
+    "taskWrites": 0
+  },
+  "pending": 0,
+  "actualMainHandlers": true,
+  "productionPreload": true,
+  "nativeConfirmation": "synthetic injected review port; actual OS UI NOT RUN"
+}

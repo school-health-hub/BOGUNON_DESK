@@ -1,0 +1,10 @@
+
+Running 3 tests using 1 worker
+
+(node:9837) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 scripts/qa/common-ai-safety/safety.spec.mjs:10:1 › actual production preload, Main authority, final synthetic AiService boundary and lifecycle security (1.4s)
+  ✓  2 scripts/qa/common-ai-safety/safety.spec.mjs:26:51 › actual safe OfficialDocumentWorkspace workflow 900x680 (4.4s)
+  ✓  3 scripts/qa/common-ai-safety/safety.spec.mjs:26:51 › actual safe OfficialDocumentWorkspace workflow 1280x800 (4.3s)
+
+  3 passed (11.1s)

@@ -1,0 +1,23 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "../../../electron-p0/vite.config" without a file extension (scripts/qa/common-ai-safety/vite.config.ts:1:21). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 2295 modules transformed.
+rendering chunks...
+computing gzip size...
+artifacts/common-ai-safety/renderer/index.html                                             0.50 kB │ gzip:   0.32 kB
+artifacts/common-ai-safety/renderer/assets/bogunon-desk-symbol-BUq5_LH7.png               77.43 kB
+artifacts/common-ai-safety/renderer/assets/bogunon-desk-wordmark-JGvdNNGC.png            577.30 kB
+artifacts/common-ai-safety/renderer/assets/pretendard-latin-400-normal-BhrLQoBv.woff2    765.89 kB
+artifacts/common-ai-safety/renderer/assets/pretendard-latin-500-normal-Dw2vNklR.woff2    778.43 kB
+artifacts/common-ai-safety/renderer/assets/pretendard-latin-600-normal-ClEDdoZU.woff2    785.85 kB
+artifacts/common-ai-safety/renderer/assets/pretendard-latin-700-normal-BYNivUXw.woff2    791.15 kB
+artifacts/common-ai-safety/renderer/assets/pretendard-latin-400-normal-D5CgADJ9.woff   1,115.06 kB
+artifacts/common-ai-safety/renderer/assets/pretendard-latin-500-normal-Cs2k_Pp2.woff   1,123.69 kB
+artifacts/common-ai-safety/renderer/assets/pretendard-latin-600-normal-SXfe8JY8.woff   1,126.26 kB
+artifacts/common-ai-safety/renderer/assets/pretendard-latin-700-normal-DD7wHHNl.woff   1,129.62 kB
+artifacts/common-ai-safety/renderer/assets/index-BBlVyGr1.css                            252.19 kB │ gzip:  37.07 kB
+artifacts/common-ai-safety/renderer/assets/index-C7JFMTxZ.js                             390.37 kB │ gzip: 121.32 kB
+
+✓ built in 690ms

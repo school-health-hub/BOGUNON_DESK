@@ -1,0 +1,28 @@
+{
+  "approvedBaseUnchangedPaths": {
+    "electron-p0/main/ai-vault.ts": true,
+    "electron-p0/main/chatgpt-service.ts": true,
+    "electron-p0/main/chatgpt-process.ts": true,
+    "electron-p0/main/main.mts": true,
+    "electron-p0/ai-failure.ts": true,
+    "electron-p0/main/local-tasks.ts": true,
+    "electron-p0/main/local-events.ts": true,
+    "electron-p0/renderer/local-tasks/LocalTaskComposer.tsx": true,
+    "electron-p0/renderer/local-tasks/LocalTasksPanel.tsx": true,
+    "electron-p0/renderer/official-document/SummaryTaskReview.tsx": true,
+    "electron-p0/renderer/official-document/OfficialImageInput.tsx": true,
+    "src/workspace-data": true,
+    "src/components/workspace/UpdateWorkGuard.ts": true,
+    "config": true,
+    "package.json": true,
+    "package-lock.json": true,
+    "electron-p0/package.json": true,
+    "electron-p0/builder.json": true,
+    ".github": true,
+    "electron-p0/renderer/palette/sudari": true
+  },
+  "skillEngine": "N/A - absent from approved Base; SUDARI not imported",
+  "versionOAuthSigningPackagingWorkflows": "unchanged",
+  "legacyProviderEndpointsAndEnvelopes": "preserved; existing network regression and new exact-payload tests pass",
+  "fullWindowsProduct": "NOT RUN"
+}

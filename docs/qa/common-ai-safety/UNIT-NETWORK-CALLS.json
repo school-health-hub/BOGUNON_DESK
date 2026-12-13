@@ -1,0 +1,6 @@
+{
+  "syntheticCatalog": 9,
+  "syntheticProvider": 6,
+  "actualAiRequests": 0,
+  "scope": "this final new unit suite only; all requests use injected deps.fetch"
+}

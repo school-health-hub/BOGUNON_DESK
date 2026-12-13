@@ -1,0 +1,47 @@
+{
+  "approvedBase": "99ed065f0c10de6381968906ed9be42034d18681",
+  "designCheckpoint": "06e1419",
+  "productSource": "c2bd1bc68468d2835b22730968eb3a53300654d1",
+  "productFiles": {
+    "electron-p0/main/ai-network.ts": "c5c426c371d192dcd3a5c2cd5beb732d8764d5458b98789073dcd07a0809f093",
+    "electron-p0/main/ai-safety/official-analysis.ts": "dd824b26261575276f6c755eba774c4e7adc5663b52edf7d963fd10b5e8282b4",
+    "electron-p0/main/ai-safety/privacy.ts": "91becc081ee5510189d8947959b9b4403922c87d47f551fe8f8988d7052bc423",
+    "electron-p0/main/ai-safety/protocol.ts": "773da57356a5909fe651e49b3dc0b25883aa1b14f627e3487b3c9c7f451c7a4c",
+    "electron-p0/main/ai-safety/requests.ts": "d42059c72df4937856b495d8a23023b39b98b18f7b0a078185f18bd752f5031d",
+    "electron-p0/main/ai-safety/response.ts": "3dbc5436ce5dedde31e3558aeccff34558eadd1108836dc089f7ddc4c3b75872",
+    "electron-p0/main/ai-service.ts": "513dc5645b6ce7b0b84022f57d5c5310b5a11d31237d646c7d94234ee11577be",
+    "electron-p0/preload/preload.cts": "09fdae908a713392dd7a86856df946cbdc420f7dd31ec4581558c54eb33ca1c1",
+    "electron-p0/protocol.ts": "214fcd1e2c8493443d7c743ddcbf15e94ef20cec238d54432b0a39687b082c35",
+    "electron-p0/renderer/official-document/OfficialAiWorkflow.tsx": "1cb314159a4fd78967693b8b02ad6d260baa9976eee90276f03c2c86d74c8b79",
+    "electron-p0/renderer/official-document/SafeOfficialSummary.tsx": "21988d7e727334bdbbbddd3d8c8e11aed778db3261514560f7c75282cf88792f",
+    "electron-p0/renderer/official-document/imageAnalysis.ts": "f42010caeb3b650c4b38288e46800f2ca7446c31d49699eae2275bc6d0ce4988",
+    "electron-p0/tests/ai-preload.test.ts": "b1d55ae4afd3c75301d33877cd338d3b5d49a7cd25b68b683e0797a5cab9b931",
+    "electron-p0/tests/ai-safety.test.ts": "3451d076a289423b7be0759ab6ee238c4d7f7b80fe7d3c4ee44084ed8a59b436",
+    "src/components/desktop/OfficialDocumentAiConfirmation.tsx": "279d8c086569d4f873089fc30b4e70324d46661634caaba208c4b3d6df56d640"
+  },
+  "qaSources": {
+    "scripts/qa/common-ai-safety/build.mjs": "b820820f9d6fd3be5a9945f66f07b486f0f255edad0bebda671b8a3eb1d46aae",
+    "scripts/qa/common-ai-safety/index.html": "0965cb18f966ad7b9029ba31fa4753b907dcc95d203bd19c89ea5fd237531edb",
+    "scripts/qa/common-ai-safety/main.ts": "34b86702e27a1460ff348fe4c1693e153406d26947e9140b0c88c9678efe9f93",
+    "scripts/qa/common-ai-safety/playwright.config.mjs": "530bfbdfecbfb98c04f592395b7dc85cd456f93677c07735acf2a17917664830",
+    "scripts/qa/common-ai-safety/renderer.tsx": "8b73e7e56bca1603adb45608dfda7eeef59e4a9adcadec668a9d778392cd9580",
+    "scripts/qa/common-ai-safety/safety.spec.mjs": "f0ac581929fe8c519dda4ecfdbe37d998f98a9516f79755679e2570242d38d8b",
+    "scripts/qa/common-ai-safety/tsconfig.json": "9c0f85b4526082e27c0e1f2d893455a7fdcaa8c5430c820e99a2413705238c6f",
+    "scripts/qa/common-ai-safety/vite.config.ts": "ab82167ab54653701a28bcfbacd6882d50a97fa62eda8d67b1c2e6f7dac0e251"
+  },
+  "usedCurrentBuildOutputs": {
+    "build/electron-p0-app/main/ai-service.js": "f3fcea0c57453fdf0263c5cc867ed06dc726737fe9010c511a88e7ebbec6685f",
+    "build/electron-p0-app/main/ai-network.js": "a65f49d7363c9b78d56ede65e55758365aa133e9979af39e6ad9fdb7b427c6c6",
+    "build/electron-p0-app/preload/preload.cjs": "c9f7e4231b5af818450949656982022a2ec192e7c7293be77fb2da6670f2f454",
+    "build/electron-p0-app/main/ai-safety/protocol.js": "6c7d89988398a24d24a53bac6689fd31a2a9949ab07298af93901f305fb5f71b",
+    "build/electron-p0-app/main/ai-safety/privacy.js": "e95e707b62ebb8b882edec5b492caa036e68f4e590c7c9c128a85603036e026f",
+    "build/electron-p0-app/main/ai-safety/requests.js": "09b85b74b48004250f1018bd2c0a7bc744d7f5913d1a2d7780f666957729b44e",
+    "build/electron-p0-app/main/ai-safety/official-analysis.js": "6fa2bf1a4f09b1b69ccdcf3ace851791570fd6378adead56b791802a401e279d",
+    "build/electron-p0-app/main/ai-safety/response.js": "65818a6c1251b406d20bb5472e691277a5b7e372856a7bce5e59ba3914789343",
+    "artifacts/common-ai-safety/main.mjs": "c713fcf0f23e441132c804378e8dc0e78f8cfccf186451ec4c23e4b5fb227b94",
+    "artifacts/common-ai-safety/renderer/assets/index-C7JFMTxZ.js": "6f616bc03e27ac1bcaf44cec445c8af5f88a5114211abbce2a619a339cb02a8b"
+  },
+  "emission": "fresh current tsc modules, source-bundled Main Host, production preload, actual current React components",
+  "packagingStaticContract": "new runtime modules under main/ai-safety covered by existing main/**; builder unchanged; packaging NOT RUN",
+  "unsafeArtifactExclusion": "runtime Playwright traces excluded from Git evidence/ZIP; no credential or issued tokens"
+}

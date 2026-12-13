@@ -1,0 +1,29 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "errors": [],
+  "counts": {
+    "realAi": 0,
+    "realOutbound": 0,
+    "blockedGuardProbes": 0,
+    "syntheticCatalog": 1,
+    "syntheticProvider": 5,
+    "privacyBlocked": 1,
+    "approvalBlocked": 4,
+    "cancelled": 2,
+    "externalProcess": 0,
+    "taskWrites": 1
+  },
+  "pending": 0,
+  "taskCount": 1,
+  "preferences": {
+    "sandbox": true,
+    "contextIsolation": true,
+    "nodeIntegration": false
+  },
+  "actualWorkspace": true,
+  "fullProductionMain": "NOT RUN",
+  "nativeConfirmation": "synthetic injected port"
+}

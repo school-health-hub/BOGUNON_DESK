@@ -1,0 +1,35 @@
+{
+  "scope": "final successful Host runs and final new unit suite; previous failed/setup/recheck runs not silently merged",
+  "hostTotals": {
+    "realAi": 0,
+    "realOutbound": 0,
+    "blockedGuardProbes": 1,
+    "syntheticCatalog": 3,
+    "syntheticProvider": 11,
+    "privacyBlocked": 5,
+    "approvalBlocked": 12,
+    "cancelled": 4,
+    "externalProcess": 0,
+    "taskWrites": 2
+  },
+  "newUnitSuite": {
+    "syntheticCatalog": 9,
+    "syntheticProvider": 6,
+    "actualAiRequests": 0,
+    "scope": "this final new unit suite only; all requests use injected deps.fetch"
+  },
+  "recordedSyntheticProviderTotal": 17,
+  "existingRegression": "mock calls asserted in each existing test, not aggregated into this count",
+  "actualExternalAiRequests": 0,
+  "productOutboundDeniedBy": [
+    "Main global fetch",
+    "Node HTTP/HTTPS",
+    "Electron net.fetch/net.request",
+    "Electron session webRequest",
+    "CSP connect-src none"
+  ],
+  "guardProbe": "one deliberately denied non-provider request, separately counted as blockedGuardProbes; excluded from product invocation counts",
+  "privacyAndApprovalBlockedCounts": "Host IPC counters; direct module/handler tests additionally assert rejection without Provider calls",
+  "automaticFallbackOrRetry": false,
+  "nativeConfirmation": "synthetic decision port, not actual OS confirmation"
+}

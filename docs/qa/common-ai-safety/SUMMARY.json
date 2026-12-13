@@ -1,0 +1,69 @@
+{
+  "verdicts": {
+    "commonContract": "PASS within bounded-public-fields-v1",
+    "representativePath": "PASS within bounded policy; actual existing OfficialDocumentWorkspace/API/AiService",
+    "wholeProductAiSafety": "PARTIAL - legacy paths not applied"
+  },
+  "base": "99ed065f0c10de6381968906ed9be42034d18681",
+  "designCheckpoint": "06e1419",
+  "productSource": "c2bd1bc68468d2835b22730968eb3a53300654d1",
+  "types": {
+    "main": "PASS",
+    "renderer": "PASS",
+    "tests": "PASS",
+    "host": "PASS"
+  },
+  "unit": {
+    "passed": 70,
+    "total": 70
+  },
+  "focused": {
+    "passed": 100,
+    "total": 107,
+    "failed": 7,
+    "allFailuresReproducedAtApprovedBase": true
+  },
+  "baselineDefects": {
+    "passed": 17,
+    "total": 24,
+    "failed": 7
+  },
+  "modulePathRegression": {
+    "passed": 31,
+    "total": 31
+  },
+  "d01": {
+    "passed": 2,
+    "total": 2
+  },
+  "electronHost": {
+    "passed": 3,
+    "total": 3,
+    "viewports": [
+      "900x680",
+      "1280x800"
+    ],
+    "sandbox": true,
+    "productionPreload": true,
+    "fullProductionMain": "NOT RUN",
+    "nativeConfirmation": "NOT RUN - injected decision port"
+  },
+  "actualAiApiRequests": 0,
+  "hostSyntheticProviderRequests": 11,
+  "unitSyntheticProviderRequests": 6,
+  "externalProductPrograms": 0,
+  "imageOrAttachmentSafety": "HOLD - inputs blocked",
+  "arbitraryFreeText": "HOLD - unsupported outside bounded projection",
+  "sudariFourAiSkills": "HOLD - not present at Base; not imported",
+  "windowsReleasePackaging": "NOT RUN",
+  "realCredentialsQualityCost": "NOT RUN",
+  "overallTask": "PARTIAL - remote preservation HOLD due independent concurrent commits",
+  "remotePreservation": {
+    "status": "HOLD",
+    "observedRemoteHead": "9a5027530c191efee0bbee1afb56de3a08e6202d",
+    "remoteProductSource": "d8528c979f44d3af8cd3b29735a861ac8ff15dd8",
+    "fastForwardPossible": false,
+    "pushAttempted": false,
+    "mergeResetForcePushOrAlternativeRemoteBranch": false
+  }
+}
