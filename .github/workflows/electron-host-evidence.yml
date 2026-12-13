@@ -22,11 +22,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cmd /d /c "gh api /repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16664077571/zip > evidence.zip"
+          cmd /d /c "gh api /repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16664964810/zip > evidence.zip"
           if($LASTEXITCODE){throw 'Evidence download'}
-          if((Get-FileHash evidence.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'a9c4f94a681a5cde63b14d33dc437740222deb5e9a32f06d47ff381e190ca30a'){throw 'Evidence digest'}
+          if((Get-FileHash evidence.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'fb955570cb37a0a4efac95ec79d6cf6115c874bd44b469e142c72f3a8108c0fc'){throw 'Evidence digest'}
           Expand-Archive evidence.zip artifacts/electron-host -ErrorAction Stop
-      - name: Inspect only safe trace method metadata
+      - name: Inspect native probe trace metadata
         shell: pwsh
         run: |
           $rows=@()
@@ -36,12 +36,13 @@ jobs:
             $calls=@()
             foreach($part in Get-ChildItem $out -Filter '*.trace'){
               foreach($line in Get-Content $part.FullName){
-                try{$item=$line|ConvertFrom-Json;if($item.type -in @('before','after')){$calls+=[pscustomobject]@{type=$item.type;callId=$item.callId;method=$item.method;apiName=$item.apiName;class=$item.class}}}catch{}
+                try{$item=$line|ConvertFrom-Json;if($item.type -in @('before','after')){$calls+=[pscustomobject]@{type=$item.type;callId=$item.callId;method=$item.method;title=$item.title;stack=$item.stack}}}catch{}
               }
             }
-            $rows+=[pscustomobject]@{case=$trace.Directory.Name;last=@($calls|Select-Object -Last 18)}
+            $rows+=[pscustomobject]@{case=$trace.Directory.Name;last=@($calls|Select-Object -Last 35)}
           }
-          $rows|ConvertTo-Json -Depth 6|Set-Content artifacts/electron-host/C01-TRACE-SUMMARY.json
+          $rows|ConvertTo-Json -Depth 10|Set-Content artifacts/electron-host/C01-TRACE-SUMMARY.json
+          foreach($context in Get-ChildItem artifacts/electron-host/traces -Filter error-context.md -Recurse){Copy-Item $context.FullName artifacts/electron-host/C01-NATIVE-ERROR-CONTEXT.txt}
           Get-Content artifacts/electron-host/C01-TRACE-SUMMARY.json
       - name: Preserve PNG and safe JSON only with branch lease
         env:
