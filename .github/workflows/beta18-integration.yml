@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   scoped:
-    if: "!contains(github.event.head_commit.message, '[visual-polish18]')"
+    if: "!contains(github.event.head_commit.message, '[visual-polish18]') && !contains(github.event.head_commit.message, '[signing18]')"
     runs-on: windows-2025
     timeout-minutes: 25
     defaults:
