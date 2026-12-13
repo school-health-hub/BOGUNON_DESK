@@ -389,7 +389,7 @@ test('C01 native development Host quit after all Renderer approvals',async()=>{
 
 test('C01 persistent purchase close consent releases only acknowledged session and reopening protects it',async()=>{
  const h=await launch();try{
-  await c01Primary(h);await go(h.page,'purchase');await h.page.getByRole('button',{name:'품목 추가',exact:true}).click();
+  await c01Primary(h);await h.app.evaluate(()=>globalThis.__DESK_QA__.requestToolClose(globalThis.__DESK_QA__.snapshot().primaryId));await expect(h.page.locator('[data-host-module]')).toHaveAttribute('data-host-module','home');await go(h.page,'purchase');await h.page.getByRole('button',{name:'품목 추가',exact:true}).click();
   expect(await c01Acquire(h)).toBe(false);
   await h.app.evaluate(()=>globalThis.__DESK_QA__.requestToolClose(globalThis.__DESK_QA__.snapshot().primaryId));
   await h.page.getByRole('dialog').last().getByRole('button',{name:'취소',exact:true}).click();
