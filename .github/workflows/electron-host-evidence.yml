@@ -22,10 +22,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cmd /d /c "gh api /repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16661038171/zip > evidence.zip"
+          cmd /d /c "gh api /repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16664077571/zip > evidence.zip"
           if($LASTEXITCODE){throw 'Evidence download'}
-          if((Get-FileHash evidence.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '26c6543a1c0a3ef95afc85eb2b81f7d1fcb7612af2202ba5259e6ccc267a7414'){throw 'Evidence digest'}
+          if((Get-FileHash evidence.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'a9c4f94a681a5cde63b14d33dc437740222deb5e9a32f06d47ff381e190ca30a'){throw 'Evidence digest'}
           Expand-Archive evidence.zip artifacts/electron-host -ErrorAction Stop
+      - name: Inspect only safe trace method metadata
+        shell: pwsh
+        run: |
+          $rows=@()
+          foreach($trace in Get-ChildItem artifacts/electron-host/traces -Filter trace.zip -Recurse){
+            $out=Join-Path $env:RUNNER_TEMP ('c01-trace-'+[guid]::NewGuid())
+            Expand-Archive $trace.FullName $out
+            $calls=@()
+            foreach($part in Get-ChildItem $out -Filter '*.trace'){
+              foreach($line in Get-Content $part.FullName){
+                try{$item=$line|ConvertFrom-Json;if($item.type -in @('before','after')){$calls+=[pscustomobject]@{type=$item.type;callId=$item.callId;method=$item.method;apiName=$item.apiName;class=$item.class}}}catch{}
+              }
+            }
+            $rows+=[pscustomobject]@{case=$trace.Directory.Name;last=@($calls|Select-Object -Last 18)}
+          }
+          $rows|ConvertTo-Json -Depth 6|Set-Content artifacts/electron-host/C01-TRACE-SUMMARY.json
+          Get-Content artifacts/electron-host/C01-TRACE-SUMMARY.json
       - name: Preserve PNG and safe JSON only with branch lease
         env:
           GH_TOKEN: ${{ github.token }}
