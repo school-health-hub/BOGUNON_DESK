@@ -1,3 +1,4 @@
+import {aiFailureStage} from '../ai-failure.js';
 import type {ImageAiConnection} from '../purchase-ai-protocol.js';
 import {randomUUID} from 'node:crypto';
 import {generateApiImages} from './ai-image-network.js';
@@ -18,10 +19,10 @@ import {assertSender} from './policy.js';
 const INPUT_ERROR='AI 요청 내용을 확인해 주세요.';
 const keys=(value:unknown,expected:string[]):value is Record<string,unknown>=>!!value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).sort().join(',')===expected.sort().join(',');
 export function validateAiConnect(value:unknown):AiConnect{
- if(!keys(value,['provider','remember'])||(value.provider!=='openai'&&value.provider!=='gemini')||typeof value.remember!=='boolean')throw new AiError(INPUT_ERROR);return {provider:value.provider as AiConnect['provider'],remember:value.remember};
+ if(!keys(value,['provider','remember'])||(value.provider!=='openai'&&value.provider!=='gemini')||typeof value.remember!=='boolean')throw new AiError(INPUT_ERROR,'INVALID_REQUEST');return {provider:value.provider as AiConnect['provider'],remember:value.remember};
 }
 export function validateAiRequest(value:unknown):AiRequest{
- if(!keys(value,['tool','prompt'])||!(['official-document','newsletter','finder'] as unknown[]).includes(value.tool)||typeof value.prompt!=='string'||!value.prompt.trim()||value.prompt.length>60000||Buffer.byteLength(value.prompt)>65536||value.prompt.includes('\0'))throw new AiError(INPUT_ERROR);
+ if(!keys(value,['tool','prompt'])||!(['official-document','newsletter','finder'] as unknown[]).includes(value.tool)||typeof value.prompt!=='string'||!value.prompt.trim()||value.prompt.length>60000||Buffer.byteLength(value.prompt)>65536||value.prompt.includes('\0'))throw new AiError(INPUT_ERROR,'INVALID_REQUEST');
  if(!inspectOfficialDocumentPrivacy(value.prompt).isSafe)throw new AiError('개인정보 가능 항목이 있습니다. 제거한 뒤 다시 확인해 주세요.');return {tool:value.tool as AiRequest['tool'],prompt:value.prompt};
 }
 type Dependencies={chatGptSupported?:boolean;vault:AiVault;fetch:AiFetch;readClipboard:()=>Promise<string>;clearClipboard:(expected:string)=>Promise<void>;reviewKey:(input:AiConnect)=>Promise<boolean>;reviewSend:(request:AiRequest,connection:Readonly<{provider:string;model:string}>)=>Promise<boolean>;reviewNewsletter?:(manifest:NewsletterAiPreparedConsent)=>Promise<NewsletterAiConsentReview>;nextNewsletterRequestId?:()=>string;now?:()=>Date;timeoutMs?:number};
@@ -56,7 +57,7 @@ export class AiService{
   }
  }
  private async run<T>(work:(signal:AbortSignal,epoch:number,network:<R>(work:()=>Promise<R>)=>Promise<R>)=>Promise<T>):Promise<T>{
-  if(this.controller)throw new AiError('다른 AI 요청이 진행 중입니다. 완료하거나 취소해 주세요.');
+  if(this.controller)throw new AiError('다른 AI 요청이 진행 중입니다. 완료하거나 취소해 주세요.','BUSY');
   const controller=new AbortController(),epoch=++this.epoch;this.controller=controller;
   const network=async<R>(work:()=>Promise<R>):Promise<R>=>{const timer=setTimeout(()=>controller.abort(new AiError(AI_ERROR.timeout)),this.deps.timeoutMs??20000);try{return await work();}finally{clearTimeout(timer);}};
   try{const result=await work(controller.signal,epoch,network);this.check(controller.signal,epoch);return result;}
@@ -85,20 +86,20 @@ export class AiService{
   return {...await this.status(),busy:false};
  });}
  selectModel(value:unknown){
-  if(!keys(value,['model'])||typeof value.model!=='string')throw new AiError(INPUT_ERROR);const model=value.model;
+  if(!keys(value,['model'])||typeof value.model!=='string')throw new AiError(INPUT_ERROR,'INVALID_REQUEST');const model=value.model;
   return this.run(async(signal,epoch)=>{if(!this.connection||!this.models.some(m=>m.id===model))throw new AiError('계정에서 조회한 모델을 선택해 주세요.');
    const selection=this.newsletterSelection;const next=selection?this.selectedCredential(this.connection.provider,this.connection.key,model,selection):{...this.connection,model};if(this.remembered)await this.credentialWork(async()=>{this.check(signal,epoch);await this.deps.vault.write(next);});this.check(signal,epoch);this.connection=next;return {...await this.status(),busy:false};});
  }
  selectNewsletterModel(value:unknown){
-  if(!keys(value,['kind','model'])||(value.kind!=='text'&&value.kind!=='image')||typeof value.model!=='string')throw new AiError(INPUT_ERROR);
+  if(!keys(value,['kind','model'])||(value.kind!=='text'&&value.kind!=='image')||typeof value.model!=='string')throw new AiError(INPUT_ERROR,'INVALID_REQUEST');
   const kind:NewsletterCapabilityKind=value.kind;const model=value.model;
-  return this.run(async(signal,epoch)=>{if(!this.connection||!this.newsletterSelection)throw new AiError('AI 서비스가 연결되지 않았습니다.');
+  return this.run(async(signal,epoch)=>{if(!this.connection||!this.newsletterSelection)throw new AiError('AI 서비스가 연결되지 않았습니다.','NOT_CONFIGURED');
    let selection:NewsletterCapabilitySelection;try{selection=selectNewsletterCapabilityModel(this.newsletterSelection,kind,model);}catch(error){if(error instanceof Error)throw new AiError('선택한 모델은 이 기능을 지원하지 않습니다.');throw error;}
    const next=this.selectedCredential(this.connection.provider,this.connection.key,this.connection.model,selection);if(this.remembered)await this.credentialWork(async()=>{this.check(signal,epoch);await this.deps.vault.write(next);});this.check(signal,epoch);this.connection=next;this.newsletterSelection=selection;return {...await this.status(),busy:false};});
  }
  generate(value:unknown){const request=validateAiRequest(value);
   return this.run(async(signal,epoch,network)=>{
-   const connection=this.connection;if(!connection)throw new AiError('AI 서비스가 연결되지 않았습니다.');
+   const connection=this.connection;if(!connection)throw new AiError('AI 서비스가 연결되지 않았습니다.','NOT_CONFIGURED');
    if(!await this.deps.reviewSend(request,{provider:connection.provider,model:connection.model}))return null;
    this.check(signal,epoch);
    const text=await network(()=>generateAiText(this.deps.fetch,connection.provider,connection.key,connection.model,request.prompt,signal));this.check(signal,epoch);
@@ -158,9 +159,10 @@ export class AiService{
 }
 export function createAiHandlers(contents:{mainFrame:unknown;getURL():string},url:string,service:AiService){
  const wrap=<T>(count:number,fn:(input:unknown)=>Promise<T>|T)=>async(event:{sender:unknown;senderFrame:unknown},...args:unknown[]):Promise<IpcResult<T>>=>{
-  try{assertSender(event,contents,url);}catch{return {ok:false,error:{code:'FORBIDDEN',message:'AI 요청을 허용하지 않습니다.',retryable:false}};}
-  if(args.length!==count)return {ok:false,error:{code:'INVALID_INPUT',message:INPUT_ERROR,retryable:false}};
-  try{return {ok:true,data:await fn(args[0])};}catch(error){return {ok:false,error:{code:'INTERNAL_ERROR',message:error instanceof AiError?error.message:'AI 연결을 완료하지 못했습니다. 인증정보·원고는 로그에 기록하지 않습니다.',retryable:true}};}
+  const requestId=randomUUID();
+  try{assertSender(event,contents,url);}catch{return {ok:false,error:{code:'FORBIDDEN',message:'AI 요청을 허용하지 않습니다.',retryable:false,diagnostic:{code:'AUTH',stage:'authorization',requestId}}};}
+  if(args.length!==count)return {ok:false,error:{code:'INVALID_INPUT',message:INPUT_ERROR,retryable:false,diagnostic:{code:'INVALID_REQUEST',stage:'request',requestId}}};
+  try{return {ok:true,data:await fn(args[0])};}catch(error){return {ok:false,error:{code:'INTERNAL_ERROR',message:error instanceof AiError?error.message:'AI 연결을 완료하지 못했습니다. 인증정보·원고는 로그에 기록하지 않습니다.',retryable:true,diagnostic:{code:error instanceof AiError?error.failureCode:'UNKNOWN',stage:aiFailureStage(error instanceof AiError?error.failureCode:'UNKNOWN'),requestId}}};}
  };
  return {status:wrap(0,()=>service.status()),connectFromClipboard:wrap(1,input=>service.connectFromClipboard(input)),restore:wrap(0,()=>service.restore()),selectModel:wrap(1,input=>service.selectModel(input)),generate:wrap(1,input=>service.generate(input)),cancel:wrap(0,()=>service.cancel()),disconnect:wrap(0,()=>service.disconnect())};
 }

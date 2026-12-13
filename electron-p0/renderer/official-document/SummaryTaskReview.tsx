@@ -1,3 +1,4 @@
+import {localAiFailure,type AiFailureDiagnostic} from '../../ai-failure';
 import {makeTaskLink} from '../../task-links';
 import {useUpdateWorkGuard} from '../../../src/components/workspace/UpdateWorkGuard';
 import {useWorkConfirmation} from '../WorkConfirmation';
@@ -6,6 +7,7 @@ import {useLocalWorkspace} from '../local-tasks/LocalWorkspaceProvider';
 import {reviewedSummaryTask,sameSummaryTask,duplicateSummaryTask,type SummaryTaskCandidate} from './summaryTasks';
 export function SummaryTaskReview({initial,onClose,onBusyChange}:{initial:readonly SummaryTaskCandidate[];onClose:()=>void;onBusyChange:(busy:boolean)=>void}){
  const confirmWork=useWorkConfirmation();
+ const [failure,setFailure]=useState<AiFailureDiagnostic|null>(null);
  const data=useLocalWorkspace(),[rows,setRows]=useState(initial),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),locked=useRef(false),live=useRef(true);
  useEffect(()=>{live.current=true;return()=>{live.current=false;onBusyChange(false);};},[onBusyChange]);
  const latest=useRef(data);latest.current=data;
@@ -16,6 +18,7 @@ export function SummaryTaskReview({initial,onClose,onBusyChange}:{initial:readon
   if(locked.current||data.busy||data.recovered||!data.document)return;
   const selected=rows.filter(row=>row.selected);if(!selected.length){setNotice('검토한 업무를 개별 선택해 주세요.');return;}
   let tasks;try{tasks=selected.map(reviewedSummaryTask);}catch{setNotice('제목·날짜·마감·분류를 확인해 주세요. 기존 업무는 변경하지 않았습니다.');return;}
+  setFailure(null);let localSaved=false;
   locked.current=true;setBusy(true);onBusyChange(true);
   try{
    if(!(await confirmWork({title:"업무 후보 등록",message:`검토한 ${tasks.length}개 업무를 이 PC의 로컬 업무로 등록할까요? 설정에서 승인한 기본 Calendar가 있으면 제목·날짜·제출 정보를 해당 대상에만 보냅니다. 원문 이미지와 전체 OCR은 보내지 않습니다.`,action:"등록"})))return;
@@ -28,9 +31,10 @@ export function SummaryTaskReview({initial,onClose,onBusyChange}:{initial:readon
    tasks=tasks.map(task=>current.document!.taskCalendar?{...task,calendarLink:makeTaskLink(task,current.document!.taskCalendar)}:task);
    for(const task of tasks){const existing=next.find(t=>t.id===task.id);if(existing){if(!sameSummaryTask(existing,task))throw Error('이미 등록한 업무는 업무 관리에서 수정해 주세요. 기존 업무를 덮어쓰지 않습니다.');}else next.push(task);}
    if(next.length!==current.document.tasks.length&&!await current.commit(next,'official-summary-tasks'))throw Error('저장하지 못했습니다. 검토 내용과 기존 업무를 유지합니다. 다시 불러온 뒤 재시도해 주세요.');
+   localSaved=true;
    const sync=await latest.current.syncCalendars?.(tasks.map(t=>t.id))??{linked:0,failed:0};
    if(live.current)setNotice(sync.failed?'업무가 등록되었습니다. Calendar 연동은 완료되지 않았습니다. 할 일 관리에서 연동만 다시 시도할 수 있습니다.':'선택한 업무가 등록되었습니다. 달력과 오늘의 보건업무에 반영했습니다.');
-  }catch{if(live.current)setNotice('저장하지 못했거나 기존 업무와 충돌했습니다. 중복 후보도 확인해 주세요. 기존 자료와 검토 내용을 유지합니다. 다시 불러온 뒤 확인해 주세요.');}
+  }catch{if(live.current){setFailure(localAiFailure('TASK_REGISTRATION').diagnostic);setNotice(localSaved?'업무는 등록되었습니다. Calendar 연동을 확인하지 못했습니다. 할 일 관리에서 연동만 다시 확인해 주세요.':'업무를 등록하지 못했거나 기존 업무와 충돌했습니다. 중복 후보와 저장 상태를 확인해 주세요. 기존 자료와 검토 내용을 유지합니다.');}}
   finally{locked.current=false;if(live.current){setBusy(false);onBusyChange(false);}}
  };
  return <section aria-label="요약 업무 검토" className="od-task-review"><h3>3. 업무 등록</h3>
@@ -54,6 +58,6 @@ export function SummaryTaskReview({initial,onClose,onBusyChange}:{initial:readon
    </details>
   </fieldset>;})}
   {data.error&&<p role="alert">로컬 업무를 저장·불러오지 못했습니다. 기존 자료를 유지합니다.</p>}{data.recovered&&<p role="alert">백업 읽기 전용 상태에서는 등록할 수 없습니다.</p>}
-  <p role="status">{notice}</p><div className="od-ai-actions od-task-register"><strong aria-live="polite">{rows.filter(row=>row.selected).length}건 선택</strong><button disabled={busy||data.pendingTaskId!==null} onClick={()=>void data.refresh()}>업무 다시 불러오기</button><button disabled={busy||data.busy||data.recovered||!data.document} onClick={()=>void save()}>선택한 업무 등록</button><button disabled={busy} onClick={onClose}>업무 전달 닫기</button></div>
+  <p role="status" data-task-error-code={failure?.code}>{notice}</p>{failure&&<details><summary>등록 오류 확인 정보</summary><p>오류 코드: {failure.code} · 실패 단계: {failure.stage} · 요청 ID: {failure.requestId}</p></details>}<div className="od-ai-actions od-task-register"><strong aria-live="polite">{rows.filter(row=>row.selected).length}건 선택</strong><button disabled={busy||data.pendingTaskId!==null} onClick={()=>void data.refresh()}>업무 다시 불러오기</button><button disabled={busy||data.busy||data.recovered||!data.document} onClick={()=>void save()}>선택한 업무 등록</button><button disabled={busy} onClick={onClose}>업무 전달 닫기</button></div>
  </section>;
 }

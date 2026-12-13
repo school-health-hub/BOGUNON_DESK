@@ -1,10 +1,16 @@
+import type {AiFailureCode} from '../ai-failure.js';
 import type {AiModel,AiProvider} from '../protocol.js';
 import {getNewsletterModelCapability} from './newsletter-ai-capabilities.js';
 // Source: src-tauri/src/{ai.rs,ai_generation.rs}@26fcb929efcdcc5176812372ecf179430a901b15.
 // Preserve provider endpoints, Responses/generateContent envelopes and normalized errors.
 // Models are discovered for the user's API account instead of trusting legacy static IDs.
 export const AI_ERROR={auth:'API Key를 확인해 주세요.',limit:'요청 한도를 확인해 주세요.',timeout:'AI 연결 확인 시간이 초과되었습니다.',connection:'AI 서비스에 연결하지 못했습니다.',cancelled:'AI 요청을 취소했습니다.',invalid:'AI 응답을 확인할 수 없습니다.'} as const;
-export class AiError extends Error{}
+export class AiError extends Error{
+ readonly failureCode:AiFailureCode;
+ constructor(message:string,code?:AiFailureCode){
+  super(message);this.failureCode=code??(message===AI_ERROR.auth?'AUTH':message===AI_ERROR.limit?'LIMIT':message===AI_ERROR.timeout?'TIMEOUT':message===AI_ERROR.connection?'NETWORK':message===AI_ERROR.cancelled?'CANCELLED':message===AI_ERROR.invalid?'RESPONSE_FORMAT':'UNKNOWN');
+ }
+}
 export type AiFetch=(url:string,init:RequestInit)=>Promise<Response>;
 const MAX_RESPONSE=1024*1024;
 export const validModel=(value:unknown):value is string=>typeof value==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(value);
@@ -32,7 +38,7 @@ export async function aiJson(fetcher:AiFetch,url:string,provider:AiProvider,key:
   const reader=response.body.getReader();const chunks:Uint8Array[]=[];let size=0;
   try{while(true){const chunk=await reader.read();if(signal.aborted)throw new AiError(AI_ERROR.cancelled);if(chunk.done)break;size+=chunk.value.byteLength;if(size>MAX_RESPONSE)throw new AiError(AI_ERROR.invalid);chunks.push(chunk.value);}}
   finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
-  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)));
+  try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)));}catch{throw new AiError(AI_ERROR.invalid);}
  }catch(error){if(error instanceof AiError)throw error;throw new AiError(signal.aborted?AI_ERROR.cancelled:AI_ERROR.connection);}
  finally{if(response?.body&&!response.body.locked)await response.body.cancel().catch(()=>{});}
 }

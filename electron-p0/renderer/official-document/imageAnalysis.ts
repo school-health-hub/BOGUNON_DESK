@@ -1,3 +1,4 @@
+import {localAiFailure} from '../../ai-failure';
 import {parseExplicitOfficialDocumentDate} from '../../../src/official-document/summaryToQuickAddDraft';
 import type {SummaryTaskCandidate} from './summaryTasks';
 export type ImageTask={title:string;deadline:string;evidence:string;destination:string;method:string;uncertain:string;scheduled?:string;materials?:string;content?:string;urgent?:string};
@@ -6,13 +7,14 @@ export const officialImagePrompt=(text:string)=>`공문 OCR 텍스트를 분석�
 const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const shape=(v:unknown,fields:string[])=>record(v)&&Object.keys(v).sort().join(',')===fields.sort().join(',');
 export function parseOfficialImageAnalysis(raw:string,source:string):OfficialImageAnalysis{
- if(raw.length>60000)throw Error('분석 결과가 너무 큽니다.');
- const v:unknown=JSON.parse(raw);
+ if(raw.length>60000)throw localAiFailure('RESPONSE_FORMAT');
+ let v:unknown;try{v=JSON.parse(raw);}catch{throw localAiFailure('RESPONSE_FORMAT');}
  const fields=['title','issuer','target','summary','checks'];
- if(!shape(v,[...fields,'tasks']))throw Error('분석 결과 형식을 확인해 주세요.');
+ if(!shape(v,[...fields,'tasks']))throw localAiFailure('RESPONSE_FORMAT');
  const r=v as Record<string,unknown>;
- if(fields.some(k=>typeof r[k]!=='string'||(r[k] as string).length>4000)||!Array.isArray(r.tasks)||r.tasks.length>10)throw Error('분석 결과가 제한을 초과했습니다.');
- for(const t of r.tasks){if(!(record(t)&&shape(Object.fromEntries(Object.entries(t).filter(([k])=>!['scheduled','materials','content','urgent'].includes(k))),['title','deadline','evidence','destination','method','uncertain']))||Object.values(t).some(s=>typeof s!=='string'||s.length>2000)||typeof t.title!=='string'||typeof t.evidence!=='string'||!t.title.trim()||t.title.length>120||!t.evidence.trim()||!source.includes(t.evidence))throw Error('업무 원문 근거를 확인하지 못했습니다. 기존 입력을 유지합니다.');
+ if(fields.some(k=>typeof r[k]!=='string'||(r[k] as string).length>4000)||!Array.isArray(r.tasks)||r.tasks.length>10)throw localAiFailure('RESPONSE_FORMAT');
+ for(const t of r.tasks){if(!(record(t)&&shape(Object.fromEntries(Object.entries(t).filter(([k])=>!['scheduled','materials','content','urgent'].includes(k))),['title','deadline','evidence','destination','method','uncertain']))||Object.values(t).some(s=>typeof s!=='string'||s.length>2000)||typeof t.title!=='string'||typeof t.evidence!=='string'||!t.title.trim()||t.title.length>120||!t.evidence.trim())throw localAiFailure('RESPONSE_FORMAT');
+  if(!source.includes(t.evidence))throw localAiFailure('EVIDENCE_MISMATCH');
   if(typeof t.deadline==='string'&&t.deadline&&!t.evidence.includes(t.deadline))t.uncertain=[t.uncertain,'기한과 인용 근거를 직접 대조하세요.'].filter(Boolean).join(' ');
  }
  for(const k of ['title','issuer','target']){const value=r[k] as string;if(value&&!source.includes(value)){r[k]='';r.checks=[r.checks,'원문에서 '+k+' 확인 필요'].filter(Boolean).join(' · ');}}

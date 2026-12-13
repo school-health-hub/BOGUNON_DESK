@@ -11,7 +11,7 @@ async function launch(root=join(base,'profiles',randomUUID())){
  for(const d of ['home','app-data','local','temp'])await mkdir(join(root,d),{recursive:true});
  await mkdir(evidence,{recursive:true});
  const env={};for(const k of ['SystemRoot','WINDIR','PATH','Path'])if(process.env[k])env[k]=process.env[k];
- Object.assign(env,{DESK_QA_HOST:'1',DESK_QA_ROOT:root,DESK_QA_RUNTIME:process.env.DESK_QA_RUNTIME,DESK_QA_RESOURCES:process.env.DESK_QA_RESOURCES,DESK_QA_RENDERER:process.env.DESK_QA_RENDERER,RUNNER_TEMP:process.env.RUNNER_TEMP,USERPROFILE:join(root,'home'),HOME:join(root,'home'),APPDATA:join(root,'app-data'),LOCALAPPDATA:join(root,'local'),TEMP:join(root,'temp'),TMP:join(root,'temp')});
+ Object.assign(env,{DESK_QA_SOURCE:process.env.DESK_QA_SOURCE,DESK_QA_HOST:'1',DESK_QA_ROOT:root,DESK_QA_RUNTIME:process.env.DESK_QA_RUNTIME,DESK_QA_RESOURCES:process.env.DESK_QA_RESOURCES,DESK_QA_RENDERER:process.env.DESK_QA_RENDERER,RUNNER_TEMP:process.env.RUNNER_TEMP,USERPROFILE:join(root,'home'),HOME:join(root,'home'),APPDATA:join(root,'app-data'),LOCALAPPDATA:join(root,'local'),TEMP:join(root,'temp'),TMP:join(root,'temp')});
  const app=await electron.launch({args:[resolve('scripts/qa/electron-host/main.mjs')],env,chromiumSandbox:true,timeout:60000});
  const page=await app.firstWindow();const errors=[];page.on('pageerror',e=>{if(errors.length<30)errors.push(e.message);});page.on('console',e=>{if(e.type()==='error'&&errors.length<30)errors.push(e.text().slice(0,2000));});
  const originalClose=app.close.bind(app);const tag=createHash('sha256').update(test.info().title+root).digest('hex').slice(0,10);
@@ -140,7 +140,7 @@ test('Official AI real IPC errors are separated from synthetic provider and inpu
   await page.getByRole('button',{name:'전송 전 내용 검토',exact:true}).click();
   expect((await snapshot(app)).calls.filter(c=>c.channel==='SYNTHETIC_PROVIDER').length).toBe(before);
   await page.getByRole('button',{name:'확인 후 전송',exact:true}).click();
-  await expect(page.locator('.od-ai-workflow').getByRole('status')).toContainText('AI 요청을 완료하지 못했습니다.');
+  await expect(page.locator('.od-ai-workflow [data-ai-error-code]')).toHaveAttribute('data-ai-error-code','LIMIT');
   await expect(page.getByLabel('받은 공문 원문',{exact:true})).toHaveValue('합성 업무 안내입니다. 2026년 12월 18일까지 합성 자료를 제출해 주세요.');
   await app.evaluate(()=>globalThis.__DESK_QA__.requestQuit());await expect.poll(()=>app.evaluate(()=>globalThis.__DESK_QA__.control.quitReply?.approved)).toBe(false);
   await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(900,680));  await shot(page,'05-official-ai');
@@ -220,7 +220,7 @@ test('Official image actual IPC preview/redaction and synthetic OCR exposes resp
   await h.page.getByRole('button',{name:'전송 전 내용 검토',exact:true}).click();
   expect((await snapshot(h.app)).calls.filter(c=>c.channel==='SYNTHETIC_PROVIDER').length).toBe(before);
   await h.page.getByRole('button',{name:'확인 후 전송',exact:true}).click();
-  await expect(h.page.locator('.od-ai-workflow').getByRole('status')).toContainText('AI 요청을 완료하지 못했습니다.');
+  await expect(h.page.locator('.od-ai-workflow [data-ai-error-code]')).toHaveAttribute('data-ai-error-code','RESPONSE_FORMAT');
   const calls=(await snapshot(h.app)).calls;
   expect(calls.some(c=>c.channel==='p2:ai:generate'&&c.ok===true)).toBe(true);
   await h.app.evaluate(()=>globalThis.__DESK_QA__.requestQuit());await expect.poll(()=>h.app.evaluate(()=>globalThis.__DESK_QA__.control.quitReply?.approved)).toBe(false);
@@ -242,5 +242,111 @@ test('Widget actual product CSS and task projection after UI save',async()=>{
   expect(geometry.completionCircle).toBe(true);
   await writeFile(join(evidence,'WIDGET-HOST-SCOPE.json'),JSON.stringify({initialWindow:(await snapshot(h.app)).window,actualComponents:true,actualPaletteStyles:true,profile:'synthetic tasks',nativeDesktop:false,freeMoveResize:'NOT RUN',geometry},null,2));
   await h.app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(900,680));await shot(h.page,'08-widgets-900');
+ }finally{await h.app.close();}
+});
+
+const quitApproved=async h=>{await h.app.evaluate(()=>globalThis.__DESK_QA__.requestQuit());return h.app.evaluate(()=>globalThis.__DESK_QA__.control.quitReply?.approved);};
+const expectQuit=async(h,value)=>{await h.app.evaluate(()=>globalThis.__DESK_QA__.requestQuit());await expect.poll(()=>h.app.evaluate(()=>globalThis.__DESK_QA__.control.quitReply?.approved)).toBe(value);};
+test('D01 clean/save/edit/cancel and confirmed discard use real product guard',async()=>{
+ const h=await launch();try{
+  expect((await snapshot(h.app)).moduleSource).toBe(process.env.GITHUB_SHA);
+  await go(h.page,'tasks');const title=h.page.getByLabel('로컬 업무 제목',{exact:true});await expect(title).toBeEnabled();
+  await expectQuit(h,true);
+  await title.fill('합성 보호 업무');await expectQuit(h,false);
+  await h.page.getByRole('button',{name:'할 일 저장',exact:true}).click();
+  await expect(h.page.getByText('할 일을 저장했습니다. 위젯에도 반영됩니다.',{exact:true})).toBeVisible();await expectQuit(h,true);
+  await h.page.getByRole('button',{name:'합성 보호 업무 수정',exact:true}).click();await title.fill('합성 미저장 수정');await expectQuit(h,false);
+  await h.page.getByRole('button',{name:'입력 취소',exact:true}).click();
+  await h.page.getByRole('dialog').last().getByRole('button',{name:'취소',exact:true}).click();
+  await expect(title).toHaveValue('합성 미저장 수정');await expectQuit(h,false);await shot(h.page,'D01-cancel-preserves-input');
+  await h.page.getByRole('button',{name:'입력 취소',exact:true}).click();await h.page.getByRole('button',{name:'입력 버리기',exact:true}).click();
+  await expect(title).toHaveValue('합성 보호 업무');await expectQuit(h,true);
+  const state=await h.page.evaluate(()=>window.electronWork.tasks.load());expect(state.data.document.tasks).toHaveLength(1);expect(state.data.document.tasks[0].title).toBe('합성 보호 업무');
+ }finally{await h.app.close();}
+});
+test('D01 storage failure preserves input and stored task; successful retry releases guard',async()=>{
+ const h=await launch();try{
+  await go(h.page,'tasks');const title=h.page.getByLabel('로컬 업무 제목',{exact:true});
+  await title.fill('합성 저장 전');await h.page.getByRole('button',{name:'할 일 저장',exact:true}).click();
+  await expect(h.page.getByText('할 일을 저장했습니다. 위젯에도 반영됩니다.',{exact:true})).toBeVisible();
+  const before=await h.page.evaluate(()=>window.electronWork.tasks.load());
+  await title.fill('합성 저장 실패 입력');await ctl(h.app,{taskSaveFail:true});
+  await h.page.getByRole('button',{name:'할 일 저장',exact:true}).click();
+  await expect(h.page.getByText('저장하지 못했습니다. 입력을 유지합니다.',{exact:true})).toBeVisible();await expect(title).toHaveValue('합성 저장 실패 입력');await expectQuit(h,false);
+  expect(await h.page.evaluate(()=>window.electronWork.tasks.load())).toEqual(before);await shot(h.page,'D01-storage-failure');
+  await ctl(h.app,{taskSaveFail:false});await h.page.getByRole('button',{name:'할 일 저장',exact:true}).click();
+  await expect(h.page.getByText('할 일을 저장했습니다. 위젯에도 반영됩니다.',{exact:true})).toBeVisible();await expectQuit(h,true);
+ }finally{await h.app.close();}
+});
+test('D01 active storage write cannot approve quit before result',async()=>{
+ const h=await launch();try{
+  await go(h.page,'tasks');await h.page.getByLabel('로컬 업무 제목',{exact:true}).fill('합성 저장 진행 업무');await ctl(h.app,{taskSaveHold:true});
+  await h.page.getByRole('button',{name:'할 일 저장',exact:true}).click();
+  await expect.poll(()=>h.app.evaluate(()=>typeof globalThis.__DESK_QA__.control.releaseTaskSave)).toBe('function');await expectQuit(h,false);
+  await h.app.evaluate(()=>{globalThis.__DESK_QA__.control.taskSaveHold=false;globalThis.__DESK_QA__.control.releaseTaskSave();});
+  await expect(h.page.getByText('할 일을 저장했습니다. 위젯에도 반영됩니다.',{exact:true})).toBeVisible();await expectQuit(h,true);
+ }finally{await h.app.close();}
+});
+test('D02 current Main/Preload classifies missing setup/auth/limit/network/timeout/format without content',async()=>{
+ const h=await launch();try{
+  const prompt='SYNTHETIC_PROMPT_NOT_FOR_LOG';
+  const missing=await h.page.evaluate(prompt=>window.electronWork.ai.generate({tool:'official-document',prompt}),prompt);
+  expect(missing).toMatchObject({ok:false,error:{diagnostic:{code:'NOT_CONFIGURED',stage:'configuration'}}});
+  expect(await h.page.evaluate(()=>window.electronWork.ai.connectFromClipboard({provider:'openai',remember:false}))).toMatchObject({ok:true});
+  const rows=[];
+  for(const [mode,code] of [['401','AUTH'],['429','LIMIT'],['network','NETWORK'],['delay','TIMEOUT'],['malformed','RESPONSE_FORMAT'],['raw-json','RESPONSE_FORMAT']]){
+   await ctl(h.app,{aiMode:mode});const r=await h.page.evaluate(prompt=>window.electronWork.ai.generate({tool:'official-document',prompt}),prompt);
+   expect(r).toMatchObject({ok:false,error:{diagnostic:{code,requestId:expect.stringMatching(/^[0-9a-f-]{36}$/)}}});
+   expect(JSON.stringify(r)).not.toContain(prompt);expect(JSON.stringify(r)).not.toContain('QA-SYNTHETIC-NOT-A-REAL-KEY');rows.push({mode,result:r});
+  }
+  expect(JSON.stringify((await snapshot(h.app)).calls)).not.toContain(prompt);
+  await writeFile(join(evidence,'D02-MAIN-CLASSIFICATION.json'),JSON.stringify({source:(await snapshot(h.app)).moduleSource,missing,rows},null,2));
+ }finally{await h.app.close();}
+});
+test('D02 UI uses actionable categories and retains original text with approval before each send',async()=>{
+ const h=await launch();try{
+  await h.page.evaluate(()=>window.electronWork.ai.connectFromClipboard({provider:'openai',remember:false}));
+  await h.page.getByRole('button',{name:'공문 핵심정리',exact:true}).click();
+  const original='합성 자료를 2026년 12월 18일까지 제출해 주세요.';await h.page.getByLabel('받은 공문 원문',{exact:true}).fill(original);
+  await h.page.getByRole('combobox',{name:'공문 AI 작업',exact:true}).selectOption('summary');await h.page.getByRole('combobox',{name:'분석할 문서',exact:true}).selectOption('source');await h.page.getByRole('combobox',{name:'공문 AI 연결',exact:true}).selectOption('api');await h.page.getByRole('button',{name:'연결 상태 확인',exact:true}).click();
+  for(const [mode,code] of [['401','AUTH'],['429','LIMIT'],['network','NETWORK'],['delay','TIMEOUT'],['malformed','RESPONSE_FORMAT']]){
+   await ctl(h.app,{aiMode:mode});const count=(await snapshot(h.app)).calls.filter(c=>c.channel==='SYNTHETIC_PROVIDER').length;
+   await h.page.getByRole('button',{name:'전송 전 내용 검토',exact:true}).click();
+   expect((await snapshot(h.app)).calls.filter(c=>c.channel==='SYNTHETIC_PROVIDER').length).toBe(count);
+   await h.page.getByRole('button',{name:'확인 후 전송',exact:true}).click();
+   await expect(h.page.locator('.od-ai-workflow [data-ai-error-code]')).toHaveAttribute('data-ai-error-code',code);
+   await expect(h.page.getByLabel('받은 공문 원문',{exact:true})).toHaveValue(original);
+   expect((await h.page.evaluate(()=>window.electronWork.tasks.load())).data.document.tasks).toHaveLength(0);
+   await shot(h.page,'D02-'+code);
+  }
+ }finally{await h.app.close();}
+});
+test('D02 image evidence/format failures preserve input; valid analysis registers once through existing Task store',async()=>{
+ const h=await launch();try{
+  const p=new PNG({width:512,height:256});p.data.fill(255);const path=join(h.root,'outputs','synthetic-official.png');await writeFile(path,PNG.sync.write(p));await ctl(h.app,{pick:path});
+  await h.page.evaluate(()=>window.electronWork.ai.connectFromClipboard({provider:'openai',remember:false}));
+  await h.page.getByRole('button',{name:'공문 핵심정리',exact:true}).click();await h.page.getByRole('button',{name:'공문 이미지 선택',exact:true}).click();await h.page.getByRole('button',{name:'가림 적용본 확인',exact:true}).click();
+  await h.page.getByRole('checkbox',{name:'가림 적용본과 순서를 확인했습니다',exact:true}).check();await h.page.getByRole('button',{name:'확인한 이미지 로컬 OCR',exact:true}).click();
+  await expect(h.page.getByLabel('받은 공문 원문',{exact:true})).toHaveValue('[이미지 1]\n합성 업무 안내 2026년 12월 18일까지 합성 자료를 제출합니다.');
+  await h.page.getByRole('combobox',{name:'공문 AI 연결',exact:true}).selectOption('api');await h.page.getByRole('button',{name:'연결 상태 확인',exact:true}).click();
+  for(const [mode,code] of [['success','RESPONSE_FORMAT'],['image-evidence','EVIDENCE_MISMATCH']]){
+   await ctl(h.app,{aiMode:mode});await h.page.getByRole('button',{name:'전송 전 내용 검토',exact:true}).click();await h.page.getByRole('button',{name:'확인 후 전송',exact:true}).click();
+   await expect(h.page.locator('.od-ai-workflow [data-ai-error-code]')).toHaveAttribute('data-ai-error-code',code);
+   await expect(h.page.getByRole('img',{name:'가림 적용본 1',exact:true})).toBeVisible();await shot(h.page,'D02-image-'+code);
+  }
+  await ctl(h.app,{aiMode:'image-good'});await h.page.getByRole('button',{name:'전송 전 내용 검토',exact:true}).click();await h.page.getByRole('button',{name:'확인 후 전송',exact:true}).click();
+  await h.page.getByRole('button',{name:'요약 업무 후보 검토',exact:true}).click();
+  const selected=h.page.getByRole('checkbox',{name:'이 업무를 검토하고 선택',exact:true});await expect(selected).not.toBeChecked();
+  expect((await h.page.evaluate(()=>window.electronWork.tasks.load())).data.document.tasks).toHaveLength(0);await selected.check();
+  await ctl(h.app,{taskSaveFail:true});await h.page.getByRole('button',{name:'선택한 업무 등록',exact:true}).click();await h.page.getByRole('dialog').last().getByRole('button',{name:'등록',exact:true}).click();
+  await expect(h.page.locator('[data-task-error-code]')).toHaveAttribute('data-task-error-code','TASK_REGISTRATION');
+  expect((await h.page.evaluate(()=>window.electronWork.tasks.load())).data.document.tasks).toHaveLength(0);
+  await ctl(h.app,{taskSaveFail:false});await h.page.getByRole('button',{name:'선택한 업무 등록',exact:true}).click();await h.page.getByRole('dialog').last().getByRole('button',{name:'등록',exact:true}).click();
+  await expect(h.page.getByText('선택한 업무가 등록되었습니다. 달력과 오늘의 보건업무에 반영했습니다.',{exact:true})).toBeVisible();
+  const tasks=(await h.page.evaluate(()=>window.electronWork.tasks.load())).data.document.tasks;expect(tasks).toHaveLength(1);expect(tasks[0].title).toBe('합성 자료 제출');expect(tasks[0].details).toMatchObject({destination:'합성 부서',method:'합성 시스템'});
+  await h.page.getByRole('button',{name:'선택한 업무 등록',exact:true}).click();await h.page.getByRole('dialog').last().getByRole('button',{name:'등록',exact:true}).click();
+  await expect(h.page.locator('[data-task-error-code]')).toHaveAttribute('data-task-error-code','TASK_REGISTRATION');
+  expect((await h.page.evaluate(()=>window.electronWork.tasks.load())).data.document.tasks).toHaveLength(1);await shot(h.page,'D02-reviewed-task-saved-once');
+  await writeFile(join(evidence,'D02-TASK-FLOW.json'),JSON.stringify({source:(await snapshot(h.app)).moduleSource,provider:'SYNTHETIC',ocr:'SYNTHETIC',storage:'Actual LocalTaskStore and SettingsStore with injected write-failure port',taskCount:1,approvalBeforeSave:true,sourceEvidenceRejected:true,imageInputRetained:true},null,2));
  }finally{await h.app.close();}
 });

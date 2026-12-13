@@ -1,13 +1,13 @@
-name: isolated Electron development Host (NO PRODUCT CHANGE)
+name: beta18 stabilization — actual current-source Electron Host
 on:
   push:
-    branches: [integration/beta18-sudari-newsletter]
-    paths: [scripts/qa/electron-host/**, .github/workflows/electron-devhost.yml]
+    branches: [fix/beta18-stabilization]
+    paths: [electron-p0/**, scripts/qa/electron-host/**, .github/workflows/electron-devhost.yml]
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: isolated-electron-devhost
+  group: beta18-stabilization-electron-host
   cancel-in-progress: true
 jobs:
   host:
@@ -22,11 +22,12 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Preserve approved product
+      - name: Preserve all product files outside approved D01/D02
         run: |
-          git diff --exit-code 954eb97338592e19b6d301166fe7d3fb05a1fe5c HEAD -- electron-p0 src config package.json package-lock.json src-tauri tools
-          if($LASTEXITCODE){throw 'Production files changed'}
-          git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check HEAD^ HEAD
+          $allowed=@('electron-p0/ai-failure.ts','electron-p0/protocol.ts','electron-p0/main/ai-network.ts','electron-p0/main/ai-service.ts','electron-p0/main/chatgpt-service.ts','electron-p0/renderer/local-tasks/LocalTasksPanel.tsx','electron-p0/renderer/official-document/OfficialAiWorkflow.tsx','electron-p0/renderer/official-document/imageAnalysis.ts','electron-p0/renderer/official-document/SummaryTaskReview.tsx')
+          $changed=@(git diff --name-only 9a2654921c6a383b72addf2b55be6b31b1326534 HEAD -- electron-p0 src config package.json package-lock.json src-tauri tools)
+          if($changed|Where-Object{$_ -notin $allowed}){throw 'Unapproved product scope'}
+          git diff --check 9a2654921c6a383b72addf2b55be6b31b1326534 HEAD
           if($LASTEXITCODE){throw 'Whitespace'}
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -62,6 +63,10 @@ jobs:
         run: |
           pwsh -NoProfile -File scripts/qa/electron-host/prepare.ps1
           if($LASTEXITCODE){throw 'Approved module preparation failed'}
+      - name: Emit current stabilization Main and Preload; no baseline JS fallback
+        run: |
+          node scripts/qa/electron-host/rebuild-runtime.mjs
+          if($LASTEXITCODE){throw 'Current source Main build failed'}
       - name: Preflight actual handler import graph before Electron launch
         if: "!contains(github.event.head_commit.message, '[host-types-only]')"
         run: |
@@ -83,7 +88,7 @@ jobs:
         if: "!contains(github.event.head_commit.message, '[host-types-only]')"
         id: tests
         run: |
-          npx --no-install playwright test --config scripts/qa/electron-host/playwright.config.mjs --grep "Widget actual product CSS"
+          npx --no-install playwright test --config scripts/qa/electron-host/playwright.config.mjs --grep "Unsaved Task editor|D01|D02"
           if($LASTEXITCODE){throw 'Electron Host tests contain failures; inspect evidence before classifying'}
       - name: Confirm no owned QA process remains
         if: always()
