@@ -36,7 +36,7 @@ export function WorkItemsPanel(){
    const body:WorkMutation={operationId:'',kind:'task',action:action==='delete'?'delete':row?'update':'create',...(row?{id:row.id,expectedVersion:row.sync_version}:{}),...(action==='delete'?{}:{values,checklist:[],links:[],reminders:[]})};
    if(row&&action!=='delete'){
     const snapshot=view?.snapshot;if(!snapshot)throw Error('다시 조회해 주세요.');
-    body.checklist=snapshot.checklist.filter(r=>r.task_id===row.id).sort((a,b)=>Number(a.sort_order)-Number(b.sort_order)).map(r=>({title:r.title,isCompleted:r.is_completed}));
+    body.checklist=snapshot.checklist.filter(r=>r.task_id===row.id).sort((a,b)=>Number(a.position)-Number(b.position)).map(r=>({title:r.title,isCompleted:r.is_completed}));
     body.links=snapshot.taskLinks.filter(r=>r.task_id===row.id).map(r=>({title:r.title,url:r.url}));
     body.reminders=snapshot.taskReminders.filter(r=>r.task_id===row.id).map(r=>({offsetMinutes:r.offset_minutes,referenceType:r.reference_type}));
    }
@@ -56,6 +56,7 @@ export function WorkItemsPanel(){
   <button disabled={busy} type="button" onClick={()=>void refresh()}>온라인 업무 새로고침</button>
   <button disabled={busy||!identity} type="button" onClick={()=>void refresh(true)}>대기 요청 재시도</button>
   {pending.length>0&&<p role="status">대기 {pending.filter(p=>p.state==='pending').length} · 검토 필요 {pending.filter(p=>p.state==='conflict').length}. 충돌 항목은 모바일의 최신 내용을 확인해 주세요.</p>}
+  {pending.filter(p=>p.state==='conflict').map(p=><button key={p.operation.operationId} disabled={busy||!identity} type="button" onClick={()=>{void (async()=>{if(!identity||!await confirm({title:'동기화 충돌 검토',message:'서버의 최신 상태를 유지하고 이 실패한 변경을 닫을까요? 수정하려면 최신 항목을 다시 열어 주세요.',action:'서버 상태 유지'}))return;const result=await window.electronWorkItems!.resolve({identity,operationId:p.operation.operationId});if(result.ok){setView(result.data);choose(null);}else setMessage(result.message);})();}}>서버 기준으로 충돌 해제</button>)}
   {message&&<p role="status">{message}</p>}
   <form onSubmit={e=>{e.preventDefault();void submit('save');}}><fieldset disabled={blocked} className="td2-task-fields"><legend>{selected?'온라인 업무 수정':'온라인 업무 등록'}</legend>
    <label>온라인 업무 제목<input required maxLength={120} value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>

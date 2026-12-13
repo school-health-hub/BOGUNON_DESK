@@ -6,7 +6,7 @@ export type WorkSnapshot={events:WorkRow[];tasks:WorkRow[];deletions:Record<stri
 export type WorkMutation={operationId:string;kind:WorkKind;action:'create'|'update'|'delete';id?:string;expectedVersion?:number;values?:Record<string,unknown>;checklist?:unknown[];links?:unknown[];reminders?:unknown[]};
 export type WorkPending={operation:WorkMutation;state:'pending'|'conflict';attempts:number;nextAttempt:number};
 export type WorkView={snapshot:WorkSnapshot|null;stale:boolean;pending:WorkPending[]};
-export type WorkBridge={status():Promise<BogunonReply<{enabled:boolean;identity:BogunonIdentity|null}>>;snapshot(identity:BogunonIdentity):Promise<BogunonReply<WorkView>>;mutate(input:{identity:BogunonIdentity;operation:WorkMutation}):Promise<BogunonReply<WorkRow|{id:string;deleted:true}>>;retry(identity:BogunonIdentity):Promise<BogunonReply<WorkView>>};
+export type WorkBridge={status():Promise<BogunonReply<{enabled:boolean;identity:BogunonIdentity|null}>>;snapshot(identity:BogunonIdentity):Promise<BogunonReply<WorkView>>;mutate(input:{identity:BogunonIdentity;operation:WorkMutation}):Promise<BogunonReply<WorkRow|{id:string;deleted:true}>>;retry(identity:BogunonIdentity):Promise<BogunonReply<WorkView>>;resolve(input:{identity:BogunonIdentity;operationId:string}):Promise<BogunonReply<WorkView>>};
 export class WorkSyncError extends Error{
  constructor(readonly code:number,readonly reason:string){super(reason);}
 }

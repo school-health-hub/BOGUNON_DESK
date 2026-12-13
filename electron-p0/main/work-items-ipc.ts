@@ -2,7 +2,7 @@ import {ipcMain} from 'electron';
 import type {assertSender} from './policy.js';
 import type {WorkItemsService} from './work-items-service.js';
 import {WorkSyncError,workIdentity,workMutation} from '../work-items-protocol.js';
-import {bogunonKeys} from '../bogunon-calendar-protocol.js';
+import {bogunonKeys,bogunonUuid} from '../bogunon-calendar-protocol.js';
 export function createWorkItemsHandlers(service:WorkItemsService|null,authorize:(event:Parameters<typeof assertSender>[0])=>void){
  const run=(arity:number,action:(v:unknown)=>Promise<unknown>)=>async(event:Parameters<typeof assertSender>[0],...args:unknown[])=>{
   try{authorize(event);}catch{return {ok:false as const,code:403,message:'허용되지 않은 요청입니다.'};}
@@ -14,6 +14,7 @@ export function createWorkItemsHandlers(service:WorkItemsService|null,authorize:
   status:run(0,async()=>service?service.status():{enabled:false,identity:null}),
   snapshot:run(1,async v=>enabled().snapshot(workIdentity(v))),
   retry:run(1,async v=>enabled().retry(workIdentity(v))),
+  resolve:run(1,async v=>{if(!bogunonKeys(v,['identity','operationId'])||!bogunonUuid(v.operationId))throw new WorkSyncError(400,'SYNC_INVALID');return enabled().resolve(workIdentity(v.identity),v.operationId);}),
   mutate:run(1,async v=>{if(!bogunonKeys(v,['identity','operation']))throw new WorkSyncError(400,'SYNC_INVALID');return enabled().mutate(workIdentity(v.identity),workMutation(v.operation));}),
  };
 }

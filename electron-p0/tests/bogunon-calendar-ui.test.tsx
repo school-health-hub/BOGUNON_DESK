@@ -87,7 +87,7 @@ it('edits and deletes only the selected online event with its server version and
 it('keeps a failed refresh visibly stale and blocks mutations instead of treating it as empty/synchronized',async()=>{
  rows=[makeRow(other)];render(<App/>);await screen.findAllByRole('button',{name:/BOGUNON · 종일 · 합성 온라인/});
  list.mockRejectedValue(Error('synthetic offline'));fireEvent(window,new Event('focus'));
- await screen.findByText(/온라인 조회 실패 또는 지난 결과/);
+ await screen.findByText(/온라인 조회에 실패했습니다. 지난 일정은 읽기 전용입니다./);
  fireEvent.click(screen.getAllByRole('button',{name:/BOGUNON · 종일 · 합성 온라인/})[0]!);
  expect((await screen.findByRole('button',{name:'BOGUNON 일정 저장'})).closest('fieldset')).toHaveProperty('disabled',true);
  fireEvent.submit(screen.getByRole('button',{name:'BOGUNON 일정 저장'}).closest('form')!);expect(write).not.toHaveBeenCalled();

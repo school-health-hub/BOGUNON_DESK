@@ -37,6 +37,13 @@ export class WorkItemsService{
   this.cache=workSnapshot(snapshot,identity.accountId);this.owner=identity.accountId+':'+identity.epoch;return this.cache;
  }
  async status(){const status=await this.account.calendarStatus();return {enabled:true,identity:status.identity};}
+ resolve(identity:BogunonIdentity,operationId:string){return this.lock(()=>this.session<WorkView>(identity,async()=>{
+  const snapshot=await this.refresh(identity),{entries,pending}=await this.load(identity);
+  const item=pending.find(p=>p.operation.operationId===operationId);
+  if(!item||item.state!=='conflict')throw new WorkSyncError(409,'SYNC_PENDING_RESULT_UNKNOWN');
+  const remaining=pending.filter(p=>p!==item);await this.save(identity,entries,remaining);
+  return {snapshot,stale:false,pending:remaining};
+ }));}
  snapshot(identity:BogunonIdentity){return this.lock(async()=>{
   return this.session<WorkView>(identity,async()=>{
    const {pending}=await this.load(identity);

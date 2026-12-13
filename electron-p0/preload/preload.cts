@@ -175,4 +175,5 @@ contextBridge.exposeInMainWorld('electronWorkItems',Object.freeze({
  snapshot:(identity:import('../bogunon-calendar-protocol.js').BogunonIdentity)=>ipcRenderer.invoke('p2:work-items:snapshot',identity),
  mutate:(input:Parameters<import('../work-items-protocol.js').WorkBridge['mutate']>[0])=>ipcRenderer.invoke('p2:work-items:mutate',input),
  retry:(identity:import('../bogunon-calendar-protocol.js').BogunonIdentity)=>ipcRenderer.invoke('p2:work-items:retry',identity),
+ resolve:(input:Parameters<import('../work-items-protocol.js').WorkBridge['resolve']>[0])=>ipcRenderer.invoke('p2:work-items:resolve',input),
 } satisfies import('../work-items-protocol.js').WorkBridge));

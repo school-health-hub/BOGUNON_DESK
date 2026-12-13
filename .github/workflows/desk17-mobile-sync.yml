@@ -24,8 +24,53 @@ jobs:
       - name: Renderer typecheck
         run: npx tsc -p electron-p0/tsconfig.renderer.json
       - name: Adapter and provider regression tests
-        run: npx vitest run electron-p0/tests/work-items-sync.test.ts electron-p0/tests/bogunon-calendar-ipc.test.ts electron-p0/tests/bogunon-calendar-http.test.ts electron-p0/tests/bogunon-calendar-ui.test.tsx electron-p0/tests/google-calendar-ipc.test.ts electron-p0/tests/local-tasks.test.ts --no-file-parallelism --maxWorkers=1
+        run: npx vitest run electron-p0/tests/work-items-sync.test.ts electron-p0/tests/bogunon-calendar-ipc.test.ts electron-p0/tests/bogunon-calendar-http.test.ts electron-p0/tests/bogunon-calendar-ui.test.tsx electron-p0/tests/google-calendar-ipc.test.ts electron-p0/tests/local-tasks-ui.test.tsx electron-p0/tests/local-tasks-store.test.ts electron-p0/tests/local-tasks-selectors.test.ts electron-p0/tests/local-tasks-preload.test.ts electron-p0/tests/account.test.ts --no-file-parallelism --maxWorkers=1
       - name: Build existing Electron renderer only
         run: npx vite build --config electron-p0/vite.config.ts
       - name: Whitespace check
         run: git diff --check
+  disposable-transport:
+    needs: adapter
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
+        with:
+          version: 2.109.1
+      - name: Initialize owned disposable Supabase (never linked)
+        run: |
+          mkdir "$RUNNER_TEMP/desk17-supabase"
+          cd "$RUNNER_TEMP/desk17-supabase"
+          supabase init
+          supabase start --exclude realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > "$RUNNER_TEMP/desk17-supabase-start.log" 2>&1
+          supabase status -o json > "$RUNNER_TEMP/desk17-supabase-status.json"
+      - name: Compile development Host dependencies and QA UI
+        run: |
+          npx tsc -p electron-p0/tsconfig.json
+          npx vite build --config scripts/qa/desk17/vite.config.ts
+          npx playwright install --with-deps chromium
+      - name: Real Auth RLS PostgREST RPC and Electron/browser transport QA
+        env:
+          DESK17_SUPABASE_STATUS: ${{ runner.temp }}/desk17-supabase-status.json
+        run: xvfb-run -a node scripts/qa/desk17/run-integration.mjs
+      - name: Upload synthetic evidence only (no profiles, sessions or raw service logs)
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desk17-synthetic-transport-${{ github.sha }}
+          path: desk17-evidence/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Stop owned disposable stack
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/desk17-supabase/supabase/config.toml" ]; then
+            cd "$RUNNER_TEMP/desk17-supabase"
+            supabase stop --no-backup
+          fi

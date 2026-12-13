@@ -53,9 +53,12 @@ export function createBogunonCalendarHandlers(service:Pick<AccountService,'calen
    const command=calendarCommand(input);
    if(sync){
     const draft=command.action==='delete'?null:command.draft;
-    const values=draft?{title:draft.title,area:draft.area,start_date:draft.startDate,end_date:draft.endDate,is_all_day:draft.allDay,start_time:draft.startTime,end_time:draft.endTime,location:draft.location,description:draft.description}:undefined;
+    const values=draft?{title:draft.title,area:draft.area,start_date:draft.startDate,end_date:draft.endDate,is_all_day:draft.allDay,start_time:draft.startTime,end_time:draft.endTime,location:draft.location.trim()||null,description:draft.description.trim()||null}:undefined;
     let operation:WorkMutation;
-    if(command.action==='insert')operation={operationId:command.requestId,kind:'event',action:'create',values:{...values,event_type:'general'},links:[],reminders:[]};
+    if(command.action==='insert'){
+     if(command.draft.area==='exercise'||command.draft.area==='project')throw new BogunonCalendarError(400);
+     operation={operationId:command.requestId,kind:'event',action:'create',values:{...values,event_type:command.draft.area==='schoolSchedule'?'school':command.draft.area==='personal'?'personal':'work'},links:[],reminders:[]};
+    }
     else{
      if(!command.expectedVersion||!command.operationId)throw new WorkSyncError(409,'SYNC_VERSION_REQUIRED');
      const view=await sync.snapshot(command);if(view.stale||!view.snapshot)throw new BogunonCalendarError(503);
