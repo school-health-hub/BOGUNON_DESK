@@ -1,0 +1,13 @@
+{
+  "source": "99ed065f0c10de6381968906ed9be42034d18681",
+  "files": [
+    "ai-failure.js",
+    "main/ai-service.js",
+    "main/ai-network.js",
+    "main/chatgpt-service.js",
+    "preload/preload.cjs"
+  ],
+  "selected": true,
+  "otherBuilderConfigUnchanged": true,
+  "installerBuilt": false
+}
