@@ -78,7 +78,7 @@ function Host(){
    {module==='tasks'&&<LocalTasksPanel request={{key:'qa-host'}} onClose={close}/>}
    {module==='calendar'&&<LocalCalendarPanel onClose={close}/>}
    {module==='newsletter'&&<NewsletterStudio onClose={close} onPendingChange={setPending}/>}
-   {!window.electronPalette&&<PurchaseSession open={module==='purchase'} onClose={close}/>}
+
    {module==='inventory'&&<InventoryHost mode="local" onModeChange={()=>{}} onClose={close}/>}
    {module==='finance'&&<FinanceHost onClose={close}/>}
    {module==='finder'&&<EducationVideoFinder onClose={close}/>}
@@ -89,7 +89,7 @@ function Host(){
    {module==='folders'&&<Folders onClose={close}/>}
    {module==='record'&&<RecordHelperHost onClose={close} onOpenAiSettings={()=>open('ai')}/>}
    {module==='account'&&<section><h1>계정·외부 연동 BLOCKED</h1><p>운영 계정·OAuth·실제 외부 API를 이 Host에 연결하지 않습니다. 실제 서비스 검증 NOT RUN.</p></section>}
-  </Suspense></Boundary></main>
+  </Suspense></Boundary>{!window.electronPalette&&<Boundary><Suspense fallback={<p>구매 도우미 준비 중</p>}><PurchaseSession open={module==='purchase'} onClose={close}/></Suspense></Boundary>}</main>
  </NativeWorkspaceProvider></DesktopPanelProvider></PersistentMemoProvider></GoogleCalendarReadProvider></LocalCalendarProvider></LocalWorkspaceProvider></WidgetSessionProvider></WorkConfirmationProvider>;
 }
 document.body.classList.add('electron-soft-rose');
