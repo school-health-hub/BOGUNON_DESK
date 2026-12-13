@@ -43,7 +43,7 @@ test('C01 production wiring retains common guard for normal quit and updater',as
  assert(main.includes("quitConsent.register(window,url,'workspace')"));assert(main.includes('registerWorkWindow:(workWindow,workUrl)=>quitConsent.register'));
  assert(main.includes("registerWorkExitHandlers(ipcMain,quitConsent)"));assert(palette.includes('this.ports.registerWorkWindow?.(window,this.paletteUrl)'));
  assert(main.includes('if(!await protectWorkWindows()'));assert(main.includes('if(approved&&quitConsent.canCommit())quit()'));assert(main.includes("if(!quitConsent.seal())throw Error('Work exit approval expired')"));
- assert(!main.includes('let quitGuardReady=false'));assert(main.includes('quitConsent.prepareNativeQuit();app.quit()'));
+ assert(!main.includes('let quitGuardReady=false'));assert(main.includes('quitConsent.prepareNativeQuit();if(updateWindow&&!updateWindow.isDestroyed())updateWindow.setEnabled(true);app.quit()'));
  for(const file of ['electron-p0/preload/preload.cts','electron-p0/preload/palette-preload.cts'])assert((await readFile(file,'utf8')).includes("exposeInMainWorld('electronWorkExit'"));
  const modules=['src/official-document/OfficialDocumentWorkspace.tsx','src/inventory-management/InventoryWorkspace.tsx','src/my-finance/FinanceScreen.tsx','src/components/desktop/RecordHelperWorkspacePanel.tsx','src/newsletter/finished/FinishedNewsletterStudio.tsx','electron-p0/renderer/purchase/PurchaseSession.tsx','electron-p0/renderer/local-tasks/LocalTasksPanel.tsx','electron-p0/renderer/local-tasks/LocalTaskComposer.tsx','electron-p0/renderer/local-calendar/LocalCalendarPanel.tsx','electron-p0/renderer/adapters/PersistentMemo.tsx'];
  for(const path of modules)assert((await readFile(path,'utf8')).includes('useUpdateWorkGuard'),path);
