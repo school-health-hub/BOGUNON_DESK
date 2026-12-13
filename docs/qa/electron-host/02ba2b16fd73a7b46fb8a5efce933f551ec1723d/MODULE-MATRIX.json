@@ -1,0 +1,132 @@
+[
+  {
+    "module": "finder",
+    "render": "PASS",
+    "layout": "PASS",
+    "geometry": {
+      "width": 884,
+      "height": 641,
+      "horizontalOverflow": false
+    },
+    "boundary": [],
+    "missingOrFailed": [],
+    "scope": "Development Renderer/IPC only; not full feature PASS"
+  },
+  {
+    "module": "widgets",
+    "render": "PASS",
+    "layout": "PASS",
+    "geometry": {
+      "width": 884,
+      "height": 641,
+      "horizontalOverflow": false
+    },
+    "boundary": [],
+    "missingOrFailed": [],
+    "scope": "Development Renderer/IPC only; not full feature PASS"
+  },
+  {
+    "module": "sudari",
+    "render": "PASS",
+    "layout": "PASS",
+    "geometry": {
+      "width": 884,
+      "height": 641,
+      "horizontalOverflow": false
+    },
+    "boundary": [],
+    "missingOrFailed": [],
+    "scope": "Development Renderer/IPC only; not full feature PASS"
+  },
+  {
+    "module": "ai",
+    "render": "PASS",
+    "layout": "PASS",
+    "geometry": {
+      "width": 884,
+      "height": 641,
+      "horizontalOverflow": false
+    },
+    "boundary": [],
+    "missingOrFailed": [],
+    "scope": "Development Renderer/IPC only; not full feature PASS"
+  },
+  {
+    "module": "settings",
+    "render": "PASS",
+    "layout": "PASS",
+    "geometry": {
+      "width": 884,
+      "height": 641,
+      "horizontalOverflow": false
+    },
+    "boundary": [],
+    "missingOrFailed": [],
+    "scope": "Development Renderer/IPC only; not full feature PASS"
+  },
+  {
+    "module": "folders",
+    "render": "PASS",
+    "layout": "PASS",
+    "geometry": {
+      "width": 884,
+      "height": 641,
+      "horizontalOverflow": false
+    },
+    "boundary": [],
+    "missingOrFailed": [],
+    "scope": "Development Renderer/IPC only; not full feature PASS"
+  },
+  {
+    "module": "record",
+    "render": "PASS",
+    "layout": "PASS",
+    "geometry": {
+      "width": 884,
+      "height": 641,
+      "horizontalOverflow": false
+    },
+    "boundary": [],
+    "missingOrFailed": [],
+    "scope": "Development Renderer/IPC only; not full feature PASS"
+  },
+  {
+    "module": "account",
+    "render": "BLOCKED",
+    "layout": "PASS",
+    "geometry": {
+      "width": 884,
+      "height": 641,
+      "horizontalOverflow": false
+    },
+    "boundary": [],
+    "missingOrFailed": [],
+    "scope": "Development Renderer/IPC only; not full feature PASS"
+  },
+  {
+    "module": "purchase",
+    "render": "PASS",
+    "layout": "PASS",
+    "geometry": {
+      "width": 884,
+      "height": 641,
+      "horizontalOverflow": false
+    },
+    "boundary": [],
+    "missingOrFailed": [],
+    "scope": "Development Renderer/IPC only; not full feature PASS"
+  },
+  {
+    "module": "finance",
+    "render": "PASS",
+    "layout": "PASS",
+    "geometry": {
+      "width": 884,
+      "height": 641,
+      "horizontalOverflow": false
+    },
+    "boundary": [],
+    "missingOrFailed": [],
+    "scope": "Development Renderer/IPC only; not full feature PASS"
+  }
+]

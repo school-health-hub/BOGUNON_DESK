@@ -1,0 +1,29 @@
+{
+  "updated": {
+    "ok": true,
+    "data": {
+      "document": {
+        "version": 1,
+        "revision": 2,
+        "timeZone": "Asia/Seoul",
+        "events": [
+          {
+            "id": "674ea6d6-2d50-4084-99a6-dcc419422436",
+            "title": "합성 수정",
+            "startDate": "2026-12-13",
+            "endDate": "2026-12-13",
+            "startTime": null,
+            "endTime": null,
+            "allDay": true,
+            "description": "합성 자료",
+            "location": "",
+            "category": "행사",
+            "createdAt": "2026-12-13T06:05:35.288Z",
+            "updatedAt": "2026-12-13T06:05:36.517Z"
+          }
+        ]
+      },
+      "recovered": false
+    }
+  }
+}
