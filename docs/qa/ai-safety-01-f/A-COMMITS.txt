@@ -1,0 +1,4 @@
+9a5027530c191efee0bbee1afb56de3a08e6202d docs(qa): preserve AI safety synthetic Electron evidence and scope limitations
+d8528c979f44d3af8cd3b29735a861ac8ff15dd8 fix(ai-safety): correlate approval review and D02 request diagnostics
+f1b956a39ef378bc8813dda935eecbc0ded50e25 feat(ai-safety): bind official AI sends to Main privacy review and one-shot approval
+d58e8368ef5e0a6e49d0f8ddcfe4087b45e55f65 docs(ai-safety): record common safety design checkpoint

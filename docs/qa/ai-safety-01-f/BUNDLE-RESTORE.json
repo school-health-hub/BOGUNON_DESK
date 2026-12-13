@@ -1,0 +1,11 @@
+{
+  "bundle": "/workspace/AI-SAFETY-01-local.bundle",
+  "bundleSha256": "d4587e3c310486bc8b6b45eaa0a26fe9efd099009403118f6d2eca663c99578a",
+  "restoration": "PASS - separate bare repository, approved Base seeded, bundle fetched, fsck run",
+  "restoredHead": "a03609b5b4dcba545f647afcc1da161b217d0efe",
+  "restoredTree": "53932d52b14968972941e1cd40e5edb3d2646d8c",
+  "originalTree": "53932d52b14968972941e1cd40e5edb3d2646d8c",
+  "treeMatch": true,
+  "originalBundleRetained": true,
+  "fsckExitCode": 0
+}

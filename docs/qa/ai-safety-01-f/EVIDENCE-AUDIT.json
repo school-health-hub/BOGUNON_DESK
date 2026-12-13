@@ -1,0 +1,282 @@
+{
+  "final-safety-results.json": {
+    "total": 68,
+    "passed": 68,
+    "failed": 0,
+    "suites": [
+      {
+        "file": "ai-service.test.ts",
+        "tests": 9,
+        "failedNames": []
+      },
+      {
+        "file": "chatgpt-service.test.ts",
+        "tests": 12,
+        "failedNames": []
+      },
+      {
+        "file": "common-ai-safety.test.ts",
+        "tests": 47,
+        "failedNames": []
+      }
+    ]
+  },
+  "final-focused-results.json": {
+    "total": 130,
+    "passed": 126,
+    "failed": 4,
+    "suites": [
+      {
+        "file": "ai-network.test.ts",
+        "tests": 18,
+        "failedNames": []
+      },
+      {
+        "file": "ai-preload.test.ts",
+        "tests": 1,
+        "failedNames": []
+      },
+      {
+        "file": "ai-service.test.ts",
+        "tests": 9,
+        "failedNames": []
+      },
+      {
+        "file": "ai-vault.test.ts",
+        "tests": 2,
+        "failedNames": []
+      },
+      {
+        "file": "chatgpt-preload.test.ts",
+        "tests": 1,
+        "failedNames": []
+      },
+      {
+        "file": "chatgpt-service.test.ts",
+        "tests": 12,
+        "failedNames": []
+      },
+      {
+        "file": "common-ai-safety.test.ts",
+        "tests": 46,
+        "failedNames": []
+      },
+      {
+        "file": "local-events.test.ts",
+        "tests": 9,
+        "failedNames": []
+      },
+      {
+        "file": "local-tasks-store.test.ts",
+        "tests": 5,
+        "failedNames": []
+      },
+      {
+        "file": "official-ai-workflow.test.tsx",
+        "tests": 8,
+        "failedNames": [
+          "preserves prior proposal on cancelled, failed, or incomplete responses; keeps the API route"
+        ]
+      },
+      {
+        "file": "official-image-analysis.test.ts",
+        "tests": 4,
+        "failedNames": []
+      },
+      {
+        "file": "official-summary-tasks.test.tsx",
+        "tests": 6,
+        "failedNames": [
+          "preserves review/current data on cancel or write failure and retries with the same ID",
+          "does not duplicate an already committed task when its acknowledgement was lost",
+          "keeps backup-recovered storage read-only and never silently overwrites a conflicting existing ID"
+        ]
+      },
+      {
+        "file": "official-task-calendar.test.tsx",
+        "tests": 9,
+        "failedNames": []
+      }
+    ]
+  },
+  "base-regression-results.json": {
+    "total": 6,
+    "passed": 3,
+    "failed": 3,
+    "suites": [
+      {
+        "file": "official-ai-workflow.test.tsx",
+        "tests": 0,
+        "failedNames": []
+      },
+      {
+        "file": "official-summary-tasks.test.tsx",
+        "tests": 6,
+        "failedNames": [
+          "preserves review/current data on cancel or write failure and retries with the same ID",
+          "does not duplicate an already committed task when its acknowledgement was lost",
+          "keeps backup-recovered storage read-only and never silently overwrites a conflicting existing ID"
+        ]
+      }
+    ]
+  },
+  "base-workflow-results.json": {
+    "total": 8,
+    "passed": 7,
+    "failed": 1,
+    "suites": [
+      {
+        "file": "official-ai-workflow.test.tsx",
+        "tests": 8,
+        "failedNames": [
+          "preserves prior proposal on cancelled, failed, or incomplete responses; keeps the API route"
+        ]
+      }
+    ]
+  },
+  "A-electron": [
+    {
+      "width": 900,
+      "height": 680,
+      "status": "PASS",
+      "realAiApiCalls": 0,
+      "blockedNetwork": 0,
+      "externalProgramAttempts": 0,
+      "sandbox": "ENABLED",
+      "syntheticProviderCalls": 3
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "status": "PASS",
+      "realAiApiCalls": 0,
+      "blockedNetwork": 0,
+      "externalProgramAttempts": 0,
+      "sandbox": "ENABLED",
+      "syntheticProviderCalls": 3
+    }
+  ],
+  "A-provenance-source-checks": [
+    {
+      "path": "electron-p0/main/common-ai-safety.ts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/main/ai-service.ts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/main/chatgpt-service.ts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/main/rose-confirmation.ts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/main/main.mts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/preload/preload.cts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/renderer/official-document/OfficialAiWorkflow.tsx",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/ai-failure.ts",
+      "matchesRecordedSourceHash": true
+    }
+  ],
+  "B-provenance-source-checks": [
+    {
+      "path": "electron-p0/main/ai-network.ts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/main/ai-safety/official-analysis.ts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/main/ai-safety/privacy.ts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/main/ai-safety/protocol.ts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/main/ai-safety/requests.ts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/main/ai-safety/response.ts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/main/ai-service.ts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/preload/preload.cts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/protocol.ts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/renderer/official-document/OfficialAiWorkflow.tsx",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/renderer/official-document/SafeOfficialSummary.tsx",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/renderer/official-document/imageAnalysis.ts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/tests/ai-preload.test.ts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "electron-p0/tests/ai-safety.test.ts",
+      "matchesRecordedSourceHash": true
+    },
+    {
+      "path": "src/components/desktop/OfficialDocumentAiConfirmation.tsx",
+      "matchesRecordedSourceHash": true
+    }
+  ],
+  "B-evidence": {
+    "UNIT": {
+      "numTotalTests": 70,
+      "numPassedTests": 70,
+      "numFailedTests": 0
+    },
+    "FOCUSED": {
+      "numTotalTests": 107,
+      "numPassedTests": 100,
+      "numFailedTests": 7
+    },
+    "BASELINE-DEFECTS": {
+      "numTotalTests": 24,
+      "numPassedTests": 17,
+      "numFailedTests": 7
+    },
+    "D01-REGRESSION": {
+      "numTotalTests": 2,
+      "numPassedTests": 2,
+      "numFailedTests": 0
+    },
+    "MODULE-REGRESSION": {
+      "numTotalTests": 31,
+      "numPassedTests": 31,
+      "numFailedTests": 0
+    }
+  }
+}

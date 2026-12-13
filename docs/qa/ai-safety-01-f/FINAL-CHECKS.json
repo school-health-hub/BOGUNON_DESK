@@ -1,0 +1,19 @@
+{
+  "productsAndOriginalEvidenceUnmodified": true,
+  "productDiffSinceOriginalHead": [],
+  "existingBundleRetained": true,
+  "readOnlyComparisonNetworkAttempts": 0,
+  "actualAiCallsThisTask": 0,
+  "operatingAccountsOrRealSchoolDocumentsUsed": false,
+  "newGuiOrWindowsProductQa": "NOT RUN - not required for read-only preservation/comparison",
+  "diskAfter": {
+    "total": 33770192896,
+    "used": 2131922944,
+    "free": 29903507456
+  },
+  "memoryAfter": [
+    "MemTotal:       18440076 kB",
+    "MemAvailable:   17384452 kB"
+  ],
+  "alternativeRecommendation": "C - separate integration design; no integration performed"
+}

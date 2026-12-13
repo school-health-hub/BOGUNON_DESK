@@ -1,0 +1,216 @@
+{
+  "scope": "pure local preparation probes only; synthetic identifiers, no real persons/data; no Provider execution; not a rerun or aggregation of original QA suites",
+  "sourceA": "d8528c979f44d3af8cd3b29735a861ac8ff15dd8",
+  "sourceB": "c2bd1bc68468d2835b22730968eb3a53300654d1",
+  "networkAttempts": 0,
+  "results": [
+    {
+      "id": "public-fields",
+      "A": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": false,
+        "retainsInvalidDate": false,
+        "retainsUnknownLine": false,
+        "maskedFields": null
+      },
+      "B": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": false,
+        "retainsInvalidDate": false,
+        "retainsUnknownLine": false,
+        "maskedFields": 0
+      }
+    },
+    {
+      "id": "free-prose",
+      "A": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": false,
+        "retainsInvalidDate": false,
+        "retainsUnknownLine": false,
+        "maskedFields": null
+      },
+      "B": {
+        "accepted": false,
+        "reason": "PRIVACY_BLOCKED"
+      }
+    },
+    {
+      "id": "staff-marker-unlabelled",
+      "A": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": true,
+        "retainsInvalidDate": false,
+        "retainsUnknownLine": true,
+        "maskedFields": null
+      },
+      "B": {
+        "accepted": false,
+        "reason": "PRIVACY_BLOCKED"
+      }
+    },
+    {
+      "id": "staff-label",
+      "A": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": true,
+        "retainsInvalidDate": false,
+        "retainsUnknownLine": false,
+        "maskedFields": null
+      },
+      "B": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": false,
+        "retainsInvalidDate": false,
+        "retainsUnknownLine": false,
+        "maskedFields": 1
+      }
+    },
+    {
+      "id": "student-label",
+      "A": {
+        "accepted": false,
+        "reason": "PRIVACY_BLOCKED"
+      },
+      "B": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": false,
+        "retainsInvalidDate": false,
+        "retainsUnknownLine": false,
+        "maskedFields": 1
+      }
+    },
+    {
+      "id": "health-status-label",
+      "A": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": true,
+        "retainsInvalidDate": false,
+        "retainsUnknownLine": false,
+        "maskedFields": null
+      },
+      "B": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": false,
+        "retainsInvalidDate": false,
+        "retainsUnknownLine": false,
+        "maskedFields": 1
+      }
+    },
+    {
+      "id": "diagnosis-label",
+      "A": {
+        "accepted": false,
+        "reason": "PRIVACY_BLOCKED"
+      },
+      "B": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": false,
+        "retainsInvalidDate": false,
+        "retainsUnknownLine": false,
+        "maskedFields": 1
+      }
+    },
+    {
+      "id": "composite-labels",
+      "A": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": true,
+        "retainsInvalidDate": false,
+        "retainsUnknownLine": false,
+        "maskedFields": null
+      },
+      "B": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": false,
+        "retainsInvalidDate": false,
+        "retainsUnknownLine": false,
+        "maskedFields": 3
+      }
+    },
+    {
+      "id": "email-label",
+      "A": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": false,
+        "retainsInvalidDate": false,
+        "retainsUnknownLine": false,
+        "maskedFields": null
+      },
+      "B": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": false,
+        "retainsInvalidDate": false,
+        "retainsUnknownLine": false,
+        "maskedFields": 1
+      }
+    },
+    {
+      "id": "invalid-deadline",
+      "A": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": false,
+        "retainsInvalidDate": true,
+        "retainsUnknownLine": false,
+        "maskedFields": null
+      },
+      "B": {
+        "accepted": false,
+        "reason": "PRIVACY_BLOCKED"
+      }
+    },
+    {
+      "id": "normalization-fullwidth-colon",
+      "A": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": false,
+        "retainsInvalidDate": false,
+        "retainsUnknownLine": false,
+        "maskedFields": null
+      },
+      "B": {
+        "accepted": false,
+        "reason": "UNINSPECTABLE"
+      }
+    },
+    {
+      "id": "crlf-lines",
+      "A": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": false,
+        "retainsInvalidDate": false,
+        "retainsUnknownLine": false,
+        "maskedFields": null
+      },
+      "B": {
+        "accepted": false,
+        "reason": "UNINSPECTABLE"
+      }
+    },
+    {
+      "id": "duplicate-task",
+      "A": {
+        "accepted": true,
+        "retainsSyntheticIdentityMarker": false,
+        "retainsInvalidDate": false,
+        "retainsUnknownLine": false,
+        "maskedFields": null
+      },
+      "B": {
+        "accepted": false,
+        "reason": "PRIVACY_BLOCKED"
+      }
+    },
+    {
+      "id": "uninspectable-url",
+      "A": {
+        "accepted": false,
+        "reason": "UNINSPECTABLE"
+      },
+      "B": {
+        "accepted": false,
+        "reason": "PRIVACY_BLOCKED"
+      }
+    }
+  ]
+}
