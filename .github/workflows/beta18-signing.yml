@@ -145,3 +145,5 @@ jobs:
         if: always()
         run: |
           rm -rf -- "$RUNNER_TEMP/beta18-key-output" "$RUNNER_TEMP/beta18-recovery-input" "$RUNNER_TEMP/beta18-signing-input"
+
+# Authorized one-time beta18 key provisioning: 2026-12-13.
