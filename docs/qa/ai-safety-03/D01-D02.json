@@ -1,0 +1,21 @@
+{
+  "D01": "PARTIAL",
+  "D01evidence": [
+    "FOCUSED-FINAL.json update-work-guard 2 tests",
+    "HOST-GEMINI.json actual child close rejection",
+    "HOST-900x680.json proposal dirty registry",
+    "HOST-1280x800.json"
+  ],
+  "D02": "PASS in tested paths",
+  "D02evidence": [
+    "HOST-EXPIRY.json actual reason APPROVAL_EXPIRED",
+    "FOCUSED-FINAL.json",
+    "EXPANDED.json R01-R04"
+  ],
+  "NOT_RUN": [
+    "full production Main",
+    "Windows close/update/install",
+    "Tauri"
+  ],
+  "unrelatedDirtyStateCleared": false
+}

@@ -1,0 +1,84 @@
+
+Running 3 tests using 1 worker
+
+(node:23801) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 scripts/qa/ai-safety-03/safety.spec.mjs:8:51 › restored real newsletter LOW, image candidates and existing save 900x680 (6.9s)
+(node:23927) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 scripts/qa/ai-safety-03/safety.spec.mjs:8:51 › restored real newsletter LOW, image candidates and existing save 1280x800 (1.2s)
+(node:24048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 scripts/qa/ai-safety-03/safety.spec.mjs:25:1 › actual generic MEDIUM, parent isolation, HIGH denial and no uncontrolled network (1.6s)
+
+
+  1) scripts/qa/ai-safety-03/safety.spec.mjs:8:51 › restored real newsletter LOW, image candidates and existing save 900x680 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('AI 건강 교육 1', { exact: true }).first()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('AI 건강 교육 1', { exact: true }).first() with timeout 5000ms
+      - waiting for getByText('AI 건강 교육 1', { exact: true }).first()
+
+
+      13 |  await low.getByRole('textbox',{name:'주제와 요청'}).fill('독감과 결핵 예방을 위한 일반 보건교육 원고');await low.screenshot({path:join(evidence,size+'-02-natural-low-input.png')});
+      14 |  await low.getByRole('button',{name:'작성',exact:true}).click();await expect(low.locator('#notice')).toContainText('검토 후 결과를 전달하세요.');await low.screenshot({path:join(evidence,size+'-03-low-response.png')});expect((await snapshot(app)).counts.mediumReview).toBe(0);expect((await snapshot(app)).policy).toMatchObject({risk:'LOW',approvalSource:'policy-user-request'});
+    > 15 |  await low.getByRole('button',{name:'기존 화면으로 결과 전달'}).click();await expect(page.getByText('AI 건강 교육 1',{exact:true}).first()).toBeVisible();await page.screenshot({path:join(evidence,size+'-04-existing-proposal-review.png')});
+         |                                                                                                                               ^
+      16 |  // Existing product selector toggles one topic; application remains explicit.
+      17 |  const checks=page.getByRole('checkbox');await checks.first().check();await page.getByRole('button',{name:/선택.*적용/}).click();await expect(page.getByRole('region',{name:'현재 원고'})).toContainText('AI 건강 교육 1');await page.screenshot({path:join(evidence,size+'-05-user-applied.png')});expect((await snapshot(app)).counts.newsletterSaves).toBe(0);
+      18 |  await page.getByRole('button',{name:'기존 경로로 사용자 저장'}).click();await expect(page.getByText('기존 JSON 저장 경로로 저장했습니다.')).toBeVisible();expect((await snapshot(app)).newsletterSaved.project.topics[0].title).toBe('AI 건강 교육 1');await page.screenshot({path:join(evidence,size+'-06-real-json-save.png')});
+        at /workspace/worktrees/common-ai-safety-function-recovery/scripts/qa/ai-safety-03/safety.spec.mjs:15:127
+
+    Error Context: artifacts/ai-safety-03/traces/safety-restored-real-newsl-be8cf-s-and-existing-save-900x680/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    artifacts/ai-safety-03/traces/safety-restored-real-newsl-be8cf-s-and-existing-save-900x680/trace.zip
+    Usage:
+
+        npx playwright show-trace artifacts/ai-safety-03/traces/safety-restored-real-newsl-be8cf-s-and-existing-save-900x680/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) scripts/qa/ai-safety-03/safety.spec.mjs:8:51 › restored real newsletter LOW, image candidates and existing save 1280x800 
+
+    Error: locator.click: Target page, context or browser has been closed
+    Call log:
+      - waiting for getByRole('button', { name: '기존 화면으로 결과 전달' })
+        - locator resolved to <button id="deliver">기존 화면으로 결과 전달</button>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - performing click action
+
+
+      13 |  await low.getByRole('textbox',{name:'주제와 요청'}).fill('독감과 결핵 예방을 위한 일반 보건교육 원고');await low.screenshot({path:join(evidence,size+'-02-natural-low-input.png')});
+      14 |  await low.getByRole('button',{name:'작성',exact:true}).click();await expect(low.locator('#notice')).toContainText('검토 후 결과를 전달하세요.');await low.screenshot({path:join(evidence,size+'-03-low-response.png')});expect((await snapshot(app)).counts.mediumReview).toBe(0);expect((await snapshot(app)).policy).toMatchObject({risk:'LOW',approvalSource:'policy-user-request'});
+    > 15 |  await low.getByRole('button',{name:'기존 화면으로 결과 전달'}).click();await expect(page.getByText('AI 건강 교육 1',{exact:true}).first()).toBeVisible();await page.screenshot({path:join(evidence,size+'-04-existing-proposal-review.png')});
+         |                                                       ^
+      16 |  // Existing product selector toggles one topic; application remains explicit.
+      17 |  const checks=page.getByRole('checkbox');await checks.first().check();await page.getByRole('button',{name:/선택.*적용/}).click();await expect(page.getByRole('region',{name:'현재 원고'})).toContainText('AI 건강 교육 1');await page.screenshot({path:join(evidence,size+'-05-user-applied.png')});expect((await snapshot(app)).counts.newsletterSaves).toBe(0);
+      18 |  await page.getByRole('button',{name:'기존 경로로 사용자 저장'}).click();await expect(page.getByText('기존 JSON 저장 경로로 저장했습니다.')).toBeVisible();expect((await snapshot(app)).newsletterSaved.project.topics[0].title).toBe('AI 건강 교육 1');await page.screenshot({path:join(evidence,size+'-06-real-json-save.png')});
+        at /workspace/worktrees/common-ai-safety-function-recovery/scripts/qa/ai-safety-03/safety.spec.mjs:15:55
+
+    Error Context: artifacts/ai-safety-03/traces/safety-restored-real-newsl-fcfa1--and-existing-save-1280x800/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    artifacts/ai-safety-03/traces/safety-restored-real-newsl-fcfa1--and-existing-save-1280x800/trace.zip
+    Usage:
+
+        npx playwright show-trace artifacts/ai-safety-03/traces/safety-restored-real-newsl-fcfa1--and-existing-save-1280x800/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    scripts/qa/ai-safety-03/safety.spec.mjs:8:51 › restored real newsletter LOW, image candidates and existing save 900x680 
+    scripts/qa/ai-safety-03/safety.spec.mjs:8:51 › restored real newsletter LOW, image candidates and existing save 1280x800 
+  1 passed (11.5s)

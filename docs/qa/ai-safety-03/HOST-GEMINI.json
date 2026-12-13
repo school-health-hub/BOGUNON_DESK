@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "counts": {
+    "realAi": 0,
+    "realOutbound": 0,
+    "blockedGuardProbes": 0,
+    "syntheticCatalog": 2,
+    "syntheticProvider": 1,
+    "privacyBlocked": 0,
+    "approvalBlocked": 0,
+    "responseRejected": 0,
+    "legacyBlocked": 0,
+    "cancelled": 0,
+    "externalProcess": 0,
+    "taskWrites": 0,
+    "mediumReview": 0,
+    "newsletterSaves": 0
+  },
+  "actualDirtyReject": true,
+  "provider": "gemini",
+  "lowRose": 0
+}

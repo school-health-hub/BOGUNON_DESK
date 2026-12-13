@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "counts": {
+    "realAi": 0,
+    "realOutbound": 0,
+    "blockedGuardProbes": 0,
+    "syntheticCatalog": 1,
+    "syntheticProvider": 3,
+    "privacyBlocked": 0,
+    "approvalBlocked": 0,
+    "responseRejected": 0,
+    "legacyBlocked": 0,
+    "cancelled": 0,
+    "externalProcess": 0,
+    "taskWrites": 0,
+    "mediumReview": 0,
+    "newsletterSaves": 2
+  },
+  "policy": {
+    "requestId": "07501a10-b49e-4bf4-ab6a-ca72fcfe14b5",
+    "version": "risk-v1",
+    "operation": "newsletter.image",
+    "risk": "LOW",
+    "approvalSource": "policy-user-request"
+  },
+  "actualLowContext": true,
+  "actualProductionPreload": true,
+  "actualNewsletterPanel": true,
+  "actualJsonSave": true,
+  "fullProductionMain": "NOT RUN"
+}

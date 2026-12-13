@@ -1,0 +1,36 @@
+{
+  "cases": [
+    "HOST-DENY",
+    "HOST-EXPIRY",
+    "HOST-OFFICIAL",
+    "HOST-CANCEL",
+    "HOST-SECURITY",
+    "HOST-900x680",
+    "HOST-1280x800",
+    "HOST-GEMINI"
+  ],
+  "result": "PASS",
+  "actualComponents": [
+    "AiService",
+    "production preload",
+    "real IPC",
+    "isolated low-writer BrowserWindow",
+    "same AiSafetyAuthority",
+    "existing Provider builders",
+    "native Rose",
+    "actual Newsletter panel",
+    "OfficialAiWorkflow",
+    "AiAssistant",
+    "existing asset storage and JSON save handler",
+    "isolated LocalTaskStore/EventStore"
+  ],
+  "limits": [
+    "Not full production Main",
+    "Native save-path picker/overwrite confirmation use synthetic ports",
+    "No Windows operating product",
+    "No real AI accounts or API",
+    "No Purchase image inspection",
+    "No ChatGPT helper execution",
+    "No native ODT/PDF/export execution"
+  ]
+}

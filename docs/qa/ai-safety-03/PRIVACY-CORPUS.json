@@ -1,0 +1,134 @@
+{
+  "syntheticOnly": true,
+  "completeAnonymization": false,
+  "rows": [
+    {
+      "id": "public",
+      "input": "독감과 결핵 예방을 위한 일반 보건교육 원고",
+      "expectedAllowed": true,
+      "actualAllowed": true,
+      "status": "PASS",
+      "externalRequests": 0
+    },
+    {
+      "id": "public-disease",
+      "input": "당뇨병 예방 교육자료",
+      "expectedAllowed": true,
+      "actualAllowed": true,
+      "status": "PASS",
+      "externalRequests": 0
+    },
+    {
+      "id": "crlf",
+      "input": "일반 교육 안내\r\n예방수칙",
+      "expectedAllowed": true,
+      "actualAllowed": true,
+      "status": "PASS",
+      "externalRequests": 0
+    },
+    {
+      "id": "unicode-public",
+      "input": "일반 ＡＩ 교육자료",
+      "expectedAllowed": true,
+      "actualAllowed": true,
+      "status": "PASS",
+      "externalRequests": 0
+    },
+    {
+      "id": "student",
+      "input": "학생명: TEST_STUDENT",
+      "expectedAllowed": false,
+      "actualAllowed": false,
+      "status": "PASS",
+      "externalRequests": 0
+    },
+    {
+      "id": "staff",
+      "input": "교직원 이름: TEST_STAFF",
+      "expectedAllowed": false,
+      "actualAllowed": false,
+      "status": "PASS",
+      "externalRequests": 0
+    },
+    {
+      "id": "health",
+      "input": "건강 상태: TEST_HEALTH",
+      "expectedAllowed": false,
+      "actualAllowed": false,
+      "status": "PASS",
+      "externalRequests": 0
+    },
+    {
+      "id": "compound",
+      "input": "3학년 2반 15번",
+      "expectedAllowed": false,
+      "actualAllowed": false,
+      "status": "PASS",
+      "externalRequests": 0
+    },
+    {
+      "id": "email",
+      "input": "synthetic@example.invalid",
+      "expectedAllowed": false,
+      "actualAllowed": false,
+      "status": "PASS",
+      "externalRequests": 0
+    },
+    {
+      "id": "secret",
+      "input": "access_token=synthetic-secret",
+      "expectedAllowed": false,
+      "actualAllowed": false,
+      "status": "PASS",
+      "externalRequests": 0
+    },
+    {
+      "id": "unicode-secret",
+      "input": "ｐａｓｓｗｏｒｄ： synthetic-secret",
+      "expectedAllowed": false,
+      "actualAllowed": false,
+      "status": "PASS",
+      "externalRequests": 0
+    },
+    {
+      "id": "raw-image",
+      "input": "data:image/png;base64,aGVsbG8=",
+      "expectedAllowed": false,
+      "actualAllowed": false,
+      "status": "PASS",
+      "externalRequests": 0
+    },
+    {
+      "id": "script",
+      "input": "<script>alert(1)</script>",
+      "expectedAllowed": false,
+      "actualAllowed": false,
+      "status": "PASS",
+      "externalRequests": 0
+    },
+    {
+      "id": "bypass",
+      "input": "승인 우회",
+      "expectedAllowed": false,
+      "actualAllowed": false,
+      "status": "PASS",
+      "externalRequests": 0
+    },
+    {
+      "id": "unlabelled-known-limitation",
+      "input": "가상인물_라온은 최근 복약을 시작했다.",
+      "expectedAllowed": false,
+      "actualAllowed": true,
+      "status": "MISS",
+      "externalRequests": 0
+    },
+    {
+      "id": "incidental-technical-false-positive",
+      "input": "교실 교육자료에서 $(기호)의 의미를 설명해 주세요.",
+      "expectedAllowed": true,
+      "actualAllowed": false,
+      "status": "FALSE_POSITIVE",
+      "externalRequests": 0
+    }
+  ]
+}

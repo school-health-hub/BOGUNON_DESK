@@ -1,0 +1,30 @@
+[
+  {
+    "name": "TYPECHECK-MAIN",
+    "exit": 0
+  },
+  {
+    "name": "TYPECHECK-RENDERER",
+    "exit": 0
+  },
+  {
+    "name": "TYPECHECK-TESTS",
+    "exit": 0
+  },
+  {
+    "name": "TYPECHECK-HOST",
+    "exit": 0
+  },
+  {
+    "name": "FOCUSED-FINAL",
+    "exit": 0
+  },
+  {
+    "name": "EXPANDED",
+    "exit": 1
+  },
+  {
+    "name": "REGRESSION",
+    "exit": 1
+  }
+]

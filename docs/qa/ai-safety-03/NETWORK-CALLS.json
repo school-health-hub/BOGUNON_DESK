@@ -1,0 +1,29 @@
+{
+  "realAi": 0,
+  "syntheticProvider": 11,
+  "syntheticCatalog": 9,
+  "mediumReview": 5,
+  "externalProcess": 0,
+  "taskWrites": 0,
+  "newsletterSaves": 4,
+  "blockedGuardProbes": 1,
+  "scope": "latest successful per-case actual Electron Host reports only; unit mocks not added",
+  "actualProductOutbound": 0,
+  "lowAdditionalReview": 0,
+  "privacyBlocksObservedAtLeast": 2,
+  "permissionBlocksObservedAtLeast": 2,
+  "approvalDenied": 1,
+  "approvalExpired": 1,
+  "cancelledInActualReview": 1,
+  "warning": "legacy counters privacyBlocked/cancelled do not cover low-writer channel; explicit assertions are lower-bound evidence, not comprehensive request telemetry",
+  "evidence": [
+    "HOST-DENY",
+    "HOST-EXPIRY",
+    "HOST-OFFICIAL",
+    "HOST-CANCEL",
+    "HOST-SECURITY",
+    "HOST-900x680",
+    "HOST-1280x800",
+    "HOST-GEMINI"
+  ]
+}

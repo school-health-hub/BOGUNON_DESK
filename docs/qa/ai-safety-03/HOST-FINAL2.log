@@ -1,0 +1,72 @@
+
+Running 5 tests using 1 worker
+
+(node:27850) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 scripts/qa/ai-safety-03/safety.spec.mjs:9:51 › restored real newsletter LOW, image candidates and existing save 900x680 (3.2s)
+(node:28005) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 scripts/qa/ai-safety-03/safety.spec.mjs:9:51 › restored real newsletter LOW, image candidates and existing save 1280x800 (3.0s)
+(node:28162) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 scripts/qa/ai-safety-03/safety.spec.mjs:26:1 › actual generic MEDIUM, parent isolation, HIGH denial and no uncontrolled network (1.6s)
+  ✓  4 scripts/qa/ai-safety-03/safety.spec.mjs:41:1 › MEDIUM native expiry remains 120 seconds without consuming provider timeout (2.0m)
+  ✓  5 scripts/qa/ai-safety-03/safety.spec.mjs:43:1 › official natural document and LOW draft return to actual existing workflow (2.2s)
+
+
+  1) scripts/qa/ai-safety-03/safety.spec.mjs:9:51 › restored real newsletter LOW, image candidates and existing save 900x680 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      22 |  const imageButton=page.getByRole('button',{name:'일반 교육 그림 작성',exact:true}).first();await expect(imageButton).toBeVisible();const image=await child(app,()=>imageButton.click());await generate(image,'손 씻기 예방 교육용 삽화');await expect(image.locator('#result img')).toBeVisible();await image.screenshot({path:join(evidence,size+'-07-education-image-preview.png')});await deliver(image);await expect(page.locator('img').first()).toBeVisible();await page.screenshot({path:join(evidence,size+'-08-existing-image-candidate.png')});
+      23 |  await page.getByRole('checkbox').first().check();await page.getByRole('button',{name:/선택.*적용/}).click();await expect(page.getByRole('region',{name:'현재 원고'})).toContainText('자산 1개');await page.screenshot({path:join(evidence,size+'-09-image-asset-applied.png')});
+    > 24 |  await page.getByRole('button',{name:'기존 경로로 사용자 저장'}).click();const end=await snapshot(app);expect(end.assetFiles.length).toBeGreaterThan(0);expect(end.counts.newsletterSaves).toBe(2);expect(end.counts.mediumReview).toBe(0);expect(end.counts.realAi).toBe(0);expect(end.counts.realOutbound).toBe(0);await writeFile(join(evidence,'HOST-'+size+'.json'),JSON.stringify({status:'PASS',counts:end.counts,policy:end.policy,actualLowContext:true,actualProductionPreload:true,actualNewsletterPanel:true,actualJsonSave:true,fullProductionMain:'NOT RUN'},null,2));
+         |                                                                                                                                                                                  ^
+      25 |  }finally{await app.close();}});
+      26 | test('actual generic MEDIUM, parent isolation, HIGH denial and no uncontrolled network',async()=>{const {app,page}=await launch();try{
+      27 |  expect(await app.evaluate(()=>globalThis.__AI_SAFETY_QA__.probe())).toBe(true);
+        at /workspace/worktrees/common-ai-safety-function-recovery/scripts/qa/ai-safety-03/safety.spec.mjs:24:178
+
+    Error Context: artifacts/ai-safety-03/traces/safety-restored-real-newsl-be8cf-s-and-existing-save-900x680/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    artifacts/ai-safety-03/traces/safety-restored-real-newsl-be8cf-s-and-existing-save-900x680/trace.zip
+    Usage:
+
+        npx playwright show-trace artifacts/ai-safety-03/traces/safety-restored-real-newsl-be8cf-s-and-existing-save-900x680/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) scripts/qa/ai-safety-03/safety.spec.mjs:9:51 › restored real newsletter LOW, image candidates and existing save 1280x800 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      22 |  const imageButton=page.getByRole('button',{name:'일반 교육 그림 작성',exact:true}).first();await expect(imageButton).toBeVisible();const image=await child(app,()=>imageButton.click());await generate(image,'손 씻기 예방 교육용 삽화');await expect(image.locator('#result img')).toBeVisible();await image.screenshot({path:join(evidence,size+'-07-education-image-preview.png')});await deliver(image);await expect(page.locator('img').first()).toBeVisible();await page.screenshot({path:join(evidence,size+'-08-existing-image-candidate.png')});
+      23 |  await page.getByRole('checkbox').first().check();await page.getByRole('button',{name:/선택.*적용/}).click();await expect(page.getByRole('region',{name:'현재 원고'})).toContainText('자산 1개');await page.screenshot({path:join(evidence,size+'-09-image-asset-applied.png')});
+    > 24 |  await page.getByRole('button',{name:'기존 경로로 사용자 저장'}).click();const end=await snapshot(app);expect(end.assetFiles.length).toBeGreaterThan(0);expect(end.counts.newsletterSaves).toBe(2);expect(end.counts.mediumReview).toBe(0);expect(end.counts.realAi).toBe(0);expect(end.counts.realOutbound).toBe(0);await writeFile(join(evidence,'HOST-'+size+'.json'),JSON.stringify({status:'PASS',counts:end.counts,policy:end.policy,actualLowContext:true,actualProductionPreload:true,actualNewsletterPanel:true,actualJsonSave:true,fullProductionMain:'NOT RUN'},null,2));
+         |                                                                                                                                                                                  ^
+      25 |  }finally{await app.close();}});
+      26 | test('actual generic MEDIUM, parent isolation, HIGH denial and no uncontrolled network',async()=>{const {app,page}=await launch();try{
+      27 |  expect(await app.evaluate(()=>globalThis.__AI_SAFETY_QA__.probe())).toBe(true);
+        at /workspace/worktrees/common-ai-safety-function-recovery/scripts/qa/ai-safety-03/safety.spec.mjs:24:178
+
+    Error Context: artifacts/ai-safety-03/traces/safety-restored-real-newsl-fcfa1--and-existing-save-1280x800/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    artifacts/ai-safety-03/traces/safety-restored-real-newsl-fcfa1--and-existing-save-1280x800/trace.zip
+    Usage:
+
+        npx playwright show-trace artifacts/ai-safety-03/traces/safety-restored-real-newsl-fcfa1--and-existing-save-1280x800/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    scripts/qa/ai-safety-03/safety.spec.mjs:9:51 › restored real newsletter LOW, image candidates and existing save 900x680 
+    scripts/qa/ai-safety-03/safety.spec.mjs:9:51 › restored real newsletter LOW, image candidates and existing save 1280x800 
+  3 passed (2.2m)

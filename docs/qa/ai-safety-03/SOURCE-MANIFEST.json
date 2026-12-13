@@ -1,0 +1,71 @@
+{
+  "base": "a76ebcd112ca6b81128f8052d4cecffddf343e01",
+  "headAtVerification": "d276add0854e4daced34764a3e78c927feb0c537",
+  "files": [
+    {
+      "path": "electron-p0/low-writer-protocol.ts",
+      "sha256": "7c6808bd2582e54b2edbf254f0c7dacc10a97743cb8b5a5a6ef4b2a191ef4121"
+    },
+    {
+      "path": "electron-p0/main/ai-safety/authority.ts",
+      "sha256": "0ccf0f8d2e4773d2b9efc3c75b6f5d530c695f0922908d7e376c9936c91c0289"
+    },
+    {
+      "path": "electron-p0/main/ai-safety/operations.ts",
+      "sha256": "43b91ab9cbae7f0b43c7041b9f3982e173b6bcec307a294fb9b4ebd9723c4a2a"
+    },
+    {
+      "path": "electron-p0/main/ai-service.ts",
+      "sha256": "e4e229c6e2cb91ae891a94a284c5ebab5e8f01235089aa2118ab77ea62004073"
+    },
+    {
+      "path": "electron-p0/main/low-writer.ts",
+      "sha256": "4bc48a6f5272428fbb7b6796ed65227aabf88e12e465f96d8332a569362a984a"
+    },
+    {
+      "path": "electron-p0/main/main.mts",
+      "sha256": "997dc0682e156b65a5e193c0d6a436c5d0a4618e75d5039474268bfdeb5a4987"
+    },
+    {
+      "path": "electron-p0/preload/low-writer-preload.cts",
+      "sha256": "7ff191211b9e3b5788f11a9681f94c7c0cc9d7b96e28450fa39dcbe5cf890c84"
+    },
+    {
+      "path": "electron-p0/preload/preload.cts",
+      "sha256": "6f4a70182f418163298c668fe6dd25e50a9e3abdc72bac7df96360f7df8e6599"
+    },
+    {
+      "path": "electron-p0/protocol.ts",
+      "sha256": "e37e0e1b23c5cde912c5db14b4bac31b02ddee8d2dec17d9ccbdd2b6c5ed08a9"
+    },
+    {
+      "path": "electron-p0/renderer/ai/AiTools.tsx",
+      "sha256": "cc5d392be9faac738b1e541df4b2e9065847472e3c34647ae4df583014623321"
+    },
+    {
+      "path": "electron-p0/renderer/official-document/OfficialAiWorkflow.tsx",
+      "sha256": "686ce36e2baeb2834fccdd14b751c7c2be8e84d4b78b5cc0fc3c9c955fa6934d"
+    },
+    {
+      "path": "electron-p0/renderer/purchase/PurchaseAiControls.tsx",
+      "sha256": "01a9538706e18ea275e80e0a0c4f028840181b7dadffe9f8d70aa0b1be3394cb"
+    },
+    {
+      "path": "electron-p0/tests/ai-preload.test.ts",
+      "sha256": "59312c7e9e37848f52d25d4477b290dbe7f1621dc67ed4729a031e41bd0d5079"
+    },
+    {
+      "path": "electron-p0/tests/ai-risk-recovery.test.ts",
+      "sha256": "d402c8095845518dc375ddb734a6d53cc07a2a93fe05f51c68a7a59556184982"
+    },
+    {
+      "path": "electron-p0/tests/ai-safety-integration.test.ts",
+      "sha256": "e16ae4946373d39143d28b8abe62e75fa6d8fb2b7a655dd222a1d66e34255e43"
+    },
+    {
+      "path": "src/newsletter/NewsletterAiProductionPanel.tsx",
+      "sha256": "77cc49371aca2326d5c46ec9de0946cf3c9f63f5bde11c88e6f67b6c314c0d21"
+    }
+  ],
+  "syntheticOnly": true
+}

@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "counts": {
+    "realAi": 0,
+    "realOutbound": 0,
+    "blockedGuardProbes": 1,
+    "syntheticCatalog": 1,
+    "syntheticProvider": 2,
+    "privacyBlocked": 1,
+    "approvalBlocked": 0,
+    "responseRejected": 0,
+    "legacyBlocked": 0,
+    "cancelled": 0,
+    "externalProcess": 0,
+    "taskWrites": 0,
+    "mediumReview": 1,
+    "newsletterSaves": 0
+  },
+  "actualMediumRose": true,
+  "parentCannotExecuteLow": true,
+  "highBlockedBeforeBoundary": true
+}

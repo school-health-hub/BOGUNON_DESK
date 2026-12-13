@@ -1,0 +1,8 @@
+{
+  "productDiffWhitespace": "PASS",
+  "rawEvidenceWhitespace": "Preserved original tool logs, including reporter trailing spaces; git diff --check flags these evidence-only lines. Logs were not rewritten to conceal failures.",
+  "sourceCommit": "d276add0854e4daced34764a3e78c927feb0c537",
+  "realCredentials": false,
+  "fullBuild": false,
+  "testsExpectations": "Existing API R01-R04 and Purchase/ChatGPT failures retained; only explicitly approved additive API list and formerly blanket-blocking expectation updated with functional/security tests."
+}

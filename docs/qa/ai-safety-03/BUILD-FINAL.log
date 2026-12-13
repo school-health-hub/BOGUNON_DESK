@@ -1,0 +1,28 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "../../../electron-p0/vite.config" without a file extension (scripts/qa/ai-safety-03/vite.config.ts:1:21). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 2466 modules transformed.
+rendering chunks...
+computing gzip size...
+artifacts/ai-safety-03/renderer/index.html                                             0.50 kB │ gzip:   0.32 kB
+artifacts/ai-safety-03/renderer/assets/bogunon-desk-symbol-BUq5_LH7.png               77.43 kB
+artifacts/ai-safety-03/renderer/assets/bogunon-desk-wordmark-JGvdNNGC.png            577.30 kB
+artifacts/ai-safety-03/renderer/assets/pretendard-latin-400-normal-BhrLQoBv.woff2    765.89 kB
+artifacts/ai-safety-03/renderer/assets/pretendard-latin-500-normal-Dw2vNklR.woff2    778.43 kB
+artifacts/ai-safety-03/renderer/assets/pretendard-latin-600-normal-ClEDdoZU.woff2    785.85 kB
+artifacts/ai-safety-03/renderer/assets/pretendard-latin-700-normal-BYNivUXw.woff2    791.15 kB
+artifacts/ai-safety-03/renderer/assets/pretendard-latin-400-normal-D5CgADJ9.woff   1,115.06 kB
+artifacts/ai-safety-03/renderer/assets/pretendard-latin-500-normal-Cs2k_Pp2.woff   1,123.69 kB
+artifacts/ai-safety-03/renderer/assets/pretendard-latin-600-normal-SXfe8JY8.woff   1,126.26 kB
+artifacts/ai-safety-03/renderer/assets/pretendard-latin-700-normal-DD7wHHNl.woff   1,129.62 kB
+artifacts/ai-safety-03/renderer/assets/index-DZL7JUHo.css                            272.79 kB │ gzip:  40.48 kB
+artifacts/ai-safety-03/renderer/assets/index-C_7FGkUj.js                             754.97 kB │ gzip: 214.70 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 549ms

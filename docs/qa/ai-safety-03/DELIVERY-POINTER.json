@@ -1,0 +1,5 @@
+{
+  "source": "d276add0854e4daced34764a3e78c927feb0c537",
+  "finalReceipt": "/workspace/AI-SAFETY-03-DELIVERY.json",
+  "reason": "Receipt is issued after push and remote query, avoiding a self-referential final commit SHA. It is included in the downloadable evidence ZIP."
+}

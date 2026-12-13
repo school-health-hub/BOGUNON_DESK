@@ -1,0 +1,20 @@
+{
+  "environment": "Cloud Linux",
+  "worktree": "/workspace/worktrees/common-ai-safety-function-recovery",
+  "base": "a76ebcd112ca6b81128f8052d4cecffddf343e01",
+  "diskBefore": "Filesystem       1B-blocks       Used   Available Use% Mounted on\noverlay        33770192896 2897580032 29137850368  10% /\n",
+  "diskAfter": "Filesystem       1B-blocks       Used   Available Use% Mounted on\noverlay        33770192896 4438183936 27597246464  14% /\n",
+  "memoryAfter": "MemTotal:       18440076 kB\nMemFree:        15524024 kB\nMemAvailable:   17315304 kB\nBuffers:           19348 kB\nCached:          1915400 kB\nSwapCached:            0 kB\nActive:           635328 kB\nInactive:        1546620 kB\nActive(anon):       3612 kB\nInactive(anon):   276964 kB\nActive(file):     631716 kB\nInactive(file):  1269656 kB\nUnevictable:       29944 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:              8820 kB\nWriteback:             0 kB\nAnonPages:        277404 kB\nMapped:           213504 kB\nShmem:              3388 kB\nKReclaimable:     241920 kB\nSlab:             304336 kB\nSReclaimable:     241920 kB\nSUnreclaim:        62416 kB\nKernelStack:        5120 kB\nPageTables:         9936 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     9220036 kB\nCommitted_AS:    2001888 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:        7484 kB\nVmallocChunk:          0 kB\nPercpu:             1344 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      200704 kB\nDirectMap2M:     7589888 kB\nDirectMap1G:    31457280 kB\n",
+  "dependencies": "reused existing node_modules symlink; no install",
+  "outputPaths": [
+    "build/electron-p0-app",
+    "artifacts/ai-safety-03",
+    "docs/qa/ai-safety-03",
+    "/workspace/scratch/ai-safety-03-qa",
+    "/workspace/scratch/ai03-approved-base"
+  ],
+  "fullProductBuild": false,
+  "cacheCleanup": false,
+  "evidenceDeleted": false,
+  "thresholds": "Actual Linux >26 GiB disk and >15 GiB available RAM; BUILD-STORAGE task thresholds satisfied, no Windows F: applied"
+}

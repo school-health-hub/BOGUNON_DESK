@@ -1,0 +1,55 @@
+{
+  "before": [
+    "9a5027530c191efee0bbee1afb56de3a08e6202d\trefs/heads/feature/common-ai-safety",
+    "5e2ed1f933db0a0de2e34a524f3baf94a99341c3\trefs/heads/feature/common-ai-safety-bounded-proof",
+    "a76ebcd112ca6b81128f8052d4cecffddf343e01\trefs/heads/feature/common-ai-safety-integration",
+    "f0a084b3590e771e0e7f53a9a71c0c15a2629cb5\trefs/heads/feature/sudari-ai-skills",
+    "b5f69e8c41e3396204b9f104aa5e168a382a141d\trefs/heads/fix/beta18-stabilization",
+    "9a2654921c6a383b72addf2b55be6b31b1326534\trefs/heads/integration/beta18-sudari-newsletter",
+    "b44c6c64995738af13a969352b4ccdac87af16e9\trefs/heads/main"
+  ],
+  "afterBeforePush": [
+    "9a5027530c191efee0bbee1afb56de3a08e6202d\trefs/heads/feature/common-ai-safety",
+    "5e2ed1f933db0a0de2e34a524f3baf94a99341c3\trefs/heads/feature/common-ai-safety-bounded-proof",
+    "a76ebcd112ca6b81128f8052d4cecffddf343e01\trefs/heads/feature/common-ai-safety-integration",
+    "f0a084b3590e771e0e7f53a9a71c0c15a2629cb5\trefs/heads/feature/sudari-ai-skills",
+    "b5f69e8c41e3396204b9f104aa5e168a382a141d\trefs/heads/fix/beta18-stabilization",
+    "9a2654921c6a383b72addf2b55be6b31b1326534\trefs/heads/integration/beta18-sudari-newsletter",
+    "b44c6c64995738af13a969352b4ccdac87af16e9\trefs/heads/main"
+  ],
+  "same": true,
+  "otherWorktrees": [
+    {
+      "path": "/workspace/BOGUNON_DESK",
+      "status": ""
+    },
+    {
+      "path": "/workspace/worktrees/common-ai-safety-integration",
+      "status": ""
+    }
+  ],
+  "bundles": [
+    {
+      "path": "/workspace/AI-SAFETY-01-local.bundle",
+      "size": 2318899,
+      "sha256": "d4587e3c310486bc8b6b45eaa0a26fe9efd099009403118f6d2eca663c99578a",
+      "action": "read-only preserved"
+    },
+    {
+      "path": "/workspace/AI-SAFETY-02-local.bundle",
+      "size": 2059516,
+      "sha256": "e6502f96a415e71c44823d8de408a76e300a381f4cd0889370798a647bc936af",
+      "action": "read-only preserved"
+    },
+    {
+      "path": "/workspace/AI-SAFETY-02-final.bundle",
+      "size": 2108687,
+      "sha256": "d3df0f7308bd175165764c53d9b0be0a6e8ecaf447e7365ab3f405afc4bb1546",
+      "action": "read-only preserved"
+    }
+  ],
+  "newBranchWasAbsent": true,
+  "mergeCherryPickResetForcePush": 0,
+  "SUDARIconnectionChanges": 0,
+  "versionPackagingSigningOauthChanges": 0
+}

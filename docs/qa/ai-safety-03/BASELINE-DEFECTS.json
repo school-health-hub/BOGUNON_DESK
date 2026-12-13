@@ -1,0 +1,42 @@
+{
+  "base": "a76ebcd112ca6b81128f8052d4cecffddf343e01",
+  "archive": "/workspace/scratch/ai03-approved-base",
+  "original4": {
+    "sameNames": true,
+    "current": [
+      "preserves prior proposal on cancelled, failed, or incomplete responses; keeps the API route",
+      "preserves review/current data on cancel or write failure and retries with the same ID",
+      "does not duplicate an already committed task when its acknowledgement was lost",
+      "keeps backup-recovered storage read-only and never silently overwrites a conflicting existing ID"
+    ],
+    "base": [
+      "preserves prior proposal on cancelled, failed, or incomplete responses; keeps the API route",
+      "preserves review/current data on cancel or write failure and retries with the same ID",
+      "does not duplicate an already committed task when its acknowledgement was lost",
+      "keeps backup-recovered storage read-only and never silently overwrites a conflicting existing ID"
+    ]
+  },
+  "additionalFinder5": {
+    "sameNames": true,
+    "current": [
+      "shows reviewed rows/conflicts and calls Main apply only after explicit selection and confirmation",
+      "retains the review after failed apply and never announces success or replaces existing data",
+      "preserves existing structured AI data and sends only explicit teacher verification on confirmation",
+      "retains unsaved edits on save error and requires confirmation before discarding them",
+      "uses Main file selection in the real Finder without a renderer file input or changing its current message"
+    ],
+    "base": [
+      "shows reviewed rows/conflicts and calls Main apply only after explicit selection and confirmation",
+      "retains the review after failed apply and never announces success or replaces existing data",
+      "preserves existing structured AI data and sends only explicit teacher verification on confirmation",
+      "retains unsaved edits on save error and requires confirmation before discarding them",
+      "uses Main file selection in the real Finder without a renderer file input or changing its current message"
+    ]
+  },
+  "newSafetyHoldFailures": [
+    "ChatGPT 5",
+    "Purchase images 2"
+  ],
+  "expectationsChanged": false,
+  "note": "Two baseline groups are separate from original 16 tracking; not counted as restored or new regression."
+}

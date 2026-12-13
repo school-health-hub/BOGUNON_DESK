@@ -1,0 +1,35 @@
+
+Running 1 test using 1 worker
+
+(node:26438) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+QA_OWNER_STATE [ { enabled: true, visible: true, title: 'Common AI Safety QA' } ]
+  ✘  1 scripts/qa/ai-safety-03/safety.spec.mjs:43:1 › official natural document and LOW draft return to actual existing workflow (31.5s)
+
+
+  1) scripts/qa/ai-safety-03/safety.spec.mjs:43:1 › official natural document and LOW draft return to actual existing workflow 
+
+    TimeoutError: electronApplication.waitForEvent: Timeout 30000ms exceeded while waiting for event "window"
+
+      4 | async function launch(){const root=join('/workspace/scratch/ai-safety-03-qa',randomUUID());await mkdir(root,{recursive:true});const app=await _electron.launch({args:[resolve('artifacts/ai-safety-03/main.mjs')],env:{...process.env,DISPLAY:':0',XAUTHORITY:process.env.XAUTHORITY,AI_SAFETY_QA_HOST:'1',AI_SAFETY_QA_ROOT:root},chromiumSandbox:true,timeout:20000});const page=await app.firstWindow();await page.getByText(/AI-SAFETY-03 Electron QA Host/).waitFor();return {app,page};}
+      5 | const snapshot=app=>app.evaluate(async()=>globalThis.__AI_SAFETY_QA__.snapshot());
+    > 6 | async function child(app,start){const popup=app.waitForEvent('window');await start();const page=await popup;await page.getByRole('textbox',{name:'주제와 요청'}).waitFor();return page;}
+        |                                                 ^
+      7 | async function deliver(page){try{await page.getByRole('button',{name:'기존 화면으로 결과 전달'}).click({noWaitAfter:true});}catch(error){if(!page.isClosed())throw error;}}
+      8 | async function generate(page,brief){await page.getByRole('textbox',{name:'주제와 요청'}).fill(brief);await page.getByRole('button',{name:'작성',exact:true}).click();await expect(page.locator('#notice')).toContainText('검토 후 결과를 전달하세요.');}
+      9 | for(const [width,height]of [[900,680],[1280,800]])test(`restored real newsletter LOW, image candidates and existing save ${width}x${height}`,async()=>{const {app,page}=await launch(),size=`${width}x${height}`;try{
+        at child (/workspace/worktrees/common-ai-safety-function-recovery/scripts/qa/ai-safety-03/safety.spec.mjs:6:49)
+        at /workspace/worktrees/common-ai-safety-function-recovery/scripts/qa/ai-safety-03/safety.spec.mjs:47:247
+
+    Error Context: artifacts/ai-safety-03/traces/safety-official-natural-do-995f3-to-actual-existing-workflow/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    artifacts/ai-safety-03/traces/safety-official-natural-do-995f3-to-actual-existing-workflow/trace.zip
+    Usage:
+
+        npx playwright show-trace artifacts/ai-safety-03/traces/safety-official-natural-do-995f3-to-actual-existing-workflow/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    scripts/qa/ai-safety-03/safety.spec.mjs:43:1 › official natural document and LOW draft return to actual existing workflow 

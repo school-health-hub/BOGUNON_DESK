@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "scope": "successful final Host process stdout/stderr; code never logs content; unit fixture descriptions/corpus are test artifacts, not execution-history payloads",
+  "checkedMarkers": [
+    "fixture-credential-not-real",
+    "synthetic-key-value",
+    "Bearer fixture",
+    "access_token="
+  ],
+  "findings": [],
+  "actualCredentialsUsed": false,
+  "approvalTokensExposedToRenderer": false,
+  "MainMetadata": [
+    "requestId",
+    "operation",
+    "version",
+    "risk",
+    "approvalSource"
+  ],
+  "limit": "not full production OS logging audit"
+}

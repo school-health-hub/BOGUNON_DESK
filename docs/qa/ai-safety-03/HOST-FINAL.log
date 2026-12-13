@@ -1,0 +1,68 @@
+
+Running 5 tests using 1 worker
+
+(node:27176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 scripts/qa/ai-safety-03/safety.spec.mjs:9:51 › restored real newsletter LOW, image candidates and existing save 900x680 (1.5s)
+(node:27307) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 scripts/qa/ai-safety-03/safety.spec.mjs:9:51 › restored real newsletter LOW, image candidates and existing save 1280x800 (1.4s)
+(node:27436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 scripts/qa/ai-safety-03/safety.spec.mjs:26:1 › actual generic MEDIUM, parent isolation, HIGH denial and no uncontrolled network (1.6s)
+  ✘  4 scripts/qa/ai-safety-03/safety.spec.mjs:41:1 › MEDIUM native expiry remains 120 seconds without consuming provider timeout (1.5s)
+
+
+  1) scripts/qa/ai-safety-03/safety.spec.mjs:9:51 › restored real newsletter LOW, image candidates and existing save 900x680 
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      14 |  await low.getByRole('textbox',{name:'주제와 요청'}).fill('독감과 결핵 예방을 위한 일반 보건교육 원고');await low.screenshot({path:join(evidence,size+'-02-natural-low-input.png')});
+      15 |  await low.getByRole('button',{name:'작성',exact:true}).click();await expect(low.locator('#notice')).toContainText('검토 후 결과를 전달하세요.');await low.screenshot({path:join(evidence,size+'-03-low-response.png')});expect((await snapshot(app)).counts.mediumReview).toBe(0);expect((await snapshot(app)).policy).toMatchObject({risk:'LOW',approvalSource:'policy-user-request'});
+    > 16 |  await deliver(low);await expect(page.getByText('1. AI 건강 교육 1',{exact:true}).first()).toBeVisible();expect(await page.evaluate(()=>window.__AI_SAFETY_DIRTY__())).toBeGreaterThan(0);await page.screenshot({path:join(evidence,size+'-04-existing-proposal-review.png')});
+         |                                                                                                                                                                    ^
+      17 |  // Existing product selector toggles one topic; application remains explicit.
+      18 |  const checks=page.getByRole('checkbox');await checks.first().check();await page.getByRole('button',{name:/선택.*적용/}).click();await expect(page.getByRole('region',{name:'현재 원고'})).toContainText('AI 건강 교육 1');await page.screenshot({path:join(evidence,size+'-05-user-applied.png')});expect((await snapshot(app)).counts.newsletterSaves).toBe(0);
+      19 |  await page.getByRole('button',{name:'기존 경로로 사용자 저장'}).click();await expect(page.getByText('기존 JSON 저장 경로로 저장했습니다.')).toBeVisible();expect((await snapshot(app)).newsletterSaved.project.topics[0].title).toBe('AI 건강 교육 1');await page.screenshot({path:join(evidence,size+'-06-real-json-save.png')});
+        at /workspace/worktrees/common-ai-safety-function-recovery/scripts/qa/ai-safety-03/safety.spec.mjs:16:164
+
+    Error: ENOENT: no such file or directory, open '/workspace/worktrees/common-ai-safety-function-recovery/artifacts/ai-safety-03/traces/.playwright-artifacts-0/5cf9bfdb5609a82addd116f5ff838628.zip'
+
+    Error Context: artifacts/ai-safety-03/traces/safety-restored-real-newsl-be8cf-s-and-existing-save-900x680/error-context.md
+
+  2) scripts/qa/ai-safety-03/safety.spec.mjs:9:51 › restored real newsletter LOW, image candidates and existing save 1280x800 
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      14 |  await low.getByRole('textbox',{name:'주제와 요청'}).fill('독감과 결핵 예방을 위한 일반 보건교육 원고');await low.screenshot({path:join(evidence,size+'-02-natural-low-input.png')});
+      15 |  await low.getByRole('button',{name:'작성',exact:true}).click();await expect(low.locator('#notice')).toContainText('검토 후 결과를 전달하세요.');await low.screenshot({path:join(evidence,size+'-03-low-response.png')});expect((await snapshot(app)).counts.mediumReview).toBe(0);expect((await snapshot(app)).policy).toMatchObject({risk:'LOW',approvalSource:'policy-user-request'});
+    > 16 |  await deliver(low);await expect(page.getByText('1. AI 건강 교육 1',{exact:true}).first()).toBeVisible();expect(await page.evaluate(()=>window.__AI_SAFETY_DIRTY__())).toBeGreaterThan(0);await page.screenshot({path:join(evidence,size+'-04-existing-proposal-review.png')});
+         |                                                                                                                                                                    ^
+      17 |  // Existing product selector toggles one topic; application remains explicit.
+      18 |  const checks=page.getByRole('checkbox');await checks.first().check();await page.getByRole('button',{name:/선택.*적용/}).click();await expect(page.getByRole('region',{name:'현재 원고'})).toContainText('AI 건강 교육 1');await page.screenshot({path:join(evidence,size+'-05-user-applied.png')});expect((await snapshot(app)).counts.newsletterSaves).toBe(0);
+      19 |  await page.getByRole('button',{name:'기존 경로로 사용자 저장'}).click();await expect(page.getByText('기존 JSON 저장 경로로 저장했습니다.')).toBeVisible();expect((await snapshot(app)).newsletterSaved.project.topics[0].title).toBe('AI 건강 교육 1');await page.screenshot({path:join(evidence,size+'-06-real-json-save.png')});
+        at /workspace/worktrees/common-ai-safety-function-recovery/scripts/qa/ai-safety-03/safety.spec.mjs:16:164
+
+    Error Context: artifacts/ai-safety-03/traces/safety-restored-real-newsl-fcfa1--and-existing-save-1280x800/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    artifacts/ai-safety-03/traces/safety-restored-real-newsl-fcfa1--and-existing-save-1280x800/trace.zip
+    Usage:
+
+        npx playwright show-trace artifacts/ai-safety-03/traces/safety-restored-real-newsl-fcfa1--and-existing-save-1280x800/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    scripts/qa/ai-safety-03/safety.spec.mjs:9:51 › restored real newsletter LOW, image candidates and existing save 900x680 
+    scripts/qa/ai-safety-03/safety.spec.mjs:9:51 › restored real newsletter LOW, image candidates and existing save 1280x800 
+  1 interrupted
+    scripts/qa/ai-safety-03/safety.spec.mjs:41:1 › MEDIUM native expiry remains 120 seconds without consuming provider timeout 
+  1 did not run
+  1 passed (7.7s)

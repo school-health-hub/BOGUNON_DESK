@@ -1,0 +1,15 @@
+
+Running 8 tests using 1 worker
+
+(node:31451) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 scripts/qa/ai-safety-03/safety.spec.mjs:9:51 › restored real newsletter LOW, image candidates and existing save 900x680 (3.7s)
+  ✓  2 scripts/qa/ai-safety-03/safety.spec.mjs:9:51 › restored real newsletter LOW, image candidates and existing save 1280x800 (2.7s)
+  ✓  3 scripts/qa/ai-safety-03/safety.spec.mjs:26:1 › actual generic MEDIUM, parent isolation, HIGH denial and no uncontrolled network (1.4s)
+  ✓  4 scripts/qa/ai-safety-03/safety.spec.mjs:41:1 › MEDIUM native expiry remains 120 seconds without consuming provider timeout (2.0m)
+  ✓  5 scripts/qa/ai-safety-03/safety.spec.mjs:43:1 › official natural document and LOW draft return to actual existing workflow (1.9s)
+  ✓  6 scripts/qa/ai-safety-03/safety.spec.mjs:51:39 › actual Main Rose deny closes before Provider (988ms)
+  ✓  7 scripts/qa/ai-safety-03/safety.spec.mjs:51:39 › actual Main Rose cancel closes before Provider (872ms)
+  ✓  8 scripts/qa/ai-safety-03/safety.spec.mjs:52:1 › Gemini final builder and independent dirty child window (1.4s)
+
+  8 passed (2.2m)
