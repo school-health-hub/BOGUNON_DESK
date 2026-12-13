@@ -113,7 +113,7 @@ register('p0:quit:ready',async e=>{ownedSender(e);return;});
 register('p0:quit:resolve',async(e,id,approved)=>{ownedSender(e);control.quitReply={id,approved};});
 globalThis.__DESK_QA__.requestQuit=()=>{const id=randomUUID();control.quitReply=null;win.webContents.send('p0:quit:request',id);return id;};
 globalThis.__DESK_QA__.securityProbe=async()=>handlers.get('p2:tasks:load')({sender:{},senderFrame:{}});
-globalThis.__DESK_QA__.snapshot=()=>({root,outputs,profile:app.getPath('userData'),appPath:app.getAppPath(),executable:process.execPath,packaged:app.isPackaged,registered:[...handlers.keys()],calls:control.calls,blockedNetwork:control.blockedNetwork});
+globalThis.__DESK_QA__.snapshot=()=>({root,outputs,profile:app.getPath('userData'),appPath:app.getAppPath(),executable:process.execPath,packaged:app.isPackaged,registered:[...handlers.keys()],quitReply:control.quitReply,window:{bounds:win.getBounds(),contentBounds:win.getContentBounds()},calls:control.calls,blockedNetwork:control.blockedNetwork});
 register('p0:info',async e=>{ownedSender(e);return {appId:'development.test-host',version:'0.0.0-qa',userData:app.getPath('userData'),sourceSha:'954eb97338592e19b6d301166fe7d3fb05a1fe5c',electron:process.versions.electron};});
 register('p0:windows-startup:read',async()=>({supported:false,enabled:false}));
 await sudari.save({...await sudari.preferences(),enabled:true});

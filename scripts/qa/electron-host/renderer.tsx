@@ -25,6 +25,15 @@ import {TodayTasksWidget} from '../../../src/widgets/TodayTasksWidget';
 import {CalendarWidget} from '../../../src/widgets/CalendarWidget';
 import {WorkFoldersContent,useWorkFolders} from '../../../electron-p0/renderer/work-folders/WorkFolders';
 import {RecordHelperHost} from '../../../electron-p0/renderer/record-helper/RecordHelperHost';
+import {WidgetFrame} from '../../../src/components/dashboard/WidgetFrame';
+import type {WidgetType} from '../../../src/dashboard/types';
+import '../../../src/styles/desktop-workspace.css';
+import '../../../electron-p0/renderer/td2-workspace.css';
+import '../../../electron-p0/renderer/design-07.css';
+import '../../../electron-p0/renderer/palette/palette.css';
+import '../../../electron-p0/renderer/design-polish.css';
+import '../../../electron-p0/renderer/palette/desktop-board.css';
+import '../../../electron-p0/renderer/palette/palette-final04.css';
 import '../../../src/styles/base.css';
 import '../../../src/styles/dashboard.css';
 import '../../../src/styles/components.css';
@@ -35,11 +44,16 @@ import '../../../electron-p0/renderer/palette/modern-rose.css';
 class Boundary extends Component<{children:ReactNode},{error:string}>{state={error:''};static getDerivedStateFromError(e:Error){return {error:e.message};}render(){return this.state.error?<p role="alert" data-host-boundary>Host integration error: {this.state.error}</p>:this.props.children;}}
 function Folders({onClose}:{onClose:()=>void}){const state=useWorkFolders();return <WorkFoldersContent state={state} onClose={onClose}/>;}
 const modules=['official','tasks','calendar','newsletter','purchase','inventory','finance','finder','widgets','sudari','ai','settings','folders','record','account'];
+function WidgetHost(){
+ const rows:[WidgetType,ReactNode][]=[['monthly-calendar',<CalendarWidget modern/>],['today-tasks',<TodayTasksWidget modern/>],['quick-memo',<MemoWidget compact/>]];
+ return <div className="desktop-palette workspace-shell modern-rose-workspace is-view-mode"><div className="desktop-widget-grid qa-widget-grid">{rows.map(([type,content])=><div key={type} data-widget-type={type} style={{height:type==='quick-memo'?220:420,minWidth:0}}><WidgetFrame widget={{id:'qa-'+type,type,x:0,y:0,w:5,h:6,visible:true}} content={content} isEditing={false} isSelected={false} onHide={()=>{}} onSelect={()=>{}}/></div>)}</div></div>;
+}
 function Host(){
  const closeRef=useRef<(()=>void)|null>(null);
  const [view,setView]=useState({width:innerWidth,height:innerHeight});
  useEffect(()=>{const update=()=>setView({width:innerWidth,height:innerHeight});addEventListener('resize',update);return()=>removeEventListener('resize',update);},[]);
  const [module,setModule]=useState(new URLSearchParams(location.search).get('module')||'official'),[message,setMessage]=useState(''),[pending,setPending]=useState(false);
+ useEffect(()=>{const active=module==='widgets'||module==='sudari';for(const name of ['design-07-candidate','desktop-palette-root'])document.body.classList.toggle(name,active);return()=>{document.body.classList.remove('design-07-candidate','desktop-palette-root');};},[module]);
  const open=(next:string)=>{if(updateWorkRegistry.pending().length||pending){setMessage('HOST: 미저장 자료 보호 — 기존 모듈에서 저장 또는 취소하세요.');return;}setModule(next);setMessage('');};
  const close=()=>setModule('home');
  useEffect(()=>window.electronP0.onAppQuitRequested?.(id=>void window.electronP0.resolveAppQuit?.(id,updateWorkRegistry.pending().length===0&&!pending)),[pending]);
@@ -56,7 +70,7 @@ function Host(){
    {module==='inventory'&&<InventoryHost mode="local" onModeChange={()=>{}} onClose={close}/>}
    {module==='finance'&&<FinanceHost onClose={close}/>}
    {module==='finder'&&<EducationVideoFinder onClose={close}/>}
-   {module==='widgets'&&<div className="modern-rose-workspace qa-widget-grid"><CalendarWidget modern/><TodayTasksWidget modern/><MemoWidget compact/></div>}
+   {module==='widgets'&&<WidgetHost/>}
    {module==='sudari'&&<div className="desktop-palette" style={{height:440}}><Sudari blocked={false} controls={null} view={view} openTasks={async()=>open('tasks')} openCalendar={async()=>open('calendar')} openDesk={async()=>open('official')}/></div>}
    {module==='ai'&&<AiSettings/>}
    {module==='settings'&&<SurfaceSettings appearance={<p>전체 화면 설정 연결 NOT RUN — 승인된 제품 디자인 유지</p>} widgets={<p>widgets Host에서 검수</p>} dock={<p>네이티브 Dock NOT RUN</p>} about={<p>합성 전용 개발 Host</p>} ai={<AiSettings/>} saveStatus="QA 전용 격리 저장"/>}

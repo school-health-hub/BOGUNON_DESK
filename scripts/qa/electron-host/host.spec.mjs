@@ -19,7 +19,7 @@ async function launch(root=join(base,'profiles',randomUUID())){
  try{await page.waitForSelector('.qa-host-header',{timeout:15000});}catch(e){await app.close();throw e;}
  return {app,page,root};
 }
-const go=async(page,name)=>{await page.locator('.qa-host-header').getByRole('button',{name,exact:true}).click();await expect(page.locator('[data-host-module]')).toHaveAttribute('data-host-module',name);};
+const go=async(page,name)=>{await page.locator('.qa-host-header').getByRole('button',{name,exact:true}).click();await expect(page.locator('[data-host-module]')).toHaveAttribute('data-host-module',name);await page.evaluate(()=>scrollTo(0,0));};
 const shot=async(page,name)=>{await page.screenshot({path:join(evidence,name+'.png'),fullPage:false});};
 const ctl=async(app,patch)=>app.evaluate((_e,p)=>Object.assign(globalThis.__DESK_QA__.control,p),patch);
 const snapshot=app=>app.evaluate(()=>globalThis.__DESK_QA__.snapshot());
@@ -211,7 +211,7 @@ test('Official image actual IPC preview/redaction and synthetic OCR exposes resp
   await expect(h.page.getByRole('img',{name:'가림 적용본 1',exact:true})).toBeVisible();
   await h.page.getByRole('checkbox',{name:'가림 적용본과 순서를 확인했습니다',exact:true}).check();
   await h.page.getByRole('button',{name:'확인한 이미지 로컬 OCR',exact:true}).click();
-  await expect(h.page.getByLabel('받은 공문 원문',{exact:true})).toHaveValue('합성 업무 안내 2026년 12월 18일까지 합성 자료를 제출합니다.');
+  await expect(h.page.getByLabel('받은 공문 원문',{exact:true})).toHaveValue('[이미지 1]\n합성 업무 안내 2026년 12월 18일까지 합성 자료를 제출합니다.');
   await h.page.getByRole('combobox',{name:'공문 AI 작업',exact:true}).selectOption('summary');
   await h.page.getByRole('combobox',{name:'분석할 문서',exact:true}).selectOption('source');
   await h.page.getByRole('combobox',{name:'공문 AI 연결',exact:true}).selectOption('api');
@@ -226,5 +226,19 @@ test('Official image actual IPC preview/redaction and synthetic OCR exposes resp
   await h.app.evaluate(()=>globalThis.__DESK_QA__.requestQuit());await expect.poll(()=>h.app.evaluate(()=>globalThis.__DESK_QA__.control.quitReply?.approved)).toBe(false);
   await shot(h.page,'07-official-image-parser');
   await writeFile(join(evidence,'AI-PARSER-PATH.json'),JSON.stringify({nativeImage:true,realMainPreloadIpc:true,ocr:'SYNTHETIC fixture, NOT actual engine',provider:'SYNTHETIC plaintext response, NOT actual AI',mainGenerateOk:true,rendererRejectedNonJson:true,approvalRequired:true,quitBlocked:true,originalIncidentCause:'UNKNOWN',calls},null,2));
+ }finally{await h.app.close();}
+});
+
+test('Widget actual product CSS and task projection after UI save',async()=>{
+ const h=await launch();try{
+  await go(h.page,'tasks');await h.page.getByLabel('로컬 업무 제목',{exact:true}).fill('합성 오늘 업무');
+  await h.page.getByRole('button',{name:'할 일 저장',exact:true}).click();
+  await expect(h.page.getByRole('checkbox',{name:'합성 오늘 업무 완료 상태',exact:true})).toBeVisible();
+  await go(h.page,'widgets');await expect(h.page.locator('.mrc-calendar')).toBeVisible();
+  await expect(h.page.locator('.mrc-task-title').filter({hasText:'합성 오늘 업무'})).toBeVisible();
+  await h.page.evaluate(()=>scrollTo(0,0));await shot(h.page,'08-widgets-1280');
+  const geometry=await h.page.evaluate(()=>{const grid=document.querySelector('.mrc-calendar-grid');return {calendarGrid:!!grid,columns:grid?getComputedStyle(grid).gridTemplateColumns:null,horizontalOverflow:document.documentElement.scrollWidth>innerWidth+1};});
+  await writeFile(join(evidence,'WIDGET-HOST-SCOPE.json'),JSON.stringify({actualComponents:true,actualPaletteStyles:true,profile:'synthetic tasks',nativeDesktop:false,freeMoveResize:'NOT RUN',geometry},null,2));
+  await h.app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(900,680));await shot(h.page,'08-widgets-900');
  }finally{await h.app.close();}
 });
