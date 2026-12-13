@@ -1,0 +1,32 @@
+{
+  "sourceSha": "07c314242e7486ee574959b812e942b37d22fa2c",
+  "approvedBase": "76d0b940979430c2a4a1c8cae5f1956cf6388adb",
+  "focused": {
+    "numTotalTests": 47,
+    "numPassedTests": 47,
+    "numFailedTests": 0,
+    "success": true
+  },
+  "baselineOnly": {
+    "numTotalTests": 3,
+    "numPassedTests": 2,
+    "numFailedTests": 1,
+    "success": false
+  },
+  "baselineDefect": "Approved baseline selector test expects completed prefix absent from unchanged product projection",
+  "typeChecks": {
+    "main": "PASS",
+    "renderer": "PASS",
+    "tests": "PASS"
+  },
+  "host": "real Electron 45.2.1; actual product factories, production preload plus exact product Sudari binding; synthetic Main approval fixture; no renderer IPC mock",
+  "cua": "NOT RUN: desktop tool initialization error; project Playwright runner used without disabling sandbox",
+  "notRun": [
+    "Windows product runtime",
+    "Windows packaging",
+    "live Google/BOGUNON accounts",
+    "production Main native confirmation UI",
+    "OS packet capture",
+    "full product build"
+  ]
+}

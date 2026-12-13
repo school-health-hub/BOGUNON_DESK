@@ -1,0 +1,196 @@
+{
+  "total": 47,
+  "passed": 47,
+  "failed": 0,
+  "success": true,
+  "tests": [
+    {
+      "name": "creates a transparent frameless non-taskbar palette without WorkerW attachment",
+      "status": "passed"
+    },
+    {
+      "name": "keeps the Palette canvas and inherited Workspace material fully transparent",
+      "status": "passed"
+    },
+    {
+      "name": "clicks through empty space and enables input only for declared regions",
+      "status": "passed"
+    },
+    {
+      "name": "clips partially visible hit regions and ignores fully off-screen widgets",
+      "status": "passed"
+    },
+    {
+      "name": "injects one Palette creation failure only for an explicit QA profile",
+      "status": "passed"
+    },
+    {
+      "name": "does not expose the native window until both compositor readiness and renderer paint acknowledgement",
+      "status": "passed"
+    },
+    {
+      "name": "shows the native surface at zero opacity until an actual compositor frame is supplied",
+      "status": "passed"
+    },
+    {
+      "name": "never exposes a pending frame after quit or a failed compositor preparation",
+      "status": "passed"
+    },
+    {
+      "name": "exposes a purpose-limited palette bridge and never the business bridge",
+      "status": "passed"
+    },
+    {
+      "name": "saves one task, closes only the composer, retains completed rows and can undo completion",
+      "status": "passed"
+    },
+    {
+      "name": "does not write on cancel and preserves the draft when a discard confirmation is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "retains input and previous records after a failed save and locks duplicate submit",
+      "status": "passed"
+    },
+    {
+      "name": "refreshes from a payload-free foreign notification and unsubscribes without polling",
+      "status": "passed"
+    },
+    {
+      "name": "validates separate events and rejects unknown fields, IDs, malformed dates, times, versions and metadata",
+      "status": "passed"
+    },
+    {
+      "name": "uses KST wall time with UTC timestamps, exclusive timed ends, inclusive all-day ends and valid leap/year boundaries",
+      "status": "passed"
+    },
+    {
+      "name": "detects real interval conflicts without treating adjacent or self intervals as overlaps",
+      "status": "passed"
+    },
+    {
+      "name": "creates, reads, edits, deletes and restores in a fresh store without modifying the Task file",
+      "status": "passed"
+    },
+    {
+      "name": "protects CAS, duplicate IDs and acknowledgement-loss retries without overwriting newer edits",
+      "status": "passed"
+    },
+    {
+      "name": "retains the primary on write failure and preserves corrupt/unsupported files without resetting them",
+      "status": "passed"
+    },
+    {
+      "name": "rejects linked storage and forged IPC and does not accept path or timestamp injection",
+      "status": "passed"
+    },
+    {
+      "name": "merges real events into Dashboard calendar/weekly/today counts without changing Task/D-Day semantics",
+      "status": "passed"
+    },
+    {
+      "name": "never warns for an all-day participant but detects timed multi-day intersections and excludes self",
+      "status": "passed"
+    },
+    {
+      "name": "persists create/edit/complete/delete across new store instances and backs up the preceding revision",
+      "status": "passed"
+    },
+    {
+      "name": "preserves the good primary and a recoverable backup on write failure; stale concurrent saves cannot overwrite",
+      "status": "passed"
+    },
+    {
+      "name": "shows a backup read-only without repairing, resetting or overwriting damaged original bytes",
+      "status": "passed"
+    },
+    {
+      "name": "rejects invalid/duplicate IDs, impossible dates, unknown fields, extra IPC args and forged callers",
+      "status": "passed"
+    },
+    {
+      "name": "does not read or overwrite a symlinked task file",
+      "status": "passed"
+    },
+    {
+      "name": "SKILL-02 fixed engine and permission boundary registry is fixed, frozen, no AI, Ieum unavailable; settings reject unknown fields",
+      "status": "passed"
+    },
+    {
+      "name": "SKILL-02 fixed engine and permission boundary rejects unknown, disabled, tool, mutated inputs and wrong IPC sender without touching tasks",
+      "status": "passed"
+    },
+    {
+      "name": "SKILL-02 fixed engine and permission boundary binds grants to sender, expires and consumes once, rejects simultaneous prepares",
+      "status": "passed"
+    },
+    {
+      "name": "SKILL-02 fixed engine and permission boundary cancel discards delayed read results and never writes tasks",
+      "status": "passed"
+    },
+    {
+      "name": "SKILL-02 fixed engine and permission boundary isolates read errors, blocks shutdown, safe history has no raw error or content and persists",
+      "status": "passed"
+    },
+    {
+      "name": "SKILL-03 handoff preserves existing store does not save before approval or on cancel; completion requires an actual new task in existing store",
+      "status": "passed"
+    },
+    {
+      "name": "SKILL-03 handoff preserves existing store existing revision conflict protects data; retry and duplicate completion are safe",
+      "status": "passed"
+    },
+    {
+      "name": "SKILL-03 handoff preserves existing store disabling revokes pending grants and open composer; expired handoff cannot save",
+      "status": "passed"
+    },
+    {
+      "name": "Main confirmation cannot be skipped; late approval expires before any task read",
+      "status": "passed"
+    },
+    {
+      "name": "Korea midnight selects the correct day and preserves existing complete/due/urgent/overdue semantics without duplicate tasks",
+      "status": "passed"
+    },
+    {
+      "name": "does not count task-derived calendar copies as independent events; reads actual local event projection",
+      "status": "passed"
+    },
+    {
+      "name": "keeps a scrollable menu beside the character instead of crossing to the far side of the widgets",
+      "status": "passed"
+    },
+    {
+      "name": "clamps the alternative popup to a small work area {\"width\":900,\"height\":680}",
+      "status": "passed"
+    },
+    {
+      "name": "clamps the alternative popup to a small work area {\"width\":1280,\"height\":800}",
+      "status": "passed"
+    },
+    {
+      "name": "reads inherited DOMRect dimensions instead of losing native geometry through object spread",
+      "status": "passed"
+    },
+    {
+      "name": "SUDARI existing data and notice rules reflects create, delete and due-date changes without exposing titles",
+      "status": "passed"
+    },
+    {
+      "name": "SUDARI existing data and notice rules celebrates completion transitions and handles reopen without false all-done",
+      "status": "passed"
+    },
+    {
+      "name": "SUDARI existing data and notice rules counts calendar and D-Day data while skipping linked calendar duplicates",
+      "status": "passed"
+    },
+    {
+      "name": "SUDARI existing data and notice rules finds a free on-screen position or yields when the screen is occupied",
+      "status": "passed"
+    },
+    {
+      "name": "SUDARI existing data and notice rules persists preferences, serializes duplicate claims and honors inactive/suppressed periods",
+      "status": "passed"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "total": 3,
+  "passed": 2,
+  "failed": 1,
+  "success": false,
+  "tests": [
+    {
+      "name": "reuses the calendar/week/today/DDay adapters for one authoritative task list, without duplicates",
+      "status": "failed"
+    },
+    {
+      "name": "uses the scheduled date when a D-Day has no deadline, supports month boundaries and empty lists",
+      "status": "passed"
+    },
+    {
+      "name": "keeps tasks completed on their due day in the total, incomplete-first order, and 100% state",
+      "status": "passed"
+    }
+  ]
+}

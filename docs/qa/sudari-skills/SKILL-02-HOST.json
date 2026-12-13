@@ -1,0 +1,80 @@
+{
+  "sandbox": true,
+  "contextIsolation": true,
+  "nodeIntegration": false,
+  "networkCalls": 0,
+  "externalProcessCalls": 0,
+  "history": [
+    {
+      "skillId": "sudari.today",
+      "startedAt": "2026-12-13T06:37:41.632Z",
+      "status": "cancelled",
+      "code": "CANCELLED",
+      "durationMs": 0
+    },
+    {
+      "skillId": "sudari.task-draft",
+      "startedAt": "2026-12-13T06:37:41.618Z",
+      "status": "cancelled",
+      "code": "CANCELLED",
+      "durationMs": 0
+    },
+    {
+      "skillId": "sudari.today",
+      "startedAt": "2026-12-13T06:37:41.593Z",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 3
+    }
+  ],
+  "metrics": [
+    {
+      "type": "Browser",
+      "cpu": {
+        "cumulativeCPUUsage": 0.29,
+        "percentCPUUsage": 1.1752469487651092,
+        "idleWakeupsPerSecond": 294
+      },
+      "memory": {
+        "workingSetSize": 161184,
+        "peakWorkingSetSize": 161184
+      }
+    },
+    {
+      "type": "GPU",
+      "cpu": {
+        "cumulativeCPUUsage": 0.08,
+        "percentCPUUsage": 0,
+        "idleWakeupsPerSecond": 0
+      },
+      "memory": {
+        "workingSetSize": 113620,
+        "peakWorkingSetSize": 113620
+      }
+    },
+    {
+      "type": "Utility",
+      "cpu": {
+        "cumulativeCPUUsage": 0.03,
+        "percentCPUUsage": 0,
+        "idleWakeupsPerSecond": 0
+      },
+      "memory": {
+        "workingSetSize": 80628,
+        "peakWorkingSetSize": 80628
+      }
+    },
+    {
+      "type": "Tab",
+      "cpu": {
+        "cumulativeCPUUsage": 0.22,
+        "percentCPUUsage": 1.1757236579114445,
+        "idleWakeupsPerSecond": 65
+      },
+      "memory": {
+        "workingSetSize": 142092,
+        "peakWorkingSetSize": 142092
+      }
+    }
+  ]
+}

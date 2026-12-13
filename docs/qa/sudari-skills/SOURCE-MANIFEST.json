@@ -1,0 +1,28 @@
+{
+  "productSource": "07c314242e7486ee574959b812e942b37d22fa2c",
+  "files": {
+    "electron-p0/main/main.mts": "b167c249b7b3d34259f35a2e41bd3787e933a598fd642d278f665b371ff18944",
+    "electron-p0/main/skills/engine.ts": "de90f0bdafa957c6c2de42bb1d79b01aa388f979170eb653cdd45279f203e215",
+    "electron-p0/main/skills/ipc.ts": "1e9bfc0e929aa219a4f1554294e55a7263b0f88046b99350ee34b9b66df5de6a",
+    "electron-p0/main/skills/registry.ts": "6a6ea2ceb762cd9a87b8e8ab9eabf76de3658a1a5dc7d28deabe15d8a7889647",
+    "electron-p0/preload/palette-preload.cts": "2d041ed3287418c439e75d6062794bc7b12102fc16a9cbceaae9655dc7e6574b",
+    "electron-p0/preload/preload.cts": "0b9fe5b4be849428c47ec6976a65ba98b8eaed82679330686772f3cf67bd61da",
+    "electron-p0/renderer/SurfaceSettings.tsx": "9783c32d7dd54669ee7795f6fe8643d3c6b29dcce487af8508e3b293467d70e2",
+    "electron-p0/renderer/bridge.d.ts": "67efa429383c1dadd9c1ab02aa87ab2499ad66fe7762086cf43671f14b20d628",
+    "electron-p0/renderer/local-tasks/LocalTaskComposer.tsx": "89ad0536aab16d0e81af106feb54b4053e81a077bf99dff76f4ccfe0897d6bbb",
+    "electron-p0/renderer/palette/sudari/Sudari.tsx": "1214f625b3e31bbe1104a485df9d77eb6c4b29bf4b6945574e1f94f6bf39d34e",
+    "electron-p0/renderer/skills/SkillPanel.tsx": "213c23a6271f83477b9bd678eff71d9f77fac78e335f1d55e56aaae3650aab62",
+    "electron-p0/renderer/skills/skills.css": "b2a3a75b17b7ff6f2c29b3f9b2056fa8f5fb68237f06be7a8c7d7733091cc351",
+    "electron-p0/renderer/skills/today.ts": "217023aabb29dc984ad9a6cac110cdbf780cb3cf707bd70ca77db16129f1d687",
+    "electron-p0/skill-protocol.ts": "6241c1a996807255d242fcf3545754f73a22bf76ba94a07c716db1563bb45f3d",
+    "electron-p0/tests/skills-engine.test.ts": "5895bd6f2088bcf2177e7d98ad8b603524bbce93ef902d69a58261999206deff",
+    "electron-p0/tests/skills-today.test.ts": "a54dd174ca027166c8b309b70f47d74abd201d294e1ae90e582dcc19b422b469",
+    "scripts/qa/sudari-skills/build.mjs": "a5f4b83a9e9f73625fc0d5e66edc9e2ab53a4771eace1efb5fb38ba65028c3af",
+    "scripts/qa/sudari-skills/index.html": "3f1a798ebbdb4424f9a92167d338176439acd8fcff07ef55144ba4807e340eea",
+    "scripts/qa/sudari-skills/main.ts": "68d0cee447b50846a6dd544bd513e593c9db8c70d5e7cb15fd91df13ecbf1517",
+    "scripts/qa/sudari-skills/playwright.config.mjs": "2a66e7fcec48178443d46e2c2e2f8abfc77d06eb2b46a3251b54d06291c9a07f",
+    "scripts/qa/sudari-skills/renderer.tsx": "e836f1fd0449f772db80f2d36fd207b1a2d70554e8abeb96e2b1154212a01f3c",
+    "scripts/qa/sudari-skills/skills.spec.mjs": "7f37d028a78f983991bbbf831dfa2d11801a01bfcd7bf8075ff31e0488266b65",
+    "scripts/qa/sudari-skills/vite.config.ts": "2e535b247e0911c7db060c978ef7380070afcfd58e059d1b4f2e78056a64bb06"
+  }
+}

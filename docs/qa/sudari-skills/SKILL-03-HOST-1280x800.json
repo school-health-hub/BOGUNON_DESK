@@ -1,0 +1,118 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "errors": [],
+  "networkCalls": 0,
+  "externalProcessCalls": 0,
+  "taskCount": 5,
+  "history": [
+    {
+      "skillId": "sudari.today",
+      "startedAt": "2026-12-13T06:37:46.777Z",
+      "status": "failed",
+      "code": "STORAGE_ERROR",
+      "durationMs": 0
+    },
+    {
+      "skillId": "sudari.task-draft",
+      "startedAt": "2026-12-13T06:37:46.544Z",
+      "status": "cancelled",
+      "code": "CANCELLED",
+      "durationMs": 182
+    },
+    {
+      "skillId": "sudari.task-draft",
+      "startedAt": "2026-12-13T06:37:46.544Z",
+      "status": "failed",
+      "code": "STORAGE_ERROR",
+      "durationMs": 89
+    },
+    {
+      "skillId": "sudari.task-draft",
+      "startedAt": "2026-12-13T06:37:46.176Z",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 312
+    },
+    {
+      "skillId": "sudari.task-draft",
+      "startedAt": "2026-12-13T06:37:46.176Z",
+      "status": "failed",
+      "code": "STORAGE_ERROR",
+      "durationMs": 160
+    },
+    {
+      "skillId": "sudari.task-draft",
+      "startedAt": "2026-12-13T06:37:45.894Z",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 106
+    },
+    {
+      "skillId": "sudari.task-draft",
+      "startedAt": "2026-12-13T06:37:45.679Z",
+      "status": "cancelled",
+      "code": "CANCELLED",
+      "durationMs": 165
+    },
+    {
+      "skillId": "sudari.today",
+      "startedAt": "2026-12-13T06:37:45.495Z",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 6
+    }
+  ],
+  "metrics": [
+    {
+      "type": "Browser",
+      "cpu": {
+        "cumulativeCPUUsage": 0.92,
+        "percentCPUUsage": 6.200723624446973,
+        "idleWakeupsPerSecond": 766
+      },
+      "memory": {
+        "workingSetSize": 168480,
+        "peakWorkingSetSize": 172752
+      }
+    },
+    {
+      "type": "GPU",
+      "cpu": {
+        "cumulativeCPUUsage": 0.34,
+        "percentCPUUsage": 2.1696714032659754,
+        "idleWakeupsPerSecond": 12
+      },
+      "memory": {
+        "workingSetSize": 140360,
+        "peakWorkingSetSize": 148328
+      }
+    },
+    {
+      "type": "Utility",
+      "cpu": {
+        "cumulativeCPUUsage": 0.03,
+        "percentCPUUsage": 0,
+        "idleWakeupsPerSecond": 0
+      },
+      "memory": {
+        "workingSetSize": 80384,
+        "peakWorkingSetSize": 80384
+      }
+    },
+    {
+      "type": "Tab",
+      "cpu": {
+        "cumulativeCPUUsage": 1.03,
+        "percentCPUUsage": 7.1282133133330134,
+        "idleWakeupsPerSecond": 431
+      },
+      "memory": {
+        "workingSetSize": 195908,
+        "peakWorkingSetSize": 198740
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "base": "76d0b940979430c2a4a1c8cae5f1956cf6388adb",
+  "unchangedPaths": [
+    "package.json",
+    "package-lock.json",
+    "electron-p0/builder.json",
+    "electron-p0/package.json",
+    "electron-p0/calendar-release.ts",
+    "electron-p0/main/ai-service.ts",
+    "electron-p0/main/ai-vault.ts",
+    "electron-p0/main/chatgpt-service.ts",
+    "electron-p0/main/local-tasks.ts",
+    "electron-p0/main/local-events.ts",
+    "electron-p0/renderer/local-tasks/LocalWorkspaceProvider.tsx",
+    "electron-p0/renderer/local-tasks/selectors.ts",
+    "electron-p0/renderer/palette/sudari/rules.ts",
+    "electron-p0/renderer/palette/sudari/assets",
+    "src/newsletter",
+    "src/workspace-data",
+    ".github/workflows"
+  ],
+  "result": "identical to approved base; runtime behavior not implied"
+}
