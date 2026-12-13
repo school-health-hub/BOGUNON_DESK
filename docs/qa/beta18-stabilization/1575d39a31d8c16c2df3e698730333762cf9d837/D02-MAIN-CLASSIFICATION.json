@@ -1,0 +1,114 @@
+{
+  "source": "1575d39a31d8c16c2df3e698730333762cf9d837",
+  "missing": {
+    "ok": false,
+    "error": {
+      "code": "INTERNAL_ERROR",
+      "message": "AI 서비스가 연결되지 않았습니다.",
+      "retryable": true,
+      "diagnostic": {
+        "code": "NOT_CONFIGURED",
+        "stage": "configuration",
+        "requestId": "fc873c2e-e4b4-4b21-84e6-3b329696022a"
+      }
+    }
+  },
+  "rows": [
+    {
+      "mode": "401",
+      "result": {
+        "ok": false,
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "API Key를 확인해 주세요.",
+          "retryable": true,
+          "diagnostic": {
+            "code": "AUTH",
+            "stage": "authorization",
+            "requestId": "d092168a-3b3d-4191-9d7b-9364a3b2dd55"
+          }
+        }
+      }
+    },
+    {
+      "mode": "429",
+      "result": {
+        "ok": false,
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "요청 한도를 확인해 주세요.",
+          "retryable": true,
+          "diagnostic": {
+            "code": "LIMIT",
+            "stage": "transport",
+            "requestId": "53082119-9ed1-418d-9aae-026729ba0fd0"
+          }
+        }
+      }
+    },
+    {
+      "mode": "network",
+      "result": {
+        "ok": false,
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "AI 서비스에 연결하지 못했습니다.",
+          "retryable": true,
+          "diagnostic": {
+            "code": "NETWORK",
+            "stage": "transport",
+            "requestId": "3691c4f2-b1d5-4257-ad3d-e2d439af0f70"
+          }
+        }
+      }
+    },
+    {
+      "mode": "delay",
+      "result": {
+        "ok": false,
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "AI 연결 확인 시간이 초과되었습니다.",
+          "retryable": true,
+          "diagnostic": {
+            "code": "TIMEOUT",
+            "stage": "transport",
+            "requestId": "c8d344f5-cd84-40a6-b737-963edbcfc2cb"
+          }
+        }
+      }
+    },
+    {
+      "mode": "malformed",
+      "result": {
+        "ok": false,
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "AI 응답을 확인할 수 없습니다.",
+          "retryable": true,
+          "diagnostic": {
+            "code": "RESPONSE_FORMAT",
+            "stage": "response",
+            "requestId": "5a13b20d-8d19-46a8-ab4a-867675de272f"
+          }
+        }
+      }
+    },
+    {
+      "mode": "raw-json",
+      "result": {
+        "ok": false,
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "AI 응답을 확인할 수 없습니다.",
+          "retryable": true,
+          "diagnostic": {
+            "code": "RESPONSE_FORMAT",
+            "stage": "response",
+            "requestId": "976d41c8-0ea3-49a1-861b-f484e6e920fd"
+          }
+        }
+      }
+    }
+  ]
+}

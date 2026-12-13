@@ -1,0 +1,452 @@
+{
+  "config": {
+    "argv": [
+      "C:\\hostedtoolcache\\windows\\node\\24.23.0\\x64\\node.exe",
+      "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "scripts/qa/electron-host/playwright.config.mjs",
+      "--grep",
+      "Unsaved Task editor|D01|D02"
+    ],
+    "configFile": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\playwright.config.mjs",
+    "rootDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/scripts/qa/electron-host",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/1575d39a31d8c16c2df3e698730333762cf9d837",
+        "commitHash": "1575d39a31d8c16c2df3e698730333762cf9d837",
+        "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49079190600"
+      },
+      "gitCommit": {
+        "shortHash": "1575d39a",
+        "hash": "1575d39a31d8c16c2df3e698730333762cf9d837",
+        "subject": "fix(stabilization): guard unsaved Task edits and preserve safe AI failure categories",
+        "body": "fix(stabilization): guard unsaved Task edits and preserve safe AI failure categories",
+        "author": {
+          "name": "sungandi86-max",
+          "email": "sungandi86@gmail.com",
+          "time": 1797144978000
+        },
+        "committer": {
+          "name": "sungandi86-max",
+          "email": "sungandi86@gmail.com",
+          "time": 1797144978000
+        },
+        "branch": "fix/beta18-stabilization"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/artifacts/electron-host/traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/1575d39a31d8c16c2df3e698730333762cf9d837",
+            "commitHash": "1575d39a31d8c16c2df3e698730333762cf9d837",
+            "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49079190600"
+          },
+          "gitCommit": {
+            "shortHash": "1575d39a",
+            "hash": "1575d39a31d8c16c2df3e698730333762cf9d837",
+            "subject": "fix(stabilization): guard unsaved Task edits and preserve safe AI failure categories",
+            "body": "fix(stabilization): guard unsaved Task edits and preserve safe AI failure categories",
+            "author": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797144978000
+            },
+            "committer": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797144978000
+            },
+            "branch": "fix/beta18-stabilization"
+          },
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/scripts/qa/electron-host",
+        "testIgnore": [],
+        "testMatch": [
+          "host.spec.mjs"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/1575d39a31d8c16c2df3e698730333762cf9d837",
+            "commitHash": "1575d39a31d8c16c2df3e698730333762cf9d837",
+            "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49079190600"
+          },
+          "gitCommit": {
+            "shortHash": "1575d39a",
+            "hash": "1575d39a31d8c16c2df3e698730333762cf9d837",
+            "subject": "fix(stabilization): guard unsaved Task edits and preserve safe AI failure categories",
+            "body": "fix(stabilization): guard unsaved Task edits and preserve safe AI failure categories",
+            "author": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797144978000
+            },
+            "committer": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797144978000
+            },
+            "branch": "fix/beta18-stabilization"
+          },
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host",
+        "snapshotDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host",
+        "testIgnore": [],
+        "testMatch": "host.spec.mjs",
+        "timeout": 60000,
+        "use": {
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\RESULTS.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "host.spec.mjs",
+      "file": "host.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Unsaved Task editor must block update quit consent — product expectation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2172,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T06:58:17.563Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-b87fdd1d2a04be2ec777",
+          "file": "host.spec.mjs",
+          "line": 173,
+          "column": 1
+        },
+        {
+          "title": "D01 clean/save/edit/cancel and confirmed discard use real product guard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2570,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T06:58:19.764Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-98fad2e6d8f466f3cf86",
+          "file": "host.spec.mjs",
+          "line": 250,
+          "column": 1
+        },
+        {
+          "title": "D01 storage failure preserves input and stored task; successful retry releases guard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2592,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T06:58:22.345Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-ba7b8c0eaa885945a81d",
+          "file": "host.spec.mjs",
+          "line": 267,
+          "column": 1
+        },
+        {
+          "title": "D01 active storage write cannot approve quit before result",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2388,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T06:58:24.948Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-89b0c8ab7a6b1a3ed3b0",
+          "file": "host.spec.mjs",
+          "line": 281,
+          "column": 1
+        },
+        {
+          "title": "D02 current Main/Preload classifies missing setup/auth/limit/network/timeout/format without content",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3764,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T06:58:27.348Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-a9a0ad56f4ae0e1275a2",
+          "file": "host.spec.mjs",
+          "line": 290,
+          "column": 1
+        },
+        {
+          "title": "D02 UI uses actionable categories and retains original text with approval before each send",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4954,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T06:58:31.124Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-b7aa103aeb5670ea3f44",
+          "file": "host.spec.mjs",
+          "line": 306,
+          "column": 1
+        },
+        {
+          "title": "D02 image evidence/format failures preserve input; valid analysis registers once through existing Task store",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 8350,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('[data-task-error-code]')\nExpected: \u001b[32m\"TASK_REGISTRATION\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('[data-task-error-code]') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('[data-task-error-code]')\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('[data-task-error-code]')\nExpected: \u001b[32m\"TASK_REGISTRATION\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('[data-task-error-code]') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('[data-task-error-code]')\u001b[22m\n\n    at D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs:348:58",
+                    "location": {
+                      "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+                      "column": 58,
+                      "line": 348
+                    },
+                    "snippet": "\u001b[0m \u001b[90m 346 |\u001b[39m   \u001b[36mconst\u001b[39m tasks\u001b[33m=\u001b[39m(\u001b[36mawait\u001b[39m h\u001b[33m.\u001b[39mpage\u001b[33m.\u001b[39mevaluate(()\u001b[33m=>\u001b[39mwindow\u001b[33m.\u001b[39melectronWork\u001b[33m.\u001b[39mtasks\u001b[33m.\u001b[39mload()))\u001b[33m.\u001b[39mdata\u001b[33m.\u001b[39mdocument\u001b[33m.\u001b[39mtasks\u001b[33m;\u001b[39mexpect(tasks)\u001b[33m.\u001b[39mtoHaveLength(\u001b[35m1\u001b[39m)\u001b[33m;\u001b[39mexpect(tasks[\u001b[35m0\u001b[39m]\u001b[33m.\u001b[39mtitle)\u001b[33m.\u001b[39mtoBe(\u001b[32m'합성 자료 제출'\u001b[39m)\u001b[33m;\u001b[39mexpect(tasks[\u001b[35m0\u001b[39m]\u001b[33m.\u001b[39mdetails)\u001b[33m.\u001b[39mtoMatchObject({destination\u001b[33m:\u001b[39m\u001b[32m'합성 부서'\u001b[39m\u001b[33m,\u001b[39mmethod\u001b[33m:\u001b[39m\u001b[32m'합성 시스템'\u001b[39m})\u001b[33m;\u001b[39m\n \u001b[90m 347 |\u001b[39m   \u001b[36mawait\u001b[39m h\u001b[33m.\u001b[39mpage\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m:\u001b[39m\u001b[32m'선택한 업무 등록'\u001b[39m\u001b[33m,\u001b[39mexact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m})\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m h\u001b[33m.\u001b[39mpage\u001b[33m.\u001b[39mgetByRole(\u001b[32m'dialog'\u001b[39m)\u001b[33m.\u001b[39mlast()\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m:\u001b[39m\u001b[32m'등록'\u001b[39m\u001b[33m,\u001b[39mexact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m})\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 348 |\u001b[39m   \u001b[36mawait\u001b[39m expect(h\u001b[33m.\u001b[39mpage\u001b[33m.\u001b[39mlocator(\u001b[32m'[data-task-error-code]'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'data-task-error-code'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'TASK_REGISTRATION'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                          \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 349 |\u001b[39m   expect((\u001b[36mawait\u001b[39m h\u001b[33m.\u001b[39mpage\u001b[33m.\u001b[39mevaluate(()\u001b[33m=>\u001b[39mwindow\u001b[33m.\u001b[39melectronWork\u001b[33m.\u001b[39mtasks\u001b[33m.\u001b[39mload()))\u001b[33m.\u001b[39mdata\u001b[33m.\u001b[39mdocument\u001b[33m.\u001b[39mtasks)\u001b[33m.\u001b[39mtoHaveLength(\u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m shot(h\u001b[33m.\u001b[39mpage\u001b[33m,\u001b[39m\u001b[32m'D02-reviewed-task-saved-once'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 350 |\u001b[39m   \u001b[36mawait\u001b[39m writeFile(join(evidence\u001b[33m,\u001b[39m\u001b[32m'D02-TASK-FLOW.json'\u001b[39m)\u001b[33m,\u001b[39m\u001b[33mJSON\u001b[39m\u001b[33m.\u001b[39mstringify({source\u001b[33m:\u001b[39m(\u001b[36mawait\u001b[39m snapshot(h\u001b[33m.\u001b[39mapp))\u001b[33m.\u001b[39mmoduleSource\u001b[33m,\u001b[39mprovider\u001b[33m:\u001b[39m\u001b[32m'SYNTHETIC'\u001b[39m\u001b[33m,\u001b[39mocr\u001b[33m:\u001b[39m\u001b[32m'SYNTHETIC'\u001b[39m\u001b[33m,\u001b[39mstorage\u001b[33m:\u001b[39m\u001b[32m'Actual LocalTaskStore and SettingsStore with injected write-failure port'\u001b[39m\u001b[33m,\u001b[39mtaskCount\u001b[33m:\u001b[39m\u001b[35m1\u001b[39m\u001b[33m,\u001b[39mapprovalBeforeSave\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m\u001b[33m,\u001b[39msourceEvidenceRejected\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m\u001b[33m,\u001b[39mimageInputRetained\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m}\u001b[33m,\u001b[39m\u001b[36mnull\u001b[39m\u001b[33m,\u001b[39m\u001b[35m2\u001b[39m))\u001b[33m;\u001b[39m\n \u001b[90m 351 |\u001b[39m  }\u001b[36mfinally\u001b[39m{\u001b[36mawait\u001b[39m h\u001b[33m.\u001b[39mapp\u001b[33m.\u001b[39mclose()\u001b[33m;\u001b[39m}\u001b[0m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+                        "column": 58,
+                        "line": 348
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('[data-task-error-code]')\nExpected: \u001b[32m\"TASK_REGISTRATION\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('[data-task-error-code]') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('[data-task-error-code]')\u001b[22m\n\n\n  346 |   const tasks=(await h.page.evaluate(()=>window.electronWork.tasks.load())).data.document.tasks;expect(tasks).toHaveLength(1);expect(tasks[0].title).toBe('합성 자료 제출');expect(tasks[0].details).toMatchObject({destination:'합성 부서',method:'합성 시스템'});\n  347 |   await h.page.getByRole('button',{name:'선택한 업무 등록',exact:true}).click();await h.page.getByRole('dialog').last().getByRole('button',{name:'등록',exact:true}).click();\n> 348 |   await expect(h.page.locator('[data-task-error-code]')).toHaveAttribute('data-task-error-code','TASK_REGISTRATION');\n      |                                                          ^\n  349 |   expect((await h.page.evaluate(()=>window.electronWork.tasks.load())).data.document.tasks).toHaveLength(1);await shot(h.page,'D02-reviewed-task-saved-once');\n  350 |   await writeFile(join(evidence,'D02-TASK-FLOW.json'),JSON.stringify({source:(await snapshot(h.app)).moduleSource,provider:'SYNTHETIC',ocr:'SYNTHETIC',storage:'Actual LocalTaskStore and SettingsStore with injected write-failure port',taskCount:1,approvalBeforeSave:true,sourceEvidenceRejected:true,imageInputRetained:true},null,2));\n  351 |  }finally{await h.app.close();}\n    at D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs:348:58"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T06:58:36.088Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-D02-image-evidence-fo-d2f21-through-existing-Task-store\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-D02-image-evidence-fo-d2f21-through-existing-Task-store\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+                    "column": 58,
+                    "line": 348
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-c112320506114c767162",
+          "file": "host.spec.mjs",
+          "line": 324,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-13T06:58:16.683Z",
+    "duration": 27805.779000000002,
+    "expected": 6,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}
