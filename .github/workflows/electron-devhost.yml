@@ -22,7 +22,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Preserve all product files outside approved D01/D02
+      - name: Preserve all product files outside approved C01
         run: |
           $allowed=@('electron-p0/main/work-exit.ts','electron-p0/main/main.mts','electron-p0/main/desktop-surface-controller.ts','electron-p0/preload/preload.cts','electron-p0/preload/palette-preload.cts','electron-p0/renderer/bridge.d.ts','electron-p0/renderer/P0App.tsx','electron-p0/renderer/palette/PaletteApp.tsx','electron-p0/renderer/local-tasks/LocalTaskComposer.tsx','electron-p0/renderer/local-calendar/LocalCalendarPanel.tsx','electron-p0/renderer/adapters/PersistentMemo.tsx','electron-p0/renderer/purchase/PurchaseSession.tsx','electron-p0/renderer/purchase/PurchaseImportControls.tsx','electron-p0/renderer/purchase/PurchaseImageImport.tsx','electron-p0/renderer/purchase/components/desktop/PurchaseHelperPanel.tsx','src/components/workspace/UpdateWorkGuard.ts','src/components/workspace/RendererExitGuard.ts','src/newsletter/NewsletterStudio.tsx','src/my-finance/FinanceScreen.tsx')
           $changed=@(git diff --name-only bc5e1bce5c5217b9b39de5bdcfbf491cb92c5ea4 HEAD -- electron-p0 src config package.json package-lock.json src-tauri tools)
