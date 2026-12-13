@@ -1,3 +1,4 @@
+import type {SkillId} from '../../../skill-protocol';
 import {SkillDialog} from '../../skills/SkillPanel';
 import { createPortal } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
@@ -225,6 +226,7 @@ function ActiveSudari({ api, preferences, blocked, view, position, occupied, men
   };
 
   const menuItems = [
+    ...(window.electronSkills?([['sudari.document-review','공문 로컬 핵심정리'],['sudari.official-summary','공문 요약 · 지원 대기'],['sudari.official-tasks','공문 업무 추출 · 지원 대기'],['sudari.official-draft','기안문 작성 도움 · 지원 대기'],['sudari.family-letter','가정통신문 작성 도움 · 지원 대기']] as const).map(([id,label])=>[ClipboardPlus,label,()=>perform(async()=>{window.dispatchEvent(new CustomEvent('sudari-skill-open',{detail:id}));})] as const):[]),
     ...(window.electronSkills?[[ListTodo, '오늘의 업무 조회', () => perform(async()=>{window.dispatchEvent(new CustomEvent('sudari-skill-open',{detail:'sudari.today'}));})],[ClipboardPlus, '업무 등록 도움', () => perform(async()=>{window.dispatchEvent(new CustomEvent('sudari-skill-open',{detail:'sudari.task-draft'}));})]] as const:[]),
     [ListTodo, '오늘의 보건업무', () => perform(openTasks)],
     [CalendarDays, '통합 캘린더', () => perform(openCalendar)],
@@ -293,8 +295,8 @@ function SudariControls({ preferences, save, close }: { preferences: SudariPrefe
 }
 
 export function Sudari(props: Props) {
-  const [skill,setSkill]=useState<'sudari.today'|'sudari.task-draft'|null>(null);
-  useEffect(()=>{const open=(e:Event)=>{const id=(e as CustomEvent).detail;if(id==='sudari.today'||id==='sudari.task-draft')setSkill(id);};window.addEventListener('sudari-skill-open',open);return()=>window.removeEventListener('sudari-skill-open',open);},[]);
+  const [skill,setSkill]=useState<SkillId|null>(null);
+  useEffect(()=>{const open=(e:Event)=>{const id=(e as CustomEvent).detail;if(['sudari.today','sudari.task-draft','sudari.document-review','sudari.official-summary','sudari.official-tasks','sudari.official-draft','sudari.family-letter'].includes(id))setSkill(id);};window.addEventListener('sudari-skill-open',open);return()=>window.removeEventListener('sudari-skill-open',open);},[]);
   const api = window.electronSudari;
   const [preferences, setPreferences] = useState<SudariPreferences | null>(null);
   const [panel, setPanel] = useState<'menu' | 'settings' | null>(null);

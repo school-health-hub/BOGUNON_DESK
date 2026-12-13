@@ -1,12 +1,12 @@
 import type {LocalTaskDocument} from './local-tasks.js';
 import type {EventDocument} from './local-events.js';
-export type SkillId='sudari.today'|'sudari.task-draft'|'sudari.ieumoffice';
-export type SkillManifest=Readonly<{id:SkillId;version:'1.0.0';name:string;description:string;icon:'list'|'plus'|'file';type:'builtin'|'external';supported:boolean;aiRequired:false;externalToolRequired:boolean;permission:'workspace.read'|'task-draft.open'|'none';confirmation:boolean;inputSchema:'empty-v1'|'task-draft-v1';outputSchema:'workspace-snapshot-v1'|'composer-handoff-v1'|'unavailable';execution:'on-demand';cancellation:'discard-late-results'}>;
+export type SkillId='sudari.today'|'sudari.task-draft'|'sudari.ieumoffice'|'sudari.document-review'|'sudari.official-summary'|'sudari.official-tasks'|'sudari.official-draft'|'sudari.family-letter';
+export type SkillManifest=Readonly<{id:SkillId;version:'1.0.0';name:string;description:string;icon:'list'|'plus'|'file';type:'builtin'|'external';supported:boolean;aiRequired:boolean;externalToolRequired:boolean;permission:'workspace.read'|'task-draft.open'|'document-review.open'|'none';confirmation:boolean;inputSchema:'empty-v1'|'task-draft-v1';outputSchema:'workspace-snapshot-v1'|'composer-handoff-v1'|'document-review-v1'|'unavailable';execution:'on-demand';cancellation:'discard-late-results'}>;
 export type SkillInput=Readonly<{title:string;date:string}>;
 export type SkillCode='INVALID_INPUT'|'FORBIDDEN'|'DISABLED'|'UNAVAILABLE'|'BUSY'|'EXPIRED'|'CANCELLED'|'STORAGE_ERROR'|'INVALID_RESULT';
 export type SkillHistory=Readonly<{skillId:SkillId;startedAt:string;status:'succeeded'|'cancelled'|'failed';durationMs:number;code:SkillCode|null}>;
 export type SkillState=Readonly<{skills:readonly (SkillManifest&{enabled:boolean})[];history:readonly SkillHistory[]}>;
-export type SkillResult={kind:'today';tasks:LocalTaskDocument;events:EventDocument}|{kind:'composer';input:SkillInput};
+export type SkillResult={kind:'document-review'}|{kind:'today';tasks:LocalTaskDocument;events:EventDocument}|{kind:'composer';input:SkillInput};
 export type SkillRun=Readonly<{runId:string;result:SkillResult}>;
 export type SkillReply<T>={ok:true;data:T}|{ok:false;error:{code:SkillCode;message:string;retryable:boolean}};
 export interface SkillBridge{

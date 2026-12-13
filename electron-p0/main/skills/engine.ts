@@ -14,10 +14,12 @@ export function validateInput(id:SkillId,v:unknown):SkillInput|Record<string,nev
  return {title:(v.title as string).trim(),date:v.date as string};
 }
 type Stored={version:1;enabled:Record<SkillId,boolean>;history:SkillHistory[]};
-const defaults=():Stored=>({version:1,enabled:{'sudari.today':true,'sudari.task-draft':true,'sudari.ieumoffice':false},history:[]});
+const defaults=():Stored=>({version:1,enabled:{'sudari.today':true,'sudari.task-draft':true,'sudari.ieumoffice':false,'sudari.document-review':true,'sudari.official-summary':false,'sudari.official-tasks':false,'sudari.official-draft':false,'sudari.family-letter':false},history:[]});
 const codes:readonly (SkillCode|null)[]=[null,'INVALID_INPUT','FORBIDDEN','DISABLED','UNAVAILABLE','BUSY','EXPIRED','CANCELLED','STORAGE_ERROR','INVALID_RESULT'];
 export function validateStored(v:unknown):Stored{
- if(!exact(v,['version','enabled','history'])||v.version!==1||!exact(v.enabled,[...SKILL_IDS])||Object.values(v.enabled).some(x=>typeof x!=='boolean')||v.enabled['sudari.ieumoffice']!==false||!Array.isArray(v.history)||v.history.length>50)fail('STORAGE_ERROR');
+ // Accept exactly the previous engine settings and migrate only the new fixed IDs.
+ if(exact(v,['version','enabled','history'])&&exact(v.enabled,['sudari.today','sudari.task-draft','sudari.ieumoffice']))v={...v,enabled:{...defaults().enabled,...v.enabled}};
+ if(!exact(v,['version','enabled','history'])||v.version!==1||!exact(v.enabled,[...SKILL_IDS])||Object.values(v.enabled).some(x=>typeof x!=='boolean')||SKILL_REGISTRY.some(s=>!s.supported&&(v.enabled as Record<string,unknown>)[s.id]!==false)||!Array.isArray(v.history)||v.history.length>50)fail('STORAGE_ERROR');
  for(const h of v.history){if(!exact(h,['skillId','startedAt','status','durationMs','code'])||!(SKILL_IDS as readonly unknown[]).includes(h.skillId)||typeof h.startedAt!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(h.startedAt)||!Number.isFinite(Date.parse(h.startedAt))||!['succeeded','failed','cancelled'].includes(String(h.status))||!Number.isSafeInteger(h.durationMs)||Number(h.durationMs)<0||!codes.includes(h.code as SkillCode|null))fail('STORAGE_ERROR');}
  return structuredClone(v) as Stored;
 }
@@ -43,6 +45,7 @@ export class SkillEngine{
   try{
    if(a.id==='sudari.task-draft'&&!await this.ports.reviewDraft?.(owner))fail('CANCELLED');
    await this.serial(async()=>{this.available();if(this.active!==a)fail('CANCELLED');if(this.now()-a.start>=60000)fail('EXPIRED');});
+   if(a.id==='sudari.document-review')return await this.serial(async()=>{this.available();if(this.active!==a)fail('CANCELLED');await this.end('succeeded',null);return {runId:a.runId,result:{kind:'document-review' as const}};});
    const tasks=await this.bounded(this.ports.loadTasks());const taskDoc=validateLocalTasks(tasks.document);
    let result:SkillResult;
    if(a.id==='sudari.today'){const events=await this.bounded(this.ports.loadEvents());result={kind:'today',tasks:taskDoc,events:validateEvents(events.document)};}
