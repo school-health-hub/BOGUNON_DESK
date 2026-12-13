@@ -75,7 +75,7 @@ function Host(){
    {module==='ai'&&<AiSettings/>}
    {module==='settings'&&<SurfaceSettings appearance={<p>전체 화면 설정 연결 NOT RUN — 승인된 제품 디자인 유지</p>} widgets={<p>widgets Host에서 검수</p>} dock={<p>네이티브 Dock NOT RUN</p>} about={<p>합성 전용 개발 Host</p>} ai={<AiSettings/>} saveStatus="QA 전용 격리 저장"/>}
    {module==='folders'&&<Folders onClose={close}/>}
-   {module==='record'&&<RecordHelperHost onClose={close}/>}
+   {module==='record'&&<RecordHelperHost onClose={close} onOpenAiSettings={()=>open('ai')}/>}
    {module==='account'&&<section><h1>계정·외부 연동 BLOCKED</h1><p>운영 계정·OAuth·실제 외부 API를 이 Host에 연결하지 않습니다. 실제 서비스 검증 NOT RUN.</p></section>}
   </Suspense></Boundary></main>
  </NativeWorkspaceProvider></DesktopPanelProvider></PersistentMemoProvider></GoogleCalendarReadProvider></LocalCalendarProvider></LocalWorkspaceProvider></WidgetSessionProvider></WorkConfirmationProvider>;
