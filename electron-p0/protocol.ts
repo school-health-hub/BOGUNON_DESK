@@ -132,6 +132,7 @@ export type AiStatus=Readonly<{connected:boolean;provider:AiProvider|null;model:
 export type AiConnect=Readonly<{provider:AiProvider;remember:boolean}>;
 export type AiRequest=Readonly<{tool:AiTool;prompt:string}>;
 export type AiBridge=Readonly<{
+ openWriter?:import('./low-writer-protocol.js').OpenWriter;
  safety?:import('./main/ai-safety/protocol.js').AiSafetyBridge;
  status():Promise<IpcResult<AiStatus>>;
  connectFromClipboard(input:AiConnect):Promise<IpcResult<AiStatus|null>>;

@@ -1,3 +1,4 @@
+import {decideOperation,inspectEnvelopeBody,type OperationId,type OperationPolicy} from './operations.js';
 import {randomUUID,createHash} from 'node:crypto';
 import {localCandidate} from './local-candidate.js';
 import {performance} from 'node:perf_hooks';
@@ -12,7 +13,8 @@ export type SafetyConnection=Readonly<{provider:AiProvider;model:string;accountS
 const ownerEqual=(a:SafetyOwner,b:SafetyOwner)=>a.contents===b.contents&&a.frame===b.frame;
 const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 export const safeSummaryPrompt=(candidate:string)=>officialImagePrompt(candidate);
-type Entry={owner:SafetyOwner;connection:SafetyConnection;view:SafetyPrepared;prompt:string;envelope:ProviderEnvelope;deadline:number;controller:AbortController;timer:ReturnType<typeof setTimeout>;state:'prepared'|'reviewing'|'approved'|'running';approvedAt?:number};
+export type AuthorityView=Omit<SafetyPrepared,'operation'|'purpose'|'privacy'|'checks'>&{operation:string;purpose:string;privacy:string;checks:{originalFindings:number;reinspection:'passed';candidateVerification:string};risk?:'LOW'|'MEDIUM';approvalSource?:'policy-user-request'|'native-review'};
+type Entry={policy?:OperationPolicy;owner:SafetyOwner;connection:SafetyConnection;view:AuthorityView;prompt:string;envelope:ProviderEnvelope;deadline:number;controller:AbortController;timer:ReturnType<typeof setTimeout>;state:'prepared'|'reviewing'|'approved'|'running';approvedAt?:number};
 /** The only approval authority. Tokens never cross IPC; requestId alone is not a grant. */
 export class AiSafetyAuthority{
  private entries=new Map<string,Entry>();
@@ -30,6 +32,20 @@ export class AiSafetyAuthority{
   this.entries.set(requestId,{owner:{...owner},connection:{...connection},view,prompt,envelope,deadline:this.monotonic()+SAFETY_TTL_MS,controller,timer,state:'prepared'});
   return structuredClone(view);
  }
+ prepareOperation(owner:SafetyOwner,c:SafetyConnection,id:OperationId,content:string,envelope:ProviderEnvelope,lowContext:boolean){
+  this.ready();this.cancel(owner);if(this.entries.size>=16)throw new AiSafetyError('UNINSPECTABLE');
+  if(!['openai','gemini'].includes(c.provider))throw new AiSafetyError('CHANGED','PROVIDER_CHANGED');
+  const policy=decideOperation(id,content,lowContext);inspectEnvelopeBody(envelope.body);
+  const u=new URL(envelope.url);if(c.provider==='openai'?(u.origin!=='https://api.openai.com'||!['/v1/responses','/v1/images/generations'].includes(u.pathname)):(u.origin!=='https://generativelanguage.googleapis.com'||u.pathname!==`/v1beta/models/${c.model}:generateContent`))throw new AiSafetyError('CHANGED','URL_CHANGED');
+  const body=JSON.parse(envelope.body);if(c.provider==='openai'&&body.model!==c.model)throw new AiSafetyError('CHANGED','MODEL_CHANGED');
+  if(body.tools&&!(id==='newsletter.image'&&Array.isArray(body.tools)&&body.tools.length===1&&Object.keys(body.tools[0]).join(',')==='type'&&body.tools[0].type==='image_generation'))throw new AiSafetyError('UNINSPECTABLE');
+  if(u.search||u.hash||u.username||u.password)throw new AiSafetyError('CHANGED','URL_CHANGED');
+  const requestId=randomUUID(),expiresAt=this.now()+SAFETY_TTL_MS;
+  const view:AuthorityView={requestId,operation:id,purpose:policy.purpose,provider:c.provider,model:c.model,candidate:content,masked:content,checks:{originalFindings:0,reinspection:'passed',candidateVerification:policy.version},preview:JSON.stringify(envelope,null,2),payloadHash:hash(envelope),attachments:[],maskedFields:0,privacy:policy.version,expiresAt,risk:policy.risk,approvalSource:policy.reviewMode};
+  const timer=setTimeout(()=>this.drop(requestId,'APPROVAL_EXPIRED'),SAFETY_TTL_MS);timer.unref?.();
+  this.entries.set(requestId,{owner:{...owner},connection:{...c},view,prompt:content,envelope:Object.freeze({...envelope}),deadline:this.monotonic()+SAFETY_TTL_MS,controller:new AbortController(),timer,state:policy.reviewMode==='policy-user-request'?'approved':'prepared',...(policy.reviewMode==='policy-user-request'?{approvedAt:this.now()}:{}),policy});
+  return structuredClone(view);
+ }
  private drop(id:string,reason:AiSafetyReason='CANCELLED'){
   const e=this.entries.get(id);if(!e)return;this.entries.delete(id);clearTimeout(e.timer);this.ended.set(id,reason);e.controller.abort();e.prompt='';e.view={...e.view,masked:'',candidate:'',preview:''};e.envelope={url:'',body:''};
   this.ended.set(id,reason);if(this.ended.size>128)this.ended.delete(this.ended.keys().next().value!);
@@ -43,7 +59,7 @@ export class AiSafetyAuthority{
   if(reason){this.drop(id,reason);throw new AiSafetyError('CHANGED',reason);}
   return e;
  }
- async approve(owner:SafetyOwner,id:unknown,c:SafetyConnection,review:(v:SafetyPrepared,signal:AbortSignal)=>Promise<boolean>){
+ async approve(owner:SafetyOwner,id:unknown,c:SafetyConnection,review:(v:AuthorityView,signal:AbortSignal)=>Promise<boolean>){
   const e=this.entry(owner,id,c);if(e.state!=='prepared')throw new AiSafetyError('NOT_APPROVED','DUPLICATE_REQUEST');e.state='reviewing';
   // Race independently of a UI port honoring AbortSignal. Actual Rose also closes on it.
   try{const accepted=await new Promise<boolean>((resolve,reject)=>{
@@ -64,8 +80,13 @@ export class AiSafetyAuthority{
   if(e.state!=='approved'||e.approvedAt===undefined)throw new AiSafetyError('NOT_APPROVED');
   if(actual.url!==e.envelope.url){this.drop(e.view.requestId,'URL_CHANGED');throw new AiSafetyError('CHANGED','URL_CHANGED');}
   if(actual.body!==e.envelope.body||hash(actual)!==e.view.payloadHash){this.drop(e.view.requestId,'PAYLOAD_CHANGED');throw new AiSafetyError('CHANGED','PAYLOAD_CHANGED');}
+  if(e.policy){
+   const current=decideOperation(e.policy.id,e.view.candidate,e.policy.risk==='LOW');inspectEnvelopeBody(actual.body);
+   if(hash(current)!==hash(e.policy)||e.view.operation!==current.id||e.view.privacy!==current.version)throw new AiSafetyError('CHANGED');
+  }else{
   const checked=preparePrivateText({source:e.view.candidate,attachments:[]});
   if(hash(buildAiTextPayload(c.provider,c.model,safeSummaryPrompt(checked.candidate)))!==e.view.payloadHash||e.view.operation!==SAFETY_OPERATION||e.view.purpose!==SAFETY_PURPOSE||e.view.checks.reinspection!=='passed'||e.view.checks.candidateVerification!=='bounded-public-v1'||e.view.privacy!=='validated-public-fields-v1'||e.view.attachments.length)throw new AiSafetyError('CHANGED');
+  }
   e.state='running';clearTimeout(e.timer); // Approval expires only before dispatch; execution has service timeout.
  }
  finish(owner:SafetyOwner,id:string){const e=this.entries.get(id);if(e&&ownerEqual(owner,e.owner))this.drop(id,'APPROVAL_REUSED');}

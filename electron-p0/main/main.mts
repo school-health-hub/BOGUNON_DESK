@@ -1,3 +1,4 @@
+import {openLowWriter,confirmLowWriterExit} from './low-writer.js';
 import {systemAllowsSudariNotice} from './sudari-fullscreen.js';
 import {SudariSettings} from './sudari-settings.js';
 import {FINISHED_LABELS} from '../finished-newsletter-protocol.js';
@@ -228,7 +229,8 @@ else {
     assertSender(event,window.webContents,url);
     if(args.length!==2||!quitConsent.answer(args[0],args[1]))throw Error('Invalid or expired quit response');
   });
-  const protectNewsletter=()=>{
+  const protectNewsletter=async()=>{
+    if(!await confirmLowWriterExit(window))return false;
     if(window.isDestroyed()||!quitGuardReady||finishedNewsletters?.pending)return Promise.resolve(false);
     cancelAiSafety();
     return quitConsent.request(id=>{
@@ -445,12 +447,12 @@ else {
   aiSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
   aiSession.setPermissionCheckHandler(()=>false);
   aiSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!allowedAiUrl(details.url)}));
-  const aiService=new AiService({available:()=>!quitting&&!installingRequest&&!quitConsent.id&&!window.isDestroyed(),chatGptSupported:process.platform==='win32',vault:new EncryptedAiVault(join(userData,'work-data','ai'),{
+  const aiService:AiService=new AiService({owner:()=>({contents:window.webContents,frame:window.webContents.mainFrame}),available:()=>!quitting&&!installingRequest&&!quitConsent.id&&!window.isDestroyed(),chatGptSupported:process.platform==='win32',vault:new EncryptedAiVault(join(userData,'work-data','ai'),{
    available:process.platform==='win32'&&safeStorage.isEncryptionAvailable(),encrypt:text=>safeStorage.encryptString(text),decrypt:bytes=>safeStorage.decryptString(bytes)}),
    fetch:(target,init)=>aiSession.fetch(target,init),readClipboard:()=>clipboard.readText(),clearClipboard:async expected=>{if(await clipboard.readText()===expected)await clipboard.clear();},
    reviewKey:async input=>(await showRoseConfirmation(window,{title:`클립보드의 ${input.provider==='openai'?'OpenAI':'Gemini'} API Key로 연결할까요?`,message:`명시적으로 복사한 API Key만 사용해 주세요. 모델 목록 조회를 위해 해당 제공자에게 Key를 전송합니다. 연결 성공 후 클립보드에서 이 값을 지웁니다. ${input.remember?'Windows 암호화로 이 Electron 프로필에 저장하며 이전 저장 연결을 대체합니다.':'앱 메모리에서만 사용하며 이전 Electron 저장 연결은 제거합니다.'} Tauri 인증정보는 읽거나 변경하지 않습니다.`,action:'API 연결'})),
-   reviewSend:async(request,connection,prepared,signal)=>(await showRoseConfirmation(window,{title:`${connection.provider} · ${connection.model} 외부 전송 승인`,message:prepared?`${prepared.purpose} · 첨부 없음 · 준비 후 120초 만료\n완전한 익명화 보장이 아닙니다. 실제 전송 데이터:\n${prepared.preview}`:request.prompt,action:'확인 후 외부 전송'},signal)),
-   reviewNewsletter:async manifest=>(await showRoseConfirmation(window,{title:`${manifest.provider} · ${manifest.model}에 보건소식지 자료를 전송할까요?`,message:formatNewsletterAiConsentDetail(manifest),action:'확인 후 외부 전송'}))?'approved':'declined'});
+   reviewSend:async(request,connection,prepared,signal)=>(await showRoseConfirmation(window,{title:`${connection.provider} · ${connection.model} 외부 전송 승인`,message:(prepared??aiService.currentReview()?.view)?`${(prepared??aiService.currentReview()!.view).purpose} · 첨부 없음 · 준비 후 120초 만료\n완전한 익명화 보장이 아닙니다. 실제 전송 데이터:\n${(prepared??aiService.currentReview()!.view).preview}`:request.prompt,action:'확인 후 외부 전송'},signal??aiService.currentReview()?.signal)),
+   reviewNewsletter:async manifest=>(await showRoseConfirmation(window,{title:`${manifest.provider} · ${manifest.model}에 보건소식지 자료를 전송할까요?`,message:formatNewsletterAiConsentDetail(manifest)+'\n\n실제 최종 전송 데이터:\n'+(aiService.currentReview()?.view.preview??''),action:'확인 후 외부 전송'},aiService.currentReview()?.signal))?'approved':'declined'});
   cancelAiSafety=()=>aiService.cancel();
   const chatgptProcess=new ChatGptProcess(app.isPackaged?join(process.resourcesPath,'chatgpt-auth-cli','chatgpt-auth-cli.exe'):join(app.getAppPath(),'../../tools/chatgpt-auth-cli/target/debug/chatgpt-auth-cli.exe'),join(userData,'work-data','chatgpt'),target=>shell.openExternal(target));
   const chatgptService=new ChatGptService(chatgptProcess,async(request,model)=>(await showRoseConfirmation(window,{title:`ChatGPT 요금제 · ${model}에 이 내용을 전송할까요?`,message:`${request.tool} · ChatGPT plan/credits 한도가 적용됩니다. API Key로 자동 전환하지 않습니다. 개인정보를 넣지 마세요.\n\n${request.prompt}`,action:'확인 후 외부 전송'})));
@@ -485,6 +487,15 @@ else {
   const newsletterAiConnections=new NewsletterAiConnectionRouter(newsletterAiLivePort,newsletterChatGptPort);
   const newsletterAiPort=createNewsletterAiComposition({qaProfile:qaPaths.qa,packaged:app.isPackaged,nodeEnv:process.env.NODE_ENV,mockOptIn:process.env.NEWSLETTER_AI_MOCK,seed:process.env.NEWSLETTER_AI_MOCK_SEED??testRun??'newsletter-windows-qa',live:newsletterAiConnections});
   for(const action of NEWSLETTER_AI_ACTIONS)ipcMain.handle(`p2:newsletter:ai:${action}`,createNewsletterAiHandler({action,contents:window.webContents,url,service:newsletterAiPort,store:newsletterAiCandidates,assets:newsletterAiAssets,authority:newsletterAiAuthority,sessionId:`newsletter-${newsletterAiOwnerId}`}));
+  ipcMain.handle('p2:ai:openWriter',async(event,...args:unknown[])=>{
+   assertSender(event,window.webContents,url);if(args.length!==1)return {ok:false,error:{code:'INVALID_INPUT',message:'작성 요청을 확인하세요.',retryable:false}};
+   try{return {ok:true,data:await openLowWriter(window,aiService,join(app.getAppPath(),'preload','low-writer-preload.cjs'),args[0],{available:()=>!quitting&&!installingRequest&&!quitConsent.id&&!window.isDestroyed(),image:async(generated,options)=>{
+    if(!options.baseline||!options.topicId)throw Error('Missing image target');const candidate={...generated,topicId:options.topicId,target:{kind:'topic' as const,topicId:options.topicId}};
+    const candidateToken=newsletterAiCandidates.issue({ownerId:newsletterAiOwnerId,sessionId:`newsletter-${newsletterAiOwnerId}`,connectionKey:`${generated.provenance.provider}:${generated.provenance.model}`,baseline:options.baseline,candidate});
+    if(!candidateToken)throw Error('Candidate unavailable');newsletterAiAuthority.grant(newsletterAiOwnerId,`newsletter-${newsletterAiOwnerId}`,options.baseline.projectId);
+    const {bytesBase64:omitted,...metadata}=candidate;void omitted;return {kind:'education-image' as const,value:{candidateToken,candidate:metadata}};
+   }})};}catch{return {ok:false,error:{code:'INTERNAL_ERROR',message:'일반 작성 창을 열지 못했습니다. 기존 원고는 유지됩니다.',retryable:false}};}
+  });
   window.on('closed',()=>{newsletterAiCandidates.dispose();newsletterAiAuthority.disposeOwner(newsletterAiOwnerId);});window.webContents.on('will-navigate',()=>{newsletterAiCandidates.dispose();newsletterAiAuthority.disposeOwner(newsletterAiOwnerId);});window.webContents.on('render-process-gone',()=>{newsletterAiCandidates.dispose();newsletterAiAuthority.disposeOwner(newsletterAiOwnerId);});app.on('will-quit',()=>newsletterAiCandidates.dispose());
   window.on('closed',()=>aiService.dispose());window.webContents.on('will-navigate',()=>aiService.dispose());window.webContents.on('render-process-gone',()=>aiService.dispose());app.on('will-quit',()=>aiService.dispose());
   const financeWorker=new FinanceProcess(app.isPackaged?join(process.resourcesPath,'my-finance-cli','my-finance-cli.exe'):join(app.getAppPath(),'../../tools/my-finance-cli/target/debug/my-finance-cli.exe'),join(userData,'work-data','my-finance'));
