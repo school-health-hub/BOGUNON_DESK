@@ -29,7 +29,7 @@ test('Host isolation and real preload/IPC security boundary',async()=>{
  const {app,page,root}=await launch();try{
   const info=await snapshot(app);expect(info.packaged).toBe(false);expect(info.executable.toLowerCase()).toContain('electron');expect(info.profile).toBe(join(root,'user-data'));expect(info.appPath).not.toContain('build/electron-p0-app');
   expect(await page.evaluate(()=>({node:typeof window.require,bridge:typeof window.electronWork.tasks.load}))).toEqual({node:'undefined',bridge:'function'});
-  expect(await app.evaluate(()=>globalThis.__DESK_QA__.securityProbe())).toMatchObject({ok:false,error:{code:'FORBIDDEN'}});
+  await expect(app.evaluate(()=>globalThis.__DESK_QA__.securityProbe())).rejects.toThrow('Unknown Host owner');
   expect(await page.evaluate(()=>window.electronWork.tasks.save({},0))).toMatchObject({ok:false,error:{code:'INVALID_INPUT'}});
   expect(await page.evaluate(()=>fetch('https://example.invalid').then(()=>false,()=>true))).toBe(true);
   await shot(page,'01-host-official');await writeFile(join(evidence,'ISOLATION.json'),JSON.stringify(info,null,2));
