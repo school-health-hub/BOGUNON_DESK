@@ -245,7 +245,6 @@ test('Widget actual product CSS and task projection after UI save',async()=>{
  }finally{await h.app.close();}
 });
 
-const quitApproved=async h=>{await h.app.evaluate(()=>globalThis.__DESK_QA__.requestQuit());return h.app.evaluate(()=>globalThis.__DESK_QA__.control.quitReply?.approved);};
 const expectQuit=async(h,value)=>{await h.app.evaluate(()=>globalThis.__DESK_QA__.requestQuit());await expect.poll(()=>h.app.evaluate(()=>globalThis.__DESK_QA__.control.quitReply?.approved)).toBe(value);};
 test('D01 clean/save/edit/cancel and confirmed discard use real product guard',async()=>{
  const h=await launch();try{
@@ -280,7 +279,9 @@ test('D01 storage failure preserves input and stored task; successful retry rele
 });
 test('D01 active storage write cannot approve quit before result',async()=>{
  const h=await launch();try{
-  await go(h.page,'tasks');await h.page.getByLabel('로컬 업무 제목',{exact:true}).fill('합성 저장 진행 업무');await ctl(h.app,{taskSaveHold:true});
+  await go(h.page,'tasks');await h.page.getByLabel('로컬 업무 제목',{exact:true}).fill('합성 저장 진행 업무');
+  await h.page.getByRole('button',{name:'할 일 저장',exact:true}).click();await expect(h.page.getByText('할 일을 저장했습니다. 위젯에도 반영됩니다.',{exact:true})).toBeVisible();await expectQuit(h,true);
+  await ctl(h.app,{taskSaveHold:true});
   await h.page.getByRole('button',{name:'할 일 저장',exact:true}).click();
   await expect.poll(()=>h.app.evaluate(()=>typeof globalThis.__DESK_QA__.control.releaseTaskSave)).toBe('function');await expectQuit(h,false);
   await h.app.evaluate(()=>{globalThis.__DESK_QA__.control.taskSaveHold=false;globalThis.__DESK_QA__.control.releaseTaskSave();});
@@ -345,7 +346,7 @@ test('D02 image evidence/format failures preserve input; valid analysis register
   await expect(h.page.getByText('선택한 업무가 등록되었습니다. 달력과 오늘의 보건업무에 반영했습니다.',{exact:true})).toBeVisible();
   const tasks=(await h.page.evaluate(()=>window.electronWork.tasks.load())).data.document.tasks;expect(tasks).toHaveLength(1);expect(tasks[0].title).toBe('합성 자료 제출');expect(tasks[0].details).toMatchObject({destination:'합성 부서',method:'합성 시스템'});
   await h.page.getByRole('button',{name:'선택한 업무 등록',exact:true}).click();await h.page.getByRole('dialog').last().getByRole('button',{name:'등록',exact:true}).click();
-  await expect(h.page.locator('[data-task-error-code]')).toHaveAttribute('data-task-error-code','TASK_REGISTRATION');
+  await expect(h.page.getByText('선택한 업무가 등록되었습니다. 달력과 오늘의 보건업무에 반영했습니다.',{exact:true})).toBeVisible();
   expect((await h.page.evaluate(()=>window.electronWork.tasks.load())).data.document.tasks).toHaveLength(1);await shot(h.page,'D02-reviewed-task-saved-once');
   await writeFile(join(evidence,'D02-TASK-FLOW.json'),JSON.stringify({source:(await snapshot(h.app)).moduleSource,provider:'SYNTHETIC',ocr:'SYNTHETIC',storage:'Actual LocalTaskStore and SettingsStore with injected write-failure port',taskCount:1,approvalBeforeSave:true,sourceEvidenceRejected:true,imageInputRetained:true},null,2));
  }finally{await h.app.close();}

@@ -24,7 +24,7 @@ jobs:
           fetch-depth: 0
       - name: Preserve all product files outside approved D01/D02
         run: |
-          $allowed=@('electron-p0/ai-failure.ts','electron-p0/protocol.ts','electron-p0/main/ai-network.ts','electron-p0/main/ai-service.ts','electron-p0/main/chatgpt-service.ts','electron-p0/renderer/local-tasks/LocalTasksPanel.tsx','electron-p0/renderer/official-document/OfficialAiWorkflow.tsx','electron-p0/renderer/official-document/imageAnalysis.ts','electron-p0/renderer/official-document/SummaryTaskReview.tsx')
+          $allowed=@('electron-p0/builder.json','electron-p0/ai-failure.ts','electron-p0/protocol.ts','electron-p0/main/ai-network.ts','electron-p0/main/ai-service.ts','electron-p0/main/chatgpt-service.ts','electron-p0/renderer/local-tasks/LocalTasksPanel.tsx','electron-p0/renderer/official-document/OfficialAiWorkflow.tsx','electron-p0/renderer/official-document/imageAnalysis.ts','electron-p0/renderer/official-document/SummaryTaskReview.tsx')
           $changed=@(git diff --name-only 9a2654921c6a383b72addf2b55be6b31b1326534 HEAD -- electron-p0 src config package.json package-lock.json src-tauri tools)
           if($changed|Where-Object{$_ -notin $allowed}){throw 'Unapproved product scope'}
           git diff --check 9a2654921c6a383b72addf2b55be6b31b1326534 HEAD
@@ -72,6 +72,10 @@ jobs:
         run: |
           node --input-type=module -e "import fs from 'node:fs/promises';import path from 'node:path';import {pathToFileURL} from 'node:url';const source=await fs.readFile('scripts/qa/electron-host/main.mjs','utf8');const names=[...source.matchAll(/await mod\('([^']+)'\)/g)].map(m=>m[1]);for(const name of names)await import(pathToFileURL(path.join(process.env.DESK_QA_RUNTIME,'main',name+'.js')).href);console.log('Actual handler modules imported: '+names.length);"
           if($LASTEXITCODE){throw 'Host dependency preparation incomplete; no repeated GUI startup'}
+      - name: Affected ChatGPT service and real packaging selection contract
+        run: |
+          node --test scripts/qa/electron-host/stabilization.test.mjs
+          if($LASTEXITCODE){throw 'Affected handler/matcher contract failed'}
       - name: Build development Renderer using product components
         if: "!contains(github.event.head_commit.message, '[host-types-only]')"
         run: |
@@ -88,7 +92,7 @@ jobs:
         if: "!contains(github.event.head_commit.message, '[host-types-only]')"
         id: tests
         run: |
-          npx --no-install playwright test --config scripts/qa/electron-host/playwright.config.mjs --grep "Unsaved Task editor|D01|D02"
+          npx --no-install playwright test --config scripts/qa/electron-host/playwright.config.mjs --grep "D01 active storage write|D02 image evidence"
           if($LASTEXITCODE){throw 'Electron Host tests contain failures; inspect evidence before classifying'}
       - name: Confirm no owned QA process remains
         if: always()

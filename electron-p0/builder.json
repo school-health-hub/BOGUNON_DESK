@@ -10,6 +10,7 @@
     "!main/newsletter-ai-asset-storage.test.js",
     "preload/**",
     "protocol.js",
+    "ai-failure.js",
     "finished-newsletter-protocol.js",
     "desktop-surface-protocol.js",
     "update-protocol.js",
