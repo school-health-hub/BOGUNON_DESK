@@ -11,6 +11,8 @@ const owned=resolve(process.env.RUNNER_TEMP??'', 'desk-electron-devhost');
 if(process.env.DESK_QA_HOST!=='1'||app.isPackaged||!process.env.RUNNER_TEMP||!(root===owned||root.startsWith(owned+'\\'))||!runtime.startsWith(owned+'\\')||!renderer.startsWith(owned+'\\'))throw Error('Explicit isolated development Host required');
 app.setName('BOGUNON Development Test Host');
 for(const [key,part] of [['appData','app-data'],['userData','user-data'],['sessionData','session-data'],['temp','temp']]){mkdirSync(join(root,part),{recursive:true});app.setPath(key,join(root,part));}
+console.log('HOST_STAGE: isolated-profile');
+async function boot(){
 const data=join(root,'user-data','work-data'),outputs=join(root,'outputs');await mkdir(outputs,{recursive:true});
 const mod=async name=>import(pathToFileURL(join(runtime,'main',name+'.js')).href);
 const {assertSender}=await mod('policy');
@@ -43,7 +45,9 @@ const ipcScope=new AsyncLocalStorage();
 const record=(channel,result)=>{const message=result?.error?.message??'';const classification=message.includes('API Key')?'AI_AUTH':message.includes('한도')?'AI_LIMIT':message.includes('응답')?'AI_RESPONSE':null;control.calls.push({requestId:ipcScope.getStore()?.id??null,stage:'ipc-response',channel,ok:result?.ok??true,code:result?.error?.code??null,classification});if(control.calls.length>1000)control.calls.shift();};
 globalThis.__DESK_QA__={control,root,outputs,source:'954eb97338592e19b6d301166fe7d3fb05a1fe5c',host:true};
 globalThis.fetch=async()=>{control.blockedNetwork++;throw Error('Outbound network disabled in development Host');};
+console.log('HOST_STAGE: factories-loaded');
 await app.whenReady();
+console.log('HOST_STAGE: electron-ready');
 session.defaultSession.setPermissionRequestHandler((_w,_p,cb)=>cb(false));
 session.defaultSession.setPermissionCheckHandler(()=>false);
 session.defaultSession.webRequest.onBeforeRequest((d,cb)=>{const allowed=/^(file:|data:|blob:)/.test(d.url);if(!allowed)control.blockedNetwork++;cb({cancel:!allowed});});
@@ -60,6 +64,7 @@ const electronAlias=alias&&alias!=='contextBridge'?`const ${alias}=require('elec
 // Preserve the actual production preload and actual SUDARI bindings; no test controls in Renderer.
 await writeFile(preload,base+'\n;(()=>{const {contextBridge,ipcRenderer}=require("electron");const call=(channel,...args)=>ipcRenderer.invoke(channel,...args);'+electronAlias+fragment+'})();');
 const url=pathToFileURL(join(renderer,'index.html')).href;
+console.log('HOST_STAGE: preload-composed');
 const win=new BrowserWindow({title:'BOGUNON Development Test Host — synthetic',width:1280,height:800,frame:true,transparent:false,show:true,webPreferences:{preload,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
 win.setMenuBarVisibility(false);win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',(event,target)=>{if(target!==url)event.preventDefault();});
 const ownedSender=e=>assertSender(e,win.webContents,url);
@@ -112,6 +117,11 @@ globalThis.__DESK_QA__.snapshot=()=>({root,outputs,profile:app.getPath('userData
 register('p0:info',async e=>{ownedSender(e);return {appId:'development.test-host',version:'0.0.0-qa',userData:app.getPath('userData'),sourceSha:'954eb97338592e19b6d301166fe7d3fb05a1fe5c',electron:process.versions.electron};});
 register('p0:windows-startup:read',async()=>({supported:false,enabled:false}));
 await sudari.save({...await sudari.preferences(),enabled:true});
+console.log('HOST_STAGE: handlers-ready');
 await win.loadURL(url);
+console.log('HOST_STAGE: renderer-loaded');
 app.on('window-all-closed',()=>app.quit());
 app.on('before-quit',()=>{ai.dispose();images.dispose();officialHandlers.dispose();purchaseExport.dispose();void finance.close();});
+
+}
+void boot().catch(error=>{console.error('HOST_BOOT_ERROR: '+(error?.code??error?.name??'unknown')+' '+String(error?.message??'').slice(0,400));app.exit(1);});
