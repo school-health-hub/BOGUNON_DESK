@@ -56,3 +56,22 @@ export function placeSudariPanel(view: {width:number;height:number}, character: 
   const fallback=placeSudari(area,size,char,blocked,8);
   return fallback?{x:fallback.x+inset,y:fallback.y+inset,...size}:null;
 }
+
+/** Compact surface prefers full size; a transient overlay may cover widgets, never the bottom Dock. */
+export function placeCompactSudariPanel(view:{width:number;height:number},character:Rect,occupied:readonly Rect[]){
+ const inset=8,area={width:view.width-16,height:view.height-16};
+ if(area.width<240||area.height<280)return null;
+ const bottom=occupied.filter(r=>r.y+r.height>=view.height-20&&r.height<=110);
+ const availableHeight=Math.min(area.height,...bottom.map(r=>r.y-16));
+ const height=Math.min(456,availableHeight),width=Math.min(360,area.width);
+ if(height<260)return null;
+ const shifted=occupied.map(r=>({x:r.x-inset,y:r.y-inset,width:r.width,height:r.height}));
+ const anchor={x:character.x-width-10-inset,y:character.y+character.height-height-inset};
+ for(const obstacles of [shifted,shifted.filter(r=>r.y+r.height>=area.height-12&&r.height<=110)]){
+  for(const w of [...new Set([width,Math.min(320,width)])]){
+   const pos=placeSudari(area,{width:w,height},anchor,obstacles,8);
+   if(pos)return {...pos,x:pos.x+inset,y:pos.y+inset,width:w,height};
+  }
+ }
+ return null;
+}
