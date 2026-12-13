@@ -78,7 +78,7 @@ export class WorkItemsService{
  }
  retry(identity:BogunonIdentity){return this.lock(()=>this.session<WorkView>(identity,async()=>{
   // Explicit owner reauthorization is required after a logout/restart. No background cross-account replay.
-  const snapshot=await this.refresh(identity),loaded=await this.load(identity);
+  const snapshot=await this.refresh(identity),loaded=await this.load(identity),acknowledged:string[]=[];
   for(const item of loaded.pending){
    if(item.operation.id&&snapshot.deletions.some(d=>d.kind===item.operation.kind&&d.item_id===item.operation.id))item.state='conflict';
   }
@@ -86,9 +86,9 @@ export class WorkItemsService{
   for(const item of loaded.pending){
    if(item.state!=='pending'||item.nextAttempt>this.now())continue;
    const latest=await this.load(identity);
-   try{await this.send(identity,item.operation,latest.entries,latest.pending);}catch(error){if((error as {code?:number}).code===401)throw error;}
+   try{await this.send(identity,item.operation,latest.entries,latest.pending);acknowledged.push(item.operation.operationId);}catch(error){if((error as {code?:number}).code===401)throw error;}
   }
   const {pending}=await this.load(identity);
-  try{return {snapshot:await this.refresh(identity),stale:false,pending};}catch(error){if((error as {code?:number}).code===401)throw error;return {snapshot:null,stale:true,pending};}
+  try{return {snapshot:await this.refresh(identity),stale:false,pending,acknowledged};}catch(error){if((error as {code?:number}).code===401)throw error;return {snapshot:null,stale:true,pending,acknowledged};}
  }));}
 }

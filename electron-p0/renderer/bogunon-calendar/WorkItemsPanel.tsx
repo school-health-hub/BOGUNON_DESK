@@ -22,7 +22,7 @@ export function WorkItemsPanel({queueOnly=false}:{queueOnly?:boolean}){
    if(ticket===live.current){if(result.ok){
     setView(result.data);if(!result.data.stale)setUncertain(false);
     if(retry&&!result.data.stale){
-     if(operation.current&&!result.data.pending.some(p=>p.operation.operationId===operation.current!.body.operationId)){setSelected(null);setForm({title:'',date:'',due:'',memo:'',status:'planned'});operation.current=null;}
+     if(operation.current&&result.data.acknowledged?.includes(operation.current.body.operationId)){setSelected(null);setForm({title:'',date:'',due:'',memo:'',status:'planned'});operation.current=null;}
      setMessage(result.data.pending.some(p=>p.state==='pending')?'아직 전송 대기 중입니다. 잠시 후 다시 시도해 주세요.':'대기 요청의 처리 결과를 확인했습니다. 최신 서버 목록을 확인해 주세요.');
     }
    }else setMessage(result.message);}

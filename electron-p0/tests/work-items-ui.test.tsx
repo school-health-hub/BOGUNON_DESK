@@ -34,6 +34,13 @@ it('clears a draft and canonical view on account notification',async()=>{
  render(<WorkItemsPanel/>);await screen.findByLabelText('온라인 업무 제목');fireEvent.change(screen.getByLabelText('온라인 업무 제목'),{target:{value:'이전 계정 초안'}});
  signedIn=false;changed();await screen.findByText('BOGUNON 계정을 연결해 주세요.');expect((screen.getByLabelText('온라인 업무 제목') as HTMLInputElement).value).toBe('');
 });
+it('an empty retry queue is not an acknowledgement and cannot discard an unsaved draft',async()=>{
+ const mutate=vi.fn(async(_input:Parameters<WorkBridge['mutate']>[0])=>({ok:false as const,code:503,message:'합성 보안 저장 실패'}));
+ bridge({mutate,retry:async()=>({ok:true,data:{...view,acknowledged:[]}})});render(<WorkItemsPanel/>);
+ fireEvent.change(await screen.findByLabelText('온라인 업무 제목'),{target:{value:'아직 저장되지 않은 합성 초안'}});fireEvent.click(screen.getByRole('button',{name:'온라인 업무 저장'}));await waitFor(()=>expect(mutate).toHaveBeenCalledOnce());
+ await waitFor(()=>expect(screen.getByRole('button',{name:'대기 요청 재시도'})).toHaveProperty('disabled',false));fireEvent.click(screen.getByRole('button',{name:'대기 요청 재시도'}));
+ await screen.findByText(/대기 요청의 처리 결과/);expect((screen.getByLabelText('온라인 업무 제목') as HTMLInputElement).value).toBe('아직 저장되지 않은 합성 초안');
+});
 it('undo restores the previous server status and preserves canonical bundle relations',async()=>{
  const id='22222222-2222-4222-8222-222222222222';
  const row={id,user_id:owner,title:'합성 회신 업무',sync_version:7,status:'completed',last_non_completed_status:'waitingForReply',category:'officialDocument',priority:'high',scheduled_date:'2026-12-13',due_date:null,memo:'기존 합성 메모'};
