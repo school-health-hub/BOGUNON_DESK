@@ -1,0 +1,222 @@
+[
+  {
+    "width": 900,
+    "height": 680,
+    "status": "PASS",
+    "state": {
+      "calls": [
+        {
+          "stage": "review",
+          "masked": true,
+          "bound": true
+        },
+        {
+          "stage": "review",
+          "masked": true,
+          "bound": true
+        },
+        {
+          "stage": "review",
+          "masked": true,
+          "bound": true
+        },
+        {
+          "stage": "synthetic-provider",
+          "masked": true,
+          "attachments": false
+        },
+        {
+          "stage": "review",
+          "masked": true,
+          "bound": true
+        },
+        {
+          "stage": "synthetic-provider",
+          "masked": true,
+          "attachments": false
+        },
+        {
+          "stage": "review",
+          "masked": true,
+          "bound": true
+        },
+        {
+          "stage": "synthetic-provider",
+          "masked": true,
+          "attachments": false
+        }
+      ],
+      "blockedNetwork": 0,
+      "externalProgramAttempts": 0,
+      "resources": [
+        {
+          "type": "Browser",
+          "memory": {
+            "workingSetSize": 177156,
+            "peakWorkingSetSize": 179392
+          },
+          "cpu": {
+            "cumulativeCPUUsage": 1.19,
+            "percentCPUUsage": 0,
+            "idleWakeupsPerSecond": 0
+          }
+        },
+        {
+          "type": "GPU",
+          "memory": {
+            "workingSetSize": 125440,
+            "peakWorkingSetSize": 131164
+          },
+          "cpu": {
+            "cumulativeCPUUsage": 0.33,
+            "percentCPUUsage": 0,
+            "idleWakeupsPerSecond": 0
+          }
+        },
+        {
+          "type": "Utility",
+          "memory": {
+            "workingSetSize": 75024,
+            "peakWorkingSetSize": 75024
+          },
+          "cpu": {
+            "cumulativeCPUUsage": 0.06,
+            "percentCPUUsage": 0,
+            "idleWakeupsPerSecond": 0
+          }
+        },
+        {
+          "type": "Tab",
+          "memory": {
+            "workingSetSize": 184872,
+            "peakWorkingSetSize": 184872
+          },
+          "cpu": {
+            "cumulativeCPUUsage": 0.96,
+            "percentCPUUsage": 0,
+            "idleWakeupsPerSecond": 0
+          }
+        }
+      ],
+      "sandbox": "ENABLED"
+    },
+    "overflow": {
+      "width": 900,
+      "height": 680,
+      "scrollWidth": 885,
+      "clientWidth": 885
+    },
+    "syntheticProvider": true,
+    "realAiApiCalls": 0
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "status": "PASS",
+    "state": {
+      "calls": [
+        {
+          "stage": "review",
+          "masked": true,
+          "bound": true
+        },
+        {
+          "stage": "review",
+          "masked": true,
+          "bound": true
+        },
+        {
+          "stage": "review",
+          "masked": true,
+          "bound": true
+        },
+        {
+          "stage": "synthetic-provider",
+          "masked": true,
+          "attachments": false
+        },
+        {
+          "stage": "review",
+          "masked": true,
+          "bound": true
+        },
+        {
+          "stage": "synthetic-provider",
+          "masked": true,
+          "attachments": false
+        },
+        {
+          "stage": "review",
+          "masked": true,
+          "bound": true
+        },
+        {
+          "stage": "synthetic-provider",
+          "masked": true,
+          "attachments": false
+        }
+      ],
+      "blockedNetwork": 0,
+      "externalProgramAttempts": 0,
+      "resources": [
+        {
+          "type": "Browser",
+          "memory": {
+            "workingSetSize": 177884,
+            "peakWorkingSetSize": 181908
+          },
+          "cpu": {
+            "cumulativeCPUUsage": 1.14,
+            "percentCPUUsage": 0,
+            "idleWakeupsPerSecond": 0
+          }
+        },
+        {
+          "type": "GPU",
+          "memory": {
+            "workingSetSize": 136060,
+            "peakWorkingSetSize": 143652
+          },
+          "cpu": {
+            "cumulativeCPUUsage": 0.46,
+            "percentCPUUsage": 0,
+            "idleWakeupsPerSecond": 0
+          }
+        },
+        {
+          "type": "Utility",
+          "memory": {
+            "workingSetSize": 74916,
+            "peakWorkingSetSize": 74916
+          },
+          "cpu": {
+            "cumulativeCPUUsage": 0.05,
+            "percentCPUUsage": 0,
+            "idleWakeupsPerSecond": 0
+          }
+        },
+        {
+          "type": "Tab",
+          "memory": {
+            "workingSetSize": 189484,
+            "peakWorkingSetSize": 189484
+          },
+          "cpu": {
+            "cumulativeCPUUsage": 1.02,
+            "percentCPUUsage": 0,
+            "idleWakeupsPerSecond": 0
+          }
+        }
+      ],
+      "sandbox": "ENABLED"
+    },
+    "overflow": {
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1265,
+      "clientWidth": 1265
+    },
+    "syntheticProvider": true,
+    "realAiApiCalls": 0
+  }
+]

@@ -1,0 +1,64 @@
+{
+  "productSource": "d8528c979f44d3af8cd3b29735a861ac8ff15dd8",
+  "base": "99ed065f0c10de6381968906ed9be42034d18681",
+  "host": "Linux current-source development composition; not packaged main.mts whole-app boot",
+  "provider": "synthetic existing fetch/runner seams; real APIs NOT RUN",
+  "files": [
+    {
+      "path": "electron-p0/main/common-ai-safety.ts",
+      "sha256": "d11afa4f0a42940d1640a0217e1bb38ede97199a210fbba50939683e35d72db0"
+    },
+    {
+      "path": "electron-p0/main/ai-service.ts",
+      "sha256": "30e4117148ca8b602eeea1c834749fc279196c25eb8a8e8a75720acf7d33dc76"
+    },
+    {
+      "path": "electron-p0/main/chatgpt-service.ts",
+      "sha256": "e487af22c6f9b288ae71d14cac167453199d486707bc72c970f47789fbee85c6"
+    },
+    {
+      "path": "electron-p0/main/rose-confirmation.ts",
+      "sha256": "d86d72c18fdebb4d31c2bc1ec8be137892b4fe764c852d6fa91ae1ec8d628220"
+    },
+    {
+      "path": "electron-p0/main/main.mts",
+      "sha256": "20476fa9a88134c560884197fcfe061a1077e8db30959db116f72f5737ce1daf"
+    },
+    {
+      "path": "electron-p0/preload/preload.cts",
+      "sha256": "3a774fb443b6a6faaddea911cb1465a17bce4430796259657a195501106003a6"
+    },
+    {
+      "path": "electron-p0/renderer/official-document/OfficialAiWorkflow.tsx",
+      "sha256": "d0b81a918d8d03dfc69739607ab7cef3bd35d34b1c22d541f074328afdf1d687"
+    },
+    {
+      "path": "electron-p0/ai-failure.ts",
+      "sha256": "38c4d42e921dca7fefbccd7c9b21ae5ac2f4e5b9f283d3bb6d7ceea09798b494"
+    },
+    {
+      "path": "build/electron-p0-app/main/common-ai-safety.js",
+      "sha256": "fddb2e13659ba36fcb0dc256573e5bc547fda050b124f8f70fc2980b227188b5"
+    },
+    {
+      "path": "build/electron-p0-app/main/ai-service.js",
+      "sha256": "f2ff9103f25bbec3f18b8345c58ad196d9233c43de4de9ed4c39e41b387c210d"
+    },
+    {
+      "path": "build/electron-p0-app/main/chatgpt-service.js",
+      "sha256": "b3954cb1373d1ff66d046e7f3ba04bf6fa5262f27cea6d6ffef31314fbae8e35"
+    },
+    {
+      "path": "build/electron-p0-app/main/rose-confirmation.js",
+      "sha256": "7b3d6bd3487f0b373d882233bb1261090f2388cf8c52ca374c41ca749bf1e9ab"
+    },
+    {
+      "path": "build/electron-p0-app/preload/preload.cjs",
+      "sha256": "69023a2f045148cb8496b61580ef9b783dcc6b5eb2e9098b39bcac7eaf26c9a0"
+    },
+    {
+      "path": "build/ai-safety-renderer/assets/index-BTHsKh-_.js",
+      "sha256": "cab8e43ecbf4204fd99698b0b5da1bd3c3c0e46b9f294683dc99df270ea10708"
+    }
+  ]
+}

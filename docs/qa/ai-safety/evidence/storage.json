@@ -1,0 +1,16 @@
+{
+  "workspace": "/workspace/BOGUNON_DESK",
+  "diskBytes": {
+    "total": 33770192896,
+    "used": 1871499264,
+    "free": 30163931136
+  },
+  "MemAvailable": "17368436 kB",
+  "generatedOutputs": [
+    "build/ai-safety-renderer",
+    "build/ai-safety-profile"
+  ],
+  "existingDependenciesReused": true,
+  "newInstallations": 0,
+  "existingCachesDeleted": 0
+}
