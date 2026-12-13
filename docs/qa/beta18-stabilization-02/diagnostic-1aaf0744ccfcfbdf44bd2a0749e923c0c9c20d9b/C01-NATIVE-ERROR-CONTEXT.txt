@@ -1,0 +1,16 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: host.spec.mjs >> C01 native development Host quit after all Renderer approvals
+- Location: scripts\qa\electron-host\host.spec.mjs:373:1
+
+# Error details
+
+```
+Test timeout of 60000ms exceeded.
+```

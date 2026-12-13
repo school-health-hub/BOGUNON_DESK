@@ -1,0 +1,17 @@
+{
+  "remaining": [
+    {
+      "ProcessId": 2616,
+      "Name": "electron.exe"
+    },
+    {
+      "ProcessId": 8040,
+      "Name": "electron.exe"
+    },
+    {
+      "ProcessId": 9788,
+      "Name": "electron.exe"
+    }
+  ],
+  "scope": "Owned development Host Main and Renderer processes only"
+}

@@ -1,0 +1,423 @@
+{
+  "case": "host-C01-native-developmen-a20a0-fter-all-Renderer-approvals",
+  "last": [
+    {
+      "type": "after",
+      "callId": "nclk@50",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "after",
+      "callId": "nclk@51",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "nclk@53",
+      "method": "pw:api",
+      "title": "Wait for selector",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 363,
+          "column": 13,
+          "function": "c01Ready"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 371,
+          "column": 8,
+          "function": "c01Child"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 376,
+          "column": 23
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "nclk@53",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "nclk@54",
+      "method": "expect",
+      "title": "Expect \"poll toBe\"",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 364,
+          "column": 258,
+          "function": "c01Ready"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 371,
+          "column": 2,
+          "function": "c01Child"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 376,
+          "column": 23
+        }
+      ]
+    },
+    {
+      "type": "before",
+      "callId": "nclk@55",
+      "method": "pw:api",
+      "title": "Evaluate",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 30,
+          "column": 25,
+          "function": "snapshot"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 364,
+          "column": 44
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 364,
+          "column": 2,
+          "function": "c01Ready"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 371,
+          "column": 2,
+          "function": "c01Child"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 376,
+          "column": 23
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "nclk@55",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "nclk@56",
+      "method": "expect",
+      "title": "Expect \"toBe\"",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 364,
+          "column": 2,
+          "function": "c01Ready"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 371,
+          "column": 2,
+          "function": "c01Child"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 376,
+          "column": 23
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "nclk@56",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "after",
+      "callId": "nclk@54",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "nclk@57",
+      "method": "pw:api",
+      "title": "Evaluate",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 365,
+          "column": 13,
+          "function": "c01Ready"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 371,
+          "column": 2,
+          "function": "c01Child"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 376,
+          "column": 23
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "nclk@57",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "nclk@58",
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 366,
+          "column": 58,
+          "function": "c01Ready"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 371,
+          "column": 2,
+          "function": "c01Child"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 376,
+          "column": 23
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "nclk@58",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "nclk@59",
+      "method": "pw:api",
+      "title": "Evaluate",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 360,
+          "column": 27,
+          "function": "c01Acquire"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 377,
+          "column": 16
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "nclk@59",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "nclk@60",
+      "method": "expect",
+      "title": "Expect \"toBe\"",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 377,
+          "column": 31
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "nclk@60",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "nclk@61",
+      "method": "pw:api",
+      "title": "Evaluate",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 377,
+          "column": 61
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "nclk@61",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "nclk@62",
+      "method": "expect",
+      "title": "Expect \"toBe\"",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 377,
+          "column": 110
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "nclk@62",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "nclk@63",
+      "method": "pw:api",
+      "title": "Evaluate",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 379,
+          "column": 22
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "nclk@63",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "nclk@64",
+      "method": "expect",
+      "title": "Expect \"toBe\"",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 379,
+          "column": 86
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "nclk@64",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "nclk@65",
+      "method": "pw:api",
+      "title": "Evaluate",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 380,
+          "column": 14
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "nclk@65",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "nclk@66",
+      "method": "pw:api",
+      "title": "Evaluate",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 383,
+          "column": 58
+        }
+      ]
+    },
+    {
+      "type": "before",
+      "callId": "nclk@67",
+      "method": "hook",
+      "title": "After Hooks",
+      "stack": []
+    },
+    {
+      "type": "before",
+      "callId": "nclk@73",
+      "method": "test.attach",
+      "title": "Attach \"error-context\"",
+      "stack": []
+    },
+    {
+      "type": "after",
+      "callId": "nclk@73",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "after",
+      "callId": "nclk@67",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "nclk@102",
+      "method": "hook",
+      "title": "Worker Cleanup",
+      "stack": []
+    },
+    {
+      "type": "after",
+      "callId": "nclk@102",
+      "method": null,
+      "title": null,
+      "stack": null
+    }
+  ]
+}
