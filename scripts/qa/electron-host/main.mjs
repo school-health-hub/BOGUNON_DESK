@@ -16,6 +16,7 @@ async function boot(){
 const data=join(root,'user-data','work-data'),outputs=join(root,'outputs');await mkdir(outputs,{recursive:true});
 const mod=async name=>import(pathToFileURL(join(runtime,'main',name+'.js')).href);
 const {assertSender}=await mod('policy');
+const {WorkExitCoordinator,registerWorkExitHandlers}=await mod('work-exit');
 const {SettingsStore}=await mod('settings');
 const {validateLocalTasks}=await import(pathToFileURL(join(runtime,'local-tasks.js')).href);
 const proof=JSON.parse(await readFile(join(runtime,'current-module-provenance.json'),'utf8'));
@@ -49,7 +50,7 @@ const tasks=new LocalTaskStore(join(data,'local-tasks'),writeTask),events=new Lo
 const finished=new FinishedNewsletterStore(join(data,'finished'),async bytes=>{const im=nativeImage.createFromBuffer(bytes);if(im.isEmpty())throw Error('Invalid PNG');return im.getSize();});
 
 const ipcScope=new AsyncLocalStorage();
-const record=(channel,result)=>{const message=result?.error?.message??'';const classification=message.includes('API Key')?'AI_AUTH':message.includes('한도')?'AI_LIMIT':message.includes('응답')?'AI_RESPONSE':null;control.calls.push({requestId:ipcScope.getStore()?.id??null,stage:'ipc-response',channel,ok:result?.ok??true,code:result?.error?.code??null,diagnostic:result?.error?.diagnostic??null,classification});if(control.calls.length>1000)control.calls.shift();};
+const record=(channel,result)=>{const message=result?.error?.message??'';const classification=message.includes('API Key')?'AI_AUTH':message.includes('한도')?'AI_LIMIT':message.includes('응답')?'AI_RESPONSE':null;control.calls.push({requestId:ipcScope.getStore()?.id??null,stage:'ipc-response',ownerId:ipcScope.getStore()?.ownerId??null,channel,ok:result?.ok??true,code:result?.error?.code??null,diagnostic:result?.error?.diagnostic??null,classification});if(control.calls.length>1000)control.calls.shift();};
 globalThis.__DESK_QA__={control,root,outputs,source:proof.source,host:true};
 globalThis.fetch=async()=>{control.blockedNetwork++;throw Error('Outbound network disabled in development Host');};
 console.log('HOST_STAGE: factories-loaded');
@@ -74,14 +75,27 @@ const url=pathToFileURL(join(renderer,'index.html')).href;
 console.log('HOST_STAGE: preload-composed');
 const win=new BrowserWindow({title:'BOGUNON Development Test Host — synthetic',width:1280,height:800,frame:true,transparent:false,show:true,webPreferences:{preload,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
 win.setMenuBarVisibility(false);win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',(event,target)=>{if(target!==url)event.preventDefault();});
-const ownedSender=e=>assertSender(e,win.webContents,url);
+const owners=new Map([[win.webContents.id,{window:win,url}]]);
+const exit=new WorkExitCoordinator(900);
+exit.register(win,url,'workspace');
+const ownedSender=e=>{const owner=owners.get(e.sender.id);if(!owner)throw Error('Unknown Host owner');assertSender(e,owner.window.webContents,owner.url);};
 const handlers=new Map();
-const register=(channel,fn)=>{handlers.set(channel,fn);ipcMain.handle(channel,(e,...args)=>ipcScope.run({id:randomUUID(),channel},async()=>{try{const result=await fn(e,...args);record(channel,result);return result;}catch{record(channel,{ok:false,error:{code:'HOST_OR_UNCAUGHT_ERROR'}});throw Error('Development Host capability failed; inspect registered capability coverage');}}));};
+const register=(channel,fn)=>{handlers.set(channel,fn);ipcMain.handle(channel,(e,...args)=>ipcScope.run({id:randomUUID(),channel,ownerId:e.sender.id},async()=>{try{const result=await fn(e,...args);record(channel,result);return result;}catch{record(channel,{ok:false,error:{code:'HOST_OR_UNCAUGHT_ERROR'}});throw Error('Development Host capability failed; inspect registered capability coverage');}}));};
 const factory=(prefix,obj)=>{for(const [name,fn]of Object.entries(obj))if(typeof fn==='function'&&!['dispose','flush'].includes(name))register(prefix+name,fn);};
+const factoryOwned=(prefix,build)=>{
+ const caches=new Map();
+ const initial=build(win.webContents,url);caches.set(win.webContents.id,initial);
+ for(const name of Object.keys(initial))register(prefix+name,(event,...args)=>{
+  ownedSender(event);let bound=caches.get(event.sender.id);
+  if(!bound){const owner=owners.get(event.sender.id);bound=build(owner.window.webContents,owner.url);caches.set(event.sender.id,bound);}
+  return bound[name](event,...args);
+ });
+};
 const ok=data=>({ok:true,data}),blocked=()=>({ok:false,error:{code:'FORBIDDEN',message:'Development Host: external or unsupported capability BLOCKED',retryable:false}});
-factory('p2:tasks:',createLocalTaskHandlers(win.webContents,url,tasks));
-factory('p2:events:',createLocalEventHandlers(win.webContents,url,events));
-factory('p2:memo:',createMemoHandlers(win.webContents,url,memo));
+factoryOwned('p2:tasks:',(contents,ownerUrl)=>createLocalTaskHandlers(contents,ownerUrl,tasks));
+factoryOwned('p2:events:',(contents,ownerUrl)=>createLocalEventHandlers(contents,ownerUrl,events));
+factoryOwned('p2:memo:',(contents,ownerUrl)=>createMemoHandlers(contents,ownerUrl,memo));
+factoryOwned('p0:palette:memo:',(contents,ownerUrl)=>createMemoHandlers(contents,ownerUrl,memo));
 factory('p2:education-video:',createEducationVideoHandlers(win.webContents,url,finder));
 factory('p2:education-video:compat:',createFinderCompatHandlers(win.webContents,url,finder,{pick:async()=>control.pick}));
 factory('p2:purchase:settings:',createPurchaseSettingsHandlers(win.webContents,url,new PurchaseSettingsStore(join(data,'purchase-settings'))));
@@ -116,11 +130,21 @@ for(const action of ['pick','paste','prepare','analyze','cancel','clear'])regist
 register('p2:official-images:take',async()=>ok(null));
 for(const [a,fn]of Object.entries({read:()=>sudari.preferences(),save:p=>sudari.save(p),claim:k=>sudari.claim(k,()=>true),status:()=>({version:null,suppressed:false})}))register('p0:sudari:'+a,async(e,...args)=>{ownedSender(e);return fn(...args);});
 for(const a of ['updates','quit','capture'])register('p0:sudari:'+a,blocked);
-register('p0:quit:ready',async e=>{ownedSender(e);return;});
-register('p0:quit:resolve',async(e,id,approved)=>{ownedSender(e);control.quitReply={id,approved};});
-globalThis.__DESK_QA__.requestQuit=()=>{const id=randomUUID();control.quitReply=null;win.webContents.send('p0:quit:request',id);return id;};
+registerWorkExitHandlers({handle:(channel,handler)=>register(channel,handler)},exit);
+globalThis.__DESK_QA__.requestQuit=()=>{control.quitReply=null;void exit.request().then(approved=>{control.quitReply={approved};if(approved)exit.cancel();});};
+globalThis.__DESK_QA__.acquireExit=()=>exit.request();
+globalThis.__DESK_QA__.cancelExit=()=>exit.cancel();
+globalThis.__DESK_QA__.sealExit=()=>exit.seal();
+globalThis.__DESK_QA__.requestToolClose=id=>{const target=owners.get(id);if(target)target.window.webContents.send('p0:tool:close-requested');};
+globalThis.__DESK_QA__.openWindow=async(module='composer',mode='normal',role='tool')=>{
+ const childUrl=url+'?module='+encodeURIComponent(module)+'&exitMode='+encodeURIComponent(mode)+(role==='palette'?'&qaPalette=1':'');
+ const child=new BrowserWindow({title:'QA work window '+module,width:900,height:680,frame:true,transparent:false,webPreferences:{preload:role==='palette'?join(runtime,'preload/palette-preload.cjs'):preload,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
+ owners.set(child.webContents.id,{window:child,url:childUrl});exit.register(child,childUrl,role==='palette'?'palette':'tool');
+ child.webContents.setWindowOpenHandler(()=>({action:'deny'}));child.webContents.on('will-navigate',(event,target)=>{if(target!==childUrl)event.preventDefault();});child.on('closed',()=>owners.delete(child.webContents.id));
+ await child.loadURL(childUrl);return child.webContents.id;
+};
 globalThis.__DESK_QA__.securityProbe=async()=>handlers.get('p2:tasks:load')({sender:{},senderFrame:{}});
-globalThis.__DESK_QA__.snapshot=()=>({root,outputs,moduleSource:proof.source,profile:app.getPath('userData'),appPath:app.getAppPath(),executable:process.execPath,packaged:app.isPackaged,registered:[...handlers.keys()],quitReply:control.quitReply,window:{bounds:win.getBounds(),contentBounds:win.getContentBounds()},calls:control.calls,blockedNetwork:control.blockedNetwork});
+globalThis.__DESK_QA__.snapshot=()=>({root,outputs,primaryId:win.webContents.id,moduleSource:proof.source,profile:app.getPath('userData'),appPath:app.getAppPath(),executable:process.execPath,packaged:app.isPackaged,registered:[...handlers.keys()],quitReply:control.quitReply,exit:exit.status(),windowStates:[...owners.values()].map(e=>({id:e.window.webContents.id,enabled:e.window.isEnabled()})),window:{bounds:win.getBounds(),contentBounds:win.getContentBounds()},calls:control.calls,blockedNetwork:control.blockedNetwork});
 register('p0:info',async e=>{ownedSender(e);return {appId:'development.test-host',version:'0.0.0-qa',userData:app.getPath('userData'),sourceSha:proof.source,electron:process.versions.electron};});
 register('p0:windows-startup:read',async()=>({supported:false,enabled:false}));
 await sudari.save({...await sudari.preferences(),enabled:true});

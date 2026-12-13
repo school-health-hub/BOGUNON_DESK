@@ -1,3 +1,4 @@
+import {useRendererExitGuard} from '../../src/components/workspace/RendererExitGuard';
 import {OfficialQuickCapture} from './official-document/OfficialQuickCapture';
 import {updateWorkRegistry} from '../../src/components/workspace/UpdateWorkGuard';
 import {NativeWorkspaceProvider} from '../../src/components/workspace/NativeWorkspaceContext';
@@ -108,21 +109,25 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
   const [appQuitId,setAppQuitId]=useState<string|null>(null);
   const newsletterLoadedRef=useRef(newsletterLoaded);
   newsletterLoadedRef.current=newsletterLoaded;
-  useEffect(()=>{
-    const dispose=window.electronP0.onAppQuitRequested?.(id=>{
-      if(updateWorkRegistry.pending().length){void window.electronP0.resolveAppQuit?.(id,false);return;}
-      if(!newsletterLoadedRef.current){void window.electronP0.resolveAppQuit?.(id,true);return;}
-      setNewsletterOpen(true);
-      setAppQuitId(id);
-      setNewsletterCloseRequest(value=>value+1);
-    });
-    void window.electronP0.appQuitReady?.();
-    return dispose;
-  },[]);
+  const legacyExit=useRef<{id:string;resolve:(approved:boolean)=>void}|null>(null);
+  const [newsletterCancelClose,setNewsletterCancelClose]=useState(0);
+  const {notice:exitNotice,dismiss:dismissExitNotice}=useRendererExitGuard(window.electronWorkExit,{
+    prepare:id=>{
+      if(!newsletterLoadedRef.current)return Promise.resolve(true);
+      return new Promise<boolean>(resolve=>{
+        legacyExit.current={id,resolve};setNewsletterOpen(true);setAppQuitId(id);
+        setNewsletterCloseRequest(value=>value+1);
+      });
+    },
+    cancel:()=>{
+      legacyExit.current?.resolve(false);legacyExit.current=null;
+      setAppQuitId(null);setNewsletterCancelClose(value=>value+1);
+    }
+  });
   const resolveAppQuit=(approved:boolean)=>{
-    if(!appQuitId)return;
-    setAppQuitId(null);
-    void window.electronP0.resolveAppQuit?.(appQuitId,approved&&updateWorkRegistry.pending().length===0);
+    const request=legacyExit.current;if(!request)return;
+    legacyExit.current=null;if(!approved)setAppQuitId(null);
+    request.resolve(approved&&updateWorkRegistry.pending().length===0);
   };
   const [educationVideoOpen,setEducationVideoOpen]=useState(false);
   const [officialCaptureOpen,setOfficialCaptureOpen]=useState(false);
@@ -286,7 +291,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
       {active!=='home'&&active!=='quick-memo'&&<SurfaceDialog key={active} nativeWindow={active==='settings'?paletteSettingsReturn!==null:paletteTool==='work-folder'} modal={active==='settings'||active==='work-folder'} overlayClassName={active==='settings'?'settings-window-surface':''} shouldRestoreFocus={()=>active!=='settings'||!settingsHandoffRef.current} title={active==='settings'?'설정':active==='work-folder'?'업무 폴더':'업무 도구'} onClose={active==='settings'?closeSettings:()=>navigate('home')}>
         {active==='work-folder'?<WorkFoldersContent state={folders} onClose={()=>navigate('home')}/>:active==='settings'?<SurfaceSettings initialCategory={settingsStartCategory} workFolders={<button type="button" className="secondary-button" onClick={openWorkFoldersFromSettings}>업무 폴더 관리 열기</button>} school={<SchoolProfileSettings/>} ai={<AiSettings/>} onlineHealthRoom={<OnlineHealthRoomSettings settings={onlineHealthRoom} onSaved={setOnlineHealthRoom}/>} saveStatus={status} appearance={<AppearancePanel embedded appearance={layout.appearance} onClose={closeSettings} onUpdate={appearance=>setLayout({...layout,appearance})}/>} widgets={<WidgetLibraryDrawer embedded widgets={layout.widgets} onClose={closeSettings} onHide={hideWidgetType} onRestore={type=>setLayout(restoreWidget({...layout,widgets:geometry.widgets},type))}/>} dock={<DockEditor embedded dockLayout={onlineHealthRoomDock(dock,onlineHealthRoom.enabled)} onClose={closeSettings} onUpdate={setDock} managedVisibilityIds={['online-health-room']}/>} about={<ProductAbout info={info}/>}/>:<ToolboxMenu onRun={runTool} onOpenWorkspaceEditor={openDashboardEditor}/>}
       </SurfaceDialog>}
-      {notice&&<div className="p0-notice" role="status">{notice}<button onClick={()=>setNotice(null)}>닫기</button></div>}
+      {(notice||exitNotice)&&<div className="p0-notice" role="status">{notice||exitNotice}<button onClick={()=>{setNotice(null);dismissExitNotice();}}>닫기</button></div>}
       {status&&<span className="p0-save" role="status" data-p0-save>{status}</span>}
       <div className="dock-zone"><AppDock activeActionId={active} dockLayout={onlineHealthRoomDock(dock,onlineHealthRoom.enabled)} onAction={navigate}/></div>
     </div>
@@ -297,7 +302,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
     {taskComposer&&<LocalTaskComposer date={taskComposer.date} title={taskComposer.title} onClose={()=>setTaskComposer(null)} onSaved={()=>setNotice('할 일을 저장했습니다.')}/>}
     {taskRequest&&<LocalTasksPanel request={taskRequest} onClose={()=>setTaskRequest(null)}/>}
     <WorkspaceShell name="purchase" overlay><PurchaseSession dropped={dropped?.target==='purchase-helper'?dropped:undefined} onDropFilesDone={ids=>{if(!dropped)return;const files=dropped.files.filter(f=>!ids.includes(f.id));if(!files.length)void window.electronWork.fileDrop?.cancel({token:dropped.token});setDropped(current=>current?.token===dropped.token?(files.length?{...current,files}:undefined):current);}} incoming={purchaseIncoming} onIncomingApplied={id=>setPurchaseIncoming(current=>current?.id===id?null:current)} open={purchaseOpen} onClose={()=>{if(dropped?.target==='purchase-helper')clearDropped();setPurchaseOpen(false);}}/></WorkspaceShell>
-    <div hidden={!newsletterOpen} inert={!newsletterOpen} style={{display:newsletterOpen?undefined:"none"}}>{newsletterLoaded&&<Suspense fallback={<p role="status">소식지 불러오는 중…</p>}><WorkspaceShell name="newsletter"><NewsletterStudio onPendingChange={window.electronP0.reportNewsletterPending} closeRequest={newsletterCloseRequest} exitingApp={appQuitId!==null} onCloseRequestResolved={resolveAppQuit} renderAiTools={text=><AiAssistant active={newsletterOpen} tool="newsletter" source={text} onSettings={()=>setAiSettingsOpen(true)}/>} onOpenAiSettings={()=>setAiSettingsOpen(true)} onClose={()=>setNewsletterOpen(false)}/></WorkspaceShell></Suspense>}</div>
+    <div hidden={!newsletterOpen} inert={!newsletterOpen} style={{display:newsletterOpen?undefined:"none"}}>{newsletterLoaded&&<Suspense fallback={<p role="status">소식지 불러오는 중…</p>}><WorkspaceShell name="newsletter"><NewsletterStudio cancelCloseRequest={newsletterCancelClose} onPendingChange={window.electronP0.reportNewsletterPending} closeRequest={newsletterCloseRequest} exitingApp={appQuitId!==null} onCloseRequestResolved={resolveAppQuit} renderAiTools={text=><AiAssistant active={newsletterOpen} tool="newsletter" source={text} onSettings={()=>setAiSettingsOpen(true)}/>} onOpenAiSettings={()=>setAiSettingsOpen(true)} onClose={()=>setNewsletterOpen(false)}/></WorkspaceShell></Suspense>}</div>
     {recordOpen&&<Suspense fallback={<main role="status">생기부 도우미를 불러오는 중…</main>}><RecordHelperHost dropped={dropped?.target==='record-helper'?dropped:undefined} onDropDone={()=>setDropped(current=>current?.token===dropped?.token?undefined:current)} settingsOpen={aiSettingsOpen} onOpenAiSettings={()=>setAiSettingsOpen(true)} onClose={()=>{if(dropped?.target==='record-helper')clearDropped();setRecordOpen(false);}}/></Suspense>}
     {educationVideoOpen&&<Suspense fallback={<main role="status">교육영상 Finder를 불러오는 중…</main>}><WorkspaceShell name="finder"><EducationVideoFinder compatBridge={window.electronWork.educationVideo.compat} searchBridge={window.electronWork.educationVideo.searchProvider} renderAiTools={text=><AiAssistant tool="finder" source={text} onSettings={()=>setAiSettingsOpen(true)}/>} onClose={()=>setEducationVideoOpen(false)}/></WorkspaceShell></Suspense>}
     {officialCaptureOpen&&<OfficialQuickCapture onClose={()=>setOfficialCaptureOpen(false)} onSettings={()=>setAiSettingsOpen(true)}/>}

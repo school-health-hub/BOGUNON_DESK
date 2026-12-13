@@ -1,3 +1,4 @@
+import {useUpdateWorkGuard} from '../../../src/components/workspace/UpdateWorkGuard';
 import {useWorkConfirmation} from '../WorkConfirmation';
 import {useEffect,useRef,useState} from 'react';
 import type {PurchaseCsvSelection} from '../../protocol';
@@ -9,6 +10,8 @@ export function PurchaseImportControls({items,onApply,onNotice,format="csv",temp
  const api=window.electronWork.purchase;
  const bridge=format==='csv'?{pick:()=>api.pickCsv(),cancel:()=>api.cancelCsv(),map:api.mapCsv}:format==='pdf'?{pick:()=>api.pickPdf(),cancel:()=>api.cancelPdf(),map:api.mapPdf}:{pick:()=>api.pickExcel(),cancel:()=>api.cancelExcel(),map:api.mapExcel};
  const [busy,setBusy]=useState(false),[selection,setSelection]=useState<PurchaseCsvSelection|null>(null);
+ useUpdateWorkGuard('구매 파일 처리',busy);
+ useUpdateWorkGuard('구매 파일 검토',selection!==null);
  const [remember,setRemember]=useState(false),[templateName,setTemplateName]=useState('');
  const [header,setHeader]=useState(0),[mapping,setMapping]=useState<PurchaseColumnMapping>({}),[replace,setReplace]=useState(false);
  const sequence=useRef(0),snapshot=useRef(''),live=useRef(items);live.current=items;

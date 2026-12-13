@@ -92,3 +92,11 @@ contextBridge.exposeInMainWorld('electronSudari',Object.freeze({
     return()=>ipcRenderer.removeListener('p0:sudari:status-changed',run);
   },
 }));
+
+// Fixed, ownership-checked graceful-exit channels; no generic IPC access.
+contextBridge.exposeInMainWorld('electronWorkExit',Object.freeze({
+ ready:(value=true)=>ipcRenderer.invoke('p0:quit:ready',value),
+ answer:(id:string,approved:boolean)=>ipcRenderer.invoke('p0:quit:resolve',id,approved),
+ onRequest:(listener:(id:string)=>void)=>{const callback=(_event:IpcRendererEvent,id:unknown)=>{if(typeof id==='string')listener(id);};ipcRenderer.on('p0:quit:request',callback);return()=>ipcRenderer.removeListener('p0:quit:request',callback);},
+ onRelease:(listener:(id:string)=>void)=>{const callback=(_event:IpcRendererEvent,id:unknown)=>{if(typeof id==='string')listener(id);};ipcRenderer.on('p0:quit:release',callback);return()=>ipcRenderer.removeListener('p0:quit:release',callback);}
+}));

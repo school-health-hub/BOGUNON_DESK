@@ -14,8 +14,8 @@ import {UserImageImportPanel} from "./UserImageImportPanel"
 import "./newsletter-studio.css"
 import {SurfaceDialog} from "../../electron-p0/renderer/SurfaceDialog"
 
-type NewsletterStudioProps = { readonly onClose: () => void;readonly closeRequest?:number;readonly exitingApp?:boolean;readonly onPendingChange?:(pending:boolean)=>void;readonly onCloseRequestResolved?:(closed:boolean)=>void;readonly renderAiTools?:(text:string)=>ReactNode;readonly onOpenAiSettings?:()=>void }
-function TemplateNewsletterStudio({ onClose,closeRequest,onCloseRequestResolved,onPendingChange,exitingApp=false,renderAiTools,onOpenAiSettings }: NewsletterStudioProps) {
+type NewsletterStudioProps = { readonly onClose: () => void;readonly cancelCloseRequest?:number;readonly closeRequest?:number;readonly exitingApp?:boolean;readonly onPendingChange?:(pending:boolean)=>void;readonly onCloseRequestResolved?:(closed:boolean)=>void;readonly renderAiTools?:(text:string)=>ReactNode;readonly onOpenAiSettings?:()=>void }
+function TemplateNewsletterStudio({ onClose,cancelCloseRequest,closeRequest,onCloseRequestResolved,onPendingChange,exitingApp=false,renderAiTools,onOpenAiSettings }: NewsletterStudioProps) {
   const [creating,setCreating]=useState(false)
   const [month,setMonth]=useState(()=>{const now=new Date();return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`})
   const [schoolType,setSchoolType]=useState<NewsletterSchoolType>('coed-high')
@@ -124,6 +124,7 @@ function TemplateNewsletterStudio({ onClose,closeRequest,onCloseRequestResolved,
     } finally { setBusy(false) }
   }
   const keepEditing = () => {setConfirmClose(false);onCloseRequestResolved?.(false)}
+  useEffect(()=>{if(cancelCloseRequest){setConfirmClose(false);setCloseError("");}},[cancelCloseRequest]);
   return <section className="newsletter-product-host" aria-label="보건소식지 제작소">
     <header className="newsletter-file-toolbar"><div className="newsletter-title-group"><button type="button" disabled={busy||projectBusy} onClick={requestClose}>보건 업무로</button><div><span>문서 편집·미리보기·출력</span><h1>보건소식지 제작소</h1></div></div><div className="newsletter-file-actions"><button type="button" className="newsletter-primary-action" disabled={busy||projectBusy||creating||preview!==null} onClick={()=>setCreating(true)}>새 소식지 작성</button>
       <label>작업 파일 열기<input aria-label="원고·디자인 작업 파일 열기" type="file" accept=".json,application/json" disabled={busy||projectBusy||creating||preview!==null} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file !== undefined) void perform(async () => open(parseStudioDocument(JSON.parse(await file.text())))) }} /></label>

@@ -351,3 +351,92 @@ test('D02 image evidence/format failures preserve input; valid analysis register
   await writeFile(join(evidence,'D02-TASK-FLOW.json'),JSON.stringify({source:(await snapshot(h.app)).moduleSource,provider:'SYNTHETIC',ocr:'SYNTHETIC',storage:'Actual LocalTaskStore and SettingsStore with injected write-failure port',taskCount:1,approvalBeforeSave:true,sourceEvidenceRejected:true,imageInputRetained:true},null,2));
  }finally{await h.app.close();}
 });
+
+const c01Acquire=h=>h.app.evaluate(()=>globalThis.__DESK_QA__.acquireExit());
+const c01Cancel=async h=>{await h.app.evaluate(()=>globalThis.__DESK_QA__.cancelExit());await expect.poll(()=>h.page.evaluate(()=>document.body.inert)).toBe(false);};
+async function c01Ready(h,page,id,palette=false){
+ await page.waitForSelector('.qa-host-header');
+ await expect.poll(async()=>{const x=await snapshot(h.app);return x.exit.participants.some(p=>p.id===id&&p.ready)&&['p2:tasks:load',palette?'p0:palette:memo:read':'p2:memo:read'].every(channel=>x.calls.some(c=>c.ownerId===id&&c.channel===channel&&c.ok));}).toBe(true);
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ await expect(page.locator('[data-host-pending-count]')).toHaveAttribute('data-host-pending-count','0');
+}
+async function c01Primary(h){await go(h.page,'tasks');await c01Ready(h,h.page,(await snapshot(h.app)).primaryId);}
+async function c01Child(h,module='composer',mode='normal',role='tool'){
+ const wait=h.app.waitForEvent('window');const id=await h.app.evaluate((_e,a)=>globalThis.__DESK_QA__.openWindow(a.module,a.mode,a.role),{module,mode,role});const page=await wait;
+ await c01Ready(h,page,id,role==='palette');return {id,page};
+}
+test('C01 real three-window approval reserves every Renderer and cancel restores every window',async()=>{
+ const h=await launch();try{
+  await c01Primary(h);const palette=await c01Child(h,'composer','normal','palette'),tool=await c01Child(h,'tasks');
+  expect(await c01Acquire(h)).toBe(true);let x=await snapshot(h.app);expect(x.exit.participants).toHaveLength(3);expect(x.windowStates.every(w=>!w.enabled)).toBe(true);
+  expect(await palette.page.evaluate(()=>document.body.inert)).toBe(true);expect(await tool.page.evaluate(()=>document.body.inert)).toBe(true);
+  await c01Cancel(h);await expect.poll(()=>palette.page.evaluate(()=>document.body.inert)).toBe(false);expect((await snapshot(h.app)).windowStates.every(w=>w.enabled)).toBe(true);
+  expect(await c01Acquire(h)).toBe(true);expect(await h.app.evaluate(()=>globalThis.__DESK_QA__.sealExit())).toBe(true);
+  // Synthetic installer failure/cancel restores the same reserved lease. No installer is launched.
+  await c01Cancel(h);expect((await snapshot(h.app)).exit.phase).toBe('idle');await shot(palette.page,'C01-palette-clean');
+  await writeFile(join(evidence,'C01-THREE-WINDOW.json'),JSON.stringify({source:x.moduleSource,realBrowserWindows:3,realPrimaryAndPalettePreloads:true,allReserved:true,cancelRestored:true,syntheticUpdateHandoff:true,installerLaunched:false},null,2));
+ }finally{await h.app.close();}
+});
+test('C01 Palette unsaved composer blocks global exit; close cancellation retains input',async()=>{
+ const h=await launch();try{
+  await c01Primary(h);const child=await c01Child(h,'composer','normal','palette');
+  const title=child.page.getByLabel('업무 제목',{exact:true});await title.fill('합성 Palette 미저장');
+  expect(await c01Acquire(h)).toBe(false);await expect(title).toHaveValue('합성 Palette 미저장');expect((await snapshot(h.app)).windowStates.every(w=>w.enabled)).toBe(true);
+  await child.page.getByRole('button',{name:'취소',exact:true}).click();
+  await child.page.getByRole('dialog').last().getByRole('button',{name:'취소',exact:true}).click();
+  await expect(title).toHaveValue('합성 Palette 미저장');await shot(child.page,'C01-palette-cancel-retains');
+  await child.page.getByRole('button',{name:'취소',exact:true}).click();await child.page.getByRole('button',{name:'입력 닫기',exact:true}).click();
+  await expect(child.page.locator('[data-host-module]')).toHaveAttribute('data-host-module','home');
+  expect(await c01Acquire(h)).toBe(true);await c01Cancel(h);
+ }finally{await h.app.close();}
+});
+test('C01 independent TaskEditor saves then releases exit and closed participant is removed',async()=>{
+ const h=await launch();try{
+  await c01Primary(h);const child=await c01Child(h,'tasks');const title=child.page.getByLabel('로컬 업무 제목',{exact:true});await title.fill('합성 독립 창 업무');
+  expect(await c01Acquire(h)).toBe(false);await expect(title).toHaveValue('합성 독립 창 업무');
+  await child.page.getByRole('button',{name:'할 일 저장',exact:true}).click();await expect(child.page.getByText('할 일을 저장했습니다. 위젯에도 반영됩니다.',{exact:true})).toBeVisible();
+  expect(await c01Acquire(h)).toBe(true);await c01Cancel(h);
+  await h.app.evaluate(({BrowserWindow},id)=>BrowserWindow.getAllWindows().find(w=>w.webContents.id===id).destroy(),child.id);
+  expect((await snapshot(h.app)).exit.participants).toHaveLength(1);expect(await c01Acquire(h)).toBe(true);await c01Cancel(h);
+ }finally{await h.app.close();}
+});
+test('C01 another window writing/failing keeps inputs and blocks global exit until save succeeds',async()=>{
+ const h=await launch();try{
+  await c01Primary(h);const child=await c01Child(h,'tasks');const title=child.page.getByLabel('로컬 업무 제목',{exact:true});await title.fill('합성 다른 창 저장');
+  await child.page.getByRole('button',{name:'할 일 저장',exact:true}).click();await expect(child.page.getByText('할 일을 저장했습니다. 위젯에도 반영됩니다.',{exact:true})).toBeVisible();
+  await ctl(h.app,{taskSaveHold:true});await child.page.getByRole('button',{name:'할 일 저장',exact:true}).click();
+  await expect.poll(()=>h.app.evaluate(()=>typeof globalThis.__DESK_QA__.control.releaseTaskSave)).toBe('function');expect(await c01Acquire(h)).toBe(false);
+  await h.app.evaluate(()=>{globalThis.__DESK_QA__.control.taskSaveHold=false;globalThis.__DESK_QA__.control.releaseTaskSave();});
+  await expect(child.page.locator('[data-host-pending-count]')).toHaveAttribute('data-host-pending-count','0');
+  await title.fill('합성 실패 후 유지');await ctl(h.app,{taskSaveFail:true});await child.page.getByRole('button',{name:'할 일 저장',exact:true}).click();
+  await expect(child.page.getByText('저장하지 못했습니다. 입력을 유지합니다.',{exact:true})).toBeVisible();expect(await c01Acquire(h)).toBe(false);await expect(title).toHaveValue('합성 실패 후 유지');await shot(child.page,'C01-other-window-save-failure');
+  await ctl(h.app,{taskSaveFail:false});await child.page.getByRole('button',{name:'할 일 저장',exact:true}).click();await expect(child.page.getByText('할 일을 저장했습니다. 위젯에도 반영됩니다.',{exact:true})).toBeVisible();expect(await c01Acquire(h)).toBe(true);await c01Cancel(h);
+ }finally{await h.app.close();}
+});
+test('C01 missing response, duplicate exit and Renderer prepare error hold safely',async()=>{
+ const h=await launch();try{
+  await c01Primary(h);const silent=await c01Child(h,'home','silent');
+  const pending=c01Acquire(h);await expect.poll(async()=>(await snapshot(h.app)).exit.phase).toBe('checking');
+  expect(await c01Acquire(h)).toBe(false);expect(await pending).toBe(false);expect((await snapshot(h.app)).windowStates.every(w=>w.enabled)).toBe(true);
+  await h.app.evaluate(({BrowserWindow},id)=>BrowserWindow.getAllWindows().find(w=>w.webContents.id===id).destroy(),silent.id);
+  const error=await c01Child(h,'home','error');expect(await c01Acquire(h)).toBe(false);expect((await snapshot(h.app)).exit.phase).toBe('idle');
+  await h.app.evaluate(({BrowserWindow},id)=>BrowserWindow.getAllWindows().find(w=>w.webContents.id===id).destroy(),error.id);
+  expect(await c01Acquire(h)).toBe(true);await c01Cancel(h);
+ }finally{await h.app.close();}
+});
+test('C01 primary official/purchase/inventory/finance/finished newsletter guard connectivity',async()=>{
+ const rows=[];
+ for(const module of ['official','purchase','inventory','finance','newsletter']){
+  const h=await launch();try{
+   await go(h.page,module);
+   if(module==='official'){await h.page.getByRole('button',{name:'공문 핵심정리',exact:true}).click();await h.page.getByLabel('받은 공문 원문',{exact:true}).fill('합성 종료 보호 공문');}
+   if(module==='purchase')await h.page.getByRole('button',{name:'품목 추가',exact:true}).click();
+   if(module==='inventory')await h.page.getByRole('button',{name:'물품 등록',exact:true}).click();
+   if(module==='finance')await h.page.getByRole('button',{name:'수입 등록',exact:true}).click();
+   if(module==='newsletter'){await h.page.getByRole('button',{name:'AI 완성 이미지로 제작',exact:true}).click();await h.page.getByLabel('완성 이미지 PNG 선택',{exact:true}).setInputFiles({name:'synthetic-pending.png',mimeType:'image/png',buffer:png()});}
+   expect(await c01Acquire(h)).toBe(false);expect((await snapshot(h.app)).windowStates.every(w=>w.enabled)).toBe(true);rows.push({module,dirtyExit:'PASS',source:(await snapshot(h.app)).moduleSource});
+   await shot(h.page,'C01-module-'+module);
+  }finally{await h.app.close();}
+ }
+ await writeFile(join(evidence,'C01-MODULE-GUARDS.json'),JSON.stringify(rows,null,2));expect(rows).toHaveLength(5);
+});

@@ -1,3 +1,5 @@
+import {useUpdateWorkGuard} from '../../../src/components/workspace/UpdateWorkGuard';
+import {useNativeWorkspaceClose} from '../../../src/components/workspace/NativeWorkspaceContext';
 import {useEffect,useRef,useState,type FormEvent,type RefObject} from 'react';
 import {SurfaceDialog} from '../SurfaceDialog';
 import {useWorkConfirmation} from '../WorkConfirmation';
@@ -14,11 +16,13 @@ export function LocalTaskComposer({date,title='',desktop=false,onClose,onSaved,n
  const [form,setForm]=useState<LocalTask>(()=>({id:crypto.randomUUID(),title,scheduledDate:date&&validTaskDate(date)?date:formatWorkspaceDate(now),dueDate:null,completed:false,priority:'normal',category:'보고',dday:true}));
  const initial=useRef(JSON.stringify(form)),locked=useRef(false),live=useRef(true);
  const [saving,setSaving]=useState(false),[error,setError]=useState('');
- const dirty=JSON.stringify(form)!==initial.current;
+ const dirty=JSON.stringify(form)!==initial.current||!!title.trim();
+ useUpdateWorkGuard('할 일 추가',dirty||saving||data.pendingTaskId!==null);
  const mayClose=async()=>!locked.current&&(!dirty||await confirm({title:'할 일 추가',message:'저장하지 않은 할 일 입력을 닫을까요?',action:'입력 닫기',danger:true}));
  useEffect(()=>{live.current=true;return()=>{live.current=false;}},[]);
  useEffect(()=>{if(!navigationGuard)return;navigationGuard.current=mayClose;return()=>{navigationGuard.current=null;}});
  const close=async()=>{if(await mayClose())onClose();};
+ useNativeWorkspaceClose(()=>{void close();});
  const save=async(event:FormEvent)=>{
   event.preventDefault();if(locked.current||data.busy||data.recovered||!data.document)return;
   locked.current=true;setSaving(true);setError('');

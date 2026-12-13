@@ -1,3 +1,5 @@
+import {useRendererExitGuard} from '../../../src/components/workspace/RendererExitGuard';
+import {LocalTaskComposer} from '../../../electron-p0/renderer/local-tasks/LocalTaskComposer';
 import {useState,useEffect,useRef,Suspense,Component,type ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
 import {WidgetSessionProvider} from '../../../src/dashboard/WidgetSessionContext';
@@ -44,12 +46,18 @@ import '../../../electron-p0/renderer/palette/modern-rose.css';
 import '../../../electron-p0/renderer/palette/task-calendar.css';
 class Boundary extends Component<{children:ReactNode},{error:string}>{state={error:''};static getDerivedStateFromError(e:Error){return {error:e.message};}render(){return this.state.error?<p role="alert" data-host-boundary>Host integration error: {this.state.error}</p>:this.props.children;}}
 function Folders({onClose}:{onClose:()=>void}){const state=useWorkFolders();return <WorkFoldersContent state={state} onClose={onClose}/>;}
-const modules=['official','tasks','calendar','newsletter','purchase','inventory','finance','finder','widgets','sudari','ai','settings','folders','record','account'];
+const modules=['composer','memo','official','tasks','calendar','newsletter','purchase','inventory','finance','finder','widgets','sudari','ai','settings','folders','record','account'];
 function WidgetHost(){
  const rows:[WidgetType,ReactNode][]=[['monthly-calendar',<CalendarWidget modern/>],['today-tasks',<TodayTasksWidget modern/>],['quick-memo',<MemoWidget compact/>]];
  return <div className="desktop-palette workspace-shell modern-rose-workspace is-view-mode"><div className="desktop-widget-grid qa-widget-grid">{rows.map(([type,content])=><div key={type} data-widget-type={type} style={{height:type==='quick-memo'?220:420,minWidth:0}}><WidgetFrame widget={{id:'qa-'+type,type,x:0,y:0,w:5,h:6,visible:true}} content={content} isEditing={false} isSelected={false} onHide={()=>{}} onSelect={()=>{}}/></div>)}</div></div>;
 }
+if(!window.electronWork&&window.electronPalette){Object.defineProperty(window,'electronWork',{value:{tasks:(window as unknown as {electronPaletteTasks:import('../../../electron-p0/protocol').WorkBridge['tasks']}).electronPaletteTasks,events:(window as unknown as {electronPaletteCalendarEvents:import('../../../electron-p0/local-events').LocalEventsBridge}).electronPaletteCalendarEvents,memo:{read:()=>window.electronPalette.readMemo(),write:(d:Parameters<typeof window.electronPalette.writeMemo>[0])=>window.electronPalette.writeMemo(d)}} as unknown as import('../../../electron-p0/protocol').WorkBridge});}
 function Host(){
+ const exitMode=new URLSearchParams(location.search).get('exitMode');
+ const exitGuard=useRendererExitGuard(exitMode==='silent'?undefined:window.electronWorkExit,{prepare:async()=>{if(exitMode==='error')throw Error('Synthetic guard failure');return !pending;}});
+ const [guardCount,setGuardCount]=useState(updateWorkRegistry.pending().length);
+ useEffect(()=>{setGuardCount(updateWorkRegistry.pending().length);return updateWorkRegistry.subscribe(()=>setGuardCount(updateWorkRegistry.pending().length));},[]);
+ useEffect(()=>{if(exitMode==='silent')void window.electronWorkExit?.ready(true);},[exitMode]);
  const closeRef=useRef<(()=>void)|null>(null);
  const [view,setView]=useState({width:innerWidth,height:innerHeight});
  useEffect(()=>{const update=()=>setView({width:innerWidth,height:innerHeight});addEventListener('resize',update);return()=>removeEventListener('resize',update);},[]);
@@ -57,13 +65,16 @@ function Host(){
  useEffect(()=>{const active=module==='widgets'||module==='sudari';for(const name of ['design-07-candidate','desktop-palette-root'])document.body.classList.toggle(name,active);return()=>{document.body.classList.remove('design-07-candidate','desktop-palette-root');};},[module]);
  const open=(next:string)=>{if(updateWorkRegistry.pending().length||pending){setMessage('HOST: 미저장 자료 보호 — 기존 모듈에서 저장 또는 취소하세요.');return;}setModule(next);setMessage('');};
  const close=()=>setModule('home');
- useEffect(()=>window.electronP0.onAppQuitRequested?.(id=>void window.electronP0.resolveAppQuit?.(id,updateWorkRegistry.pending().length===0&&!pending)),[pending]);
+ useEffect(()=>window.electronP0?.onToolCloseRequested?.(()=>{closeRef.current?.();}),[]);
+
  const panels={notify:setMessage,openInbox:()=>open('tasks'),openQuickAddTask:()=>open('tasks'),openBogunonTask:async()=>open('tasks'),openQuickAddEventForDate:()=>open('calendar'),openCalendarDay:()=>open('calendar'),openQuickAddFromMemo:()=>open('tasks'),openQuickMemoUrl:async()=>setMessage('External URL BLOCKED in Host'),runDesktopAction:async()=>{},workFolderFavorites:[],openWorkFolderFavorite:async()=>{}};
  return <WorkConfirmationProvider><WidgetSessionProvider><LocalWorkspaceProvider><LocalCalendarProvider><GoogleCalendarReadProvider source={null}><PersistentMemoProvider><DesktopPanelProvider {...panels}><NativeWorkspaceProvider native={true} closeRef={closeRef}>
   <header className="qa-host-header"><strong>Electron Development Test Host</strong><span>합성 자료 · 실제 Main/Preload/IPC · 운영 앱 아님</span><nav>{modules.map(id=><button key={id} onClick={()=>open(id)}>{id}</button>)}</nav></header>
-  <p role="status" data-host-message>{message}</p>
+  <p role="status" data-host-message>{message||exitGuard.notice}</p><output data-host-pending-count={guardCount}/>
   <main className="qa-host-body" data-host-module={module}><Boundary key={module}><Suspense fallback={<p>제품 모듈 준비 중</p>}>
    {module==='official'&&<OfficialDocumentWorkspace onClose={close} renderAiWorkflow={context=><OfficialAiWorkflow context={context} onSettings={()=>open('ai')}/>}/>}
+   {module==='composer'&&<LocalTaskComposer onClose={close}/>}
+   {module==='memo'&&<MemoWidget compact/>}
    {module==='tasks'&&<LocalTasksPanel request={{key:'qa-host'}} onClose={close}/>}
    {module==='calendar'&&<LocalCalendarPanel onClose={close}/>}
    {module==='newsletter'&&<NewsletterStudio onClose={close} onPendingChange={setPending}/>}

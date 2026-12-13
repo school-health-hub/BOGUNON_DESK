@@ -1,3 +1,5 @@
+import {useNativeWorkspaceClose} from '../components/workspace/NativeWorkspaceContext';
+import {useWorkConfirmation} from '../../electron-p0/renderer/WorkConfirmation';
 import {useUpdateWorkGuard} from '../components/workspace/UpdateWorkGuard';
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowUpRight, CircleDollarSign, Clock3, LockKeyhole, Pencil, Plus, RefreshCw, Trash2, Wallet } from "lucide-react";
@@ -59,6 +61,8 @@ export function FinanceScreen({ onClose, qa = false, compact = false }: { onClos
   }, []);
 
   const writable = snapshot !== null && !loading && !busy && !stale;
+  const confirmWork=useWorkConfirmation();
+  useNativeWorkspaceClose(()=>{void(async()=>{if(busy||locked.current)return;if(transferOpen){setNotice('백업·복원 화면을 먼저 닫아 주세요.');return;}if(workspace==='planning'&&!dirty&&!await confirmWork({title:'MY FINANCE',message:'열린 세금·투자·자산 입력 화면을 닫을까요? 저장하지 않은 입력은 버려집니다.',action:'입력 닫기',danger:true}))return;close();})();});
   function close() { if (locked.current) return; if (dirty) ask({ kind: "leave" }); else onClose(); }
   function refresh() { if (locked.current || loading) return; if (dirty) ask({ kind: "reload" }); else void reload(); }
   async function confirm() {

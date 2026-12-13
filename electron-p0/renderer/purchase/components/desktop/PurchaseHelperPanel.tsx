@@ -1,3 +1,4 @@
+import {useUpdateWorkGuard} from '../../../../../src/components/workspace/UpdateWorkGuard';
 import {useNativeWorkspace,useNativeWorkspaceClose} from '../../../../../src/components/workspace/NativeWorkspaceContext';
 import {useWorkConfirmation} from '../../../WorkConfirmation';
 import {PurchaseSettlementEditor} from './PurchaseSettlementEditor';
@@ -82,11 +83,11 @@ export function PurchaseHelperPanel({ fileControls, importSettings, settingsStat
     const trigger = nameDialogTriggerRef.current;
     if (trigger?.isConnected) trigger.focus();
   };
-  const closePanel = async () => { onEdit({ type: "invalidate", reason: "패널을 닫아" }); onClose(); };
+  const closePanel = async () => { if(busy||settingsBusy)return;onClose(); };
   useEffect(() => {
-    const close=(event:KeyboardEvent)=>{if(event.key==="Escape"&&!bulkOpen&&nameDialogItemId===null){onEdit({type:"invalidate",reason:"패널을 닫아"});onClose();}};
+    const close=(event:KeyboardEvent)=>{if(!event.defaultPrevented&&event.key==="Escape"&&!bulkOpen&&nameDialogItemId===null){void closePanel();}};
     window.addEventListener("keydown",close);return ()=>window.removeEventListener("keydown",close);
-  },[bulkOpen,nameDialogItemId,onEdit,onClose]);
+  },[bulkOpen,nameDialogItemId,onEdit,onClose,busy,settingsBusy]);
   const update = (id: string, patch: PurchaseItemPatch) => onEdit({ type: "patch", id, patch });
   const copy = async () => {
     if (!readiness.ready) { onNotice("입력 오류와 금액 불일치를 먼저 확인해 주세요."); return; }
@@ -118,6 +119,8 @@ export function PurchaseHelperPanel({ fileControls, importSettings, settingsStat
     const next = [...columnDraft]; const index = next.indexOf(column); const target = index + delta;
     if (index < 0 || target < 0 || target >= next.length) return; [next[index], next[target]] = [next[target], next[index]]; setColumnDraft(next);
   };
+  useUpdateWorkGuard('구매 출력 처리',busy||edufinePreview.preparing||edufinePreview.outputting);
+  useUpdateWorkGuard('구매 편집',bulkOpen||nameDialogItemId!==null||isColumnEditorOpen);
   const native=useNativeWorkspace();
   useNativeWorkspaceClose(()=>{void closePanel();});
   return (

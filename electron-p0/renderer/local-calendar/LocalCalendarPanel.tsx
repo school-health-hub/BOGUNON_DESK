@@ -1,3 +1,5 @@
+import {useUpdateWorkGuard} from '../../../src/components/workspace/UpdateWorkGuard';
+import {useNativeWorkspaceClose} from '../../../src/components/workspace/NativeWorkspaceContext';
 import {GOOGLE_CALENDAR_ENABLED} from '../../calendar-release';
 import {useBogunonCalendar,submitBogunonWrite} from '../bogunon-calendar/BogunonCalendarRuntime';
 import {BogunonEventEditor} from '../bogunon-calendar/BogunonEventEditor';
@@ -97,6 +99,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
  const detail=events.find(event=>event.id===selected);
  const [googleEditing,setGoogleEditing]=useState({dirty:false,busy:false});
  const dirty=(!!editor&&JSON.stringify(editor.draft)!==editor.original)||googleEditing.dirty;
+ useUpdateWorkGuard('일정 편집',dirty||pending||googleEditing.busy);
  const confirmDiscard=()=>confirmWork({title:'일정 관리',message:'저장하지 않은 일정 입력을 닫을까요? 기존 저장 일정과 업무는 유지됩니다.',action:'편집 닫기',danger:true});
  useEffect(()=>{
   if(!navigationGuard)return;
@@ -105,6 +108,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
  });
  const discard=()=>{if(locked.current||googleEditing.busy)return false;pendingEvent.current=undefined;setEditor(null);setGoogleSelected(null);setBogunonSelected(null);setBogunonChoice('');setCreationTarget('local');setDestination('');setDestinationAccount(undefined);return true;};
  const close=async ()=>{if(((!dirty||await confirmDiscard())&&discard())){live.current=false;onClose();}};
+ useNativeWorkspaceClose(()=>{void close();});
  const selectDate=async (value:string)=>{if(!((!dirty||await confirmDiscard())&&discard()))return false;setSelectedDate(value);setSelected(null);return true;};
  const move=async (delta:number)=>{if(!((!dirty||await confirmDiscard())&&discard()))return;const next=new Date(Date.UTC(year!,monthNumber!-1+delta,1));const key=dayKey(next.getUTCFullYear(),next.getUTCMonth()+1,1);if(!validTaskDate(key))return;setMonth(key.slice(0,7));setSelectedDate(key);setSelected(null);};
  const start=async (event?:LocalEvent)=>{if(!((!dirty||await confirmDiscard())&&discard()))return;const draft=event?draftOf(event):blank(selectedDate);setDestination('');setDestinationAccount(undefined);setCreationTarget('local');setSelected(event?.id??null);setEditor({draft,original:JSON.stringify(draft),expected:event?.updatedAt??null});setNotice('');};

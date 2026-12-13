@@ -1,3 +1,4 @@
+import {WorkExitCoordinator,registerWorkExitHandlers} from './work-exit.js';
 import {systemAllowsSudariNotice} from './sudari-fullscreen.js';
 import {SudariSettings} from './sudari-settings.js';
 import {FINISHED_LABELS} from '../finished-newsletter-protocol.js';
@@ -162,9 +163,12 @@ else {
   isolated.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!resourceAllowed(details.url,renderer,dev ? new URL(dev).origin : undefined)}));
   const window = new BrowserWindow({ title:PRODUCT_NAME,icon:join(app.getAppPath(),'app-icon.png'),...fitBounds(desktop.bounds,screen.getAllDisplays().map(d=>d.workArea)),show:false,
     webPreferences:{ preload:join(app.getAppPath(),'preload','preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,webviewTag:false,session:isolated,webSecurity:true } });
+  const quitConsent=new WorkExitCoordinator();
+  quitConsent.register(window,url,'workspace');
+  registerWorkExitHandlers(ipcMain,quitConsent);
   const onlineHealthRoomStore=new SettingsStore<OnlineHealthRoomSettings>(join(userData,'poc-settings'),'online-health-room.json',validateOnlineHealthRoomSettings,4096);
   const onlineHealthRoom=new OnlineHealthRoomService(onlineHealthRoomStore,target=>shell.openExternal(target,{activate:true}));
-  const desktopSurface=new DesktopSurfaceController({renderer,dev,workspace:window,layout:store,mode:desktopSurfaceStore,events:eventStore,tasks:taskStore,memo:memoStore,onlineHealthRoom,
+  const desktopSurface=new DesktopSurfaceController({renderer,dev,workspace:window,registerWorkWindow:(workWindow,workUrl)=>quitConsent.register(workWindow,workUrl,'palette'),layout:store,mode:desktopSurfaceStore,events:eventStore,tasks:taskStore,memo:memoStore,onlineHealthRoom,
     // Same BOGUNON web origin as the existing Tauri launcher.
     openBogunon:async()=>{await shell.openExternal('https://bogunon.vercel.app',{activate:true});return true;},
     readPrimaryWorkFolderName:async()=>{
@@ -181,7 +185,7 @@ else {
         return await shell.openPath(target)?'unavailable':'opened';
       }catch{return 'unavailable';}
     },
-    failureGate:createPaletteFailureGate({qa:qaPaths.qa,value:process.env.ELECTRON_P0_QA_FAIL_PALETTE}),onboardingComplete:()=>onboardingComplete,quitting:()=>quitting});
+    failureGate:createPaletteFailureGate({qa:qaPaths.qa,value:process.env.ELECTRON_P0_QA_FAIL_PALETTE}),onboardingComplete:()=>onboardingComplete,quitting:()=>quitting||quitConsent.id!==null});
   const updateFeed=await readUpdateFeed(join(app.getAppPath(),'update-config.json'));
   const updateUrl=dev?`${dev}update/index.html`:pathToFileURL(join(renderer,'update','index.html')).href;
   let updateWindow:BrowserWindow|null=null;
@@ -192,12 +196,10 @@ else {
   updateSession.on('will-download',event=>event.preventDefault());
   updateSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!resourceAllowed(details.url,renderer,dev?new URL(dev).origin:undefined)}));
   const updateConsent=new PendingDecision();
-  const quitConsent=new PendingDecision();
-  let newsletterPending=false;
   ipcMain.on('p0:quit:newsletter-pending',(event,pending:unknown,...args:unknown[])=>{
     try {
       assertSender(event,window.webContents,url);
-      if(typeof pending==='boolean'&&!args.length)newsletterPending=pending;
+      if(typeof pending!=='boolean'||args.length)throw Error('Invalid pending report');
     } catch { /* Ignore reports from outside the workspace. */ }
   });
   const startup=createWindowsStartup(app,app.getPath('exe'),APP_ID,
@@ -213,27 +215,13 @@ else {
     return startup.set(enabled);
   });
   let finishedNewsletters:FinishedNewsletterStore|undefined;
-  let quitGuardReady=false;
   let installingRequest=false;
   let approvedInstallOwner:BrowserWindow|null=null;
-  window.webContents.on('render-process-gone',()=>{quitGuardReady=false;quitConsent.cancel();});
-  window.on('closed',()=>quitConsent.cancel());
-  ipcMain.handle('p0:quit:ready',(event,...args:unknown[])=>{
-    assertSender(event,window.webContents,url);
-    if(args.length)throw Error('Invalid quit guard registration');
-    quitGuardReady=true;
-  });
-  ipcMain.handle('p0:quit:resolve',(event,...args:unknown[])=>{
-    assertSender(event,window.webContents,url);
-    if(args.length!==2||!quitConsent.answer(args[0],args[1]))throw Error('Invalid or expired quit response');
-  });
-  const protectNewsletter=()=>{
-    if(window.isDestroyed()||!quitGuardReady||finishedNewsletters?.pending)return Promise.resolve(false);
-    return quitConsent.request(id=>{
-      window.show();
-      window.focus();
-      window.webContents.send('p0:quit:request',id);
-    }).then(approved=>approved&&!finishedNewsletters?.pending);
+  const protectWorkWindows=async()=>{
+    if(finishedNewsletters?.pending)return false;
+    const approved=await quitConsent.request();
+    if(approved&&finishedNewsletters?.pending){quitConsent.cancel();return false;}
+    return approved&&quitConsent.canCommit();
   };
   const updateBounds=()=>{
     const display=screen.getAllDisplays().find(item=>item.id===desktopSurface.dockDisplayId())??screen.getDisplayMatching(window.getBounds());
@@ -254,9 +242,9 @@ else {
     screen.on('display-added',reflow);screen.on('display-removed',reflow);screen.on('display-metrics-changed',reflow);
     current.on('closed',()=>{
       screen.removeListener('display-added',reflow);screen.removeListener('display-removed',reflow);screen.removeListener('display-metrics-changed',reflow);
-      if(updateWindow===current){updateConsent.cancel();updateWindow=null;}
+      if(updateWindow===current){updateConsent.cancel();if(!approvedInstallOwner)quitConsent.cancel();updateWindow=null;}
     });
-    current.webContents.on('render-process-gone',()=>{if(updateWindow===current)updateConsent.cancel();});
+    current.webContents.on('render-process-gone',()=>{if(updateWindow===current){updateConsent.cancel();if(!approvedInstallOwner)quitConsent.cancel();}});
     current.webContents.setWindowOpenHandler(()=>({action:'deny'}));current.webContents.on('will-navigate',event=>event.preventDefault());
     void current.loadURL(updateUrl).then(()=>{if(!current.isDestroyed()){if(focus)current.show();else current.showInactive();}}).catch(()=>{if(!current.isDestroyed())current.close();});
   };
@@ -286,13 +274,13 @@ else {
     const approved=await updateConsent.request(id=>{owner.webContents.send('p0:update:state',{...updates.status(),confirmationId:id});});
     if(!approved||owner.isDestroyed()||quitting)return false;
     owner.webContents.send('p0:update:state',updates.status());
-    if(!await protectNewsletter()||owner.isDestroyed()||quitting)return false;
+    if(!await protectWorkWindows()||owner.isDestroyed()||quitting){quitConsent.cancel();return false;}
     // Prevent new edits while the verified installer is rechecked and armed.
-    window.setEnabled(false);
+    // Every approved business window is reserved by the shared exit lease.
     approvedInstallOwner=owner;
     return true;
-  },launchInstaller:async(path,manifest)=>{if(!approvedInstallOwner||approvedInstallOwner.isDestroyed()||quitting)throw Error('Update consent window unavailable');await startVerifiedUpdateInstaller({installerPath:path,applicationPath:app.getPath('exe'),resultPath:join(userData,'update-downloads','last-install-result.txt'),parentPid:process.pid,currentVersion:app.getVersion(),nextVersion:manifest.version,size:manifest.size,sha256:manifest.sha256});quit();}});
-  for(const action of ['status','check','download','cancel','install'] as const)ipcMain.handle(`p0:update:${action}`,(event,...args:unknown[])=>{if(event.sender===window.webContents)assertSender(event,window.webContents,url);else if(updateWindow&&!updateWindow.isDestroyed())assertSender(event,updateWindow.webContents,updateUrl);else throw new Error('Update IPC caller denied');if(args.length)throw new Error('Invalid update request');if(action==='status'&&event.sender===updateWindow?.webContents)return {...updates.status(),confirmationId:updateConsent.id};if(action!=='install')return updates[action]();if(quitting||quitConsent.id||installingRequest)return updates.status();installingRequest=true;return updates.install().finally(()=>{installingRequest=false;approvedInstallOwner=null;if(!quitting&&!window.isDestroyed())window.setEnabled(true);});});
+  },launchInstaller:async(path,manifest)=>{if(!approvedInstallOwner||approvedInstallOwner.isDestroyed()||quitting||!quitConsent.canCommit())throw Error('Update consent window unavailable');approvedInstallOwner.setEnabled(false);if(!quitConsent.seal())throw Error('Work exit approval expired');await startVerifiedUpdateInstaller({installerPath:path,applicationPath:app.getPath('exe'),resultPath:join(userData,'update-downloads','last-install-result.txt'),parentPid:process.pid,currentVersion:app.getVersion(),nextVersion:manifest.version,size:manifest.size,sha256:manifest.sha256});quit();}});
+  for(const action of ['status','check','download','cancel','install'] as const)ipcMain.handle(`p0:update:${action}`,(event,...args:unknown[])=>{if(event.sender===window.webContents)assertSender(event,window.webContents,url);else if(updateWindow&&!updateWindow.isDestroyed())assertSender(event,updateWindow.webContents,updateUrl);else throw new Error('Update IPC caller denied');if(args.length)throw new Error('Invalid update request');if(action==='status'&&event.sender===updateWindow?.webContents)return {...updates.status(),confirmationId:updateConsent.id};if(action!=='install')return updates[action]();if(quitting||quitConsent.id||installingRequest)return updates.status();installingRequest=true;return updates.install().finally(()=>{installingRequest=false;approvedInstallOwner=null;if(!quitting){quitConsent.cancel();if(updateWindow&&!updateWindow.isDestroyed())updateWindow.setEnabled(true);}});});
   ipcMain.handle('p0:update:release-details',(event,...args:unknown[])=>{
     if(quitting||!updateWindow||updateWindow.isDestroyed()||args.length)throw Error('Update details unavailable');
     assertSender(event,updateWindow.webContents,updateUrl);
@@ -723,12 +711,12 @@ else {
     catch{desktop.closeBehavior='quit';refreshMenu();return false;}
   };
   const capture=()=>{if(onboardingComplete&&!window.isDestroyed()&&!window.isMinimized()&&!desktopSurface.isSettingsPresented()&&!desktopSurface.isToolPresented()){desktop.bounds=fitBounds(window.getNormalBounds(),screen.getAllDisplays().map(d=>d.workArea));desktop.maximized=window.isMaximized();}};
-  const quit=()=>{if(quitting)return;quitting=true;updateConsent.cancel();quitConsent.cancel();updates.cancel();clearInterval(updateCheckTimer);activeNotification?.close();desktopSurface.beginQuit();instructorFiles.dispose();accountHandlers.dispose();fileDrop.dispose();workFolderHandlers.dispose();recordHandlers.dispose();finderCompat.dispose();finderV2Export.dispose();finderSearch.dispose();purchaseAi?.dispose();chatgptService.dispose();aiService.dispose();inventoryQa.close();imageImport.dispose();officialImages.dispose();schoolHandlers.dispose();adminHandlers.dispose();officialFiles.dispose();educationVideoExport.dispose();specialOutputs.forEach(o=>o.dispose());purchaseExport.dispose();excelHandlers.dispose();pdfHandlers.dispose();clearTimeout(timer);capture();void persist().then(()=>Promise.allSettled([instructorFiles.flush(),accountHandlers.flush(),fileDrop.flush(),workFoldersStore.flush(),recordHandlers.flush(),finderSearch.flush(),finderV2Export.flush(),chatgptService.flush(),imageImport.flush(),officialImages.flush(),officialCapture.clear(),adminStore.flush(),smartLauncherStore.flush(),schoolStore.flush(),financeService.close(),store.flush(),onlineHealthRoomStore.flush(),purchaseSettingsStore.flush(),desktopStore.flush(),desktopSurfaceStore.flush(),sudari.flush(),memoStore.flush(),taskStore.flush(),eventStore.flush(),educationVideoStore.flush(),educationVideoExport.flush(),inventoryStore.flush(),projects.flush(),finishedNewsletters?.flush(),excelService.flush(),officialService.flush(),purchaseExport.flush(),...specialOutputs.map(o=>o.flush())])).then(results=>{
+  const quit=()=>{if(quitting)return;quitting=true;updateConsent.cancel();quitConsent.seal();updates.cancel();clearInterval(updateCheckTimer);activeNotification?.close();desktopSurface.beginQuit();instructorFiles.dispose();accountHandlers.dispose();fileDrop.dispose();workFolderHandlers.dispose();recordHandlers.dispose();finderCompat.dispose();finderV2Export.dispose();finderSearch.dispose();purchaseAi?.dispose();chatgptService.dispose();aiService.dispose();inventoryQa.close();imageImport.dispose();officialImages.dispose();schoolHandlers.dispose();adminHandlers.dispose();officialFiles.dispose();educationVideoExport.dispose();specialOutputs.forEach(o=>o.dispose());purchaseExport.dispose();excelHandlers.dispose();pdfHandlers.dispose();clearTimeout(timer);capture();void persist().then(()=>Promise.allSettled([instructorFiles.flush(),accountHandlers.flush(),fileDrop.flush(),workFoldersStore.flush(),recordHandlers.flush(),finderSearch.flush(),finderV2Export.flush(),chatgptService.flush(),imageImport.flush(),officialImages.flush(),officialCapture.clear(),adminStore.flush(),smartLauncherStore.flush(),schoolStore.flush(),financeService.close(),store.flush(),onlineHealthRoomStore.flush(),purchaseSettingsStore.flush(),desktopStore.flush(),desktopSurfaceStore.flush(),sudari.flush(),memoStore.flush(),taskStore.flush(),eventStore.flush(),educationVideoStore.flush(),educationVideoExport.flush(),inventoryStore.flush(),projects.flush(),finishedNewsletters?.flush(),excelService.flush(),officialService.flush(),purchaseExport.flush(),...specialOutputs.map(o=>o.flush())])).then(results=>{
     if(results.some(result=>result.status==='rejected'))console.error('A data store failed to flush during shutdown');
   }).finally(()=>workspaceProduct.dispose()).finally(()=>{tray?.destroy();app.quit();}).catch(()=>console.error('Shutdown cleanup failed'));};
   const requestQuit=()=>{
     if(quitting||quitConsent.id||installingRequest)return;
-    void protectNewsletter().then(approved=>{if(approved)quit();});
+    void protectWorkWindows().then(approved=>{if(approved&&quitConsent.canCommit())quit();});
   };
   const checkForUpdates=()=>{
     openUpdate();
@@ -797,7 +785,7 @@ else {
   app.on('before-quit',event=>{if(!quitting){event.preventDefault();requestQuit();}});
   if(process.platform==='win32'){
     window.on('query-session-end',event=>{
-      if(event.reasons.includes('critical')||(!newsletterPending&&!quitConsent.id&&!installingRequest))return;
+      if(quitting||event.reasons.includes('critical'))return;
       event.preventDefault();
       requestQuit();
     });
