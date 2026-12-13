@@ -234,6 +234,7 @@ test('Widget actual product CSS and task projection after UI save',async()=>{
   await go(h.page,'tasks');await h.page.getByLabel('로컬 업무 제목',{exact:true}).fill('합성 오늘 업무');
   await h.page.getByRole('button',{name:'할 일 저장',exact:true}).click();
   await expect(h.page.getByRole('checkbox',{name:'합성 오늘 업무 완료 상태',exact:true})).toBeVisible();
+  await h.page.getByRole('button',{name:'할 일 관리 닫기',exact:true}).click();
   await go(h.page,'widgets');await expect(h.page.locator('.mrc-calendar')).toBeVisible();
   await expect(h.page.locator('.mrc-task-title').filter({hasText:'합성 오늘 업무'})).toBeVisible();
   await h.page.evaluate(()=>scrollTo(0,0));await shot(h.page,'08-widgets-1280');

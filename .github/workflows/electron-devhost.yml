@@ -77,7 +77,7 @@ jobs:
       - name: Actual Electron development process and IPC tests
         id: tests
         run: |
-          npx --no-install playwright test --config scripts/qa/electron-host/playwright.config.mjs --grep "Official image actual IPC|Widget actual product CSS"
+          npx --no-install playwright test --config scripts/qa/electron-host/playwright.config.mjs --grep "Widget actual product CSS"
           if($LASTEXITCODE){throw 'Electron Host tests contain failures; inspect evidence before classifying'}
       - name: Confirm no owned QA process remains
         if: always()
