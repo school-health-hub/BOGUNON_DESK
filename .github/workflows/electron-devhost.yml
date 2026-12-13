@@ -54,6 +54,10 @@ jobs:
         run: |
           pwsh -NoProfile -File scripts/qa/electron-host/prepare.ps1
           if($LASTEXITCODE){throw 'Approved module preparation failed'}
+      - name: Preflight actual handler import graph before Electron launch
+        run: |
+          node --input-type=module -e "import fs from 'node:fs/promises';import path from 'node:path';import {pathToFileURL} from 'node:url';const source=await fs.readFile('scripts/qa/electron-host/main.mjs','utf8');const names=[...source.matchAll(/await mod\('([^']+)'\)/g)].map(m=>m[1]);for(const name of names)await import(pathToFileURL(path.join(process.env.DESK_QA_RUNTIME,'main',name+'.js')).href);console.log('Actual handler modules imported: '+names.length);"
+          if($LASTEXITCODE){throw 'Host dependency preparation incomplete; no repeated GUI startup'}
       - name: Build development Renderer using product components
         run: |
           npx --no-install vite build --config scripts/qa/electron-host/vite.config.ts
