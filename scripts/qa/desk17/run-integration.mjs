@@ -81,6 +81,7 @@ try{
  await expect(desk.getByRole('status').filter({hasText:'대기 1'})).toBeVisible();
  await new Promise(resolve=>setTimeout(resolve,2200));await desk.getByRole('button',{name:'대기 요청 재시도',exact:true}).click();
  await expect(desk.getByRole('status').filter({hasText:'대기 1'})).toHaveCount(0);
+ await expect(desk.getByLabel('온라인 업무 제목',{exact:true})).toHaveValue('');await expect(desk.getByRole('status').filter({hasText:'대기 요청의 처리 결과를 확인했습니다.'})).toBeVisible();
  assert.equal((await mobileRequest()).body.tasks.filter(row=>row.title==='DESK17 lost response '+runId).length,1);pass('lost HTTP response persists encrypted outbox and exact retry produces one canonical create');
  await mobile.evaluate(snapshot=>{document.getElementById('state').textContent=JSON.stringify({events:snapshot.events.length,tasks:snapshot.tasks.map(row=>({title:row.title,status:row.status})),deleted:snapshot.deletions.length},null,2);},(await mobileRequest()).body);
  await desk.screenshot({path:join(evidence,'electron-task-panel.png')});await mobile.screenshot({path:join(evidence,'mobile-contract-browser.png')});

@@ -19,7 +19,13 @@ export function WorkItemsPanel({queueOnly=false}:{queueOnly?:boolean}){
    if(!next){setView(null);setSelected(null);operation.current=null;setUncertain(false);return;}
    if(identityRef.current?.accountId!==next.accountId||identityRef.current?.epoch!==next.epoch){setView(null);setSelected(null);setForm({title:'',date:'',due:'',memo:'',status:'planned'});operation.current=null;setMessage('');setUncertain(false);}
    const result=await (retry?bridge.retry(next):bridge.snapshot(next));
-   if(ticket===live.current){if(result.ok){setView(result.data);if(!result.data.stale)setUncertain(false);}else setMessage(result.message);}
+   if(ticket===live.current){if(result.ok){
+    setView(result.data);if(!result.data.stale)setUncertain(false);
+    if(retry&&!result.data.stale){
+     if(operation.current&&!result.data.pending.some(p=>p.operation.operationId===operation.current!.body.operationId)){setSelected(null);setForm({title:'',date:'',due:'',memo:'',status:'planned'});operation.current=null;}
+     setMessage(result.data.pending.some(p=>p.state==='pending')?'아직 전송 대기 중입니다. 잠시 후 다시 시도해 주세요.':'대기 요청의 처리 결과를 확인했습니다. 최신 서버 목록을 확인해 주세요.');
+    }
+   }else setMessage(result.message);}
   }catch{if(ticket===live.current)setMessage('온라인 업무를 불러오지 못했습니다. 마지막 조회와 입력을 유지합니다.');}
  };
  useEffect(()=>{void refresh();const timer=setInterval(()=>void refresh(),30000),focus=()=>void refresh();window.addEventListener('focus',focus);window.addEventListener('online',focus);const unsubscribe=window.electronBogunonCalendar?.onChange?.(()=>{live.current++;setIdentity(null);setView(null);setSelected(null);setForm({title:'',date:'',due:'',memo:'',status:'planned'});operation.current=null;void refresh();});return()=>{live.current++;clearInterval(timer);window.removeEventListener('focus',focus);window.removeEventListener('online',focus);unsubscribe?.();};},[]);
