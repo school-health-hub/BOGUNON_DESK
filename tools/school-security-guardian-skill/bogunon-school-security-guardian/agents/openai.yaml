@@ -1,0 +1,7 @@
+interface:
+  display_name: "BOGUNON School Security Guardian"
+  short_description: "BOGUNON 개발 변경의 보안 위험과 개선 권고를 필요한 범위에서 검토합니다"
+  default_prompt: "$bogunon-school-security-guardian 으로 승인된 변경 범위의 보안 위험과 미검증 항목을 간단히 검토해 주세요."
+
+policy:
+  allow_implicit_invocation: false

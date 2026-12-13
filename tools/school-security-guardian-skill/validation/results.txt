@@ -1,0 +1,14 @@
+Skill is valid!
+package shape, explicit invocation, routing instructions, links and engine hashes OK
+0 desk MEDIUM exit 0
+1 sudari LOW exit 0
+2 mobile MEDIUM exit 0
+3 signage MEDIUM exit 0
+4 clinic HIGH exit 0
+5 education HIGH exit 0
+6 website MEDIUM exit 0
+7 desk LOW exit 0
+8 sudari MEDIUM exit 0
+9 desk rejected, no report
+10 desk rejected, no report
+OK: 9 advisory reports, 2 rejected inputs, 0 changed targets
