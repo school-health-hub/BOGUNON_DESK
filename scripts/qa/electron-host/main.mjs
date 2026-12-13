@@ -152,7 +152,9 @@ console.log('HOST_STAGE: handlers-ready');
 await win.loadURL(url);
 console.log('HOST_STAGE: renderer-loaded');
 app.on('window-all-closed',()=>app.quit());
-app.on('before-quit',()=>{ai.dispose();images.dispose();officialHandlers.dispose();purchaseExport.dispose();void finance.close();});
+const disposeFixture=async()=>{exit.cancel();ai.dispose();images.dispose();officialHandlers.dispose();purchaseExport.dispose();await finance.close();};
+globalThis.__DESK_QA__.disposeFixture=disposeFixture;
+app.on('before-quit',()=>{void disposeFixture();});
 
 }
 void boot().catch(error=>{console.error('HOST_BOOT_ERROR: '+(error?.code??error?.name??'unknown')+' '+String(error?.message??'').slice(0,400));app.exit(1);});
