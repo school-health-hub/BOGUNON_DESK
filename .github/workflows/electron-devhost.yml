@@ -71,7 +71,7 @@ jobs:
       - name: Actual Electron development process and IPC tests
         id: tests
         run: |
-          npx --no-install playwright test --config scripts/qa/electron-host/playwright.config.mjs --grep-invert "Host isolation"
+          npx --no-install playwright test --config scripts/qa/electron-host/playwright.config.mjs --grep "Tasks real UI|Finished newsletter|Inventory actual|Official AI|Unsaved Task"
           if($LASTEXITCODE){throw 'Electron Host tests contain failures; inspect evidence before classifying'}
       - name: Confirm no owned QA process remains
         if: always()

@@ -41,7 +41,8 @@ test('Tasks real UI save, completion, edit and restart restore',async()=>{
   await go(h.page,'tasks');await h.page.getByLabel('로컬 업무 제목',{exact:true}).fill('합성 통합 업무');
   await h.page.getByRole('button',{name:'할 일 저장',exact:true}).click();
   await expect(h.page.getByRole('checkbox',{name:'합성 통합 업무 완료 상태',exact:true})).toBeVisible();
-  await h.page.getByRole('checkbox',{name:'합성 통합 업무 완료 상태',exact:true}).check();
+  await h.page.getByRole('checkbox',{name:'합성 통합 업무 완료 상태',exact:true}).click();
+  await expect(h.page.getByRole('checkbox',{name:'합성 통합 업무 완료 상태',exact:true})).toBeChecked();
   await h.page.getByRole('button',{name:'합성 통합 업무 수정',exact:true}).click();
   await h.page.getByLabel('로컬 업무 제목',{exact:true}).fill('합성 통합 업무 수정');
   await h.page.getByRole('button',{name:'할 일 저장',exact:true}).click();
@@ -103,7 +104,8 @@ test('Finished newsletter real UI upload and Main store approval/output/restart'
   await h.page.getByLabel('비교할 이전 버전',{exact:true}).selectOption('1');await expect(h.page.getByRole('img',{name:'A4 보건소식지 이전 원본',exact:true})).toBeVisible();await shot(h.page,'03b-newsletter-comparison');
   await h.page.getByRole('button',{name:'이전 버전을 새 버전으로 복원',exact:true}).click();await expect(h.page.getByRole('button',{name:'A4 PNG 출력',exact:true})).toBeDisabled();
   await h.page.getByRole('button',{name:'현재 페이지 승인',exact:true}).click();
-  const list=await h.page.evaluate(()=>window.electronWork.newsletter.finished.call({action:'list'}));const id=list.data[0].id;
+  await expect(h.page.getByRole('button',{name:'현재 버전 승인됨',exact:true})).toBeVisible();
+  const list=await h.page.evaluate(()=>window.electronWork.newsletter.finished.call({action:'list'}));expect(list.ok).toBe(true);const id=list.data[0].id;
   const root=h.root;await h.app.close();h=await launch(root);
   const restored=await h.page.evaluate(id=>window.electronWork.newsletter.finished.call({action:'load',id}),id);expect(restored.ok).toBe(true);
   expect(restored.data.project.pages.a4.at(-1)).toMatchObject({revision:3,sha256:createHash('sha256').update(original).digest('hex'),approvedAt:expect.any(String)});
@@ -115,6 +117,7 @@ test('Inventory actual product UI CRUD and restore',async()=>{
  let h=await launch();try{
   await go(h.page,'inventory');await h.page.getByRole('button',{name:'물품 등록',exact:true}).click();
   await h.page.getByLabel('물품명',{exact:true}).fill('합성 장갑');await h.page.getByLabel('기본 단위',{exact:true}).fill('개');await h.page.getByLabel('권장 재고',{exact:true}).fill('4');await h.page.getByRole('button',{name:'물품 저장',exact:true}).click();
+  await h.page.getByRole('dialog').getByRole('button',{name:'확인',exact:true}).click();
   await expect(h.page.getByRole('button',{name:'합성 장갑 선택',exact:true})).toBeVisible();await shot(h.page,'04-inventory');
   const root=h.root;await h.app.close();h=await launch(root);await go(h.page,'inventory');await expect(h.page.getByRole('button',{name:'합성 장갑 선택',exact:true})).toBeVisible();
  }finally{await h.app.close();}
@@ -131,8 +134,8 @@ test('Official AI real IPC errors are separated from synthetic provider and inpu
   expect(await page.evaluate(()=>window.electronWork.ai.generate({tool:'official-document',prompt:'합성 업무를 검토합니다.'}))).toMatchObject({ok:true,data:{text:expect.any(String)}});
   await page.getByRole('button',{name:'공문 핵심정리',exact:true}).click();
   await page.getByLabel('받은 공문 원문',{exact:true}).fill('합성 업무 안내입니다. 2026년 12월 18일까지 합성 자료를 제출해 주세요.');
-  await page.getByLabel('공문 AI 작업',{exact:true}).selectOption('summary');await page.getByLabel('분석할 문서',{exact:true}).selectOption('source');
-  await page.getByLabel('공문 AI 연결',{exact:true}).selectOption('api');await page.getByRole('button',{name:'연결 상태 확인',exact:true}).click();
+  await page.getByRole('combobox',{name:'공문 AI 작업',exact:true}).selectOption('summary');await page.getByRole('combobox',{name:'분석할 문서',exact:true}).selectOption('source');
+  await page.getByRole('combobox',{name:'공문 AI 연결',exact:true}).selectOption('api');await page.getByRole('button',{name:'연결 상태 확인',exact:true}).click();
   await ctl(app,{aiMode:'429'});const before=(await snapshot(app)).calls.filter(c=>c.channel==='SYNTHETIC_PROVIDER').length;
   await page.getByRole('button',{name:'전송 전 내용 검토',exact:true}).click();
   expect((await snapshot(app)).calls.filter(c=>c.channel==='SYNTHETIC_PROVIDER').length).toBe(before);

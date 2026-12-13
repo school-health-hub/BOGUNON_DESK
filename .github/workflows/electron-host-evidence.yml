@@ -1,0 +1,32 @@
+name: preserve isolated Electron Host evidence
+on:
+  push:
+    branches: [integration/beta18-sudari-newsletter]
+    paths: [.github/workflows/electron-host-evidence.yml, scripts/qa/publish-electron-host.mjs]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  preserve:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Download and verify existing synthetic evidence only
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cmd /d /c "gh api /repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16659169415/zip > evidence.zip"
+          if($LASTEXITCODE){throw 'Evidence download'}
+          if((Get-FileHash evidence.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'c9b34f846f3894361809881146210e1dd9e7bf4c4e2ce6def682b96c86341775'){throw 'Evidence digest'}
+          Expand-Archive evidence.zip artifacts/electron-host -ErrorAction Stop
+      - name: Preserve PNG and safe JSON only with branch lease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/qa/publish-electron-host.mjs
