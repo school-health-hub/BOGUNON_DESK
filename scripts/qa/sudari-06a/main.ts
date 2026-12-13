@@ -55,6 +55,6 @@ async function boot(){
  // Actual generic handlers deliberately authorize another owner: palette cannot bypass them.
  const other={mainFrame:{},getURL:()=> 'file:///other-workspace.html'};for(const [a,h]of Object.entries(createAiHandlers(other,other.getURL(),service)))ipcMain.handle('p2:ai:'+a,h);
  (globalThis as any).__SUDARI_QA__={control,counts,engine,service,root,probeGuards:async()=>{probing=true;try{for(const run of [()=>globalThis.fetch('https://api.openai.com/v1/responses'),()=>net.fetch('https://api.openai.com/v1/responses')])try{await run();}catch{}return counts.blockedGuardProbes;}finally{probing=false;}},snapshot:async()=>({counts:{...counts},history:(await engine.state()).history,safety:service.safetyMetadata(),policy:service.policyMetadata(),tasks:await tasks.load(),preferences:await sudari.preferences(),resources:app.getAppMetrics().map(p=>({type:p.type,memory:p.memory,cpu:p.cpu}))}),confirmExit:()=>confirmLowWriterExit(win)};
- win.webContents.on('render-process-gone',()=>{void engine.cancel(win.webContents);});win.on('closed',()=>{void engine.stop();service.dispose();app.quit();});await win.loadURL(url);
+ win.webContents.on('render-process-gone',()=>{void engine.cancel(win.webContents);});win.on('closed',()=>{void engine.stop().catch(()=>{});service.dispose();app.quit();});await win.loadURL(url);
 }
 void boot().catch(error=>{console.error('SUDARI_QA_BOOT_FAILURE',String(error));app.exit(1);});
