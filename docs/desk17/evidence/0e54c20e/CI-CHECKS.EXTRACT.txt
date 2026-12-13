@@ -1,0 +1,27 @@
+Normalized filtered extract from gh run view 49091087913 --log. ANSI escapes removed; this is not the original raw log.
+Source 0e54c20e34c2825d1779a96adecc900a07a0638d
+adapter	Main typecheck	﻿2026-12-13T09:10:32.4947995Z ##[group]Run npx tsc -p electron-p0/tsconfig.json --noEmit
+adapter	Renderer typecheck	﻿2026-12-13T09:10:36.6926603Z ##[group]Run npx tsc -p electron-p0/tsconfig.renderer.json
+adapter	Adapter and provider regression tests	2026-12-13T09:11:05.1836665Z ^[[2m Test Files ^[[22m ^[[1m^[[32m15 passed^[[39m^[[22m^[[90m (15)^[[39m
+adapter	Adapter and provider regression tests	2026-12-13T09:11:05.1837295Z ^[[2m      Tests ^[[22m ^[[1m^[[32m114 passed^[[39m^[[22m^[[90m (114)^[[39m
+adapter	Build existing Electron renderer only	2026-12-13T09:11:08.3747573Z ^[[32m✓ built in 2.71s^[[39m
+adapter	Whitespace check	﻿2026-12-13T09:11:08.4204539Z ##[group]Run git diff --check
+disposable-transport	Compile development Host dependencies and QA UI	﻿2026-12-13T09:12:57.2149893Z ##[group]Run npx tsc -p electron-p0/tsconfig.json
+disposable-transport	Compile development Host dependencies and QA UI	2026-12-13T09:13:03.4431440Z ^[[32m✓ built in 214ms^[[39m
+disposable-transport	Real Auth RLS PostgREST RPC and Electron/browser transport QA	2026-12-13T09:13:24.7747631Z PASS real Auth signup and invalid/anonymous bearer rejection
+disposable-transport	Real Auth RLS PostgREST RPC and Electron/browser transport QA	2026-12-13T09:13:24.7782626Z PASS real Auth expired signed token rejection
+disposable-transport	Real Auth RLS PostgREST RPC and Electron/browser transport QA	2026-12-13T09:13:29.6373935Z PASS actual AccountService + encrypted vault + authorized Electron IPC
+disposable-transport	Real Auth RLS PostgREST RPC and Electron/browser transport QA	2026-12-13T09:13:30.5541088Z PASS mobile browser create -> DESK canonical read
+disposable-transport	Real Auth RLS PostgREST RPC and Electron/browser transport QA	2026-12-13T09:13:30.8631693Z PASS DESK UI create -> mobile browser canonical read
+disposable-transport	Real Auth RLS PostgREST RPC and Electron/browser transport QA	2026-12-13T09:13:31.3128302Z PASS DESK task edit preserves canonical ID and increments version
+disposable-transport	Real Auth RLS PostgREST RPC and Electron/browser transport QA	2026-12-13T09:13:31.6909599Z PASS completion propagates from actual DESK UI to browser
+disposable-transport	Real Auth RLS PostgREST RPC and Electron/browser transport QA	2026-12-13T09:13:32.0726076Z PASS completion undo
+disposable-transport	Real Auth RLS PostgREST RPC and Electron/browser transport QA	2026-12-13T09:13:32.4632271Z PASS concurrent stale DESK update returns conflict without overwrite
+disposable-transport	Real Auth RLS PostgREST RPC and Electron/browser transport QA	2026-12-13T09:13:32.5572515Z PASS real RLS foreign reads/writes and direct-write privilege rejection
+disposable-transport	Real Auth RLS PostgREST RPC and Electron/browser transport QA	2026-12-13T09:13:32.6415363Z PASS real concurrent PostgREST RPC updates have one winner
+disposable-transport	Real Auth RLS PostgREST RPC and Electron/browser transport QA	2026-12-13T09:13:32.8485690Z PASS create receipt replay after deletion does not resurrect item
+disposable-transport	Real Auth RLS PostgREST RPC and Electron/browser transport QA	2026-12-13T09:13:33.4652894Z PASS event create/read/update/delete across actual calendar IPC and browser
+disposable-transport	Real Auth RLS PostgREST RPC and Electron/browser transport QA	2026-12-13T09:13:36.8770448Z PASS lost HTTP response persists encrypted outbox and exact retry produces one canonical create
+disposable-transport	Real Auth RLS PostgREST RPC and Electron/browser transport QA	2026-12-13T09:13:37.2547483Z PASS actual AccountService switch to second real Auth account isolates canonical cache and old requests
+disposable-transport	Real Auth RLS PostgREST RPC and Electron/browser transport QA	2026-12-13T09:13:37.3271674Z PASS real Auth logout invalidates old Electron identity/cache access
+disposable-transport	Stop owned disposable stack	2026-12-13T09:13:49.6097736Z Stopped supabase local development setup.

@@ -1,0 +1,76 @@
+{
+  "runId": "698d65b8-5131-4fec-b703-5440a5722428",
+  "source": "0e54c20e34c2825d1779a96adecc900a07a0638d",
+  "fixture": "independent transport surrogate + actual local Supabase Auth/RLS/PostgREST/RPC + actual Electron adapters",
+  "checks": [
+    {
+      "name": "real Auth signup and invalid/anonymous bearer rejection",
+      "status": "PASS"
+    },
+    {
+      "name": "real Auth expired signed token rejection",
+      "status": "PASS"
+    },
+    {
+      "name": "actual AccountService + encrypted vault + authorized Electron IPC",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile browser create -> DESK canonical read",
+      "status": "PASS"
+    },
+    {
+      "name": "DESK UI create -> mobile browser canonical read",
+      "status": "PASS"
+    },
+    {
+      "name": "DESK task edit preserves canonical ID and increments version",
+      "status": "PASS"
+    },
+    {
+      "name": "completion propagates from actual DESK UI to browser",
+      "status": "PASS"
+    },
+    {
+      "name": "completion undo",
+      "status": "PASS"
+    },
+    {
+      "name": "concurrent stale DESK update returns conflict without overwrite",
+      "status": "PASS"
+    },
+    {
+      "name": "real RLS foreign reads/writes and direct-write privilege rejection",
+      "status": "PASS"
+    },
+    {
+      "name": "real concurrent PostgREST RPC updates have one winner",
+      "status": "PASS"
+    },
+    {
+      "name": "create receipt replay after deletion does not resurrect item",
+      "status": "PASS"
+    },
+    {
+      "name": "event create/read/update/delete across actual calendar IPC and browser",
+      "status": "PASS"
+    },
+    {
+      "name": "lost HTTP response persists encrypted outbox and exact retry produces one canonical create",
+      "status": "PASS"
+    },
+    {
+      "name": "actual AccountService switch to second real Auth account isolates canonical cache and old requests",
+      "status": "PASS"
+    },
+    {
+      "name": "real Auth logout invalidates old Electron identity/cache access",
+      "status": "PASS"
+    },
+    {
+      "name": "private mobile product source and candidate SQL integration",
+      "status": "BLOCKED",
+      "reason": "Public CI has no authorized private source credential; surrogate fixture is explicitly not the mobile product."
+    }
+  ]
+}

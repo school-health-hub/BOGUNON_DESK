@@ -1,0 +1,19 @@
+{
+  "source": "0e54c20e34c2825d1779a96adecc900a07a0638d",
+  "workflowRun": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49091087913",
+  "artifactId": 16666388288,
+  "artifactName": "desk17-synthetic-transport-0e54c20e34c2825d1779a96adecc900a07a0638d",
+  "archiveDigestReportedByGitHub": "sha256:76e03a87209d783ddf3750abce960a0bd308aba4639987f9598f6c9c9dddacab",
+  "archiveDigestIndependentlyVerified": false,
+  "originalFiles": [
+    "electron-task-panel.png",
+    "mobile-contract-browser.png",
+    "results.json",
+    "manifest.json"
+  ],
+  "originalFileHashesVerified": true,
+  "derivedFiles": [
+    "CI-CHECKS.EXTRACT.txt"
+  ],
+  "securityReview": "Synthetic run UUIDs only; screenshots inspected; no auth sessions, credentials, private mobile source or real records included. Best-effort pattern/manual review; no installed dedicated scanner."
+}

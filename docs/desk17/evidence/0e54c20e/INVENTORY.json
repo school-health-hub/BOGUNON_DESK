@@ -1,0 +1,26 @@
+[
+  {
+    "file": "CI-CHECKS.EXTRACT.txt",
+    "sha256": "edb00145da78b7584dc35c2d91b95c5947617e99cf72f8864ffc6e6a511e7c96"
+  },
+  {
+    "file": "electron-task-panel.png",
+    "sha256": "4c7cfff3a53cb0de00d89db6ac767f0e6c4efa571babdc7abad0941d91063f26"
+  },
+  {
+    "file": "manifest.json",
+    "sha256": "151b5239d5d115f965d2c00a59395ba2e8acd58e49d31034fe9229dc2e270736"
+  },
+  {
+    "file": "mobile-contract-browser.png",
+    "sha256": "b525f77e210f1f88aca87aab4e76633a9bd6c3c0736bd95cee874e08ffc37a59"
+  },
+  {
+    "file": "provenance.json",
+    "sha256": "f7ea53839cc7a05617164f72c6187a1796b699f7aa55d50e2f96741f44b01016"
+  },
+  {
+    "file": "results.json",
+    "sha256": "dda7846214883ef565c9f84b093703ec1e7e8fedba57ba7c746dbf185286069f"
+  }
+]
