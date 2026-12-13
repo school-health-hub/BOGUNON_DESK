@@ -9,7 +9,7 @@ on:
     inputs:
       operation:
         type: choice
-        options: [check, provision, recover-probe]
+        options: [check, provision, recover-probe, recover-sign]
         default: check
       backup_run_id:
         type: string
@@ -17,6 +17,20 @@ on:
       fingerprint:
         type: string
         description: Independently verified SHA256 SPKI fingerprint
+      installer_run_id:
+        type: string
+        description: Approved beta18 packaging run (recover-sign only)
+      installer_artifact:
+        type: string
+        description: Approved unencrypted NSIS staging artifact; never a public release
+      installer_sha256:
+        type: string
+        description: Independently approved NSIS SHA256, lowercase hex
+      installer_source:
+        type: string
+        description: Approved packaging source SHA
+env:
+  KEY_OPERATION: ${{ inputs.operation || (contains(github.event.head_commit.message, '[beta18-provision-key]') && 'provision' || 'check') }}
 permissions:
   contents: read
   actions: read
@@ -60,7 +74,7 @@ jobs:
           JS
   key:
     needs: verify
-    if: github.event_name == 'workflow_dispatch' && inputs.operation != 'check' && github.run_attempt == 1
+    if: github.run_attempt == 1 && ((github.event_name == 'workflow_dispatch' && inputs.operation != 'check') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[beta18-provision-key]')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: beta18-update-signing
@@ -78,20 +92,43 @@ jobs:
         run: |
           node --input-type=module -e "import {validateRecoverySecret} from './scripts/electron-p0/beta18-signing.mjs';validateRecoverySecret(process.env.BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE)"
       - name: Download encrypted recovery backup only
-        if: inputs.operation == 'recover-probe'
+        if: env.KEY_OPERATION == 'recover-probe' || env.KEY_OPERATION == 'recover-sign'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.backup_run_id }}
           name: beta18-signing-recovery-${{ inputs.backup_run_id }}
           path: ${{ runner.temp }}/beta18-recovery-input
+      - name: Validate approved packaging provenance
+        if: env.KEY_OPERATION == 'recover-sign'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN: ${{ inputs.installer_run_id }}
+          BUILD_SOURCE: ${{ inputs.installer_source }}
+        run: |
+          node --input-type=module <<'JS'
+          if(!/^\d+$/.test(process.env.BUILD_RUN)||!/^[a-f0-9]{40}$/.test(process.env.BUILD_SOURCE))throw Error('Packaging provenance required');
+          const r=await fetch('https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/runs/'+process.env.BUILD_RUN,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN}});
+          if(!r.ok)throw Error('Packaging run unavailable');
+          const run=await r.json();
+          if(run.conclusion!=='success'||run.head_sha!==process.env.BUILD_SOURCE||run.head_branch!=='integration/beta18-sudari-newsletter'||run.repository.full_name!=='school-health-hub/BOGUNON_DESK')throw Error('Unapproved packaging provenance');
+          JS
+      - name: Download approved candidate only
+        if: env.KEY_OPERATION == 'recover-sign'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.installer_run_id }}
+          name: ${{ inputs.installer_artifact }}
+          path: ${{ runner.temp }}/beta18-signing-input
       - name: Provision or verify recovered signing identity
         env:
           BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE: ${{ secrets.BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE }}
-          OPERATION: ${{ inputs.operation }}
+          OPERATION: ${{ env.KEY_OPERATION }}
           FINGERPRINT: ${{ inputs.fingerprint }}
+          APPROVED_HASH: ${{ inputs.installer_sha256 }}
         run: |
-          node scripts/electron-p0/beta18-signing.mjs "$OPERATION" "$RUNNER_TEMP/beta18-key-output" "$RUNNER_TEMP/beta18-recovery-input/ed25519-recovery.enc.json" "$FINGERPRINT"
+          node scripts/electron-p0/beta18-signing.mjs "$OPERATION" "$RUNNER_TEMP/beta18-key-output" "$RUNNER_TEMP/beta18-recovery-input/ed25519-recovery.enc.json" "$FINGERPRINT" "$RUNNER_TEMP/beta18-signing-input/BOGUNON-DESK-Setup-2.0.0-beta.18-x64.exe" "https://github.com/school-health-hub/BOGUNON_DESK/releases/download/v2.0.0-beta.18/" "$RUNNER_TEMP/beta18-signing-input/release-notes.txt" "$APPROVED_HASH"
       - name: Preserve encrypted backup and public verification material only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -101,9 +138,10 @@ jobs:
             ${{ runner.temp }}/beta18-key-output/public-key.pem
             ${{ runner.temp }}/beta18-key-output/key-metadata.json
             ${{ runner.temp }}/beta18-key-output/probe-manifest.json
+            ${{ runner.temp }}/beta18-key-output/bogunon-update.json
           if-no-files-found: error
           retention-days: 90
       - name: Remove job-owned temporary encrypted outputs
         if: always()
         run: |
-          rm -rf -- "$RUNNER_TEMP/beta18-key-output" "$RUNNER_TEMP/beta18-recovery-input"
+          rm -rf -- "$RUNNER_TEMP/beta18-key-output" "$RUNNER_TEMP/beta18-recovery-input" "$RUNNER_TEMP/beta18-signing-input"

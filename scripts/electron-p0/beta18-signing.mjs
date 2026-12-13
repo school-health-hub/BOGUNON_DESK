@@ -2,6 +2,7 @@ import {generateKeyPairSync,createHash,createPublicKey,createPrivateKey,sign,ver
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {execFileSync} from 'node:child_process';
 import {encryptRecoveryBackup,decryptRecoveryBackup,publicFingerprint,publicPem} from './update-key-store.mjs';
 
 export function validateRecoverySecret(secret){
@@ -21,8 +22,8 @@ export function signedProbe(pem){
   return {...payload,signature:signature.toString('base64')};
 }
 async function main(){
-  const [mode,output,backupPath,expected]=process.argv.slice(2);
-  if(!['provision','recover-probe'].includes(mode)||!output)throw Error('Expected provision or recover-probe and an external output directory.');
+  const [mode,output,backupPath,expected,installerPath,baseUrl,notesPath,approvedHash]=process.argv.slice(2);
+  if(!['provision','recover-probe','recover-sign'].includes(mode)||!output)throw Error('Expected provision or recover-probe and an external output directory.');
   const root=resolve(output),repo=resolve('.');
   if(root===repo||root.startsWith(repo+'/')||root.startsWith(repo+'\\'))throw Error('Key outputs must remain outside the checkout.');
   const password=process.env.BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE;validateRecoverySecret(password);
@@ -37,6 +38,14 @@ async function main(){
   }else{
     if(!backupPath||!/^[a-f0-9]{64}$/.test(expected??''))throw Error('An encrypted backup and a pinned fingerprint are required.');
     backup=JSON.parse(await readFile(backupPath,'utf8'));pem=verifyBackup(backup,password,expected);
+  }
+  if(mode==='recover-sign'){
+    if(!installerPath||!baseUrl||!notesPath||!/^[a-f0-9]{64}$/.test(approvedHash??''))throw Error('Approved installer hash and signing inputs required.');
+    const {createReadStream}=await import('node:fs'),hash=createHash('sha256');
+    for await(const chunk of createReadStream(installerPath))hash.update(chunk);
+    if(hash.digest('hex')!==approvedHash)throw Error('Approved installer hash mismatch.');
+    // Reuse the existing signer: version, file name, HTTPS origin and pinned public key are checked there.
+    execFileSync(process.execPath,[fileURLToPath(new URL('./sign-update-manifest.mjs',import.meta.url)),installerPath,baseUrl,notesPath,join(root,'bogunon-update.json')],{env:{...process.env,BOGUNON_UPDATE_SIGN_KEY:pem},stdio:['ignore','pipe','pipe'],timeout:120000,maxBuffer:8192});
   }
   const pub=publicPem(pem),fingerprint=publicFingerprint(pem);
   await writeFile(join(root,'public-key.pem'),pub,{flag:'wx'});
