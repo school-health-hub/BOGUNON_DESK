@@ -1,0 +1,107 @@
+name: beta18 isolated update signing
+on:
+  push:
+    branches: [integration/beta18-sudari-newsletter]
+    paths:
+      - scripts/electron-p0/beta18-signing*
+      - .github/workflows/beta18-signing.yml
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        options: [check, provision, recover-probe]
+        default: check
+      backup_run_id:
+        type: string
+        description: Original provisioning run for recover-probe
+      fingerprint:
+        type: string
+        description: Independently verified SHA256 SPKI fingerprint
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: beta18-signing-key
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/integration/beta18-sudari-newsletter'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Guardian and focused signing tests
+        run: |
+          node -e "if(require('os').freemem()<1.5*1024**3)throw Error('Guardian RAM hold')"
+          git diff --check HEAD^ HEAD
+          node --test scripts/electron-p0/beta18-signing.test.mjs
+      - name: Verify real product manifest validator with synthetic key
+        run: |
+          node --experimental-strip-types --input-type=module <<'JS'
+          import {generateKeyPairSync,createPublicKey,sign} from 'node:crypto';
+          import assert from 'node:assert/strict';
+          import {signedProbe} from './scripts/electron-p0/beta18-signing.mjs';
+          import {verifyUpdateManifest,compareUpdateVersions} from './electron-p0/main/update-contract.ts';
+          const {privateKey}=generateKeyPairSync('ed25519'),pem=privateKey.export({type:'pkcs8',format:'pem'}).toString();
+          const feed={enabled:true,channel:'beta',manifestUrl:'https://api.github.com/repos/school-health-hub/BOGUNON_DESK/releases',publicKeyPem:createPublicKey(privateKey).export({type:'spki',format:'pem'}).toString()};
+          const m=signedProbe(pem);
+          assert.equal(verifyUpdateManifest(m,feed,'2.0.0-beta.18').version,'2.0.0-beta.19');
+          assert.throws(()=>verifyUpdateManifest({...m,notes:'tampered'},feed,'2.0.0-beta.18'));
+          assert.throws(()=>verifyUpdateManifest({...m,expiresAt:'2000-01-01T00:00:00.000Z'},feed,'2.0.0-beta.18'));
+          assert.throws(()=>verifyUpdateManifest(m,{...feed,publicKeyPem:generateKeyPairSync('ed25519').publicKey.export({type:'spki',format:'pem'}).toString()},'2.0.0-beta.18'));
+          assert.ok(compareUpdateVersions('2.0.0-beta.19','2.0.0-beta.18')>0);
+          console.log('Product validator: signed upper version accepted; tamper, expiry and wrong key rejected. Synthetic bytes only.');
+          JS
+  key:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.operation != 'check' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: beta18-update-signing
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Require dedicated recovery Secret before generating any key
+        env:
+          BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE: ${{ secrets.BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE }}
+        run: |
+          node --input-type=module -e "import {validateRecoverySecret} from './scripts/electron-p0/beta18-signing.mjs';validateRecoverySecret(process.env.BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE)"
+      - name: Download encrypted recovery backup only
+        if: inputs.operation == 'recover-probe'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.backup_run_id }}
+          name: beta18-signing-recovery-${{ inputs.backup_run_id }}
+          path: ${{ runner.temp }}/beta18-recovery-input
+      - name: Provision or verify recovered signing identity
+        env:
+          BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE: ${{ secrets.BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE }}
+          OPERATION: ${{ inputs.operation }}
+          FINGERPRINT: ${{ inputs.fingerprint }}
+        run: |
+          node scripts/electron-p0/beta18-signing.mjs "$OPERATION" "$RUNNER_TEMP/beta18-key-output" "$RUNNER_TEMP/beta18-recovery-input/ed25519-recovery.enc.json" "$FINGERPRINT"
+      - name: Preserve encrypted backup and public verification material only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: beta18-signing-recovery-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/beta18-key-output/ed25519-recovery.enc.json
+            ${{ runner.temp }}/beta18-key-output/public-key.pem
+            ${{ runner.temp }}/beta18-key-output/key-metadata.json
+            ${{ runner.temp }}/beta18-key-output/probe-manifest.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Remove job-owned temporary encrypted outputs
+        if: always()
+        run: |
+          rm -rf -- "$RUNNER_TEMP/beta18-key-output" "$RUNNER_TEMP/beta18-recovery-input"
