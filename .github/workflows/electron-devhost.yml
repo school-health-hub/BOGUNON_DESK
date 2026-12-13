@@ -1,4 +1,4 @@
-name: beta18 stabilization — actual current-source Electron Host
+name: beta18 C01 — current-source multi-window Electron Host
 on:
   push:
     branches: [fix/beta18-stabilization]
