@@ -18,7 +18,7 @@ async function launch(root=join(base,'profiles',randomUUID())){
  app.close=async()=>{const bounded=(promise,ms,fallback)=>Promise.race([promise,new Promise(resolve=>{const t=setTimeout(()=>resolve(fallback),ms);t.unref?.();})]);await bounded(app.evaluate(()=>globalThis.__DESK_QA__.cancelExit()).catch(()=>{}),3000,null);await bounded((async()=>{try{const state=await app.evaluate(()=>globalThis.__DESK_QA__.snapshot());await writeFile(join(evidence,'last-'+tag+'.json'),JSON.stringify({test:test.info().title,errors,...state},null,2));await page.screenshot({path:join(evidence,'last-'+tag+'.png'),timeout:5000});}catch{}})(),7000,null);// Fixture teardown is intentionally separate from product quit approval/flush.
   await bounded(app.evaluate(()=>globalThis.__DESK_QA__.disposeFixture()).catch(()=>{}),8000,null);
   const process=app.process(),closed=new Promise(resolve=>process.once('exit',()=>resolve(true)));
-  await app.evaluate(({app})=>{setImmediate(()=>app.exit(0));}).catch(()=>{});
+  void app.evaluate(()=>globalThis.__DESK_QA__.exitFixture()).catch(()=>{});
   if(!await bounded(closed,10000,false)){process.kill();throw Error('Owned development Host fixture exit exceeded deadline');}
  };
  try{await page.waitForSelector('.qa-host-header',{timeout:15000});}catch(e){await app.close();throw e;}
@@ -444,4 +444,19 @@ test('C01 primary official/purchase/inventory/finance/finished newsletter guard 
   }finally{await h.app.close();}
  }
  await writeFile(join(evidence,'C01-MODULE-GUARDS.json'),JSON.stringify(rows,null,2));expect(rows).toHaveLength(5);
+});
+
+test('C01 native development Host quit after all Renderer approvals',async()=>{
+ const h=await launch();let exited=false;
+ try{
+  await c01Primary(h);await c01Child(h,'composer','normal','palette');
+  expect(await c01Acquire(h)).toBe(true);expect(await h.app.evaluate(()=>globalThis.__DESK_QA__.sealExit())).toBe(true);
+  const proc=h.app.process(),exit=new Promise(resolve=>proc.once('exit',code=>resolve(code)));
+  void h.app.evaluate(()=>globalThis.__DESK_QA__.scheduleNormalQuit()).catch(()=>{});
+  const outcome=await Promise.race([exit,new Promise(resolve=>setTimeout(()=>resolve('TIMEOUT'),10000))]);
+  exited=outcome!=='TIMEOUT';
+  const diagnostic=exited?{exitCode:outcome}:await h.app.evaluate(()=>({events:globalThis.__DESK_QA__.control.exitEvents,exit:globalThis.__DESK_QA__.snapshot().exit}));
+  await writeFile(join(evidence,'C01-NATIVE-HOST-QUIT.json'),JSON.stringify({source:process.env.DESK_QA_SOURCE,developmentHost:true,productionMainExecuted:false,allRenderersApproved:true,normalAppQuit:exited,diagnostic},null,2));
+  expect(exited,'Native development Host quit must exit; fixture app.exit is not this assertion').toBe(true);
+ }finally{if(!exited)await h.app.close();}
 });

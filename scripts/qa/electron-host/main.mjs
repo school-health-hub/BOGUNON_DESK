@@ -152,9 +152,14 @@ console.log('HOST_STAGE: handlers-ready');
 await win.loadURL(url);
 console.log('HOST_STAGE: renderer-loaded');
 app.on('window-all-closed',()=>app.quit());
-const disposeFixture=async()=>{exit.cancel();ai.dispose();images.dispose();officialHandlers.dispose();purchaseExport.dispose();await finance.close();};
-globalThis.__DESK_QA__.disposeFixture=disposeFixture;
-app.on('before-quit',()=>{void disposeFixture();});
+let serviceDisposal;const disposeServices=()=>serviceDisposal??=(async()=>{ai.dispose();images.dispose();officialHandlers.dispose();purchaseExport.dispose();await finance.close();})();
+globalThis.__DESK_QA__.disposeFixture=async()=>{exit.cancel();await disposeServices();};
+globalThis.__DESK_QA__.exitFixture=()=>{setImmediate(()=>app.exit(0));return true;};
+globalThis.__DESK_QA__.scheduleNormalQuit=()=>{
+ const rows=control.exitEvents=[];for(const w of BrowserWindow.getAllWindows()){w.on('close',e=>rows.push({event:'close',id:w.id,prevented:e.defaultPrevented}));w.on('closed',()=>rows.push({event:'closed'}));w.webContents.on('will-prevent-unload',()=>rows.push({event:'will-prevent-unload'}));}
+ app.on('will-quit',()=>rows.push({event:'will-quit'}));setImmediate(()=>app.quit());return true;
+};
+app.on('before-quit',()=>{void disposeServices();});
 
 }
 void boot().catch(error=>{console.error('HOST_BOOT_ERROR: '+(error?.code??error?.name??'unknown')+' '+String(error?.message??'').slice(0,400));app.exit(1);});

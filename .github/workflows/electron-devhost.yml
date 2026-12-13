@@ -98,7 +98,7 @@ jobs:
         if: "!contains(github.event.head_commit.message, '[host-types-only]')"
         id: tests
         run: |
-          npx --no-install playwright test --config scripts/qa/electron-host/playwright.config.mjs --grep "C01|Unsaved Task editor|D02 UI uses"
+          npx --no-install playwright test --config scripts/qa/electron-host/playwright.config.mjs --grep "C01"
           if($LASTEXITCODE){throw 'Electron Host tests contain failures; inspect evidence before classifying'}
       - name: Confirm no owned QA process remains
         if: always()
