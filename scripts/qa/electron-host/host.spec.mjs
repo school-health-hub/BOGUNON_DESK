@@ -470,7 +470,7 @@ test('C01 primary official/purchase/inventory/finance/finished newsletter guard 
    if(module==='purchase')await h.page.getByRole('button',{name:'품목 추가',exact:true}).click();
    if(module==='inventory')await h.page.getByRole('button',{name:'물품 등록',exact:true}).click();
    if(module==='finance')await h.page.getByRole('button',{name:'수입 등록',exact:true}).click();
-   if(module==='newsletter'){await h.page.getByRole('button',{name:'AI 완성 이미지로 제작',exact:true}).click();await h.page.getByLabel('완성 이미지 PNG 선택',{exact:true}).setInputFiles({name:'synthetic-pending.png',mimeType:'image/png',buffer:png()});}
+   if(module==='newsletter'){await h.page.getByRole('button',{name:'AI 완성 이미지로 제작',exact:true}).click();await h.page.getByRole('button',{name:'새 이미지 프로젝트',exact:true}).click();await h.page.getByLabel('완성 이미지 PNG 선택',{exact:true}).setInputFiles({name:'synthetic-pending.png',mimeType:'image/png',buffer:png()});}
    expect(await c01Acquire(h)).toBe(false);expect((await snapshot(h.app)).windowStates.every(w=>w.enabled)).toBe(true);rows.push({module,dirtyExit:'PASS',source:(await snapshot(h.app)).moduleSource});
    await shot(h.page,'C01-module-'+module);
   }finally{await h.app.close();}
