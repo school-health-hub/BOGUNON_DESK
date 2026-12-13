@@ -1,3 +1,8 @@
+import {SAFETY_PROMPT_MARKER} from './ai-safety/protocol.js';
+import {AiSafetyRequests,type SafetyOwner} from './ai-safety/requests.js';
+import {AiSafetyError} from './ai-safety/privacy.js';
+import {validateSafeResponse} from './ai-safety/response.js';
+import {safeAiFailure} from '../ai-failure.js';
 import {aiFailureStage} from '../ai-failure.js';
 import type {ImageAiConnection} from '../purchase-ai-protocol.js';
 import {randomUUID} from 'node:crypto';
@@ -23,11 +28,15 @@ export function validateAiConnect(value:unknown):AiConnect{
 }
 export function validateAiRequest(value:unknown):AiRequest{
  if(!keys(value,['tool','prompt'])||!(['official-document','newsletter','finder'] as unknown[]).includes(value.tool)||typeof value.prompt!=='string'||!value.prompt.trim()||value.prompt.length>60000||Buffer.byteLength(value.prompt)>65536||value.prompt.includes('\0'))throw new AiError(INPUT_ERROR,'INVALID_REQUEST');
+ if(value.prompt.includes(SAFETY_PROMPT_MARKER))throw new AiSafetyError('NOT_APPROVED');
  if(!inspectOfficialDocumentPrivacy(value.prompt).isSafe)throw new AiError('개인정보 가능 항목이 있습니다. 제거한 뒤 다시 확인해 주세요.');return {tool:value.tool as AiRequest['tool'],prompt:value.prompt};
 }
 type Dependencies={chatGptSupported?:boolean;vault:AiVault;fetch:AiFetch;readClipboard:()=>Promise<string>;clearClipboard:(expected:string)=>Promise<void>;reviewKey:(input:AiConnect)=>Promise<boolean>;reviewSend:(request:AiRequest,connection:Readonly<{provider:string;model:string}>)=>Promise<boolean>;reviewNewsletter?:(manifest:NewsletterAiPreparedConsent)=>Promise<NewsletterAiConsentReview>;nextNewsletterRequestId?:()=>string;now?:()=>Date;timeoutMs?:number};
 type NewsletterConsentExecution<T>=Readonly<{request:NewsletterAiConsentRequest;currentFiles:readonly NewsletterAiConsentFile[];signal:AbortSignal;epoch:number;send:(signal:AbortSignal)=>Promise<T>}>;
 export class AiService{
+ private readonly safety=new AiSafetyRequests(()=>this.deps.now?.().getTime()??Date.now());
+ private connectionGeneration=0;
+ private safeActiveOwner:SafetyOwner|null=null;
  private connection:AiCredential|null=null;
  private models:AiModel[]=[];
  private newsletterSelection:NewsletterCapabilitySelection|null=null;
@@ -39,6 +48,34 @@ export class AiService{
  private controller:AbortController|null=null;
  private readonly newsletterConsent:NewsletterAiConsentPolicy|null;
  constructor(private readonly deps:Dependencies){this.newsletterConsent=deps.reviewNewsletter?new NewsletterAiConsentPolicy({review:deps.reviewNewsletter,nextRequestId:deps.nextNewsletterRequestId??randomUUID,now:deps.now??(()=>new Date())}):null;}
+ private safeConnection(){const c=this.connection;if(!c)throw new AiError('AI 연결을 확인해 주세요.','NOT_CONFIGURED');return {provider:c.provider,model:c.model,accountScope:this.connectionGeneration};}
+ invalidateSafety(){this.safety.cancel();}
+ safetyMetadata(){return {pending:this.safety.size(),active:this.safeActiveOwner!==null};}
+ prepareSafe(owner:SafetyOwner,input:unknown){if(this.controller)throw new AiError('다른 AI 요청이 진행 중입니다.','BUSY');return this.safety.prepare(owner,this.safeConnection(),input);}
+ async approveSafe(owner:SafetyOwner,input:unknown){
+  if(!keys(input,['requestId'])){this.safety.cancel(owner);throw new AiSafetyError('NOT_APPROVED');}
+  const connection=this.safeConnection();
+  return this.safety.approve(owner,input.requestId,connection,async p=>{
+   const accepted=await this.deps.reviewSend({tool:'official-document',prompt:`${p.purpose} · 첨부 없음\n${p.preview}`},{provider:p.provider,model:p.model});
+   if(JSON.stringify(connection)!==JSON.stringify(this.safeConnection()))throw new AiSafetyError('CHANGED');return accepted;
+  });
+ }
+ executeSafe(owner:SafetyOwner,input:unknown){
+  if(!keys(input,['requestId','token'])||typeof input.requestId!=='string'){this.safety.cancel(owner);throw new AiSafetyError('NOT_APPROVED');}
+  const requestId=input.requestId,runOwner={...owner};
+  return this.run(async(signal,epoch,network)=>{
+   this.safeActiveOwner=runOwner;
+   const connection=this.safeConnection(),credential=this.connection!;
+   const request=this.safety.request(owner,requestId,connection);
+   this.check(signal,epoch);
+   const text=await network(()=>generateAiText(this.deps.fetch,connection.provider,credential.key,connection.model,request.prompt,signal,body=>{
+    this.check(signal,epoch);this.safety.consume(owner,requestId,input.token,this.safeConnection(),body);
+   }));
+   this.check(signal,epoch);if(text.includes(credential.key))throw new AiError(AI_ERROR.invalid);
+   return validateSafeResponse(text,request.candidate,requestId);
+  }).finally(()=>{this.safety.cancel(owner);if(this.safeActiveOwner===runOwner)this.safeActiveOwner=null;});
+ }
+ cancelSafe(owner:SafetyOwner){this.safety.cancel(owner);if(this.safeActiveOwner?.contents===owner.contents&&this.safeActiveOwner?.frame===owner.frame)this.cancel();return null;}
  async status():Promise<AiStatus>{return {connected:this.connection!==null,provider:this.connection?.provider??null,model:this.connection?.model??null,models:[...this.models],textModel:this.newsletterSelection?.textModel??null,imageModel:this.newsletterSelection?.imageModel??null,textModels:[...(this.newsletterSelection?.textModels??[])],imageModels:[...(this.newsletterSelection?.imageModels??[])],stored:await this.deps.vault.exists(),secureStorage:this.deps.vault.available,busy:this.controller!==null,chatGptSupported:this.deps.chatGptSupported??false};}
  private selectedCredential(provider:AiCredential['provider'],key:string,model:string,selection:NewsletterCapabilitySelection):AiCredential{
   return selection.textModel===null?{provider,key,model}:{provider,key,model,textModel:selection.textModel,imageModel:selection.imageModel};
@@ -64,7 +101,7 @@ export class AiService{
   catch(error){if(controller.signal.reason instanceof AiError&&controller.signal.reason.message===AI_ERROR.timeout)throw controller.signal.reason;throw error;}
   finally{if(this.controller===controller)this.controller=null;}
  }
- connectFromClipboard(value:unknown){const input=validateAiConnect(value);
+ connectFromClipboard(value:unknown){const input=validateAiConnect(value);this.invalidateSafety();this.connectionGeneration++;
   return this.run(async(signal,epoch,network)=>{
    if(input.remember&&!this.deps.vault.available)throw new AiError('이 환경에서는 안전한 인증정보 저장을 사용할 수 없습니다. 세션 연결을 선택해 주세요.');
    if(!await this.deps.reviewKey(input))return null;this.check(signal,epoch);
@@ -77,7 +114,7 @@ export class AiService{
    return {...await this.status(),busy:false};
   });
  }
- restore(){return this.run(async(signal,epoch,network)=>{
+ restore(){this.invalidateSafety();this.connectionGeneration++;return this.run(async(signal,epoch,network)=>{
   const credential=await this.deps.vault.read();this.check(signal,epoch);if(!credential)throw new AiError('저장된 API 연결이 없습니다.');
   const catalog=await network(()=>discoverAiCatalog(this.deps.fetch,credential.provider,credential.key,signal));this.check(signal,epoch);if([...catalog.models,...catalog.capabilityModels].some(m=>m.id.includes(credential.key)||m.label.includes(credential.key)))throw new AiError(AI_ERROR.invalid);
   const model=catalog.models.some(candidate=>candidate.id===credential.model)?credential.model:catalog.models[0].id;
@@ -86,11 +123,13 @@ export class AiService{
   return {...await this.status(),busy:false};
  });}
  selectModel(value:unknown){
+  this.invalidateSafety();this.connectionGeneration++;
   if(!keys(value,['model'])||typeof value.model!=='string')throw new AiError(INPUT_ERROR,'INVALID_REQUEST');const model=value.model;
   return this.run(async(signal,epoch)=>{if(!this.connection||!this.models.some(m=>m.id===model))throw new AiError('계정에서 조회한 모델을 선택해 주세요.');
    const selection=this.newsletterSelection;const next=selection?this.selectedCredential(this.connection.provider,this.connection.key,model,selection):{...this.connection,model};if(this.remembered)await this.credentialWork(async()=>{this.check(signal,epoch);await this.deps.vault.write(next);});this.check(signal,epoch);this.connection=next;return {...await this.status(),busy:false};});
  }
  selectNewsletterModel(value:unknown){
+  this.invalidateSafety();this.connectionGeneration++;
   if(!keys(value,['kind','model'])||(value.kind!=='text'&&value.kind!=='image')||typeof value.model!=='string')throw new AiError(INPUT_ERROR,'INVALID_REQUEST');
   const kind:NewsletterCapabilityKind=value.kind;const model=value.model;
   return this.run(async(signal,epoch)=>{if(!this.connection||!this.newsletterSelection)throw new AiError('AI 서비스가 연결되지 않았습니다.','NOT_CONFIGURED');
@@ -153,16 +192,17 @@ export class AiService{
    try{const text=await generateApiImages(this.deps.fetch,c.provider,c.key,model,prompt,images,signal);this.check(signal,epoch);return text;}finally{outerSignal.removeEventListener('abort',abort);}
   });
  }
- cancel(){this.epoch++;this.controller?.abort();return null;}
+ cancel(){this.invalidateSafety();this.epoch++;this.controller?.abort();return null;}
  async disconnect(){this.imageVersion++;this.cancel();this.connection=null;this.models=[];this.newsletterSelection=null;this.remembered=false;try{await this.credentialWork(()=>this.deps.vault.clear());}catch{throw new AiError('세션 연결은 해제했지만 저장된 인증정보를 삭제하지 못했습니다. 앱 설정에서 다시 해제해 주세요.');}return this.status();}
  dispose(){this.imageVersion++;this.cancel();this.connection=null;this.models=[];this.newsletterSelection=null;this.remembered=false;}
 }
 export function createAiHandlers(contents:{mainFrame:unknown;getURL():string},url:string,service:AiService){
- const wrap=<T>(count:number,fn:(input:unknown)=>Promise<T>|T)=>async(event:{sender:unknown;senderFrame:unknown},...args:unknown[]):Promise<IpcResult<T>>=>{
-  const requestId=randomUUID();
+ const wrap=<T>(count:number,fn:(input:unknown,owner:SafetyOwner)=>Promise<T>|T,boundRequest=false)=>async(event:{sender:unknown;senderFrame:unknown},...args:unknown[]):Promise<IpcResult<T>>=>{
+  let requestId:string=randomUUID();
   try{assertSender(event,contents,url);}catch{return {ok:false,error:{code:'FORBIDDEN',message:'AI 요청을 허용하지 않습니다.',retryable:false,diagnostic:{code:'AUTH',stage:'authorization',requestId}}};}
   if(args.length!==count)return {ok:false,error:{code:'INVALID_INPUT',message:INPUT_ERROR,retryable:false,diagnostic:{code:'INVALID_REQUEST',stage:'request',requestId}}};
-  try{return {ok:true,data:await fn(args[0])};}catch(error){return {ok:false,error:{code:'INTERNAL_ERROR',message:error instanceof AiError?error.message:'AI 연결을 완료하지 못했습니다. 인증정보·원고는 로그에 기록하지 않습니다.',retryable:true,diagnostic:{code:error instanceof AiError?error.failureCode:'UNKNOWN',stage:aiFailureStage(error instanceof AiError?error.failureCode:'UNKNOWN'),requestId}}};}
+  if(boundRequest&&args[0]&&typeof args[0]==='object'&&'requestId' in args[0]&&typeof args[0].requestId==='string'&&/^[0-9a-f-]{36}$/i.test(args[0].requestId))requestId=args[0].requestId;
+  try{return {ok:true,data:await fn(args[0],{contents:event.sender,frame:event.senderFrame})};}catch(error){const responseFailure=safeAiFailure(error&&typeof error==='object'&&'diagnostic' in error?error.diagnostic:null);const code=responseFailure?.code??(error instanceof AiError?error.failureCode:'UNKNOWN');return {ok:false,error:{code:'INTERNAL_ERROR',message:error instanceof AiError?error.message:'AI 연결을 완료하지 못했습니다. 인증정보·원고는 로그에 기록하지 않습니다.',retryable:true,...(error instanceof AiSafetyError?{safetyCode:error.safetyCode}:{}),diagnostic:{code,stage:responseFailure?.stage??aiFailureStage(code),requestId}}};}
  };
- return {status:wrap(0,()=>service.status()),connectFromClipboard:wrap(1,input=>service.connectFromClipboard(input)),restore:wrap(0,()=>service.restore()),selectModel:wrap(1,input=>service.selectModel(input)),generate:wrap(1,input=>service.generate(input)),cancel:wrap(0,()=>service.cancel()),disconnect:wrap(0,()=>service.disconnect())};
+ return {safetyPrepare:wrap(1,(v,o)=>service.prepareSafe(o,v)),safetyApprove:wrap(1,(v,o)=>service.approveSafe(o,v),true),safetyExecute:wrap(1,(v,o)=>service.executeSafe(o,v),true),safetyCancel:wrap(0,(_v,o)=>service.cancelSafe(o)),status:wrap(0,()=>service.status()),connectFromClipboard:wrap(1,input=>service.connectFromClipboard(input)),restore:wrap(0,()=>service.restore()),selectModel:wrap(1,input=>service.selectModel(input)),generate:wrap(1,input=>service.generate(input)),cancel:wrap(0,()=>service.cancel()),disconnect:wrap(0,()=>service.disconnect())};
 }

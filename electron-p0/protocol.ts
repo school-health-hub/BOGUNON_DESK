@@ -44,7 +44,7 @@ export type SyntheticTaskId = 'prepare' | 'review' | 'finish';
 export type SyntheticSummaryRequest = Readonly<{fixture:'synthetic-only';completed:readonly SyntheticTaskId[]}>;
 export type SyntheticSummary = Readonly<{fixture:'synthetic-only';total:3;completedCount:number;pending:readonly SyntheticTaskId[]}>;
 export type IpcErrorCode = 'FORBIDDEN' | 'INVALID_INPUT' | 'INTERNAL_ERROR' | 'STORAGE_ERROR' | 'CONFLICT';
-export type IpcResult<T> = Readonly<{ok:true;data:T}> | Readonly<{ok:false;error:Readonly<{code:IpcErrorCode;message:string;retryable:boolean;diagnostic?:import('./ai-failure.js').AiFailureDiagnostic}>}>;
+export type IpcResult<T> = Readonly<{ok:true;data:T}> | Readonly<{ok:false;error:Readonly<{code:IpcErrorCode;message:string;retryable:boolean;diagnostic?:import('./ai-failure.js').AiFailureDiagnostic;safetyCode?:import('./main/ai-safety/protocol.js').SafetyCode}>}>;
 export type InventoryDocument=Readonly<{version:1;updatedAt:string;items:readonly Readonly<{itemId:string;name:string;baseUnit:string;recommendedStock:number}>[];lots:readonly Readonly<{lotId:string;itemId:string;balance:number;expirationDate:string;status:'usable'|'quarantined'}>[];movements:readonly Readonly<{movementId:string;kind:'receive'|'use'|'dispose';itemId:string;quantity:number;reason:string;createdAt:string;expirationDate?:string}>[]}>;
 export type PurchaseCsvSelection=Readonly<{generation:number;result:PurchaseAnalysisResult}>;
 export type PurchaseCsvMappingRequest=Readonly<{generation:number;candidateId:string;headerRow:number;mapping:PurchaseColumnMapping}>;
@@ -132,6 +132,7 @@ export type AiStatus=Readonly<{connected:boolean;provider:AiProvider|null;model:
 export type AiConnect=Readonly<{provider:AiProvider;remember:boolean}>;
 export type AiRequest=Readonly<{tool:AiTool;prompt:string}>;
 export type AiBridge=Readonly<{
+ safety?:import('./main/ai-safety/protocol.js').AiSafetyBridge;
  status():Promise<IpcResult<AiStatus>>;
  connectFromClipboard(input:AiConnect):Promise<IpcResult<AiStatus|null>>;
  restore():Promise<IpcResult<AiStatus>>;
