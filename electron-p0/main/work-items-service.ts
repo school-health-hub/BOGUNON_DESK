@@ -18,7 +18,7 @@ export class WorkItemsService{
   const generation=this.generation;
   return this.account.withCalendarSession(identity,async context=>{
    const guard=()=>{if(generation!==this.generation||context.signal.aborted||context.userId!==identity.accountId)throw new WorkSyncError(401,'SYNC_ACCOUNT_CHANGED');};
-   guard();const value=await action(context);guard();return value;
+   guard();try{const value=await action(context);guard();return value;}catch(error){guard();throw error;}
   }) as Promise<T>;
  }
  private key(identity:BogunonIdentity){return 'sb-'+identity.accountId+'-auth-token';}
@@ -55,6 +55,7 @@ export class WorkItemsService{
   const {entries,pending}=await this.load(identity),existing=pending.find(p=>p.operation.operationId===operation.operationId);
   if(existing&&JSON.stringify(existing.operation)!==JSON.stringify(operation))throw new WorkSyncError(409,'SYNC_OPERATION_REUSED');
   if(existing?.state==='conflict')throw new WorkSyncError(409,'SYNC_CONFLICT');
+  if(!existing&&operation.action==='create'&&pending.some(p=>p.operation.kind===operation.kind&&p.operation.action==='create'))throw new WorkSyncError(409,'SYNC_PENDING_CREATE');
   if(pending.some(p=>p!==existing&&p.operation.kind===operation.kind&&p.operation.id&&p.operation.id===operation.id))throw new WorkSyncError(409,'SYNC_PENDING_ITEM');
   if(!existing){if(pending.length>=40)throw new WorkSyncError(503,'SYNC_QUEUE_FULL');pending.push({operation,state:'pending',attempts:0,nextAttempt:0});await this.save(identity,entries,pending);}
   return this.send(identity,operation,entries,pending);

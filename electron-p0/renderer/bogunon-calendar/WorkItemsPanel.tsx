@@ -7,6 +7,7 @@ declare global{interface Window{readonly electronWorkItems?:WorkBridge}}
 export function WorkItemsPanel({queueOnly=false}:{queueOnly?:boolean}){
  const [enabled,setEnabled]=useState(false),[identity,setIdentity]=useState<BogunonIdentity|null>(null),[view,setView]=useState<WorkView|null>(null);
  const [form,setForm]=useState({title:'',date:'',due:'',memo:'',status:'planned'}),[selected,setSelected]=useState<WorkRow|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [uncertain,setUncertain]=useState(false);
  const live=useRef(0),identityRef=useRef(identity),operation=useRef<{key:string;body:WorkMutation}|null>(null),locked=useRef(false),confirm=useWorkConfirmation();identityRef.current=identity;
  const refresh=async(retry=false)=>{
   const bridge=window.electronWorkItems;if(!bridge)return;
@@ -14,17 +15,18 @@ export function WorkItemsPanel({queueOnly=false}:{queueOnly?:boolean}){
   try{const status=await bridge.status();if(ticket!==live.current||!status.ok)return;
    setEnabled(status.data.enabled);setIdentity(status.data.identity);
    const next=status.data.identity;
-   if(!next){setView(null);setSelected(null);operation.current=null;return;}
-   if(identityRef.current?.accountId!==next.accountId||identityRef.current?.epoch!==next.epoch){setView(null);setSelected(null);setForm({title:'',date:'',due:'',memo:'',status:'planned'});operation.current=null;setMessage('');}
+   if(!next){setView(null);setSelected(null);operation.current=null;setUncertain(false);return;}
+   if(identityRef.current?.accountId!==next.accountId||identityRef.current?.epoch!==next.epoch){setView(null);setSelected(null);setForm({title:'',date:'',due:'',memo:'',status:'planned'});operation.current=null;setMessage('');setUncertain(false);}
    const result=await (retry?bridge.retry(next):bridge.snapshot(next));
-   if(ticket===live.current){if(result.ok)setView(result.data);else setMessage(result.message);}
+   if(ticket===live.current){if(result.ok){setView(result.data);if(!result.data.stale)setUncertain(false);}else setMessage(result.message);}
   }catch{if(ticket===live.current)setMessage('온라인 업무를 불러오지 못했습니다. 마지막 조회와 입력을 유지합니다.');}
  };
  useEffect(()=>{void refresh();const timer=setInterval(()=>void refresh(),30000),focus=()=>void refresh();window.addEventListener('focus',focus);window.addEventListener('online',focus);const unsubscribe=window.electronBogunonCalendar?.onChange?.(()=>{live.current++;setIdentity(null);setView(null);setSelected(null);setForm({title:'',date:'',due:'',memo:'',status:'planned'});operation.current=null;void refresh();});return()=>{live.current++;clearInterval(timer);window.removeEventListener('focus',focus);window.removeEventListener('online',focus);unsubscribe?.();};},[]);
  const choose=(row:WorkRow|null)=>{setSelected(row);setForm({title:row?.title??'',date:String(row?.scheduled_date??''),due:String(row?.due_date??''),memo:String(row?.memo??''),status:String(row?.status??'planned')});operation.current=null;setMessage('');};
  async function submit(action:'save'|'delete'|'complete',row=selected){
-  if(!identity||!window.electronWorkItems||locked.current)return;
-  const owner=identity;locked.current=true;setBusy(true);
+  if(!identity||!window.electronWorkItems||locked.current||uncertain||view?.stale||row?.recurrence_source_id||row?.recurrence_frequency)return;
+  if(view?.pending.some(p=>row?p.operation.id===row.id:p.operation.kind==='task'&&p.operation.action==='create'))return;
+  const owner=identity;locked.current=true;setBusy(true);let submitted=false;
   try{
    if(action==='delete'&&!await confirm({title:'BOGUNON 할 일 삭제',message:'모바일에서도 삭제됩니다. 이 할 일을 삭제할까요?',action:'삭제',danger:true}))return;
    const values:Record<string,unknown>={title:form.title.trim(),area:'healthWork',priority:'normal',category:'보고',scheduled_date:form.date||null,due_date:form.due||null,memo:form.memo,status:form.status};
@@ -41,15 +43,15 @@ export function WorkItemsPanel({queueOnly=false}:{queueOnly?:boolean}){
     body.reminders=snapshot.taskReminders.filter(r=>r.task_id===row.id).map(r=>({offsetMinutes:r.offset_minutes,referenceType:r.reference_type}));
    }
    const key=JSON.stringify([owner,body]);if(operation.current?.key!==key){body.operationId=crypto.randomUUID();operation.current={key,body};}
-   const result=await window.electronWorkItems.mutate({identity:owner,operation:operation.current!.body});
+   submitted=true;const result=await window.electronWorkItems.mutate({identity:owner,operation:operation.current!.body});
    if(identityRef.current?.accountId!==owner.accountId||identityRef.current?.epoch!==owner.epoch)return;
-   if(!result.ok){setMessage(result.message);return;}
+   if(!result.ok){setUncertain(true);setMessage(result.message);await refresh();return;}
    choose(null);setMessage('온라인 업무에 반영했습니다.');await refresh();
-  }catch(error){setMessage(error instanceof Error?error.message:'저장하지 못했습니다.');}
+  }catch(error){if(identityRef.current?.accountId===owner.accountId&&identityRef.current?.epoch===owner.epoch){if(submitted){setUncertain(true);await refresh();}setMessage(error instanceof Error?error.message:'저장하지 못했습니다.');}}
   finally{locked.current=false;setBusy(false);}
  }
  if(!enabled)return null;
- const pending=view?.pending??[],blocked=busy||!identity||!!view?.stale||!!(selected&&(selected.recurrence_source_id||selected.recurrence_frequency))||pending.some(p=>p.operation.id===selected?.id||(!selected&&p.operation.action==='create'));
+ const pending=view?.pending??[],blocked=busy||uncertain||!identity||!!view?.stale||!!(selected&&(selected.recurrence_source_id||selected.recurrence_frequency))||pending.some(p=>p.operation.id===selected?.id||(!selected&&p.operation.action==='create'));
  return <section aria-label={queueOnly?'BOGUNON 온라인 동기화':'BOGUNON 온라인 할 일'}><h3>{queueOnly?'BOGUNON 온라인 동기화':'BOGUNON 온라인 할 일'}</h3><p>모바일과 같은 온라인 업무입니다. 로컬 업무·Google Calendar는 별도로 유지됩니다.</p>
   {!identity&&<p>BOGUNON 계정을 연결해 주세요.</p>}
   {view?.stale&&<p role="alert">마지막 조회입니다. 연결을 확인하고 새로고침해 주세요.</p>}

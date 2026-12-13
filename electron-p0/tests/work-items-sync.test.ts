@@ -29,12 +29,15 @@ it('rejects ownership, version bypass, incomplete snapshot and malformed mutatio
  expect(()=>workSnapshot({...snapshot(),tasks:[{...row,user_id:other}]},owner)).toThrow();
  expect(()=>workSnapshot({tasks:[]},owner)).toThrow();
  expect(workSnapshot({...snapshot(),deletions:[{kind:'task',item_id:id}]},owner).deletions).toHaveLength(1);
+ expect(workSnapshot({...snapshot(),deletions:[{kind:'task',item_id:id}]},owner).tasks).toEqual([]);
+ expect(()=>workSnapshot({...snapshot(),tasks:[row,row]},owner)).toThrow();
 });
 it('persists before sending and retries exact operation after a lost response',async()=>{
  let lost=true;const bodies:string[]=[];
  const f=fixture(init=>{if(init?.method==='GET')return Response.json(snapshot());bodies.push(String(init?.body));if(lost){lost=false;throw Error('lost response');}return Response.json(row);});
  await expect(f.service.mutate(identity,create)).rejects.toMatchObject({reason:'SYNC_QUEUED'});
  expect(Object.values(f.stored()).join('')).toContain(op);
+ await expect(f.service.mutate(identity,{...create,operationId:other})).rejects.toMatchObject({reason:'SYNC_PENDING_CREATE'});
  await expect(f.service.mutate(identity,create)).resolves.toMatchObject(row);
  expect(bodies[0]).toBe(bodies[1]);expect((await f.service.snapshot(identity)).pending).toHaveLength(0);
 });
@@ -72,6 +75,11 @@ it('a late old-account response cannot repopulate the owner cache',async()=>{
  let finish!:(r:Response)=>void;const response=new Promise<Response>(resolve=>{finish=resolve;});const f=fixture(()=>response);
  const pending=f.service.snapshot(identity);await vi.waitFor(()=>expect(f.fetcher).toHaveBeenCalled());f.switch();finish(Response.json(snapshot()));
  await expect(pending).rejects.toMatchObject({code:401});
+});
+it('an old-account network rejection remains quarantined when logout/switch interrupts a write',async()=>{
+ let reject!:(error:Error)=>void;const response=new Promise<Response>((_resolve,fail)=>{reject=fail;});const f=fixture(()=>response);
+ const pending=f.service.mutate(identity,create);await vi.waitFor(()=>expect(f.fetcher).toHaveBeenCalled());const before=structuredClone(f.stored());f.switch();reject(Error('network interrupted'));
+ await expect(pending).rejects.toMatchObject({code:401});expect(f.stored()).toEqual(before);
 });
 it('bounded reconnect backoff keeps ambiguous writes durable without eager resend',async()=>{
  const f=fixture(init=>init?.method==='GET'?Response.json(snapshot()):Response.json({}, {status:503}));

@@ -24,7 +24,7 @@ jobs:
       - name: Renderer typecheck
         run: npx tsc -p electron-p0/tsconfig.renderer.json
       - name: Adapter and provider regression tests
-        run: npx vitest run electron-p0/tests/work-items-sync.test.ts electron-p0/tests/bogunon-calendar-ipc.test.ts electron-p0/tests/bogunon-calendar-http.test.ts electron-p0/tests/bogunon-calendar-ui.test.tsx electron-p0/tests/google-calendar-ipc.test.ts electron-p0/tests/local-tasks-ui.test.tsx electron-p0/tests/local-tasks-store.test.ts electron-p0/tests/local-tasks-selectors.test.ts electron-p0/tests/local-tasks-preload.test.ts electron-p0/tests/account.test.ts --no-file-parallelism --maxWorkers=1
+        run: npx vitest run electron-p0/tests/work-items-sync.test.ts electron-p0/tests/work-items-ui.test.tsx electron-p0/tests/local-calendar-ui.test.tsx electron-p0/tests/official-task-calendar.test.tsx electron-p0/tests/account-ui.test.tsx electron-p0/tests/google-calendar-ui.test.tsx electron-p0/tests/bogunon-calendar-ipc.test.ts electron-p0/tests/bogunon-calendar-http.test.ts electron-p0/tests/bogunon-calendar-ui.test.tsx electron-p0/tests/google-calendar-ipc.test.ts electron-p0/tests/local-tasks-ui.test.tsx electron-p0/tests/local-tasks-store.test.ts electron-p0/tests/local-tasks-selectors.test.ts electron-p0/tests/local-tasks-preload.test.ts electron-p0/tests/account.test.ts --no-file-parallelism --maxWorkers=1
       - name: Build existing Electron renderer only
         run: npx vite build --config electron-p0/vite.config.ts
       - name: Whitespace check
