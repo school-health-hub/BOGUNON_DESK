@@ -84,10 +84,11 @@ export function OfficialAiWorkflow({context,onSettings,quick=false}:{context:Off
  const taskReview=async (text:string,key:string)=>{
   if(candidates&&!(await confirmWork({title:"공문 작업실",message:'현재 업무 후보 검토를 바꿀까요? 이미 저장한 업무는 유지됩니다.',action:"변경 적용",danger:true})))return;
   if(!ids.current.has(key))ids.current.set(key,Array.from({length:10},()=>crypto.randomUUID()));
-  setCandidates(result?.image&&result.id===key?imageTaskCandidates(result.image,formatWorkspaceDate(now),ids.current.get(key)!):summaryTaskCandidates(text,formatWorkspaceDate(now),ids.current.get(key)!));
+  const rows=result?.image&&result.id===key?imageTaskCandidates(result.image,formatWorkspaceDate(now),ids.current.get(key)!):summaryTaskCandidates(text,formatWorkspaceDate(now),ids.current.get(key)!);
+  setCandidates(rows.map(row=>({...row,selected:false,...(row.due&&!original.includes(row.due)?{due:''}:{}),uncertain:[row.uncertain,'AI 제안: 업무·제출처·기한을 원문과 직접 확인하세요.'].filter(Boolean).join(' ')})));
  };
  return <section className="od-ai-workflow electron-ai" aria-label="공문 AI 작업"><h2>{quick?'2. 내용 확인':'AI 초안·수정·요약'}</h2>
-  <p>원문·현재 원고·AI 제안은 별개입니다. AI는 사실을 추가할 수 있으므로 반드시 교사가 검토하세요. 작업 내용은 세션 메모리에서만 다룹니다.</p>
+  <p>공통 AI 안전 검증: Main에서 로컬 마스킹·재검사 후 실제 전송본을 다시 표시합니다. 이미지·첨부파일은 전송하지 않습니다. 자동 검사는 완전한 익명화를 보장하지 않습니다.</p><p>원문·현재 원고·AI 제안은 별개입니다. AI는 사실을 추가할 수 있으므로 반드시 교사가 검토하세요. 작업 내용은 세션 메모리에서만 다룹니다.</p>
   <fieldset disabled={busy||context.busy||!!review}>
    <div hidden={quick}><label>공문 AI 작업<select value={mode} onChange={e=>{setMode(e.target.value as OfficialDocumentMode);setNotice('작업 종류만 변경했습니다. 기존 결과와 원고는 유지합니다.');}}><option value="create">AI 초안 작성</option><option value="revision">AI 수정·다듬기</option><option value="summary">AI 문서 요약</option></select></label>
    {mode!=='create'&&<label>분석할 문서<select value={target} onChange={e=>setTarget(e.target.value as 'source'|'draft')}><option value="draft">현재 편집 원고</option><option value="source">가져온 원문</option></select></label>}
@@ -99,11 +100,11 @@ export function OfficialAiWorkflow({context,onSettings,quick=false}:{context:Off
   </fieldset>
   {busy&&<button onClick={()=>{abandon();setNotice('요청을 취소했습니다. 이미 전송한 내용은 회수되지 않습니다. 원고와 이전 결과는 유지합니다.');}}>공문 AI 요청 취소</button>}
   <p role="status" data-ai-error-code={failure?.code}>{notice}</p>
-  {failure&&<details className="od-help" aria-label="공문 AI 오류 확인 정보"><summary>오류 확인 정보</summary><p>오류 코드: {failure.code} · 실패 단계: {failure.stage} · 요청 ID: {failure.requestId}</p></details>}
+  {failure&&<details className="od-help" aria-label="공문 AI 오류 확인 정보"><summary>오류 확인 정보</summary><p>오류 코드: {failure.code}{failure.reason?` / ${failure.reason}`:''} · 실패 단계: {failure.stage} · 요청 ID: {failure.requestId}</p></details>}
   {result&&<section aria-label="공문 AI 제안" className="od-ai-result"><h3>{result.mode==='summary'?'요약 결과 · 교사 검토용':'AI 제안 · 현재 원고와 별개'}</h3>{result.stale&&<p role="alert">원문·원고·작업 상태가 변경됐습니다. 이전 결과는 복사만 가능하며 적용·업무 전달은 차단됩니다. 다시 요청해 주세요.</p>}
    {result.mode!=='summary'&&<label>제안 제목<input maxLength={500} disabled={busy||context.busy} value={result.title} onChange={e=>setResult({...result,title:e.target.value})}/></label>}
    <label>{result.image?'공문 이미지 분석 결과 · 업무는 아래에서 수정':'검토·수정할 제안'}<textarea data-od-ai-result aria-label={result.image?'공문 이미지 분석 결과':'검토·수정할 제안'} rows={quick?5:10} maxLength={60000} disabled={busy||context.busy||!!candidates} value={result.text} readOnly={!!result.image} onChange={e=>setResult({...result,text:e.target.value})}/></label>
-   <p>원문에 없는 사실·날짜를 확정하지 마세요. AI 출력의 제목·요약·체크리스트를 그대로 본문으로 저장하지 말고 필요한 내용을 직접 정리하세요.</p>
+   <p>원문 사실은 가져온 원문에서 확인하세요. 아래 출력은 AI 요약·추정·제안이며 사실 검증이 완료되지 않았습니다. 연도 없는 날짜·상대 날짜·제출처·기한은 직접 확인하세요. 원문에 없는 사실·날짜를 확정하지 마세요. AI 출력의 제목·요약·체크리스트를 그대로 본문으로 저장하지 말고 필요한 내용을 직접 정리하세요.</p>
    {result.image&&<p>구조화 분석의 개별 제목·수행일·마감일은 아래 업무 후보 검토에서 수정하세요. 대상·기관·제출처도 원문과 직접 대조하세요.</p>}
    {result.mode==='summary'&&!result.image&&<OfficialCalendarHandoff key={result.id} text={result.text} titleHint={context.input.workName||context.draft?.title||''} disabled={busy||context.busy||result.stale||!!candidates} onBusyChange={context.onBusyChange}/>}
    <div className="od-ai-actions"><button onClick={()=>void copy(result.text)}>제안 복사</button>

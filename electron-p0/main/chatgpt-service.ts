@@ -1,3 +1,4 @@
+import {CommonAiSafety,SafetyFailure,validateSafetyResponse,type SafetyReview} from './common-ai-safety.js';
 import {randomUUID} from 'node:crypto';
 import {aiFailureStage,type AiFailureCode} from '../ai-failure.js';
 import {AiError} from './ai-network.js';
@@ -15,11 +16,13 @@ const errors:Record<string,string>={notConfigured:'ChatGPT 계정과 사용할 �
 const failureCodes:Record<string,AiFailureCode>={notConfigured:'NOT_CONFIGURED',cancelled:'CANCELLED',timeout:'TIMEOUT',authentication:'AUTH',reauthenticationRequired:'AUTH',permissionDenied:'AUTH',usageLimitExceeded:'LIMIT',usageUnavailable:'NETWORK',invalidResponse:'RESPONSE_FORMAT',connection:'NETWORK',busy:'BUSY',accountChanged:'AUTH',missingRuntime:'NOT_CONFIGURED',unsupportedPlatform:'NOT_CONFIGURED'};
 class ChatGptServiceFailure extends Error{constructor(message:string,readonly failureCode:AiFailureCode){super(message);}}
 export class ChatGptService{
+ private readonly safety=new CommonAiSafety();
+ private readonly safetySession=randomUUID();
  private state:ChatGptStatus;
  private controller:AbortController|null=null;
  private epoch=0;
  private imageVersion=0;
- constructor(private readonly runner:ChatGptRunner,private readonly review:(request:ChatGptRequest,model:string)=>Promise<boolean>){this.state=initial(runner.available);}
+ constructor(private readonly runner:ChatGptRunner,private readonly review:(request:ChatGptRequest,model:string,safety?:SafetyReview,signal?:AbortSignal)=>Promise<boolean>,private readonly safetyOptions:{owner?:string;available?:()=>boolean}={}){this.state=initial(runner.available);}
  private accept(value:unknown){
   if(!object(value)||!object(value.connection))throw new ChatGptError('invalidResponse');const c=value.connection;
   if(!['connected','disconnected','busy'].includes(String(c.status))||typeof c.planUsageEnabled!=='boolean'||typeof c.showPlanUsageNotice!=='boolean'||!(value.accountId===null||typeof value.accountId==='string'&&/^[a-f0-9]{64}$/.test(value.accountId)))throw new ChatGptError('invalidResponse');
@@ -31,6 +34,7 @@ export class ChatGptService{
  private async run<T>(work:(signal:AbortSignal,epoch:number)=>Promise<T>):Promise<T>{
   if(this.controller)throw new ChatGptError('busy');const controller=new AbortController(),epoch=++this.epoch;this.controller=controller;
   try{return await work(controller.signal,epoch);}catch(e){
+   if(e instanceof SafetyFailure)throw e;
    const code=e instanceof ChatGptError?e.code:'connection';
    if(code==='reauthenticationRequired'||code==='accountChanged'){this.state={...this.state,phase:'reauthentication-required',models:[],model:null,textCallVerified:false,planUsageEnabled:false};}
    else if(code==='permissionDenied')this.state={...this.state,phase:'permission-required',planUsageEnabled:false};
@@ -66,16 +70,21 @@ export class ChatGptService{
   return this.run(async(s,e)=>{const {accountId,model}=this.state;if(!accountId||!model)throw new ChatGptError('notConfigured');if(!this.state.planUsageEnabled||!this.state.models.some(m=>m.id===model)||this.state.phase!=='ready')throw new ChatGptError('permissionDenied');
    if(outerSignal?.aborted)throw new ChatGptError('cancelled');
    const abort=()=>this.cancel();outerSignal?.addEventListener('abort',abort,{once:true});
+   const binding=()=>({owner:this.safetyOptions.owner??this.safetySession,session:`${this.safetySession}:${this.imageVersion}:${this.state.accountId}`,provider:'chatgpt',model:this.state.model??'',purpose:'official-document'});
+   if(this.safetyOptions.available?.()===false)throw new SafetyFailure('SHUTTING_DOWN');
+   const view=request.tool==='official-document'?this.safety.prepare(request.prompt,binding()):null;
    try{
    const approved=await new Promise<boolean>((resolve,reject)=>{
     const canceled=()=>reject(new ChatGptError('cancelled'));s.addEventListener('abort',canceled,{once:true});
-    this.review(request,model).then(v=>{s.removeEventListener('abort',canceled);resolve(v);},error=>{s.removeEventListener('abort',canceled);reject(error);});if(s.aborted)canceled();
+    (view?this.review({...request,prompt:view.prompt},model,view,AbortSignal.any([s,AbortSignal.timeout(Math.max(0,view.expiresAt-Date.now()))])):this.review(request,model)).then(v=>{s.removeEventListener('abort',canceled);resolve(v);},error=>{s.removeEventListener('abort',canceled);reject(error);});if(s.aborted)canceled();
    });
-   if(!approved)return null;this.check(s,e);
-   const result=await this.invoke('generate',s,e,{model,prompt:request.prompt,accountId});
+   if(!approved){if(view&&Date.now()>=view.expiresAt)throw new SafetyFailure('APPROVAL_EXPIRED');return null;}this.check(s,e);
+   if(this.safetyOptions.available?.()===false)throw new SafetyFailure('SHUTTING_DOWN');
+   const prompt=view?this.safety.consume(this.safety.approve(view),view,binding()):request.prompt;
+   const result=await this.invoke('generate',s,e,{model,prompt,accountId});
    if(!object(result)||result.accountId!==accountId||typeof result.text!=='string'||!result.text.trim()||result.text.length>60000)throw new ChatGptError('invalidResponse');
-   this.state={...this.state,textCallVerified:true,notice:'선택 계정·모델의 텍스트 호출이 완료되었습니다.'};return {text:result.text};
-   }finally{outerSignal?.removeEventListener('abort',abort);}
+   this.state={...this.state,textCallVerified:true,notice:'선택 계정·모델의 텍스트 호출이 완료되었습니다.'};return view?validateSafetyResponse(result.text,prompt):{text:result.text};
+   }finally{if(view)this.safety.cancel(view.requestId);outerSignal?.removeEventListener('abort',abort);}
   });
  }
  imageContext():ImageAiConnection|null{const s=this.state;return !this.controller&&s.phase==='ready'&&s.planUsageEnabled&&s.accountId?{provider:'chatgpt',connectionId:`${s.accountId}:${this.imageVersion}`,models:[...s.models]}:null;}
@@ -86,7 +95,7 @@ export class ChatGptService{
    try{const result=await this.invoke('generateImages',s,e,{accountId,model,prompt,images});if(!object(result)||result.accountId!==accountId||typeof result.text!=='string'||Buffer.byteLength(result.text)>65536)throw new ChatGptError('invalidResponse');return result.text;}finally{outerSignal.removeEventListener('abort',abort);}
   });
  }
- cancel(){this.epoch++;this.controller?.abort();this.state={...this.state,notice:errors.cancelled};return null;}
+ cancel(){this.safety.cancel();this.epoch++;this.controller?.abort();this.state={...this.state,notice:errors.cancelled};return null;}
  dispose(){this.imageVersion++;this.cancel();this.runner.dispose();}
  flush(){return this.runner.flush();}
 }
@@ -95,7 +104,7 @@ export function createChatGptHandlers(contents:Parameters<typeof assertSender>[1
   const requestId=randomUUID();
   try{assertSender(event,contents,url);}catch{return {ok:false,error:{code:'FORBIDDEN',message:'허용하지 않는 ChatGPT 요청입니다.',retryable:false,diagnostic:{code:'AUTH',stage:'authorization',requestId}}};}
   if(args.length!==count)return {ok:false,error:{code:'INVALID_INPUT',message:'ChatGPT 요청 내용을 확인해 주세요.',retryable:false,diagnostic:{code:'INVALID_REQUEST',stage:'request',requestId}}};
-  try{return {ok:true,data:await work(args[0])};}catch(error){return {ok:false,error:{code:'INTERNAL_ERROR',message:error instanceof Error&&Object.values(errors).includes(error.message)?error.message:'ChatGPT 요청을 완료하지 못했습니다. 기존 자료를 유지합니다.',retryable:true,diagnostic:{code:error instanceof ChatGptServiceFailure||error instanceof AiError?error.failureCode:'UNKNOWN',stage:aiFailureStage(error instanceof ChatGptServiceFailure||error instanceof AiError?error.failureCode:'UNKNOWN'),requestId}}};}
+  try{return {ok:true,data:await work(args[0])};}catch(error){return {ok:false,error:{code:'INTERNAL_ERROR',message:error instanceof Error&&Object.values(errors).includes(error.message)?error.message:'ChatGPT 요청을 완료하지 못했습니다. 기존 자료를 유지합니다.',retryable:true,diagnostic:{code:error instanceof ChatGptServiceFailure||error instanceof AiError?error.failureCode:'UNKNOWN',stage:aiFailureStage(error instanceof ChatGptServiceFailure||error instanceof AiError?error.failureCode:'UNKNOWN'),requestId,...(error instanceof SafetyFailure?{reason:error.safetyCode}:{})}}};}
  };
  return {status:wrap(0,()=>service.status()),signIn:wrap(0,()=>service.signIn()),refreshModels:wrap(0,()=>service.refreshModels()),selectModel:wrap(1,v=>service.selectModel(v)),acknowledge:wrap(0,()=>service.acknowledge()),disconnect:wrap(0,()=>service.disconnect()),generate:wrap(1,v=>service.generate(v)),cancel:wrap(0,()=>service.cancel())};
 }

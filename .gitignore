@@ -76,3 +76,7 @@ google-calendar-product-oauth.json
 # Versioned synthetic DESK15-04 execution evidence (no runtime/customer logs).
 !/school-workspace/production/production04/evidence/logs/
 !/school-workspace/production/production04/evidence/logs/**
+
+# AI-SAFETY-01 isolated synthetic Host outputs and profiles
+/build/ai-safety-renderer/
+/build/ai-safety-profile/

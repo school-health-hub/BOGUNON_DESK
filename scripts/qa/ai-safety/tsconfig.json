@@ -1,0 +1,1 @@
+{"extends":"../../../electron-p0/tsconfig.renderer.json","compilerOptions":{"noEmit":true},"include":["renderer.tsx","../../../electron-p0/renderer/bridge.d.ts"]}
