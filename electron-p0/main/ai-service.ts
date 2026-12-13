@@ -100,12 +100,12 @@ export class AiService{
    let selection:NewsletterCapabilitySelection;try{selection=selectNewsletterCapabilityModel(this.newsletterSelection,kind,model);}catch(error){if(error instanceof Error)throw new AiError('선택한 모델은 이 기능을 지원하지 않습니다.');throw error;}
    const next=this.selectedCredential(this.connection.provider,this.connection.key,this.connection.model,selection);if(this.remembered)await this.credentialWork(async()=>{this.check(signal,epoch);await this.deps.vault.write(next);});this.check(signal,epoch);this.connection=next;this.newsletterSelection=selection;return {...await this.status(),busy:false};});
  }
- generate(value:unknown){const request=validateAiRequest(value);
+ generate(value:unknown,requestId?:string){const request=validateAiRequest(value);
   return this.run(async(signal,epoch,network)=>{
    const connection=this.connection;if(!connection)throw new AiError('AI 서비스가 연결되지 않았습니다.','NOT_CONFIGURED');
    if(this.deps.available?.()===false)throw new SafetyFailure('SHUTTING_DOWN');
    const binding=()=>({owner:this.deps.safetyOwner??this.safetySession,session:`${this.safetySession}:${this.imageVersion}`,provider:this.connection?.provider??'',model:this.connection?.model??'',purpose:'official-document'});
-   const view=request.tool==='official-document'?this.safety.prepare(request.prompt,binding()):null;
+   const view=request.tool==='official-document'?this.safety.prepare(request.prompt,binding(),requestId):null;
    try{
     const reviewed=view?{...request,prompt:view.prompt}:request;
     const approved=await (view?this.deps.reviewSend(reviewed,{provider:connection.provider,model:connection.model},view,AbortSignal.any([signal,AbortSignal.timeout(Math.max(0,view.expiresAt-Date.now()))])):this.deps.reviewSend(reviewed,{provider:connection.provider,model:connection.model}));
@@ -169,11 +169,11 @@ export class AiService{
  dispose(){this.imageVersion++;this.cancel();this.connection=null;this.models=[];this.newsletterSelection=null;this.remembered=false;}
 }
 export function createAiHandlers(contents:{mainFrame:unknown;getURL():string},url:string,service:AiService){
- const wrap=<T>(count:number,fn:(input:unknown)=>Promise<T>|T)=>async(event:{sender:unknown;senderFrame:unknown},...args:unknown[]):Promise<IpcResult<T>>=>{
+ const wrap=<T>(count:number,fn:(input:unknown,requestId:string)=>Promise<T>|T)=>async(event:{sender:unknown;senderFrame:unknown},...args:unknown[]):Promise<IpcResult<T>>=>{
   const requestId=randomUUID();
   try{assertSender(event,contents,url);}catch{return {ok:false,error:{code:'FORBIDDEN',message:'AI 요청을 허용하지 않습니다.',retryable:false,diagnostic:{code:'AUTH',stage:'authorization',requestId}}};}
   if(args.length!==count)return {ok:false,error:{code:'INVALID_INPUT',message:INPUT_ERROR,retryable:false,diagnostic:{code:'INVALID_REQUEST',stage:'request',requestId}}};
-  try{return {ok:true,data:await fn(args[0])};}catch(error){return {ok:false,error:{code:'INTERNAL_ERROR',message:error instanceof SafetyFailure?`${error.message} [${error.safetyCode}]`:error instanceof AiError?error.message:'AI 연결을 완료하지 못했습니다. 인증정보·원고는 로그에 기록하지 않습니다.',retryable:true,diagnostic:{code:error instanceof AiError?error.failureCode:'UNKNOWN',stage:aiFailureStage(error instanceof AiError?error.failureCode:'UNKNOWN'),requestId,...(error instanceof SafetyFailure?{reason:error.safetyCode}:{})}}};}
+  try{return {ok:true,data:await fn(args[0],requestId)};}catch(error){return {ok:false,error:{code:'INTERNAL_ERROR',message:error instanceof SafetyFailure?`${error.message} [${error.safetyCode}]`:error instanceof AiError?error.message:'AI 연결을 완료하지 못했습니다. 인증정보·원고는 로그에 기록하지 않습니다.',retryable:true,diagnostic:{code:error instanceof AiError?error.failureCode:'UNKNOWN',stage:aiFailureStage(error instanceof AiError?error.failureCode:'UNKNOWN'),requestId,...(error instanceof SafetyFailure?{reason:error.safetyCode}:{})}}};}
  };
- return {status:wrap(0,()=>service.status()),connectFromClipboard:wrap(1,input=>service.connectFromClipboard(input)),restore:wrap(0,()=>service.restore()),selectModel:wrap(1,input=>service.selectModel(input)),generate:wrap(1,input=>service.generate(input)),cancel:wrap(0,()=>service.cancel()),disconnect:wrap(0,()=>service.disconnect())};
+ return {status:wrap(0,()=>service.status()),connectFromClipboard:wrap(1,input=>service.connectFromClipboard(input)),restore:wrap(0,()=>service.restore()),selectModel:wrap(1,input=>service.selectModel(input)),generate:wrap(1,(input,id)=>service.generate(input,id)),cancel:wrap(0,()=>service.cancel()),disconnect:wrap(0,()=>service.disconnect())};
 }

@@ -45,3 +45,10 @@ describe('AI-SAFETY ChatGPT existing runner boundary',()=>{
   run.mockClear();await expect(service.generate({tool:'official-document',prompt:'보호자 기록'})).rejects.toThrow(SafetyFailure);expect(run).not.toHaveBeenCalled();
  });
 });
+
+it('connects the Main review requestId to the D02 diagnostic',async()=>{
+ let reviewId='';const fetch=vi.fn(async(url:string)=>url.endsWith('/models')?Response.json({data:[{id:'gpt-4.1-mini'}]}):Promise.reject(Error('SYNTHETIC_RAW')));
+ const service=new AiService({vault:{available:false,exists:async()=>false,read:async()=>null,write:async()=>{},clear:async()=>{}},fetch,readClipboard:async()=>'synthetic-only-123456789',clearClipboard:async()=>{},reviewKey:async()=>true,reviewSend:async(_r,_c,view)=>{reviewId=view!.requestId;return true;}});
+ await service.connectFromClipboard({provider:'openai',remember:false});const c={mainFrame:{},getURL:()=> 'file:///qa.html'},h=createAiHandlers(c,c.getURL(),service);const result=await h.generate({sender:c,senderFrame:c.mainFrame},{tool:'official-document',prompt:'합성 안내'});
+ expect(result).toMatchObject({ok:false,error:{diagnostic:{requestId:reviewId,code:'NETWORK',stage:'transport'}}});
+});

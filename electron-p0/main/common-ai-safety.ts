@@ -30,9 +30,10 @@ export class CommonAiSafety {
  private readonly consumed=new Set<string>();
  private readonly pending=new Map<string,{view:SafetyReview;hash:string;approved:boolean;timer:ReturnType<typeof setTimeout>}>();
  constructor(private readonly now:()=>number=Date.now){}
- prepare(input:unknown,binding:SafetyBinding):SafetyReview{
+ prepare(input:unknown,binding:SafetyBinding,requestId:string=randomUUID()):SafetyReview{
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId)||this.pending.has(requestId)||this.consumed.has(requestId))throw new SafetyFailure('REQUEST_CHANGED');
   const {prompt,redactions}=prepareSafetyText(input);
-  const view:SafetyReview=Object.freeze({requestId:randomUUID(),binding:Object.freeze({...binding}),prompt,redactions:Object.freeze([...redactions]),attachments:Object.freeze([]) as readonly never[],expiresAt:this.now()+120_000});
+  const view:SafetyReview=Object.freeze({requestId,binding:Object.freeze({...binding}),prompt,redactions:Object.freeze([...redactions]),attachments:Object.freeze([]) as readonly never[],expiresAt:this.now()+120_000});
   const timer=setTimeout(()=>{this.cancel(view.requestId);this.expired.add(view.requestId);if(this.expired.size>128)this.expired.delete(this.expired.values().next().value!);},120_000);timer.unref();
   this.pending.set(view.requestId,{view,hash:digest(view),approved:false,timer});return view;
  }
