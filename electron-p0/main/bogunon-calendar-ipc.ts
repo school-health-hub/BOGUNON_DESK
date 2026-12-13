@@ -23,7 +23,7 @@ export function calendarCommand(value:unknown):BogunonCommand{
  }
  throw new BogunonCalendarError(400);
 }
-export function createBogunonCalendarHandlers(service:Pick<AccountService,'calendarStatus'|'withCalendarSession'>,config:AccountConfig|null,fetcher:typeof fetch,authorize:(event:Parameters<typeof assertSender>[0])=>void,sync:WorkItemsService|null=null){
+export function createBogunonCalendarHandlers(service:Pick<AccountService,'calendarStatus'|'withCalendarSession'>,config:AccountConfig|null,fetcher:typeof fetch,authorize:(event:Parameters<typeof assertSender>[0])=>void,sync:WorkItemsService|null=null,syncRequested=!!sync){
  const api=config?new BogunonCalendarHttp(config,fetcher):null;
  const run=(arity:number,action:(arg:unknown)=>Promise<unknown>)=>async(event:Parameters<typeof assertSender>[0],...args:unknown[])=>{
   try{authorize(event);}catch{return {ok:false,code:403,message:'허용되지 않은 일정 요청입니다.'};}
@@ -46,11 +46,13 @@ export function createBogunonCalendarHandlers(service:Pick<AccountService,'calen
   list:run(1,async input=>{
    if(!bogunonKeys(input,['accountId','epoch','start','endExclusive'])||!validTaskDate(input.start)||!validTaskDate(input.endExclusive))throw new BogunonCalendarError(400);
    const identity=calendarIdentity(input);
+   if(syncRequested&&!sync)throw new BogunonCalendarError(503);
    if(sync){const view=await sync.snapshot(identity);if(view.stale||!view.snapshot)throw new BogunonCalendarError(503);return view.snapshot.events.filter(row=>String(row.start_date)<String(input.endExclusive)&&String(row.end_date)>=String(input.start)).map(row=>parseBogunonRow(row,identity.accountId));}
    return withSession(identity,context=>api!.list(context,input.start as string,input.endExclusive as string));
   }),
   write:run(1,async input=>{
    const command=calendarCommand(input);
+   if(syncRequested&&!sync)throw new BogunonCalendarError(503);
    if(sync){
     const draft=command.action==='delete'?null:command.draft;
     const values=draft?{title:draft.title,area:draft.area,start_date:draft.startDate,end_date:draft.endDate,is_all_day:draft.allDay,start_time:draft.startTime,end_time:draft.endTime,location:draft.location.trim()||null,description:draft.description.trim()||null}:undefined;
@@ -73,8 +75,8 @@ export function createBogunonCalendarHandlers(service:Pick<AccountService,'calen
   }),
  };
 }
-export function registerBogunonCalendar(service:AccountService,config:AccountConfig|null,fetcher:typeof fetch,authorize:(event:Parameters<typeof assertSender>[0])=>void,windows:()=>readonly WebContents[],sync:WorkItemsService|null=null){
- const handlers=createBogunonCalendarHandlers(service,config,fetcher,authorize,sync);
+export function registerBogunonCalendar(service:AccountService,config:AccountConfig|null,fetcher:typeof fetch,authorize:(event:Parameters<typeof assertSender>[0])=>void,windows:()=>readonly WebContents[],sync:WorkItemsService|null=null,syncRequested=!!sync){
+ const handlers=createBogunonCalendarHandlers(service,config,fetcher,authorize,sync,syncRequested);
  for(const [method,handler] of Object.entries(handlers))ipcMain.handle('p2:bogunon-calendar:'+method,async(event,...args:unknown[])=>{const result=await handler(event,...args);if(method==='write'&&result.ok){for(const contents of windows())if(!contents.isDestroyed())contents.send('p2:bogunon-calendar:data-changed');}return result;});
  const unsubscribe=service.subscribeCalendar(()=>{for(const contents of windows())if(!contents.isDestroyed())contents.send('p2:bogunon-calendar:changed');});
  return ()=>{unsubscribe();for(const method of Object.keys(handlers))ipcMain.removeHandler('p2:bogunon-calendar:'+method);};

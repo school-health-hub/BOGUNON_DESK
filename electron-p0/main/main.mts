@@ -1,4 +1,4 @@
-import {parseWorkSyncConfig,allowedWorkItemsRequest,WorkItemsHttp} from './work-items-http.js';
+import {parseWorkSyncConfig,workSyncRequested,allowedWorkItemsRequest,WorkItemsHttp} from './work-items-http.js';
 import {WorkItemsService} from './work-items-service.js';
 import {registerWorkItems} from './work-items-ipc.js';
 import {systemAllowsSudariNotice} from './sudari-fullscreen.js';
@@ -385,7 +385,8 @@ else {
   const calendarWindows=()=>BrowserWindow.getAllWindows().flatMap(candidate=>{
       try{authorizeCalendarSender({sender:candidate.webContents,senderFrame:candidate.webContents.mainFrame} as Parameters<typeof assertSender>[0]);return [candidate.webContents];}catch{return [];}
     });
-  const workSyncConfig=parseWorkSyncConfig(await readFile(join(app.getAppPath(),'desk17-sync-config.json'),'utf8').then(JSON.parse).catch(()=>null));
+  const workSyncInput:unknown=await readFile(join(app.getAppPath(),'desk17-sync-config.json'),'utf8').then(JSON.parse).catch(error=>(error as NodeJS.ErrnoException).code==='ENOENT'?null:{enabled:true});
+  const workSyncConfig=parseWorkSyncConfig(workSyncInput),syncRequested=workSyncRequested(workSyncInput);
   let workItems:WorkItemsService|null=null;
   if(workSyncConfig){
     const syncSession=session.fromPartition('bogunon-work-items-egress');
@@ -403,10 +404,10 @@ else {
   bogunonCalendarSession.setPermissionCheckHandler(()=>false);
   bogunonCalendarSession.on('will-download',event=>event.preventDefault());
   bogunonCalendarSession.allowNTLMCredentialsForDomains('');
-  bogunonCalendarSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!accountConfig||!!workItems&&details.method!=='GET'||!allowedBogunonCalendarRequest(details.url,details.method,accountConfig.origin)}));
+  bogunonCalendarSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!accountConfig||syncRequested&&details.method!=='GET'||!allowedBogunonCalendarRequest(details.url,details.method,accountConfig.origin)}));
   const unregisterBogunonCalendar=registerBogunonCalendar(accountService,accountConfig,
     (input,init)=>bogunonCalendarSession.fetch(input instanceof URL?input.href:input,init),authorizeCalendarSender,
-    calendarWindows,workItems);
+    calendarWindows,workItems,syncRequested);
   // Keep Calendar activation and teardown independent of the BOGUNON account.
   const activateGoogleCalendar = async () => {
   const googleCalendarCipher = {

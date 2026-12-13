@@ -5,7 +5,11 @@ revoke all on schema desk17_private from public, anon, authenticated;
 create table public.desk17_qa_items (
  id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade,
  kind text not null check(kind in ('event','task')), sync_version bigint not null default 1,
- payload jsonb not null
+ payload jsonb not null,
+ check (payload->>'title'=btrim(payload->>'title') and length(payload->>'title')>0),
+ check (payload->>'memo' is null or (payload->>'memo'=btrim(payload->>'memo') and length(payload->>'memo')>0)),
+ check (kind<>'task' or (payload ? 'category' and payload->>'category' in ('studentHealthScreening','additionalScreening','infectiousDisease','firstAid','medication','officialDocument','training','event','counseling','other'))),
+ check (kind<>'task' or (payload ? 'status' and payload->>'status' in ('planned','inProgress','waitingForReply','needsCheck','completed','onHold')))
 );
 alter table public.desk17_qa_items enable row level security;
 create policy owner_read on public.desk17_qa_items for select to authenticated using(user_id=auth.uid());
@@ -34,7 +38,7 @@ begin
  if p_request->>'action'='create' then
   if item is not null or p_request ? 'expectedVersion' then raise exception 'SYNC_INVALID';end if;
   insert into public.desk17_qa_items(user_id,kind,payload) values(owner_id,k,
-   (case when k='event' then '{"memo":null,"description":null,"location":null,"recurrence_frequency":null,"recurrence_source_id":null,"project_id":null,"practical_schedule_id":null,"event_type":"work","updated_at":"2026-12-13T00:00:00Z"}'::jsonb else '{}'::jsonb end)||p_request->'values') returning * into current;
+   (case when k='event' then '{"memo":null,"description":null,"location":null,"recurrence_frequency":null,"recurrence_source_id":null,"project_id":null,"practical_schedule_id":null,"event_type":"work","updated_at":"2026-12-13T00:00:00Z"}'::jsonb else '{}'::jsonb end)||(p_request->'values')) returning * into current;
  else
   if not (p_request ? 'expectedVersion') or (p_request->>'expectedVersion')::bigint<1 then raise exception 'SYNC_INVALID';end if;
   select * into current from public.desk17_qa_items where user_id=owner_id and id=item and kind=k for update;

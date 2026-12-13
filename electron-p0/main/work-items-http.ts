@@ -1,5 +1,7 @@
 import {WorkSyncError,workRow,workSnapshot,type WorkMutation} from '../work-items-protocol.js';
+import {parseBogunonRow} from '../bogunon-calendar-protocol.js';
 export type WorkSyncConfig={enabled:true;origin:string};
+export function workSyncRequested(value:unknown){return value!=null&&!(typeof value==='object'&&(value as {enabled?:unknown}).enabled===false);}
 export function parseWorkSyncConfig(value:unknown):WorkSyncConfig|null{
  if(!value||typeof value!=='object'||Array.isArray(value))return null;
  const v=value as Record<string,unknown>;
@@ -22,7 +24,7 @@ export class WorkItemsHttp{
    const value:unknown=JSON.parse(Buffer.concat(chunks).toString('utf8'));
    if(!operation)return workSnapshot(value,context.userId);
    if(operation.action==='delete'){const result=value as {id?:unknown;deleted?:unknown};if(result?.id!==operation.id||result.deleted!==true)throw new WorkSyncError(502,'SYNC_INVALID_RESPONSE');return {id:operation.id,deleted:true as const};}
-   const row=workRow(value,context.userId);if(operation.action==='update'&&row.id!==operation.id)throw new WorkSyncError(502,'SYNC_INVALID_RESPONSE');return row;
+   const row=workRow(value,context.userId);if(operation.kind==='event')parseBogunonRow(row,context.userId);if(operation.action==='update'&&row.id!==operation.id)throw new WorkSyncError(502,'SYNC_INVALID_RESPONSE');return row;
   }catch(error){if(error instanceof WorkSyncError)throw error;throw new WorkSyncError(503,'SYNC_UNAVAILABLE');}
   finally{clearTimeout(timer);context.signal.removeEventListener('abort',abort);}
  }

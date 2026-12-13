@@ -3,6 +3,7 @@ import type {BogunonIdentity} from '../../bogunon-calendar-protocol';
 import type {WorkBridge,WorkMutation,WorkRow,WorkView} from '../../work-items-protocol';
 import {useWorkConfirmation} from '../WorkConfirmation';
 declare global{interface Window{readonly electronWorkItems?:WorkBridge}}
+const statusLabels:Record<string,string>={planned:'예정',inProgress:'진행 중',waitingForReply:'회신 대기',needsCheck:'확인 필요',completed:'완료',onHold:'보류'};
 
 export function WorkItemsPanel({queueOnly=false}:{queueOnly?:boolean}){
  const [enabled,setEnabled]=useState(false),[identity,setIdentity]=useState<BogunonIdentity|null>(null),[view,setView]=useState<WorkView|null>(null);
@@ -29,9 +30,9 @@ export function WorkItemsPanel({queueOnly=false}:{queueOnly?:boolean}){
   const owner=identity;locked.current=true;setBusy(true);let submitted=false;
   try{
    if(action==='delete'&&!await confirm({title:'BOGUNON 할 일 삭제',message:'모바일에서도 삭제됩니다. 이 할 일을 삭제할까요?',action:'삭제',danger:true}))return;
-   const values:Record<string,unknown>={title:form.title.trim(),area:'healthWork',priority:'normal',category:'보고',scheduled_date:form.date||null,due_date:form.due||null,memo:form.memo,status:form.status};
+   const values:Record<string,unknown>={title:form.title.trim(),area:'healthWork',priority:'normal',category:'other',scheduled_date:form.date||null,due_date:form.due||null,memo:form.memo.trim()||null,status:form.status};
    if(row){const fields=['title','area','status','priority','category','scheduled_date','due_date','follow_up_date','memo','description','estimated_minutes','completed_at','recurrence_frequency','recurrence_date'];Object.assign(values,Object.fromEntries(fields.filter(k=>k in row).map(k=>[k,row[k]])));
-    if(action==='save')Object.assign(values,{title:form.title.trim(),scheduled_date:form.date||null,due_date:form.due||null,memo:form.memo,status:form.status});
+    if(action==='save')Object.assign(values,{title:form.title.trim(),scheduled_date:form.date||null,due_date:form.due||null,memo:form.memo.trim()||null,status:form.status});
     if(action==='complete')values.status=row.status==='completed'?(row.last_non_completed_status??'planned'):'completed';
    }
    if(action!=='delete'&&!String(values.title).trim())throw Error('업무 제목을 입력해 주세요.');
@@ -65,9 +66,9 @@ export function WorkItemsPanel({queueOnly=false}:{queueOnly?:boolean}){
    <label>온라인 업무 날짜<input type="date" value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/></label>
    <label>온라인 업무 마감일<input type="date" value={form.due} onChange={e=>setForm({...form,due:e.target.value})}/></label>
    <label>온라인 업무 메모<textarea maxLength={4000} value={form.memo} onChange={e=>setForm({...form,memo:e.target.value})}/></label>
-   <label>온라인 업무 상태<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}>{['planned','inProgress','waitingForReply','needsCheck','completed','onHold'].map(status=><option key={status}>{status}</option>)}</select></label>
+   <label>온라인 업무 상태<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}>{Object.entries(statusLabels).map(([status,label])=><option key={status} value={status}>{label}</option>)}</select></label>
    <button type="submit">온라인 업무 저장</button>{selected&&<button type="button" onClick={()=>void submit('delete')}>온라인 업무 삭제</button>}
   </fieldset></form><button disabled={busy} type="button" onClick={()=>choose(null)}>새 온라인 업무</button>
-  <ul aria-label="온라인 업무 목록">{view?.snapshot?.tasks.map(row=><li key={row.id}><span>{row.title} · {String(row.status)}</span><button disabled={busy} type="button" onClick={()=>choose(row)}>온라인 업무 수정</button><button type="button" disabled={busy||!!view.stale||!!row.recurrence_frequency||!!row.recurrence_source_id||pending.some(p=>p.operation.id===row.id)} onClick={()=>void submit('complete',row)}>{row.status==='completed'?'완료 취소':'완료'}</button></li>)}</ul></>}
+  <ul aria-label="온라인 업무 목록">{view?.snapshot?.tasks.map(row=><li key={row.id}><span>{row.title} · {statusLabels[String(row.status)]??'상태 확인 필요'}</span><button disabled={busy} type="button" onClick={()=>choose(row)}>온라인 업무 수정</button><button type="button" disabled={busy||!!view.stale||!!row.recurrence_frequency||!!row.recurrence_source_id||pending.some(p=>p.operation.id===row.id)} onClick={()=>void submit('complete',row)}>{row.status==='completed'?'완료 취소':'완료'}</button></li>)}</ul></>}
  </section>;
 }

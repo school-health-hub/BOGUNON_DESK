@@ -1,4 +1,4 @@
-import {bogunonKeys,bogunonUuid,type BogunonIdentity,type BogunonReply} from './bogunon-calendar-protocol.js';
+import {bogunonKeys,bogunonUuid,parseBogunonRow,type BogunonIdentity,type BogunonReply} from './bogunon-calendar-protocol.js';
 
 export type WorkKind='event'|'task';
 export type WorkRow=Record<string,unknown>&{id:string;user_id:string;sync_version:number;title:string};
@@ -33,6 +33,7 @@ export function workSnapshot(v:unknown,owner:string):WorkSnapshot{
  if(!bogunonKeys(v,keys))throw new WorkSyncError(502,'SYNC_INCOMPLETE_SNAPSHOT');
  for(const key of keys){const rows=v[key];if(!Array.isArray(rows))throw new WorkSyncError(502,'SYNC_INCOMPLETE_SNAPSHOT');for(const row of rows)if(!object(row)||(key!=='deletions'&&row.user_id!==owner))throw new WorkSyncError(502,'SYNC_OWNER_MISMATCH');}
  for(const key of ['events','tasks']){const ids=new Set<string>();for(const row of v[key] as unknown[]){const parsed=workRow(row,owner);if(ids.has(parsed.id))throw new WorkSyncError(502,'SYNC_DUPLICATE_ID');ids.add(parsed.id);}}
+ for(const row of v.events as unknown[])parseBogunonRow(row,owner);
  for(const d of v.deletions as Record<string,unknown>[])if('user_id' in d||!['event','task'].includes(String(d.kind))||!bogunonUuid(d.item_id))throw new WorkSyncError(502,'SYNC_INVALID_RESPONSE');
  const snapshot=v as unknown as WorkSnapshot;
  const deleted=new Set(snapshot.deletions.map(d=>d.kind+':'+d.item_id));

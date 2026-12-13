@@ -33,7 +33,7 @@ try{
  browser=await chromium.launch();const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());const mobile=await context.newPage();
  await mobile.goto(transport.origin+'/qa/mobile');
  const mobileRequest=async(operation,token=a.access_token)=>mobile.evaluate(async({operation,token})=>{const result=await fetch('/api/desktop/work-items',{method:operation?'POST':'GET',headers:{Authorization:'Bearer '+token,...(operation?{'Content-Type':'application/json'}:{})},...(operation?{body:JSON.stringify(operation)}:{})});return {status:result.status,body:await result.json()};},{operation,token});
- const mobileTask={operationId:randomUUID(),kind:'task',action:'create',values:{title:'DESK17 mobile '+runId,status:'planned',area:'healthWork',priority:'normal',category:'보고',scheduled_date:'2026-12-13',due_date:null,memo:null}};
+ const mobileTask={operationId:randomUUID(),kind:'task',action:'create',values:{title:'DESK17 mobile '+runId,status:'planned',area:'healthWork',priority:'normal',category:'other',scheduled_date:'2026-12-13',due_date:null,memo:null}};
  let task=(await mobileRequest(mobileTask)).body;assert.ok(task.id&&task.sync_version===1);
  await desk.getByRole('button',{name:'온라인 업무 새로고침',exact:true}).click();
  await expect(desk.getByRole('list',{name:'온라인 업무 목록'})).toContainText(task.title);pass('mobile browser create -> DESK canonical read');

@@ -1,6 +1,6 @@
 import {it,expect,vi} from 'vitest';
 vi.mock('electron',()=>({ipcMain:{handle:vi.fn(),removeHandler:vi.fn()}}));
-import {WorkItemsHttp,parseWorkSyncConfig,allowedWorkItemsRequest} from '../main/work-items-http';
+import {WorkItemsHttp,parseWorkSyncConfig,workSyncRequested,allowedWorkItemsRequest} from '../main/work-items-http';
 import {WorkItemsService} from '../main/work-items-service';
 import {createWorkItemsHandlers} from '../main/work-items-ipc';
 import {createBogunonCalendarHandlers} from '../main/bogunon-calendar-ipc';
@@ -21,6 +21,7 @@ function fixture(handler:(init?:RequestInit)=>Response|Promise<Response>){
 it('defaults off and admits only configured preview path/method',()=>{
  for(const config of [null,{}, {enabled:false,origin},{enabled:true,origin:'http://localhost:3000'},{enabled:true,origin:'https://app.bogunon.com'},{enabled:true,origin:origin+'/x'}])expect(parseWorkSyncConfig(config)).toBeNull();
  expect(parseWorkSyncConfig({enabled:true,origin})).toEqual({enabled:true,origin});
+ expect(workSyncRequested(null)).toBe(false);expect(workSyncRequested({enabled:false})).toBe(false);expect(workSyncRequested({enabled:true,origin:'invalid'})).toBe(true);expect(workSyncRequested({})).toBe(true);
  expect(allowedWorkItemsRequest(origin+'/api/desktop/work-items','POST',origin)).toBe(true);
  for(const path of ['/rest/v1/tasks','/api/desktop/work-items?x=1','/api/desktop/work-items/'])expect(allowedWorkItemsRequest(origin+path,'POST',origin)).toBe(false);
 });
@@ -70,6 +71,13 @@ it('enabled calendar cannot fall back to direct writes without observed sync ver
  const f=fixture(()=>Response.json(row)),direct=vi.fn();
  const handlers=createBogunonCalendarHandlers(f.account,{origin:'https://synthetic.supabase.co',publishableKey:'synthetic'},direct,()=>{},f.service);
  expect(await handlers.write({} as never,{...identity,action:'delete',eventId:id,expectedUpdatedAt:'2026-12-13T00:00:00Z'})).toMatchObject({ok:false});expect(direct).not.toHaveBeenCalled();expect(f.fetcher).not.toHaveBeenCalled();
+});
+it('invalid or unavailable activation configuration never downgrades to legacy writes',async()=>{
+ const f=fixture(()=>Response.json(row)),direct=vi.fn();
+ const handlers=createBogunonCalendarHandlers(f.account,{origin:'https://synthetic.supabase.co',publishableKey:'synthetic'},direct,()=>{},null,true);
+ expect(await handlers.write({} as never,{...identity,action:'delete',eventId:id,expectedUpdatedAt:'2026-12-13T00:00:00Z'})).toMatchObject({ok:false,code:503});
+ expect(await handlers.list({} as never,{...identity,start:'2026-12-13',endExclusive:'2026-12-14'})).toMatchObject({ok:false,code:503});
+ expect(direct).not.toHaveBeenCalled();expect(f.fetcher).not.toHaveBeenCalled();
 });
 it('a late old-account response cannot repopulate the owner cache',async()=>{
  let finish!:(r:Response)=>void;const response=new Promise<Response>(resolve=>{finish=resolve;});const f=fixture(()=>response);
