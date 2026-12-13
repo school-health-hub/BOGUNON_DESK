@@ -1,0 +1,3 @@
+83d46371ac96ccaca2e92c49c612c6fd988b51bf	refs/heads/feature/sudari-skill-engine
+bc5e1bce5c5217b9b39de5bdcfbf491cb92c5ea4	refs/heads/fix/beta18-stabilization
+9a2654921c6a383b72addf2b55be6b31b1326534	refs/heads/integration/beta18-sudari-newsletter

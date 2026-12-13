@@ -1,0 +1,22 @@
+{
+  "electron-p0/main/main.mts": true,
+  "electron-p0/preload": true,
+  "electron-p0/main/ai-service.ts": true,
+  "electron-p0/main/ai-network.ts": true,
+  "electron-p0/main/ai-vault.ts": true,
+  "electron-p0/main/chatgpt-service.ts": true,
+  "electron-p0/main/local-tasks.ts": true,
+  "electron-p0/main/local-events.ts": true,
+  "electron-p0/renderer/local-tasks/LocalTaskComposer.tsx": true,
+  "electron-p0/renderer/official-document": true,
+  "src/official-document": true,
+  "src/workspace-data": true,
+  "config": true,
+  "package.json": true,
+  "package-lock.json": true,
+  "electron-p0/package.json": true,
+  "electron-p0/builder.json": true,
+  ".github": true,
+  "public": true,
+  "electron-p0/renderer/palette/sudari/assets": true
+}

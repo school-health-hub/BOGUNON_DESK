@@ -1,0 +1,20 @@
+{
+  "approvedBase": "83d46371ac96ccaca2e92c49c612c6fd988b51bf",
+  "productSource": "c2bcb351f6aadad6416e723cc23452af1212d6a2",
+  "productFiles": {
+    "docs/qa/sudari-ai-skills/DESIGN-CHECKPOINT.md": "f5180e2d8edf06b34ff16af58b19f21c7ba2e17b789b3f05422da266e425bc97",
+    "electron-p0/main/skills/engine.ts": "fac3e1f0633284f604f5b708dff00f62af0cc6277b3dcd328e442055195baa44",
+    "electron-p0/main/skills/registry.ts": "0114dbb4259e652155fc337f97cb7ed212dc7f6bbb6eea9c4b0caf65b2834625",
+    "electron-p0/renderer/palette/sudari/Sudari.tsx": "b2f7e74f16a956c5485917f524bc802da5b2f7a17cbfa72ce8bda5820ce0b5e0",
+    "electron-p0/renderer/skills/DocumentReview.tsx": "47de4de00a19071db1fb5ef8fc7733cc9c802ea045463b7d13f3faf16872f61c",
+    "electron-p0/renderer/skills/SkillPanel.tsx": "3a986962465135720aee96462a5583b0b400c1772bac79112a3ab132c538f34e",
+    "electron-p0/renderer/skills/skills.css": "a9448390339ca658d492c4e15d04582e62e932c78b8b6c24734a36c12e132cd4",
+    "electron-p0/skill-protocol.ts": "0404dbd2f3c2b7a3497e5a5d9519b9d004b62f91555b69b52986c0e37b506c8c",
+    "electron-p0/tests/skills-ai-boundary.test.ts": "bd5605df5f7b1e9880b0244e808fef8c66485ce5c0c31a8b5f081e95b67de1f6",
+    "electron-p0/tests/skills-document-review.test.tsx": "a3a527cee508d7589d7e7f4df33324f7ace28bd3fe0c6080eb6a14aacbc38e3f",
+    "electron-p0/tests/skills-engine.test.ts": "6150e570e0ff30998ffe2b2a2fa7b7bbe571157cff252184286c77f705bf32d6"
+  },
+  "productionPreloadSha256": "f4517a20d287ab85947a549ee59298792bd459061f53db70222ef605dce30a5a",
+  "hostPreloadSha256": "c52b3116a9919372b3a1a8968e54f40eaa65468b923d957aaff5c03e7f9fd7c4",
+  "hostComposition": "production preload + unchanged approved Sudari palette binding; no AI service or authentication bypass"
+}

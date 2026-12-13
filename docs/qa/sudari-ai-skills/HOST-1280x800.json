@@ -1,0 +1,37 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "errors": [],
+  "networkCalls": 0,
+  "externalProductProcessCalls": 0,
+  "sandbox": true,
+  "contextIsolation": true,
+  "nodeIntegration": false,
+  "history": [
+    {
+      "skillId": "sudari.task-draft",
+      "startedAt": "2026-12-13T07:45:14.790Z",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 376
+    },
+    {
+      "skillId": "sudari.task-draft",
+      "startedAt": "2026-12-13T07:45:14.790Z",
+      "status": "failed",
+      "code": "STORAGE_ERROR",
+      "durationMs": 220
+    },
+    {
+      "skillId": "sudari.document-review",
+      "startedAt": "2026-12-13T07:45:14.286Z",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 1
+    }
+  ],
+  "aiProviderResponses": "NOT RUN - AI skills HOLD",
+  "windowsProduct": "NOT RUN"
+}

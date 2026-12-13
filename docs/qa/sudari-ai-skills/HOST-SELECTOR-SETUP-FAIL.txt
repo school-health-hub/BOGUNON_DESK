@@ -1,0 +1,116 @@
+
+Running 3 tests using 1 worker
+
+(node:2458) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 scripts/qa/sudari-ai-skills/ai-skills.spec.mjs:7:52 › SKILL-05 safe subset actual Electron 900x680 (32.4s)
+(node:2585) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 scripts/qa/sudari-ai-skills/ai-skills.spec.mjs:7:52 › SKILL-05 safe subset actual Electron 1280x800 (32.4s)
+(node:2901) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 scripts/qa/sudari-ai-skills/ai-skills.spec.mjs:39:1 › SKILL-05 original security actual Electron production preload, sender gate, grant replay and zero prohibited calls (794ms)
+
+
+  1) scripts/qa/sudari-ai-skills/ai-skills.spec.mjs:7:52 › SKILL-05 safe subset actual Electron 900x680
+
+    TimeoutError: locator.click: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for locator('header nav').getByRole('button', { name: 'sudari', exact: true })
+        - locator resolved to <button>sudari</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <div class="rose-overlay">…</div> intercepts pointer events
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <div class="rose-overlay">…</div> intercepts pointer events
+        - retrying click action
+          - waiting 100ms
+        58 × waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="rose-overlay">…</div> intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+
+
+      28 |  await area.getByLabel('선택한 공문 텍스트').fill('자료를 제출하여 주시기 바랍니다.\n제출기한: 2026-02-30');await area.getByRole('button',{name:'로컬 핵심정리',exact:true}).click();await expect(area).toContainText('제출기한: 사용자 확인 필요');await shot('06-invalid-date');await area.getByRole('button',{name:'검토 취소'}).click();expect(await area.getByLabel('선택한 공문 텍스트').inputValue()).toContain('2026-02-30');
+      29 |  await page.getByRole('button',{name:'수다리 업무 도움 닫기'}).click();await page.getByRole('button',{name:'검토 닫기',exact:true}).click();await expect(page.getByRole('region',{name:'공문 로컬 검토',exact:true})).toHaveCount(0);await page.locator('header nav').getByRole('button',{name:'tasks',exact:true}).click();await expect(page.getByRole('checkbox',{name:'합성 양식을 제출하여 주시기 바랍니다. 완료 상태',exact:true})).toBeVisible();await shot('05b-existing-task-list');
+    > 30 |  await page.locator('header nav').getByRole('button',{name:'sudari',exact:true}).click();await page.getByRole('button',{name:'수다리 메뉴',exact:true}).click();await shot('07-sudari-menu');await page.getByRole('button',{name:'공문 요약 · 지원 대기',exact:true}).click();await expect(page.getByRole('heading',{name:'공문 요약',exact:true})).toBeVisible();await shot('08-ai-hold');
+         |                                                                                  ^
+      31 |  const end=await snapshot(app);expect(errors).toEqual([]);expect(end.control.network).toBe(0);expect(end.control.process).toBe(0);expect(end.historyFile).not.toMatch(/합성 양식|2026-02-30|evil|shell|title|token/);expect(end.sandbox).toBe(true);expect(end.contextIsolation).toBe(true);expect(end.nodeIntegration).toBe(false);
+      32 |  await writeFile(join(evidence,`HOST-${size}.json`),JSON.stringify({viewport:{width,height},errors,networkCalls:end.control.network,externalProductProcessCalls:end.control.process,sandbox:end.sandbox,contextIsolation:end.contextIsolation,nodeIntegration:end.nodeIntegration,history:end.skillState.history,aiProviderResponses:'NOT RUN - AI skills HOLD',windowsProduct:'NOT RUN'},null,2));
+      33 |  }finally{await app.close();}
+        at /workspace/BOGUNON_DESK/scripts/qa/sudari-ai-skills/ai-skills.spec.mjs:30:82
+
+    Error Context: artifacts/sudari-ai-skills/traces/ai-skills-SKILL-05-safe-subset-actual-Electron-900x680/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    artifacts/sudari-ai-skills/traces/ai-skills-SKILL-05-safe-subset-actual-Electron-900x680/trace.zip
+    Usage:
+
+        npx playwright show-trace artifacts/sudari-ai-skills/traces/ai-skills-SKILL-05-safe-subset-actual-Electron-900x680/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) scripts/qa/sudari-ai-skills/ai-skills.spec.mjs:7:52 › SKILL-05 safe subset actual Electron 1280x800
+
+    TimeoutError: locator.click: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for locator('header nav').getByRole('button', { name: 'sudari', exact: true })
+        - locator resolved to <button>sudari</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <div class="rose-overlay">…</div> intercepts pointer events
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <div class="rose-overlay">…</div> intercepts pointer events
+        - retrying click action
+          - waiting 100ms
+        58 × waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="rose-overlay">…</div> intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+
+
+      28 |  await area.getByLabel('선택한 공문 텍스트').fill('자료를 제출하여 주시기 바랍니다.\n제출기한: 2026-02-30');await area.getByRole('button',{name:'로컬 핵심정리',exact:true}).click();await expect(area).toContainText('제출기한: 사용자 확인 필요');await shot('06-invalid-date');await area.getByRole('button',{name:'검토 취소'}).click();expect(await area.getByLabel('선택한 공문 텍스트').inputValue()).toContain('2026-02-30');
+      29 |  await page.getByRole('button',{name:'수다리 업무 도움 닫기'}).click();await page.getByRole('button',{name:'검토 닫기',exact:true}).click();await expect(page.getByRole('region',{name:'공문 로컬 검토',exact:true})).toHaveCount(0);await page.locator('header nav').getByRole('button',{name:'tasks',exact:true}).click();await expect(page.getByRole('checkbox',{name:'합성 양식을 제출하여 주시기 바랍니다. 완료 상태',exact:true})).toBeVisible();await shot('05b-existing-task-list');await page.getByRole('button',{name:'할 일 관리 닫기',exact:true}).click();
+    > 30 |  await page.locator('header nav').getByRole('button',{name:'sudari',exact:true}).click();await page.getByRole('button',{name:'수다리 메뉴',exact:true}).click();await shot('07-sudari-menu');await page.getByRole('button',{name:'공문 요약 · 지원 대기',exact:true}).click();await expect(page.getByRole('heading',{name:'공문 요약',exact:true})).toBeVisible();await shot('08-ai-hold');
+         |                                                                                  ^
+      31 |  const end=await snapshot(app);expect(errors).toEqual([]);expect(end.control.network).toBe(0);expect(end.control.process).toBe(0);expect(end.historyFile).not.toMatch(/합성 양식|2026-02-30|evil|shell|title|token/);expect(end.sandbox).toBe(true);expect(end.contextIsolation).toBe(true);expect(end.nodeIntegration).toBe(false);
+      32 |  await writeFile(join(evidence,`HOST-${size}.json`),JSON.stringify({viewport:{width,height},errors,networkCalls:end.control.network,externalProductProcessCalls:end.control.process,sandbox:end.sandbox,contextIsolation:end.contextIsolation,nodeIntegration:end.nodeIntegration,history:end.skillState.history,aiProviderResponses:'NOT RUN - AI skills HOLD',windowsProduct:'NOT RUN'},null,2));
+      33 |  }finally{await app.close();}
+        at /workspace/BOGUNON_DESK/scripts/qa/sudari-ai-skills/ai-skills.spec.mjs:30:82
+
+    Error Context: artifacts/sudari-ai-skills/traces/ai-skills-SKILL-05-safe-subset-actual-Electron-1280x800/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    artifacts/sudari-ai-skills/traces/ai-skills-SKILL-05-safe-subset-actual-Electron-1280x800/trace.zip
+    Usage:
+
+        npx playwright show-trace artifacts/sudari-ai-skills/traces/ai-skills-SKILL-05-safe-subset-actual-Electron-1280x800/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    scripts/qa/sudari-ai-skills/ai-skills.spec.mjs:7:52 › SKILL-05 safe subset actual Electron 900x680
+    scripts/qa/sudari-ai-skills/ai-skills.spec.mjs:7:52 › SKILL-05 safe subset actual Electron 1280x800
+  1 passed (1.1m)

@@ -1,0 +1,6 @@
+{
+  "version": "45.2.1",
+  "sha256": "616efc1ae4784af1a4f3f0e8774e73e7030e7bd1708da9d09bcf543dfa499beb",
+  "source": "official GitHub Electron release",
+  "purpose": "development QA Host only"
+}

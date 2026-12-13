@@ -1,0 +1,37 @@
+{
+  "verdict": "PARTIAL IMPLEMENTATION / AI HOLD; no integration or release",
+  "productSource": "c2bcb351f6aadad6416e723cc23452af1212d6a2",
+  "types": {
+    "main": "PASS",
+    "renderer": "PASS",
+    "tests": "PASS"
+  },
+  "coreTests": {
+    "passed": 24,
+    "total": 24
+  },
+  "expandedRegression": {
+    "passed": 70,
+    "total": 72,
+    "failed": 2,
+    "baselineReproduced": true
+  },
+  "electronHost": {
+    "passed": 3,
+    "total": 3,
+    "viewports": [
+      "900x680",
+      "1280x800"
+    ],
+    "productionPreload": true,
+    "actualSkillAndTaskIpc": true,
+    "sandbox": true,
+    "actualNativeConsent": "NOT RUN - Host injection",
+    "fullProductionMain": "NOT RUN"
+  },
+  "aiProviderSyntheticResponses": "NOT RUN - AI HOLD",
+  "actualAiApiCalls": 0,
+  "externalProductProcessCalls": 0,
+  "windowsProduct": "NOT RUN",
+  "realCredentialsQualityCost": "NOT RUN"
+}

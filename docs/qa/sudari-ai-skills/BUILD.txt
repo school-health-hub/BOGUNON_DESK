@@ -1,0 +1,32 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "../../../electron-p0/vite.config" without a file extension (scripts/qa/sudari-ai-skills/vite.config.ts:1:21). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 2286 modules transformed.
+rendering chunks...
+computing gzip size...
+artifacts/sudari-ai-skills/renderer/index.html                                             0.30 kB │ gzip:   0.25 kB
+artifacts/sudari-ai-skills/renderer/assets/bogunon-desk-symbol-BUq5_LH7.png               77.43 kB
+artifacts/sudari-ai-skills/renderer/assets/bogunon-desk-wordmark-JGvdNNGC.png            577.30 kB
+artifacts/sudari-ai-skills/renderer/assets/pretendard-latin-400-normal-BhrLQoBv.woff2    765.89 kB
+artifacts/sudari-ai-skills/renderer/assets/pretendard-latin-500-normal-Dw2vNklR.woff2    778.43 kB
+artifacts/sudari-ai-skills/renderer/assets/pretendard-latin-600-normal-ClEDdoZU.woff2    785.85 kB
+artifacts/sudari-ai-skills/renderer/assets/pretendard-latin-700-normal-BYNivUXw.woff2    791.15 kB
+artifacts/sudari-ai-skills/renderer/assets/focus-B1GRJe3D.png                            844.80 kB
+artifacts/sudari-ai-skills/renderer/assets/update-n5du76oH.png                           857.54 kB
+artifacts/sudari-ai-skills/renderer/assets/urgent-BUgulzBW.png                           861.14 kB
+artifacts/sudari-ai-skills/renderer/assets/greeting-C0piQWpW.png                         866.66 kB
+artifacts/sudari-ai-skills/renderer/assets/goodbye-3ElEPJXy.png                          878.85 kB
+artifacts/sudari-ai-skills/renderer/assets/reminder-DKeeEguH.png                         882.34 kB
+artifacts/sudari-ai-skills/renderer/assets/success-C5my0xUx.png                          917.15 kB
+artifacts/sudari-ai-skills/renderer/assets/all-done-D61S947C.png                         957.20 kB
+artifacts/sudari-ai-skills/renderer/assets/pretendard-latin-400-normal-D5CgADJ9.woff   1,115.06 kB
+artifacts/sudari-ai-skills/renderer/assets/pretendard-latin-500-normal-Cs2k_Pp2.woff   1,123.69 kB
+artifacts/sudari-ai-skills/renderer/assets/pretendard-latin-600-normal-SXfe8JY8.woff   1,126.26 kB
+artifacts/sudari-ai-skills/renderer/assets/pretendard-latin-700-normal-DD7wHHNl.woff   1,129.62 kB
+artifacts/sudari-ai-skills/renderer/assets/idle-B0jlbRMN.png                           1,265.17 kB
+artifacts/sudari-ai-skills/renderer/assets/index-Ba80ztZv.css                            245.10 kB │ gzip:  35.60 kB
+artifacts/sudari-ai-skills/renderer/assets/index-J4vcwcE6.js                             325.57 kB │ gzip: 103.02 kB
+
+✓ built in 239ms

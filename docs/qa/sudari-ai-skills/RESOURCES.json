@@ -1,0 +1,17 @@
+{
+  "disk": {
+    "total": 33770192896,
+    "used": 1850269696,
+    "free": 30185160704
+  },
+  "memory": {
+    "MemTotal": "18440076 kB",
+    "MemAvailable": "16869300 kB",
+    "SwapTotal": "0 kB"
+  },
+  "toolsPath": "/workspace/scratch/sudari-skill05-tools",
+  "qaOutput": "artifacts/sudari-ai-skills",
+  "evidencePath": "docs/qa/sudari-ai-skills",
+  "cacheOrSourceDeletion": false,
+  "dependencyPreparation": "npm ci failed SheetJS HTTP403; isolated validation dependencies used; incomplete npm dependency directory preserved"
+}
