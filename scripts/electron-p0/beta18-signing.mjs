@@ -38,6 +38,7 @@ async function main(){
   }else{
     if(!backupPath||!/^[a-f0-9]{64}$/.test(expected??''))throw Error('An encrypted backup and a pinned fingerprint are required.');
     backup=JSON.parse(await readFile(backupPath,'utf8'));pem=verifyBackup(backup,password,expected);
+    await writeFile(join(root,'ed25519-recovery.enc.json'),await readFile(backupPath),{flag:'wx',mode:0o600});
   }
   if(mode==='recover-sign'){
     if(!installerPath||!baseUrl||!notesPath||!/^[a-f0-9]{64}$/.test(approvedHash??''))throw Error('Approved installer hash and signing inputs required.');

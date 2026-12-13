@@ -30,7 +30,9 @@ on:
         type: string
         description: Approved packaging source SHA
 env:
-  KEY_OPERATION: ${{ inputs.operation || (contains(github.event.head_commit.message, '[beta18-provision-key]') && 'provision' || 'check') }}
+  KEY_OPERATION: ${{ inputs.operation || (contains(github.event.head_commit.message, '[beta18-provision-key]') && 'provision' || (contains(github.event.head_commit.message, '[beta18-recover-key]') && 'recover-probe' || 'check')) }}
+  KEY_BACKUP_RUN: ${{ inputs.backup_run_id || '49064676122' }}
+  KEY_FINGERPRINT: ${{ inputs.fingerprint || '5a668acacf646ea5b238a69b2aff896374a3f14a1f9f2a0ddd338e585ba43bdf' }}
 permissions:
   contents: read
   actions: read
@@ -74,7 +76,7 @@ jobs:
           JS
   key:
     needs: verify
-    if: github.run_attempt == 1 && ((github.event_name == 'workflow_dispatch' && inputs.operation != 'check') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[beta18-provision-key]')))
+    if: github.run_attempt == 1 && ((github.event_name == 'workflow_dispatch' && inputs.operation != 'check') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[beta18-provision-key]') || contains(github.event.head_commit.message, '[beta18-recover-key]'))))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: beta18-update-signing
@@ -96,8 +98,8 @@ jobs:
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.backup_run_id }}
-          name: beta18-signing-recovery-${{ inputs.backup_run_id }}
+          run-id: ${{ env.KEY_BACKUP_RUN }}
+          name: beta18-signing-recovery-${{ env.KEY_BACKUP_RUN }}
           path: ${{ runner.temp }}/beta18-recovery-input
       - name: Validate approved packaging provenance
         if: env.KEY_OPERATION == 'recover-sign'
@@ -125,10 +127,35 @@ jobs:
         env:
           BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE: ${{ secrets.BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE }}
           OPERATION: ${{ env.KEY_OPERATION }}
-          FINGERPRINT: ${{ inputs.fingerprint }}
+          FINGERPRINT: ${{ env.KEY_FINGERPRINT }}
           APPROVED_HASH: ${{ inputs.installer_sha256 }}
         run: |
           node scripts/electron-p0/beta18-signing.mjs "$OPERATION" "$RUNNER_TEMP/beta18-key-output" "$RUNNER_TEMP/beta18-recovery-input/ed25519-recovery.enc.json" "$FINGERPRINT" "$RUNNER_TEMP/beta18-signing-input/BOGUNON-DESK-Setup-2.0.0-beta.18-x64.exe" "https://github.com/school-health-hub/BOGUNON_DESK/releases/download/v2.0.0-beta.18/" "$RUNNER_TEMP/beta18-signing-input/release-notes.txt" "$APPROVED_HASH"
+      - name: Verify restored identity with the actual product validator
+        if: env.KEY_OPERATION == 'recover-probe'
+        env:
+          EXPECTED_FINGERPRINT: ${{ env.KEY_FINGERPRINT }}
+        run: |
+          node --experimental-strip-types --input-type=module <<'JS'
+          import {readFile,writeFile} from 'node:fs/promises';
+          import {join} from 'node:path';
+          import {createHash,createPublicKey} from 'node:crypto';
+          import assert from 'node:assert/strict';
+          import {verifyUpdateManifest} from './electron-p0/main/update-contract.ts';
+          const root=join(process.env.RUNNER_TEMP,'beta18-key-output');
+          const publicKeyPem=await readFile(join(root,'public-key.pem'),'utf8');
+          const fingerprint=createHash('sha256').update(createPublicKey(publicKeyPem).export({type:'spki',format:'der'})).digest('hex');
+          assert.equal(fingerprint,process.env.EXPECTED_FINGERPRINT);
+          const config=JSON.parse(await readFile('config/production-electron-update.json','utf8'));
+          const manifest=JSON.parse(await readFile(join(root,'probe-manifest.json'),'utf8'));
+          const feed={...config,publicKeyPem};delete feed.nextPublicKeyPem;
+          assert.equal(verifyUpdateManifest(manifest,feed,'2.0.0-beta.18').version,'2.0.0-beta.19');
+          assert.throws(()=>verifyUpdateManifest({...manifest,notes:'tampered'},feed,'2.0.0-beta.18'));
+          const encrypted=await readFile(join(root,'ed25519-recovery.enc.json'));
+          const proof={schema:1,source:process.env.GITHUB_SHA,recoveryRun:process.env.GITHUB_RUN_ID,provisionRun:process.env.KEY_BACKUP_RUN,fingerprint,publicKeyPem,encryptedBackupSha256:createHash('sha256').update(encrypted).digest('hex'),recovery:true,productValidator:true,tamperRejected:true,syntheticInstaller:true,release:false};
+          await writeFile(join(root,'verification.json'),JSON.stringify(proof,null,2)+'\n',{flag:'wx'});
+          console.log('PUBLIC_SIGNING_PROOF:'+JSON.stringify(proof));
+          JS
       - name: Preserve encrypted backup and public verification material only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -139,6 +166,7 @@ jobs:
             ${{ runner.temp }}/beta18-key-output/key-metadata.json
             ${{ runner.temp }}/beta18-key-output/probe-manifest.json
             ${{ runner.temp }}/beta18-key-output/bogunon-update.json
+            ${{ runner.temp }}/beta18-key-output/verification.json
           if-no-files-found: error
           retention-days: 90
       - name: Remove job-owned temporary encrypted outputs
