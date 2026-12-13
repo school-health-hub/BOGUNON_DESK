@@ -1,0 +1,213 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/worktrees/sudari-ai-operation-bridge/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "scripts/qa/sudari-06a/playwright.config.mjs"
+    ],
+    "configFile": "/workspace/worktrees/sudari-ai-operation-bridge/scripts/qa/sudari-06a/playwright.config.mjs",
+    "rootDir": "/workspace/worktrees/sudari-ai-operation-bridge/scripts/qa/sudari-06a",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/worktrees/sudari-ai-operation-bridge/artifacts/sudari-06a/traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/worktrees/sudari-ai-operation-bridge/scripts/qa/sudari-06a",
+        "testIgnore": [],
+        "testMatch": [
+          "bridge.spec.mjs"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/worktrees/sudari-ai-operation-bridge/artifacts/sudari-06a/traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/worktrees/sudari-ai-operation-bridge/scripts/qa/sudari-06a",
+        "snapshotDir": "/workspace/worktrees/sudari-ai-operation-bridge/scripts/qa/sudari-06a",
+        "testIgnore": [],
+        "testMatch": "bridge.spec.mjs",
+        "timeout": 90000,
+        "use": {
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/workspace/worktrees/sudari-ai-operation-bridge/docs/qa/sudari-skill-06a/ELECTRON-RESULTS.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "bridge.spec.mjs",
+      "file": "bridge.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "actual Sudari operation bridge 900x680",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7401,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T14:18:52.628Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "29375b3a03af3ee90b72-caa0f43b47de33b53b8e",
+          "file": "bridge.spec.mjs",
+          "line": 10,
+          "column": 51
+        },
+        {
+          "title": "actual Sudari operation bridge 1280x800",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7568,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T14:19:00.056Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "29375b3a03af3ee90b72-eb6bcdaab6436c531fd9",
+          "file": "bridge.spec.mjs",
+          "line": 10,
+          "column": 51
+        },
+        {
+          "title": "real context boundaries, cancellation and bounded expiry",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3590,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T14:19:07.635Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "29375b3a03af3ee90b72-233a88e3e5e4bcfc2ebc",
+          "file": "bridge.spec.mjs",
+          "line": 44,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-13T14:18:52.210Z",
+    "duration": 19047.907,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

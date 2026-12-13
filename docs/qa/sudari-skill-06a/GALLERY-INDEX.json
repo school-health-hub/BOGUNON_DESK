@@ -1,0 +1,310 @@
+[
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-01-menu.png",
+    "label": "기존 수다리와 실제 업무 메뉴",
+    "width": 1280,
+    "height": 800,
+    "sha256": "dd38b2bbaeaab09f0227445c9f9e655c43a3d815915358027bc3c87ce24fb237"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-02-isolated-direct-input.png",
+    "label": "독립 작성창 · 사용자 직접 입력",
+    "width": 720,
+    "height": 612,
+    "sha256": "7a7211fe1cfbbadd00146bba93643a6fee33db4583a99d5bacc16bba28a2f0a3"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-03-low-response.png",
+    "label": "일반 작성 결과 · 합성 Provider",
+    "width": 720,
+    "height": 612,
+    "sha256": "17ac1f80090bdb9f5094fb948f93a68c7bdaee652e91e2cf1d5fecbe6711d617"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-04-result-review.png",
+    "label": "수다리 검토·편집 영역",
+    "width": 1280,
+    "height": 800,
+    "sha256": "548dc44a4928e8092284c4cf43d14339ff4820469cbbf9b8ed51e3cf6960e404"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-05-unsaved-review-protection.png",
+    "label": "미저장 검토 문안 보호",
+    "width": 1280,
+    "height": 800,
+    "sha256": "e0e0361b3c073dfe85f1c03ce64e7d0812f3e62f2f997192da5c7838ff04d2a4"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-06-draft.png",
+    "label": "일반 기안문 초안",
+    "width": 720,
+    "height": 612,
+    "sha256": "01ef9145fcdb6e3ee33e2f2b504663a1dcb8415061074708414176da82c803d5"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-07-family-letter.png",
+    "label": "일반 가정통신문 문안",
+    "width": 720,
+    "height": 612,
+    "sha256": "96d5e9f36671a9d584843534ad90b27d6771100076dd5c28d0f92caf7c7548e9"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-07b-notice.png",
+    "label": "일반 안내문 문안",
+    "width": 720,
+    "height": 612,
+    "sha256": "0602f94379e4d5d940b694d688110b3e09a675f65a5a11885d14d8f215083bce"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-08-bounded-unsupported.png",
+    "label": "지원 범위 밖의 공문 차단",
+    "width": 1280,
+    "height": 800,
+    "sha256": "321571f5322bcfa40693b16949d13c38724af1301e6d0f49c65046c04c2a1dd3"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-09-bounded-candidate.png",
+    "label": "기존 전송 후보 검토",
+    "width": 1280,
+    "height": 800,
+    "sha256": "f7aeb5a8be48e29d8b40f23c8c8bc0a334a326b5666687bf970805a108bb9fc0"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-10-main-transmission-review.png",
+    "label": "실제 Main 전송 승인",
+    "width": 460,
+    "height": 340,
+    "sha256": "33ea9a9249a829bf7e95fc5e5559eab1ff6f86b2a5e21f6d5ca78918eb2c8c01"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-11-bounded-response.png",
+    "label": "검증 범위 내 공문 요약 결과",
+    "width": 1280,
+    "height": 800,
+    "sha256": "63901097df4924125b0a8aa67ecbc970f526158574fc4528db8b16f5e65cc0f5"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-12-writer-unsaved-protection.png",
+    "label": "작성창 닫기 취소 후 입력 유지",
+    "width": 720,
+    "height": 612,
+    "sha256": "8c43e388197e1016d31a1001aabf050ea6db9751e9088b7f50b90e9bc8e78d11"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-12a-sudari-close-protection.png",
+    "label": "수다리 닫기 · 미저장 작성창 보호",
+    "width": 460,
+    "height": 340,
+    "sha256": "9965db0919e815e18ed725a96e7fe60e898379fe4f17d15a4a817ca0cc724080"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-13-safe-error.png",
+    "label": "안전한 오류 안내·입력 유지",
+    "width": 720,
+    "height": 612,
+    "sha256": "e814dbebc50692bc622ed9734d74f95c932a17052e2e1fa1ac547c2fcae29779"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-14-today-without-ai.png",
+    "label": "AI 계정 해제 후 오늘의 업무",
+    "width": 1280,
+    "height": 800,
+    "sha256": "b45b0807fcd6d28a7d4508f47df01ad1234f7b19124a8c216288c94195220f04"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-15-existing-task-draft.png",
+    "label": "기존 업무 등록창",
+    "width": 1280,
+    "height": 800,
+    "sha256": "44077b0bb278d290daf7a85593859e8d3ac765c54b58264aec9fa81772238637"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-15b-user-saved-task.png",
+    "label": "사용자가 기존 경로에서 직접 저장",
+    "width": 1280,
+    "height": 800,
+    "sha256": "3da293d2577912e87263acb5d78ec8ec6ecd019cff4250f5c2066be4290e72f5"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-15c-calendar-without-ai.png",
+    "label": "AI 계정 해제 후 일정 조회",
+    "width": 1280,
+    "height": 800,
+    "sha256": "8c64dc4afb6d9c9632036d2aed90e64865b40b73ad55b040bacc74c8aafadcee"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-16-local-without-ai.png",
+    "label": "AI 없는 로컬 공문 핵심정리",
+    "width": 1280,
+    "height": 800,
+    "sha256": "cc646edd40f58b409ed3b649bc2b7f20cbb45bc201215fe98dc093e0fc08c4c9"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-17-hold.png",
+    "label": "실행하지 않는 HOLD 기능",
+    "width": 1280,
+    "height": 800,
+    "sha256": "a49a9afc26c4271ae264ecfc02ff07812592d6be06c7ce4239b3097a811cf5ad"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-18-bounded-expired.png",
+    "label": "실제 Main 승인 만료",
+    "width": 1280,
+    "height": 800,
+    "sha256": "d24a2ac40d45933d0beef6fc8c2e2c8dc71b0a64f7ad4830d867f13f125ccc64"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/1280x800-19-registry-hold.png",
+    "label": "기존 환경설정·Registry·HOLD",
+    "width": 1280,
+    "height": 800,
+    "sha256": "0e61fa5ce3d5618d08a859c1f616df24792dc24dd2afc3fa2ea08d5197d917d4"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-01-menu.png",
+    "label": "기존 수다리와 실제 업무 메뉴",
+    "width": 900,
+    "height": 680,
+    "sha256": "95693c2ce4bbb218a7032741d7813efd7f4e64c3ce74cffbafaa4c738f62af5b"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-02-isolated-direct-input.png",
+    "label": "독립 작성창 · 사용자 직접 입력",
+    "width": 720,
+    "height": 612,
+    "sha256": "7a7211fe1cfbbadd00146bba93643a6fee33db4583a99d5bacc16bba28a2f0a3"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-03-low-response.png",
+    "label": "일반 작성 결과 · 합성 Provider",
+    "width": 720,
+    "height": 612,
+    "sha256": "17ac1f80090bdb9f5094fb948f93a68c7bdaee652e91e2cf1d5fecbe6711d617"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-04-result-review.png",
+    "label": "수다리 검토·편집 영역",
+    "width": 900,
+    "height": 680,
+    "sha256": "c06eb02ac447ec045b21f03c3e050684eb2e34ceee01795257ae9a790542ccb6"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-05-unsaved-review-protection.png",
+    "label": "미저장 검토 문안 보호",
+    "width": 900,
+    "height": 680,
+    "sha256": "bf319f3838234f3258f1f20fdab57bc5655a4b2b90641af00bddca0f9da07c60"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-06-draft.png",
+    "label": "일반 기안문 초안",
+    "width": 720,
+    "height": 612,
+    "sha256": "88726daa0d10942ba19414bba76c7ee7acf6e1b598cdba572fd7bf653471a301"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-07-family-letter.png",
+    "label": "일반 가정통신문 문안",
+    "width": 720,
+    "height": 612,
+    "sha256": "96d5e9f36671a9d584843534ad90b27d6771100076dd5c28d0f92caf7c7548e9"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-07b-notice.png",
+    "label": "일반 안내문 문안",
+    "width": 720,
+    "height": 612,
+    "sha256": "0602f94379e4d5d940b694d688110b3e09a675f65a5a11885d14d8f215083bce"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-08-bounded-unsupported.png",
+    "label": "지원 범위 밖의 공문 차단",
+    "width": 900,
+    "height": 680,
+    "sha256": "acbad64b1d09420793814f527a44526af74264858d354478d6d139d31e594f1a"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-09-bounded-candidate.png",
+    "label": "기존 전송 후보 검토",
+    "width": 900,
+    "height": 680,
+    "sha256": "90279539049a101f52cc4dee11b8b62ea816f79d132538bd5d23dcd14125817f"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-10-main-transmission-review.png",
+    "label": "실제 Main 전송 승인",
+    "width": 460,
+    "height": 340,
+    "sha256": "33ea9a9249a829bf7e95fc5e5559eab1ff6f86b2a5e21f6d5ca78918eb2c8c01"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-11-bounded-response.png",
+    "label": "검증 범위 내 공문 요약 결과",
+    "width": 900,
+    "height": 680,
+    "sha256": "70feaf3a00707256b97eeb016e261f5cda88a36a7c0e870fe26696711732c492"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-12-writer-unsaved-protection.png",
+    "label": "작성창 닫기 취소 후 입력 유지",
+    "width": 720,
+    "height": 612,
+    "sha256": "8c43e388197e1016d31a1001aabf050ea6db9751e9088b7f50b90e9bc8e78d11"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-12a-sudari-close-protection.png",
+    "label": "수다리 닫기 · 미저장 작성창 보호",
+    "width": 460,
+    "height": 340,
+    "sha256": "9965db0919e815e18ed725a96e7fe60e898379fe4f17d15a4a817ca0cc724080"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-13-safe-error.png",
+    "label": "안전한 오류 안내·입력 유지",
+    "width": 720,
+    "height": 612,
+    "sha256": "e814dbebc50692bc622ed9734d74f95c932a17052e2e1fa1ac547c2fcae29779"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-14-today-without-ai.png",
+    "label": "AI 계정 해제 후 오늘의 업무",
+    "width": 900,
+    "height": 680,
+    "sha256": "25301a659d6709c5602445c6a44c42fb60c814d205d22aaa0eada028d5ea9240"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-15-existing-task-draft.png",
+    "label": "기존 업무 등록창",
+    "width": 900,
+    "height": 680,
+    "sha256": "e2d5f8bb670a78f1b8eb76884bb858ddb660252836365b389f35423599d1b8f8"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-15b-user-saved-task.png",
+    "label": "사용자가 기존 경로에서 직접 저장",
+    "width": 900,
+    "height": 680,
+    "sha256": "c456956dc3005a40c2e52b4f784cd71e511afac8e0c43ddf6e4a1723bbd768f9"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-15c-calendar-without-ai.png",
+    "label": "AI 계정 해제 후 일정 조회",
+    "width": 900,
+    "height": 680,
+    "sha256": "5fa02078eb4a2a8825536e98102b599dc17b2d5791d210d1c8f996fc34826549"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-16-local-without-ai.png",
+    "label": "AI 없는 로컬 공문 핵심정리",
+    "width": 900,
+    "height": 680,
+    "sha256": "36e3e134b1321d8eeae90da6ae800234c1ec04cc9066147c8912cd9b9c1d3c4c"
+  },
+  {
+    "file": "docs/qa/sudari-skill-06a/900x680-17-hold.png",
+    "label": "실행하지 않는 HOLD 기능",
+    "width": 900,
+    "height": 680,
+    "sha256": "277e7d11ba617141bab90fceaba4ce82b9d1d7a480eea6aead917c48369c1486"
+  }
+]

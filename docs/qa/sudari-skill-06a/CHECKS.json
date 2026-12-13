@@ -1,0 +1,41 @@
+{
+  "productSource": "ddf224d16da02d3104ef24d02fa8a9fefe95bdc3",
+  "commands": [
+    {
+      "command": "tsc -p electron-p0/tsconfig.json --noEmit",
+      "status": "PASS",
+      "basis": "executed in this worktree; final file hashes retained in PROVENANCE"
+    },
+    {
+      "command": "tsc -p electron-p0/tsconfig.renderer.json --noEmit",
+      "status": "PASS",
+      "basis": "executed in this worktree; final file hashes retained in PROVENANCE"
+    },
+    {
+      "command": "tsc -p electron-p0/tsconfig.tests.json --noEmit",
+      "status": "PASS",
+      "basis": "executed in this worktree; final file hashes retained in PROVENANCE"
+    },
+    {
+      "command": "tsc -p scripts/qa/sudari-06a/tsconfig.json --noEmit",
+      "status": "PASS",
+      "basis": "executed in this worktree; final file hashes retained in PROVENANCE"
+    }
+  ],
+  "focused": {
+    "passed": 140,
+    "failed": 0
+  },
+  "regression": {
+    "passed": 70,
+    "failed": 2,
+    "bothReproducedOnApprovedBase": true
+  },
+  "Electron": {
+    "passed": 3,
+    "failed": 0,
+    "realAPI": 0,
+    "externalPrograms": 0
+  },
+  "noResultInheritanceFromPreviousProject": true
+}

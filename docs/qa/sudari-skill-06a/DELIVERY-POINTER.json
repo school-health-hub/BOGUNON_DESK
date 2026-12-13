@@ -1,0 +1,6 @@
+{
+  "productSource": "ddf224d16da02d3104ef24d02fa8a9fefe95bdc3",
+  "branch": "feature/sudari-ai-operation-bridge",
+  "finalReceipt": "/workspace/reports/SUDARI-SKILL-06A-DELIVERY.json",
+  "explanation": "Issued after normal push and remote requery to avoid self-referential report commit SHA; included in downloadable evidence ZIP"
+}

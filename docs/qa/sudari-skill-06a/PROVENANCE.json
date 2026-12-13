@@ -1,0 +1,76 @@
+{
+  "productSource": "ddf224d16da02d3104ef24d02fa8a9fefe95bdc3",
+  "base": "e3d191d03ae243faa79ea310e0bcb75d5f13d863",
+  "runtime": "current product Main factories bundled in development Host; full production Main entry NOT RUN",
+  "syntheticProvider": true,
+  "files": [
+    {
+      "path": "electron-p0/main/main.mts",
+      "sha256": "3eca4c040b342c9a78c7aaba05da7c8d76782f8c0595f7617557a03448446c94"
+    },
+    {
+      "path": "electron-p0/main/low-writer.ts",
+      "sha256": "be18fc9d11145c6964fcec7f8bef80d9863d59f165d87c534dc39c60086f0413"
+    },
+    {
+      "path": "electron-p0/main/skills/operation-bridge.ts",
+      "sha256": "d8bb1007fa34750de66557cf1d6f14687823d393c95f1e3dcdd77dac4d80d951"
+    },
+    {
+      "path": "electron-p0/main/skills/engine.ts",
+      "sha256": "e833a0894d4048696801989b0c81ae1ebb77f2bfc74815b43c0ee03fb23c96ba"
+    },
+    {
+      "path": "electron-p0/main/skills/registry.ts",
+      "sha256": "8b2760812656b1b9a03ae887affa15f54099d42d6dc23e8cfd77e59e92cba826"
+    },
+    {
+      "path": "electron-p0/preload/preload.cts",
+      "sha256": "6928aa63fc004c14bb6d59bc594c9993642e5bd5bf8fbb8923fd8fe74c1016c4"
+    },
+    {
+      "path": "electron-p0/preload/palette-preload.cts",
+      "sha256": "8d450603103cb2f748520ae81397e24b2aa523e1eac35bb9b172bde9c3c48188"
+    },
+    {
+      "path": "electron-p0/preload/low-writer-preload.cts",
+      "sha256": "7ff191211b9e3b5788f11a9681f94c7c0cc9d7b96e28450fa39dcbe5cf890c84"
+    },
+    {
+      "path": "electron-p0/renderer/palette/sudari/Sudari.tsx",
+      "sha256": "1516a9238293754d66c4213df7ef5e83194e9a6ff03056eb3df2f208709aa1a4"
+    },
+    {
+      "path": "electron-p0/renderer/skills/OperationReview.tsx",
+      "sha256": "ee5b28f224f28d0843ee4049195ae7ff922692c2b4b53201b452c124d27aa923"
+    },
+    {
+      "path": "electron-p0/renderer/skills/SkillPanel.tsx",
+      "sha256": "113e202bf31dd73c3ceb52e4f6765fb5fd13211ad90f538380d2830310a1ffc7"
+    },
+    {
+      "path": "electron-p0/renderer/official-document/SafeOfficialSummary.tsx",
+      "sha256": "7f68c1458e05796b13f1051df6ef9872aeefb6e3955a00a186a02c6143d3fd03"
+    },
+    {
+      "path": "scripts/qa/sudari-06a/main.ts",
+      "sha256": "76cd35edffb90c53aa04fdfc12d8fbf4ce21d0926b750001b3ec39a90e520603"
+    },
+    {
+      "path": "build/electron-p0-app/preload/palette-preload.cjs",
+      "sha256": "c13c9c5fbe306dff098b307da4cb187fb685dc0fdd05709c5b60b56e6e369d84"
+    },
+    {
+      "path": "build/electron-p0-app/preload/low-writer-preload.cjs",
+      "sha256": "8a54d938cc7299950bebda7f82e830462b28ac88eddb38d07ce6449d97cb8cc2"
+    },
+    {
+      "path": "artifacts/sudari-06a/main.mjs",
+      "sha256": "30bb33067470685d64ad61e6d87add83549987221bb4bfb9769159c8d5a7c105"
+    },
+    {
+      "path": "artifacts/sudari-06a/renderer/assets/index-DdbKZI6r.js",
+      "sha256": "abf8f5507418923dded265933f5ebeba49b516587530cdaf6a64f75894f94d82"
+    }
+  ]
+}

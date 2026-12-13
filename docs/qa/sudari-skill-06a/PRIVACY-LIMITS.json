@@ -1,0 +1,25 @@
+{
+  "source": "8e1786cac38f95d9175eba0a96bf29885d87d781",
+  "detectorUnchanged": true,
+  "syntheticOnly": true,
+  "externalRequests": 0,
+  "completeAnonymization": false,
+  "rows": [
+    {
+      "id": "unlabelled-synthetic-medication",
+      "input": "가상인물_라온은 최근 복약을 시작했다.",
+      "expectedAllowed": false,
+      "actualAllowed": true,
+      "status": "MISS"
+    },
+    {
+      "id": "ordinary-symbols",
+      "input": "교실 교육자료에서 $(기호)의 의미를 설명해 주세요.",
+      "expectedAllowed": true,
+      "actualAllowed": false,
+      "status": "FALSE_POSITIVE"
+    }
+  ],
+  "finalProductSource": "ddf224d16da02d3104ef24d02fa8a9fefe95bdc3",
+  "inspectedFunctionUnchangedThroughFinalShutdownMetadataFix": true
+}

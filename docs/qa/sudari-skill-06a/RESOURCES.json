@@ -1,0 +1,19 @@
+{
+  "environment": "Cloud Linux",
+  "repository": "/workspace/BOGUNON_DESK",
+  "worktree": "/workspace/worktrees/sudari-ai-operation-bridge",
+  "base": "e3d191d03ae243faa79ea310e0bcb75d5f13d863",
+  "oldCheckoutHead": "9a5027530c191efee0bbee1afb56de3a08e6202d",
+  "diskFreeBytes": 29802004480,
+  "availableRAM": "MemAvailable:   17346504 kB",
+  "compilerOutput": "build/electron-p0-app",
+  "qaOutput": "artifacts/sudari-06a",
+  "qaProfileRoot": "/workspace/scratch/sudari-06a-qa",
+  "qaTemp": "each isolated profile/temp",
+  "nodeTemporary": "/tmp (Cloud overlay)",
+  "dependencies": "existing /workspace/skill-tools/node_modules symlink; no installation",
+  "guiRAMThresholdGiB": 4,
+  "Windows": "NOT RUN / F: N/A",
+  "cachesDeleted": 0,
+  "sourceOrEvidenceDeleted": 0
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "path": "electron-p0/main/ai-safety/authority.ts",
+    "unchangedFromApprovedBase": true,
+    "sha256": "0ccf0f8d2e4773d2b9efc3c75b6f5d530c695f0922908d7e376c9936c91c0289"
+  },
+  {
+    "path": "electron-p0/main/ai-safety/operations.ts",
+    "unchangedFromApprovedBase": true,
+    "sha256": "43b91ab9cbae7f0b43c7041b9f3982e173b6bcec307a294fb9b4ebd9723c4a2a"
+  },
+  {
+    "path": "electron-p0/main/ai-service.ts",
+    "unchangedFromApprovedBase": true,
+    "sha256": "e4e229c6e2cb91ae891a94a284c5ebab5e8f01235089aa2118ab77ea62004073"
+  },
+  {
+    "path": "electron-p0/main/ai-network.ts",
+    "unchangedFromApprovedBase": true,
+    "sha256": "a50e4e9f9a81946d0495bd4c22cd7e1f5f8434e5d9e46232fce6034a8653e4c0"
+  },
+  {
+    "path": "electron-p0/main/ai-vault.ts",
+    "unchangedFromApprovedBase": true,
+    "sha256": "f60cc60dcbf23dd788f8e30cfaa8cf157ba2ac735d6788046b88068a22b0d07d"
+  },
+  {
+    "path": "electron-p0/main/local-tasks.ts",
+    "unchangedFromApprovedBase": true,
+    "sha256": "eadc24ab024cc2ba00e21a26112b955f428669e63007ddbfd08f1f3c37f418d3"
+  },
+  {
+    "path": "electron-p0/main/local-events.ts",
+    "unchangedFromApprovedBase": true,
+    "sha256": "04b945c6a83547983d0431db7d9fa20952e4f3c267835eee4959f849da7be16a"
+  },
+  {
+    "path": "electron-p0/renderer/palette/sudari/sudari.css",
+    "unchangedFromApprovedBase": true,
+    "sha256": "98093c76cbc1356b3f615f9f92343810781d473d01622f62d1bba6d7b1a08d3f"
+  },
+  {
+    "path": "electron-p0/renderer/palette/sudari/placement.ts",
+    "unchangedFromApprovedBase": true,
+    "sha256": "b380e4d6833ba00a78a88e28e8fb2b1c07214cc2059722f0423c6db7d394633f"
+  },
+  {
+    "path": "electron-p0/renderer/palette/sudari/rules.ts",
+    "unchangedFromApprovedBase": true,
+    "sha256": "f036b0dac2dc0809366942a7aab6f2a652ccea6c608b10bcc721a3c3f99fe89e"
+  },
+  {
+    "path": "src/components/workspace/UpdateWorkGuard.ts",
+    "unchangedFromApprovedBase": true,
+    "sha256": "ac09bc1d3c0d952fe74fa74e49f1393fdeb7a179228f96f62f3b3e7d86e5339b"
+  },
+  {
+    "path": "electron-p0/renderer/palette/sudari/assets/all-done.png",
+    "unchangedFromApprovedBase": true,
+    "sha256": "894af1e336f8c2d3998e6bdc48aeb16e2aa884308be9f5ba9b98754482ee14ea"
+  },
+  {
+    "path": "electron-p0/renderer/palette/sudari/assets/greeting.png",
+    "unchangedFromApprovedBase": true,
+    "sha256": "061a8b85d92cd9c33fae263ecd627148fd63a2411c7bd51cdb8617f982661124"
+  },
+  {
+    "path": "electron-p0/renderer/palette/sudari/assets/idle.png",
+    "unchangedFromApprovedBase": true,
+    "sha256": "8ce6e26f93e159946c6b18a49e5c4579d342731b950bcc9cd04323c1973f3c19"
+  },
+  {
+    "path": "electron-p0/renderer/palette/sudari/assets/goodbye.png",
+    "unchangedFromApprovedBase": true,
+    "sha256": "29d27e5d978dc74121cb155fb90b8bdcf3d0ac0a1c2a07c10a4961a2b0c388f6"
+  },
+  {
+    "path": "electron-p0/renderer/palette/sudari/assets/success.png",
+    "unchangedFromApprovedBase": true,
+    "sha256": "b29bc5199dad523dbb540843ed630278ab6bdc826cd019c5f74d03f88b9f5fc4"
+  },
+  {
+    "path": "electron-p0/renderer/palette/sudari/assets/reminder.png",
+    "unchangedFromApprovedBase": true,
+    "sha256": "8eb06de64e6d2f198dad9ff7dcce8a42d8a6c655400cf666d1292ed5fa179d68"
+  },
+  {
+    "path": "electron-p0/renderer/palette/sudari/assets/urgent.png",
+    "unchangedFromApprovedBase": true,
+    "sha256": "4a4afc1fb5416e206f84b3d6d561aa7d1598596626aed267d1013273d4c88e1b"
+  },
+  {
+    "path": "electron-p0/renderer/palette/sudari/assets/update.png",
+    "unchangedFromApprovedBase": true,
+    "sha256": "2034792211fbcea74d7adf1609801e4af072f0382a6c8b0c1aff29964031e87b"
+  },
+  {
+    "path": "electron-p0/renderer/palette/sudari/assets/focus.png",
+    "unchangedFromApprovedBase": true,
+    "sha256": "a8a422ed34e12233435f600c09acede31140fdcf0c17f355bb2197a07e4b9815"
+  }
+]

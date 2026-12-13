@@ -1,0 +1,69 @@
+{
+  "snapshot": "before target branch push; final delivery rechecks again",
+  "oldCheckout": "feature/common-ai-safety / 9a5027530c191efee0bbee1afb56de3a08e6202d / clean",
+  "refs": [
+    {
+      "name": "feature/common-ai-safety",
+      "before": "9a5027530c191efee0bbee1afb56de3a08e6202d",
+      "after": "9a5027530c191efee0bbee1afb56de3a08e6202d",
+      "unchanged": true
+    },
+    {
+      "name": "feature/common-ai-safety-bounded-proof",
+      "before": "5e2ed1f933db0a0de2e34a524f3baf94a99341c3",
+      "after": "5e2ed1f933db0a0de2e34a524f3baf94a99341c3",
+      "unchanged": true
+    },
+    {
+      "name": "feature/common-ai-safety-integration",
+      "before": "a76ebcd112ca6b81128f8052d4cecffddf343e01",
+      "after": "a76ebcd112ca6b81128f8052d4cecffddf343e01",
+      "unchanged": true
+    },
+    {
+      "name": "feature/common-ai-safety-function-recovery",
+      "before": "e3d191d03ae243faa79ea310e0bcb75d5f13d863",
+      "after": "e3d191d03ae243faa79ea310e0bcb75d5f13d863",
+      "unchanged": true
+    },
+    {
+      "name": "feature/sudari-ai-skills",
+      "before": "f0a084b3590e771e0e7f53a9a71c0c15a2629cb5",
+      "after": "f0a084b3590e771e0e7f53a9a71c0c15a2629cb5",
+      "unchanged": true
+    },
+    {
+      "name": "feature/sudari-skill-engine",
+      "before": "83d46371ac96ccaca2e92c49c612c6fd988b51bf",
+      "after": "83d46371ac96ccaca2e92c49c612c6fd988b51bf",
+      "unchanged": true
+    },
+    {
+      "name": "fix/beta18-stabilization",
+      "before": "b5f69e8c41e3396204b9f104aa5e168a382a141d",
+      "after": "b5f69e8c41e3396204b9f104aa5e168a382a141d",
+      "unchanged": true
+    },
+    {
+      "name": "integration/beta18-sudari-newsletter",
+      "before": "9a2654921c6a383b72addf2b55be6b31b1326534",
+      "after": "9a2654921c6a383b72addf2b55be6b31b1326534",
+      "unchanged": true
+    },
+    {
+      "name": "main",
+      "before": "b44c6c64995738af13a969352b4ccdac87af16e9",
+      "after": "b44c6c64995738af13a969352b4ccdac87af16e9",
+      "unchanged": true
+    },
+    {
+      "name": "codex/beta1-rc-handoff-20261119",
+      "before": "484fcc97e9540e7d1dbd50327a3fe2fe90c4ed2a",
+      "after": "484fcc97e9540e7d1dbd50327a3fe2fe90c4ed2a",
+      "unchanged": true
+    }
+  ],
+  "beta19RefsFound": [
+    "codex/beta1-rc-handoff-20261119"
+  ]
+}

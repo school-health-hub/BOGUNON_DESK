@@ -1,0 +1,128 @@
+{
+  "status": "PASS",
+  "counts": {
+    "realAI": 0,
+    "realOutbound": 0,
+    "externalProcess": 0,
+    "syntheticCatalog": 1,
+    "syntheticProvider": 1,
+    "mediumReview": 1,
+    "taskWrites": 0,
+    "writerOpened": 2,
+    "blockedGuardProbes": 2,
+    "parentPayloadLeaks": 0
+  },
+  "history": [
+    {
+      "skillId": "sudari.write",
+      "startedAt": "2026-12-13T14:19:09.466Z",
+      "status": "cancelled",
+      "code": "CANCELLED",
+      "durationMs": 960
+    },
+    {
+      "skillId": "sudari.official-summary",
+      "startedAt": "2026-12-13T14:19:08.764Z",
+      "status": "cancelled",
+      "code": "CANCELLED",
+      "durationMs": 571
+    },
+    {
+      "skillId": "sudari.write",
+      "startedAt": "2026-12-13T14:19:08.425Z",
+      "status": "cancelled",
+      "code": "CANCELLED",
+      "durationMs": 161
+    }
+  ],
+  "safety": {
+    "pending": 0,
+    "active": false
+  },
+  "policy": {
+    "requestId": "ac5a8e17-f425-42f3-aea7-b7db2ce32b6d",
+    "version": "risk-v1",
+    "operation": "assist.text",
+    "risk": "LOW",
+    "approvalSource": "policy-user-request"
+  },
+  "tasks": {
+    "document": {
+      "version": 1,
+      "revision": 1,
+      "tasks": [
+        {
+          "id": "02da9d11-1555-4fd7-b5cc-79866b106f08",
+          "title": "합성 오늘 업무",
+          "scheduledDate": "2026-12-13",
+          "dueDate": null,
+          "completed": false,
+          "priority": "normal",
+          "category": "보고",
+          "dday": true
+        }
+      ]
+    },
+    "recovered": false
+  },
+  "preferences": {
+    "enabled": true,
+    "hidden": false,
+    "height": 160,
+    "position": {
+      "x": 0.8,
+      "y": 0.65
+    },
+    "pausedUntil": 0
+  },
+  "resources": [
+    {
+      "type": "Browser",
+      "memory": {
+        "workingSetSize": 172948,
+        "peakWorkingSetSize": 176852
+      },
+      "cpu": {
+        "cumulativeCPUUsage": 1.21,
+        "percentCPUUsage": 4.792813518472872,
+        "idleWakeupsPerSecond": 811
+      }
+    },
+    {
+      "type": "GPU",
+      "memory": {
+        "workingSetSize": 132024,
+        "peakWorkingSetSize": 140020
+      },
+      "cpu": {
+        "cumulativeCPUUsage": 0.3,
+        "percentCPUUsage": 1.3693565393621536,
+        "idleWakeupsPerSecond": 14
+      }
+    },
+    {
+      "type": "Utility",
+      "memory": {
+        "workingSetSize": 73108,
+        "peakWorkingSetSize": 73108
+      },
+      "cpu": {
+        "cumulativeCPUUsage": 0.05,
+        "percentCPUUsage": 0,
+        "idleWakeupsPerSecond": 0
+      }
+    },
+    {
+      "type": "Tab",
+      "memory": {
+        "workingSetSize": 196812,
+        "peakWorkingSetSize": 196812
+      },
+      "cpu": {
+        "cumulativeCPUUsage": 0.97,
+        "percentCPUUsage": 5.47600142376037,
+        "idleWakeupsPerSecond": 359
+      }
+    }
+  ]
+}
