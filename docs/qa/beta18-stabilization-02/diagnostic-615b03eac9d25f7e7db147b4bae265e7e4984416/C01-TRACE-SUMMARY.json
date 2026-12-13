@@ -1,0 +1,393 @@
+{
+  "case": "host-C01-native-developmen-a20a0-fter-all-Renderer-approvals",
+  "last": [
+    {
+      "type": "before",
+      "callId": "rxxi@59",
+      "method": "pw:api",
+      "title": "Evaluate",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 361,
+          "column": 27,
+          "function": "c01Acquire"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 378,
+          "column": 16
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "rxxi@59",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@60",
+      "method": "expect",
+      "title": "Expect \"toBe\"",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 378,
+          "column": 31
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "rxxi@60",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@61",
+      "method": "pw:api",
+      "title": "Evaluate",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 378,
+          "column": 61
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "rxxi@61",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@62",
+      "method": "expect",
+      "title": "Expect \"toBe\"",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 378,
+          "column": 110
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "rxxi@62",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@63",
+      "method": "pw:api",
+      "title": "Evaluate",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 379,
+          "column": 29
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "rxxi@63",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@64",
+      "method": "expect",
+      "title": "Expect \"toBe\"",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 379,
+          "column": 64
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "rxxi@64",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@65",
+      "method": "pw:api",
+      "title": "Wait for event \"close\"",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 380,
+          "column": 20
+        }
+      ]
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@66",
+      "method": "pw:api",
+      "title": "Evaluate",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 381,
+          "column": 22
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "rxxi@66",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@67",
+      "method": "expect",
+      "title": "Expect \"toBe\"",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 381,
+          "column": 86
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "rxxi@67",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@68",
+      "method": "pw:api",
+      "title": "Evaluate",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 382,
+          "column": 14
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "rxxi@68",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "after",
+      "callId": "rxxi@65",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@70",
+      "method": "pw:api",
+      "title": "Evaluate",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 386,
+          "column": 72
+        }
+      ]
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@71",
+      "method": "expect",
+      "title": "Native development Host quit must exit; fixture app.exit is not this assertion",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 388,
+          "column": 99
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "rxxi@71",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@72",
+      "method": "pw:api",
+      "title": "Evaluate",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 19,
+          "column": 183,
+          "function": "ElectronApplication2.close"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 389,
+          "column": 34
+        }
+      ]
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@73",
+      "method": "pw:api",
+      "title": "Evaluate",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 19,
+          "column": 309
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 19,
+          "column": 559,
+          "function": "ElectronApplication2.app.close"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 389,
+          "column": 22
+        }
+      ]
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@74",
+      "method": "pw:api",
+      "title": "Evaluate",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 20,
+          "column": 21,
+          "function": "ElectronApplication2.app.close"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 389,
+          "column": 22
+        }
+      ]
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@75",
+      "method": "pw:api",
+      "title": "Wait for event \"close\"",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 21,
+          "column": 42,
+          "function": "ElectronApplication2.app.close"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 389,
+          "column": 22
+        }
+      ]
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@76",
+      "method": "pw:api",
+      "title": "Evaluate",
+      "stack": [
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 22,
+          "column": 12,
+          "function": "ElectronApplication2.app.close"
+        },
+        {
+          "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+          "line": 389,
+          "column": 22
+        }
+      ]
+    },
+    {
+      "type": "after",
+      "callId": "rxxi@75",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@78",
+      "method": "hook",
+      "title": "After Hooks",
+      "stack": []
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@84",
+      "method": "test.attach",
+      "title": "Attach \"error-context\"",
+      "stack": []
+    },
+    {
+      "type": "after",
+      "callId": "rxxi@84",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "after",
+      "callId": "rxxi@78",
+      "method": null,
+      "title": null,
+      "stack": null
+    },
+    {
+      "type": "before",
+      "callId": "rxxi@113",
+      "method": "hook",
+      "title": "Worker Cleanup",
+      "stack": []
+    },
+    {
+      "type": "after",
+      "callId": "rxxi@113",
+      "method": null,
+      "title": null,
+      "stack": null
+    }
+  ]
+}

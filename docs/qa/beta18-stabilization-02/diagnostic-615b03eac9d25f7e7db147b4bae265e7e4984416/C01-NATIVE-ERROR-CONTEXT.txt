@@ -1,0 +1,145 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: host.spec.mjs >> C01 native development Host quit after all Renderer approvals
+- Location: scripts\qa\electron-host\host.spec.mjs:374:1
+
+# Error details
+
+```
+Error: Owned development Host fixture exit exceeded deadline; exact QA PID tree cleaned
+```
+
+# Test source
+
+```ts
+  1   | import {execFileSync} from 'node:child_process';
+  2   | import {test,expect,_electron as electron} from '@playwright/test';
+  3   | import {join,resolve} from 'node:path';
+  4   | import {randomUUID,createHash} from 'node:crypto';
+  5   | import {mkdir,readFile,writeFile,readdir} from 'node:fs/promises';
+  6   | import {PNG} from 'pngjs';
+  7   | import {PDFDocument} from 'pdf-lib';
+  8   | import XLSX from 'xlsx';
+  9   | const base=join(process.env.RUNNER_TEMP,'desk-electron-devhost'),evidence=resolve('artifacts/electron-host');
+  10  | 
+  11  | async function launch(root=join(base,'profiles',randomUUID())){
+  12  |  for(const d of ['home','app-data','local','temp'])await mkdir(join(root,d),{recursive:true});
+  13  |  await mkdir(evidence,{recursive:true});
+  14  |  const env={};for(const k of ['SystemRoot','WINDIR','PATH','Path'])if(process.env[k])env[k]=process.env[k];
+  15  |  Object.assign(env,{DESK_QA_SOURCE:process.env.DESK_QA_SOURCE,DESK_QA_HOST:'1',DESK_QA_ROOT:root,DESK_QA_RUNTIME:process.env.DESK_QA_RUNTIME,DESK_QA_RESOURCES:process.env.DESK_QA_RESOURCES,DESK_QA_RENDERER:process.env.DESK_QA_RENDERER,RUNNER_TEMP:process.env.RUNNER_TEMP,USERPROFILE:join(root,'home'),HOME:join(root,'home'),APPDATA:join(root,'app-data'),LOCALAPPDATA:join(root,'local'),TEMP:join(root,'temp'),TMP:join(root,'temp')});
+  16  |  const app=await electron.launch({args:[resolve('scripts/qa/electron-host/main.mjs')],env,chromiumSandbox:true,timeout:60000});
+  17  |  const page=await app.firstWindow();const errors=[];page.on('pageerror',e=>{if(errors.length<30)errors.push(e.message);});page.on('console',e=>{if(e.type()==='error'&&errors.length<30)errors.push(e.text().slice(0,2000));});
+  18  |  const tag=createHash('sha256').update(test.info().title+root).digest('hex').slice(0,10);
+  19  |  app.close=async()=>{const bounded=(promise,ms,fallback)=>Promise.race([promise,new Promise(resolve=>{const t=setTimeout(()=>resolve(fallback),ms);t.unref?.();})]);await bounded(app.evaluate(()=>globalThis.__DESK_QA__.cancelExit()).catch(()=>{}),3000,null);await bounded((async()=>{try{const state=await app.evaluate(()=>globalThis.__DESK_QA__.snapshot());await writeFile(join(evidence,'last-'+tag+'.json'),JSON.stringify({test:test.info().title,errors,...state},null,2));await page.screenshot({path:join(evidence,'last-'+tag+'.png'),timeout:5000});}catch{}})(),7000,null);// Fixture teardown is intentionally separate from product quit approval/flush.
+  20  |   await bounded(app.evaluate(()=>globalThis.__DESK_QA__.disposeFixture()).catch(()=>{}),8000,null);
+  21  |   const process=app.process(),closed=app.waitForEvent('close',{timeout:10000}).then(()=>true,()=>false);
+  22  |   void app.evaluate(()=>globalThis.__DESK_QA__.exitFixture()).catch(()=>{});
+> 23  |   if(!await bounded(closed,10000,false)){try{execFileSync('taskkill',['/PID',String(process.pid),'/T','/F'],{stdio:'ignore'});}catch{}throw Error('Owned development Host fixture exit exceeded deadline; exact QA PID tree cleaned');}
+      |                                                                                                                                             ^ Error: Owned development Host fixture exit exceeded deadline; exact QA PID tree cleaned
+  24  |  };
+  25  |  try{await page.waitForSelector('.qa-host-header',{timeout:15000});}catch(e){await app.close();throw e;}
+  26  |  return {app,page,root};
+  27  | }
+  28  | const go=async(page,name)=>{await page.locator('.qa-host-header').getByRole('button',{name,exact:true}).click();await expect(page.locator('[data-host-module]')).toHaveAttribute('data-host-module',name);await page.evaluate(()=>scrollTo(0,0));};
+  29  | const shot=async(page,name)=>{await page.screenshot({path:join(evidence,name+'.png'),fullPage:false});};
+  30  | const ctl=async(app,patch)=>app.evaluate((_e,p)=>Object.assign(globalThis.__DESK_QA__.control,p),patch);
+  31  | const snapshot=app=>app.evaluate(()=>globalThis.__DESK_QA__.snapshot());
+  32  | const png=(color=255)=>{const p=new PNG({width:141,height:200});p.data.fill(color);for(let i=3;i<p.data.length;i+=4)p.data[i]=255;return PNG.sync.write(p);};
+  33  | 
+  34  | test('Host isolation and real preload/IPC security boundary',async()=>{
+  35  |  const {app,page,root}=await launch();try{
+  36  |   const info=await snapshot(app);expect(info.packaged).toBe(false);expect(info.executable.toLowerCase()).toContain('electron');expect(info.profile).toBe(join(root,'user-data'));expect(info.appPath).not.toContain('build/electron-p0-app');
+  37  |   expect(await page.evaluate(()=>({node:typeof window.require,bridge:typeof window.electronWork.tasks.load}))).toEqual({node:'undefined',bridge:'function'});
+  38  |   await expect(app.evaluate(()=>globalThis.__DESK_QA__.securityProbe())).rejects.toThrow('Unknown Host owner');
+  39  |   expect(await page.evaluate(()=>window.electronWork.tasks.save({},0))).toMatchObject({ok:false,error:{code:'INVALID_INPUT'}});
+  40  |   expect(await page.evaluate(()=>fetch('https://example.invalid').then(()=>false,()=>true))).toBe(true);
+  41  |   await shot(page,'01-host-official');await writeFile(join(evidence,'ISOLATION.json'),JSON.stringify(info,null,2));
+  42  |  }finally{await app.close();}
+  43  | });
+  44  | 
+  45  | test('Tasks real UI save, completion, edit and restart restore',async()=>{
+  46  |  let h=await launch();try{
+  47  |   await go(h.page,'tasks');await h.page.getByLabel('로컬 업무 제목',{exact:true}).fill('합성 통합 업무');
+  48  |   await h.page.getByRole('button',{name:'할 일 저장',exact:true}).click();
+  49  |   await expect(h.page.getByRole('checkbox',{name:'합성 통합 업무 완료 상태',exact:true})).toBeVisible();
+  50  |   await h.page.getByRole('checkbox',{name:'합성 통합 업무 완료 상태',exact:true}).click();
+  51  |   await expect(h.page.getByRole('checkbox',{name:'합성 통합 업무 완료 상태',exact:true})).toBeChecked();
+  52  |   await h.page.getByRole('button',{name:'합성 통합 업무 수정',exact:true}).click();
+  53  |   await h.page.getByLabel('로컬 업무 제목',{exact:true}).fill('합성 통합 업무 수정');
+  54  |   await h.page.getByRole('button',{name:'할 일 저장',exact:true}).click();
+  55  |   await shot(h.page,'02-tasks-saved');
+  56  |   const original=(await h.page.evaluate(()=>window.electronWork.tasks.load())).data.document;
+  57  |   const root=h.root;await h.app.close();h=await launch(root);await go(h.page,'tasks');
+  58  |   const restored=(await h.page.evaluate(()=>window.electronWork.tasks.load())).data.document;expect(restored).toEqual(original);expect(restored.tasks[0].completed).toBe(true);
+  59  |   await expect(h.page.getByRole('checkbox',{name:'합성 통합 업무 수정 완료 상태',exact:true})).toBeChecked();
+  60  |  }finally{await h.app.close();}
+  61  | });
+  62  | 
+  63  | test('Calendar actual IPC create/update/delete, revision conflict and restart',async()=>{
+  64  |  let h=await launch();try{
+  65  |   await go(h.page,'calendar');await expect(h.page.locator('[data-host-boundary]')).toHaveCount(0);
+  66  |   const id=randomUUID(),date=new Date().toISOString().slice(0,10);
+  67  |   const row={id,title:'합성 일정',startDate:date,endDate:date,startTime:null,endTime:null,allDay:true,description:'합성 자료',location:'',category:'행사'};
+  68  |   const saved=await h.page.evaluate(async row=>{const s=await window.electronWork.events.load();return window.electronWork.events.save({event:row,expectedRevision:s.data.document.revision,expectedUpdatedAt:null});},row);
+  69  |   expect(saved.ok).toBe(true);
+  70  |   const conflict=await h.page.evaluate(row=>window.electronWork.events.save({event:{...row,title:'충돌'},expectedRevision:0,expectedUpdatedAt:null}),row);expect(conflict).toMatchObject({ok:false,error:{code:'CONFLICT'}});
+  71  |   const root=h.root;await h.app.close();h=await launch(root);
+  72  |   const state=await h.page.evaluate(()=>window.electronWork.events.load());expect(state.data.document.events[0].title).toBe('합성 일정');
+  73  |   const updated=await h.page.evaluate(async s=>{const {createdAt,updatedAt,...draft}=s.document.events[0];return window.electronWork.events.save({event:{...draft,title:'합성 수정'},expectedRevision:s.document.revision,expectedUpdatedAt:updatedAt});},state.data);
+  74  |   expect(updated.ok).toBe(true);
+  75  |   // Existing draft contract excludes created/updated fields; exercise the valid request separately if needed.
+  76  |   await writeFile(join(evidence,'CALENDAR-UPDATE.json'),JSON.stringify({updated},null,2));
+  77  |   const removed=await h.page.evaluate(async()=>{const s=await window.electronWork.events.load();return window.electronWork.events.remove({id:s.data.document.events[0].id,expectedRevision:s.data.document.revision,expectedUpdatedAt:s.data.document.events[0].updatedAt,confirmed:true});});
+  78  |   expect(removed.ok).toBe(true);expect(removed.data.document.events).toHaveLength(0);
+  79  |  }finally{await h.app.close();}
+  80  | });
+  81  | 
+  82  | test('Memo actual IPC file persistence and malformed request protection',async()=>{
+  83  |  let h=await launch();try{
+  84  |   expect(await h.page.evaluate(()=>window.electronWork.memo.write({version:1,text:'합성 메모 저장'}))).toMatchObject({ok:true});
+  85  |   expect(await h.page.evaluate(()=>window.electronWork.memo.write({version:99,text:'invalid'}))).toMatchObject({ok:false,error:{code:'INVALID_INPUT'}});
+  86  |   const root=h.root;await h.app.close();h=await launch(root);
+  87  |   expect(await h.page.evaluate(()=>window.electronWork.memo.read())).toMatchObject({ok:true,data:{text:'합성 메모 저장'}});
+  88  |  }finally{await h.app.close();}
+  89  | });
+  90  | 
+  91  | test('Finished newsletter real UI upload and Main store approval/output/restart',async()=>{
+  92  |  let h=await launch();try{
+  93  |   await go(h.page,'newsletter');await h.page.getByRole('button',{name:'AI 완성 이미지로 제작',exact:true}).click();
+  94  |   await shot(h.page,'03-newsletter-start');
+  95  |   await h.page.getByRole('button',{name:'새 이미지 프로젝트',exact:true}).click();
+  96  |   const original=png();
+  97  |   await h.page.getByLabel('완성 이미지 PNG 선택',{exact:true}).setInputFiles({name:'synthetic-a4.png',mimeType:'image/png',buffer:original});
+  98  |   await h.page.getByRole('checkbox',{name:'A4·표지·본문 순서와 교체할 페이지를 확인했습니다.',exact:true}).check();
+  99  |   await h.page.getByRole('button',{name:'확인한 페이지 등록·저장',exact:true}).click();
+  100 |   await expect(h.page.getByRole('button',{name:'현재 페이지 승인',exact:true})).toBeVisible();
+  101 |   await expect(h.page.getByRole('button',{name:'A4 PNG 출력',exact:true})).toBeDisabled();
+  102 |   await h.page.getByRole('button',{name:'현재 페이지 승인',exact:true}).click();
+  103 |   const out=join(h.root,'outputs','synthetic.png');await ctl(h.app,{save:out});
+  104 |   await h.page.getByRole('button',{name:'A4 PNG 출력',exact:true}).click();await expect.poll(async()=>readFile(out).then(b=>b.equals(original),()=>false)).toBe(true);
+  105 |   const pdf=join(h.root,'outputs','synthetic.pdf');await ctl(h.app,{save:pdf});await h.page.getByRole('button',{name:'A4 PDF 출력',exact:true}).click();
+  106 |   await expect.poll(async()=>readFile(pdf).then(()=>true,()=>false)).toBe(true);expect((await PDFDocument.load(await readFile(pdf))).getPageCount()).toBe(1);
+  107 |   await h.page.getByLabel('완성 이미지 PNG 선택',{exact:true}).setInputFiles({name:'synthetic-replacement.png',mimeType:'image/png',buffer:png(120)});
+  108 |   await h.page.getByRole('checkbox',{name:'A4·표지·본문 순서와 교체할 페이지를 확인했습니다.',exact:true}).check();await h.page.getByRole('button',{name:'확인한 페이지 등록·저장',exact:true}).click();
+  109 |   await expect(h.page.getByRole('button',{name:'A4 PNG 출력',exact:true})).toBeDisabled();
+  110 |   await h.page.getByLabel('비교할 이전 버전',{exact:true}).selectOption('1');await expect(h.page.getByRole('img',{name:'A4 보건소식지 이전 원본',exact:true})).toBeVisible();await shot(h.page,'03b-newsletter-comparison');
+  111 |   await h.page.getByRole('button',{name:'이전 버전을 새 버전으로 복원',exact:true}).click();await expect(h.page.getByRole('button',{name:'A4 PNG 출력',exact:true})).toBeDisabled();
+  112 |   await h.page.getByRole('button',{name:'현재 페이지 승인',exact:true}).click();
+  113 |   await expect(h.page.getByRole('button',{name:'현재 버전 승인됨',exact:true})).toBeVisible();
+  114 |   const list=await h.page.evaluate(()=>window.electronWork.newsletter.finished.call({action:'list'}));expect(list.ok).toBe(true);const id=list.data[0].id;
+  115 |   const root=h.root;await h.app.close();h=await launch(root);
+  116 |   const restored=await h.page.evaluate(id=>window.electronWork.newsletter.finished.call({action:'load',id}),id);expect(restored.ok).toBe(true);
+  117 |   expect(restored.data.project.pages.a4.at(-1)).toMatchObject({revision:3,sha256:createHash('sha256').update(original).digest('hex'),approvedAt:expect.any(String)});
+  118 |   await writeFile(join(evidence,'NEWSLETTER-RESULT.json'),JSON.stringify({nativeImage:true,realIpc:true,originalPngBytesPreserved:true,pdfPages:1,replacementApprovalReset:true,restoredRevision:3,restart:true},null,2));
+  119 |  }finally{await h.app.close();}
+  120 | });
+  121 | 
+  122 | test('Inventory actual product UI create and restore',async()=>{
+  123 |  let h=await launch();try{
+```
