@@ -1,3 +1,84 @@
+# BETA18 신규 업데이트 서명 체계 — 생성·복구·공개키 적용 완료
+
+2026-12-13 KST · `integration/beta18-sudari-newsletter`
+
+## 현재 결과
+
+사용자가 전용 Environment에 독립된 64자리 무작위 복구 Secret 등록을 완료했음을 확인한 후 진행했다. **신규 Ed25519 identity 생성, 암호화 백업, 별도 일회성 runner 복구, 신규 공개키 제품 적용, 실제 제품 manifest 검증 모두 PASS.** 개인키/암호를 조회하거나 Git·로그·채팅에 기록하지 않았다. 공개 PEM·지문·서명·검증 결과만 기록했다.
+
+- 동결 기능·디자인 기준: `28d7e77af3824d7092ca79d105958356d110544e` 유지.
+- 신규 서명 설정을 포함한 제품/패키징 요청 Source: **`954eb97338592e19b6d301166fe7d3fb05a1fe5c`**.
+- beta.18 표시는 기존 `2.0.0-beta.18` 유지. beta.17 및 독립 브랜치에 변경 없음.
+- Windows 패키징은 아직 수행하지 않았다. **단일 Cloud Windows NSIS+Portable 후보 생성 승인 요청 가능** 상태다. 공개 Release·운영 피드·일반 자동 업데이트 송출은 HOLD.
+
+## 공개키 identity
+
+지문 방식: SHA-256(SPKI DER), lowercase hex.
+
+`5a668acacf646ea5b238a69b2aff896374a3f14a1f9f2a0ddd338e585ba43bdf`
+
+```text
+-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEA9oH6eWacN28tJxFmNYZyqKRIMWI0pNHzvvgjfBE/oew=
+-----END PUBLIC KEY-----
+```
+
+[공개키 registry](../../config/beta18-update-key.json)에 생성/복구 실행, 암호화 파일 해시, 이전 공개 PEM을 기록했다. 이전 개인키나 Secret을 삭제하지 않았다. 이전 공개키는 기록으로 보존하지만 신규 앱의 nextPublicKey로 추가 신뢰하지 않는다. config/production-electron-update.json은 **publicKeyPem만** 교체했으며 enabled/channel/manifestUrl은 동일하다. 운영 피드를 변경한 것이 아니다.
+
+## 실제 CI 수행 및 증거
+
+| 단계 | Source / Actions | 결과 |
+|---|---|---|
+| 최초 운영 키 생성 및 암호화 | `98873b852f96157b567e45464a0847ca30c98bd4` / [49064676122](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49064676122) | PASS: 전용 Secret 확인, 생성·scrypt/AES-GCM 백업·복구 자체 확인·Artifact upload·job 소유 임시 자료 정리 |
+| 별도 runner 복구·새 서명 | `26a4ded82b429e70933071a74719274c8c9091c7` / [49064868762](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49064868762) | PASS: 원래 암호화 파일 다운로드·복구·동일 지문·복구 키 서명·실제 update-contract 검증·변조 거부 |
+| 제품 신규 pin 적용 후 검증 | `954eb97338592e19b6d301166fe7d3fb05a1fe5c` / [49065022399](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49065022399) | PASS: 실제 config/공개 PEM/registry 지문 일치, 암호화 백업 바이트 해시 일치, 신규 서명 승인·이전 키로 신규 서명 거부·변조 거부 |
+
+마지막 실행의 기존 signing 단위 검사 2 PASS와 합성 잘못된 암호/백업 변조/지문 불일치·manifest 만료/다른 키 거부도 PASS. 제품 전체 검사·Renderer build·UI 캡처는 반복하지 않았다. 기존 integration workflow는 전 실행 SKIPPED이며 Windows 설치본은 생성하지 않았다.
+
+[복구 검증 공개 증거](beta18-signing/recovery-verification.json) · [적용 후 검증 및 서명 manifest](beta18-signing/pin-verification.json)
+
+검증 manifest는 신규 실제 운영 키로 서명한 **합성 beta.19 상위 버전 fixture**다. URL은 형식 검증용이며 실제 해당 버전 Release/설치 파일은 만들지 않았다. 발행 2026-12-13 13:06:22.100 KST, 만료 2026-12-14 13:06:22.100 KST. 배포용 manifest로 사용하지 않는다. 기한 후 검증 거절은 정상이다. 실제 NSIS 바이트·다운로드·설치는 아직 NOT RUN.
+
+## 암호화 복구 백업
+
+| 파일 묶음 | SHA256 / 만료 |
+|---|---|
+| [원본 백업 Artifact 16655198739](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49064676122/artifacts/16655198739) · 1,674 bytes | ZIP `bec6f546ebab5b82949ae8124155038530a506fa0c9130f93b780ea79d968625` · 2027-03-13 13:03:44 KST |
+| [독립 복구 후 재보존 Artifact 16655517064](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49064868762/artifacts/16655517064) · 2,190 bytes | ZIP `75f0e3424a818c5b359c8fabcd20be9985277d5dfd2ea15355b88f11db07fbc1` · 2027-03-13 13:05:55 KST |
+
+각 묶음의 `ed25519-recovery.enc.json`은 동일 바이트이며 SHA256은 **`e2f341cd418ec78f450d547f8469f10eb9a9fbb309674e54508a4dfc2e28fc6e`**. 추가 공개 검증 파일 때문에 ZIP 해시는 다르다. 원본 개인키는 PKCS8 PEM으로 메모리에서만 다루고 디스크·Artifact에는 암호화된 파일만 썼다. 복구 후에도 재암호화하여 다른 identity로 바꾼 것이 아니다.
+
+두 Artifact는 같은 GitHub 서비스이므로 서로 다른 장기 보관 장소 두 곳을 대신하지 않는다. **사용자가 암호화 ZIP을 내려받아 서로 다른 안전한 두 위치에 보관해야 한다.** 복구 암호는 별도 암호 관리자에 두고 ZIP과 함께 두지 않는다. 이 외부 보관 완료는 아직 확인하지 않았다. Secret 자체나 개인키 원문을 채팅으로 전달하지 않는다.
+
+다른 PC 복구는 암호화 파일+별도 보관한 암호+공개 registry의 지문으로 수행한다. DPAPI 파일을 다른 PC에 복사하지 않는다. 별도 일회성 Ubuntu runner에서의 복구는 실제 수행했다. Windows DPAPI에 새 signing key를 보관하는 동작은 이번 단계에서 수행하지 않았으며 필요 시 기존 Windows provision/restore 도구를 재사용한다. 학교 PC 인증서/프로필을 변경하지 않았다.
+
+CI는 기본적으로 원래 run 49064676122의 암호화 Artifact를 읽으므로 만료 전에 승인된 새 암호화 백업 보관 경로 또는 명시적인 backup_run_id로 전환해야 한다. Artifact 영구 보존이나 만료 후 자동 복구를 약속하지 않는다. 장기 저장 경로 변경 없이 일반 업데이트 운영을 시작하지 않는다.
+
+## Actions 서명·복구 경로
+
+- 전용 `beta18-update-signing` Environment의 Secret만 사용. actual Secret 값은 코드·로그·CLI 인자로 출력하지 않는다.
+- 최초 provision은 한 번 완료했다. 공개 registry가 존재하면 provision을 거부하도록 보완하여 우발적인 재발급을 막는다. **앞으로는 recover-probe/recover-sign**을 사용한다.
+- workflow_dispatch 지원 경로와 통합 브랜치의 명시적인 recover-key commit 경로를 유지한다. main 등록 제약을 우회해 main을 수정하지 않는다.
+- recover-sign은 승인된 packaging run의 성공/Source/통합 브랜치/저장소, NSIS 파일 SHA256을 검증하고 기존 sign-update-manifest.mjs에 메모리 키를 전달한다. 기존 파일명·버전·고정 origin·공개키 일치 검사도 유지한다. Secret·키를 제품에 포함하지 않는다.
+- 실제 NSIS가 아직 없으므로 **NSIS 기반 recover-sign 실행은 NOT RUN**. 실제 운영 키의 복구·서명·제품 검증은 위 probe 경로로 확인했다. 후보 생성 승인 후 동일 Source의 최종 NSIS 바이트에 대해 수행한다.
+- Environment의 reviewer/branch protection 설정은 사용자 관리 범위이며 이번 도구로 조회·변경하지 않았다. 운영 signing 권한은 최소 인원으로 제한한다.
+
+## 보호 확인 및 Windows 패키징 승인 요청 범위
+
+이번 단계 변경: signing workflow·signing helper, 신규 공개 registry, production update config의 공개 PEM, 이 보고서/공개 검증 JSON. 기능·디자인·저장 schema·Main/Preload·Google OAuth/Client/Scope·계정·학교 주소·Scene·캐릭터9종·Dock·Launcher·종료 보호는 불변이다.
+
+원격 재확인: beta.17 `cce545a90c75c54891f8ed285b129ceb4c7df174`, SUDARI `100a20d598a1507fed9d9ee1a9d316159b9e6710`, NEWSLETTER `5956077299a54ead1f4635ecdb9cb9cea8a0ac3f`. 기존 24/173/7 PASS·17장 캡처는 원래 Source 및 재사용 근거를 유지한다.
+
+사용자에게 요청할 다음 승인은 **Source 954eb97338592e19b6d301166fe7d3fb05a1fe5c의 Cloud Windows x64 NSIS+Portable 한 세트 생성**이다. 기존 승인 Google OAuth workflow와 보안 Artifact 절차를 재사용하며 내장 Source/pin/설정·원본 에셋·런타임 포함·파일 SHA256을 검증한다. NSIS는 기본 배포 후보, Portable은 검수/복구용이다. 이번에는 실행하지 않았다.
+
+Authenticode 게시자 인증은 Ed25519와 별개로 여전히 미확정이다. 유료 계약/인증서 구매/자체 인증서 신뢰 등록을 하지 않았다. 미서명 후보를 일반 사용자 자동 배포하지 않는다. 실제 Windows native/DPI/다중 모니터/절전/파일 선택·출력/NSIS 적용·실제 상위 업데이트/계정·자료 보존·실패 복구는 beta.18 통합 QA에 남긴다. Cloud 합성 manifest PASS가 이 항목을 대신하지 않는다.
+
+**현재 판정: 신규 서명 체계 검증 PASS / Windows 후보 패키징 승인 대기 / 공개 Release·운영 피드·자동 업데이트 HOLD.**
+
+---
+
+## 이전 준비 이력 — 당시 BLOCKED 상태 보존
+
 # BETA18 신규 업데이트 서명 체계
 
 2026-12-13 KST · integration/beta18-sudari-newsletter
