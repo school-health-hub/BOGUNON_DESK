@@ -1,3 +1,4 @@
+import {SkillDialog} from '../../skills/SkillPanel';
 import { createPortal } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { CalendarDays, ClipboardPlus, ListTodo, BellOff, EyeOff, Settings2, RefreshCw, Power, PanelsTopLeft } from 'lucide-react';
@@ -224,6 +225,7 @@ function ActiveSudari({ api, preferences, blocked, view, position, occupied, men
   };
 
   const menuItems = [
+    ...(window.electronSkills?[[ListTodo, '오늘의 업무 조회', () => perform(async()=>{window.dispatchEvent(new CustomEvent('sudari-skill-open',{detail:'sudari.today'}));})],[ClipboardPlus, '업무 등록 도움', () => perform(async()=>{window.dispatchEvent(new CustomEvent('sudari-skill-open',{detail:'sudari.task-draft'}));})]] as const:[]),
     [ListTodo, '오늘의 보건업무', () => perform(openTasks)],
     [CalendarDays, '통합 캘린더', () => perform(openCalendar)],
     [ClipboardPlus, '공문 캡처로 업무 생성', () => perform(() => api.action('capture'))],
@@ -291,6 +293,8 @@ function SudariControls({ preferences, save, close }: { preferences: SudariPrefe
 }
 
 export function Sudari(props: Props) {
+  const [skill,setSkill]=useState<'sudari.today'|'sudari.task-draft'|null>(null);
+  useEffect(()=>{const open=(e:Event)=>{const id=(e as CustomEvent).detail;if(id==='sudari.today'||id==='sudari.task-draft')setSkill(id);};window.addEventListener('sudari-skill-open',open);return()=>window.removeEventListener('sudari-skill-open',open);},[]);
   const api = window.electronSudari;
   const [preferences, setPreferences] = useState<SudariPreferences | null>(null);
   const [panel, setPanel] = useState<'menu' | 'settings' | null>(null);
@@ -327,6 +331,7 @@ export function Sudari(props: Props) {
   const position = placeSudari(view, size, drag ?? anchor, occupied);
   const active = preferences.enabled && !preferences.hidden;
   return <>
+    {skill&&!props.blocked&&<SkillDialog initial={skill} onClose={()=>setSkill(null)}/>}
     {props.controls && !props.blocked && createPortal(<><button type="button" className="sudari-restore" disabled={saving} onClick={() => {
       if (preferences.hidden) save({ ...preferences, hidden: false });
       else setPanel(panel === 'settings' ? null : 'settings');
