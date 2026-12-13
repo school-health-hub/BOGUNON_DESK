@@ -403,7 +403,7 @@ else {
   bogunonCalendarSession.setPermissionCheckHandler(()=>false);
   bogunonCalendarSession.on('will-download',event=>event.preventDefault());
   bogunonCalendarSession.allowNTLMCredentialsForDomains('');
-  bogunonCalendarSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!accountConfig||!allowedBogunonCalendarRequest(details.url,details.method,accountConfig.origin)}));
+  bogunonCalendarSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!accountConfig||!!workItems&&details.method!=='GET'||!allowedBogunonCalendarRequest(details.url,details.method,accountConfig.origin)}));
   const unregisterBogunonCalendar=registerBogunonCalendar(accountService,accountConfig,
     (input,init)=>bogunonCalendarSession.fetch(input instanceof URL?input.href:input,init),authorizeCalendarSender,
     calendarWindows,workItems);

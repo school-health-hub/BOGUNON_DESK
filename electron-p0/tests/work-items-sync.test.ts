@@ -68,3 +68,27 @@ it('enabled calendar cannot fall back to direct writes without observed sync ver
  const handlers=createBogunonCalendarHandlers(f.account,{origin:'https://synthetic.supabase.co',publishableKey:'synthetic'},direct,()=>{},f.service);
  expect(await handlers.write({} as never,{...identity,action:'delete',eventId:id,expectedUpdatedAt:'2026-12-13T00:00:00Z'})).toMatchObject({ok:false});expect(direct).not.toHaveBeenCalled();expect(f.fetcher).not.toHaveBeenCalled();
 });
+it('a late old-account response cannot repopulate the owner cache',async()=>{
+ let finish!:(r:Response)=>void;const response=new Promise<Response>(resolve=>{finish=resolve;});const f=fixture(()=>response);
+ const pending=f.service.snapshot(identity);await vi.waitFor(()=>expect(f.fetcher).toHaveBeenCalled());f.switch();finish(Response.json(snapshot()));
+ await expect(pending).rejects.toMatchObject({code:401});
+});
+it('bounded reconnect backoff keeps ambiguous writes durable without eager resend',async()=>{
+ const f=fixture(init=>init?.method==='GET'?Response.json(snapshot()):Response.json({}, {status:503}));
+ await expect(f.service.mutate(identity,create)).rejects.toMatchObject({reason:'SYNC_QUEUED'});
+ const result=await f.service.retry(identity);expect(result.pending[0].nextAttempt).toBeGreaterThan(1000000);expect(f.fetcher.mock.calls.filter(c=>c[1]?.method==='POST')).toHaveLength(1);
+ await expect(f.service.resolve(identity,op)).rejects.toMatchObject({code:409});
+});
+it('explicit conflict resolution adopts the server snapshot and allows a reviewed new operation',async()=>{
+ let conflict=true;const f=fixture(init=>init?.method==='GET'?Response.json(snapshot()):conflict?Response.json({}, {status:409}):Response.json(row));
+ await expect(f.service.mutate(identity,create)).rejects.toMatchObject({code:409});
+ const resolved=await f.service.resolve(identity,op);expect(resolved.pending).toEqual([]);expect(resolved.snapshot?.tasks).toEqual([row]);
+ conflict=false;await expect(f.service.mutate(identity,{...create,operationId:other})).resolves.toMatchObject(row);
+});
+it('configuration disables cookies/redirects and caps responses before accepting a snapshot',async()=>{
+ const fetcher=vi.fn(async()=>Response.json(snapshot()));const api=new WorkItemsHttp({enabled:true,origin},fetcher as typeof fetch);
+ await api.request({userId:owner,accessToken:'synthetic',signal:new AbortController().signal});
+ expect(fetcher.mock.calls[0]?.[1]).toMatchObject({credentials:'omit',redirect:'error',cache:'no-store',headers:{Authorization:'Bearer synthetic'}});
+ const huge=new WorkItemsHttp({enabled:true,origin},(async()=>new Response('x'.repeat(8*1024*1024+1))) as typeof fetch);
+ await expect(huge.request({userId:owner,accessToken:'synthetic',signal:new AbortController().signal})).rejects.toMatchObject({reason:'SYNC_RESPONSE_TOO_LARGE'});
+});

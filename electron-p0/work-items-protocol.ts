@@ -33,6 +33,6 @@ export function workSnapshot(v:unknown,owner:string):WorkSnapshot{
  if(!bogunonKeys(v,keys))throw new WorkSyncError(502,'SYNC_INCOMPLETE_SNAPSHOT');
  for(const key of keys){const rows=v[key];if(!Array.isArray(rows))throw new WorkSyncError(502,'SYNC_INCOMPLETE_SNAPSHOT');for(const row of rows)if(!object(row)||(key!=='deletions'&&row.user_id!==owner))throw new WorkSyncError(502,'SYNC_OWNER_MISMATCH');}
  for(const key of ['events','tasks'])for(const row of v[key] as unknown[])workRow(row,owner);
- for(const d of v.deletions as Record<string,unknown>[])if(!['event','task'].includes(String(d.kind))||!bogunonUuid(d.item_id))throw new WorkSyncError(502,'SYNC_INVALID_RESPONSE');
+ for(const d of v.deletions as Record<string,unknown>[])if('user_id' in d||!['event','task'].includes(String(d.kind))||!bogunonUuid(d.item_id))throw new WorkSyncError(502,'SYNC_INVALID_RESPONSE');
  return v as unknown as WorkSnapshot;
 }

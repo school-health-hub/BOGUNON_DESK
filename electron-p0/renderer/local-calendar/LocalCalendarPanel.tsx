@@ -308,7 +308,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
    </div>
    <section className="lc-inspector lc-card" aria-label="일정 상세 편집" ref={inspector} tabIndex={palette?-1:undefined}>
    {palette&&hasDetail&&<button type="button" className="lc-back" disabled={pending} onClick={()=>void back()}>일정 목록으로</button>}
-   {bogunonDetail&&<BogunonEventEditor key={bogunonKey+':'+bogunonDetail.id} row={bogunonDetail} identity={bogunon.identity} readOnly={bogunon.pending||bogunon.failed||bogunon.stale||!bogunonCurrent||bogunonCurrent.updated_at!==bogunonDetail.updated_at}
+   {bogunonDetail&&<BogunonEventEditor key={bogunonKey+':'+bogunonDetail.id} row={bogunonDetail} identity={bogunon.identity} readOnly={bogunon.pending||bogunon.failed||bogunon.stale||!bogunonCurrent||bogunonCurrent.updated_at!==bogunonDetail.updated_at||bogunonCurrent.sync_version!==bogunonDetail.sync_version}
     onDraftState={setGoogleEditing} onChange={()=>{setGoogleEditing({dirty:false,busy:false});setBogunonSelected(null);setNotice('BOGUNON 온라인 일정 변경을 확인했습니다.');}}/>}
    {googleDetail&&<GoogleEventEditor key={JSON.stringify([googleDetail.calendarId,googleDetail.eventId])}
     onDraftState={setGoogleEditing} event={googleDetail} calendars={google.calendars} readOnly={stale||google.pending||google.failed||todayRead.pending}
