@@ -139,9 +139,9 @@ globalThis.__DESK_QA__.requestToolClose=id=>{const target=owners.get(id);if(targ
 globalThis.__DESK_QA__.openWindow=async(module='composer',mode='normal',role='tool')=>{
  const childUrl=url+'?module='+encodeURIComponent(module)+'&exitMode='+encodeURIComponent(mode)+(role==='palette'?'&qaPalette=1':'');
  const child=new BrowserWindow({title:'QA work window '+module,width:900,height:680,frame:true,transparent:false,webPreferences:{preload:role==='palette'?join(runtime,'preload/palette-preload.cjs'):preload,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
- owners.set(child.webContents.id,{window:child,url:childUrl});exit.register(child,childUrl,role==='palette'?'palette':'tool');
- child.webContents.setWindowOpenHandler(()=>({action:'deny'}));child.webContents.on('will-navigate',(event,target)=>{if(target!==childUrl)event.preventDefault();});child.on('closed',()=>owners.delete(child.webContents.id));
- await child.loadURL(childUrl);return child.webContents.id;
+ const childId=child.webContents.id;owners.set(childId,{window:child,url:childUrl});exit.register(child,childUrl,role==='palette'?'palette':'tool');
+ child.webContents.setWindowOpenHandler(()=>({action:'deny'}));child.webContents.on('will-navigate',(event,target)=>{if(target!==childUrl)event.preventDefault();});child.on('closed',()=>owners.delete(childId));
+ await child.loadURL(childUrl);return childId;
 };
 globalThis.__DESK_QA__.securityProbe=async()=>handlers.get('p2:tasks:load')({sender:{},senderFrame:{}});
 globalThis.__DESK_QA__.snapshot=()=>({root,outputs,primaryId:win.webContents.id,moduleSource:proof.source,lifecycleReady:typeof globalThis.__DESK_QA__.exitFixture==='function',profile:app.getPath('userData'),appPath:app.getAppPath(),executable:process.execPath,packaged:app.isPackaged,registered:[...handlers.keys()],quitReply:control.quitReply,exit:exit.status(),windowStates:[...owners.values()].map(e=>({id:e.window.webContents.id,enabled:e.window.isEnabled()})),window:{bounds:win.getBounds(),contentBounds:win.getContentBounds()},calls:control.calls,blockedNetwork:control.blockedNetwork});
@@ -157,8 +157,7 @@ globalThis.__DESK_QA__.scheduleNormalQuit=()=>{
  const rows=control.exitEvents=[];
  const log=event=>{rows.push(event);appendFileSync('artifacts/electron-host/C01-NATIVE-LIFECYCLE.txt',JSON.stringify(event)+'\n');};
  log({event:'approved-before-native-release',pid:process.pid,windows:BrowserWindow.getAllWindows().map(w=>({id:w.id,enabled:w.isEnabled()}))});
- if(!exit.prepareNativeQuit())throw Error('Native quit lease unavailable');
- log({event:'native-release-renderer-input-still-reserved',windows:BrowserWindow.getAllWindows().map(w=>({id:w.id,enabled:w.isEnabled()}))});
+ // Do not unlock/discard: normal Electron quit closes the already-approved windows.
  for(const w of BrowserWindow.getAllWindows()){w.on('close',e=>log({event:'close',id:w.id,prevented:e.defaultPrevented}));w.on('closed',()=>log({event:'closed'}));w.webContents.on('will-prevent-unload',()=>log({event:'will-prevent-unload'}));}
  app.on('will-quit',()=>log({event:'will-quit'}));setImmediate(()=>{log({event:'app-quit-request'});app.quit();log({event:'app-quit-returned'});});return true;
 };
