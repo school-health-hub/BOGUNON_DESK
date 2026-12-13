@@ -1,0 +1,215 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/worktrees/sudari-compact-assistant/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "scripts/qa/sudari-ux-01bc/playwright.config.mjs",
+      "-g",
+      "compact user flow|real compact placement"
+    ],
+    "configFile": "/workspace/worktrees/sudari-compact-assistant/scripts/qa/sudari-ux-01bc/playwright.config.mjs",
+    "rootDir": "/workspace/worktrees/sudari-compact-assistant/scripts/qa/sudari-ux-01bc",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/worktrees/sudari-compact-assistant/artifacts/sudari-ux-01bc/traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/worktrees/sudari-compact-assistant/scripts/qa/sudari-ux-01bc",
+        "testIgnore": [],
+        "testMatch": [
+          "compact.spec.mjs"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/worktrees/sudari-compact-assistant/artifacts/sudari-ux-01bc/traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/worktrees/sudari-compact-assistant/scripts/qa/sudari-ux-01bc",
+        "snapshotDir": "/workspace/worktrees/sudari-compact-assistant/scripts/qa/sudari-ux-01bc",
+        "testIgnore": [],
+        "testMatch": "compact.spec.mjs",
+        "timeout": 120000,
+        "use": {
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/workspace/worktrees/sudari-compact-assistant/docs/qa/sudari-ux-01bc/ELECTRON-RESULTS.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "compact.spec.mjs",
+      "file": "compact.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "compact user flow 900x680",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4443,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T23:22:11.747Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c00375c1cf6d72f9ab3d-68e0c15adacfa139536b",
+          "file": "compact.spec.mjs",
+          "line": 63,
+          "column": 51
+        },
+        {
+          "title": "compact user flow 1280x800",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4112,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T23:22:16.251Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c00375c1cf6d72f9ab3d-f333b5adfc2959c44c3e",
+          "file": "compact.spec.mjs",
+          "line": 63,
+          "column": 51
+        },
+        {
+          "title": "real compact placement at all corners, small work area and synthetic Dock",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5608,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T23:22:20.372Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c00375c1cf6d72f9ab3d-c9c64d53cdb1f051a6fa",
+          "file": "compact.spec.mjs",
+          "line": 95,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-13T23:22:10.957Z",
+    "duration": 15049.807,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

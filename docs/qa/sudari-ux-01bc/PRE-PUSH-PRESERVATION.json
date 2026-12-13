@@ -1,0 +1,14 @@
+{
+  "base": "bf6516c1fc46feebec199ad10c840b19d95c6f42",
+  "productSource": "71efc5e229ea480e78ba2799b27af1b272fe2416",
+  "protectedRefsIdenticalBeforePush": true,
+  "originalACheckout": {
+    "head": "9a5027530c191efee0bbee1afb56de3a08e6202d",
+    "status": ""
+  },
+  "protected06ACheckout": {
+    "head": "bf6516c1fc46feebec199ad10c840b19d95c6f42",
+    "status": ""
+  },
+  "newBranchPreviouslyAbsent": true
+}

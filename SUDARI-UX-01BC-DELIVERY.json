@@ -1,0 +1,51 @@
+{
+  "task": "SUDARI-UX-01BC",
+  "status": "PASS_IN_APPROVED_SCOPE",
+  "base": "bf6516c1fc46feebec199ad10c840b19d95c6f42",
+  "branch": "feature/sudari-compact-assistant",
+  "productSource": "71efc5e229ea480e78ba2799b27af1b272fe2416",
+  "reportHeadReference": "refs/heads/feature/sudari-compact-assistant",
+  "finalLocalHead": null,
+  "finalRemoteHead": null,
+  "headNote": "Final self-containing QA commit SHA is reported after push in the final chat and external FINAL-PRESERVATION.json; resolve this file commit on GitHub. Not the product source SHA.",
+  "tests": {
+    "newFocused": {
+      "passed": 34
+    },
+    "focusedIncludingNew": {
+      "passed": 73
+    },
+    "expanded": {
+      "passed": 191,
+      "failed": 3,
+      "allFailuresReproducedOnBase": true
+    },
+    "electronLegacyAndContext": 3,
+    "electronFinalCompactAndPlacement": 3,
+    "placementCorners": 16,
+    "electronZoom": [
+      1,
+      1.25,
+      1.5,
+      2
+    ],
+    "windowsDpi": "NOT RUN",
+    "realAiCalls": 0,
+    "externalBusinessPrograms": 0
+  },
+  "scopeLimits": [
+    "Windows operating product NOT RUN",
+    "Full C01 integration NOT RUN",
+    "Actual AI quality/auth/cost NOT RUN",
+    "Full natural-language understanding not implemented",
+    "Future Registry additions not dynamically executed"
+  ],
+  "links": {
+    "branch": "https://github.com/school-health-hub/BOGUNON_DESK/tree/feature/sudari-compact-assistant",
+    "product": "https://github.com/school-health-hub/BOGUNON_DESK/commit/71efc5e229ea480e78ba2799b27af1b272fe2416",
+    "report": "https://github.com/school-health-hub/BOGUNON_DESK/blob/feature/sudari-compact-assistant/SUDARI-UX-01BC-REPORT.md",
+    "handoff": "https://github.com/school-health-hub/BOGUNON_DESK/blob/feature/sudari-compact-assistant/INTEGRATION-HANDOFF.md",
+    "screenshots": "https://github.com/school-health-hub/BOGUNON_DESK/tree/feature/sudari-compact-assistant/docs/qa/sudari-ux-01bc",
+    "zip": "https://github.com/school-health-hub/BOGUNON_DESK/blob/feature/sudari-compact-assistant/SUDARI-UX-01BC-evidence.zip"
+  }
+}

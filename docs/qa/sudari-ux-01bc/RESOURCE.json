@@ -1,0 +1,23 @@
+{
+  "platform": "Cloud Linux",
+  "before": {
+    "availableDiskGiB": 28,
+    "availableRAMGiB": 16
+  },
+  "afterDisk": {
+    "total": 33770192896,
+    "used": 2578636800,
+    "free": 29456793600
+  },
+  "afterMemory": "MemTotal:       18440076 kB\nMemFree:        16492584 kB\nMemAvailable:   17336804 kB\nBuffers:           24516 kB\nCached:          1076824 kB\nSwapCached:            0 kB\nActive:           591132 kB\nInactive:         748476 kB\nActive(anon):        796 kB\nInactive(anon):   270320 kB\nActive(file):     590336 kB\nInactive(file):   478156 kB\nUnevictable:       29944 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:             23316 kB\nWriteback:             0 kB\nAnonPages:        268272 kB\nMapped:           211920 kB\nShmem:              3052 kB\nKReclaimable:      83240 kB\nSlab:             133728 kB\nSReclaimable:      83240 kB\nSUnreclaim:        50488 kB\nKernelStack:        5088 kB\nPageTables:         9840 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     9220036 kB\nCommitted_AS:    1988460 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:        7452 kB\nVmallocChunk:          0 kB\nPercpu:             1368 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:     22528 kB\nFilePmdMapped:         0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      155648 kB\nDirectMap2M:     8683520 kB\nDirectMap1G:    30408704 kB\n",
+  "originalCheckout": "/workspace/BOGUNON_DESK",
+  "worktree": "/workspace/worktrees/sudari-compact-assistant",
+  "dependencies": "/workspace/skill-tools/node_modules (existing symlink)",
+  "buildOutput": "/workspace/worktrees/sudari-compact-assistant/artifacts/sudari-ux-01bc",
+  "productionMainCompilation": "/workspace/worktrees/sudari-compact-assistant/build/electron-p0-app",
+  "temp": "/tmp",
+  "npmCache": "existing user cache, not modified by install",
+  "installations": 0,
+  "cacheDeletion": 0,
+  "runtime": "existing Electron 45.2.1; sandbox/contextIsolation enabled; synthetic fixture only"
+}

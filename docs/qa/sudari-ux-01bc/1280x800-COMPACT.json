@@ -1,0 +1,183 @@
+{
+  "geometry": {
+    "width": 360,
+    "height": 456,
+    "scroll": false,
+    "right": 893.671875,
+    "bottom": 576
+  },
+  "layouts": [
+    {
+      "zoom": 1,
+      "x": 533.671875,
+      "y": 120,
+      "right": 893.671875,
+      "bottom": 576,
+      "width": 360,
+      "height": 456,
+      "overflow": false
+    },
+    {
+      "zoom": 1.25,
+      "x": 328.875,
+      "y": 16,
+      "right": 688.875,
+      "bottom": 472,
+      "width": 360,
+      "height": 456,
+      "overflow": false
+    },
+    {
+      "zoom": 1.5,
+      "x": 192.0729217529297,
+      "y": 8,
+      "right": 552.0729217529297,
+      "bottom": 464,
+      "width": 360,
+      "height": 456,
+      "overflow": false
+    },
+    {
+      "zoom": 2,
+      "x": 21.6796875,
+      "y": 8,
+      "right": 381.6796875,
+      "bottom": 392,
+      "width": 360,
+      "height": 384,
+      "overflow": false
+    }
+  ],
+  "counts": {
+    "realAI": 0,
+    "realOutbound": 0,
+    "externalProcess": 0,
+    "syntheticCatalog": 1,
+    "syntheticProvider": 1,
+    "mediumReview": 0,
+    "taskWrites": 0,
+    "writerOpened": 1,
+    "blockedGuardProbes": 0,
+    "parentPayloadLeaks": 0
+  },
+  "history": [
+    {
+      "skillId": "sudari.task-draft",
+      "startedAt": "2026-12-13T23:22:19.329Z",
+      "status": "cancelled",
+      "code": "CANCELLED",
+      "durationMs": 249
+    },
+    {
+      "skillId": "sudari.today",
+      "startedAt": "2026-12-13T23:22:18.963Z",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 3
+    },
+    {
+      "skillId": "sudari.official-summary",
+      "startedAt": "2026-12-13T23:22:18.278Z",
+      "status": "cancelled",
+      "code": "CANCELLED",
+      "durationMs": 50
+    },
+    {
+      "skillId": "sudari.family-letter",
+      "startedAt": "2026-12-13T23:22:17.380Z",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 282
+    }
+  ],
+  "safety": {
+    "pending": 0,
+    "active": false
+  },
+  "policy": {
+    "requestId": "0aaac0bb-c4d4-49be-a4ab-883e32eb1d4c",
+    "version": "risk-v1",
+    "operation": "assist.text",
+    "risk": "LOW",
+    "approvalSource": "policy-user-request"
+  },
+  "tasks": {
+    "document": {
+      "version": 1,
+      "revision": 1,
+      "tasks": [
+        {
+          "id": "3dd3c270-74e1-4939-bc52-37e81c7d069c",
+          "title": "합성 오늘 업무",
+          "scheduledDate": "2026-12-14",
+          "dueDate": null,
+          "completed": false,
+          "priority": "normal",
+          "category": "보고",
+          "dday": true
+        }
+      ]
+    },
+    "recovered": false
+  },
+  "preferences": {
+    "enabled": true,
+    "hidden": false,
+    "height": 160,
+    "position": {
+      "x": 0.8,
+      "y": 0.65
+    },
+    "pausedUntil": 0
+  },
+  "resources": [
+    {
+      "type": "Browser",
+      "memory": {
+        "workingSetSize": 190396,
+        "peakWorkingSetSize": 191928
+      },
+      "cpu": {
+        "cumulativeCPUUsage": 1.18,
+        "percentCPUUsage": 3.8464793174807097,
+        "idleWakeupsPerSecond": 465
+      }
+    },
+    {
+      "type": "GPU",
+      "memory": {
+        "workingSetSize": 130112,
+        "peakWorkingSetSize": 141732
+      },
+      "cpu": {
+        "cumulativeCPUUsage": 0.44,
+        "percentCPUUsage": 2.0514819392658774,
+        "idleWakeupsPerSecond": 8
+      }
+    },
+    {
+      "type": "Utility",
+      "memory": {
+        "workingSetSize": 72928,
+        "peakWorkingSetSize": 72928
+      },
+      "cpu": {
+        "cumulativeCPUUsage": 0.03,
+        "percentCPUUsage": 0,
+        "idleWakeupsPerSecond": 0
+      }
+    },
+    {
+      "type": "Tab",
+      "memory": {
+        "workingSetSize": 231852,
+        "peakWorkingSetSize": 231852
+      },
+      "cpu": {
+        "cumulativeCPUUsage": 1.3,
+        "percentCPUUsage": 3.5901164095245788,
+        "idleWakeupsPerSecond": 217
+      }
+    }
+  ]
+}
