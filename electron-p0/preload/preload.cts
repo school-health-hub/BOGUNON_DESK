@@ -169,3 +169,15 @@ contextBridge.exposeInMainWorld('electronSchoolShortcuts',Object.freeze({
  load:()=>projectCall('p2:admin:shortcutState'),
  save:(visibility:import('../admin-protocol.js').ShortcutVisibility,revision:number)=>projectCall('p2:admin:shortcutSave',visibility,revision),
 } satisfies import('../school-launcher.js').ShortcutBridge));
+
+// Fixed methods only; no arbitrary IPC channel or code execution surface.
+const skillBridge:import('../skill-protocol.js').SkillBridge=Object.freeze({
+ state:()=>ipcRenderer.invoke('p0:skills:state'),
+ setEnabled:(id:import('../skill-protocol.js').SkillId,enabled:boolean)=>ipcRenderer.invoke('p0:skills:setEnabled',id,enabled),
+ prepare:(id:import('../skill-protocol.js').SkillId,input:unknown)=>ipcRenderer.invoke('p0:skills:prepare',id,input),
+ execute:(grant:string)=>ipcRenderer.invoke('p0:skills:execute',grant),
+ check:(id:string)=>ipcRenderer.invoke('p0:skills:check',id),
+ cancel:()=>ipcRenderer.invoke('p0:skills:cancel'),
+ finish:(id:string,outcome:'saved'|'cancelled'|'failed',taskId?:string)=>ipcRenderer.invoke('p0:skills:finish',id,outcome,taskId)
+});
+contextBridge.exposeInMainWorld('electronSkills',skillBridge);
