@@ -92,3 +92,10 @@ contextBridge.exposeInMainWorld('electronSudari',Object.freeze({
     return()=>ipcRenderer.removeListener('p0:sudari:status-changed',run);
   },
 }));
+
+contextBridge.exposeInMainWorld('electronWorkItems',Object.freeze({
+ status:()=>ipcRenderer.invoke('p2:work-items:status'),
+ snapshot:(identity:import('../bogunon-calendar-protocol.js').BogunonIdentity)=>ipcRenderer.invoke('p2:work-items:snapshot',identity),
+ mutate:(input:Parameters<import('../work-items-protocol.js').WorkBridge['mutate']>[0])=>ipcRenderer.invoke('p2:work-items:mutate',input),
+ retry:(identity:import('../bogunon-calendar-protocol.js').BogunonIdentity)=>ipcRenderer.invoke('p2:work-items:retry',identity),
+} satisfies import('../work-items-protocol.js').WorkBridge));

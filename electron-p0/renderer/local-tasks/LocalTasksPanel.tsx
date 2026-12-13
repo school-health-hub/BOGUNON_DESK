@@ -1,3 +1,4 @@
+import {WorkItemsPanel} from '../bogunon-calendar/WorkItemsPanel';
 import './task-detail.css';
 import {TaskCalendarSettings} from './TaskCalendarSettings';
 import {useWorkConfirmation} from '../WorkConfirmation';
@@ -15,6 +16,7 @@ export function LocalTasksPanel({request,onClose,desktop=false}:{request:LocalTa
   {data.error&&<p role="alert">{data.error} 마지막 정상 화면과 입력은 유지됩니다.</p>}
   {data.recovered&&<p role="alert">손상된 원본 대신 백업을 읽었습니다. 원본 파일을 보존하기 위해 현재는 읽기 전용입니다.</p>}
   <button type="button" disabled={data.pendingTaskId!==null} onClick={()=>void data.refresh()}>새로고침</button>
+  <WorkItemsPanel/>
   <TaskCalendarSettings/>
   {!data.document?<p role="status">{data.busy?'업무 불러오는 중…':'업무를 불러오지 못했습니다. 다시 불러오기를 눌러 주세요.'}</p>:<TaskEditor key={request.key} request={request}/>}
  </SurfaceDialog>

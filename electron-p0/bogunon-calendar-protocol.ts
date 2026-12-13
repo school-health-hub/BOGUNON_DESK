@@ -2,11 +2,11 @@ import {validTaskDate} from './local-tasks.js';
 export type BogunonArea='healthWork'|'schoolSchedule'|'exercise'|'personal'|'project';
 export type BogunonIdentity=Readonly<{accountId:string;epoch:number}>;
 export type BogunonDraft=Readonly<{title:string;area:BogunonArea;startDate:string;endDate:string;allDay:boolean;startTime:string|null;endTime:string|null;location:string;description:string}>;
-export type BogunonRow=Readonly<{id:string;user_id:string;title:string;area:BogunonArea;start_date:string;end_date:string;is_all_day:boolean;start_time:string|null;end_time:string|null;location:string|null;description:string|null;memo:string|null;updated_at:string;recurrence_frequency:string|null;recurrence_source_id:string|null;project_id:string|null;practical_schedule_id:string|null;event_type:string|null}>;
+export type BogunonRow=Readonly<{id:string;user_id:string;sync_version?:number;title:string;area:BogunonArea;start_date:string;end_date:string;is_all_day:boolean;start_time:string|null;end_time:string|null;location:string|null;description:string|null;memo:string|null;updated_at:string;recurrence_frequency:string|null;recurrence_source_id:string|null;project_id:string|null;practical_schedule_id:string|null;event_type:string|null}>;
 export type BogunonCommand=
  |(BogunonIdentity&Readonly<{action:'insert';requestId:string;draft:BogunonDraft}>)
- |(BogunonIdentity&Readonly<{action:'patch';eventId:string;expectedUpdatedAt:string;draft:BogunonDraft}>)
- |(BogunonIdentity&Readonly<{action:'delete';eventId:string;expectedUpdatedAt:string}>);
+ |(BogunonIdentity&Readonly<{action:'patch';operationId?:string;expectedVersion?:number;eventId:string;expectedUpdatedAt:string;draft:BogunonDraft}>)
+ |(BogunonIdentity&Readonly<{action:'delete';operationId?:string;expectedVersion?:number;eventId:string;expectedUpdatedAt:string}>);
 export type BogunonReply<T>=Readonly<{ok:true;data:T}>|Readonly<{ok:false;code:number;message:string}>;
 export type BogunonStatus=Readonly<{configured:boolean;status:string;identity:BogunonIdentity|null}>;
 export type BogunonCalendarBridge=Readonly<{
@@ -42,7 +42,8 @@ export function parseBogunonRow(v:unknown,owner:string):BogunonRow{
  if(r.memo!==null&&!text(r.memo,60000))throw Error('서버 메모 형식을 확인하지 못했습니다.');
  for(const k of ['recurrence_frequency','recurrence_source_id','project_id','practical_schedule_id','event_type'])if(r[k]!==null&&typeof r[k]!=='string')throw Error('서버 연결 형식을 확인하지 못했습니다.');
  // Copy only the declared calendar DTO; never forward an unexpected server field into a Renderer.
- const fields=['id','user_id','title','area','start_date','end_date','is_all_day','start_time','end_time','location','description','memo','updated_at','recurrence_frequency','recurrence_source_id','project_id','practical_schedule_id','event_type'];
+ if(r.sync_version!==undefined&&(!Number.isSafeInteger(r.sync_version)||Number(r.sync_version)<1))throw Error('Invalid sync version');
+ const fields=[...(r.sync_version===undefined?[]:['sync_version']),'id','user_id','title','area','start_date','end_date','is_all_day','start_time','end_time','location','description','memo','updated_at','recurrence_frequency','recurrence_source_id','project_id','practical_schedule_id','event_type'];
  return Object.fromEntries(fields.map(key=>[key,r[key]])) as unknown as BogunonRow;
 }
 export function bogunonDraftOf(r:BogunonRow):BogunonDraft{return {title:r.title,area:r.area,startDate:r.start_date,endDate:r.end_date,allDay:r.is_all_day,startTime:r.start_time,endTime:r.end_time,location:r.location??'',description:r.description??''};}

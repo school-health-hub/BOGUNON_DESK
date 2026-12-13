@@ -169,3 +169,10 @@ contextBridge.exposeInMainWorld('electronSchoolShortcuts',Object.freeze({
  load:()=>projectCall('p2:admin:shortcutState'),
  save:(visibility:import('../admin-protocol.js').ShortcutVisibility,revision:number)=>projectCall('p2:admin:shortcutSave',visibility,revision),
 } satisfies import('../school-launcher.js').ShortcutBridge));
+
+contextBridge.exposeInMainWorld('electronWorkItems',Object.freeze({
+ status:()=>ipcRenderer.invoke('p2:work-items:status'),
+ snapshot:(identity:import('../bogunon-calendar-protocol.js').BogunonIdentity)=>ipcRenderer.invoke('p2:work-items:snapshot',identity),
+ mutate:(input:Parameters<import('../work-items-protocol.js').WorkBridge['mutate']>[0])=>ipcRenderer.invoke('p2:work-items:mutate',input),
+ retry:(identity:import('../bogunon-calendar-protocol.js').BogunonIdentity)=>ipcRenderer.invoke('p2:work-items:retry',identity),
+} satisfies import('../work-items-protocol.js').WorkBridge));

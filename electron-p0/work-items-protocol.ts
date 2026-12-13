@@ -1,0 +1,38 @@
+import {bogunonKeys,bogunonUuid,type BogunonIdentity,type BogunonReply} from './bogunon-calendar-protocol.js';
+
+export type WorkKind='event'|'task';
+export type WorkRow=Record<string,unknown>&{id:string;user_id:string;sync_version:number;title:string};
+export type WorkSnapshot={events:WorkRow[];tasks:WorkRow[];deletions:Record<string,unknown>[];eventLinks:Record<string,unknown>[];eventReminders:Record<string,unknown>[];taskLinks:Record<string,unknown>[];taskReminders:Record<string,unknown>[];checklist:Record<string,unknown>[]};
+export type WorkMutation={operationId:string;kind:WorkKind;action:'create'|'update'|'delete';id?:string;expectedVersion?:number;values?:Record<string,unknown>;checklist?:unknown[];links?:unknown[];reminders?:unknown[]};
+export type WorkPending={operation:WorkMutation;state:'pending'|'conflict';attempts:number;nextAttempt:number};
+export type WorkView={snapshot:WorkSnapshot|null;stale:boolean;pending:WorkPending[]};
+export type WorkBridge={status():Promise<BogunonReply<{enabled:boolean;identity:BogunonIdentity|null}>>;snapshot(identity:BogunonIdentity):Promise<BogunonReply<WorkView>>;mutate(input:{identity:BogunonIdentity;operation:WorkMutation}):Promise<BogunonReply<WorkRow|{id:string;deleted:true}>>;retry(identity:BogunonIdentity):Promise<BogunonReply<WorkView>>};
+export class WorkSyncError extends Error{
+ constructor(readonly code:number,readonly reason:string){super(reason);}
+}
+const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
+export function workIdentity(v:unknown):BogunonIdentity{
+ if(!bogunonKeys(v,['accountId','epoch'])||!bogunonUuid(v.accountId)||!Number.isSafeInteger(v.epoch)||Number(v.epoch)<0)throw new WorkSyncError(400,'SYNC_INVALID');
+ return {accountId:v.accountId,epoch:Number(v.epoch)};
+}
+export function workMutation(v:unknown):WorkMutation{
+ if(!object(v)||Object.keys(v).some(k=>!['operationId','kind','action','id','expectedVersion','values','checklist','links','reminders'].includes(k))||!bogunonUuid(v.operationId)||!['event','task'].includes(String(v.kind))||!['create','update','delete'].includes(String(v.action)))throw new WorkSyncError(400,'SYNC_INVALID');
+ if(v.action==='create'?(v.id!==undefined||v.expectedVersion!==undefined):(!bogunonUuid(v.id)||!Number.isSafeInteger(v.expectedVersion)||Number(v.expectedVersion)<1))throw new WorkSyncError(400,'SYNC_INVALID');
+ if(v.action==='delete'?['values','checklist','links','reminders'].some(k=>k in v):!object(v.values))throw new WorkSyncError(400,'SYNC_INVALID');
+ if(object(v.values)&&Object.keys(v.values).some(k=>['id','user_id','sync_version','created_at','updated_at'].includes(k)))throw new WorkSyncError(400,'SYNC_INVALID');
+ for(const [key,max] of [['checklist',200],['links',100],['reminders',100]] as const)if(key in v&&(!Array.isArray(v[key])||v[key].length>max))throw new WorkSyncError(400,'SYNC_INVALID');
+ const encoded=JSON.stringify(v);if(encoded.length>100000)throw new WorkSyncError(400,'SYNC_INVALID');
+ return JSON.parse(encoded) as WorkMutation;
+}
+export function workRow(v:unknown,owner:string):WorkRow{
+ if(!object(v)||!bogunonUuid(v.id)||v.user_id!==owner||!Number.isSafeInteger(v.sync_version)||Number(v.sync_version)<1||typeof v.title!=='string')throw new WorkSyncError(502,'SYNC_INVALID_RESPONSE');
+ return v as WorkRow;
+}
+export function workSnapshot(v:unknown,owner:string):WorkSnapshot{
+ const keys=['events','tasks','deletions','eventLinks','eventReminders','taskLinks','taskReminders','checklist'];
+ if(!bogunonKeys(v,keys))throw new WorkSyncError(502,'SYNC_INCOMPLETE_SNAPSHOT');
+ for(const key of keys){const rows=v[key];if(!Array.isArray(rows))throw new WorkSyncError(502,'SYNC_INCOMPLETE_SNAPSHOT');for(const row of rows)if(!object(row)||(key!=='deletions'&&row.user_id!==owner))throw new WorkSyncError(502,'SYNC_OWNER_MISMATCH');}
+ for(const key of ['events','tasks'])for(const row of v[key] as unknown[])workRow(row,owner);
+ for(const d of v.deletions as Record<string,unknown>[])if(!['event','task'].includes(String(d.kind))||!bogunonUuid(d.item_id))throw new WorkSyncError(502,'SYNC_INVALID_RESPONSE');
+ return v as unknown as WorkSnapshot;
+}

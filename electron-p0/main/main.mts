@@ -1,3 +1,6 @@
+import {parseWorkSyncConfig,allowedWorkItemsRequest,WorkItemsHttp} from './work-items-http.js';
+import {WorkItemsService} from './work-items-service.js';
+import {registerWorkItems} from './work-items-ipc.js';
 import {systemAllowsSudariNotice} from './sudari-fullscreen.js';
 import {SudariSettings} from './sudari-settings.js';
 import {FINISHED_LABELS} from '../finished-newsletter-protocol.js';
@@ -382,6 +385,19 @@ else {
   const calendarWindows=()=>BrowserWindow.getAllWindows().flatMap(candidate=>{
       try{authorizeCalendarSender({sender:candidate.webContents,senderFrame:candidate.webContents.mainFrame} as Parameters<typeof assertSender>[0]);return [candidate.webContents];}catch{return [];}
     });
+  const workSyncConfig=parseWorkSyncConfig(await readFile(join(app.getAppPath(),'desk17-sync-config.json'),'utf8').then(JSON.parse).catch(()=>null));
+  let workItems:WorkItemsService|null=null;
+  if(workSyncConfig){
+    const syncSession=session.fromPartition('bogunon-work-items-egress');
+    syncSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
+    syncSession.setPermissionCheckHandler(()=>false);
+    syncSession.on('will-download',event=>event.preventDefault());
+    syncSession.allowNTLMCredentialsForDomains('');
+    syncSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!allowedWorkItemsRequest(details.url,details.method,workSyncConfig.origin)}));
+    const queueCipher={available:process.platform==='win32'&&safeStorage.isEncryptionAvailable(),encrypt:(value:string)=>safeStorage.encryptString(value),decrypt:(value:Buffer)=>safeStorage.decryptString(value)};
+    workItems=new WorkItemsService(accountService,new WorkItemsHttp(workSyncConfig,(input,init)=>syncSession.fetch(input instanceof URL?input.href:input,init)),new AccountVault(join(userData,'work-data','desk17-outbox'),queueCipher),()=>{for(const contents of calendarWindows())if(!contents.isDestroyed())contents.send('p2:bogunon-calendar:data-changed');});
+  }
+  const unregisterWorkItems=registerWorkItems(workItems,authorizeCalendarSender);
   const bogunonCalendarSession=session.fromPartition('bogunon-calendar-egress');
   bogunonCalendarSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
   bogunonCalendarSession.setPermissionCheckHandler(()=>false);
@@ -390,7 +406,7 @@ else {
   bogunonCalendarSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!accountConfig||!allowedBogunonCalendarRequest(details.url,details.method,accountConfig.origin)}));
   const unregisterBogunonCalendar=registerBogunonCalendar(accountService,accountConfig,
     (input,init)=>bogunonCalendarSession.fetch(input instanceof URL?input.href:input,init),authorizeCalendarSender,
-    calendarWindows);
+    calendarWindows,workItems);
   // Keep Calendar activation and teardown independent of the BOGUNON account.
   const activateGoogleCalendar = async () => {
   const googleCalendarCipher = {
@@ -434,6 +450,7 @@ else {
     app.removeListener('will-quit', disposeCalendars);
     closeGoogleCalendar();
     unregisterBogunonCalendar();
+    unregisterWorkItems();
   };
   window.once('closed', disposeCalendars);
   app.once('will-quit', disposeCalendars);

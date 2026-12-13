@@ -61,11 +61,11 @@ export function useBogunonCalendar(range:CalendarRange){
 }
 export async function submitBogunonWrite(command:BogunonCommand){
  const bridge=window.electronBogunonCalendar;
- if(!bridge||!navigator.onLine)throw Error('온라인 BOGUNON에 연결할 수 없습니다. 로컬로 대체 저장하지 않습니다.');
+ if(!bridge)throw Error('온라인 BOGUNON에 연결할 수 없습니다. 로컬로 대체 저장하지 않습니다.');
  const reply=await bridge.write(command);
  if(!reply.ok)throw Error(reply.message);
  if(command.action==='delete'){if(reply.data!==null)throw Error('BOGUNON 삭제 결과를 확인하지 못했습니다.');}
- else if(!reply.data||parseBogunonRow(reply.data,command.accountId).id!==(command.action==='insert'?command.requestId:command.eventId))throw Error('BOGUNON 저장 결과를 확인하지 못했습니다.');
+ else if(!reply.data||(parseBogunonRow(reply.data,command.accountId).id!==(command.action==='insert'?command.requestId:command.eventId)&&!(command.action==='insert'&&reply.data.sync_version)))throw Error('BOGUNON 저장 결과를 확인하지 못했습니다.');
  if(!bridge.onData)window.dispatchEvent(new Event('bogunon-calendar-data-change'));
  return reply.data;
 }
