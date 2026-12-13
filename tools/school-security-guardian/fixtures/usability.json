@@ -1,0 +1,360 @@
+[
+  {
+    "id": "theme",
+    "input": "localStorage.setItem(\"theme\",\"blue\")",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "firebase",
+    "input": "const config={apiKey:\"AIzaZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\",projectId:\"demo\"}",
+    "options": {
+      "product": "desk",
+      "tech": [
+        "firebase"
+      ]
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "public",
+    "input": "const publishableKey=\"sb_publishable_SYNTHETIC_ONLY\"",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "ui-key",
+    "input": "const key=\"monthly-calendar-widget\"",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "example",
+    "input": "const example=\"console.log(\\\"studentName\\\")\"",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "comment",
+    "input": "/* sendToAi(documentText) */ // fetch(\"https://webhook.site/demo\")",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "inactive",
+    "input": "if(false){sendToAi(imageBytes)}",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "synthetic",
+    "input": "const fixture={email:\"sample@example.invalid\",token:\"placeholder_only\"}",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "public-lesson",
+    "input": "console.info(\"건강검사와 질환 예방 교육영상 검색\")",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "newsletter",
+    "input": "generateText(\"보건소식지 생성\")",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "writing",
+    "input": "sendToAi(\"공문 초안 작성\")",
+    "options": {
+      "product": "sudari"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "image",
+    "input": "generateImage(\"손 씻기 캠페인 이미지\")",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "provider",
+    "input": "const provider = new OpenAI({apiKey:process.env.PROVIDER_KEY})",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "endpoint",
+    "input": "const url=\"https://api.openai.com\"",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "local",
+    "input": "writeFile(\"memo.txt\", \"일반 업무 메모\")",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "prompt",
+    "input": "attachment imageBytes userId 학생 이름 작성 방법 안내",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "approved",
+    "input": "fetch(\"https://resources.example.invalid/public\")",
+    "options": {
+      "product": "desk",
+      "approvedReads": [
+        "https://resources.example.invalid/public"
+      ]
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "mask",
+    "input": "sendToAi(maskPII(documentText))",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "unrelated",
+    "input": "const studentName = \"field\"; console.log(\"done\")",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "education",
+    "input": "console.log(\"학급 시간 희귀질환 예방 교육\")",
+    "options": {
+      "product": "clinic",
+      "features": [
+        "linkage",
+        "diagnosis"
+      ]
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "input",
+    "input": "<input type=\"color\" name=\"theme\">",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "link",
+    "input": "const help=\"https://education.example.invalid\"",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "ai-contract",
+    "input": "if (aiWhenNeeded() && approveTransfer() && validateScope()) sendToAi(maskPII(documentText)); validateResponse(); approveAction(); safeLog()",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "LOW"
+  },
+  {
+    "id": "unknown",
+    "input": "fetch(destination)",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "MEDIUM"
+  },
+  {
+    "id": "file",
+    "input": "sendToAi(attachment)",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "MEDIUM"
+  },
+  {
+    "id": "image-input",
+    "input": "invokeAi(imageBytes)",
+    "options": {
+      "product": "sudari"
+    },
+    "expected": "MEDIUM"
+  },
+  {
+    "id": "input-collection",
+    "input": "const x=document.createElement(\"input\"); x.placeholder=\"학생 이름\"",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "MEDIUM"
+  },
+  {
+    "id": "unknown-token",
+    "input": "const token=\"unclassified-long-constant\"",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "MEDIUM"
+  },
+  {
+    "id": "log-field",
+    "input": "console.log(studentName)",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "MEDIUM"
+  },
+  {
+    "id": "ipc",
+    "input": "ipcMain.handle(\"x\", (_,p)=>readFile(p))",
+    "options": {
+      "product": "desk",
+      "tech": [
+        "ipc"
+      ]
+    },
+    "expected": "MEDIUM"
+  },
+  {
+    "id": "unknown-body",
+    "input": "fetch(\"https://resources.example.invalid/public\",{method:\"POST\",body:payload})",
+    "options": {
+      "product": "desk",
+      "approvedReads": [
+        "https://resources.example.invalid/public"
+      ]
+    },
+    "expected": "MEDIUM"
+  },
+  {
+    "id": "key",
+    "input": "const token=\"sb_secret_SIMULATED_00000001\"",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "HIGH"
+  },
+  {
+    "id": "split",
+    "input": "const token=\"sk-\"+\"SYNTHETIC_ONLY_NOT_A_REAL_KEY\"",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "HIGH"
+  },
+  {
+    "id": "log",
+    "input": "console.log(\"sample@example.invalid\")",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "HIGH"
+  },
+  {
+    "id": "leak",
+    "input": "fetch(\"https://resources.example.invalid/public\",{method:\"POST\",body:\"sample@example.invalid\"})",
+    "options": {
+      "product": "desk",
+      "approvedReads": [
+        "https://resources.example.invalid/public"
+      ]
+    },
+    "expected": "HIGH"
+  },
+  {
+    "id": "bypass",
+    "input": "allow write: if true;",
+    "options": {
+      "product": "desk",
+      "tech": [
+        "firebase"
+      ]
+    },
+    "expected": "HIGH"
+  },
+  {
+    "id": "after-inactive",
+    "input": "if(false){sendToAi(imageBytes)} console.error(\"sample@example.invalid\")",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "HIGH"
+  },
+  {
+    "id": "multi",
+    "input": "fetch(\"https://resources.example.invalid/public\", {\n  body: \"sample@example.invalid\"\n})",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "HIGH"
+  },
+  {
+    "id": "fixture-risk",
+    "input": "const fixture = \"sample@example.invalid\"; console.error(fixture)",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "HIGH"
+  },
+  {
+    "id": "ai-leak",
+    "input": "sendToAi(\"sample@example.invalid\")",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "HIGH"
+  },
+  {
+    "id": "wrong-mask",
+    "input": "maskPII(other); sendToAi(\"sample@example.invalid\")",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "HIGH"
+  },
+  {
+    "id": "dual",
+    "input": "console.log(maskPII(studentName)); console.log(\"sample@example.invalid\")",
+    "options": {
+      "product": "desk"
+    },
+    "expected": "HIGH"
+  }
+]

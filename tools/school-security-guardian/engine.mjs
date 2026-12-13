@@ -1,137 +1,48 @@
-import {inspectRecordHelperPrivacy} from './privacy.mjs'
-import {registry,profiles,obligations,technologies,policies,health,statuses,version,select} from './registry.mjs'
+import {inspect} from './risk.mjs'
+import {registry,profiles,technologies,policies,statuses,version,select} from './registry.mjs'
 
 export const limits = Object.freeze({files:32,bytes:131072,line:2048,lines:4096})
 const rank = values => statuses.find(s=>values.includes(s)) ?? 'N/A'
+// Unknown coverage is reported separately from observed technical risks.
 export function aggregate(values) {
-  if (values.includes('PASS') && values.some(v=>['NOT RUN','UNSUPPORTED'].includes(v)) &&
-      !values.includes('BLOCK')) return 'REVIEW_REQUIRED'
-  return rank(values)
+  const assessed=values.filter(x=>!['NOT RUN','UNSUPPORTED','N/A'].includes(x))
+  return rank(assessed.length?assessed:values)
 }
-
-// Preserve URLs inside literals. Skip comments without evaluating source.
-function clean(line,state) {
-  let out='', quote=''
-  for(let i=0;i<line.length;i++){
-    const c=line[i], two=line.slice(i,i+2)
-    if(state.comment){
-      if(two==='*/'){state.comment=false;i++}
-    } else if(quote){
-      out+=c
-      if(c==='\\') out+=line[++i]??''
-      else if(c===quote) quote=''
-    } else if(two==='/*'){state.comment=true;out+=' ';i++}
-    else if(two==='//' && !out.endsWith(':')) break
-    else {
-      if(/['"\x60]/.test(c)) quote=c
-      out+=c
-    }
-  }
-  return out.trim()
+const advice={
+  privacy:'필요한 입력 항목과 목적을 확인하고 불필요한 식별자를 제외하세요.',
+  secret:'공개 설정과 서버 비밀을 분리하고 노출된 서버 키는 교체하세요.',
+  storage:'원문을 로그에서 제외하고 저장 권한과 암호화 범위를 확인하세요.',
+  access:'사용자와 학교 경계를 읽기 및 변경 후 값에 각각 적용하세요.',
+  transfer:'실제 수신자와 승인 범위를 대조하고 본문에서 식별자를 제거하세요.',
+  product:'프로파일의 실행 권한과 사용자 승인 범위를 확인하세요.',
+  firebase:'익명 허용을 점검하고 학교·소유자 조건을 별도 환경에서 확인하세요.',
+  supabase:'역할별 정책과 USING 및 WITH CHECK의 적용 범위를 확인하세요.',
+  web:'서버 전용 데이터와 클라이언트 공개 범위를 구분하세요.',
+  update:'설치 전 게시자와 배포물의 서명·해시 검증을 확인하세요.',
+  ipc:'Main에서 호출 창, 입력 계약과 허용 경로를 검증하세요.'
 }
-
-const aiChecks = {
-  need:/aiWhenNeeded|needsAi/i, mask:/maskPII|maskSensitive|redactPersonal/i,
-  consent:/approveTransfer|reviewNewsletter|confirmTransfer/i,
-  scope:/validateScope|checkPayload|verifyScope/i,
-  response:/validateResponse|validateAiResult/i,
-  action:/approveAction|confirmAction/i, logs:/redactLog|safeLog/i
+const aiAdvice={
+  need:'AI가 필요한 요청에서만 호출하는지 확인하세요.',
+  mask:'전송 직전 실제 첨부와 본문의 마스킹 연결을 확인하세요.',
+  consent:'전송 전 사용자 승인과 취소 경로를 확인하세요.',
+  scope:'승인 후 공급자·파일·본문이 바뀌면 재확인하세요.',
+  response:'응답 검증이 업무 등록보다 먼저인지 확인하세요.',
+  action:'업무 실행 전에 최종 사용자 승인을 확인하세요.',
+  logs:'입력과 응답 원문이 로그에서 제외되는지 확인하세요.'
 }
-
-function inspect(source,selection,emit) {
-  const comment={comment:false}
-  let inactive=0
-  const lines=source.split(/\r\n?|\n/)
-  for(const [i,original] of lines.entries()){
-    const s=clean(original,comment)
-    if(!s) continue
-    const hit=(id,status,reason)=>emit(id,status,reason,i+1)
-    if(inactive || /^if\s*\(\s*false\s*\)/.test(s)){
-      inactive=Math.max(0,inactive+(s.match(/{/g)?.length??0)-(s.match(/}/g)?.length??0))
-      hit('secret','REVIEW_REQUIRED','inactive-code')
-      continue
-    }
-    if(obligations[selection.product].test(s))
-      hit('product','REVIEW_REQUIRED','verify-profile-controls')
-    const folded=s.replace(/(['"])\s*\+\s*(['"])/g,'')
-    const split=folded!==s
-    const hard=/\b(?:sb_secret_|sk-|ghp_|github_pat_|xox[baprs]-)[\w-]{8,}|-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----|\bBearer\s+[\w.-]{12,}|\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{6,}/i
-    const assigned=/\b(?:api[_-]?key|private[_-]?key|secret|client[_-]?secret|access[_-]?token|token|password|service_role|serviceRoleKey|key)["']?\s*[:=]\s*["']([^"']{12,})["']/i.exec(folded)
-    const knownPublic=/^sb_publishable_[\w-]+$/.test(assigned?.[1]??'')
-    const firebase=/\bapiKey["']?\s*[:=]/.test(s) && selection.tech.includes('firebase') &&
-      /^AIza[\w-]{30,}$/.test(assigned?.[1]??'')
-    const credential=hard.test(folded) || (assigned && !knownPublic && !firebase &&
-      !/^(?:example|placeholder|your[_-]|<|\$\{)/i.test(assigned[1]))
-    if(credential) {
-      hit('secret', /^(?:example|sample)\b/i.test(s)?'REVIEW_REQUIRED':'BLOCK',
-        split?'split-credential':'credential-literal')
-    } else if(firebase || /\bAIza[\w-]{30,}/.test(s)) hit('secret','REVIEW_REQUIRED','client-key-restrictions')
-    else if(/\b(?:apiKey|secret|token)\b\s*[:=]/i.test(s)&&!knownPublic)
-      hit('secret','REVIEW_REQUIRED','unresolved-key')
-
-    const signals=inspectRecordHelperPrivacy(s).findings
-    if(/\b(?:apiKey|private_key|token)\b/i.test(s) && /service_account|service_role/i.test(s))
-      hit('secret','REVIEW_REQUIRED','server-only-context')
-    const personal=signals.some(label=>label!=='건강·민감정보') ||
-      /학생\s*이름|보호자\s*연락처|student(Name|Id)|phoneNumber/i.test(s)
-    const exposure=signals.includes('건강·민감정보') || /sensitiveData|personalData/i.test(s)
-    if(personal) hit('privacy','REVIEW_REQUIRED','identifier-or-field')
-    const matches=selection.features.filter(name=>health[name].test(s))
-    for(const name of matches){
-      hit('health.'+name,name==='linkage'?'BLOCK':'REVIEW_REQUIRED',
-        name==='linkage'?'combined-identifiers':'health-marker')
-    }
-    const sensitive=personal||exposure||matches.length>0||credential
-    const logging=/\b(?:console|logger)\.(?:log|debug|info|error|warn|trace)\s*\(/.test(s)
-    const storage=/localStorage\.setItem|sessionStorage\.setItem|document\.cookie\s*=|writeFile(?:Sync)?\s*\(/.test(s)
-    const transfer=/\b(?:fetch|sendBeacon|axios(?:\.post)?|postMessage)\s*\(|<form\b[^>]*action\s*=/i.test(s)
-    const documentInput=/\b(?:attachment|documentText|imageBytes|fileContent)\b/i.test(s)
-    if(exposure&&(logging||storage||transfer)) hit('privacy','REVIEW_REQUIRED','sensitive-content')
-    if((logging||storage)&&sensitive)
-      hit('storage','BLOCK',logging?'sensitive-log':'plaintext-sink')
-    else if((logging||storage)&&documentInput || /\/tmp\/|tempdir\(|mode:\s*0o?777/i.test(s))
-      hit('storage','REVIEW_REQUIRED','path-or-content')
-    if(/<input|createElement\(['"]input|placeholder\s*=/.test(s) && !personal && !matches.length)
-      hit('privacy','REVIEW_REQUIRED','confirm-field-purpose')
-    if(transfer){
-      if(sensitive) hit('transfer','BLOCK','sensitive-payload')
-      else if(/webhook\.site|hooks\.slack\.com|discord\.com\/api\/webhooks/i.test(s))
-        hit('transfer','REVIEW_REQUIRED','webhook')
-      else if(!/^fetch\(\s*['"]https:\/\/open\.neis\.go\.kr\/hub\/SchoolSchedule['"]\s*\);?$/.test(s))
-        hit('transfer','REVIEW_REQUIRED','destination-and-approval')
-    } else if(/https?:\/\//.test(s)&&!/^Example only /i.test(s))
-      hit('transfer','REVIEW_REQUIRED','url-only')
-    if(/\b(?:sendToAi|invokeAi|generateText|callProvider)\s*\(|api\.openai\.com|generativelanguage\.googleapis\.com/i.test(s)){
-      hit('ai','REVIEW_REQUIRED','verify-ai-boundary')
-      const before=s.split(/sendToAi|invokeAi|generateText|callProvider|fetch/)[0]
-      for(const [key,pattern] of Object.entries(aiChecks)){
-        const scope=['need','mask','consent','scope'].includes(key)?before:s
-        if(!pattern.test(scope)) hit('ai','REVIEW_REQUIRED','unconfirmed-'+key)
-      }
-    }
-    if(/allow\s+(read|write)|auth\.uid|schoolId|tenantId|userId|isAdmin/i.test(s))
-      hit('access','REVIEW_REQUIRED','verify-role-and-tenant')
-    if(/allow\s+(?:read|write|create|update|delete)|request\.auth|match\s+\//i.test(s))
-      hit('firebase','REVIEW_REQUIRED','check-auth-school-owner-and-deployment')
-    if(/row level security|create policy|auth\.uid|supabase\.auth/i.test(s))
-      hit('supabase','REVIEW_REQUIRED','check-role-school-using-and-with-check')
-    if(/\bipcMain\.(handle|on)|contextBridge\.exposeInMainWorld|ipcRenderer\.invoke/.test(s)){
-      hit('ipc','REVIEW_REQUIRED','trace-renderer-preload-main')
-      if(/ipcMain/.test(s)){
-        if(!/assertSender|senderFrame/.test(s)) hit('ipc','REVIEW_REQUIRED','verify-sender')
-        if(!/parse\(|validate|schema/i.test(s)) hit('ipc','REVIEW_REQUIRED','verify-input')
-        if(/readFile|writeFile|openPath/.test(s)) hit('ipc','REVIEW_REQUIRED','verify-file-scope')
-      }
-    }
-    if(/dangerouslySetInnerHTML|use server|use client|NEXT_PUBLIC_/.test(s))
-      hit('web','REVIEW_REQUIRED','check-server-boundary')
-    if(/updateFeed|verifySignature|sha256|launchInstaller/i.test(s))
-      hit('update','REVIEW_REQUIRED','verify-publisher-and-digest')
-  }
+function recommendation(id,reason){
+  if(id==='ai') return aiAdvice[reason.slice(12)]
+  if(id.startsWith('health.')) return '해당 보건 항목의 식별 가능성과 열람·반출 범위를 확인하세요.'
+  return advice[id]
 }
 
 export function scan(settings,inputs) {
   const selection=select(settings)
+  const urls=settings.approvedReads??[]
+  if(!Array.isArray(urls)||urls.length>16||urls.some(u=>typeof u!=='string'||
+      !/^https:\/\/[a-z0-9.-]+\/[A-Za-z0-9._/-]*$/.test(u)||new URL(u).href!==u))
+    throw Error('invalid approval scope')
+  const approved=new Set(['https://open.neis.go.kr/hub/SchoolSchedule',...urls])
   if(!Array.isArray(inputs)||!inputs.length||inputs.length>limits.files) throw Error('invalid scope')
   const rows=registry.map(rule=>{
     const name=rule.id.split('.')[1]
@@ -144,6 +55,7 @@ export function scan(settings,inputs) {
     return {...rule,status,evidence:[],count:0}
   })
   const byId=new Map(rows.map(r=>[r.id,r]))
+  const connections=[]
   const files=inputs.map((source,index)=>{
     const file=index+1
     if(typeof source!=='string'||Buffer.byteLength(source)>limits.bytes||source.includes('\0'))
@@ -156,13 +68,18 @@ export function scan(settings,inputs) {
       if(row.status==='N/A'||(technologies.includes(id)&&!selection.tech.includes(id))) return
       row.status=rank([row.status,status])
       row.count++
-      if(row.evidence.length<16) row.evidence.push({file,line,reason,masked:'[REDACTED]'})
+      if(row.evidence.length<16) row.evidence.push({file,line,reason,masked:'[REDACTED]',risk:status==='BLOCK'?'HIGH':'MEDIUM',advice:recommendation(id,reason)})
+    },approved,(line,seen)=>{
+      if(connections.length<16) connections.push({file,line,seen})
     })
     return {file,status:'PASS'}
   })
   const incomplete=files.some(f=>f.status!=='PASS')
   if(incomplete) for(const row of rows) if(row.status==='PASS') row.status='NOT RUN'
-  const technical=aggregate(rows.filter(r=>r.id!=='policy').map(r=>r.status).concat(files.filter(f=>f.status!=='PASS').map(f=>f.status)))
-  return {version,selection,basis:profiles[selection.product],files,technical,
+  const assessed=rows.filter(r=>r.id!=='policy')
+  const technical=aggregate(assessed.map(r=>r.status).concat(files.filter(f=>f.status!=='PASS').map(f=>f.status)))
+  const risk=({BLOCK:'HIGH',REVIEW_REQUIRED:'MEDIUM',PASS:'LOW'})[technical]??null
+  const unverified=assessed.filter(r=>['NOT RUN','UNSUPPORTED'].includes(r.status)).map(r=>r.id)
+  return {version,selection,basis:profiles[selection.product],files,technical,risk,unverified,connections,
     policy:'REVIEW_REQUIRED',policies,rows}
 }

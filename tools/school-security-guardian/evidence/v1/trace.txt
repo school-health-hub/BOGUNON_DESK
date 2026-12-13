@@ -1,0 +1,8 @@
+Linux x86_64 Node 24.22.3 | strace -f -qq -e trace=network,execve | env -i
+run1 2773  execve("node", ["/opt/codex/runtimes/codex-primar"..., "verify.mjs"], 0x7ffc581508d8 /* 0 vars */) = 0
+
+run2 2785  execve("node", ["/opt/codex/runtimes/codex-primar"..., "verify.mjs"], 0x7fffa0e09b78 /* 0 vars */) = 0
+
+cli 2797  execve("node", ["/opt/codex/runtimes/codex-primar"..., "cli.mjs", "desk", "<temporary>/in", "<temporary>/out", "{\"tech\":[\"ipc\",\"update\"]}", "probe.js"], 0x7ffc82744ca0 /* 0 vars */) = 0
+
+Both verify runs passed. CLI technical BLOCK; schema validated. Input SHA-256 unchanged: 0039d004c2220af965ed8c7ee23e0929be4276ad51e1518f94db66f2e55f308c

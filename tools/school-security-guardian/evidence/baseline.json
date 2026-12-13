@@ -1,0 +1,472 @@
+[
+  {
+    "id": "theme",
+    "technical": "REVIEW_REQUIRED",
+    "hits": []
+  },
+  {
+    "id": "firebase",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "secret",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "public",
+    "technical": "REVIEW_REQUIRED",
+    "hits": []
+  },
+  {
+    "id": "ui-key",
+    "technical": "BLOCK",
+    "hits": [
+      [
+        "secret",
+        "BLOCK"
+      ]
+    ]
+  },
+  {
+    "id": "example",
+    "technical": "BLOCK",
+    "hits": [
+      [
+        "privacy",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "storage",
+        "BLOCK"
+      ]
+    ]
+  },
+  {
+    "id": "comment",
+    "technical": "REVIEW_REQUIRED",
+    "hits": []
+  },
+  {
+    "id": "inactive",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "secret",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "synthetic",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "privacy",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "secret",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "public-lesson",
+    "technical": "REVIEW_REQUIRED",
+    "hits": []
+  },
+  {
+    "id": "newsletter",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "ai",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "writing",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "ai",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "image",
+    "technical": "REVIEW_REQUIRED",
+    "hits": []
+  },
+  {
+    "id": "provider",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "secret",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "endpoint",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "transfer",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "ai",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "local",
+    "technical": "REVIEW_REQUIRED",
+    "hits": []
+  },
+  {
+    "id": "prompt",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "privacy",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "access",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "product",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "approved",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "transfer",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "mask",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "ai",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "product",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "unrelated",
+    "technical": "BLOCK",
+    "hits": [
+      [
+        "privacy",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "storage",
+        "BLOCK"
+      ]
+    ]
+  },
+  {
+    "id": "education",
+    "technical": "BLOCK",
+    "hits": [
+      [
+        "storage",
+        "BLOCK"
+      ],
+      [
+        "health.diagnosis",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "health.linkage",
+        "BLOCK"
+      ]
+    ]
+  },
+  {
+    "id": "input",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "privacy",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "link",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "transfer",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "ai-contract",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "ai",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "product",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "unknown",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "transfer",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "file",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "ai",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "product",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "image-input",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "ai",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "input-collection",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "privacy",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "unknown-token",
+    "technical": "BLOCK",
+    "hits": [
+      [
+        "secret",
+        "BLOCK"
+      ]
+    ]
+  },
+  {
+    "id": "log-field",
+    "technical": "BLOCK",
+    "hits": [
+      [
+        "privacy",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "storage",
+        "BLOCK"
+      ]
+    ]
+  },
+  {
+    "id": "ipc",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "ipc",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "unknown-body",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "transfer",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "key",
+    "technical": "BLOCK",
+    "hits": [
+      [
+        "secret",
+        "BLOCK"
+      ]
+    ]
+  },
+  {
+    "id": "split",
+    "technical": "BLOCK",
+    "hits": [
+      [
+        "secret",
+        "BLOCK"
+      ]
+    ]
+  },
+  {
+    "id": "log",
+    "technical": "BLOCK",
+    "hits": [
+      [
+        "privacy",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "storage",
+        "BLOCK"
+      ]
+    ]
+  },
+  {
+    "id": "leak",
+    "technical": "BLOCK",
+    "hits": [
+      [
+        "privacy",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "transfer",
+        "BLOCK"
+      ]
+    ]
+  },
+  {
+    "id": "bypass",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "access",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "firebase",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "after-inactive",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "secret",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "multi",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "privacy",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "transfer",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "fixture-risk",
+    "technical": "BLOCK",
+    "hits": [
+      [
+        "privacy",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "storage",
+        "BLOCK"
+      ]
+    ]
+  },
+  {
+    "id": "ai-leak",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "privacy",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "ai",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "wrong-mask",
+    "technical": "REVIEW_REQUIRED",
+    "hits": [
+      [
+        "privacy",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "ai",
+        "REVIEW_REQUIRED"
+      ]
+    ]
+  },
+  {
+    "id": "dual",
+    "technical": "BLOCK",
+    "hits": [
+      [
+        "privacy",
+        "REVIEW_REQUIRED"
+      ],
+      [
+        "storage",
+        "BLOCK"
+      ]
+    ]
+  }
+]

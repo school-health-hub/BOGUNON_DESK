@@ -1,4 +1,4 @@
-export const version = '1.0.0'
+export const version = '1.1.0'
 export const statuses = Object.freeze(['BLOCK','REVIEW_REQUIRED','NOT RUN','UNSUPPORTED','PASS','N/A'])
 export const profiles = Object.freeze({
   desk: 'Electron IPC, local documents and attachments, OAuth, AI, signed updates',

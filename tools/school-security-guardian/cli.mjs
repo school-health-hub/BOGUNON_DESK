@@ -46,9 +46,9 @@ function read(root,p){
   } finally { fs.closeSync(fd) }
 }
 
-export function run({root,output,files,product,tech,features}){
+export function run({root,output,files,product,tech,features,approvedReads}){
   requireTrue(process.platform==='linux' && O_NOFOLLOW && O_DIRECTORY)
-  select({product,tech,features})
+  select({product,tech,features,approvedReads})
   const dirs=segments(root,true), out=segments(output,true)
   requireTrue(!['proc','dev','sys'].includes(dirs[0]) && !['proc','dev','sys'].includes(out[0]))
   requireTrue(output!==root && !output.startsWith(root+'/') && !root.startsWith(output+'/'))
@@ -57,7 +57,7 @@ export function run({root,output,files,product,tech,features}){
   let result
   try {
     const inputs=files.map(file=>read('/proc/self/fd/'+fd,file))
-    result=scan({product,tech,features},inputs)
+    result=scan({product,tech,features,approvedReads},inputs)
   } finally {fs.closeSync(fd)}
   const report=open([...out,'guardian.json'],O_WRONLY|O_CREAT|O_EXCL)
   try {fs.writeFileSync(report,JSON.stringify(result,null,2)+'\n')}
@@ -69,8 +69,8 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   try {
     const [product,root,output,options,...files]=process.argv.slice(2)
     requireTrue(options.length<=2048)
-    const {tech,features}=JSON.parse(options)
-    process.exitCode=run({product,root,output,tech,features,files})
+    const {tech,features,approvedReads}=JSON.parse(options)
+    process.exitCode=run({product,root,output,tech,features,approvedReads,files})
   } catch {
     process.stderr.write('Guardian: input or output rejected. No valid result.\n')
     process.exitCode=2

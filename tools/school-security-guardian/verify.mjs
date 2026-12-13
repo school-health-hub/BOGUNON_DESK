@@ -54,7 +54,7 @@ assert.equal(csv,read('evidence/results.csv'))
 const signals={desk:'documentText',sudari:'executeTool',mobile:'syncTasks',signage:'registerDevice',
   clinic:'staffRole',education:'attendance',website:'releaseFile'}
 for(const product of Object.keys(profiles)){
-  assert.equal(rule(scan({product},[signals[product]]),'product').status,'REVIEW_REQUIRED')
+  assert.equal(scan({product},[signals[product]]).risk,'LOW')
   const report=scan({product,tech:[],features:[]},['보건실 방문: SYN'])
   assert.equal(rule(report,'health.visit').status,'N/A')
   assert.equal(rule(report,'firebase').status,'N/A')
@@ -83,7 +83,7 @@ assert.equal(rule(roles,'firebase').status,'REVIEW_REQUIRED')
 assert.equal(rule(roles,'supabase').status,'REVIEW_REQUIRED')
 for(const product of ['desk','sudari']){
   const ai=scan({product},['sendToAi(documentText)'])
-  assert.equal(rule(ai,'ai').count,8)
+  assert.equal(rule(ai,'ai').count,7)
   assert.equal(rule(ai,'health.diagnosis').status,'N/A')
 }
 const scratch=fs.mkdtempSync('/tmp/guardian-test-')

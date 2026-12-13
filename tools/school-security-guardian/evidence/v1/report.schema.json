@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "selection",
+    "basis",
+    "files",
+    "technical",
+    "policy",
+    "policies",
+    "rows"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0.0"
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product",
+        "tech",
+        "features"
+      ],
+      "properties": {
+        "product": {
+          "enum": [
+            "desk",
+            "sudari",
+            "mobile",
+            "signage",
+            "clinic",
+            "education",
+            "website"
+          ]
+        },
+        "tech": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ipc",
+              "firebase",
+              "supabase",
+              "web",
+              "update"
+            ]
+          },
+          "maxItems": 5
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "visit",
+              "exam",
+              "diagnosis",
+              "medication",
+              "protection",
+              "infection",
+              "care",
+              "linkage"
+            ]
+          },
+          "maxItems": 8
+        }
+      }
+    },
+    "basis": {
+      "enum": [
+        "Electron IPC, local documents and attachments, OAuth, AI, signed updates",
+        "Skill registry, manifest permissions, tools, files, approval and AI",
+        "Account isolation, tasks, schedules, API, sync conflicts and replay",
+        "Device registration, admin, tenant, media publication and playback",
+        "Staff/admin, tenant isolation, confirmed health flows only",
+        "Staff, signatures, training, attendance, submissions and school roles",
+        "Admin, distribution integrity, downloads, notices and external links"
+      ]
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "status"
+        ],
+        "properties": {
+          "file": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          },
+          "status": {
+            "enum": [
+              "BLOCK",
+              "REVIEW_REQUIRED",
+              "NOT RUN",
+              "UNSUPPORTED",
+              "PASS",
+              "N/A"
+            ]
+          }
+        }
+      },
+      "maxItems": 32,
+      "minItems": 1
+    },
+    "technical": {
+      "enum": [
+        "BLOCK",
+        "REVIEW_REQUIRED",
+        "NOT RUN",
+        "UNSUPPORTED",
+        "PASS",
+        "N/A"
+      ]
+    },
+    "policy": {
+      "const": "REVIEW_REQUIRED"
+    },
+    "policies": {
+      "const": [
+        {
+          "id": "KR-PRIV",
+          "source": "https://www.law.go.kr/법령/개인정보보호법",
+          "reference": "15, 22-2, 23, 26, 28-8, 29",
+          "scope": "processing, minors, sensitive data, transfers",
+          "effective": null,
+          "checked": null,
+          "status": "REVIEW_REQUIRED"
+        },
+        {
+          "id": "KR-EDU",
+          "source": "https://www.law.go.kr/법령/초ㆍ중등교육법",
+          "reference": "29-2, 32",
+          "scope": "curriculum software and school review",
+          "effective": null,
+          "checked": null,
+          "status": "REVIEW_REQUIRED"
+        },
+        {
+          "id": "KR-LOCAL",
+          "source": "https://www.moe.go.kr",
+          "reference": "competent education office guidance pending",
+          "scope": "jurisdiction to confirm",
+          "effective": null,
+          "checked": null,
+          "status": "REVIEW_REQUIRED"
+        }
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "method",
+          "scope",
+          "version",
+          "status",
+          "count",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "privacy",
+              "secret",
+              "storage",
+              "access",
+              "transfer",
+              "ai",
+              "product",
+              "policy",
+              "ipc",
+              "firebase",
+              "supabase",
+              "web",
+              "update",
+              "health.visit",
+              "health.exam",
+              "health.diagnosis",
+              "health.medication",
+              "health.protection",
+              "health.infection",
+              "health.care",
+              "health.linkage"
+            ]
+          },
+          "method": {
+            "enum": [
+              "text",
+              "literal",
+              "statement",
+              "contract",
+              "connection",
+              "manual"
+            ]
+          },
+          "scope": {
+            "enum": [
+              "identifiers and collection minimization",
+              "server credentials, tokens, private material and split literals",
+              "plaintext, local path, temp and log exposure",
+              "identity, role, account and school boundaries",
+              "destinations, payload and authorization",
+              "AI safety call sites and approval order",
+              "profile-specific permissions and evidence",
+              "official applicability pending",
+              "main, preload, renderer, sender, inputs and paths",
+              "auth, rule deployment and access simulation",
+              "auth, RLS and role simulation",
+              "client/server authority and exposed fields",
+              "publisher, manifest and artifact integrity",
+              "clinic only: visit",
+              "clinic only: exam",
+              "clinic only: diagnosis",
+              "clinic only: medication",
+              "clinic only: protection",
+              "clinic only: infection",
+              "clinic only: care",
+              "clinic only: linkage"
+            ]
+          },
+          "version": {
+            "const": "1.0.0"
+          },
+          "status": {
+            "enum": [
+              "BLOCK",
+              "REVIEW_REQUIRED",
+              "NOT RUN",
+              "UNSUPPORTED",
+              "PASS",
+              "N/A"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "file",
+                "line",
+                "reason",
+                "masked"
+              ],
+              "properties": {
+                "file": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 32
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4096
+                },
+                "reason": {
+                  "type": "string",
+                  "pattern": "^[a-z-]{1,48}$"
+                },
+                "masked": {
+                  "const": "[REDACTED]"
+                }
+              }
+            },
+            "maxItems": 16
+          }
+        }
+      },
+      "maxItems": 21,
+      "minItems": 21
+    }
+  }
+}

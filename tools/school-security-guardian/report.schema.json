@@ -10,11 +10,14 @@
     "technical",
     "policy",
     "policies",
-    "rows"
+    "rows",
+    "risk",
+    "unverified",
+    "connections"
   ],
   "properties": {
     "version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "selection": {
       "type": "object",
@@ -228,7 +231,7 @@
             ]
           },
           "version": {
-            "const": "1.0.0"
+            "const": "1.1.0"
           },
           "status": {
             "enum": [
@@ -253,7 +256,9 @@
                 "file",
                 "line",
                 "reason",
-                "masked"
+                "masked",
+                "risk",
+                "advice"
               ],
               "properties": {
                 "file": {
@@ -272,6 +277,17 @@
                 },
                 "masked": {
                   "const": "[REDACTED]"
+                },
+                "risk": {
+                  "enum": [
+                    "MEDIUM",
+                    "HIGH"
+                  ]
+                },
+                "advice": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
                 }
               }
             },
@@ -281,6 +297,83 @@
       },
       "maxItems": 21,
       "minItems": 21
+    },
+    "risk": {
+      "enum": [
+        "HIGH",
+        "MEDIUM",
+        "LOW",
+        null
+      ]
+    },
+    "unverified": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "privacy",
+          "secret",
+          "storage",
+          "access",
+          "transfer",
+          "ai",
+          "product",
+          "policy",
+          "ipc",
+          "firebase",
+          "supabase",
+          "web",
+          "update",
+          "health.visit",
+          "health.exam",
+          "health.diagnosis",
+          "health.medication",
+          "health.protection",
+          "health.infection",
+          "health.care",
+          "health.linkage"
+        ]
+      }
+    },
+    "connections": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "line",
+          "seen"
+        ],
+        "properties": {
+          "file": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4096
+          },
+          "seen": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "need",
+                "mask",
+                "consent",
+                "scope",
+                "response",
+                "action",
+                "logs"
+              ]
+            }
+          }
+        }
+      }
     }
   }
 }
