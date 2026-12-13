@@ -8,7 +8,7 @@ import {workMutation,workSnapshot,WorkSyncError} from '../work-items-protocol';
 import type {AccountService} from '../main/account-service';
 const owner='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',id='33333333-3333-4333-8333-333333333333',op='44444444-4444-4444-8444-444444444444';
 const identity={accountId:owner,epoch:1},origin='https://desk17-synthetic.vercel.app';
-const row={id,user_id:owner,sync_version:1,title:'synthetic'};
+const row={id,user_id:owner,sync_version:1,title:'synthetic',area:'healthWork',status:'planned',last_non_completed_status:'planned',priority:'normal',category:'other',scheduled_date:null,due_date:null,follow_up_date:null,memo:null,description:null,estimated_minutes:null,completed_at:null,recurrence_frequency:null,recurrence_source_id:null,recurrence_date:null};
 const snapshot=()=>({events:[],tasks:[row],deletions:[],eventLinks:[],eventReminders:[],taskLinks:[],taskReminders:[],checklist:[]});
 const create={operationId:op,kind:'task' as const,action:'create' as const,values:{title:'synthetic'}};
 function fixture(handler:(init?:RequestInit)=>Response|Promise<Response>){
@@ -29,6 +29,8 @@ it('rejects ownership, version bypass, incomplete snapshot and malformed mutatio
  for(const value of [{...create,user_id:other},{...create,id},{...create,values:{user_id:other}},{operationId:op,kind:'task',action:'delete',id},{...create,action:'update',id,expectedVersion:0}])expect(()=>workMutation(value)).toThrow();
  expect(()=>workSnapshot({...snapshot(),tasks:[{...row,user_id:other}]},owner)).toThrow();
  expect(()=>workSnapshot({tasks:[]},owner)).toThrow();
+ expect(()=>workSnapshot({...snapshot(),tasks:[{id,user_id:owner,sync_version:1,title:'partial'}]},owner)).toThrow();
+ expect(()=>workSnapshot({...snapshot(),checklist:[{id,user_id:owner,task_id:id,title:'partial',position:0}]},owner)).toThrow();
  expect(workSnapshot({...snapshot(),deletions:[{kind:'task',item_id:id}]},owner).deletions).toHaveLength(1);
  expect(workSnapshot({...snapshot(),deletions:[{kind:'task',item_id:id}]},owner).tasks).toEqual([]);
  expect(()=>workSnapshot({...snapshot(),tasks:[row,row]},owner)).toThrow();
@@ -61,6 +63,11 @@ it('clears owner cache and rejects old-session queue access after account switch
 it('preserves last snapshot on failure and never replaces with partial response',async()=>{
  let good=true;const f=fixture(()=>Response.json(good?snapshot():{tasks:[]}));await f.service.snapshot(identity);good=false;
  const result=await f.service.snapshot(identity);expect(result.stale).toBe(true);expect(result.snapshot?.tasks).toEqual([row]);
+});
+it('incomplete mutation acknowledgements never remove the durable operation',async()=>{
+ const f=fixture(init=>Response.json(init?.method==='GET'?snapshot():{id,user_id:owner,sync_version:1,title:'partial'}));
+ await expect(f.service.mutate(identity,create)).rejects.toMatchObject({reason:'SYNC_QUEUED'});
+ expect((await f.service.snapshot(identity)).pending).toMatchObject([{operation:create,state:'pending'}]);
 });
 it('authorizes IPC before any service calls and disables all writes by default',async()=>{
  const f=fixture(()=>Response.json(row));const denied=createWorkItemsHandlers(f.service,()=>{throw Error();});

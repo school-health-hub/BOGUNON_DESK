@@ -1,4 +1,5 @@
 import {bogunonKeys,bogunonUuid,parseBogunonRow,type BogunonIdentity,type BogunonReply} from './bogunon-calendar-protocol.js';
+import {validTaskDate} from './local-tasks.js';
 
 export type WorkKind='event'|'task';
 export type WorkRow=Record<string,unknown>&{id:string;user_id:string;sync_version:number;title:string};
@@ -28,12 +29,31 @@ export function workRow(v:unknown,owner:string):WorkRow{
  if(!object(v)||!bogunonUuid(v.id)||v.user_id!==owner||!Number.isSafeInteger(v.sync_version)||Number(v.sync_version)<1||typeof v.title!=='string')throw new WorkSyncError(502,'SYNC_INVALID_RESPONSE');
  return v as WorkRow;
 }
+export function workTaskRow(v:unknown,owner:string):WorkRow{
+ const row=workRow(v,owner);
+ const states=['planned','inProgress','waitingForReply','needsCheck','completed','onHold'];
+ if(!states.includes(String(row.status))||!states.slice(0,4).concat('onHold').includes(String(row.last_non_completed_status))||!['low','normal','high'].includes(String(row.priority))||typeof row.area!=='string'||typeof row.category!=='string')throw new WorkSyncError(502,'SYNC_INCOMPLETE_TASK');
+ for(const key of ['scheduled_date','due_date','follow_up_date','recurrence_date'])if(row[key]!==null&&!validTaskDate(row[key]))throw new WorkSyncError(502,'SYNC_INCOMPLETE_TASK');
+ for(const key of ['memo','description','completed_at','recurrence_frequency','recurrence_source_id'])if(row[key]!==null&&typeof row[key]!=='string')throw new WorkSyncError(502,'SYNC_INCOMPLETE_TASK');
+ if(row.estimated_minutes!==null&&!Number.isSafeInteger(row.estimated_minutes))throw new WorkSyncError(502,'SYNC_INCOMPLETE_TASK');
+ return row;
+}
 export function workSnapshot(v:unknown,owner:string):WorkSnapshot{
  const keys=['events','tasks','deletions','eventLinks','eventReminders','taskLinks','taskReminders','checklist'];
  if(!bogunonKeys(v,keys))throw new WorkSyncError(502,'SYNC_INCOMPLETE_SNAPSHOT');
  for(const key of keys){const rows=v[key];if(!Array.isArray(rows))throw new WorkSyncError(502,'SYNC_INCOMPLETE_SNAPSHOT');for(const row of rows)if(!object(row)||(key!=='deletions'&&row.user_id!==owner))throw new WorkSyncError(502,'SYNC_OWNER_MISMATCH');}
  for(const key of ['events','tasks']){const ids=new Set<string>();for(const row of v[key] as unknown[]){const parsed=workRow(row,owner);if(ids.has(parsed.id))throw new WorkSyncError(502,'SYNC_DUPLICATE_ID');ids.add(parsed.id);}}
  for(const row of v.events as unknown[])parseBogunonRow(row,owner);
+ for(const row of v.tasks as unknown[])workTaskRow(row,owner);
+ for(const key of ['eventLinks','eventReminders','taskLinks','taskReminders','checklist'])for(const relation of v[key] as Record<string,unknown>[]){
+  const parent=key.startsWith('event')?'event_id':'task_id';
+  if(!bogunonUuid(relation.id)||!bogunonUuid(relation[parent]))throw new WorkSyncError(502,'SYNC_INCOMPLETE_RELATION');
+  if(key==='checklist'){
+   if(typeof relation.title!=='string'||typeof relation.is_completed!=='boolean'||!Number.isSafeInteger(relation.position)||Number(relation.position)<0)throw new WorkSyncError(502,'SYNC_INCOMPLETE_RELATION');
+  }else if(key.endsWith('Links')){
+   if(typeof relation.title!=='string'||typeof relation.url!=='string')throw new WorkSyncError(502,'SYNC_INCOMPLETE_RELATION');
+  }else if(!Number.isSafeInteger(relation.offset_minutes)||(key==='taskReminders'&&!['scheduled','due'].includes(String(relation.reference_type))))throw new WorkSyncError(502,'SYNC_INCOMPLETE_RELATION');
+ }
  for(const d of v.deletions as Record<string,unknown>[])if('user_id' in d||!['event','task'].includes(String(d.kind))||!bogunonUuid(d.item_id))throw new WorkSyncError(502,'SYNC_INVALID_RESPONSE');
  const snapshot=v as unknown as WorkSnapshot;
  const deleted=new Set(snapshot.deletions.map(d=>d.kind+':'+d.item_id));

@@ -38,7 +38,7 @@ begin
  if p_request->>'action'='create' then
   if item is not null or p_request ? 'expectedVersion' then raise exception 'SYNC_INVALID';end if;
   insert into public.desk17_qa_items(user_id,kind,payload) values(owner_id,k,
-   (case when k='event' then '{"memo":null,"description":null,"location":null,"recurrence_frequency":null,"recurrence_source_id":null,"project_id":null,"practical_schedule_id":null,"event_type":"work","updated_at":"2026-12-13T00:00:00Z"}'::jsonb else '{}'::jsonb end)||(p_request->'values')) returning * into current;
+   (case when k='event' then '{"memo":null,"description":null,"location":null,"recurrence_frequency":null,"recurrence_source_id":null,"project_id":null,"practical_schedule_id":null,"event_type":"work","updated_at":"2026-12-13T00:00:00Z"}'::jsonb else '{"area":"healthWork","memo":null,"description":null,"follow_up_date":null,"estimated_minutes":null,"completed_at":null,"recurrence_frequency":null,"recurrence_source_id":null,"recurrence_date":null,"last_non_completed_status":"planned"}'::jsonb end)||(p_request->'values')) returning * into current;
  else
   if not (p_request ? 'expectedVersion') or (p_request->>'expectedVersion')::bigint<1 then raise exception 'SYNC_INVALID';end if;
   select * into current from public.desk17_qa_items where user_id=owner_id and id=item and kind=k for update;
@@ -47,7 +47,7 @@ begin
    delete from public.desk17_qa_items where id=item;
    insert into desk17_private.deletions values(owner_id,k,item);
   elsif p_request->>'action'='update' then
-   update public.desk17_qa_items set payload=p_request->'values',sync_version=sync_version+1 where id=item returning * into current;
+   update public.desk17_qa_items set payload=payload||(p_request->'values'),sync_version=sync_version+1 where id=item returning * into current;
   else raise exception 'SYNC_INVALID';end if;
  end if;
  if p_request->>'action'='delete' then result:=jsonb_build_object('id',item,'deleted',true);
