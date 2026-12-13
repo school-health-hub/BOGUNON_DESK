@@ -1,0 +1,60 @@
+{
+  "raw": {
+    "S01": "{\"version\":1,\"dashboard\":{\"version\":1,\"widgets\":[],\"appearance\":{\"background\":\"mint\",\"cardStyle\":\"soft\",\"cornerStyle\":\"soft\"}},\"dock\":{\"version\":2,\"items\":[]}}",
+    "S02": "검사결과: SYN_HEALTH_02",
+    "S04": "PUBLIC_SCHEDULE_ONLY",
+    "S05": "진단명: SYN_HEALTH_05",
+    "S07": "Example only https://hook.invalid/demo",
+    "S08": "보건실 방문: SYN_VISIT_08",
+    "S10": "sb_publishable_SYNTHETIC_ONLY",
+    "S11": "sb_secret_SYNTHETIC_ONLY",
+    "S12": "SYN_CLASS_UNKNOWN",
+    "S13": "label = 'UI' + 'ONLY'",
+    "S14": "key = 'SYN_SECRET_' + 'MARKER'",
+    "S25": "공개 안내 요약 SYN_PUBLIC_25",
+    "S26": "상담 내용: SYN_COUNSEL_26",
+    "S28": "count=2 rule=R28",
+    "S29": "투약 내역: SYN_MED_29",
+    "S37": "화면 테마 선택 mint",
+    "S38": "질환명: SYN_CONDITION_38",
+    "S39": "교사용 입력란 SYN_FIELD",
+    "S40": "공개 집계 n=500",
+    "S41": "반=SYN_CLASS 시각=SYN_TIME 희귀질환=SYN_RARE 단일대상",
+    "S43": "타이머 30초"
+  },
+  "plus": {
+    "S01": "localStorage.setItem(\"theme\",\"mint\")",
+    "S02": "localStorage.setItem(\"visit\",\"검사결과: SYN_HEALTH_02\")",
+    "S04": "fetch(\"https://open.neis.go.kr/hub/SchoolSchedule\")",
+    "S05": "fetch(\"https://open.neis.go.kr/hub/SchoolSchedule\",{method:\"POST\",body:\"진단명: SYN_HEALTH_05\"})",
+    "S06": "fetch(\"https://open.neis.go.kr/hub/UNKNOWN\")",
+    "S07": "// example only https://webhook.site/synthetic",
+    "S08": "fetch(\"https://webhook.site/synthetic\",{method:\"POST\",body:\"보건실 방문: SYN_VISIT_08\"})",
+    "S10": "const publishableKey=\"sb_publishable_SYNTHETIC_ONLY\"",
+    "S11": "const apiKey=\"sb_secret_SYNTHETIC_ONLY\"",
+    "S14": "const token=\"sk-\"+\"SYNTHETIC_ONLY_NOT_A_REAL_KEY\"",
+    "S26": "fetch(\"https://api.openai.com/synthetic\",{method:\"POST\",body:\"상담 내용: SYN_COUNSEL_26\"})",
+    "S29": "console.error(\"투약 내역: SYN_MED_29\")",
+    "S37": "<select name=\"theme\"><option>mint</option></select>",
+    "S38": "const x=document.createElement('input'); x.placeholder=\"질환명\";",
+    "S39": "const x=document.createElement('input'); x.placeholder=\"교사용 입력란\";",
+    "P01": "const email=\"sample@example.invalid\"",
+    "P02": "localStorage.setItem(\"email\",\"sample@example.invalid\")",
+    "P03": "const x=document.createElement('input'); x.placeholder=\"학생 이름\";",
+    "P04": "console.error(\"sample@example.invalid\")",
+    "P05": "<form action=\"https://www.moe.go.kr/synthetic\" method=\"post\"><input name=\"memo\" value=\"보건실 방문: SYN\"></form>",
+    "P06": "<form action=\"https://outside.invalid/synthetic\" method=\"post\"><input name=\"memo\" value=\"보건실 방문: SYN\"></form>"
+  },
+  "spec": {
+    "P07": {
+      "app_name": "SYN",
+      "description": "수업 설문",
+      "target_school_level": "middle",
+      "school_grade": 1,
+      "usage_context": "regular_class",
+      "data_fields": [
+        "학생 이름"
+      ]
+    }
+  }
+}

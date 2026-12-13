@@ -1,0 +1,264 @@
+{
+  "version": "1.0.0",
+  "selection": {
+    "product": "desk",
+    "tech": [
+      "firebase",
+      "ipc",
+      "supabase",
+      "update",
+      "web"
+    ],
+    "features": []
+  },
+  "basis": "Electron IPC, local documents and attachments, OAuth, AI, signed updates",
+  "files": [
+    {
+      "file": 1,
+      "status": "PASS"
+    }
+  ],
+  "technical": "BLOCK",
+  "policy": "REVIEW_REQUIRED",
+  "policies": [
+    {
+      "id": "KR-PRIV",
+      "source": "https://www.law.go.kr/법령/개인정보보호법",
+      "reference": "15, 22-2, 23, 26, 28-8, 29",
+      "scope": "processing, minors, sensitive data, transfers",
+      "effective": null,
+      "checked": null,
+      "status": "REVIEW_REQUIRED"
+    },
+    {
+      "id": "KR-EDU",
+      "source": "https://www.law.go.kr/법령/초ㆍ중등교육법",
+      "reference": "29-2, 32",
+      "scope": "curriculum software and school review",
+      "effective": null,
+      "checked": null,
+      "status": "REVIEW_REQUIRED"
+    },
+    {
+      "id": "KR-LOCAL",
+      "source": "https://www.moe.go.kr",
+      "reference": "competent education office guidance pending",
+      "scope": "jurisdiction to confirm",
+      "effective": null,
+      "checked": null,
+      "status": "REVIEW_REQUIRED"
+    }
+  ],
+  "rows": [
+    {
+      "id": "privacy",
+      "method": "text",
+      "scope": "identifiers and collection minimization",
+      "version": "1.0.0",
+      "status": "REVIEW_REQUIRED",
+      "evidence": [
+        {
+          "file": 1,
+          "line": 2,
+          "reason": "identifier-or-field",
+          "masked": "[REDACTED]"
+        }
+      ],
+      "count": 1
+    },
+    {
+      "id": "secret",
+      "method": "literal",
+      "scope": "server credentials, tokens, private material and split literals",
+      "version": "1.0.0",
+      "status": "BLOCK",
+      "evidence": [
+        {
+          "file": 1,
+          "line": 1,
+          "reason": "credential-literal",
+          "masked": "[REDACTED]"
+        }
+      ],
+      "count": 1
+    },
+    {
+      "id": "storage",
+      "method": "statement",
+      "scope": "plaintext, local path, temp and log exposure",
+      "version": "1.0.0",
+      "status": "BLOCK",
+      "evidence": [
+        {
+          "file": 1,
+          "line": 2,
+          "reason": "sensitive-log",
+          "masked": "[REDACTED]"
+        }
+      ],
+      "count": 1
+    },
+    {
+      "id": "access",
+      "method": "contract",
+      "scope": "identity, role, account and school boundaries",
+      "version": "1.0.0",
+      "status": "NOT RUN",
+      "evidence": [],
+      "count": 0
+    },
+    {
+      "id": "transfer",
+      "method": "statement",
+      "scope": "destinations, payload and authorization",
+      "version": "1.0.0",
+      "status": "PASS",
+      "evidence": [],
+      "count": 0
+    },
+    {
+      "id": "ai",
+      "method": "connection",
+      "scope": "AI safety call sites and approval order",
+      "version": "1.0.0",
+      "status": "NOT RUN",
+      "evidence": [],
+      "count": 0
+    },
+    {
+      "id": "product",
+      "method": "connection",
+      "scope": "profile-specific permissions and evidence",
+      "version": "1.0.0",
+      "status": "NOT RUN",
+      "evidence": [],
+      "count": 0
+    },
+    {
+      "id": "policy",
+      "method": "manual",
+      "scope": "official applicability pending",
+      "version": "1.0.0",
+      "status": "REVIEW_REQUIRED",
+      "evidence": [],
+      "count": 0
+    },
+    {
+      "id": "ipc",
+      "method": "connection",
+      "scope": "main, preload, renderer, sender, inputs and paths",
+      "version": "1.0.0",
+      "status": "NOT RUN",
+      "evidence": [],
+      "count": 0
+    },
+    {
+      "id": "firebase",
+      "method": "contract",
+      "scope": "auth, rule deployment and access simulation",
+      "version": "1.0.0",
+      "status": "NOT RUN",
+      "evidence": [],
+      "count": 0
+    },
+    {
+      "id": "supabase",
+      "method": "contract",
+      "scope": "auth, RLS and role simulation",
+      "version": "1.0.0",
+      "status": "NOT RUN",
+      "evidence": [],
+      "count": 0
+    },
+    {
+      "id": "web",
+      "method": "connection",
+      "scope": "client/server authority and exposed fields",
+      "version": "1.0.0",
+      "status": "NOT RUN",
+      "evidence": [],
+      "count": 0
+    },
+    {
+      "id": "update",
+      "method": "connection",
+      "scope": "publisher, manifest and artifact integrity",
+      "version": "1.0.0",
+      "status": "NOT RUN",
+      "evidence": [],
+      "count": 0
+    },
+    {
+      "id": "health.visit",
+      "method": "text",
+      "scope": "clinic only: visit",
+      "version": "1.0.0",
+      "status": "N/A",
+      "evidence": [],
+      "count": 0
+    },
+    {
+      "id": "health.exam",
+      "method": "text",
+      "scope": "clinic only: exam",
+      "version": "1.0.0",
+      "status": "N/A",
+      "evidence": [],
+      "count": 0
+    },
+    {
+      "id": "health.diagnosis",
+      "method": "text",
+      "scope": "clinic only: diagnosis",
+      "version": "1.0.0",
+      "status": "N/A",
+      "evidence": [],
+      "count": 0
+    },
+    {
+      "id": "health.medication",
+      "method": "text",
+      "scope": "clinic only: medication",
+      "version": "1.0.0",
+      "status": "N/A",
+      "evidence": [],
+      "count": 0
+    },
+    {
+      "id": "health.protection",
+      "method": "text",
+      "scope": "clinic only: protection",
+      "version": "1.0.0",
+      "status": "N/A",
+      "evidence": [],
+      "count": 0
+    },
+    {
+      "id": "health.infection",
+      "method": "text",
+      "scope": "clinic only: infection",
+      "version": "1.0.0",
+      "status": "N/A",
+      "evidence": [],
+      "count": 0
+    },
+    {
+      "id": "health.care",
+      "method": "text",
+      "scope": "clinic only: care",
+      "version": "1.0.0",
+      "status": "N/A",
+      "evidence": [],
+      "count": 0
+    },
+    {
+      "id": "health.linkage",
+      "method": "text",
+      "scope": "clinic only: linkage",
+      "version": "1.0.0",
+      "status": "N/A",
+      "evidence": [],
+      "count": 0
+    }
+  ]
+}

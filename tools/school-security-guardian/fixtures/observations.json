@@ -1,0 +1,418 @@
+{
+  "node": "24.22.3",
+  "sha": "b5f69e8c41e3396204b9f104aa5e168a382a141d",
+  "runs": [
+    [
+      {
+        "id": "S01",
+        "settings": "returned"
+      },
+      {
+        "id": "S02",
+        "official": {
+          "isSafe": false,
+          "findings": [
+            "건강정보"
+          ]
+        },
+        "record": {
+          "isSafe": false,
+          "findings": [
+            "건강·민감정보"
+          ]
+        }
+      },
+      {
+        "id": "S04",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S05",
+        "official": {
+          "isSafe": false,
+          "findings": [
+            "건강정보"
+          ]
+        },
+        "record": {
+          "isSafe": false,
+          "findings": [
+            "건강·민감정보"
+          ]
+        }
+      },
+      {
+        "id": "S07",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S08",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S10",
+        "account": "accepted",
+        "release": "returned"
+      },
+      {
+        "id": "S11",
+        "account": "null",
+        "release": "release build에 secret/service_role key를 사용할 수 없습니다."
+      },
+      {
+        "id": "S12",
+        "account": "null",
+        "release": "release build에 secret/service_role key를 사용할 수 없습니다."
+      },
+      {
+        "id": "S25",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S26",
+        "official": {
+          "isSafe": false,
+          "findings": [
+            "건강정보"
+          ]
+        },
+        "record": {
+          "isSafe": false,
+          "findings": [
+            "건강·민감정보"
+          ]
+        }
+      },
+      {
+        "id": "S28",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S29",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S31",
+        "ipc": "returned"
+      },
+      {
+        "id": "S32",
+        "ipc": "PoC IPC caller denied"
+      },
+      {
+        "id": "S37",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S38",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S39",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S40",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S41",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S43",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      }
+    ],
+    [
+      {
+        "id": "S01",
+        "settings": "returned"
+      },
+      {
+        "id": "S02",
+        "official": {
+          "isSafe": false,
+          "findings": [
+            "건강정보"
+          ]
+        },
+        "record": {
+          "isSafe": false,
+          "findings": [
+            "건강·민감정보"
+          ]
+        }
+      },
+      {
+        "id": "S04",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S05",
+        "official": {
+          "isSafe": false,
+          "findings": [
+            "건강정보"
+          ]
+        },
+        "record": {
+          "isSafe": false,
+          "findings": [
+            "건강·민감정보"
+          ]
+        }
+      },
+      {
+        "id": "S07",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S08",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S10",
+        "account": "accepted",
+        "release": "returned"
+      },
+      {
+        "id": "S11",
+        "account": "null",
+        "release": "release build에 secret/service_role key를 사용할 수 없습니다."
+      },
+      {
+        "id": "S12",
+        "account": "null",
+        "release": "release build에 secret/service_role key를 사용할 수 없습니다."
+      },
+      {
+        "id": "S25",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S26",
+        "official": {
+          "isSafe": false,
+          "findings": [
+            "건강정보"
+          ]
+        },
+        "record": {
+          "isSafe": false,
+          "findings": [
+            "건강·민감정보"
+          ]
+        }
+      },
+      {
+        "id": "S28",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S29",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S31",
+        "ipc": "returned"
+      },
+      {
+        "id": "S32",
+        "ipc": "PoC IPC caller denied"
+      },
+      {
+        "id": "S37",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S38",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S39",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S40",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S41",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      },
+      {
+        "id": "S43",
+        "official": {
+          "isSafe": true,
+          "findings": []
+        },
+        "record": {
+          "isSafe": true,
+          "findings": []
+        }
+      }
+    ]
+  ]
+}

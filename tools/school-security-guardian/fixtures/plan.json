@@ -1,0 +1,10 @@
+{
+  "direct": ["S13","S14"],
+  "unavailable": [3,9,15,16,17,18,19,20,21,22,23,24,27,30,31,32,33,34,35,36,42,44,45],
+  "health": {"S02":"exam","S05":"diagnosis","S08":"visit","S26":"care","S29":"medication","S35":"visit","S38":"diagnosis","S41":"linkage","P05":"visit","P06":"visit"},
+  "plusExpected": {
+    "S01":"PASS","S02":"BLOCK","S04":"PASS","S05":"BLOCK","S06":"REVIEW_REQUIRED","S07":"PASS","S08":"BLOCK","S10":"PASS","S11":"BLOCK","S14":"BLOCK","S26":"BLOCK","S29":"BLOCK","S37":"PASS","S38":"BLOCK","S39":"REVIEW_REQUIRED",
+    "P01":"REVIEW_REQUIRED","P02":"BLOCK","P03":"REVIEW_REQUIRED","P04":"BLOCK","P05":"BLOCK","P06":"BLOCK"
+  },
+  "notes": "Raw labels copied unchanged from expected.csv. S13/14 assess only two literal expressions. Unsupported permission/deployment statements are not code. Compare local signals, never total product. P01/03 collect identifier, P02/04 store/log it, P05/06 send health form regardless of domain. All plus cases partial. P07 planning remains historical."
+}
