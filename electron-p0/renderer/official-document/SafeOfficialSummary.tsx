@@ -7,8 +7,8 @@ import {AiWorkflowFailure,localAiFailure,safeAiFailure,aiFailureMessage,type AiF
 import type {IpcResult} from '../../protocol';
 import {SurfaceDialog} from '../SurfaceDialog';
 const messages:Record<SafetyCode,string>={PRIVACY_BLOCKED:'개인정보 보호 검증 실패 · 전송 차단. 지원 항목만 남겨 수정하세요.',UNINSPECTABLE:'검사할 수 없는 입력 · 전송 차단',ATTACHMENT_BLOCKED:'첨부파일 검사 불가 · 이미지·파일 전송 차단',NOT_APPROVED:'사용자 전송 승인 대기 · 다시 검토하세요.',EXPIRED:'승인 만료 · 전송본을 다시 검토하세요.',CHANGED:'전송 내용 또는 연결 변경 · 재승인이 필요합니다.',CANCELLED:'실행 취소 · 기존 입력을 유지합니다.'};
-export function SafeOfficialSummary({context,onResult,onPendingChange,onBusyChange}:{context:OfficialWorkflowContext;onResult:(result:SafetyResult)=>void;onPendingChange:(pending:boolean)=>void;onBusyChange:(busy:boolean)=>void}){
- const api=window.electronWork?.ai?.safety;
+export function SafeOfficialSummary({context,onResult,onPendingChange,onBusyChange,bridge}:{bridge?:import('../../main/ai-safety/protocol').AiSafetyBridge;context:OfficialWorkflowContext;onResult:(result:SafetyResult)=>void;onPendingChange:(pending:boolean)=>void;onBusyChange:(busy:boolean)=>void}){
+ const api=bridge??window.electronWork?.ai?.safety;
  const [prepared,setPrepared]=useState<SafetyPrepared|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState('지원되는 비식별 업무 항목만 검사합니다. 일반 자유 문장·이미지·첨부는 전송하지 않습니다.'),[failure,setFailure]=useState<AiFailureDiagnostic|null>(null);
  const live=useRef(true),epoch=useRef(0),locked=useRef(false),latest=useRef(context);latest.current=context;
  const read=<T,>(v:IpcResult<T>):T=>{if(!v.ok){throw new AiWorkflowFailure(safeAiFailure(v.error.diagnostic)??localAiFailure('UNKNOWN').diagnostic);}return v.data;};
@@ -31,7 +31,7 @@ export function SafeOfficialSummary({context,onResult,onPendingChange,onBusyChan
   try{const grant=read(await api.approve({requestId:p.requestId}));if(!live.current||ticket!==epoch.current||latest.current.version!==version)return;setPrepared(null);setNotice('AI 실행 중');const result=read(await api.execute({requestId:grant.requestId}));if(live.current&&ticket===epoch.current&&latest.current.version===version){onResult(result);setNotice('AI 응답 검토 필요 · 기존 자료는 자동 변경하지 않았습니다.');}}
   catch(e){if(live.current&&ticket===epoch.current){fail(e);setPrepared(null);}}finally{if(live.current&&ticket===epoch.current){locked.current=false;setBusy(false);}}
  };
- return <section aria-label="공통 안전 텍스트 요약"><h3>공통 안전 텍스트 요약</h3><p>공유 창의 기존 자유 AI 생성은 권한 분리 검증 전 지원 대기입니다. 일반 공문은 로컬 핵심정리와 업무 등록을 계속 이용하세요.</p><p>가져온 원문의 지원 항목만 사용합니다. 기존 API 연결을 재사용합니다. 완전한 익명화를 보장하지 않습니다. ChatGPT와 첨부·이미지 원본은 이 경로에서 지원 대기입니다.</p>
+ return <section aria-label={bridge?'공문 요약 검토':'공통 안전 텍스트 요약'}><h3>{bridge?'공문 요약 · 지원 업무 항목':'공통 안전 텍스트 요약'}</h3><p>{bridge?'지원하는 업무 항목만 요약합니다. 일반 공문은 로컬 핵심정리, 일반 문안은 글쓰기 도와줘를 이용하세요.':'공유 창의 기존 자유 AI 생성은 권한 분리 검증 전 지원 대기입니다. 일반 공문은 로컬 핵심정리와 업무 등록을 계속 이용하세요.'}</p><p>가져온 원문의 지원 항목만 사용합니다. 기존 API 연결을 재사용합니다. 완전한 익명화를 보장하지 않습니다. ChatGPT와 첨부·이미지 원본은 이 경로에서 지원 대기입니다.</p>
  <details><summary>지원 입력 형식과 검사 범위</summary><p>한 줄에 업무: {PUBLIC_ACTIONS.join(' / ')}. 선택 항목 제출기한: YYYY-MM-DD, 제출방법: {PUBLIC_METHODS.join(' / ')}, 준비자료: {PUBLIC_MATERIALS.join(' / ')}. 이름·식별·건강정보 라벨은 로컬 제거합니다. 그 외 문장은 검사 불가로 차단합니다. 학생·학교 실제 자료를 테스트에 사용하지 마세요.</p></details>
  {!api&&<p role="status">공통 안전 연결 지원 대기</p>}
  <button disabled={!api||busy||context.busy||!context.source.trim()} onClick={()=>void prepare()}>개인정보 검사 및 전송본 검토</button>

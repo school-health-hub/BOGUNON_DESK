@@ -8,7 +8,8 @@ import {AiSafetyError} from './ai-safety/privacy.js';
 import {aiFailureStage} from '../ai-failure.js';
 import {AiError} from './ai-network.js';
 type Image=Awaited<ReturnType<AiService['generateNewsletterImageCandidate']>>;
-type WriterPorts={available:()=>boolean;image?:(value:Image,options:WriterOptions)=>Promise<WriterResult>};
+export type WriterControl={cancel:()=>Promise<boolean>};
+type WriterPorts={onCreated?:(control:WriterControl)=>void;available:()=>boolean;image?:(value:Image,options:WriterOptions)=>Promise<WriterResult>};
 const records=new Map<number,{window:BrowserWindow;service:AiService;url:string;options:WriterOptions;revoke:()=>void;result:unknown;dirty:boolean;ports:WriterPorts;resolve:(value:WriterResult|null)=>void;controller:AbortController}>();
 let installed=false;
 function install(){if(installed)return;installed=true;
@@ -54,9 +55,12 @@ export async function openLowWriter(parent:BrowserWindow,service:AiService,prelo
  let resolve!:(v:WriterResult|null)=>void;const result=new Promise<WriterResult|null>(r=>resolve=r),controller=new AbortController();
  const e={window:win,service,url:'',options:structuredClone(options),revoke,result:undefined as unknown,dirty:false,ports,resolve,controller};records.set(win.webContents.id,e);
  const id=win.webContents.id;win.on('close',event=>{if(e.dirty&&!parent.isDestroyed()){event.preventDefault();void import('./rose-confirmation.js').then(({showRoseConfirmation})=>showRoseConfirmation(win,{title:'작성 중인 내용을 닫을까요?',message:'아직 전달하지 않은 입력과 생성 결과가 있습니다.',action:'닫기',danger:true})).then(ok=>{if(ok){e.dirty=false;win.close();}});}});
+
  const parentClosed=()=>{e.dirty=false;if(!win.isDestroyed())win.destroy();};
  const cleanup=()=>{controller.abort();e.revoke();e.result=undefined;records.delete(id);parent.off('closed',parentClosed);resolve(null);void isolated.clearStorageData();};win.on('closed',cleanup);parent.once('closed',parentClosed);
  win.webContents.on('will-navigate',event=>{event.preventDefault();service.cancelSafe(owner);});win.webContents.on('render-process-gone',()=>{e.dirty=false;win.destroy();});
+ ports.onCreated?.({cancel:async()=>{if(win.isDestroyed())return true;if(e.dirty){const {showRoseConfirmation}=await import('./rose-confirmation.js');if(!await showRoseConfirmation(win,{title:'작성 중인 내용을 닫을까요?',message:'입력과 아직 전달하지 않은 결과가 있습니다. 취소하면 계속 편집할 수 있습니다.',action:'닫기',danger:true}))return false;}e.dirty=false;service.cancelSafe({contents:win.webContents,frame:win.webContents.mainFrame});win.close();return true;}});
+ if(win.isDestroyed())return null;
  e.url='data:text/html;charset=utf-8,'+encodeURIComponent(writerHtml(options.kind));await win.loadURL(e.url);e.url=win.webContents.getURL();revoke();e.revoke=service.registerLowContext({contents:win.webContents,frame:win.webContents.mainFrame},options.kind);return result;
 }
 function writerHtml(kind:WriterOptions['kind']){const nonce=randomUUID();return `<!doctype html><html lang="ko"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'"><title>일반 AI 작성</title><style>*{box-sizing:border-box}body{font:15px/1.6 sans-serif;background:#fff9fb;color:#332532;margin:20px}h1{font-size:22px;color:#783c53}textarea{width:100%;min-height:140px;border:1px solid #b99ba8;border-radius:10px;padding:12px;background:white}button,select,input{font:inherit;padding:8px;margin:4px;border:1px solid #b99ba8;border-radius:8px}button{background:#fff}button.primary{background:#803e59;color:white}pre{white-space:pre-wrap;overflow-wrap:anywhere}img{max-width:100%;max-height:220px}</style><h1>${kind==='newsletter-text'?'보건소식지 원고 작성':kind==='education-image'?'교육용 그림 작성':'일반 AI 작성'}</h1><p>일반 교육·업무 주제를 자유롭게 적어 주세요. 기존 문서·학생자료는 자동으로 가져오지 않습니다. 개인정보와 인증정보는 넣지 마세요.</p><p id="connection">연결 확인 중</p><p>외부 AI 사용에는 요금이 발생할 수 있습니다. 이미 보낸 내용은 취소해도 회수되지 않습니다.</p><label>주제와 요청<textarea id="brief" aria-label="주제와 요청"></textarea></label><div ${kind==='newsletter-text'?'':'hidden'}>월 <input id="month" type="number" min="1" max="12" value="${new Date().getMonth()+1}"><select id="schoolType"><option value="coeducational">남녀공학</option><option value="girls">여학교</option><option value="boys">남학교</option></select></div><button id="generate" class="primary">작성</button><button id="cancel">요청 취소</button><button id="deliver" disabled>기존 화면으로 결과 전달</button><button id="close">닫기</button><p id="notice" role="status"></p><section id="result"></section><script nonce="${nonce}">

@@ -7,8 +7,8 @@ import {useWidgetSession} from '../../../src/dashboard/WidgetSessionContext';
 import {formatWorkspaceDate} from '../../../src/workspace-data/workspaceDataAdapter';
 import './task-composer.css';
 
-export function LocalTaskComposer({date,title='',desktop=false,onClose,onSaved,navigationGuard}:{
- date?:string;title?:string;desktop?:boolean;onClose:()=>void;onSaved?:()=>void;navigationGuard?:RefObject<(()=>Promise<boolean>)|null>;
+export function LocalTaskComposer({date,title='',desktop=false,onClose,onSaved,onSaveError,beforeSave,navigationGuard}:{
+ date?:string;title?:string;desktop?:boolean;onClose:()=>void;onSaved?:(taskId:string)=>void;onSaveError?:()=>void;beforeSave?:()=>Promise<void>;navigationGuard?:RefObject<(()=>Promise<boolean>)|null>;
 }){
  const data=useLocalWorkspace(),{now}=useWidgetSession(),confirm=useWorkConfirmation();
  const [form,setForm]=useState<LocalTask>(()=>({id:crypto.randomUUID(),title,scheduledDate:date&&validTaskDate(date)?date:formatWorkspaceDate(now),dueDate:null,completed:false,priority:'normal',category:'보고',dday:true}));
@@ -23,11 +23,12 @@ export function LocalTaskComposer({date,title='',desktop=false,onClose,onSaved,n
   event.preventDefault();if(locked.current||data.busy||data.recovered||!data.document)return;
   locked.current=true;setSaving(true);setError('');
   try{
+   if(beforeSave){await beforeSave();if(!live.current)return;}
    const task={...form,title:form.title.trim()},existing=data.document.tasks.find(row=>row.id===task.id);
    if(existing&&JSON.stringify(existing)!==JSON.stringify(task))throw Error('이 요청으로 저장된 할 일이 있습니다. 할 일 관리에서 확인해 주세요.');
    if(!existing&&!await data.commit([...data.document.tasks,task],task.id))throw Error('저장하지 못했습니다. 입력을 유지합니다. 상태를 확인한 뒤 다시 시도해 주세요.');
-   if(live.current){onSaved?.();onClose();}
-  }catch(e){if(live.current)setError(e instanceof Error?e.message:'저장하지 못했습니다. 입력과 기존 자료를 유지합니다.');}
+   if(live.current){onSaved?.(task.id);onClose();}
+  }catch(e){if(live.current)onSaveError?.();if(live.current)setError(e instanceof Error?e.message:'저장하지 못했습니다. 입력과 기존 자료를 유지합니다.');}
   finally{locked.current=false;if(live.current)setSaving(false);}
  };
  return <SurfaceDialog title="할 일 추가" modal={!desktop} overlayClassName="task-composer-surface" closeDisabled={saving} onClose={()=>void close()} initialFocus="[data-task-title]">

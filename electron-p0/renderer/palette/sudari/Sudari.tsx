@@ -1,3 +1,5 @@
+import type {SkillId} from '../../../skill-protocol';
+import {SkillDialog} from '../../skills/SkillPanel';
 import { createPortal } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { CalendarDays, ClipboardPlus, ListTodo, BellOff, EyeOff, Settings2, RefreshCw, Power, PanelsTopLeft } from 'lucide-react';
@@ -224,6 +226,8 @@ function ActiveSudari({ api, preferences, blocked, view, position, occupied, men
   };
 
   const menuItems = [
+    ...(window.electronSkills?([['sudari.write','글쓰기 도와줘'],['sudari.document-review','공문 로컬 핵심정리'],['sudari.official-summary','공문 요약'],['sudari.official-tasks','공문 업무 추출 · 지원 대기'],['sudari.official-draft','기안문 작성'],['sudari.family-letter','안내문·가정통신문 작성']] as const).map(([id,label])=>[ClipboardPlus,label,()=>perform(async()=>{window.dispatchEvent(new CustomEvent('sudari-skill-open',{detail:id}));})] as const):[]),
+    ...(window.electronSkills?[[ListTodo, '오늘의 업무 조회', () => perform(async()=>{window.dispatchEvent(new CustomEvent('sudari-skill-open',{detail:'sudari.today'}));})],[ClipboardPlus, '업무 등록 도움', () => perform(async()=>{window.dispatchEvent(new CustomEvent('sudari-skill-open',{detail:'sudari.task-draft'}));})]] as const:[]),
     [ListTodo, '오늘의 보건업무', () => perform(openTasks)],
     [CalendarDays, '통합 캘린더', () => perform(openCalendar)],
     [ClipboardPlus, '공문 캡처로 업무 생성', () => perform(() => api.action('capture'))],
@@ -293,6 +297,8 @@ function SudariControls({ preferences, save, close }: { preferences: SudariPrefe
 export function Sudari(props: Props) {
   const api = window.electronSudari;
   const [preferences, setPreferences] = useState<SudariPreferences | null>(null);
+  const [skill,setSkill]=useState<SkillId|null>(null);
+  useEffect(()=>{const open=(e:Event)=>{const id=(e as CustomEvent).detail;if(['sudari.today','sudari.task-draft','sudari.document-review','sudari.official-summary','sudari.official-tasks','sudari.official-draft','sudari.family-letter','sudari.write'].includes(id))setSkill(id);};window.addEventListener('sudari-skill-open',open);return()=>window.removeEventListener('sudari-skill-open',open);},[]);
   const [panel, setPanel] = useState<'menu' | 'settings' | null>(null);
   const [drag, setDrag] = useState<Point | null>(null);
   const [error, setError] = useState(false);
@@ -332,6 +338,7 @@ export function Sudari(props: Props) {
       else setPanel(panel === 'settings' ? null : 'settings');
     }}>{preferences.hidden ? '수다리 다시 표시' : '수다리 설정'}</button>
     {error && <span role="status">수다리 설정을 저장하거나 기능을 열지 못했습니다.</span>}</>, props.controls)}
+    {skill&&!props.blocked&&<SkillDialog initial={skill} onClose={()=>setSkill(null)}/>}
     {active && <ActiveSudari {...props} api={api} preferences={preferences} position={position ?? { x: 0, y: 0 }} blocked={props.blocked || !position} occupied={occupied} menu={panel === 'menu'}
       settings={panel === 'settings'} drag={drag} onDrag={setDrag} openMenu={() => setPanel(panel === 'menu' ? null : 'menu')}
       perform={perform} save={save} onSettings={() => setPanel('settings')} close={close}/>}
