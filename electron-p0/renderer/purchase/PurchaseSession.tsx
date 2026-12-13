@@ -7,7 +7,7 @@ import {inventoryPurchaseItems,type InventoryPurchaseRequest} from './inventoryP
 import {reconcilePurchaseSettlement} from './purchase/purchaseSettlement';
 import {PurchaseImageImport} from './PurchaseImageImport';
 import { PurchaseImportControls } from './PurchaseImportControls';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PurchaseHelperPanel } from './components/desktop/PurchaseHelperPanel';
 import { usePurchaseItemEditing } from './purchase/usePurchaseItemEditing';
 import { createEmptyPurchaseItem, appendPurchaseItemsWithSessionIds } from './purchase/purchaseDomain';
@@ -30,7 +30,12 @@ export function PurchaseSession({open,onClose,incoming,onIncomingApplied,dropped
 
  const [settlement,setSettlement]=useState<PurchaseSettlement|null>(null);
  useEffect(()=>{if(settlement!==null){const next=reconcilePurchaseSettlement(settlement,editing.items);if(next!==settlement)setSettlement(next);}},[settlement,editing.items]);
- useUpdateWorkGuard('구매 도우미',editing.items.length>0||draft!==null||settlement!==null||settings.busy||Boolean(dropFile||dropImages));
+ const sessionSnapshot=JSON.stringify([editing.items,draft,settlement]);
+ const [acknowledgedClose,setAcknowledgedClose]=useState<string|null>(null);
+ useLayoutEffect(()=>{if(open)setAcknowledgedClose(null);},[open]);
+ // Closing is explicit consent for this exact session, not an implicit deletion.
+ // Reopening or a late content change restores the global protection.
+ useUpdateWorkGuard('구매 도우미',((editing.items.length>0||draft!==null||settlement!==null)&&acknowledgedClose!==sessionSnapshot)||settings.busy||Boolean(dropFile||dropImages));
  const [notice,setNotice]=useState('');
  const received=useRef(new Set<string>());
  useEffect(()=>{if(!open||!incoming||received.current.has(incoming.id))return;
@@ -42,8 +47,8 @@ export function PurchaseSession({open,onClose,incoming,onIncomingApplied,dropped
  const requestClose=async()=>{
   if(settings.busy||dropFile||dropImages||updateWorkRegistry.pending().some(label=>['구매 파일 처리','구매 이미지 처리','구매 출력 처리'].includes(label))){setNotice('진행 중인 처리를 마치거나 취소한 뒤 닫아 주세요. 입력은 유지됩니다.');return;}
   const hasSession=editing.items.length>0||draft!==null||settlement!==null||updateWorkRegistry.pending().some(label=>label.startsWith('구매'));
-  if(hasSession&&!await confirmWork({title:'구매 도우미',message:'이 작업의 세션 자료를 닫을까요? 저장하지 않은 품목·품의 입력은 버려집니다.',action:'작업 닫기',danger:true}))return;
-  onEdit({type:'invalidate',reason:'패널을 닫아'});onClose();
+  if(hasSession&&!await confirmWork({title:'구매 도우미',message:'작성한 품목·품의는 앱을 종료하면 사라집니다. 계속 사용하려면 출력하거나 내용을 보관해 주세요. 작업을 닫을까요?',action:'작업 닫기',danger:true}))return;
+  onEdit({type:'invalidate',reason:'패널을 닫아'});setAcknowledgedClose(sessionSnapshot);onClose();
  };
  return <div hidden={!open} inert={!open} style={{display:open?undefined:'none'}}>
 

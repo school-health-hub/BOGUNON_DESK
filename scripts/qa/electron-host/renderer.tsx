@@ -78,7 +78,7 @@ function Host(){
    {module==='tasks'&&<LocalTasksPanel request={{key:'qa-host'}} onClose={close}/>}
    {module==='calendar'&&<LocalCalendarPanel onClose={close}/>}
    {module==='newsletter'&&<NewsletterStudio onClose={close} onPendingChange={setPending}/>}
-   {module==='purchase'&&<PurchaseSession open onClose={close}/>}
+   {!window.electronPalette&&<PurchaseSession open={module==='purchase'} onClose={close}/>}
    {module==='inventory'&&<InventoryHost mode="local" onModeChange={()=>{}} onClose={close}/>}
    {module==='finance'&&<FinanceHost onClose={close}/>}
    {module==='finder'&&<EducationVideoFinder onClose={close}/>}

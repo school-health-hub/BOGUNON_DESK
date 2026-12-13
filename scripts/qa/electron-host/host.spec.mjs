@@ -370,6 +370,36 @@ async function c01Child(h,module='composer',mode='normal',role='tool'){
  const wait=h.app.waitForEvent('window');const id=await h.app.evaluate((_e,a)=>globalThis.__DESK_QA__.openWindow(a.module,a.mode,a.role),{module,mode,role});const page=await wait;
  await c01Ready(h,page,id,role==='palette');return {id,page};
 }
+test('C01 native development Host quit after all Renderer approvals',async()=>{
+ const h=await launch();let exited=false;
+ try{
+  await c01Primary(h);await c01Child(h,'composer','normal','palette');
+  expect(await c01Acquire(h)).toBe(true);expect(await h.app.evaluate(()=>globalThis.__DESK_QA__.sealExit())).toBe(true);
+  const proc=h.app.process(),exit=new Promise(resolve=>proc.once('exit',code=>resolve(code)));
+  void h.app.evaluate(()=>globalThis.__DESK_QA__.scheduleNormalQuit()).catch(()=>{});
+  const outcome=await Promise.race([exit,new Promise(resolve=>setTimeout(()=>resolve('TIMEOUT'),10000))]);
+  exited=outcome!=='TIMEOUT';
+  const diagnostic=exited?{exitCode:outcome}:await h.app.evaluate(()=>({events:globalThis.__DESK_QA__.control.exitEvents,exit:globalThis.__DESK_QA__.snapshot().exit}));
+  await writeFile(join(evidence,'C01-NATIVE-HOST-QUIT.json'),JSON.stringify({source:process.env.DESK_QA_SOURCE,developmentHost:true,productionMainExecuted:false,allRenderersApproved:true,normalAppQuit:exited,diagnostic},null,2));
+  expect(exited,'Native development Host quit must exit; fixture app.exit is not this assertion').toBe(true);
+ }finally{if(!exited)await h.app.close();}
+});
+
+test('C01 persistent purchase close consent releases only acknowledged session and reopening protects it',async()=>{
+ const h=await launch();try{
+  await c01Primary(h);await go(h.page,'purchase');await h.page.getByRole('button',{name:'품목 추가',exact:true}).click();
+  expect(await c01Acquire(h)).toBe(false);
+  await h.app.evaluate(()=>globalThis.__DESK_QA__.requestToolClose(globalThis.__DESK_QA__.snapshot().primaryId));
+  await h.page.getByRole('dialog').last().getByRole('button',{name:'취소',exact:true}).click();
+  expect(await c01Acquire(h)).toBe(false);
+  await h.app.evaluate(()=>globalThis.__DESK_QA__.requestToolClose(globalThis.__DESK_QA__.snapshot().primaryId));
+  await h.page.getByRole('button',{name:'작업 닫기',exact:true}).click();await expect(h.page.locator('[data-host-module]')).toHaveAttribute('data-host-module','home');
+  expect(await c01Acquire(h)).toBe(true);await c01Cancel(h);
+  await go(h.page,'purchase');expect(await c01Acquire(h)).toBe(false);await shot(h.page,'C01-purchase-reopen-retains');
+  await writeFile(join(evidence,'C01-PURCHASE-CLOSE.json'),JSON.stringify({source:process.env.DESK_QA_SOURCE,persistentMountedSession:true,cancelPreserves:true,explicitCloseReleases:true,reopenProtectsRetainedContent:true},null,2));
+ }finally{await h.app.close();}
+});
+
 test('C01 real three-window approval reserves every Renderer and cancel restores every window',async()=>{
  const h=await launch();try{
   await c01Primary(h);const palette=await c01Child(h,'composer','normal','palette'),tool=await c01Child(h,'tasks');
@@ -446,17 +476,3 @@ test('C01 primary official/purchase/inventory/finance/finished newsletter guard 
  await writeFile(join(evidence,'C01-MODULE-GUARDS.json'),JSON.stringify(rows,null,2));expect(rows).toHaveLength(5);
 });
 
-test('C01 native development Host quit after all Renderer approvals',async()=>{
- const h=await launch();let exited=false;
- try{
-  await c01Primary(h);await c01Child(h,'composer','normal','palette');
-  expect(await c01Acquire(h)).toBe(true);expect(await h.app.evaluate(()=>globalThis.__DESK_QA__.sealExit())).toBe(true);
-  const proc=h.app.process(),exit=new Promise(resolve=>proc.once('exit',code=>resolve(code)));
-  void h.app.evaluate(()=>globalThis.__DESK_QA__.scheduleNormalQuit()).catch(()=>{});
-  const outcome=await Promise.race([exit,new Promise(resolve=>setTimeout(()=>resolve('TIMEOUT'),10000))]);
-  exited=outcome!=='TIMEOUT';
-  const diagnostic=exited?{exitCode:outcome}:await h.app.evaluate(()=>({events:globalThis.__DESK_QA__.control.exitEvents,exit:globalThis.__DESK_QA__.snapshot().exit}));
-  await writeFile(join(evidence,'C01-NATIVE-HOST-QUIT.json'),JSON.stringify({source:process.env.DESK_QA_SOURCE,developmentHost:true,productionMainExecuted:false,allRenderersApproved:true,normalAppQuit:exited,diagnostic},null,2));
-  expect(exited,'Native development Host quit must exit; fixture app.exit is not this assertion').toBe(true);
- }finally{if(!exited)await h.app.close();}
-});
