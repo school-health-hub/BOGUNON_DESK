@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "keyId": "beta18-ed25519-20261213",
+  "algorithm": "Ed25519",
+  "fingerprint": "5a668acacf646ea5b238a69b2aff896374a3f14a1f9f2a0ddd338e585ba43bdf",
+  "fingerprintEncoding": "SHA256(SPKI DER), lowercase hex",
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA9oH6eWacN28tJxFmNYZyqKRIMWI0pNHzvvgjfBE/oew=\n-----END PUBLIC KEY-----\n",
+  "previousPublicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAjYnpoQ/nwP+a6SoJPNj6YKKSrCB8Wh744xT1SH4RXBo=\n-----END PUBLIC KEY-----\n",
+  "provisionSource": "98873b852f96157b567e45464a0847ca30c98bd4",
+  "provisionRun": "49064676122",
+  "provisionArtifact": "16655198739",
+  "recoverySource": "26a4ded82b429e70933071a74719274c8c9091c7",
+  "recoveryRun": "49064868762",
+  "recoveryArtifact": "16655517064",
+  "encryptedBackupSha256": "e2f341cd418ec78f450d547f8469f10eb9a9fbb309674e54508a4dfc2e28fc6e",
+  "recoveryVerified": true,
+  "releaseApproved": false
+}

@@ -31,6 +31,8 @@ async function main(){
   await mkdir(root,{recursive:true});
   let pem,backup;
   if(mode==='provision'){
+    try{await readFile('config/beta18-update-key.json');throw Error('An active signing identity already exists. Use recovery, not provisioning.');}
+    catch(error){if(error?.code!=='ENOENT')throw error;}
     pem=generateKeyPairSync('ed25519').privateKey.export({type:'pkcs8',format:'pem'}).toString();
     backup=encryptRecoveryBackup(pem,password);
     verifyBackup(backup,password,publicFingerprint(pem));

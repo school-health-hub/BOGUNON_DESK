@@ -2,5 +2,5 @@
   "enabled": true,
   "channel": "beta",
   "manifestUrl": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/releases",
-  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAjYnpoQ/nwP+a6SoJPNj6YKKSrCB8Wh744xT1SH4RXBo=\n-----END PUBLIC KEY-----\n"
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA9oH6eWacN28tJxFmNYZyqKRIMWI0pNHzvvgjfBE/oew=\n-----END PUBLIC KEY-----\n"
 }

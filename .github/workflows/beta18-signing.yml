@@ -5,6 +5,8 @@ on:
     paths:
       - scripts/electron-p0/beta18-signing*
       - .github/workflows/beta18-signing.yml
+      - config/production-electron-update.json
+      - config/beta18-update-key.json
   workflow_dispatch:
     inputs:
       operation:
@@ -175,3 +177,47 @@ jobs:
           rm -rf -- "$RUNNER_TEMP/beta18-key-output" "$RUNNER_TEMP/beta18-recovery-input" "$RUNNER_TEMP/beta18-signing-input"
 
 # Authorized one-time beta18 key provisioning: 2026-12-13.
+
+  verify-pinned-key:
+    if: github.ref == 'refs/heads/integration/beta18-sudari-newsletter' && contains(github.event.head_commit.message, '[beta18-pin-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Download immutable recovered public proof
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49064868762
+          name: beta18-signing-recovery-49064868762
+          path: ${{ runner.temp }}/beta18-public-proof
+      - name: Validate actual beta18 pin and signed upper-version manifest
+        run: |
+          node --experimental-strip-types --input-type=module <<'JS'
+          import {readFile} from 'node:fs/promises';
+          import {join} from 'node:path';
+          import {createHash,createPublicKey} from 'node:crypto';
+          import assert from 'node:assert/strict';
+          import {validateUpdateFeed,verifyUpdateManifest} from './electron-p0/main/update-contract.ts';
+          const root=join(process.env.RUNNER_TEMP,'beta18-public-proof');
+          const config=JSON.parse(await readFile('config/production-electron-update.json','utf8'));
+          const registry=JSON.parse(await readFile('config/beta18-update-key.json','utf8'));
+          const publicKeyPem=await readFile(join(root,'public-key.pem'),'utf8');
+          const manifest=JSON.parse(await readFile(join(root,'probe-manifest.json'),'utf8'));
+          assert.equal(config.publicKeyPem,publicKeyPem);assert.equal(registry.publicKeyPem,publicKeyPem);
+          assert.equal(createHash('sha256').update(createPublicKey(publicKeyPem).export({type:'spki',format:'der'})).digest('hex'),registry.fingerprint);
+          assert.equal(createHash('sha256').update(await readFile(join(root,'ed25519-recovery.enc.json'))).digest('hex'),registry.encryptedBackupSha256);
+          const feed=validateUpdateFeed(config);assert.ok(feed);
+          assert.equal(verifyUpdateManifest(manifest,feed,'2.0.0-beta.18').version,'2.0.0-beta.19');
+          assert.throws(()=>verifyUpdateManifest(manifest,{...feed,publicKeyPem:registry.previousPublicKeyPem},'2.0.0-beta.18'));
+          assert.throws(()=>verifyUpdateManifest({...manifest,notes:'tampered'},feed,'2.0.0-beta.18'));
+          console.log('PIN_VERIFICATION:'+JSON.stringify({source:process.env.GITHUB_SHA,fingerprint:registry.fingerprint,pinMatches:true,backupHashMatches:true,newSignatureAccepted:true,previousKeyRejected:true,tamperRejected:true,syntheticInstaller:true,release:false,manifest}));
+          JS
+      - name: Clean job-owned encrypted download
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/beta18-public-proof"
