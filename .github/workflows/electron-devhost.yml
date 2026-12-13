@@ -1,3 +1,4 @@
+# Capture child owner IDs before destruction; original failure bytes remain in Actions artifacts.
 name: beta18 C01 — current-source multi-window Electron Host
 on:
   push:

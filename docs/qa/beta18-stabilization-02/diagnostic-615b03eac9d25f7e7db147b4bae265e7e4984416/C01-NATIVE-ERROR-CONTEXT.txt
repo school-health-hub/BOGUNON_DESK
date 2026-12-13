@@ -27,7 +27,7 @@ Error: Owned development Host fixture exit exceeded deadline; exact QA PID tree 
   7   | import {PDFDocument} from 'pdf-lib';
   8   | import XLSX from 'xlsx';
   9   | const base=join(process.env.RUNNER_TEMP,'desk-electron-devhost'),evidence=resolve('artifacts/electron-host');
-  10  | 
+  10  |
   11  | async function launch(root=join(base,'profiles',randomUUID())){
   12  |  for(const d of ['home','app-data','local','temp'])await mkdir(join(root,d),{recursive:true});
   13  |  await mkdir(evidence,{recursive:true});
@@ -51,7 +51,7 @@ Error: Owned development Host fixture exit exceeded deadline; exact QA PID tree 
   30  | const ctl=async(app,patch)=>app.evaluate((_e,p)=>Object.assign(globalThis.__DESK_QA__.control,p),patch);
   31  | const snapshot=app=>app.evaluate(()=>globalThis.__DESK_QA__.snapshot());
   32  | const png=(color=255)=>{const p=new PNG({width:141,height:200});p.data.fill(color);for(let i=3;i<p.data.length;i+=4)p.data[i]=255;return PNG.sync.write(p);};
-  33  | 
+  33  |
   34  | test('Host isolation and real preload/IPC security boundary',async()=>{
   35  |  const {app,page,root}=await launch();try{
   36  |   const info=await snapshot(app);expect(info.packaged).toBe(false);expect(info.executable.toLowerCase()).toContain('electron');expect(info.profile).toBe(join(root,'user-data'));expect(info.appPath).not.toContain('build/electron-p0-app');
@@ -62,7 +62,7 @@ Error: Owned development Host fixture exit exceeded deadline; exact QA PID tree 
   41  |   await shot(page,'01-host-official');await writeFile(join(evidence,'ISOLATION.json'),JSON.stringify(info,null,2));
   42  |  }finally{await app.close();}
   43  | });
-  44  | 
+  44  |
   45  | test('Tasks real UI save, completion, edit and restart restore',async()=>{
   46  |  let h=await launch();try{
   47  |   await go(h.page,'tasks');await h.page.getByLabel('로컬 업무 제목',{exact:true}).fill('합성 통합 업무');
@@ -80,7 +80,7 @@ Error: Owned development Host fixture exit exceeded deadline; exact QA PID tree 
   59  |   await expect(h.page.getByRole('checkbox',{name:'합성 통합 업무 수정 완료 상태',exact:true})).toBeChecked();
   60  |  }finally{await h.app.close();}
   61  | });
-  62  | 
+  62  |
   63  | test('Calendar actual IPC create/update/delete, revision conflict and restart',async()=>{
   64  |  let h=await launch();try{
   65  |   await go(h.page,'calendar');await expect(h.page.locator('[data-host-boundary]')).toHaveCount(0);
@@ -99,7 +99,7 @@ Error: Owned development Host fixture exit exceeded deadline; exact QA PID tree 
   78  |   expect(removed.ok).toBe(true);expect(removed.data.document.events).toHaveLength(0);
   79  |  }finally{await h.app.close();}
   80  | });
-  81  | 
+  81  |
   82  | test('Memo actual IPC file persistence and malformed request protection',async()=>{
   83  |  let h=await launch();try{
   84  |   expect(await h.page.evaluate(()=>window.electronWork.memo.write({version:1,text:'합성 메모 저장'}))).toMatchObject({ok:true});
@@ -108,7 +108,7 @@ Error: Owned development Host fixture exit exceeded deadline; exact QA PID tree 
   87  |   expect(await h.page.evaluate(()=>window.electronWork.memo.read())).toMatchObject({ok:true,data:{text:'합성 메모 저장'}});
   88  |  }finally{await h.app.close();}
   89  | });
-  90  | 
+  90  |
   91  | test('Finished newsletter real UI upload and Main store approval/output/restart',async()=>{
   92  |  let h=await launch();try{
   93  |   await go(h.page,'newsletter');await h.page.getByRole('button',{name:'AI 완성 이미지로 제작',exact:true}).click();
@@ -139,7 +139,7 @@ Error: Owned development Host fixture exit exceeded deadline; exact QA PID tree 
   118 |   await writeFile(join(evidence,'NEWSLETTER-RESULT.json'),JSON.stringify({nativeImage:true,realIpc:true,originalPngBytesPreserved:true,pdfPages:1,replacementApprovalReset:true,restoredRevision:3,restart:true},null,2));
   119 |  }finally{await h.app.close();}
   120 | });
-  121 | 
+  121 |
   122 | test('Inventory actual product UI create and restore',async()=>{
   123 |  let h=await launch();try{
 ```
