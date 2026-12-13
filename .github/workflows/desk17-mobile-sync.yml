@@ -56,6 +56,7 @@ jobs:
           npx vite build --config scripts/qa/desk17/vite.config.ts
           npx playwright install --with-deps chromium
       - name: Real Auth RLS PostgREST RPC and Electron/browser transport QA
+        timeout-minutes: 6
         env:
           DESK17_SUPABASE_STATUS: ${{ runner.temp }}/desk17-supabase-status.json
         run: xvfb-run -a node scripts/qa/desk17/run-integration.mjs

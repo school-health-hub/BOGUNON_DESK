@@ -22,10 +22,12 @@ const unauthorized=await rpc(anonKey,'work_item_sync_snapshot');assert.ok(!unaut
 assert.ok([401,403].includes((await fetch(authOrigin+'/auth/v1/user',{headers:headers(a.access_token+'invalid')})).status));pass('real Auth signup and invalid/anonymous bearer rejection');
 if(status.JWT_SECRET){const head=Buffer.from(JSON.stringify({alg:'HS256',typ:'JWT'})).toString('base64url'),payload=Buffer.from(JSON.stringify({sub:a.user.id,role:'authenticated',aud:'authenticated',exp:1})).toString('base64url'),unsigned=head+'.'+payload,expired=unsigned+'.'+createHmac('sha256',status.JWT_SECRET).update(unsigned).digest('base64url'),rejection=await fetch(authOrigin+'/auth/v1/user',{headers:headers(expired)});assert.ok([401,403].includes(rejection.status));assert.match(await rejection.text(),/expired/i);pass('real Auth expired signed token rejection');}else throw Error('Local JWT signing secret unavailable for expired-token verification');
 const transport=await startTransport({origin:authOrigin,anonKey});let app,browser;
+const watchdog=setTimeout(()=>{console.error('DESK17_QA_TIMEOUT');app?.process().kill('SIGKILL');process.exit(1);},180000);
 try{
- const authInput=join(root,'input.json');await writeFile(authInput,JSON.stringify({authOrigin,apiOrigin:transport.origin,anonKey,session:a}),{mode:0o600});
- app=await electron.launch({args:['--no-sandbox','scripts/qa/desk17/host.mjs'],env:{...process.env,DESK17_QA:'1',DESK17_QA_ROOT:root}});
- const desk=await app.firstWindow();desk.setDefaultTimeout(15000);
+ const authInput=join(root,'input.json');await writeFile(authInput,JSON.stringify({authOrigin,apiOrigin:transport.origin,anonKey,session:a,otherSession:b}),{mode:0o600});
+ console.log('QA_STAGE electron-launch');app=await electron.launch({args:['--no-sandbox','scripts/qa/desk17/host.mjs'],env:{...process.env,DESK17_QA:'1',DESK17_QA_ROOT:root},timeout:60000});
+ console.log('QA_STAGE electron-connected');const desk=await app.firstWindow({timeout:30000});desk.setDefaultTimeout(15000);
+ console.log('QA_STAGE electron-window');
  await expect(desk.getByRole('heading',{name:'BOGUNON 온라인 할 일'})).toBeVisible();
  await unlink(authInput);pass('actual AccountService + encrypted vault + authorized Electron IPC');
  browser=await chromium.launch();const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());const mobile=await context.newPage();
@@ -72,11 +74,23 @@ try{
  assert.ok(event.ok&&event.data.sync_version===1);
  const updateEvent=await mobileRequest({operationId:randomUUID(),kind:'event',action:'update',id:event.data.id,expectedVersion:1,values:{...event.data,title:'mobile edited event',id:undefined,user_id:undefined,sync_version:undefined}});assert.equal(updateEvent.status,200);
  const deletedEvent=await desk.evaluate(async row=>{const status=await window.electronWorkItems.status();return window.electronBogunonCalendar.write({...status.data.identity,action:'delete',eventId:row.id,expectedUpdatedAt:row.updated_at,expectedVersion:row.sync_version,operationId:crypto.randomUUID()});},updateEvent.body);assert.deepEqual(deletedEvent,{ok:true,data:null});pass('event create/read/update/delete across actual calendar IPC and browser');
+ // A successful database commit whose HTTP response is lost must remain one create.
+ await desk.getByRole('button',{name:'새 온라인 업무',exact:true}).click();
+ await desk.getByLabel('온라인 업무 제목',{exact:true}).fill('DESK17 lost response '+runId);transport.loseNextResponse();
+ await desk.getByRole('button',{name:'온라인 업무 저장',exact:true}).click();
+ await expect(desk.getByRole('status').filter({hasText:'대기 1'})).toBeVisible();
+ await new Promise(resolve=>setTimeout(resolve,2200));await desk.getByRole('button',{name:'대기 요청 재시도',exact:true}).click();
+ await expect(desk.getByRole('status').filter({hasText:'대기 1'})).toHaveCount(0);
+ assert.equal((await mobileRequest()).body.tasks.filter(row=>row.title==='DESK17 lost response '+runId).length,1);pass('lost HTTP response persists encrypted outbox and exact retry produces one canonical create');
  await mobile.evaluate(snapshot=>{document.getElementById('state').textContent=JSON.stringify({events:snapshot.events.length,tasks:snapshot.tasks.map(row=>({title:row.title,status:row.status})),deleted:snapshot.deletions.length},null,2);},(await mobileRequest()).body);
  await desk.screenshot({path:join(evidence,'electron-task-panel.png')});await mobile.screenshot({path:join(evidence,'mobile-contract-browser.png')});
  const oldIdentity=await desk.evaluate(async()=>((await window.electronWorkItems.status()).data.identity));
- await desk.evaluate(()=>window.desk17QA.logout());const stale=await desk.evaluate(identity=>window.electronWorkItems.snapshot(identity),oldIdentity);assert.equal(stale.ok,false);assert.equal(stale.code,401);pass('real Auth logout invalidates old Electron identity/cache access');
+ await desk.evaluate(()=>window.desk17QA.switchAccount());await desk.getByRole('button',{name:'온라인 업무 새로고침',exact:true}).click();
+ const switched=await desk.evaluate(identity=>window.electronWorkItems.snapshot(identity),oldIdentity);assert.equal(switched.ok,false);assert.equal(switched.code,401);
+ await expect(desk.getByRole('list',{name:'온라인 업무 목록'})).not.toContainText(runId);pass('actual AccountService switch to second real Auth account isolates canonical cache and old requests');
+ const secondIdentity=await desk.evaluate(async()=>((await window.electronWorkItems.status()).data.identity));assert.equal(secondIdentity.accountId,b.user.id);
+ await desk.evaluate(()=>window.desk17QA.logout());const stale=await desk.evaluate(identity=>window.electronWorkItems.snapshot(identity),secondIdentity);assert.equal(stale.ok,false);assert.equal(stale.code,401);pass('real Auth logout invalidates old Electron identity/cache access');
  checks.push({name:'private mobile product source and candidate SQL integration',status:'BLOCKED',reason:'Public CI has no authorized private source credential; surrogate fixture is explicitly not the mobile product.'});
  await writeFile(join(evidence,'results.json'),JSON.stringify({runId,source:process.env.GITHUB_SHA,fixture:'independent transport surrogate + actual local Supabase Auth/RLS/PostgREST/RPC + actual Electron adapters',checks},null,2));
  const files=['electron-task-panel.png','mobile-contract-browser.png','results.json'];const hashes=[];for(const file of files)hashes.push({file,sha256:createHash('sha256').update(await readFile(join(evidence,file))).digest('hex')});await writeFile(join(evidence,'manifest.json'),JSON.stringify(hashes,null,2));
-}finally{await app?.close();await browser?.close();await transport.close();await unlink(join(root,'input.json')).catch(()=>{});}
+}finally{const kill=setTimeout(()=>app?.process().kill('SIGKILL'),10000);try{await app?.close();}finally{clearTimeout(kill);}await browser?.close();await transport.close();await unlink(join(root,'input.json')).catch(()=>{});clearTimeout(watchdog);}
