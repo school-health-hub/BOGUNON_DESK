@@ -67,3 +67,5 @@ describe('safe request connection and provider failures',()=>{
  it('unconnected provider never reaches outbound boundary',()=>{const f=serviceFixture();expect(()=>f.service.prepareSafe(owner,input)).toThrow();expect(f.calls).toHaveLength(0);});
  for(const mode of ['error','timeout'])it('safe '+mode+' cleans once without retry or fallback',async()=>{const f=serviceFixture();await f.connect();f.setMode(mode);const p=f.service.prepareSafe(owner,input);await f.service.approveSafe(owner,{requestId:p.requestId});await expect(f.service.executeSafe(owner,{requestId:p.requestId})).rejects.toThrow();expect(f.calls).toHaveLength(1);expect(f.service.safetyMetadata()).toEqual({pending:0,active:false});expect(input.source).toBe(source);});
 });
+
+it('invalid absolute date has one content-free D02 reason',()=>{try{preparePrivateText({source:'업무: 보건교육 자료 제출\n제출기한: 2026-02-30',attachments:[]});throw Error('must reject');}catch(error){expect(error).toMatchObject({reason:'DATE_VALIDATION_FAILED'});}});

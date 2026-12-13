@@ -3,7 +3,7 @@ export const aiFailureCodes=['NOT_CONFIGURED','AUTH','LIMIT','NETWORK','TIMEOUT'
 export type AiFailureCode=typeof aiFailureCodes[number];
 export const aiFailureStages=['configuration','authorization','transport','response','evidence','task-registration','request'] as const;
 export type AiFailureStage=typeof aiFailureStages[number];
-export const aiSafetyReasons=['PRIVACY_BLOCKED','UNINSPECTABLE','ATTACHMENT_BLOCKED','APPROVAL_MISSING','APPROVAL_DECLINED','APPROVAL_EXPIRED','APPROVAL_REUSED','REQUEST_CHANGED','RENDERER_CHANGED','ACCOUNT_CHANGED','PROVIDER_CHANGED','MODEL_CHANGED','URL_CHANGED','PAYLOAD_CHANGED','DUPLICATE_REQUEST','CANCELLED','SHUTTING_DOWN','LEGACY_BLOCKED'] as const;
+export const aiSafetyReasons=['PRIVACY_BLOCKED','UNINSPECTABLE','ATTACHMENT_BLOCKED','APPROVAL_MISSING','APPROVAL_DECLINED','APPROVAL_EXPIRED','APPROVAL_REUSED','REQUEST_CHANGED','RENDERER_CHANGED','ACCOUNT_CHANGED','PROVIDER_CHANGED','MODEL_CHANGED','URL_CHANGED','PAYLOAD_CHANGED','DUPLICATE_REQUEST','CANCELLED','SHUTTING_DOWN','LEGACY_BLOCKED','DATE_VALIDATION_FAILED','EVIDENCE_MISMATCH'] as const;
 export type AiSafetyReason=typeof aiSafetyReasons[number];
 export type AiFailureDiagnostic=Readonly<{code:AiFailureCode;stage:AiFailureStage;requestId:string;reason?:AiSafetyReason}>;
 export function safeAiFailure(value:unknown):AiFailureDiagnostic|null{
