@@ -192,6 +192,7 @@ else {
   updateSession.on('will-download',event=>event.preventDefault());
   updateSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!resourceAllowed(details.url,renderer,dev?new URL(dev).origin:undefined)}));
   const updateConsent=new PendingDecision();
+  let cancelAiSafety:()=>void=()=>{};
   const quitConsent=new PendingDecision();
   let newsletterPending=false;
   ipcMain.on('p0:quit:newsletter-pending',(event,pending:unknown,...args:unknown[])=>{
@@ -229,6 +230,7 @@ else {
   });
   const protectNewsletter=()=>{
     if(window.isDestroyed()||!quitGuardReady||finishedNewsletters?.pending)return Promise.resolve(false);
+    cancelAiSafety();
     return quitConsent.request(id=>{
       window.show();
       window.focus();
@@ -292,7 +294,7 @@ else {
     approvedInstallOwner=owner;
     return true;
   },launchInstaller:async(path,manifest)=>{if(!approvedInstallOwner||approvedInstallOwner.isDestroyed()||quitting)throw Error('Update consent window unavailable');await startVerifiedUpdateInstaller({installerPath:path,applicationPath:app.getPath('exe'),resultPath:join(userData,'update-downloads','last-install-result.txt'),parentPid:process.pid,currentVersion:app.getVersion(),nextVersion:manifest.version,size:manifest.size,sha256:manifest.sha256});quit();}});
-  for(const action of ['status','check','download','cancel','install'] as const)ipcMain.handle(`p0:update:${action}`,(event,...args:unknown[])=>{if(event.sender===window.webContents)assertSender(event,window.webContents,url);else if(updateWindow&&!updateWindow.isDestroyed())assertSender(event,updateWindow.webContents,updateUrl);else throw new Error('Update IPC caller denied');if(args.length)throw new Error('Invalid update request');if(action==='status'&&event.sender===updateWindow?.webContents)return {...updates.status(),confirmationId:updateConsent.id};if(action!=='install')return updates[action]();if(quitting||quitConsent.id||installingRequest)return updates.status();installingRequest=true;return updates.install().finally(()=>{installingRequest=false;approvedInstallOwner=null;if(!quitting&&!window.isDestroyed())window.setEnabled(true);});});
+  for(const action of ['status','check','download','cancel','install'] as const)ipcMain.handle(`p0:update:${action}`,(event,...args:unknown[])=>{if(event.sender===window.webContents)assertSender(event,window.webContents,url);else if(updateWindow&&!updateWindow.isDestroyed())assertSender(event,updateWindow.webContents,updateUrl);else throw new Error('Update IPC caller denied');if(args.length)throw new Error('Invalid update request');if(action==='status'&&event.sender===updateWindow?.webContents)return {...updates.status(),confirmationId:updateConsent.id};if(action!=='install')return updates[action]();if(quitting||quitConsent.id||installingRequest)return updates.status();installingRequest=true;cancelAiSafety();return updates.install().finally(()=>{installingRequest=false;approvedInstallOwner=null;if(!quitting&&!window.isDestroyed())window.setEnabled(true);});});
   ipcMain.handle('p0:update:release-details',(event,...args:unknown[])=>{
     if(quitting||!updateWindow||updateWindow.isDestroyed()||args.length)throw Error('Update details unavailable');
     assertSender(event,updateWindow.webContents,updateUrl);
@@ -443,12 +445,13 @@ else {
   aiSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
   aiSession.setPermissionCheckHandler(()=>false);
   aiSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!allowedAiUrl(details.url)}));
-  const aiService=new AiService({chatGptSupported:process.platform==='win32',vault:new EncryptedAiVault(join(userData,'work-data','ai'),{
+  const aiService=new AiService({available:()=>!quitting&&!installingRequest&&!quitConsent.id&&!window.isDestroyed(),chatGptSupported:process.platform==='win32',vault:new EncryptedAiVault(join(userData,'work-data','ai'),{
    available:process.platform==='win32'&&safeStorage.isEncryptionAvailable(),encrypt:text=>safeStorage.encryptString(text),decrypt:bytes=>safeStorage.decryptString(bytes)}),
    fetch:(target,init)=>aiSession.fetch(target,init),readClipboard:()=>clipboard.readText(),clearClipboard:async expected=>{if(await clipboard.readText()===expected)await clipboard.clear();},
    reviewKey:async input=>(await showRoseConfirmation(window,{title:`클립보드의 ${input.provider==='openai'?'OpenAI':'Gemini'} API Key로 연결할까요?`,message:`명시적으로 복사한 API Key만 사용해 주세요. 모델 목록 조회를 위해 해당 제공자에게 Key를 전송합니다. 연결 성공 후 클립보드에서 이 값을 지웁니다. ${input.remember?'Windows 암호화로 이 Electron 프로필에 저장하며 이전 저장 연결을 대체합니다.':'앱 메모리에서만 사용하며 이전 Electron 저장 연결은 제거합니다.'} Tauri 인증정보는 읽거나 변경하지 않습니다.`,action:'API 연결'})),
-   reviewSend:async(request,connection)=>(await showRoseConfirmation(window,{title:`${connection.provider} · ${connection.model}에 이 내용을 전송할까요?`,message:`${request.tool} · API 사용 요금이 발생할 수 있습니다. 개인정보가 없는지 확인하세요.\n\n${request.prompt}`,action:'확인 후 외부 전송'})),
+   reviewSend:async(request,connection,prepared,signal)=>(await showRoseConfirmation(window,{title:`${connection.provider} · ${connection.model} 외부 전송 승인`,message:prepared?`${prepared.purpose} · 첨부 없음 · 준비 후 120초 만료\n완전한 익명화 보장이 아닙니다. 실제 전송 데이터:\n${prepared.preview}`:request.prompt,action:'확인 후 외부 전송'},signal)),
    reviewNewsletter:async manifest=>(await showRoseConfirmation(window,{title:`${manifest.provider} · ${manifest.model}에 보건소식지 자료를 전송할까요?`,message:formatNewsletterAiConsentDetail(manifest),action:'확인 후 외부 전송'}))?'approved':'declined'});
+  cancelAiSafety=()=>aiService.cancel();
   const chatgptProcess=new ChatGptProcess(app.isPackaged?join(process.resourcesPath,'chatgpt-auth-cli','chatgpt-auth-cli.exe'):join(app.getAppPath(),'../../tools/chatgpt-auth-cli/target/debug/chatgpt-auth-cli.exe'),join(userData,'work-data','chatgpt'),target=>shell.openExternal(target));
   const chatgptService=new ChatGptService(chatgptProcess,async(request,model)=>(await showRoseConfirmation(window,{title:`ChatGPT 요금제 · ${model}에 이 내용을 전송할까요?`,message:`${request.tool} · ChatGPT plan/credits 한도가 적용됩니다. API Key로 자동 전환하지 않습니다. 개인정보를 넣지 마세요.\n\n${request.prompt}`,action:'확인 후 외부 전송'})));
   for(const [action,handler] of Object.entries(createChatGptHandlers(window.webContents,url,chatgptService)))ipcMain.handle(`p2:chatgpt:${action}`,handler);
@@ -463,6 +466,9 @@ else {
   const newsletterAiCandidates=new NewsletterAiCandidateStore();
   const newsletterAiAssets=new NewsletterAiAssetStorage(join(userData,'work-data','newsletter-ai-assets'));
   const newsletterAiAuthority=new NewsletterAiProjectAuthority();
+  window.webContents.on('render-process-gone',()=>aiService.cancel());
+  window.webContents.on('will-navigate',()=>aiService.cancel());
+  window.on('closed',()=>aiService.dispose());
   const aiHandlers=createAiHandlers(window.webContents,url,aiService);
   for(const [action,handler] of Object.entries(aiHandlers))ipcMain.handle(`p2:ai:${action}`,async(event,...args:unknown[])=>{
    const result=await handler(event,...args);

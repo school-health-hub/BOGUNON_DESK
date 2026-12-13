@@ -3,12 +3,15 @@ export const aiFailureCodes=['NOT_CONFIGURED','AUTH','LIMIT','NETWORK','TIMEOUT'
 export type AiFailureCode=typeof aiFailureCodes[number];
 export const aiFailureStages=['configuration','authorization','transport','response','evidence','task-registration','request'] as const;
 export type AiFailureStage=typeof aiFailureStages[number];
-export type AiFailureDiagnostic=Readonly<{code:AiFailureCode;stage:AiFailureStage;requestId:string}>;
+export const aiSafetyReasons=['PRIVACY_BLOCKED','UNINSPECTABLE','ATTACHMENT_BLOCKED','APPROVAL_MISSING','APPROVAL_DECLINED','APPROVAL_EXPIRED','APPROVAL_REUSED','REQUEST_CHANGED','RENDERER_CHANGED','ACCOUNT_CHANGED','PROVIDER_CHANGED','MODEL_CHANGED','URL_CHANGED','PAYLOAD_CHANGED','DUPLICATE_REQUEST','CANCELLED','SHUTTING_DOWN','LEGACY_BLOCKED'] as const;
+export type AiSafetyReason=typeof aiSafetyReasons[number];
+export type AiFailureDiagnostic=Readonly<{code:AiFailureCode;stage:AiFailureStage;requestId:string;reason?:AiSafetyReason}>;
 export function safeAiFailure(value:unknown):AiFailureDiagnostic|null{
  if(!value||typeof value!=='object'||Array.isArray(value))return null;
  const v=value as Record<string,unknown>;
  if(!aiFailureCodes.includes(v.code as AiFailureCode)||!aiFailureStages.includes(v.stage as AiFailureStage)||typeof v.requestId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v.requestId))return null;
- return {code:v.code as AiFailureCode,stage:v.stage as AiFailureStage,requestId:v.requestId};
+ if(v.reason!==undefined&&!aiSafetyReasons.includes(v.reason as AiSafetyReason))return null;
+ return {...(v.reason===undefined?{}:{reason:v.reason as AiSafetyReason}),code:v.code as AiFailureCode,stage:v.stage as AiFailureStage,requestId:v.requestId};
 }
 export function aiFailureStage(code:AiFailureCode):AiFailureStage{
  return code==='NOT_CONFIGURED'?'configuration':code==='AUTH'?'authorization':code==='NETWORK'||code==='TIMEOUT'||code==='LIMIT'?'transport':code==='RESPONSE_FORMAT'?'response':code==='EVIDENCE_MISMATCH'?'evidence':code==='TASK_REGISTRATION'?'task-registration':'request';

@@ -21,11 +21,13 @@ export function OfficialDocumentAiConfirmation({
   onConfirm,
   embedded=false,
   documentReview,
+  readOnly=false,
 }: {
   readonly confirmation: OfficialDocumentAiConfirmationData;
   readonly onCancel: () => void;
   readonly onConfirm: (result: OfficialDocumentAiConfirmationResult) => void;
   readonly embedded?:boolean;
+  readonly readOnly?:boolean;
   readonly documentReview?:Readonly<{text:string;build:(text:string)=>string}>;
 }) {
   const [outboundText, setOutboundText] = useState(confirmation.outboundText);
@@ -88,6 +90,7 @@ export function OfficialDocumentAiConfirmation({
           <textarea
             aria-describedby={validationMessageIds.length > 0 ? validationMessageIds.join(" ") : undefined}
             aria-invalid={isEmpty||!evaluation.canConfirm}
+            readOnly={readOnly}
             value={outboundText}
             onChange={(event) => setOutboundText(event.currentTarget.value)}
           />
