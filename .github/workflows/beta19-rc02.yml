@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [installed, portable]
+        kind: "${{ fromJSON(contains(github.event.head_commit.message, '[newsletter]') && '["newsletter"]' || '["installed","portable"]') }}
     runs-on: windows-2025
     timeout-minutes: 35
     defaults:
@@ -73,7 +73,12 @@ jobs:
           "FINAL02_TEST_RUN=$([guid]::NewGuid())" >> $env:GITHUB_ENV
       - name: Inspect exact Windows executable
         timeout-minutes: 7
+        if: matrix.kind != 'newsletter'
         run: node scripts/qa/beta19-rc02/inspect.mjs ${{ matrix.kind }}
+      - name: Inspect installed newsletter GUI
+        if: matrix.kind == 'newsletter'
+        timeout-minutes: 5
+        run: node scripts/qa/beta19-rc02/newsletter.mjs
       - name: Seal only synthetic QA outputs
         if: "!cancelled() && env.RC_EVIDENCE != ''"
         env:
