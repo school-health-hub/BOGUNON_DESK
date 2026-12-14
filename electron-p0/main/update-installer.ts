@@ -26,17 +26,18 @@ $restartState='not-attempted'
 $exceptionType=$null
 function WriteDiagnostics {
   try {
-    $data=@{
-      state=$state
-      parentExited=$parentExited
-      installerPid=$installerPid
-      installerExited=$installerExited
-      installerExitCode=$installerExitCode
-      installerElapsedSeconds=$installerElapsedSeconds
-      restart=$restartState
-      exceptionType=$exceptionType
-    } | ConvertTo-Json -Compress
-    [IO.File]::WriteAllText(($env:BOGUNON_UPDATE_RESULT+'.diagnostics.json'),$data)
+    # A fixed line format avoids loading PowerShell modules during handoff.
+    $data=[string[]]@(
+      "state=$state"
+      "parentExited=$parentExited"
+      "installerPid=$installerPid"
+      "installerExited=$installerExited"
+      "installerExitCode=$installerExitCode"
+      "installerElapsedSeconds=$installerElapsedSeconds"
+      "restart=$restartState"
+      "exceptionType=$exceptionType"
+    )
+    [IO.File]::WriteAllLines(($env:BOGUNON_UPDATE_RESULT+'.diagnostics.txt'),$data)
   } catch {}
 }
 try { [IO.File]::WriteAllText($env:BOGUNON_UPDATE_RESULT,'armed') } catch { exit 8 }
@@ -134,7 +135,7 @@ export async function startVerifiedUpdateInstaller(input:InstallHandoff):Promise
   const command=Buffer.from(bootstrap,'utf16le').toString('base64');
   const trampoline=Buffer.from('& ([ScriptBlock]::Create([Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($env:BOGUNON_UPDATE_BOOTSTRAP))))','utf16le').toString('base64');
   await rm(input.resultPath,{force:true});
-  await rm(input.resultPath+'.diagnostics.json',{force:true});
+  await rm(input.resultPath+'.diagnostics.txt',{force:true});
   const child=spawn(join(systemRoot,'System32','cmd.exe'),['/d','/c',`powershell.exe -NoProfile -NonInteractive -EncodedCommand ${trampoline}`],{cwd:join(systemRoot,'System32','WindowsPowerShell','v1.0'),env:{...env,BOGUNON_UPDATE_BOOTSTRAP:command},stdio:'ignore',windowsHide:true,detached:true});
   await new Promise<void>((resolve,reject)=>{child.once('error',reject);child.once('spawn',resolve);});
   for(let attempt=0;attempt<100;attempt++){
