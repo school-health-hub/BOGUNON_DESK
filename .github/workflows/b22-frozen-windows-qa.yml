@@ -2,7 +2,7 @@ name: B22 frozen RC Windows QA recovery
 on:
   push:
     branches: [release/beta22-public-rc]
-    paths: [.github/workflows/b22-frozen-windows-qa.yml, .github/workflows/beta22-public-rc-native.yml, 'scripts/qa/b22/**']
+    paths: [.github/workflows/b22-frozen-windows-qa.yml, .github/workflows/beta22-public-rc-native.yml, 'scripts/qa/b22/**', 'scripts/qa/beta22-public-rc/**']
 permissions:
   contents: read
   actions: read
