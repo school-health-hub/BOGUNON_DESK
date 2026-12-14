@@ -7,8 +7,20 @@ permissions:
   contents: read
   actions: read
 jobs:
-  inspect:
+  candidate:
     if: contains(github.event.head_commit.message, '[b19-native]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Wait for the one frozen package run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh run view 49209553777 --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)
+          test "$head" = '0b815a905e0481d249750a31f0a7c5865e76356f'
+          gh run watch 49209553777 --repo "$GITHUB_REPOSITORY" --exit-status --interval 20
+  inspect:
+    needs: candidate
     strategy:
       fail-fast: false
       matrix:
