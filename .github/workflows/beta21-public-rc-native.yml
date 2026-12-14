@@ -64,7 +64,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[edge-only]') && '["edge-menu"]' || contains(github.event.head_commit.message, '[residual]') && '["task","update","edge-menu"]' || '["portable","compat","widget-layer","widget-geometry","calendar","workspace","offline-ui"]') }}
+        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[deep-edge]') && '["deep-edge"]' || contains(github.event.head_commit.message, '[edge-only]') && '["edge-menu"]' || contains(github.event.head_commit.message, '[residual]') && '["task","update","edge-menu"]' || '["portable","compat","widget-layer","widget-geometry","calendar","workspace","offline-ui"]') }}
     runs-on: windows-2025
     timeout-minutes: 35
     defaults:

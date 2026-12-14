@@ -59,7 +59,7 @@ const pages=()=>browser.contexts().flatMap(context=>context.pages());
 const desktop=()=>poll(()=>pages().find(page=>page.url().includes('/renderer/index.html')));
 const palette=()=>poll(()=>pages().find(page=>page.url().includes('/palette/index.html')));
 const read=desk=>desk.evaluate(()=>window.electronP0.desktopSurface.read());
-async function clickPalette(page, locator, position='center', deltaX=0) {
+async function clickPalette(page, locator, position='center', deltaX=0, deltaY=0) {
   await expect(locator).toBeVisible({timeout:10000});
   await locator.scrollIntoViewIfNeeded();
   const box=await locator.boundingBox();
@@ -73,7 +73,7 @@ async function clickPalette(page, locator, position='center', deltaX=0) {
   const y=Math.round(display.y+box.y+box.height/2);
   const args=['-NoProfile','-File',resolve('scripts/qa/beta21-public-rc/owned-click.ps1'),'-ProcessId',String(pid),
     '-X',String(x),'-Y',String(y)];
-  if(deltaX)args.push('-Drag','-ToX',String(x+deltaX),'-ToY',String(y));
+  if(deltaX||deltaY)args.push('-Drag','-ToX',String(x+deltaX),'-ToY',String(y+deltaY));
   const result=spawnSync('powershell.exe',args,{encoding:'utf8',timeout:15000});
   if(result.status!==0)throw Error('Native pointer guard did not click: '+String(result.error?.message??result.stderr).slice(0,180));
 }
@@ -308,6 +308,73 @@ async function task(desk,pal){
   }
   await quit(pal);
 }
+async function deepEdge(desk,pal){
+  await width(desk,'compact');
+  await trace(pal);
+  await edit(pal);
+  await keys(add(pal));
+  await keys(library(pal).locator('article').filter({hasText:'빠른 메모'}).getByRole('button',{name:/^(추가|다시 표시)$/}));
+  await keys(closeLibrary(pal));
+  const seed=async(type,rect)=>pal.evaluate(async({type,rect})=>{
+    const api=window.electronPalette;
+    const layout=(await api.readSurface()).layout;
+    for(const entry of layout.widgets){
+      if(entry.type===type)Object.assign(entry,rect,{visible:true});
+      else if(entry.type!=='school-systems')entry.visible=false;
+    }
+    await api.writeLayout(layout);
+  },{type,rect});
+  const measure=locator=>locator.evaluate(card=>{
+    const m=document.querySelector('.palette-widget-menu').getBoundingClientRect(),r=card.getBoundingClientRect();
+    const handle=card.querySelector('.widget-frame__drag'),h=handle.getBoundingClientRect();
+    const target=document.elementFromPoint(h.left+h.width/2,h.top+h.height/2);
+    return {menu:m.toJSON(),card:r.toJSON(),width:innerWidth,height:innerHeight,handleExposed:handle.contains(target),
+      target:target?.closest('.palette-widget-menu, button')?.className,
+      cramped:r.left<m.width+24&&innerWidth-r.right<m.width+24&&r.top<m.height+24&&innerHeight-r.bottom<m.height+24};
+  });
+  await seed('quick-memo',{x:3,y:7,w:6,h:4});
+  const memo=widget(pal,'quick-memo'),handle=button(memo,'빠른 메모 이동');
+  await clickPalette(pal,handle);
+  await expect(pal.locator('.palette-widget-menu')).toBeVisible();
+  await check('vertical-win32-drag',nativeLayer,async()=>{
+    await pal.evaluate(()=>{window.__b21Trace=[];});
+    await clickPalette(pal,handle,'center',0,-216);
+    const events=await pal.evaluate(()=>window.__b21Trace);
+    result.observed.verticalPointer=events;
+    expect(events).toEqual(expect.arrayContaining([
+      expect.objectContaining({type:'pointerdown',trusted:true,target:'빠른 메모 이동'}),
+      expect.objectContaining({type:'pointermove',trusted:true}),
+      expect.objectContaining({type:'pointerup',trusted:true}),
+    ]));
+    await expect.poll(async()=>part(await paletteLayout(pal),'quick-memo').y).toBeLessThan(7);
+  });
+  await check('menu-after-vertical-win32-drag','Installed Renderer hit test after Win32 input',async()=>{
+    await wait(700);
+    const bounds=await measure(memo);
+    result.observed.afterVertical=bounds;
+    await shot(pal,'after-vertical-drag');
+    expect(bounds.handleExposed,JSON.stringify(bounds)).toBe(true);
+  });
+  await finish(pal);
+  await edit(pal);
+  await seed('monthly-calendar',{x:3,y:2,w:6,h:8});
+  const calendar=widget(pal,'monthly-calendar');
+  await clickPalette(pal,calendar.locator('.widget-frame__drag'));
+  await expect(pal.locator('.palette-widget-menu')).toBeVisible();
+  await check('no-clear-side','Installed Renderer geometry and DOM hit test',async()=>{
+    const bounds=await measure(calendar);
+    result.observed.allSides=bounds;
+    await shot(pal,'no-clear-side');
+    expect(bounds.cramped,JSON.stringify(bounds)).toBe(true);
+    expect(bounds.menu.bottom).toBeLessThanOrEqual(bounds.height+1);
+    expect(bounds.menu.right).toBeLessThanOrEqual(bounds.width+1);
+    expect(bounds.menu.top).toBeGreaterThanOrEqual(0);
+    expect(bounds.menu.left).toBeGreaterThanOrEqual(0);
+    expect(bounds.handleExposed,JSON.stringify(bounds)).toBe(true);
+  });
+  await finish(pal);
+  await quit(pal);
+}
 async function edgeMenu(desk,pal){
   await width(desk,'compact');
   await edit(pal);
@@ -456,7 +523,7 @@ async function workspace(desk,pal){
 try{
   const {desk,pal}=await boot();
   result.checks['profile-and-onboarding']={status:'PASS',layer:'Installed Renderer and packaged IPC'};
-  const operation={'widget-layer':layers,'widget-geometry':widgetGeometry,calendar,workspace,'offline-ui':offline,task,'edge-menu':edgeMenu}[scenario];
+  const operation={'widget-layer':layers,'widget-geometry':widgetGeometry,calendar,workspace,'offline-ui':offline,task,'edge-menu':edgeMenu,'deep-edge':deepEdge}[scenario];
   const passed=await check(scenario,'Windows installed GUI and packaged state',()=>operation(desk,pal));
   if(!passed&&!pal.isClosed())await shot(pal,'failure-palette').catch(()=>{});
 } catch(error){
