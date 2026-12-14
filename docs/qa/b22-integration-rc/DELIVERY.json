@@ -16,14 +16,26 @@
     "rc": 49352938618,
     "sourceFinal": 49352718357,
     "installedHttpsRetry": 49353432100,
-    "rcVerification": 49354281718
+    "rcVerification": 49355373178
   },
   "candidateArtifact": {
     "id": 16789873424,
     "run": 49352938618,
     "expiresUtc": "2027-01-13T17:58:46Z",
     "expiresKst": "2027-01-14T02:58:46+09:00",
-    "githubArtifactArchiveSha256": "e49994b7a230a19c20c9c263cc6a7938422feae9dadd260b9da9c73a601770ce"
+    "githubArtifactArchiveSha256": "e49994b7a230a19c20c9c263cc6a7938422feae9dadd260b9da9c73a601770ce",
+    "windowsFilesSha256": {
+      "BOGUNON-DESK-Setup-2.0.0-beta.22-x64.exe": "e8e8e30fc7371d949e7770ea07ae0dade434c095ea2a859450e998f8eda68b01",
+      "BOGUNON-DESK-2.0.0-beta.22-win-x64.exe": "2b09aa81d8bceb2a7ddc8d2cf0f2df065f6e08d6e177384daba74dd462678228"
+    },
+    "directCloudDownload": "BLOCKED_HTTP_403",
+    "windowsRunnerAuthenticatedRecovery": "PASS",
+    "ciphertextSha256": "e1d98b741072f5e812a8e419c8a4801a809ddfa1c58c9a084a5e2a2381878fe8",
+    "embeddedPackageVerification": "PASS",
+    "authenticode": {
+      "nsis": "NotSigned",
+      "portable": "NotSigned"
+    }
   },
   "holds": [
     "PUBLIC_RELEASE",
