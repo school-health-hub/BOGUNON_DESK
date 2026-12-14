@@ -42,6 +42,26 @@ describe.skipIf(process.platform!=='win32')('isolated Windows update handoff',()
     expect(diagnostic.installerPid).toBeGreaterThan(0);
     expect(Object.values(diagnostic)).not.toContain(installer);
   },12000);
+  it('reports a live installer as pending and observes its real exit without killing it',async()=>{
+    const configured=process.env.UPDATE_QA_TEMP,systemRoot=process.env.SystemRoot;
+    if(!configured||!systemRoot)throw new Error('Set UPDATE_QA_TEMP and SystemRoot');
+    base=configured;root=await mkdtemp(join(configured,'installer-pending-'));
+    const installer=join(root,'synthetic-pending.exe'),application=join(root,'synthetic-app.exe'),result=join(root,'result.txt');
+    execFileSync(join(systemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoProfile','-NonInteractive','-Command',
+      'Add-Type -TypeDefinition "public class Installer { public static int Main() { System.Threading.Thread.Sleep(4000); return 7; } }" -OutputAssembly $env:BOGUNON_QA_EXE -OutputType ConsoleApplication'],
+      {encoding:'utf8',windowsHide:true,timeout:15000,env:{...process.env,BOGUNON_QA_EXE:installer}});
+    const bytes=await readFile(installer);
+    await copyFile(join(systemRoot,'System32','whoami.exe'),application);
+    await startVerifiedUpdateInstaller({installerPath:installer,applicationPath:application,resultPath:result,parentPid:2147483647,currentVersion:'0.0.1',nextVersion:'0.0.2',size:bytes.byteLength,sha256:createHash('sha256').update(bytes).digest('hex')});
+    const diagnostics=async()=>JSON.parse(await readFile(result+'.diagnostics.json','utf8'));
+    await expect.poll(async()=>{try{return (await diagnostics()).state;}catch{return undefined;}},{timeout:3000}).toBe('installer-running');
+    const running=await diagnostics();
+    expect(running).toMatchObject({installerExited:false,installerExitCode:null,restart:'not-attempted'});
+    expect(()=>process.kill(running.installerPid,0)).not.toThrow();
+    expect(await outcome(result)).toBe('installer-exit-failed');
+    expect(await diagnostics()).toMatchObject({installerExited:true,installerExitCode:7});
+    expect(await readFile(application)).toEqual(await readFile(join(systemRoot,'System32','whoami.exe')));
+  },20000);
   it('rejects changed installer bytes before executing them',async()=>{
     const configured=process.env.UPDATE_QA_TEMP,systemRoot=process.env.SystemRoot;
     if(!configured||!systemRoot)throw new Error('Set UPDATE_QA_TEMP and SystemRoot');
