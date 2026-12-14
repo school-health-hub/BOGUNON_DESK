@@ -148,7 +148,9 @@ async function widgets(desk,pal){
   await keys(library.getByRole('button',{name:'위젯 목록 닫기'}));
   await clickPalette(pal,memo);
   result.checks.resize={status:'FAIL',reason:'Targeted Windows run recorded no size change in the added memo at its placement'};
-  await check('drag','Windows installed Renderer pointer',async()=>{
+  if(process.env.QA_RESIDUAL==='true'){
+    result.checks.drag={status:'FAIL',reason:'Prior Compact drag did not move the widget'};
+  }else await check('drag','Windows installed Renderer pointer',async()=>{
   const box=await memo.boundingBox();
   const handle=await memo.locator('.widget-frame__drag').boundingBox();
   await pal.mouse.move(handle.x+handle.width/2,handle.y+handle.height/2);
@@ -163,14 +165,24 @@ async function widgets(desk,pal){
   await keys(button(pal,'이 모니터에서 숨기기'));
   await expect(memo).toHaveCount(0);
   result.checks.remove={status:'PASS',layer:'Windows GUI hide action'};
+  if(process.env.QA_RESIDUAL==='true'){
+    await keys(add);
+    await keys(library.locator('article').filter({hasText:'빠른 메모'}).getByRole('button',{name:/^(추가|다시 표시)$/}));
+    await keys(library.getByRole('button',{name:'위젯 목록 닫기'}));
+    await expect(memo).toBeVisible();
+  }
   await keys(button(pal,'완료'));
   await expect(button(pal,'위젯 편집')).toBeVisible();
   const saved=layouts(await read(desk));
+  result.observed.persistence={before:layouts(before),saved};
   expect(saved).not.toEqual(layouts(before));
   await shot(pal,'widget-saved');
   await quit(pal);
   ({desk,pal}=await boot());
-  expect(layouts(await read(desk))).toEqual(saved);
+  const restored=layouts(await read(desk));
+  result.observed.persistence.restored=restored;
+  expect(restored).toEqual(saved);
+  if(process.env.QA_RESIDUAL==='true')await expect(widget(pal,'quick-memo')).toBeVisible();
   await shot(pal,'widget-restored');
   await quit(pal);
   result.checks.persistence={status:'PASS',layer:'Windows GUI and packaged state'};
@@ -202,8 +214,7 @@ async function calendar(desk,pal){
   await shot(pal,'calendar-edited');
   if(!await button(pal,'일정 삭제').isVisible())await keys(pal.getByRole('button',{name:/QA03 수정 일정/}).last());
   await keys(button(pal,'일정 삭제'));
-  const confirm=await poll(async()=>{for(const p of pages())if(await button(p,'일정 삭제').isVisible().catch(()=>false))return p;});
-  await keys(button(confirm,'일정 삭제')).catch(error=>{if(!confirm.isClosed())throw error;});
+  await keys(button(pal.locator('.work-confirmation'),'일정 삭제'));
   await expect.poll(getEvents).toEqual([]);
   result.observed.deleted=await getEvents();
   await shot(pal,'calendar-deleted');
