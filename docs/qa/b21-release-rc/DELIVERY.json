@@ -1,0 +1,117 @@
+{
+  "id": "B21-RELEASE-RC",
+  "branch": "release/beta21-public-rc",
+  "version": "2.0.0-beta.21",
+  "baseSource": "f8736a200f6cccbb9707bc0ab92c8d620adbba23",
+  "source": "47b7839277336e0039fa0afd8c2216c1c8d51916",
+  "packagingSource": "9ec14384228989595fcf762f109346c505bdde99",
+  "nativeSources": [
+    "e1850446f9894b11f117846fa3a2d1c84c1f2e4c",
+    "88beb1119d2ebaa94323510228e5faa84527ff58",
+    "e7f9805acdf806a470c01d7134b2a5cf42152e24",
+    "4ead254ff8dbdf12be2cc0428215b1d18176d20b"
+  ],
+  "package": {
+    "runId": 49333608563,
+    "artifactId": 16778918481,
+    "expiresAt": "2027-01-13T16:28:57Z",
+    "outerSha256": "59c474ee74056b6e9ee19db7afac14436b9bf6321a926b127350afd05442c0e9",
+    "cipherSha256": "867cd8a455558be07e698a28b8c35e4d2d2c37f96fffa91ce37b02e384ac71c2",
+    "files": [
+      {
+        "kind": "NSIS",
+        "file": "BOGUNON-DESK-Setup-2.0.0-beta.21-x64.exe",
+        "bytes": 223779372,
+        "sha256": "efa3673e0b0cd9ba552c99ed487165911e35c5fb9da29807146a708edc1b5f6b",
+        "authenticode": "NotSigned"
+      },
+      {
+        "kind": "Portable",
+        "file": "BOGUNON-DESK-2.0.0-beta.21-win-x64.exe",
+        "bytes": 204613119,
+        "sha256": "f1fe237819154a71be02cb86b2e7ec4aecce78b1240c2c3fbd864f6fce78a9c6",
+        "authenticode": "NotSigned"
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "scenario": "packaged-contracts",
+      "runId": 49335618261,
+      "artifactId": 16780966895
+    },
+    {
+      "scenario": "widget-layer",
+      "runId": 49335618261,
+      "artifactId": 16781217423
+    },
+    {
+      "scenario": "widget-geometry",
+      "runId": 49335618261,
+      "artifactId": 16781477489
+    },
+    {
+      "scenario": "calendar",
+      "runId": 49335618261,
+      "artifactId": 16782506851
+    },
+    {
+      "scenario": "workspace",
+      "runId": 49335618261,
+      "artifactId": 16779463842
+    },
+    {
+      "scenario": "offline-ui",
+      "runId": 49335618261,
+      "artifactId": 16781127166
+    },
+    {
+      "scenario": "portable",
+      "runId": 49335618261,
+      "artifactId": 16782082565
+    },
+    {
+      "scenario": "in-place",
+      "runId": 49335618261,
+      "artifactId": 16779318943
+    },
+    {
+      "scenario": "task",
+      "runId": 49336597415,
+      "artifactId": 16780188180
+    },
+    {
+      "scenario": "update-modules",
+      "runId": 49336597415,
+      "artifactId": 16781003195
+    },
+    {
+      "scenario": "initial-edge-menu",
+      "runId": 49336597415,
+      "artifactId": 16782093054
+    },
+    {
+      "scenario": "settled-ipc-boundary",
+      "runId": 49337253783,
+      "artifactId": 16781243413,
+      "status": "FAIL"
+    },
+    {
+      "scenario": "win32-vertical-and-no-clear-side",
+      "runId": 49337681171,
+      "artifactId": 16780774343,
+      "status": "PASS"
+    }
+  ],
+  "scope": {
+    "publicRelease": "HOLD",
+    "productionUpdates": "HOLD",
+    "liveAuthAndAi": "HOLD",
+    "physicalMultiMonitor": "NOT RUN",
+    "physicalHighDpi": "NOT RUN",
+    "actualAutomaticUpdate": "NOT RUN",
+    "actualFailedInstallRollback": "NOT RUN"
+  },
+  "approvedPackagingRuns": 1,
+  "status": "PARTIAL"
+}
