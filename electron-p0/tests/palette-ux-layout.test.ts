@@ -35,6 +35,14 @@ it('keeps the widget menu inside a small display work area',()=>{
   expect(positionPaletteWidgetMenu({x:760,y:620,width:180,height:70},{width:250,height:300},{width:980,height:700})).toEqual({left:498,top:388});
 });
 
+it.each([
+  [150, 262],
+  [500, 228],
+])('keeps the Compact card controls exposed with the card at y=%i',(y,expectedTop)=>{
+  const placement=positionPaletteWidgetMenu({x:32,y,width:130,height:100},{width:260,height:260},{width:410,height:720});
+  expect(placement).toEqual({left:32,top:expectedTop});
+});
+
 it('changes a selected widget size without changing other saved widget geometry',()=>{
   const layout=createDefaultDashboardLayout();
   const before=layout.widgets.find(widget=>widget.id==='widget-monthly-calendar');
@@ -44,6 +52,21 @@ it('changes a selected widget size without changing other saved widget geometry'
   expect(after).toMatchObject({w:4,h:5});
   expect(next.widgets.filter(widget=>widget.id!=='widget-monthly-calendar')).toEqual(layout.widgets.filter(widget=>widget.id!=='widget-monthly-calendar'));
 });
+it('does not shrink a memo below its minimum height',()=>{
+  const base=createDefaultDashboardLayout();
+  const memo=base.widgets.find(widget=>widget.type==='quick-memo')!;
+  const layout={...base,widgets:[{...memo,x:0,y:0,w:4,h:2,visible:true}]};
+  expect(resizePaletteWidget(layout,memo.id,{w:4,h:1},8,true)).toBe(layout);
+});
+
+it('clamps an oversized memo and keeps it inside the grid at its bottom-right edge',()=>{
+  const base=createDefaultDashboardLayout();
+  const memo=base.widgets.find(widget=>widget.type==='quick-memo')!;
+  const layout={...base,widgets:[{...memo,x:8,y:6,w:4,h:2,visible:true}]};
+  const next=resizePaletteWidget(layout,memo.id,{w:8,h:5},8,true);
+  expect(next.widgets[0]).toMatchObject({x:6,y:4,w:6,h:4});
+});
+
 it.each([420, 540, 728, 1040])('keeps the initial grid above the Dock at %i CSS pixels',height=>{
   const metrics=starterGridMetrics(height,true);
   expect(metrics.rowHeight).toBeGreaterThan(0);

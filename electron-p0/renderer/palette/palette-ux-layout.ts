@@ -14,11 +14,21 @@ export function withPaletteGrid(layout:DashboardLayout,widgets:DashboardLayout['
 export function positionPaletteWidgetMenu(card:Rect,menu:Readonly<{width:number;height:number}>,viewport:Viewport):Readonly<{left:number;top:number}>{
   const margin=12;
   const right=card.x+card.width+margin;
-  const left=right+menu.width+margin<=viewport.width?right:card.x-menu.width-margin;
-  return {
-    left:Math.max(margin,Math.min(left,viewport.width-menu.width-margin)),
-    top:Math.max(margin,Math.min(card.y,viewport.height-menu.height-margin)),
-  };
+  const left=card.x-menu.width-margin;
+  const bottom=card.y+card.height+margin;
+  const top=card.y-menu.height-margin;
+  const maxLeft=Math.max(margin,viewport.width-menu.width-margin);
+  const maxTop=Math.max(margin,viewport.height-menu.height-margin);
+  const cardTop=Math.max(margin,Math.min(card.y,maxTop));
+  if(right<=maxLeft)return {left:right,top:cardTop};
+  if(left>=margin)return {left,top:cardTop};
+
+  // Narrow views may have no side wide enough. Keep the card's drag and
+  // settings controls exposed by placing the menu above or below the card.
+  const alignedLeft=Math.max(margin,Math.min(card.x,maxLeft));
+  if(bottom<=maxTop)return {left:alignedLeft,top:bottom};
+  if(top>=margin)return {left:alignedLeft,top};
+  return {left:alignedLeft,top:maxTop};
 }
 
 export function resizePaletteWidget(layout:DashboardLayout,widgetId:string,size:WidgetSize,maxRows:number,preventCollision=false):DashboardLayout{

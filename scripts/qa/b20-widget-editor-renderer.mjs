@@ -77,9 +77,7 @@ export async function runWidgetEditorChecks({open,capture,record}){
       await expect(memo).toBeVisible();
     };
     await addMemo();
-    const settingsTrigger=button(memo,'빠른 메모 설정 보기');
-    await settingsTrigger.focus();
-    await page.keyboard.press('Enter');
+    await button(memo,'빠른 메모 설정 보기').click();
     const settings=page.locator('#widget-settings-panel');
     await expect(settings).toBeVisible();
     await settings.getByRole('checkbox',{name:'위젯 표시'}).uncheck();
@@ -110,13 +108,29 @@ export async function runWidgetEditorChecks({open,capture,record}){
     const dragHit=()=>drag.evaluate(el=>{
       const box=el.getBoundingClientRect(),x=box.x+box.width/2,y=box.y+box.height/2;
       const target=document.elementFromPoint(x,y);
-      return {x,y,ownsHit:el.contains(target),target:target?.closest('button,aside,[data-widget-type]')?.outerHTML.slice(0,250),
+      return {x,y,ownsHit:el.contains(target),target:target?.closest('.palette-widget-menu')?.className??
+          target?.closest('button,aside,[data-widget-type]')?.outerHTML.slice(0,250),
         menu:document.querySelector('.palette-widget-menu')?.getBoundingClientRect().toJSON(),
         card:el.closest('[data-widget-type]')?.getBoundingClientRect().toJSON(),insideRegion:window.__mrcQA.hitRegions.some(region=>
           x>=region.x&&x<region.x+region.width&&y>=region.y&&y<region.y+region.height)};
     });
     const actualHit=await dragHit();
-    expect(actualHit).toMatchObject({ownsHit:true,insideRegion:true});
+    expect(actualHit,JSON.stringify(actualHit)).toMatchObject({ownsHit:true,insideRegion:true});
+    const selectedMenu=page.locator('.palette-widget-menu');
+    const previousPosition=await selectedMenu.evaluate((menu,card)=>{
+      const {x,y,width}=card;
+      const right=x+width+12;
+      const left=right+menu.offsetWidth+12<=innerWidth?right:x-menu.offsetWidth-12;
+      const previous={left:menu.style.left,top:menu.style.top};
+      menu.style.left=Math.max(12,Math.min(left,innerWidth-menu.offsetWidth-12))+'px';
+      menu.style.top=Math.max(12,Math.min(y,innerHeight-menu.offsetHeight-12))+'px';
+      return previous;
+    },actualHit.card);
+    const oldHit=await dragHit();
+    await selectedMenu.evaluate((menu,{left,top})=>Object.assign(menu.style,{left,top}),previousPosition);
+    expect(oldHit,JSON.stringify(oldHit)).toMatchObject({ownsHit:false});
+    expect(oldHit.target).toContain('palette-widget-menu');
+    record('Legacy Compact placement reproduces drag interception; corrected menu leaves the handle interactive',{oldHit,actualHit});
     await page.mouse.move(start.x,start.y);
     await page.mouse.down();
     await page.mouse.move(start.x+160,start.y,{steps:12});
