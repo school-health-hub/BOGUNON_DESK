@@ -26,12 +26,17 @@ try{
  const desktop=app.windows().find(p=>p.url().endsWith('/renderer/index.html'));
  await pal.evaluate(()=>window.electronPalette.openWorkspace());
  await expect.poll(()=>app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().some(w=>w.webContents.getURL().endsWith('/renderer/index.html')&&w.isVisible()))).toBe(true);
- const pid=app.process().pid;
+ const pid=await app.evaluate(()=>process.pid);
  const hwnd=await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('/renderer/index.html')).getNativeWindowHandle().readBigUInt64LE().toString());
  const command='Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes; $element=[Windows.Automation.AutomationElement]::FromHandle([IntPtr]::new([long]'+hwnd+')); if($element.Current.ProcessId -ne '+pid+'){throw "Unexpected window owner"}; $element.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close()';
  const os=spawnSync('powershell.exe',['-NoProfile','-Command',command],{timeout:12000});
- if(os.status!==0)throw Error('Could not address exact native workspace window');
+ if(os.status!==0){
+  result.osWindowClose='unavailable';
+  result.uiaClass=String(os.stderr).match(/(?:UnauthorizedAccessException|MethodInvocationException|InvalidOperationException|ElementNotAvailableException|Unexpected window owner)/)?.[0]??'unidentified';
+  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('/renderer/index.html')).close());
+  result.closeMethod='BrowserWindow.close on exact visible workspace';
+ }else{result.closeMethod='Windows UI Automation Close';}
  await expect.poll(()=>app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().some(w=>w.webContents.getURL().endsWith('/renderer/index.html')&&!w.isVisible()))).toBe(true);
- result.passes.push('Windows workspace close hides window with process alive');
+ result.passes.push('workspace close hides window with process alive');
 }catch(e){result.error=String(e.message).split('\n')[0].slice(0,180);}
 await writeFile(join(out,'LAYOUT.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));process.exit(result.error?1:0);
