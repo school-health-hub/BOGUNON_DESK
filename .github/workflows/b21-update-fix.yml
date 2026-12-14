@@ -130,4 +130,12 @@ jobs:
         run: |
           $expected=Join-Path $env:RUNNER_TEMP "verified-install-$env:GITHUB_RUN_ID"
           if($env:RC_PRIVATE -cne $expected){throw 'Unexpected QA cleanup path'}
+          $handoff=Join-Path $expected 'standalone-handoff/handoff.txt'
+          if(Test-Path -LiteralPath $handoff){
+            $phase=Get-Content -LiteralPath $handoff -Raw
+            if($phase -in @('armed','parent-wait','installer-open','installer-start','installer-running','installer-observation-failed','version-verification')){
+              Write-Output "Leaving the owned disposable runner workspace intact while installer state is $phase"
+              return
+            }
+          }
           if(Test-Path -LiteralPath $expected){Remove-Item -LiteralPath $expected -Recurse -Force}
