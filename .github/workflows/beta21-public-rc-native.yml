@@ -9,16 +9,55 @@ permissions:
 jobs:
   candidate:
     if: contains(github.event.head_commit.message, '[b21-native]')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PRODUCT_SOURCE_SHA: 47b7839277336e0039fa0afd8c2216c1c8d51916
+      BETA21_RESUME: 'true'
     steps:
-      - name: Wait for the one frozen package run
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify the immutable packaging run and runner budget
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          head=$(gh run view 49333608563 --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)
-          test "$head" = '9ec14384228989595fcf762f109346c505bdde99'
-          gh run watch 49333608563 --repo "$GITHUB_REPOSITORY" --exit-status --interval 20
+          if($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 4){throw 'Disposable runner with 4GiB required'}
+          $disk=Get-PSDrive -Name ([IO.Path]::GetPathRoot($env:RUNNER_TEMP).Substring(0,1))
+          if($disk.Free -lt 10GB){throw 'Insufficient disk'}
+          $head=gh run view 49333608563 --repo $env:GITHUB_REPOSITORY --json headSha --jq .headSha
+          if($LASTEXITCODE -or $head -cne '9ec14384228989595fcf762f109346c505bdde99'){throw 'Unexpected packaging revision'}
+          npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49333608563
+          name: beta21-public-rc-encrypted-49333608563
+          path: envelope
+      - name: Complete inspection of the original encrypted candidates without packaging
+        env:
+          BOGUNON_GOOGLE_GC09_DESKTOP_JSON: ${{ secrets.BOGUNON_GOOGLE_GC09_DESKTOP_JSON }}
+          BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256: ${{ secrets.BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256 }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: ./scripts/qa/beta21-public-rc/resume.ps1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: beta21-verified-package
+          path: ${{ env.GOOGLE_PRODUCT_ROOT }}/export/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove inspected private files
+        if: always() && env.GOOGLE_PRODUCT_ROOT != ''
+        run: |
+          if($env:GOOGLE_PRODUCT_ROOT -cne (Join-Path $env:RUNNER_TEMP "verified-package-$env:GITHUB_RUN_ID")){throw 'Unexpected QA cleanup path'}
+          Remove-Item -LiteralPath $env:GOOGLE_PRODUCT_ROOT -Recurse -Force
+          if(Test-Path 'build/electron-p0-app'){Remove-Item -LiteralPath 'build/electron-p0-app' -Recurse -Force}
   inspect:
     needs: candidate
     strategy:
@@ -51,6 +90,10 @@ jobs:
           run-id: 49333608563
           name: beta21-public-rc-encrypted-49333608563
           path: envelope
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: beta21-verified-package
+          path: verification
       - name: Authenticate encrypted candidates and install on disposable profile
         env:
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
@@ -64,8 +107,8 @@ jobs:
           Expand-Archive "$root/files.zip" "$root/files"
           $entries=@(Get-Content envelope/CANDIDATES.json -Raw|ConvertFrom-Json)
           if($entries.Count -ne 2){throw 'Expected two final candidates'}
-          $package=Get-Content envelope/BETA21-PACKAGE.json -Raw|ConvertFrom-Json
-          if($package.status -ne 'PASS' -or $package.sourceSha -cne $env:RC_PRODUCT_SHA){throw 'Candidate inspection did not pass'}
+          $package=Get-Content verification/BETA21-PACKAGE.json -Raw|ConvertFrom-Json
+          if($sha -cne '867CD8A455558BE07E698A28B8C35E4D2D2C37F96FFFA91CE37B02E384AC71C2' -or $package.status -ne 'PASS' -or $package.sourceSha -cne $env:RC_PRODUCT_SHA){throw 'Candidate inspection did not pass'}
           foreach($entry in $entries){
             if($entry.sourceSha -cne $env:RC_PRODUCT_SHA -or $entry.file -notin @('BOGUNON-DESK-Setup-2.0.0-beta.21-x64.exe','BOGUNON-DESK-2.0.0-beta.21-win-x64.exe')){throw 'Wrong final candidate receipt'}
             if((Get-FileHash (Join-Path "$root/files" $entry.file)).Hash -ine $entry.sha256){throw 'Candidate hash mismatch'}
@@ -76,7 +119,7 @@ jobs:
           "RC_PRIVATE=$root" >> $env:GITHUB_ENV
           "RC_EVIDENCE=$root/evidence" >> $env:GITHUB_ENV
           foreach($entry in $entries){Write-Output "::notice title=Beta20 SHA-256::$($entry.file) $($entry.sha256)"}
-          foreach($sig in @(Get-Content envelope/AUTHENTICODE.json -Raw|ConvertFrom-Json)){Write-Output "::notice title=Authenticode::$($sig.file) $($sig.status)"}
+          foreach($sig in @(Get-Content verification/AUTHENTICODE.json -Raw|ConvertFrom-Json)){Write-Output "::notice title=Authenticode::$($sig.file) $($sig.status)"}
           Write-Output "::notice title=Encrypted payload SHA-256::$sha"
       - name: Run the exact Portable with DESK17 off
         timeout-minutes: 6

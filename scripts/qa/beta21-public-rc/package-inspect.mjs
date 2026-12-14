@@ -8,8 +8,8 @@ const fail=label=>{throw Error('Modern Rose package boundary: '+label+' (configu
 const check=(value,label)=>{if(!value)fail(label);};
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const source=process.env.PRODUCT_SOURCE_SHA;
-check(source==='43aa2470bcf2f5a4c1a0cf9213bd96a7cb8872f7','source pin');
-const resume=process.env.BETA18_RESUME==='true';
+check(source==='47b7839277336e0039fa0afd8c2216c1c8d51916','source pin');
+const resume=process.env.BETA21_RESUME==='true';
 const staged=resume?process.env.MRC_PORTABLE_ASAR:'release-electron-p0/win-unpacked/resources/app.asar';
 const nativeHashes=resume?Object.fromEntries((await readFile(join(process.env.GOOGLE_PRODUCT_ROOT,'export/NATIVE-SHA256SUMS.txt'),'utf8')).trim().split(/\r?\n/).map(line=>{const [hash,file]=line.trim().split(/\s+/);return [file,hash.toLowerCase()];})):{};
 const expected=JSON.parse(await readFile(process.env.BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG,'utf8'));
@@ -36,7 +36,11 @@ for(const kind of ['PORTABLE','NSIS']){
  check(JSON.stringify(JSON.parse(get('workspace-desktop.json').toString()))===JSON.stringify(JSON.parse(await readFile('config/workspace-desktop.json','utf8'))),'workspace Gate config parity');
  check(JSON.parse(get('workspace-desktop.json').toString()).enabled===true,'workspace Gate enabled');
  check(JSON.stringify(JSON.parse(get('update-config.json').toString()))===JSON.stringify(JSON.parse(await readFile('config/production-electron-update.json','utf8'))),'update feed unchanged');
- if(!resume)for(const p of compiled)check(digest(get(p))===digest(await readFile(join('build/electron-p0-app',p))),'compiled module parity '+p);
+ for(const p of compiled){
+  const module=get(p);
+  check(module.length>0,'compiled module present '+p);
+  if(!resume)check(digest(module)===digest(await readFile(join('build/electron-p0-app',p))),'compiled module parity '+p);
+ }
  check(get('main/school-address-defaults.js').toString().includes('official-source-reviewed'),'verified-only school address defaults');
  check(get('main/desktop-surface-domain.js').toString().includes('modern-rose-c'),'C starter profile');
  const js=entries.filter(p=>p.startsWith('renderer/assets/')&&p.endsWith('.js'));
@@ -67,4 +71,4 @@ for(const kind of ['PORTABLE','NSIS']){
  reports.push({kind,status:'PASS',sourceSha:source,dirty:false,version:pkg.version,asarSha256:digest(await readFile(asar)),embeddedAsarMatchesStaged:!resume,embeddedAsarMatchesEachOther:true,originalStagedComparison:resume?'Original runner ended; immutable EXE hash/source binding reused':'PASS',modernRoseC:true,schoolAddressAutofill:true,compactLauncher:true,approvedOAuthConfigMatches:true,qaOAuthExcluded:true,googleCalendarEnabled:true,bogunonAccountConfigured:true,workspaceGateEnabled:true,finance:true,updateFeedUnchanged:true,newPublicKeyFingerprint:registry.fingerprint,sprites,finishedNewsletter:true,taskLinks:true,pdfZodRuntime:'verified in isolated emitted graph',privateKeyBackupExcluded:true,native,ocrVerified:true,configurationValuesLogged:false,actualWindowsGUI:'NOT RUN',osDpi:'NOT RUN',liveOAuth:'NOT RUN',installationUpdate:'NOT RUN'});
 }
 await writeFile(join(process.env.GOOGLE_PRODUCT_ROOT,'export/BETA21-PACKAGE.json'),JSON.stringify({status:'PASS',sourceSha:source,controllerSha:process.env.GITHUB_SHA,checks:reports},null,2));
-console.log('BETA19_PACKAGE_RESULT '+JSON.stringify({status:'PASS',sourceSha:source,checks:reports}));
+console.log('BETA21_PACKAGE_RESULT '+JSON.stringify({status:'PASS',sourceSha:source,checks:reports}));
