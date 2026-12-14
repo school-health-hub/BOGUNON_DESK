@@ -205,6 +205,17 @@ export async function runWidgetEditorChecks({open,capture,record}){
       const card=await memo.boundingBox();
       expect(card.y).toBeGreaterThanOrEqual(toolbar.y+toolbar.height);
       await capture(page,'compact-arranged-handle');
+      // A lone arranged card bounds the grid to one card's height. Keep a
+      // distant card visible to supply free vertical rows for this drag.
+      await page.evaluate(()=>{
+        const next=window.__mrcQA.surface().layout;
+        const clock=next.widgets.find(entry=>entry.type==='clock');
+        Object.assign(clock,{x:9,y:8,w:3,h:2,visible:true});
+        return window.electronPalette.writeLayout(next);
+      });
+      await expect(widget(page,'clock')).toBeVisible();
+      await expect.poll(async()=>(await widget(page,'clock').boundingBox()).y).toBeGreaterThan(card.y+200);
+      await expect.poll(reach).toBe(true);
       const drag=await handle.boundingBox();
       const x=drag.x+drag.width/2,y=drag.y+drag.height/2;
       await page.mouse.move(x,y);
@@ -250,5 +261,4 @@ export async function runWidgetEditorChecks({open,capture,record}){
       expect(fresh.unexpected).toEqual([]);
     }finally{await fresh.context.close();}
   }
-
 }
