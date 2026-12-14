@@ -1,0 +1,30 @@
+{
+  "id": "B20-PRODUCT-FIX-01",
+  "branch": "fix/b20-widget-editor",
+  "status": "SOURCE_AND_RENDERER_PASS_NATIVE_RC_NOT_RUN",
+  "baseProduct": "43aa2470bcf2f5a4c1a0cf9213bd96a7cb8872f7",
+  "source": "f8736a200f6cccbb9707bc0ab92c8d620adbba23",
+  "releaseHead": "b3719b35f573a26d0e2987a72bf13f14cd107409",
+  "preservedArtifactId": 16717917152,
+  "preservedQaRefs": {
+    "qaFix01": "19e1f2400fe7a4b208cd5f203c327e39f7096e8c",
+    "autoQa02": "3931fc11a4d75847bbda754a82499178542ecf9d",
+    "autoQa03": "c631295a4c688d6c0641fae154a82742c7f9b709"
+  },
+  "workflow": ".github/workflows/b20-widget-editor-regression.yml",
+  "finalRunId": 49331352802,
+  "evidenceArtifactId": 16779790204,
+  "evidenceExpiresAt": "2027-01-13T16:14:00Z",
+  "baselineTests": {
+    "passed": 301,
+    "total": 301
+  },
+  "affectedTests": {
+    "passed": 69,
+    "total": 69
+  },
+  "nativeWindowsCorrectedProduct": "NOT RUN",
+  "candidateVersionPlan": "2.0.0-beta.21",
+  "packaging": "NOT RUN",
+  "production": "HOLD"
+}
