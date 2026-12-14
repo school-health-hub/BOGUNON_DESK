@@ -1,0 +1,95 @@
+name: beta19 RC01 verified installer regression
+on:
+  push:
+    branches: [release/beta19-rc01]
+    paths: ['.github/workflows/beta19-rc01-check.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    if: contains(github.event.head_commit.message, '[rc01-check]')
+    runs-on: windows-2025
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      RC_PRODUCT_SHA: 7fd3ddc6b2f87a73712c63d7e87dedc4e63c1356
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Guardian preflight
+        run: |
+          if($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 4){throw 'Disposable runner with 4GiB required'}
+          $disk=Get-PSDrive -Name ([IO.Path]::GetPathRoot($env:RUNNER_TEMP).Substring(0,1))
+          if($disk.Free -lt 10GB){throw 'Insufficient disk'}
+          npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49186383963
+          name: beta19-rc01-encrypted-49186383963
+          path: envelope
+      - name: Authenticate encrypted candidates and install on disposable profile
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $root=Join-Path $env:RUNNER_TEMP "verified-install-$env:GITHUB_RUN_ID"
+          if(Test-Path $root){throw 'Owned directory exists'}
+          New-Item -ItemType Directory $root,"$root/evidence","$root/public"|Out-Null
+          $sha=((Get-Content envelope/ENCRYPTED-SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
+          node scripts/qa/google-oauth-stream-decrypt-01.mjs envelope/candidates.zip.bogc "$root/files.zip" "--expected-sha256=$sha"
+          if($LASTEXITCODE){throw 'Authentication failed'}
+          Expand-Archive "$root/files.zip" "$root/files"
+          foreach($entry in @(Get-Content envelope/CANDIDATES.json -Raw|ConvertFrom-Json)){
+            if((Get-FileHash (Join-Path "$root/files" $entry.file)).Hash -ine $entry.sha256){throw 'Candidate hash mismatch'}
+          }
+          if((Get-FileHash "$root/files/BOGUNON-DESK-Setup-2.0.0-beta.19-x64.exe").Hash -ne '7B448EA94342F02E2727EE1FA2A6F59F58DC4EF4E7FBE600919D57FFFBA6D2E3'){throw 'Frozen installer mismatch'}
+          $setup=@(Get-ChildItem "$root/files" -Filter '*Setup*.exe');if($setup.Count -ne 1){throw 'NSIS ambiguous'}
+          $dir=Join-Path $root 'installed'
+          $proc=Start-Process $setup[0].FullName -ArgumentList @('/S',"/D=$dir") -WindowStyle Hidden -PassThru
+          if(!$proc.WaitForExit(120000) -or $proc.ExitCode -ne 0){throw 'Install failed'}
+          $exe=Join-Path $dir 'BOGUNON DESK.exe'
+          if(!(Test-Path -LiteralPath $exe)){throw 'Installed executable unavailable'}
+          New-NetFirewallRule -DisplayName 'RC01 isolated app offline' -Direction Outbound -Program $exe -Action Block|Out-Null
+          "FINAL02_INSTALL_EXE=$exe" >> $env:GITHUB_ENV
+          "RC_PRIVATE=$root" >> $env:GITHUB_ENV
+          "RC_EVIDENCE=$root/evidence" >> $env:GITHUB_ENV
+          "FINAL02_TEST_RUN=$([guid]::NewGuid())" >> $env:GITHUB_ENV
+      - name: Verify packaged newsletter version restore and real PNG and PDF
+        run: node scripts/qa/beta19-rc01/newsletter.mjs
+      - name: Verify installed app synthetic save and reopen
+        if: "!cancelled() && env.FINAL02_INSTALL_EXE != ''"
+        run: |
+          foreach($v in @('seed','restart')){
+            $env:FINAL02_PROBE_MODE=$v
+            $env:FINAL02_PHASE=$v
+            node scripts/qa/beta19-rc01/probe.mjs
+            if($LASTEXITCODE){throw "Installed $v scenario incomplete"}
+          }
+      - name: Open installed workspaces with synthetic offline profile
+        if: "!cancelled() && env.FINAL02_INSTALL_EXE != ''"
+        run: node scripts/qa/beta19-rc01/tools.mjs
+      - name: Seal only synthetic QA outputs
+        if: "!cancelled() && env.RC_EVIDENCE != ''"
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $files=@(Get-ChildItem $env:RC_EVIDENCE -File)
+          if(!$files.Count){throw 'No output'}
+          foreach($f in $files){if($f.Extension -eq '.json'){Copy-Item $f.FullName "$env:RC_PRIVATE/public"}}
+          Compress-Archive -Path $files.FullName -DestinationPath "$env:RC_PRIVATE/qa.zip"
+          node scripts/qa/google-oauth-product-final-01.mjs seal "$env:RC_PRIVATE/qa.zip" "$env:RC_PRIVATE/public/qa.zip.bogc"
+          if($LASTEXITCODE){throw 'QA seal failed'}
+          (Get-FileHash "$env:RC_PRIVATE/public/qa.zip.bogc").Hash+'  qa.zip.bogc'|Set-Content "$env:RC_PRIVATE/public/ENCRYPTED-SHA256SUMS.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: "!cancelled() && env.RC_PRIVATE != ''"
+        with:
+          name: beta19-rc01-inspection-${{ github.run_id }}
+          path: ${{ env.RC_PRIVATE }}/public/
+          retention-days: 30
