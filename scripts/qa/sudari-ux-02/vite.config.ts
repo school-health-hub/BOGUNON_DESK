@@ -1,0 +1,2 @@
+import product from '../../../electron-p0/vite.config';import {defineConfig} from 'vite';import {resolve} from 'node:path';
+export default defineConfig({...product,root:resolve('scripts/qa/sudari-ux-02'),envDir:resolve('scripts/qa/sudari-ux-02'),envPrefix:'QA_PUBLIC_',build:{outDir:resolve('artifacts/sudari-ux-02/renderer'),emptyOutDir:true,rollupOptions:{input:{main:resolve('scripts/qa/sudari-ux-02/index.html'),settings:resolve('scripts/qa/sudari-ux-02/settings.html')}}}});

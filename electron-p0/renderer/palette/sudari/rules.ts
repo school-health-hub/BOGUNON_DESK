@@ -1,5 +1,5 @@
-import type { LocalTask } from '../../../local-tasks';
-import type { WorkspaceData } from '../../../../src/workspace-data/types';
+import type { LocalTask } from '../../../local-tasks.js';
+export type SudariProjection={readonly calendarEvents:readonly {id:string;targetDate:string;taskId?:string;completionKey?:string;completed?:boolean}[];readonly ddayItems:readonly {id:string;targetDate:string;source:'task'|'event'}[]};
 
 export type SudariPose = 'idle' | 'greeting' | 'reminder' | 'urgent' | 'focus' | 'success' | 'all-done' | 'goodbye' | 'update';
 export type SudariNotice = { pose: SudariPose; text: string; seconds: number; keys: string[]; priority: number };
@@ -13,7 +13,7 @@ export function koreaTime(now: Date) {
   return { day, hour, tomorrow, midnight: Date.parse(tomorrow + 'T00:00:00+09:00') };
 }
 
-export function planSudari(now: Date, tasks: readonly LocalTask[], data: WorkspaceData, previous?: SudariSnapshot, version?: string) {
+export function planSudari(now: Date, tasks: readonly LocalTask[], data: SudariProjection, previous?: SudariSnapshot, version?: string) {
   const { day, hour, tomorrow } = koreaTime(now);
   const notices: SudariNotice[] = [];
   const add = (pose: SudariPose, text: string, seconds: number, priority: number, keys: string[]) => {
