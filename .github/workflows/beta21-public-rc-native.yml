@@ -8,7 +8,7 @@ permissions:
   actions: read
 jobs:
   candidate:
-    if: contains(github.event.head_commit.message, '[b21-native]')
+    if: contains(github.event.head_commit.message, '[b21-native]') && !contains(github.event.head_commit.message, '[residual]')
     runs-on: windows-2025
     timeout-minutes: 20
     defaults:
@@ -60,10 +60,11 @@ jobs:
           if(Test-Path 'build/electron-p0-app'){Remove-Item -LiteralPath 'build/electron-p0-app' -Recurse -Force}
   inspect:
     needs: candidate
+    if: "!cancelled() && (needs.candidate.result == 'success' || (needs.candidate.result == 'skipped' && contains(github.event.head_commit.message, '[b21-native]') && contains(github.event.head_commit.message, '[residual]')))"
     strategy:
       fail-fast: false
       matrix:
-        kind: [portable, compat, widget-layer, widget-geometry, calendar, workspace, offline-ui]
+        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[residual]') && '["task","update","edge-menu"]' || '["portable","compat","widget-layer","widget-geometry","calendar","workspace","offline-ui"]') }}
     runs-on: windows-2025
     timeout-minutes: 35
     defaults:
@@ -92,6 +93,8 @@ jobs:
           path: envelope
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
+          github-token: ${{ github.token }}
+          run-id: ${{ contains(github.event.head_commit.message, '[residual]') && 49335618261 || github.run_id }}
           name: beta21-verified-package
           path: verification
       - name: Authenticate encrypted candidates and install on disposable profile
@@ -118,7 +121,7 @@ jobs:
           "FINAL02_PORTABLE=$portable" >> $env:GITHUB_ENV
           "RC_PRIVATE=$root" >> $env:GITHUB_ENV
           "RC_EVIDENCE=$root/evidence" >> $env:GITHUB_ENV
-          foreach($entry in $entries){Write-Output "::notice title=Beta20 SHA-256::$($entry.file) $($entry.sha256)"}
+          foreach($entry in $entries){Write-Output "::notice title=Beta21 SHA-256::$($entry.file) $($entry.sha256)"}
           foreach($sig in @(Get-Content verification/AUTHENTICODE.json -Raw|ConvertFrom-Json)){Write-Output "::notice title=Authenticode::$($sig.file) $($sig.status)"}
           Write-Output "::notice title=Encrypted payload SHA-256::$sha"
       - name: Run the exact Portable with DESK17 off
@@ -126,7 +129,7 @@ jobs:
         if: matrix.kind == 'portable'
         run: node scripts/qa/beta21-public-rc/inspect.mjs
       - name: Update version, signature and integrity contracts
-        if: "!cancelled() && matrix.kind == 'portable' && env.RC_EVIDENCE != ''"
+        if: "!cancelled() && (matrix.kind == 'portable' || matrix.kind == 'update') && env.RC_EVIDENCE != ''"
         run: |
           $env:UPDATE_QA_TEMP=Join-Path $env:RC_PRIVATE 'update-fixtures'
           New-Item -ItemType Directory $env:UPDATE_QA_TEMP|Out-Null
@@ -149,7 +152,7 @@ jobs:
           try { ./scripts/qa/beta21-public-rc/compat.ps1 }
           catch { Write-Output "::error title=Compatibility stage::$($_.Exception.Message)"; throw }
       - name: Install existing NSIS and run independent Windows scenario
-        if: matrix.kind != 'compat' && matrix.kind != 'portable'
+        if: matrix.kind != 'compat' && matrix.kind != 'portable' && matrix.kind != 'update'
         timeout-minutes: 8
         env:
           QA_SCENARIO: ${{ matrix.kind }}

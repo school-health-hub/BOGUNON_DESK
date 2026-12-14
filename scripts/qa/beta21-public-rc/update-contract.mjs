@@ -40,6 +40,8 @@ for (const value of previous) assert.equal(verifyUpdateManifest(signed, isolated
 assert.throws(() => verifyUpdateManifest(signed, config, previous.at(-1)));
 assert.throws(() => verifyUpdateManifest({ ...signed, sha256: '1'.repeat(64) }, isolated, previous.at(-1)));
 assert.throws(() => verifyUpdateManifest({ ...signed, signature: 'x' }, isolated, previous.at(-1)));
-assert.throws(() => verifyUpdateManifest(signed, isolated, version));
+// A valid same-version manifest is authenticated; the service reports current without a download.
+assert.equal(verifyUpdateManifest(signed, isolated, version).version, version);
+assert.throws(() => verifyUpdateManifest(signed, isolated, '2.0.0-beta.22'));
 const result = { status:'PASS', version, previous, size, sha256, isolatedManifestAccepted:true, productionTrustRejectsSyntheticSignature:true, modifiedDigestRejected:true, downgradeRejected:true, operationalManifest:'NOT CREATED', actualAutomaticUpdate:'NOT RUN' };
 await writeFile(join(process.env.RC_EVIDENCE,'UPDATE-CONTRACT.json'), JSON.stringify(result,null,2));

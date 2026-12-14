@@ -270,6 +270,90 @@ async function widgetGeometry(desk,pal){
   });
   await quit(pal);
 }
+async function task(desk,pal){
+  await check('task-crud','Installed GUI and persisted state',async()=>{
+    await desk.waitForFunction(async()=> (await window.electronP0.info()).onboardingComplete);
+    await desk.locator('.app-shell').waitFor({state:'attached'});
+    await pal.evaluate(()=>window.electronPalette.openTool('local-tasks'));
+    const panel=await poll(async()=>{
+      for(const page of pages()){
+        const dialog=page.getByRole('dialog',{name:'할 일 관리',exact:true});
+        if(await dialog.isVisible().catch(()=>false))return dialog;
+      }
+    });
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole('region',{name:/BOGUNON 온라인/})).toHaveCount(0);
+    const input=panel.getByRole('textbox',{name:'로컬 업무 제목'});
+    await input.fill('B21 GUI 할 일');
+    await button(panel,'할 일 저장').click();
+    await button(panel,'B21 GUI 할 일 수정').click();
+    await input.fill('B21 GUI 할 일 수정본');
+    await button(panel,'할 일 저장').click();
+    await shot(panel.page(),'task-offline');
+    await button(panel,'B21 GUI 할 일 수정본 삭제').click();
+    const confirm=await poll(async()=>{
+      for(const page of pages())if(await button(page,'삭제').isVisible().catch(()=>false))return button(page,'삭제');
+    });
+    await confirm.click();
+    await expect(button(panel,'B21 GUI 할 일 수정본 삭제')).toHaveCount(0);
+    const tasks=await desk.evaluate(()=>window.electronWork.tasks.load());
+    expect(tasks.ok&&tasks.data.document.tasks.length===0).toBe(true);
+  });
+  if(await pal.locator('main').isVisible()){
+    await pal.evaluate(()=>window.electronPalette.openWorkspace());
+  }
+  if(!await button(pal,'위젯 편집').isVisible()){
+    const panel=desk.getByRole('dialog',{name:'할 일 관리',exact:true});
+    if(await panel.isVisible())await button(panel,'할 일 관리 닫기').click();
+  }
+  await quit(pal);
+}
+async function edgeMenu(desk,pal){
+  await width(desk,'compact');
+  await edit(pal);
+  const memo=widget(pal,'quick-memo');
+  await keys(add(pal));
+  await keys(library(pal).locator('article').filter({hasText:'빠른 메모'}).getByRole('button',{name:/^(추가|다시 표시)$/}));
+  await keys(closeLibrary(pal));
+  await expect(memo).toBeVisible();
+  let cramped=false;
+  const samples=[];
+  for(const y of [7,3,4,5]){
+    await pal.evaluate(async y=>{
+      const api=window.electronPalette;
+      const layout=(await api.readSurface()).layout;
+      for(const widget of layout.widgets){
+        if(widget.type==='quick-memo')Object.assign(widget,{x:3,y,w:6,h:4,visible:true});
+        else if(widget.type!=='school-systems')widget.visible=false;
+      }
+      await api.writeLayout(layout);
+    },y);
+    await expect.poll(async()=>part(await paletteLayout(pal),'quick-memo').y).toBe(y);
+    const handle=button(memo,'빠른 메모 이동');
+    if(!await pal.locator('.palette-widget-menu').isVisible())await clickPalette(pal,handle);
+    await expect(pal.locator('.palette-widget-menu')).toBeVisible();
+    const sample=await memo.evaluate(card=>{
+      const m=document.querySelector('.palette-widget-menu').getBoundingClientRect(),r=card.getBoundingClientRect();
+      const handle=card.querySelector('.widget-frame__drag'),h=handle.getBoundingClientRect();
+      const target=document.elementFromPoint(h.left+h.width/2,h.top+h.height/2);
+      return {menu:m.toJSON(),card:r.toJSON(),width:innerWidth,height:innerHeight,handleExposed:handle.contains(target),
+        cramped:r.left< m.width+24&&innerWidth-r.right<m.width+24&&r.top<m.height+24&&innerHeight-r.bottom<m.height+24};
+    });
+    samples.push(sample);
+    result.observed.edges=samples;
+    cramped||=sample.cramped;
+    expect(sample.menu.top).toBeGreaterThanOrEqual(0);
+    expect(sample.menu.bottom).toBeLessThanOrEqual(sample.height+1);
+    expect(sample.menu.left).toBeGreaterThanOrEqual(0);
+    expect(sample.menu.right).toBeLessThanOrEqual(sample.width+1);
+    expect(sample.handleExposed,JSON.stringify(sample)).toBe(true);
+    if(sample.cramped)await shot(pal,'edge-cramped');
+  }
+  if(!cramped)result.checks['all-sides-cramped']={status:'NOT RUN',reason:'Fixture did not reach this geometry on the observed runner'};
+  else result.checks['all-sides-cramped']={status:'PASS',layer:'Actual installed Renderer geometry and DOM hit test'};
+  await finish(pal);
+  await quit(pal);
+}
 async function offline(desk,pal){
   await check('starter-palette-dock','Installed Renderer and IPC',async()=>{
     expect((await read(desk)).mode).toBe('palette');
@@ -279,27 +363,6 @@ async function offline(desk,pal){
   await check('mobile-off','Installed IPC',async()=>{
     const sync=await desk.evaluate(()=>window.electronWorkItems.status());
     expect(sync.ok&&sync.data.enabled===false).toBe(true);
-  });
-  await check('task-crud','Installed GUI and persisted state',async()=>{
-    await pal.evaluate(()=>window.electronPalette.openTool('local-tasks'));
-    const panel=desk.getByRole('dialog',{name:'할 일 관리',exact:true});
-    await expect(panel).toBeVisible({timeout:15000});
-    await expect(panel.getByRole('region',{name:/BOGUNON 온라인/})).toHaveCount(0);
-    const input=panel.getByRole('textbox',{name:'로컬 업무 제목'});
-    await input.fill('B21 GUI 할 일');
-    await button(panel,'할 일 저장').click();
-    await button(panel,'B21 GUI 할 일 수정').click();
-    await input.fill('B21 GUI 할 일 수정본');
-    await button(panel,'할 일 저장').click();
-    await shot(desk,'task-offline');
-    await button(panel,'B21 GUI 할 일 수정본 삭제').click();
-    const confirm=await poll(async()=>{
-      for(const page of pages())if(await button(page,'삭제').isVisible().catch(()=>false))return button(page,'삭제');
-    });
-    await confirm.click();
-    await expect(button(panel,'B21 GUI 할 일 수정본 삭제')).toHaveCount(0);
-    const tasks=await desk.evaluate(()=>window.electronWork.tasks.load());
-    expect(tasks.ok&&tasks.data.document.tasks.length===0).toBe(true);
   });
   await pal.evaluate(()=>window.electronPalette.openWorkspace());
   await check('sudari-offline-ui',nativeLayer,async()=>{
@@ -370,7 +433,7 @@ async function workspace(desk,pal){
 try{
   const {desk,pal}=await boot();
   result.checks['profile-and-onboarding']={status:'PASS',layer:'Installed Renderer and packaged IPC'};
-  const operation={'widget-layer':layers,'widget-geometry':widgetGeometry,calendar,workspace,'offline-ui':offline}[scenario];
+  const operation={'widget-layer':layers,'widget-geometry':widgetGeometry,calendar,workspace,'offline-ui':offline,task,'edge-menu':edgeMenu}[scenario];
   const passed=await check(scenario,'Windows installed GUI and packaged state',()=>operation(desk,pal));
   if(!passed&&!pal.isClosed())await shot(pal,'failure-palette').catch(()=>{});
 } catch(error){
