@@ -1,0 +1,36 @@
+{
+  "phase": "lint",
+  "kind": "SOURCE_ONLY",
+  "nativeAppControl": false,
+  "checks": [
+    {
+      "name": "whitespace",
+      "command": "git",
+      "args": [
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0,
+      "errorCode": null,
+      "signal": null
+    },
+    {
+      "name": "runner-syntax",
+      "command": "node",
+      "args": [
+        "--check",
+        "<WORKTREE>\\scripts\\qa\\b20-qa-fix-01.mjs"
+      ],
+      "exitCode": 0,
+      "errorCode": null,
+      "signal": null
+    }
+  ],
+  "startedUtc": "2026-12-14T15:13:16.475Z",
+  "source": "ae1d94d839a8b59e946b5b3a622ced813216be21",
+  "candidateDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked": [],
+  "lintScope": "git whitespace + Node syntax; TypeScript lint rules in types phase; no ESLint configuration/package present",
+  "status": "PASS",
+  "finishedUtc": "2026-12-14T15:13:16.943Z"
+}

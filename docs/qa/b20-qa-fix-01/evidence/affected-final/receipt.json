@@ -1,0 +1,59 @@
+{
+  "phase": "affected",
+  "kind": "SOURCE_ONLY",
+  "nativeAppControl": false,
+  "checks": [
+    {
+      "name": "vitest",
+      "command": "node",
+      "args": [
+        "--max-old-space-size=1024",
+        "<WORKTREE>\\node_modules\\vitest\\vitest.mjs",
+        "run",
+        "electron-p0/tests/official-visual-polish.test.tsx",
+        "electron-p0/tests/desktop-surface-mode.test.ts",
+        "electron-p0/tests/palette-ux-layout.test.ts",
+        "electron-p0/tests/local-calendar-ui.test.tsx",
+        "electron-p0/tests/modern-rose-layout.test.ts",
+        "electron-p0/tests/onboarding.test.tsx",
+        "electron-p0/tests/modern-rose-widgets.test.tsx",
+        "electron-p0/tests/calendar-measured-layout.test.tsx",
+        "--no-file-parallelism",
+        "--maxWorkers=1",
+        "--reporter=json",
+        "--outputFile=<EVIDENCE>\\evidence\\affected-final\\tests.json"
+      ],
+      "exitCode": 0,
+      "errorCode": null,
+      "signal": null
+    }
+  ],
+  "startedUtc": "2026-12-14T15:08:42.762Z",
+  "source": "43aa2470bcf2f5a4c1a0cf9213bd96a7cb8872f7",
+  "candidateDiffSha256": "af21b136da1ca5c4c36cf7c495fcc1e6d70ac59ddc6f56e1f9001bdb4cab90ba",
+  "untracked": [
+    {
+      "path": "electron-p0/tests/calendar-measured-layout.test.tsx",
+      "sha256": "ec08ab3893801b54ed7855f3a2b32d2ff0b803584bd12599ea3caf53f12700d8"
+    },
+    {
+      "path": "scripts/qa/b20-qa-fix-01-suites.json",
+      "sha256": "9d4d790e74ef71c59eeb95562c6898cd6792da829d431ed41c9ff5d3de564e74"
+    },
+    {
+      "path": "scripts/qa/b20-qa-fix-01.mjs",
+      "sha256": "d87ff5aac9c00385a8889e458c7331e4162bcd60b94eaec11a28c06e193988cf"
+    }
+  ],
+  "tests": {
+    "total": 65,
+    "passed": 65,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "files": 8,
+    "missing": []
+  },
+  "status": "PASS",
+  "finishedUtc": "2026-12-14T15:09:06.985Z"
+}

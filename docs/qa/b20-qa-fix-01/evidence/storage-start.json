@@ -1,0 +1,9 @@
+{
+  "eFreeGiB": 747.74,
+  "status": "GO",
+  "task": "UnitTest",
+  "adaptation": "Pinned task-specific no-build Guardian equivalent; E replaces absent F; all temp/cache/evidence on E; sparse source checkout only on mandated C worktree root",
+  "minimumRamGiB": 0.75,
+  "cFreeGiB": 3.26,
+  "availableRamGiB": 4.73
+}

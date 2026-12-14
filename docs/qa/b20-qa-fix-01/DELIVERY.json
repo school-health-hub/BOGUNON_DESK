@@ -1,0 +1,510 @@
+{
+  "task": "B20-QA-FIX-01",
+  "date_kst": "2026-12-15",
+  "source_fix_verdict": "PASS",
+  "native_package_verdict": "NOT RUN; policy blocked; existing acceptance reused only in original scope",
+  "repository": "school-health-hub/BOGUNON_DESK",
+  "visibility": "public",
+  "branch": "codex/b20-qa-fix-01",
+  "approved_base": "43aa2470bcf2f5a4c1a0cf9213bd96a7cb8872f7",
+  "candidate_source_head": "ae1d94d839a8b59e946b5b3a622ced813216be21",
+  "delivery_head": "Final remote HEAD is reported in final response; delivery commit adds docs/evidence only on candidate_source_head",
+  "failure_classification": {
+    "A_product_defect": 0,
+    "B_obsolete_expectation": 4,
+    "C_environment_fixture": 2,
+    "B_plus_C_bootstrap": 3,
+    "D_ambiguous_design_adopted": 0
+  },
+  "baseline": {
+    "original_scope": 282,
+    "additional_regressions": 15,
+    "total": 297,
+    "passed": 297,
+    "failed": 0,
+    "files": 47,
+    "pending": 0,
+    "todo": 0
+  },
+  "affected": {
+    "passed": 65,
+    "failed": 0,
+    "files": 8,
+    "overlap_with_baseline": true
+  },
+  "typescript": "PASS Main/Renderer/Tests noEmit",
+  "lint": "PASS existing TypeScript lint rules + Git whitespace + Node syntax; standalone ESLint NOT CONFIGURED/NOT RUN",
+  "runner_negative_checks": "PASS3; existing evidence unchanged",
+  "independent_review": "two read-only contract/source reviews, no final actionable issues",
+  "product_runtime_files_changed": 0,
+  "builds_packages_installs": 0,
+  "operational_auth_db_sync_ai_deployment": 0,
+  "portable": "Original isolated beta20 process/profile preserved; no forced exit/deletion/modification; no native app control",
+  "holds": [
+    "production auth/DB/sync",
+    "actual AI",
+    "packaging/build",
+    "release/update",
+    "WEB-PROD-01A",
+    "WEB-PROD-02",
+    "main/Release changes"
+  ],
+  "reports": [
+    "RESULTS.md",
+    "FAILURE-ROOT-CAUSE.md",
+    "FIX-REPORT.md",
+    "AUTO-QA-COVERAGE.md",
+    "INTEGRATION-HANDOFF.md"
+  ],
+  "authoritative_receipts": [
+    "evidence/baseline-reviewed-final/receipt.json",
+    "evidence/affected-final/receipt.json",
+    "evidence/types-all-final/receipt.json",
+    "evidence/lint-committed-final/receipt.json",
+    "evidence/runner-negative-checks.json"
+  ],
+  "not_run": [
+    "new home native screenshots/GUI/pointer/compositor",
+    "new native normal quit/restart restoration",
+    "physical multi-monitor/DPI/school-specific tests",
+    "POSIX tests on this Windows PC",
+    "privileged Windows file symlink fixture"
+  ],
+  "evidence_kind": "SANITIZED_COPY; raw originals retained locally; originals/public hashes in evidence/PROVENANCE.json",
+  "source_inventory": [
+    {
+      "path": "electron-p0/tests/calendar-measured-layout.test.tsx",
+      "bytes": 3184,
+      "sha256": "ec08ab3893801b54ed7855f3a2b32d2ff0b803584bd12599ea3caf53f12700d8"
+    },
+    {
+      "path": "electron-p0/tests/final04-layout.test.ts",
+      "bytes": 2293,
+      "sha256": "f475bd1addc907f56f1eb21d576d40a61cd85e2915ff8349fb718ab4f505d66c"
+    },
+    {
+      "path": "electron-p0/tests/local-events.test.ts",
+      "bytes": 12058,
+      "sha256": "9e9f3aea848d415934e55b3793c3a8e016369868a2ad06845fdf4785d9632207"
+    },
+    {
+      "path": "electron-p0/tests/local-tasks-store.test.ts",
+      "bytes": 6968,
+      "sha256": "f4052248325ecc665175088b14960bdc14846124dbb8004e4e13d0660574600a"
+    },
+    {
+      "path": "electron-p0/tests/settings-bootstrap.test.tsx",
+      "bytes": 9936,
+      "sha256": "832537b4a5543d56b182d681a76419ecefb143865ce507801fd157da5426c4ca"
+    },
+    {
+      "path": "scripts/qa/b20-qa-fix-01-suites.json",
+      "bytes": 3234,
+      "sha256": "383c414b552e84aa847947a25f416aab4b0c3085adb022366ca3b79d11c93bd3"
+    },
+    {
+      "path": "scripts/qa/b20-qa-fix-01.mjs",
+      "bytes": 5854,
+      "sha256": "f57987b237a470d86db3185bef73eda07cff22ecfac8f9bcff165d54c08e394d"
+    },
+    {
+      "path": "src/widgets/CalendarWidget.test.ts",
+      "bytes": 6995,
+      "sha256": "3af40f97a7de1ed76cbf534e4d293b8e210e42bbfa760378c01ae305459e6cf1"
+    }
+  ],
+  "report_evidence_inventory": [
+    {
+      "path": "AUTO-QA-COVERAGE.md",
+      "bytes": 2037,
+      "sha256": "8bd498805306ba8a0e5635417ba095e998699785fe038b845ffc8439dcb9cffb"
+    },
+    {
+      "path": "evidence/affected-final/receipt.json",
+      "bytes": 1846,
+      "sha256": "2c8d5468c47a45bf5663c2078fdb40e2d198780e1f5b9023cb8792c572c19978"
+    },
+    {
+      "path": "evidence/affected-final/tests.json",
+      "bytes": 22127,
+      "sha256": "460ebc01b0999e7c2041854ef27a6fa9116e7aaa6ada548466723b92cfe17b3d"
+    },
+    {
+      "path": "evidence/affected-final/vitest.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/affected-final/vitest.stdout.log",
+      "bytes": 69,
+      "sha256": "86640fca3cdfabc88f7b1dd84a7b6c28ed41b336d54e184bd87f10400278ad6f"
+    },
+    {
+      "path": "evidence/baseline-final/receipt.json",
+      "bytes": 3405,
+      "sha256": "52897bf70464c13f85f46c5349072b17e53b341fae61c075a0d7a681dd5ddac6"
+    },
+    {
+      "path": "evidence/baseline-final/tests.json",
+      "bytes": 98943,
+      "sha256": "4f75c77bc304f5feb03dc1702d549d26c85599ba92b5a167a1a20486cabe4346"
+    },
+    {
+      "path": "evidence/baseline-final/vitest.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/baseline-final/vitest.stdout.log",
+      "bytes": 69,
+      "sha256": "4af96ca260cc2ec9d40710f97554962c7ee0752c0f4b610cce354d9d005cc32a"
+    },
+    {
+      "path": "evidence/baseline-reviewed-final/receipt.json",
+      "bytes": 4001,
+      "sha256": "1c5e819970d3899fba335c297c709063511aec3cbc7d105c65fe859c86d0ea40"
+    },
+    {
+      "path": "evidence/baseline-reviewed-final/tests.json",
+      "bytes": 100742,
+      "sha256": "58233e8fbe479e6d4c722e33d3403be17b71db33032c9f97b928d549b1cde1a1"
+    },
+    {
+      "path": "evidence/baseline-reviewed-final/vitest.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/baseline-reviewed-final/vitest.stdout.log",
+      "bytes": 78,
+      "sha256": "d93d19a471cffd39bf6d25b92115d1450d96142dcef9fe6e4a9e22eafcf81839"
+    },
+    {
+      "path": "evidence/bootstrap-payload-final.json",
+      "bytes": 4224,
+      "sha256": "aae4caeaa52cae7f26b553ef9f033f844b061703c53b45a6a0f3207d8836b368"
+    },
+    {
+      "path": "evidence/bootstrap-payload-final.log",
+      "bytes": 72,
+      "sha256": "e21feb162ad46bdcb11c601155e5aa5da2e3d7389b3363c4c7e175101eae51e8"
+    },
+    {
+      "path": "evidence/focused-final/receipt.json",
+      "bytes": 1801,
+      "sha256": "2912096976e21712ea934bd3ff1206b722280354dd150900d8ab8db112e95446"
+    },
+    {
+      "path": "evidence/focused-final/tests.json",
+      "bytes": 22135,
+      "sha256": "5610aea4e57b388f802263903f7c374cc00b4d79ef27eafb4e774748c423fa2e"
+    },
+    {
+      "path": "evidence/focused-final/vitest.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/focused-final/vitest.stdout.log",
+      "bytes": 68,
+      "sha256": "12c9055c9cae5fd52b6b32d395665da5ed01237ec261e46c952f76645abdb495"
+    },
+    {
+      "path": "evidence/focused-green.json",
+      "bytes": 20149,
+      "sha256": "5f3ef9ec0fc3f8ca64c45ca207dc870c0c041e1a007922e1aa720769e7ed57c3"
+    },
+    {
+      "path": "evidence/focused-green.log",
+      "bytes": 62,
+      "sha256": "b7f1e55ff035b411d7dfc602c8cdb2258075c561a5b03680be98a6701f9460bd"
+    },
+    {
+      "path": "evidence/focused-intermediate-red.json",
+      "bytes": 52171,
+      "sha256": "3a89040400ad140e60cded26ca00c676d166075ca4cb345e45abae2152e9d53c"
+    },
+    {
+      "path": "evidence/focused-intermediate-red.log",
+      "bytes": 73,
+      "sha256": "8b6c3b913ce1081ac13dccb58fd5a11377f79dd744ab68ea4144419ee6005870"
+    },
+    {
+      "path": "evidence/focused-reviewed/receipt.json",
+      "bytes": 1804,
+      "sha256": "c72767f1760023058ab6567d74f026ff4809a65fca1b2583973f6a321f67d911"
+    },
+    {
+      "path": "evidence/focused-reviewed/tests.json",
+      "bytes": 22159,
+      "sha256": "fc263d343db3ad23353ad66ea9bdbf372da99ac49df8305334424e8cec29c528"
+    },
+    {
+      "path": "evidence/focused-reviewed/vitest.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/focused-reviewed/vitest.stdout.log",
+      "bytes": 71,
+      "sha256": "ac723d477d9ba50ff8bac815950f2151cf2b738c20ac6f2e9769a67e231afc7e"
+    },
+    {
+      "path": "evidence/lint-committed-final/receipt.json",
+      "bytes": 920,
+      "sha256": "4e15def1f765cfbd460e99cf29fee2ccfa10908e574baaebb3a96945f707eae1"
+    },
+    {
+      "path": "evidence/lint-committed-final/runner-syntax.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/lint-committed-final/runner-syntax.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/lint-committed-final/whitespace.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/lint-committed-final/whitespace.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/lint-final/receipt.json",
+      "bytes": 1379,
+      "sha256": "a0e6158a08a02150c46863324448c6c85d0af232f88da053440cff90ee9cc9de"
+    },
+    {
+      "path": "evidence/lint-final/runner-syntax.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/lint-final/runner-syntax.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/lint-final/whitespace.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/lint-final/whitespace.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/original-282-red/source-domain-results.json",
+      "bytes": 26780,
+      "sha256": "ffcdb1cd3f9e85b904c77243d4a33b8190772c5a0f7634928c3385f8ec458b0a"
+    },
+    {
+      "path": "evidence/original-282-red/source-domain.log",
+      "bytes": 84,
+      "sha256": "886822d12dcd562659d7030002131b93fde7440e6b68c473a53821ee5abc2648"
+    },
+    {
+      "path": "evidence/original-282-red/source-interaction-results.json",
+      "bytes": 28248,
+      "sha256": "d46d396f0fa2abb98ef9ca314316d36733644bc508b89778dcfaebfaa8c959bb"
+    },
+    {
+      "path": "evidence/original-282-red/source-interaction.log",
+      "bytes": 89,
+      "sha256": "d6fcd5735d06cb2b32966f228efcf70ec347b1979f63f9bb367a9423e7527cf7"
+    },
+    {
+      "path": "evidence/original-282-red/source-renderer-results.json",
+      "bytes": 48782,
+      "sha256": "24159bc736e3c81fa2b88d53c941338c3c8fe43849d59542c721c74865d70019"
+    },
+    {
+      "path": "evidence/original-282-red/source-renderer.log",
+      "bytes": 86,
+      "sha256": "65708f878677ed18999116aa9cba0f81787fc27dfd3a0caeb8f1e0ae469bc183"
+    },
+    {
+      "path": "evidence/portable-preservation.json",
+      "bytes": 816,
+      "sha256": "6b65e536b38b20b9afe54952d05fa08734e13b031aed7bbb7aa249b90d8b9d50"
+    },
+    {
+      "path": "evidence/protected-remote-refs-before.txt",
+      "bytes": 134,
+      "sha256": "cd554cb061eb256609ca9a74e25b0cf2e5e4823580ba72797a51abda1dac242d"
+    },
+    {
+      "path": "evidence/PROVENANCE.json",
+      "bytes": 34111,
+      "sha256": "2da135efa39db754e3a8a66d297c7a57adf692ce21ff93a5ac787c3d91c37e61"
+    },
+    {
+      "path": "evidence/runner-negative-checks.json",
+      "bytes": 526,
+      "sha256": "c26e4d3fdc128adf150c7d405b65c7d2de071f6f3e7ccf4ead35f1786db2ce3f"
+    },
+    {
+      "path": "evidence/source-security-scan.json",
+      "bytes": 356,
+      "sha256": "7628dd9df5fc52d4a716ab892912b8190bfc3527f328535277f853814d691bfb"
+    },
+    {
+      "path": "evidence/storage-start.json",
+      "bytes": 314,
+      "sha256": "bd4f867804f0076c5349adcada1f64e4f0d3918fc06f0ea2da79d9c8805d0e48"
+    },
+    {
+      "path": "evidence/types-all-final/electron-p0-tsconfig.json.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/types-all-final/electron-p0-tsconfig.json.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/types-all-final/electron-p0-tsconfig.renderer.json.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/types-all-final/electron-p0-tsconfig.renderer.json.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/types-all-final/electron-p0-tsconfig.tests.json.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/types-all-final/electron-p0-tsconfig.tests.json.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/types-all-final/receipt.json",
+      "bytes": 1763,
+      "sha256": "eee2887be5cb6cf9b3122bc937d1954d5badc6c17affa41c517e7249376b5a9c"
+    },
+    {
+      "path": "evidence/types-complete-source/electron-p0-tsconfig.json.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/types-complete-source/electron-p0-tsconfig.json.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/types-complete-source/electron-p0-tsconfig.renderer.json.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/types-complete-source/electron-p0-tsconfig.renderer.json.stdout.log",
+      "bytes": 9889,
+      "sha256": "ea5056aaaa75d597f43217a1439fad673729c6b08ae18cbeddabfd6c03f366f7"
+    },
+    {
+      "path": "evidence/types-complete-source/receipt.json",
+      "bytes": 1450,
+      "sha256": "9bbf184f8dbe9334405abfbc9c9254bbfe859234c9b21ea7870638ca93bb1e5c"
+    },
+    {
+      "path": "evidence/types-final/electron-p0-tsconfig.json.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/types-final/electron-p0-tsconfig.json.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/types-final/electron-p0-tsconfig.renderer.json.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/types-final/electron-p0-tsconfig.renderer.json.stdout.log",
+      "bytes": 9889,
+      "sha256": "ea5056aaaa75d597f43217a1439fad673729c6b08ae18cbeddabfd6c03f366f7"
+    },
+    {
+      "path": "evidence/types-final/receipt.json",
+      "bytes": 1450,
+      "sha256": "f4dc4b38a747a02917f5184f9d79e1335644902b9cc623938e8086cc4833d530"
+    },
+    {
+      "path": "evidence/types-source-restored-final/electron-p0-tsconfig.json.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/types-source-restored-final/electron-p0-tsconfig.json.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/types-source-restored-final/electron-p0-tsconfig.renderer.json.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/types-source-restored-final/electron-p0-tsconfig.renderer.json.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/types-source-restored-final/receipt.json",
+      "bytes": 1450,
+      "sha256": "aa88e120911fca87fae65640176e9231cf37f129e1f11151c4f299f97a8c7ecf"
+    },
+    {
+      "path": "evidence/windows-fixture-environment.json",
+      "bytes": 324,
+      "sha256": "cfe55b5946977183d2434ca199a8607cab2abe0172e03e108f4754c8b0eade10"
+    },
+    {
+      "path": "FAILURE-ROOT-CAUSE.md",
+      "bytes": 3480,
+      "sha256": "62dacf58169dc4d598254a5d175d47f45990fbb55f9b858ef5ec0480cf8548ce"
+    },
+    {
+      "path": "FIX-REPORT.md",
+      "bytes": 2445,
+      "sha256": "0340e2f23ee7027a614062c1a0fc2257bbdce7cc1660192f79c0d4c011b67fa1"
+    },
+    {
+      "path": "INTEGRATION-HANDOFF.md",
+      "bytes": 3873,
+      "sha256": "8ac2b9d743527294b3cef60f8e346d91d2ae949d4cb0f94a2372a99428f829d9"
+    },
+    {
+      "path": "RESULTS.md",
+      "bytes": 2858,
+      "sha256": "61d3c4a9683cbc6d6f0f2798fb35b890dae3bfe7db4312aa6000206a2cd390c3"
+    },
+    {
+      "path": "SECURITY-REVIEW.json",
+      "bytes": 855,
+      "sha256": "2e93bdba5e549ac6bbfd30c580508d64051970e4e8db617dce07e5bafccd04e0"
+    }
+  ],
+  "inventory_byte_semantics": "Published LF/Git blob bytes; Windows auto-CRLF worktree bytes may differ. DELIVERY excludes self hash.",
+  "excluded": [
+    "private/decrypted executables/artifacts/profiles/DPAPI",
+    "real data/backups/secrets",
+    "local synthetic temp/cache/guard junction",
+    "unmodified source tree (available via candidate Git commit)"
+  ]
+}

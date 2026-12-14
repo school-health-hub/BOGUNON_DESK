@@ -1,0 +1,34 @@
+{
+  "forceTermination": 0,
+  "testIsolation": "E new task temp/cache; no Electron application launches",
+  "originalPortable": [
+    {
+      "ProcessId": 11084,
+      "ParentProcessId": 4268,
+      "Name": "BOGUNON-DESK-2.0.0-beta.20-win-x64.exe"
+    },
+    {
+      "ProcessId": 16220,
+      "ParentProcessId": 11084,
+      "Name": "BOGUNON DESK.exe"
+    },
+    {
+      "ProcessId": 6388,
+      "ParentProcessId": 16220,
+      "Name": "BOGUNON DESK.exe"
+    },
+    {
+      "ProcessId": 3440,
+      "ParentProcessId": 16220,
+      "Name": "BOGUNON DESK.exe"
+    },
+    {
+      "ProcessId": 3824,
+      "ParentProcessId": 16220,
+      "Name": "BOGUNON DESK.exe"
+    }
+  ],
+  "agentNormalExit": "NOT RUN: policy blocked, not required for isolated Node tests",
+  "profileDeletion": 0,
+  "profileWritesByTestRunner": 0
+}

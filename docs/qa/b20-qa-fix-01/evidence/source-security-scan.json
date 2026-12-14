@@ -1,0 +1,8 @@
+{
+  "scope": "complete staged source8 files",
+  "files": 8,
+  "method": "best-effort patterns plus provenance/manual scoped review; gitleaks/trufflehog unavailable",
+  "hits_metadata_only": [],
+  "residual_risk": "Pattern scan is not proof of every possible secret absence",
+  "source_data": "Synthetic fixtures only, no real user records or credentials"
+}

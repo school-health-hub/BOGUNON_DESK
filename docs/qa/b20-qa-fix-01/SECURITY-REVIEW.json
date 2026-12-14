@@ -1,0 +1,11 @@
+{
+  "result": "PASS_BEST_EFFORT",
+  "intended_source_files": 8,
+  "intended_report_evidence_files": 77,
+  "matches_metadata_only": [],
+  "scanner": "gitleaks/trufflehog unavailable; full intended package pattern scan and provenance/manual scope review",
+  "scope": "Complete 8-file committed source delta plus entire intended public report/evidence package; staged package rechecked before commit",
+  "data_provenance": "Synthetic fixtures and source tests only; no private package/profile/credentials/real student-patient records/screenshots uploaded",
+  "redaction": "All evidence copies labeled SANITIZED_COPY in PROVENANCE; original bytes remain in local E directories",
+  "residual_risk": "No automated scanner can prove absence of every secret or personal field. No dedicated secret/PII scanner installed; scope and synthetic provenance reviewed."
+}

@@ -1,0 +1,638 @@
+{
+  "copies": [
+    {
+      "path": "evidence/bootstrap-payload-final.json",
+      "original_sha256": "a7004c2bbf9882fc21ddb78e6254afdb0e36324a36a6fdd8dd94d92dd3796cd2",
+      "original_bytes": 4276,
+      "published_sha256": "aae4caeaa52cae7f26b553ef9f033f844b061703c53b45a6a0f3207d8836b368",
+      "published_bytes": 4224,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/bootstrap-payload-final.log",
+      "original_sha256": "76e6bd0c08af8b6038365fc953988a2b42873a43e685cf678350a7f88a37f1d7",
+      "original_bytes": 110,
+      "published_sha256": "e21feb162ad46bdcb11c601155e5aa5da2e3d7389b3363c4c7e175101eae51e8",
+      "published_bytes": 72,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/focused-green.json",
+      "original_sha256": "cbcd26a9c93f65f7cbeef74f7d2435b8acccd0cd270a5e10ecb13e4913cd57ce",
+      "original_bytes": 20409,
+      "published_sha256": "5f3ef9ec0fc3f8ca64c45ca207dc870c0c041e1a007922e1aa720769e7ed57c3",
+      "published_bytes": 20149,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/focused-green.log",
+      "original_sha256": "9a7c6a4167b57fb8f503c1332d6d49563568df761a262ed2d88226748b044a9a",
+      "original_bytes": 100,
+      "published_sha256": "b7f1e55ff035b411d7dfc602c8cdb2258075c561a5b03680be98a6701f9460bd",
+      "published_bytes": 62,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/focused-intermediate-red.json",
+      "original_sha256": "55c1f92d8407b67b03a74b44c65ff582c7a3e83cf85f31db4e358ed7826f351b",
+      "original_bytes": 55384,
+      "published_sha256": "3a89040400ad140e60cded26ca00c676d166075ca4cb345e45abae2152e9d53c",
+      "published_bytes": 52171,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/focused-intermediate-red.log",
+      "original_sha256": "3b7d8fbe6139e3e2a0a5ec31f4f2768b240137540a874fc7979278915d0fefb5",
+      "original_bytes": 111,
+      "published_sha256": "8b6c3b913ce1081ac13dccb58fd5a11377f79dd744ab68ea4144419ee6005870",
+      "published_bytes": 73,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/portable-preservation.json",
+      "original_sha256": "53d1810cd4f930180ecd2ebde34945a70a67365400a1578e4db4d9ba1b0b5108",
+      "original_bytes": 850,
+      "published_sha256": "6b65e536b38b20b9afe54952d05fa08734e13b031aed7bbb7aa249b90d8b9d50",
+      "published_bytes": 816,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/protected-remote-refs-before.txt",
+      "original_sha256": "bd0d3f33c94d0ae2db395f698d4fa0e11a1d1c4b46ae2c16652d08612c15b7e1",
+      "original_bytes": 136,
+      "published_sha256": "cd554cb061eb256609ca9a74e25b0cf2e5e4823580ba72797a51abda1dac242d",
+      "published_bytes": 134,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/runner-negative-checks.json",
+      "original_sha256": "72d408faa55b2e6083c0bd2875a9e5ac9ee44dd086dd33d44a1f52aeaaf11097",
+      "original_bytes": 550,
+      "published_sha256": "c26e4d3fdc128adf150c7d405b65c7d2de071f6f3e7ccf4ead35f1786db2ce3f",
+      "published_bytes": 526,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/source-security-scan.json",
+      "original_sha256": "0f81a94a5ec5e5f3b90bf4c59a8d90e624e6ee436e4aa8d76149f0f5f6ca138e",
+      "original_bytes": 363,
+      "published_sha256": "7628dd9df5fc52d4a716ab892912b8190bfc3527f328535277f853814d691bfb",
+      "published_bytes": 356,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/storage-start.json",
+      "original_sha256": "4055d45d389d16f2443a7aa53218746839fb0ce79ac0a86ba0e5355c99d249c6",
+      "original_bytes": 323,
+      "published_sha256": "bd4f867804f0076c5349adcada1f64e4f0d3918fc06f0ea2da79d9c8805d0e48",
+      "published_bytes": 314,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/windows-fixture-environment.json",
+      "original_sha256": "29bca8d270738ed51e50b7949bb54f989eeb71f8884c9e7832590a6bed8a005d",
+      "original_bytes": 331,
+      "published_sha256": "cfe55b5946977183d2434ca199a8607cab2abe0172e03e108f4754c8b0eade10",
+      "published_bytes": 324,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/affected-final/receipt.json",
+      "original_sha256": "a6df6f68a91222b2f950372a957513ef0ee62f94d61fb6c2713c7c4880539cdb",
+      "original_bytes": 1944,
+      "published_sha256": "2c8d5468c47a45bf5663c2078fdb40e2d198780e1f5b9023cb8792c572c19978",
+      "published_bytes": 1846,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/affected-final/tests.json",
+      "original_sha256": "4e181c905c24ad97e98e5ff28b7af9723224c069c2799832ad203c9b57be040e",
+      "original_bytes": 22543,
+      "published_sha256": "460ebc01b0999e7c2041854ef27a6fa9116e7aaa6ada548466723b92cfe17b3d",
+      "published_bytes": 22127,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/affected-final/vitest.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/affected-final/vitest.stdout.log",
+      "original_sha256": "d425d013436966d1928d689cb0ef3d6ac114ea47c020ecdf6283d923beb9f5d9",
+      "original_bytes": 106,
+      "published_sha256": "86640fca3cdfabc88f7b1dd84a7b6c28ed41b336d54e184bd87f10400278ad6f",
+      "published_bytes": 69,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/baseline-final/receipt.json",
+      "original_sha256": "8ac29ea34cae063b41b45c20e6f371dae698dec303e93b17aa64596ae15b936f",
+      "original_bytes": 3503,
+      "published_sha256": "52897bf70464c13f85f46c5349072b17e53b341fae61c075a0d7a681dd5ddac6",
+      "published_bytes": 3405,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/baseline-final/tests.json",
+      "original_sha256": "0edac83e12824a288a8f7649b544bcdf5ec67947057899228762567a8fc9635f",
+      "original_bytes": 101335,
+      "published_sha256": "4f75c77bc304f5feb03dc1702d549d26c85599ba92b5a167a1a20486cabe4346",
+      "published_bytes": 98943,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/baseline-final/vitest.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/baseline-final/vitest.stdout.log",
+      "original_sha256": "0eaac8e4156d8f9a781f80ce3c2a856fc7f59c4d6a7eb20d59b666d497c4ac26",
+      "original_bytes": 106,
+      "published_sha256": "4af96ca260cc2ec9d40710f97554962c7ee0752c0f4b610cce354d9d005cc32a",
+      "published_bytes": 69,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/baseline-reviewed-final/receipt.json",
+      "original_sha256": "c3951788ee78013402274f35528d4b02e5a7dff5d66ed8ef2e7b4bb7a0535ef3",
+      "original_bytes": 4099,
+      "published_sha256": "1c5e819970d3899fba335c297c709063511aec3cbc7d105c65fe859c86d0ea40",
+      "published_bytes": 4001,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/baseline-reviewed-final/tests.json",
+      "original_sha256": "170335a77320a139ed25bdada4341cacb7f38e95068f3f96cfade5ce726bfd9e",
+      "original_bytes": 103186,
+      "published_sha256": "58233e8fbe479e6d4c722e33d3403be17b71db33032c9f97b928d549b1cde1a1",
+      "published_bytes": 100742,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/baseline-reviewed-final/vitest.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/baseline-reviewed-final/vitest.stdout.log",
+      "original_sha256": "20e2cc9b45ad11517ae1f20cd9e05dfe89bbe63ea16694dfb70fcef749f20d99",
+      "original_bytes": 115,
+      "published_sha256": "d93d19a471cffd39bf6d25b92115d1450d96142dcef9fe6e4a9e22eafcf81839",
+      "published_bytes": 78,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/focused-final/receipt.json",
+      "original_sha256": "736cd9f1fc420f3f0ba3d64c21a88fdc34d9115b644a16b0ecf620904183bfb7",
+      "original_bytes": 1899,
+      "published_sha256": "2912096976e21712ea934bd3ff1206b722280354dd150900d8ab8db112e95446",
+      "published_bytes": 1801,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/focused-final/tests.json",
+      "original_sha256": "abc9b0196bac8e3cf2dad874d9ec992d45b67ad45f0007f3ac8c72dba3aa01b5",
+      "original_bytes": 22556,
+      "published_sha256": "5610aea4e57b388f802263903f7c374cc00b4d79ef27eafb4e774748c423fa2e",
+      "published_bytes": 22135,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/focused-final/vitest.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/focused-final/vitest.stdout.log",
+      "original_sha256": "1bd0418313859e9d54a5a0d142edd22980a665001cbd7b12b2b44c65b8d9a2db",
+      "original_bytes": 105,
+      "published_sha256": "12c9055c9cae5fd52b6b32d395665da5ed01237ec261e46c952f76645abdb495",
+      "published_bytes": 68,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/focused-reviewed/receipt.json",
+      "original_sha256": "c71de362300aed87f5b61aff95a9f0cbab11c3a97d38d7c278ed4a9acd9c6f23",
+      "original_bytes": 1902,
+      "published_sha256": "c72767f1760023058ab6567d74f026ff4809a65fca1b2583973f6a321f67d911",
+      "published_bytes": 1804,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/focused-reviewed/tests.json",
+      "original_sha256": "e1d2c46f41d5ce6c027630dd3c06a0ef9ba9faec2fe83b918f43298f118a437e",
+      "original_bytes": 22580,
+      "published_sha256": "fc263d343db3ad23353ad66ea9bdbf372da99ac49df8305334424e8cec29c528",
+      "published_bytes": 22159,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/focused-reviewed/vitest.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/focused-reviewed/vitest.stdout.log",
+      "original_sha256": "c922c12d5d864a6a6aff687c1cab2e5d90ede2502791cda5489dfd9a78356452",
+      "original_bytes": 108,
+      "published_sha256": "ac723d477d9ba50ff8bac815950f2151cf2b738c20ac6f2e9769a67e231afc7e",
+      "published_bytes": 71,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/lint-committed-final/receipt.json",
+      "original_sha256": "10112a60085aa4b7dea7e6a78454180cb4f67fe6cf840191e4353df5d193fd18",
+      "original_bytes": 978,
+      "published_sha256": "4e15def1f765cfbd460e99cf29fee2ccfa10908e574baaebb3a96945f707eae1",
+      "published_bytes": 920,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/lint-committed-final/runner-syntax.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/lint-committed-final/runner-syntax.stdout.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/lint-committed-final/whitespace.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/lint-committed-final/whitespace.stdout.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/lint-final/receipt.json",
+      "original_sha256": "03b6c7992bfeea1b705e95d490d60e6cf8b0b137b1d9f8a8d691fa173f568274",
+      "original_bytes": 1437,
+      "published_sha256": "a0e6158a08a02150c46863324448c6c85d0af232f88da053440cff90ee9cc9de",
+      "published_bytes": 1379,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/lint-final/runner-syntax.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/lint-final/runner-syntax.stdout.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/lint-final/whitespace.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/lint-final/whitespace.stdout.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-all-final/electron-p0-tsconfig.json.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-all-final/electron-p0-tsconfig.json.stdout.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-all-final/electron-p0-tsconfig.renderer.json.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-all-final/electron-p0-tsconfig.renderer.json.stdout.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-all-final/electron-p0-tsconfig.tests.json.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-all-final/electron-p0-tsconfig.tests.json.stdout.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-all-final/receipt.json",
+      "original_sha256": "625b8992630271c8ceb2748421c074274c9becbcdfce55e8db4410ba7d0ffff7",
+      "original_bytes": 1937,
+      "published_sha256": "eee2887be5cb6cf9b3122bc937d1954d5badc6c17affa41c517e7249376b5a9c",
+      "published_bytes": 1763,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-complete-source/electron-p0-tsconfig.json.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-complete-source/electron-p0-tsconfig.json.stdout.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-complete-source/electron-p0-tsconfig.renderer.json.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-complete-source/electron-p0-tsconfig.renderer.json.stdout.log",
+      "original_sha256": "0ec352e6b7301773de94a75a74e630d36057dbdb68af005ae9c5d0b614f2fd1e",
+      "original_bytes": 9958,
+      "published_sha256": "ea5056aaaa75d597f43217a1439fad673729c6b08ae18cbeddabfd6c03f366f7",
+      "published_bytes": 9889,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-complete-source/receipt.json",
+      "original_sha256": "933635a2e5fca4ece943dfe63ab52728a8402e3ea5e33fcdf689333773ef0863",
+      "original_bytes": 1566,
+      "published_sha256": "9bbf184f8dbe9334405abfbc9c9254bbfe859234c9b21ea7870638ca93bb1e5c",
+      "published_bytes": 1450,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-final/electron-p0-tsconfig.json.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-final/electron-p0-tsconfig.json.stdout.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-final/electron-p0-tsconfig.renderer.json.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-final/electron-p0-tsconfig.renderer.json.stdout.log",
+      "original_sha256": "0ec352e6b7301773de94a75a74e630d36057dbdb68af005ae9c5d0b614f2fd1e",
+      "original_bytes": 9958,
+      "published_sha256": "ea5056aaaa75d597f43217a1439fad673729c6b08ae18cbeddabfd6c03f366f7",
+      "published_bytes": 9889,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-final/receipt.json",
+      "original_sha256": "0f1bdfccbe0894dbd6e1d8b3701a44bc5ca5511b478d652064608e056b359246",
+      "original_bytes": 1566,
+      "published_sha256": "f4dc4b38a747a02917f5184f9d79e1335644902b9cc623938e8086cc4833d530",
+      "published_bytes": 1450,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-source-restored-final/electron-p0-tsconfig.json.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-source-restored-final/electron-p0-tsconfig.json.stdout.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-source-restored-final/electron-p0-tsconfig.renderer.json.stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-source-restored-final/electron-p0-tsconfig.renderer.json.stdout.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/types-source-restored-final/receipt.json",
+      "original_sha256": "c622a8404fa1c1af67065da89f34c2fba5311a17957e33879fccf3be54471cf6",
+      "original_bytes": 1566,
+      "published_sha256": "aa88e120911fca87fae65640176e9231cf37f129e1f11151c4f299f97a8c7ecf",
+      "published_bytes": 1450,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "task E evidence"
+    },
+    {
+      "path": "evidence/original-282-red/source-domain-results.json",
+      "original_sha256": "8790a49f71ab919cc554cbb1c97f206b2bc4ff5a7e649cf1c4ffbf542160910d",
+      "original_bytes": 28034,
+      "published_sha256": "ffcdb1cd3f9e85b904c77243d4a33b8190772c5a0f7634928c3385f8ec458b0a",
+      "published_bytes": 26780,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "prior B20 baseline E evidence"
+    },
+    {
+      "path": "evidence/original-282-red/source-domain.log",
+      "original_sha256": "2fbeb47caddd37cc114cad426633bc5c7482ecec0a688ea654997a7a9516846b",
+      "original_bytes": 120,
+      "published_sha256": "886822d12dcd562659d7030002131b93fde7440e6b68c473a53821ee5abc2648",
+      "published_bytes": 84,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "prior B20 baseline E evidence"
+    },
+    {
+      "path": "evidence/original-282-red/source-renderer-results.json",
+      "original_sha256": "3d080df2437664aac54fe77a557479ad5cd2af302789899c8ecf365322b42580",
+      "original_bytes": 51370,
+      "published_sha256": "24159bc736e3c81fa2b88d53c941338c3c8fe43849d59542c721c74865d70019",
+      "published_bytes": 48782,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "prior B20 baseline E evidence"
+    },
+    {
+      "path": "evidence/original-282-red/source-renderer.log",
+      "original_sha256": "543b86beddb36a30c0591b1798b0d1acc4f8f8394c6e175f452a0754e8249d13",
+      "original_bytes": 122,
+      "published_sha256": "65708f878677ed18999116aa9cba0f81787fc27dfd3a0caeb8f1e0ae469bc183",
+      "published_bytes": 86,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "prior B20 baseline E evidence"
+    },
+    {
+      "path": "evidence/original-282-red/source-interaction-results.json",
+      "original_sha256": "d7bf4c50f599a47f39c83b41ee44964aa580bab92cbab1ffd1d6d94ede38650d",
+      "original_bytes": 30329,
+      "published_sha256": "d46d396f0fa2abb98ef9ca314316d36733644bc508b89778dcfaebfaa8c959bb",
+      "published_bytes": 28248,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "prior B20 baseline E evidence"
+    },
+    {
+      "path": "evidence/original-282-red/source-interaction.log",
+      "original_sha256": "7c25ba83c5f1607296ed85916e9b60c15f291d779140d2821bc8144cc3c74366",
+      "original_bytes": 125,
+      "published_sha256": "d6fcd5735d06cb2b32966f228efcf70ec347b1979f63f9bb367a9423e7527cf7",
+      "published_bytes": 89,
+      "kind": "SANITIZED_COPY; local path substitution, UTF-8 and LF normalization; originals retained locally",
+      "original_location": "prior B20 baseline E evidence"
+    }
+  ],
+  "excluded": [
+    "all real/private binaries, encrypted artifacts, profiles, original user records, temp/cache, local runtime databases"
+  ],
+  "privacy": "synthetic source tests only; native screenshots none; not unmodified original evidence"
+}

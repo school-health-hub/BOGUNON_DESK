@@ -1,0 +1,52 @@
+{
+  "phase": "types",
+  "kind": "SOURCE_ONLY",
+  "nativeAppControl": false,
+  "checks": [
+    {
+      "name": "electron-p0-tsconfig.json",
+      "command": "node",
+      "args": [
+        "<WORKTREE>\\node_modules\\typescript\\bin\\tsc",
+        "--noEmit",
+        "-p",
+        "electron-p0/tsconfig.json"
+      ],
+      "exitCode": 0,
+      "errorCode": null,
+      "signal": null
+    },
+    {
+      "name": "electron-p0-tsconfig.renderer.json",
+      "command": "node",
+      "args": [
+        "<WORKTREE>\\node_modules\\typescript\\bin\\tsc",
+        "--noEmit",
+        "-p",
+        "electron-p0/tsconfig.renderer.json"
+      ],
+      "exitCode": 2,
+      "errorCode": null,
+      "signal": null
+    }
+  ],
+  "startedUtc": "2026-12-14T15:09:24.971Z",
+  "source": "43aa2470bcf2f5a4c1a0cf9213bd96a7cb8872f7",
+  "candidateDiffSha256": "af21b136da1ca5c4c36cf7c495fcc1e6d70ac59ddc6f56e1f9001bdb4cab90ba",
+  "untracked": [
+    {
+      "path": "electron-p0/tests/calendar-measured-layout.test.tsx",
+      "sha256": "ec08ab3893801b54ed7855f3a2b32d2ff0b803584bd12599ea3caf53f12700d8"
+    },
+    {
+      "path": "scripts/qa/b20-qa-fix-01-suites.json",
+      "sha256": "9d4d790e74ef71c59eeb95562c6898cd6792da829d431ed41c9ff5d3de564e74"
+    },
+    {
+      "path": "scripts/qa/b20-qa-fix-01.mjs",
+      "sha256": "d87ff5aac9c00385a8889e458c7331e4162bcd60b94eaec11a28c06e193988cf"
+    }
+  ],
+  "status": "FAIL",
+  "finishedUtc": "2026-12-14T15:09:56.853Z"
+}

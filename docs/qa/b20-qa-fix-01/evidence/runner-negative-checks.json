@@ -1,0 +1,25 @@
+{
+  "result": "PASS",
+  "checks": [
+    {
+      "scenario": "existing_evidence",
+      "result": "PASS",
+      "exit_code": 1,
+      "expected_rejection_seen": true
+    },
+    {
+      "scenario": "outside_approved_root",
+      "result": "PASS",
+      "exit_code": 1,
+      "expected_rejection_seen": true
+    },
+    {
+      "scenario": "reparse_parent",
+      "result": "PASS",
+      "exit_code": 1,
+      "expected_rejection_seen": true
+    }
+  ],
+  "existing_receipt_unchanged": true,
+  "synthetic_junction_retained": true
+}

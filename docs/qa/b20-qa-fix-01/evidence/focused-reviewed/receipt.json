@@ -1,0 +1,58 @@
+{
+  "phase": "focused",
+  "kind": "SOURCE_ONLY",
+  "nativeAppControl": false,
+  "checks": [
+    {
+      "name": "vitest",
+      "command": "node",
+      "args": [
+        "--max-old-space-size=1024",
+        "<WORKTREE>\\node_modules\\vitest\\vitest.mjs",
+        "run",
+        "electron-p0/tests/local-events.test.ts",
+        "electron-p0/tests/local-tasks-store.test.ts",
+        "electron-p0/tests/settings-bootstrap.test.tsx",
+        "electron-p0/tests/final04-layout.test.ts",
+        "src/widgets/CalendarWidget.test.ts",
+        "electron-p0/tests/calendar-measured-layout.test.tsx",
+        "--no-file-parallelism",
+        "--maxWorkers=1",
+        "--reporter=json",
+        "--outputFile=<EVIDENCE>\\evidence\\focused-reviewed\\tests.json"
+      ],
+      "exitCode": 1,
+      "errorCode": null,
+      "signal": null
+    }
+  ],
+  "startedUtc": "2026-12-14T15:04:55.886Z",
+  "source": "43aa2470bcf2f5a4c1a0cf9213bd96a7cb8872f7",
+  "candidateDiffSha256": "982d847a278b58a9ec07d22cf6dd5c27befa13a8d6d553a6ab1878f6d632e911",
+  "untracked": [
+    {
+      "path": "electron-p0/tests/calendar-measured-layout.test.tsx",
+      "sha256": "ec08ab3893801b54ed7855f3a2b32d2ff0b803584bd12599ea3caf53f12700d8"
+    },
+    {
+      "path": "scripts/qa/b20-qa-fix-01-suites.json",
+      "sha256": "9d4d790e74ef71c59eeb95562c6898cd6792da829d431ed41c9ff5d3de564e74"
+    },
+    {
+      "path": "scripts/qa/b20-qa-fix-01.mjs",
+      "sha256": "d87ff5aac9c00385a8889e458c7331e4162bcd60b94eaec11a28c06e193988cf"
+    }
+  ],
+  "tests": {
+    "total": 67,
+    "passed": 66,
+    "failed": 1,
+    "pending": 0,
+    "todo": 0,
+    "files": 6,
+    "missing": []
+  },
+  "status": "FAIL",
+  "error": "Source assertions, collection or runtime process failed; see preserved logs",
+  "finishedUtc": "2026-12-14T15:05:15.485Z"
+}

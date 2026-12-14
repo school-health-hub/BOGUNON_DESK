@@ -1,0 +1,98 @@
+{
+  "phase": "baseline",
+  "kind": "SOURCE_ONLY",
+  "nativeAppControl": false,
+  "checks": [
+    {
+      "name": "vitest",
+      "command": "node",
+      "args": [
+        "--max-old-space-size=1024",
+        "<WORKTREE>\\node_modules\\vitest\\vitest.mjs",
+        "run",
+        "electron-p0/tests/compact-workspace.test.tsx",
+        "electron-p0/tests/desktop-palette-lifecycle.test.ts",
+        "electron-p0/tests/desktop-palette-preload.test.ts",
+        "electron-p0/tests/desktop-surface-mode.test.ts",
+        "electron-p0/tests/final03-task-composer.test.tsx",
+        "electron-p0/tests/final04-layout.test.ts",
+        "electron-p0/tests/local-calendar-ui.test.tsx",
+        "electron-p0/tests/local-events.test.ts",
+        "electron-p0/tests/local-tasks-selectors.test.ts",
+        "electron-p0/tests/local-tasks-store.test.ts",
+        "electron-p0/tests/local-tasks-ui.test.tsx",
+        "electron-p0/tests/modern-rose-layout.test.ts",
+        "electron-p0/tests/modern-rose-widgets.test.tsx",
+        "electron-p0/tests/native-workspace.test.tsx",
+        "electron-p0/tests/onboarding-store.test.ts",
+        "electron-p0/tests/onboarding.test.tsx",
+        "electron-p0/tests/palette-launcher-integration.test.tsx",
+        "electron-p0/tests/palette-ux-layout.test.ts",
+        "electron-p0/tests/qa-profile.test.ts",
+        "electron-p0/tests/settings-bootstrap.test.tsx",
+        "electron-p0/tests/settings-replacement.test.ts",
+        "electron-p0/tests/settings.test.ts",
+        "electron-p0/tests/sudari-assistant-launcher.test.ts",
+        "electron-p0/tests/sudari-assistant-placement.test.ts",
+        "electron-p0/tests/sudari-assistant-projection.test.ts",
+        "electron-p0/tests/sudari-assistant-ui.test.ts",
+        "electron-p0/tests/sudari-panel-placement.test.ts",
+        "electron-p0/tests/sudari.test.ts",
+        "electron-p0/tests/widget-selection-layout.test.tsx",
+        "electron-p0/tests/widget-state-notices.test.tsx",
+        "electron-p0/tests/work-items-exit.test.tsx",
+        "electron-p0/tests/work-items-ui.test.tsx",
+        "electron-p0/tests/workspace-dock-modal.test.tsx",
+        "src/components/dashboard/CustomizationEditor.test.tsx",
+        "src/components/dashboard/DesktopWidgetLayout.test.tsx",
+        "src/components/dashboard/WidgetFrame.test.tsx",
+        "src/components/dashboard/WidgetSettingsPanel.test.tsx",
+        "src/dashboard/deskGeometry.test.ts",
+        "src/dashboard/storage.test.ts",
+        "src/dashboard/widgetVisibilityPreservation.test.ts",
+        "src/dock/AppDock.test.tsx",
+        "src/dock/storage.test.ts",
+        "src/widgets/CalendarWidget.test.ts",
+        "src/widgets/TodaySummaryWidget.test.tsx",
+        "src/widgets/TodayTasksWidget.test.tsx",
+        "src/widgets/todayTaskNavigation.test.ts",
+        "electron-p0/tests/calendar-measured-layout.test.tsx",
+        "--no-file-parallelism",
+        "--maxWorkers=1",
+        "--reporter=json",
+        "--outputFile=<EVIDENCE>\\evidence\\baseline-reviewed-final\\tests.json"
+      ],
+      "exitCode": 0,
+      "errorCode": null,
+      "signal": null
+    }
+  ],
+  "startedUtc": "2026-12-14T15:07:12.643Z",
+  "source": "43aa2470bcf2f5a4c1a0cf9213bd96a7cb8872f7",
+  "candidateDiffSha256": "af21b136da1ca5c4c36cf7c495fcc1e6d70ac59ddc6f56e1f9001bdb4cab90ba",
+  "untracked": [
+    {
+      "path": "electron-p0/tests/calendar-measured-layout.test.tsx",
+      "sha256": "ec08ab3893801b54ed7855f3a2b32d2ff0b803584bd12599ea3caf53f12700d8"
+    },
+    {
+      "path": "scripts/qa/b20-qa-fix-01-suites.json",
+      "sha256": "9d4d790e74ef71c59eeb95562c6898cd6792da829d431ed41c9ff5d3de564e74"
+    },
+    {
+      "path": "scripts/qa/b20-qa-fix-01.mjs",
+      "sha256": "d87ff5aac9c00385a8889e458c7331e4162bcd60b94eaec11a28c06e193988cf"
+    }
+  ],
+  "tests": {
+    "total": 297,
+    "passed": 297,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "files": 47,
+    "missing": []
+  },
+  "status": "PASS",
+  "finishedUtc": "2026-12-14T15:08:31.512Z"
+}

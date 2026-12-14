@@ -1,0 +1,7 @@
+{
+  "elevatedAdministrator": false,
+  "developerModeChanges": 0,
+  "privilegeChanges": 0,
+  "fileSymlinkOnWindows": "Not claimed; requires unavailable privilege. POSIX retains actual file-symlink fixture",
+  "realFixtures": "NTFS hardlink+nlink>1; junction lstat.isSymbolicLink; primary backup root and ancestor refusals"
+}
