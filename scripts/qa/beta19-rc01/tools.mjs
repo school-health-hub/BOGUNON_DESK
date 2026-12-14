@@ -15,7 +15,10 @@ const results=[];
 let app;
 try{
  app=await _electron.launch({executablePath:process.env.FINAL02_INSTALL_EXE,env,chromiumSandbox:true,timeout:45000});
- const page=await app.firstWindow();
+ const page=await app.firstWindow({timeout:20000});
+ page.setDefaultTimeout(8000);
+ page.setDefaultNavigationTimeout(15000);
+ await expect(page.locator('.app-shell')).toBeVisible({timeout:20000});
  await page.screenshot({path:join(out,'workspace.png')});
  for(const [name,id] of [['공문작업실','official'],['보건소식지 제작소','newsletter'],['품의 도우미','purchase'],['교육영상 찾기','finder'],['물품관리','inventory'],['MY FINANCE','finance'],['생활기록부 도우미','record-helper']]){
   try{
@@ -29,10 +32,15 @@ try{
    if(!(await surface.innerText()).trim())throw Error('Empty workspace');
    await page.screenshot({path:join(out,'tool-'+id+'.png')});results.push({name,result:'PASS'});
   }catch(error){results.push({name,result:'NOT VERIFIED',reason:error.message.split('\n')[0].slice(0,240)});}
-  await page.reload();
+  await writeFile(join(out,'TOOLS.json'),JSON.stringify(results));
+  console.log(name+': '+results.at(-1).result);
+  await page.reload({waitUntil:'domcontentloaded',timeout:10000});
  }
 }finally{
- if(app)await app.close();
+ if(app){
+  const timer=setTimeout(()=>{const child=app.process();if(child.exitCode===null)child.kill();},15000);
+  try{await app.close();}finally{clearTimeout(timer);}
+ }
  await writeFile(join(out,'TOOLS.json'),JSON.stringify(results));
 }
 if(results.some(x=>x.result!=='PASS'))process.exitCode=1;

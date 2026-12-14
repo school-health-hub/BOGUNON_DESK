@@ -75,6 +75,7 @@ jobs:
             if($LASTEXITCODE){throw "Installed $v scenario incomplete"}
           }
       - name: Open installed workspaces via production Dock
+        timeout-minutes: 4
         if: "!cancelled() && env.FINAL02_INSTALL_EXE != ''"
         run: |
           if(((Get-Content $env:GITHUB_EVENT_PATH -Raw|ConvertFrom-Json).head_commit.message -match '\[first-run\]')){return}
