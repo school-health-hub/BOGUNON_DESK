@@ -1,0 +1,84 @@
+{
+  "task": "B20-AUTO-QA-02",
+  "branch": "qa/b20-auto-qa-02",
+  "releaseHead": "b3719b35f573a26d0e2987a72bf13f14cd107409",
+  "productSource": "43aa2470bcf2f5a4c1a0cf9213bd96a7cb8872f7",
+  "packageArtifact": 16717917152,
+  "packageRun": 49212658218,
+  "nsisSha256": "6d4261345f65171c3753d9871029f817edcfe53bfbe0c4b239d35f17ccf989a6",
+  "priorWindowsRun": 49212876020,
+  "frozenQaSource": "ae1d94d839a8b59e946b5b3a622ced813216be21",
+  "frozenQaHead": "19e1f2400fe7a4b208cd5f203c327e39f7096e8c",
+  "priorSourceResults": {
+    "passed": 297,
+    "focusedPassed": 65,
+    "reExecuted": false
+  },
+  "environment": {
+    "runner": "GitHub-hosted windows-2025",
+    "syntheticProfiles": true,
+    "applicationEgressBlocked": true,
+    "homeComputerUsed": false
+  },
+  "workflow": ".github/workflows/b20-auto-qa-02.yml",
+  "runner": "scripts/qa/b20-auto-qa-02/run.mjs",
+  "runs": [
+    {
+      "id": 49322164009,
+      "artifact": 16772676770,
+      "workflowConclusion": "failure",
+      "scope": "fresh-onboarding, starter, local IPC CRUD, calendar width, settings/restart, offline IPC, renderer errors, initial Sudari"
+    },
+    {
+      "id": 49322904143,
+      "artifact": 16772467204,
+      "workflowConclusion": "failure",
+      "scope": "task GUI and mobile off, editor and Sudari retry"
+    },
+    {
+      "id": 49323551352,
+      "artifact": 16772053179,
+      "workflowConclusion": "failure",
+      "scope": "owned Windows cursor and click-through Palette controls"
+    },
+    {
+      "id": 49324176898,
+      "artifact": 16774377882,
+      "workflowConclusion": "success",
+      "scope": "isolated native Sudari offline UI and normal exit",
+      "digest": "sha256:591157a363794fa66476198f6603aa6df292e633f5682e132945845655cc0fd7",
+      "expiresAtUtc": "2027-01-13T15:39:51Z"
+    }
+  ],
+  "evidenceArchivesEncrypted": true,
+  "distributionPackagesUploaded": false,
+  "runtimeModified": false,
+  "rebuiltOrRepackaged": false,
+  "hold": [
+    "public release",
+    "operational updates",
+    "operational auth/database/sync",
+    "real AI",
+    "WEB-PROD"
+  ],
+  "deliverables": [
+    "RESULTS.md",
+    "AUTO-QA-COVERAGE.md",
+    "INTEGRATION-HANDOFF.md",
+    "DELIVERY.json"
+  ],
+  "verdict": "PARTIAL",
+  "qaSource": "db6b087f35ad70109c48e5a847212aa0c80b4ff3",
+  "remaining": {
+    "FAIL": [
+      "widget library visibility in runner"
+    ],
+    "NOT RUN": [
+      "workspace start standalone GUI",
+      "widget mutation end to end",
+      "calendar editor GUI CRUD",
+      "physical displays and DPI",
+      "forced-crash recovery"
+    ]
+  }
+}
