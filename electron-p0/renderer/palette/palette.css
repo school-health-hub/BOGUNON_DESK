@@ -65,3 +65,7 @@ body.desktop-palette-root.electron-soft-rose .work-confirmation .rose-dialog{wid
 body.desktop-palette-root.electron-soft-rose .work-confirmation .rose-dialog-header{padding:14px 18px}
 body.desktop-palette-root.electron-soft-rose .work-confirmation h1{font-size:18px}
 body.desktop-palette-root.electron-soft-rose .rose-overlay.task-composer-surface{align-items:start;padding-top:clamp(12px,12vh,90px)}
+
+/* Edit controls must receive pointer input above the school launcher (35).
+   Keep them below the toolbox (39), widget library (40) and dialogs. */
+.desktop-palette.is-edit-mode .palette-edit-controls { z-index: 36; }
