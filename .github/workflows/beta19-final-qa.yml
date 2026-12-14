@@ -29,6 +29,7 @@ jobs:
       - name: Candidate-specific regressions
         if: ${{ !cancelled() && (steps.autoqa.outcome == 'success' || steps.autoqa.outcome == 'failure') }}
         run: |
+          export UPDATE_QA_TEMP="$(mktemp -d)"
           npx --no-install vitest run electron-p0/tests/{workspace-ux-01,primary-board-bounds,modern-rose-layout,sudari-assistant-launcher,sudari-assistant-placement,sudari-assistant-projection,google-calendar-oauth,google-calendar-ipc,google-calendar-mutations,work-items-sync,update-service,existing-instance}.test.ts electron-p0/tests/{sudari-assistant-ui,work-items-exit,local-calendar-ui,google-calendar-ui,record-helper-ui}.test.tsx --no-file-parallelism --maxWorkers=1
           npx --no-install vitest run electron-p0/tests/record-helper.test.ts --no-file-parallelism --maxWorkers=1 -t 'deidentification and outbound|approval omissions|excessive selection|pending picker|preload exposes'
       - name: Build production Main, Preloads and Renderers
@@ -51,20 +52,26 @@ jobs:
           git diff --exit-code fa48787c59628cdc9383c8002dbe614e435b3523 HEAD -- config electron-p0/builder.json electron-p0/package.json electron-p0/main/google-calendar electron-p0/main/ai-safety school-workspace
       - name: Exercise C01 against built runtime
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: DESK_QA_RUNTIME="$PWD/build/electron-p0-app" DESK_QA_SOURCE="$GITHUB_SHA" node --test scripts/qa/electron-host/c01.test.mjs
-      - name: Capture synthetic Electron assistant flows
+        run: |
+          mkdir -p artifacts/electron-host
+          DESK_QA_RUNTIME="$PWD/build/electron-p0-app" DESK_QA_SOURCE="$GITHUB_SHA" node --test scripts/qa/electron-host/c01.test.mjs
+      - name: Install locked sandboxed Electron
+        id: runtime
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
-          node node_modules/electron/install.js
-          node scripts/qa/sudari-ux-02/build.mjs
+          node node_modules/electron/install.js || { echo "::error::Locked Electron binary installation failed"; exit 1; }
           sudo chown root:root node_modules/electron/dist/chrome-sandbox
           sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+      - name: Capture synthetic Electron assistant flows
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          node scripts/qa/sudari-ux-02/build.mjs
           sudo unshare --net bash -euc '
             ip link set lo up
             exec sudo -u "$1" env PATH="$2" HOME="$3" CI=true SUDARI_QA_ELECTRON="$4" xvfb-run -a -s "-screen 0 1920x1080x24" npx --no-install playwright test --config scripts/qa/sudari-ux-02/playwright.config.mjs
           ' -- "$(id -un)" "$PATH" "$HOME" "$PWD/node_modules/electron/dist/electron"
       - name: Measure built Palette windows and grid
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         run: |
           sudo unshare --net bash -euc '
             ip link set lo up
@@ -76,6 +83,7 @@ jobs:
           name: beta19-final-qa
           path: |
             artifacts/beta19-final
+            artifacts/electron-host/C01-WIRING.json
             docs/qa/sudari-ux-02
           if-no-files-found: warn
           retention-days: 30

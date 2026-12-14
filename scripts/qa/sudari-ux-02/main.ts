@@ -1,3 +1,4 @@
+import {tmpdir} from 'node:os';
 import {createRequire} from 'node:module';
 import {SudariAssistantLauncher} from '../../../electron-p0/main/sudari-assistant';
 // Development-only entry. Actual product factories, Preloads and final payload builders.
@@ -19,7 +20,7 @@ import {MemoStore,createMemoHandlers} from '../../../electron-p0/main/memo-ipc';
 import {SudariSettings} from '../../../electron-p0/main/sudari-settings';
 import {koreaTime} from '../../../electron-p0/renderer/palette/sudari/rules';
 async function boot(){
- const base='/workspace/scratch/sudari-ux-02-qa',root=resolve(process.env.SUDARI_QA_ROOT??''),rel=relative(base,root);
+ const base=tmpdir(),root=resolve(process.env.SUDARI_QA_ROOT??''),rel=relative(base,root);
  if(process.env.SUDARI_QA_HOST!=='1'||app.isPackaged||!rel||rel.startsWith('..')||isAbsolute(rel)||app.commandLine.hasSwitch('no-sandbox'))throw Error('Isolated sandboxed Host required');
  for(const [key,dir]of [['appData','app-data'],['userData','user-data'],['sessionData','session'],['temp','temp']] as const){await mkdir(join(root,dir),{recursive:true});app.setPath(key,join(root,dir));}
  const counts={realAI:0,realOutbound:0,externalProcess:0,syntheticCatalog:0,syntheticProvider:0,mediumReview:0,taskWrites:0,writerOpened:0,blockedGuardProbes:0,parentPayloadLeaks:0,navigation:0};
