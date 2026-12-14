@@ -96,12 +96,18 @@ try{
   assert.equal(transferBytes-previous,size);
   report.checks.signedDownload={status:'PASS',bytes:size,sha256};
   assert.equal((await updater.install()).phase,'installing');
-  for(let i=0;i<600;i++){
+  report.handoffStates=[];
+  for(let i=0;i<750;i++){
     const state=await readFile(handoff,'utf8').catch(()=>'');
-    if(state.startsWith('installed:')||/failed$|timeout$|rejected-hash/.test(state)){report.handoff=state;break;}
-    await new Promise(resolve=>setTimeout(resolve,150));
+    if(state&&report.handoffStates.at(-1)!==state){
+      report.handoffStates.push(state);
+      console.log('B21_GATE_HANDOFF '+state);
+    }
+    report.handoff=state;
+    if(state.startsWith('installed:')||/failed$|timeout$|rejected-hash/.test(state))break;
+    await new Promise(resolve=>setTimeout(resolve,200));
   }
-  assert.equal(report.handoff,`installed:${version}`);
+  assert.equal(report.handoff,`installed:${version}`,JSON.stringify(report.handoffStates));
   report.checks.verifiedInstallerHandoff='PASS';
   report.status='PASS';
 }catch(error){

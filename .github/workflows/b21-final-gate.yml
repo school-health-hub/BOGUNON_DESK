@@ -107,7 +107,7 @@ jobs:
             if($f.Extension -eq '.json'){Copy-Item $f.FullName "$env:RC_PRIVATE/public"}
             if($f.Name -match '^(NATIVE|UPDATE-CONTRACT|UPDATE-HARNESS|UPDATE-HARNESS-RESTART|INSTALLED-[a-z0-9-]+)\.json$'){
               $record=Get-Content $f.FullName -Raw|ConvertFrom-Json
-              if($record.checks){$record=$record|Select-Object scenario,status,checks,rendererErrors}
+              if($record.scenario -and $record.checks){$record=$record|Select-Object scenario,status,checks,rendererErrors}
               $summary=$record|ConvertTo-Json -Depth 6 -Compress
               Write-Output "::notice title=$($f.Name)::$summary"
             }
