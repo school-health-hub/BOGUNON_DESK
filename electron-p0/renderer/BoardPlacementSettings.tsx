@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
-import { defaultBoardPlacement, legacyBoardPlacement, type BoardPlacement, type DesktopSurfaceBridge, type DesktopSurfaceDocument } from '../desktop-surface-protocol';
+import { defaultBoardPlacement, legacyBoardPlacement, type BoardPlacement, type DesktopSurfaceBridge, type DesktopSurfaceDocument, type WorkspaceWidthPreset } from '../desktop-surface-protocol';
+
+const widthOptions:readonly Readonly<{id:WorkspaceWidthPreset;label:string;detail:string}>[]=[
+  {id:'compact',label:'Compact',detail:'작업 가능 영역의 약 40%'},
+  {id:'standard',label:'Standard',detail:'작업 가능 영역의 약 55%'},
+  {id:'wide',label:'Wide',detail:'작업 가능 영역의 약 75%'},
+  {id:'full',label:'Full Workspace',detail:'보호 영역을 제외한 최대 폭'},
+];
 
 export function BoardPlacementSettings({ bridge }: { readonly bridge: DesktopSurfaceBridge }) {
   const [document, setDocument] = useState<DesktopSurfaceDocument>();
@@ -28,6 +35,16 @@ export function BoardPlacementSettings({ bridge }: { readonly bridge: DesktopSur
     }
   };
   return <section aria-label="화면 배치">
+    <h3>업무 공간 너비</h3>
+    <fieldset disabled={!document || busy}>
+      <legend>너비 프리셋</legend>
+      {widthOptions.map(option=><label key={option.id}><input type="radio" name="workspace-width" checked={document?.workspaceWidth===option.id} onChange={()=>{
+        setBusy(true);void bridge.setWorkspaceWidth(option.id).then(value=>{setDocument(value);setStatus(`${option.label} 너비를 적용했습니다.`);}).catch(()=>setStatus('업무 공간 너비를 적용하지 못했습니다.')).finally(()=>setBusy(false));
+      }}/><span><strong>{option.label}</strong> · {option.detail}</span></label>)}
+      {document?.workspaceWidth===undefined&&<p>기존 표시 너비를 유지하고 있습니다.</p>}
+      <p>바탕화면 아이콘 보호 영역 때문에 실제 적용 폭이 더 작아질 수 있습니다. 위젯 배치는 변경되지 않습니다.</p>
+      <button type="button" onClick={()=>{setBusy(true);void bridge.setWorkspaceWidth(null).then(value=>{setDocument(value);setStatus('너비만 기존 표시 방식으로 되돌렸습니다.');}).catch(()=>setStatus('너비를 초기화하지 못했습니다.')).finally(()=>setBusy(false));}}>너비만 초기화</button>
+    </fieldset>
     <h3>화면 배치</h3>
     <fieldset disabled={!document || busy}>
       <legend>사용 방식</legend>

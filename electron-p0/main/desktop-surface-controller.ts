@@ -2,7 +2,7 @@ import {app,BrowserWindow,ipcMain,screen,session,type IpcMainInvokeEvent} from '
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import type {P0Settings,IpcResult,MemoDocument} from '../protocol.js';
-import type {DesktopSurfaceDocument,DesktopSurfaceMode} from '../desktop-surface-protocol.js';
+import type {DesktopSurfaceDocument,DesktopSurfaceMode,WorkspaceWidthPreset} from '../desktop-surface-protocol.js';
 import type {PaletteRect,PaletteSurface,PaletteWidgetAction,PaletteToolId} from '../palette-protocol.js';
 import {assertSender,resourceAllowed} from './policy.js';
 import {desktopPaletteOptions,DesktopPaletteLifecycle,type PaletteFailureGate} from './desktop-palette.js';
@@ -58,7 +58,14 @@ export class DesktopSurfaceController{
     ports.workspace.on('hide',this.workspaceHidden);
     this.registerIpc();
   }
-  async start():Promise<void>{this.document=await this.ports.mode.read();if(!this.ports.onboardingComplete())return;if(this.document.mode==='palette')await this.activatePalette();else this.activateWindow();}
+  async start():Promise<void>{
+    this.document=await this.ports.mode.read();
+    if(!this.ports.onboardingComplete())return;
+    // Palette Only migration changes only the legacy mode flag. Profiles, layouts,
+    // ownership, dormant monitors, Dock selection and placement remain byte-for-byte.
+    if(this.document.mode==='window'){const next={...this.document,mode:'palette' as const};await this.ports.mode.write(next);this.document=next;}
+    await this.activatePalette();
+  }
   /** Restore the current surface without changing mode, layout, Home or a live tool. */
   async restorePaletteVisibility():Promise<void>{
     if(this.ports.quitting()||!this.ports.onboardingComplete()||!this.isPaletteMode())return;
@@ -79,6 +86,13 @@ export class DesktopSurfaceController{
     await this.ports.mode.write(next);
     this.document = next;
     if (this.isPaletteMode()) await this.reconcile();
+    return this.read();
+  }
+  async setWorkspaceWidth(workspaceWidth:WorkspaceWidthPreset|null):Promise<DesktopSurfaceDocument>{
+    if(this.editCheckpoints.size>0)throw new Error('Finish editing widgets before changing workspace width');
+    const next=workspaceWidth===null?(({workspaceWidth:_removed,...rest})=>rest)(this.document):{...this.document,workspaceWidth};
+    await this.ports.mode.write(next);this.document=next;
+    if(this.isPaletteMode())await this.reconcile();
     return this.read();
   }
   async setMode(mode:DesktopSurfaceMode):Promise<DesktopSurfaceDocument>{
@@ -117,7 +131,7 @@ export class DesktopSurfaceController{
       const missingBoardTarget = placement?.preset === 'dedicated' && placement.target !== null && !selected;
       const shared = displays.length === 1
         || (display.id === primaryId && (placement?.preset === 'shared' || missingBoardTarget));
-      const bounds = shared ? desktopBoardBounds(display.workArea, 1, placement?.iconSpace) : display.workArea;
+      const bounds=desktopBoardBounds(display.workArea,shared,placement?.iconSpace,this.document.workspaceWidth);
       const existing=this.entries.get(display.id);
       if (existing?.profileKey === connected.profileKey) {
         existing.dockVisible=connected.dockVisible;existing.window.setBounds(bounds);existing.regions=[];existing.lifecycle.setInteractive(false);await existing.lifecycle.show();existing.window.webContents.send('p0:palette:surface-changed');return;

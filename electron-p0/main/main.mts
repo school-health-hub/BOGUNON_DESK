@@ -111,7 +111,7 @@ import {EducationVideoLibraryStore,createEducationVideoHandlers} from './educati
 import {InventoryStore,InventoryConflict} from './inventory-store.js';
 import { createSampleHandler, SAMPLE_SUMMARY_CHANNEL } from './sample-ipc.js';
 import { assertSender, resourceAllowed } from './policy.js';
-import {DesktopSurfaceModeStore,parseBoardPlacement} from './desktop-surface-mode.js';
+import {DesktopSurfaceModeStore,parseBoardPlacement,parseWorkspaceWidth} from './desktop-surface-mode.js';
 import {OnboardingStore} from './onboarding.js';
 import {DesktopSurfaceController} from './desktop-surface-controller.js';
 import {readUpdateFeed,UpdateService} from './update-service.js';
@@ -554,6 +554,7 @@ else {
   });
   ipcMain.handle('p0:desktop-surface:read',(event,...args:unknown[])=>{assertSender(event,window.webContents,url);if(args.length)throw Error('Invalid Desktop Surface request');return desktopSurface.read();});
   ipcMain.handle('p0:desktop-surface:place-board',(event,placement:unknown)=>{assertSender(event,window.webContents,url);return desktopSurface.placeBoard(parseBoardPlacement(placement));});
+  ipcMain.handle('p0:desktop-surface:set-width',(event,preset:unknown,...args:unknown[])=>{assertSender(event,window.webContents,url);if(args.length)throw Error('Invalid workspace width request');return desktopSurface.setWorkspaceWidth(preset===null?null:parseWorkspaceWidth(preset));});
   ipcMain.handle('p0:onboarding:complete',async(event,mode:unknown,...args:unknown[])=>{
     assertSender(event,window.webContents,url);
     if(args.length||mode!=='palette'||onboardingComplete)throw Error('Invalid onboarding choice');
@@ -564,7 +565,7 @@ else {
     if(desktop.maximized)window.maximize();
     onboardingComplete=true;
   });
-  ipcMain.handle('p0:desktop-surface:write',async(event,mode:unknown,...args:unknown[])=>{assertSender(event,window.webContents,url);if(args.length||mode!=='window'&&mode!=='palette')throw Error('Invalid Desktop Surface mode');return desktopSurface.setMode(mode);});
+  ipcMain.handle('p0:desktop-surface:write',async(event,mode:unknown,...args:unknown[])=>{assertSender(event,window.webContents,url);if(args.length||mode!=='palette')throw Error('Palette Only mode is required');return desktopSurface.setMode('palette');});
   for(const [action,handler] of Object.entries(createPurchaseSettingsHandlers(window.webContents,url,purchaseSettingsStore)))ipcMain.handle(`p2:purchase:settings:${action}`,handler);
   const officialService=new OfficialDocumentService(app.isPackaged?join(process.resourcesPath,'official-document-cli',process.platform==='win32'?'official-document-cli.exe':'official-document-cli'):join(app.getAppPath(),'../../tools/official-document-cli/target/debug',process.platform==='win32'?'official-document-cli.exe':'official-document-cli'),join(userData,'work-data','official-import-tmp'));
   const officialFiles=createOfficialDocumentHandlers(window.webContents,url,{service:officialService,
@@ -761,7 +762,7 @@ else {
   for(const action of PROJECT_ACTIONS)ipcMain.handle(`p2:newsletter:projects:${action}`,createProjectHandler(action,window.webContents,url,projects,async _info=>(await showRoseConfirmation(window,{title:'미리 본 원고와 디자인으로 복구할까요?',message:'현재 편집 내용은 선택한 저장 이력으로 바뀝니다. 다른 저장 이력은 남습니다. 이전 출력 승인은 복구되지 않으므로 출력 전 내용을 다시 확인해 주세요.',action:'복구하기',danger:true})),projectId=>newsletterAiAuthority.grant(newsletterAiOwnerId,`newsletter-${newsletterAiOwnerId}`,projectId)));
   // A prevented close only hides this live window. Terminal service cleanup
   // observes 'closed' (or quit/security disposal), never a tray-hide request.
-  const show=()=>{if(quitting||window.isDestroyed())return;if(desktopSurface.isSettingsPresented()){window.webContents.send('p0:settings:close-requested',true);return;}if(desktopSurface.isToolPresented()){window.webContents.send('p0:tool:close-requested');return;}if(window.isMinimized())window.restore();window.show();window.focus();};
+  const show=()=>{if(quitting||window.isDestroyed())return;if(!onboardingComplete){if(window.isMinimized())window.restore();window.show();window.focus();return;}if(desktopSurface.isSettingsPresented()){window.webContents.send('p0:settings:close-requested',true);return;}if(desktopSurface.isToolPresented()){window.webContents.send('p0:tool:close-requested');return;}void desktopSurface.restorePaletteVisibility().catch(()=>{});};
   const persist=async()=>{
     try{await desktopStore.write(desktop);return true;}
     catch{desktop.closeBehavior='quit';refreshMenu();return false;}
@@ -813,14 +814,10 @@ else {
   window.on('leave-full-screen',notifySudari);
   const refreshMenu=()=>{
     const items:Electron.MenuItemConstructorOptions[]=[
-      {label:'업무 창 열기',click:show},
-      {label:'바탕화면 다시 표시',click:()=>{void desktopSurface.setMode('palette').catch(show);}},
-      {label:'일반 창으로 복구',click:()=>{void desktopSurface.setMode('window').then(show).catch(show);}},
+      {label:'바탕화면 다시 표시',click:show},
       {type:'separator'},
       {label:'업데이트 확인',click:checkForUpdates},
       ...(updates.status().phase==='available'||updates.status().phase==='ready'?[{label:'새 버전 보기',click:()=>openUpdate()} satisfies Electron.MenuItemConstructorOptions]:[]),
-      {label:'최소화',click:()=>window.minimize()},
-      {label:'닫을 때 트레이로 숨기기',type:'checkbox',checked:desktop.closeBehavior==='tray',enabled:tray!==null,click:async item=>{desktop.closeBehavior=item.checked?'tray':'quit';await persist();refreshMenu();}},
       {type:'separator'},{label:'완전 종료',click:requestQuit}
     ];
     tray?.setContextMenu(Menu.buildFromTemplate(items));
@@ -850,7 +847,14 @@ else {
   }
   app.on('window-all-closed',quit);
   await window.loadURL(url);
-  await desktopSurface.start().catch(()=>{if(!window.isDestroyed()){window.show();window.focus();}});
+  let paletteStarted=false;
+  while(!paletteStarted&&!quitting){
+    try{await desktopSurface.start();paletteStarted=true;}
+    catch{
+      const choice=await dialog.showMessageBox(window,{type:'error',title:'Desktop Palette 시작 오류',message:'Desktop Palette를 열지 못했습니다.',detail:'기존 설정과 업무 자료는 그대로 유지됩니다. 다시 시도하거나 BOGUNON DESK를 정상 종료할 수 있습니다.',buttons:['다시 시도','종료'],defaultId:0,cancelId:1,noLink:true});
+      if(choice.response===1){requestQuit();break;}
+    }
+  }
   if(!onboardingComplete&&!window.isDestroyed()){
     const area=screen.getPrimaryDisplay().workArea;
     const width=Math.min(720,area.width),height=Math.min(650,area.height);
