@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { DesktopPanelProvider } from "../components/desktop/DesktopPanelContext";
 import { isSameLocalDate } from "../dashboard/dateSource";
 import type { WorkspaceCalendarEvent, WorkspaceDataState } from "../workspace-data/types";
-import { calendarPreviewDensity, CalendarWidget, getCalendarDateKey, getCalendarEventPreview, getCalendarMonthCells, selectCalendarDate } from "./CalendarWidget";
+import { calendarPreviewDensity, visibleCalendarRows, CalendarWidget, getCalendarDateKey, getCalendarEventPreview, getCalendarMonthCells, selectCalendarDate } from "./CalendarWidget";
 
 const hooks = vi.hoisted(() => ({
   now: new Date(2026, 8, 22, 9, 0),
@@ -131,9 +131,24 @@ describe("calendar date Quick Add", () => {
 });
 
 describe('calendar cell line budget',()=>{
- it.each([[36,0],[49,0],[50,1],[63,1],[64,2],[77,2],[78,3]])('reserves date and overflow rows at %i px',(height,density)=>{
-  expect(calendarPreviewDensity(500,height)).toBe(density);
-  expect(18+4+(density+1)*14).toBeLessThanOrEqual(height);
+ it.each([[36,0],[49,0],[50,1],[63,1],[64,2],[77,2],[78,3]])('keeps the legacy date and overflow budget at %i px',(height,count)=>{
+  const events=Array.from({length:4},(_,i)=>calendarEvent(String(i)));
+  // Density is a cap; the measured event area is the final authority after visual polish.
+  const rows=visibleCalendarRows(events,calendarPreviewDensity(500,height),Math.max(0,height-36),false);
+  expect(rows).toHaveLength(count);
+  expect(18+4+(rows.length+1)*14).toBeLessThanOrEqual(height);
  });
- it('uses the accessible overflow entry in narrow cells',()=>expect(calendarPreviewDensity(319,100)).toBe(0));
+ it('uses actual narrow-cell space rather than the obsolete 320px grid cutoff',()=>{
+  const events=[calendarEvent('1'),calendarEvent('2'),calendarEvent('3')],density=calendarPreviewDensity(319,49);
+  const empty=visibleCalendarRows(events,density,13,true),single=visibleCalendarRows(events,density,14,true);
+  expect(empty).toEqual([]);expect(events.length-empty.length).toBe(3);
+  expect(single).toEqual([events[0]]);expect(events.length-single.length).toBe(2);
+ });
+ it.each([[13,0],[14,1],[23,1],[24,1],[47,1],[48,2]])('fits modern task titles in %i measured event pixels',(space,count)=>{
+  const events=[{...calendarEvent('1'),taskId:'one'},{...calendarEvent('2'),taskId:'two'}];
+  const rows=visibleCalendarRows(events,3,space,true);
+  expect(rows).toHaveLength(count);
+  expect(rows.length*(space>=24?24:14)).toBeLessThanOrEqual(space);
+  expect(rows.map(row=>row.title)).toEqual(events.slice(0,count).map(row=>row.title));
+ });
 });

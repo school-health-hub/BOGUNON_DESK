@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest'
-import {mkdtemp,readFile,writeFile,readdir,symlink} from 'node:fs/promises'
+import {mkdtemp,readFile,writeFile,readdir,symlink,link,lstat,mkdir} from 'node:fs/promises'
 import {tmpdir} from 'node:os';import {join} from 'node:path';import {randomUUID} from 'node:crypto'
 import {LocalTaskStore,TaskConflict,createLocalTaskHandlers} from '../main/local-tasks'
 import {emptyLocalTasks,validateLocalTasks,type LocalTask} from '../local-tasks'
@@ -32,6 +32,22 @@ it('rejects invalid/duplicate IDs, impossible dates, unknown fields, extra IPC a
  expect(await handlers.load(e,'path')).toMatchObject({ok:false,error:{code:'INVALID_INPUT'}});expect(await handlers.save(e,doc,0,'extra')).toMatchObject({ok:false,error:{code:'INVALID_INPUT'}});expect(await handlers.save(e,{...doc,path:'bad'},0)).toMatchObject({ok:false,error:{code:'INVALID_INPUT'}})
  expect(await handlers.save(e,doc,0)).toMatchObject({ok:true,data:{document:{revision:1}}});expect(await handlers.save(e,doc,0)).toMatchObject({ok:false,error:{code:'CONFLICT'}})
 })
-it('does not read or overwrite a symlinked task file',async()=>{
- const dir=await root(),other=join(await root(),'original.json');await writeFile(other,JSON.stringify(emptyLocalTasks()));await symlink(other,join(dir,'tasks.json'));const store=new LocalTaskStore(dir);await expect(store.load()).rejects.toThrow();await expect(store.save({...emptyLocalTasks(),tasks:[task()]},0)).rejects.toThrow();expect(await readFile(other,'utf8')).toBe(JSON.stringify(emptyLocalTasks()))
+it('does not read or overwrite a linked task file with an unprivileged platform fixture',async()=>{
+ const dir=await root(),other=join(await root(),'original.json');await writeFile(other,JSON.stringify(emptyLocalTasks()));
+ // Windows hardlinks exercise the existing nlink guard without SeCreateSymbolicLinkPrivilege.
+ // POSIX retains the actual file-symlink coverage; Windows reparse points are tested below.
+ await (process.platform==='win32'?link(other,join(dir,'tasks.json')):symlink(other,join(dir,'tasks.json')));
+ const info=await lstat(join(dir,'tasks.json'));expect(process.platform==='win32'?info.nlink>1:info.isSymbolicLink()).toBe(true);
+ const store=new LocalTaskStore(dir);await expect(store.load()).rejects.toThrow();await expect(store.save({...emptyLocalTasks(),tasks:[task()]},0)).rejects.toThrow();expect(await readFile(other,'utf8')).toBe(JSON.stringify(emptyLocalTasks()))
+})
+it('rejects real directory reparse points and linked ancestors without changing their target',async()=>{
+ const outside=await root();await mkdir(join(outside,'child'));const original=JSON.stringify(emptyLocalTasks());await writeFile(join(outside,'tasks.json'),original);await writeFile(join(outside,'child','tasks.json'),original);
+ const alias=join(await root(),'linked');await symlink(outside,alias,process.platform==='win32'?'junction':'dir');expect((await lstat(alias)).isSymbolicLink()).toBe(true);
+ for(const path of [alias,join(alias,'child')]){const store=new LocalTaskStore(path);await expect(store.load()).rejects.toThrow('Unsafe local task directory');await expect(store.save({...emptyLocalTasks(),tasks:[task()]},0)).rejects.toThrow('Unsafe local task directory')}
+ expect(await readFile(join(outside,'tasks.json'),'utf8')).toBe(original);expect(await readFile(join(outside,'child','tasks.json'),'utf8')).toBe(original)
+})
+it('rejects a real linked backup before reading or saving the primary',async()=>{
+ const dir=await root(),other=join(await root(),'original.json'),original=JSON.stringify(emptyLocalTasks());await writeFile(other,original);
+ await (process.platform==='win32'?link(other,join(dir,'tasks.backup.json')):symlink(other,join(dir,'tasks.backup.json')));
+ const store=new LocalTaskStore(dir);await expect(store.load()).rejects.toThrow('Unsafe local task file');await expect(store.save({...emptyLocalTasks(),tasks:[task()]},0)).rejects.toThrow('Unsafe local task file');expect(await readFile(other,'utf8')).toBe(original);expect(await readdir(dir)).toEqual(['tasks.backup.json'])
 })
