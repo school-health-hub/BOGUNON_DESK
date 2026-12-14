@@ -2,7 +2,7 @@ name: B21 updater handoff diagnostics and contracts
 on:
   push:
     branches: [fix/b21-update-fix-01]
-    paths: [.github/workflows/b21-final-gate.yml, 'scripts/qa/b21-gate-update-harness*', scripts/qa/beta21-public-rc/compat.ps1, electron-p0/main/update-installer.ts, electron-p0/tests/update-installer.test.ts]
+    paths: [.github/workflows/b21-update-fix.yml, 'scripts/qa/b21-gate-update-harness*', scripts/qa/beta21-public-rc/compat.ps1, electron-p0/main/update-installer.ts, electron-p0/tests/update-installer.test.ts]
 permissions:
   contents: read
   actions: read
