@@ -308,6 +308,75 @@ async function task(desk,pal){
   }
   await quit(pal);
 }
+async function gateMenu(desk,pal){
+  await width(desk,'compact');
+  await edit(pal);
+  await keys(add(pal));
+  await keys(library(pal).locator('article').filter({hasText:'빠른 메모'}).getByRole('button',{name:/^(추가|다시 표시)$/}));
+  await keys(closeLibrary(pal));
+  const memo=widget(pal,'quick-memo'), handle=button(memo,'빠른 메모 이동');
+  const menu=pal.locator('.palette-widget-menu');
+  const observe=()=>memo.evaluate(card=>{
+    const measure=node=>node.getBoundingClientRect().toJSON();
+    const handle=card.querySelector('.widget-frame__drag');
+    const point=measure(handle);
+    const target=document.elementFromPoint(point.x+point.width/2,point.y+point.height/2);
+    const menu=document.querySelector('.palette-widget-menu');
+    return {card:measure(card),handleExposed:handle.contains(target),target:target?.closest('aside,button')?.className,
+      menu:menu?measure(menu):null,display:{width:screen.width,height:screen.height,availWidth:screen.availWidth,
+        availHeight:screen.availHeight,dpr:devicePixelRatio,viewportWidth:innerWidth,viewportHeight:innerHeight}};
+  });
+  await pal.evaluate(async()=>{
+    const api=window.electronPalette;
+    const layout=(await api.readSurface()).layout;
+    for(const item of layout.widgets){
+      if(item.type==='quick-memo')Object.assign(item,{x:3,y:7,w:6,h:4,visible:true});
+      else if(item.type!=='school-systems')item.visible=false;
+    }
+    await api.writeLayout(layout);
+  });
+  await expect(widget(pal,'clock')).toHaveCount(0);
+  await clickPalette(pal,handle);
+  await expect(menu).toBeVisible();
+  const initial=await observe();
+  await shot(pal,'before-arrange');
+  await check('user-arrange-retains-selection',nativeLayer,async()=>{
+    await clickPalette(pal,button(pal,'배치 정리'));
+    await expect.poll(async()=>part(await paletteLayout(pal),'quick-memo').y).toBe(0);
+    await expect(menu).toBeVisible();
+    await expect.poll(async()=>(await observe()).card.y).toBeLessThan(initial.card.y);
+    await wait(700);
+    const settled=await observe();
+    await shot(pal,'after-arrange-selected');
+    await finish(pal);
+    await edit(pal);
+    await clickPalette(pal,handle);
+    await expect(menu).toBeVisible();
+    const reselected=await observe();
+    await shot(pal,'after-arrange-reselected');
+    result.observed.arrange={initial,settled,reselected};
+    expect(settled.card).toEqual(reselected.card);
+    expect(settled.handleExposed,JSON.stringify(settled)).toBe(true);
+    expect([settled.menu.x,settled.menu.y],JSON.stringify({settled,reselected})).toEqual([reselected.menu.x,reselected.menu.y]);
+  });
+  await check('preset-ipc-retains-selection','Supported settings IPC and actual Windows window geometry',async()=>{
+    if(!await menu.isVisible())await clickPalette(pal,handle);
+    const presets={};
+    for(const preset of ['wide','full','compact']){
+      const previous=(await observe()).display.viewportWidth;
+      await width(desk,preset);
+      if(preset!=='full')await expect.poll(async()=>(await observe()).display.viewportWidth).not.toBe(previous);
+      await expect(menu).toBeVisible();
+      await wait(450);
+      presets[preset]=await observe();
+      await shot(pal,'selected-'+preset);
+    }
+    result.observed.presets=presets;
+    for(const sample of Object.values(presets))expect(sample.handleExposed,JSON.stringify(sample)).toBe(true);
+  });
+  await finish(pal);
+  await quit(pal);
+}
 async function deepEdge(desk,pal){
   await width(desk,'compact');
   await trace(pal);
@@ -523,7 +592,7 @@ async function workspace(desk,pal){
 try{
   const {desk,pal}=await boot();
   result.checks['profile-and-onboarding']={status:'PASS',layer:'Installed Renderer and packaged IPC'};
-  const operation={'widget-layer':layers,'widget-geometry':widgetGeometry,calendar,workspace,'offline-ui':offline,task,'edge-menu':edgeMenu,'deep-edge':deepEdge}[scenario];
+  const operation={'widget-layer':layers,'widget-geometry':widgetGeometry,calendar,workspace,'offline-ui':offline,task,'edge-menu':edgeMenu,'deep-edge':deepEdge,'gate-menu':gateMenu}[scenario];
   const passed=await check(scenario,'Windows installed GUI and packaged state',()=>operation(desk,pal));
   if(!passed&&!pal.isClosed())await shot(pal,'failure-palette').catch(()=>{});
 } catch(error){
