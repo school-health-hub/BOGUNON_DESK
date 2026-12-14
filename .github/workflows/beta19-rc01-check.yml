@@ -80,7 +80,7 @@ jobs:
         run: |
           if(((Get-Content $env:GITHUB_EVENT_PATH -Raw|ConvertFrom-Json).head_commit.message -match '\[first-run\]')){return}
           node scripts/qa/beta19-rc01/tools.mjs
-      - name: Inspect first-run desktop and opt-in Windows Sudari
+      - name: Inspect persisted opt-in and compact Windows panel
         if: "!cancelled() && env.FINAL02_INSTALL_EXE != '' && contains(github.event.head_commit.message, '[first-run]')"
         run: node scripts/qa/beta19-rc01/onboarding.mjs
       - name: Seal only synthetic QA outputs

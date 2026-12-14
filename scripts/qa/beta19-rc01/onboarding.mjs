@@ -42,7 +42,8 @@ try {
   await palette.screenshot({path:join(out,'desktop-palette.png'),timeout:8000});
   await palette.getByRole('button',{name:'수다리 설정',exact:true}).click({timeout:8000});
   const enable=palette.getByRole('checkbox',{name:'수다리 사용'});
-  await enable.check({timeout:8000});
+  await enable.click({timeout:8000});
+  await expect.poll(async()=>await palette.evaluate(async()=>(await window.electronSudari.read()).enabled),{timeout:10000}).toBe(true);
   const close=palette.getByRole('button',{name:'수다리 환경설정 닫기'});
   if(await close.isVisible())await close.click({timeout:8000});
   await palette.getByRole('button',{name:'수다리 메뉴'}).click({timeout:10000});
