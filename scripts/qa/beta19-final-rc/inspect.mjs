@@ -38,10 +38,10 @@ async function run(index){
  const processInfo=await session.send('SystemInfo.getProcessInfo');
  const pid=processInfo.processInfo.find(process=>process.type==='browser')?.id;
  if(!pid)throw Error('Native browser PID unavailable');
- const native=()=>{
-  const ps=spawnSync('powershell.exe',['-NoProfile','-File',resolve('scripts/qa/beta19-final-rc/window-state.ps1'),'-ProcessId',String(pid)],{encoding:'utf8',timeout:10000});
+ const native=(closeTitle)=>{
+  const ps=spawnSync('powershell.exe',['-NoProfile','-File',resolve('scripts/qa/beta19-final-rc/window-state.ps1'),'-ProcessId',String(pid),...(closeTitle?['-CloseTitle',closeTitle]:[])],{encoding:'utf8',timeout:10000});
   if(ps.status!==0)throw Error('Native window enumeration failed');
-  return JSON.parse(ps.stdout);
+  return closeTitle?undefined:JSON.parse(ps.stdout);
  };
  const hidden=()=>native().some(window=>window.Title==='BOGUNON DESK'&&!window.Visible);
  const pages=()=>browser.contexts().flatMap(c=>c.pages());
@@ -73,7 +73,6 @@ async function run(index){
  await waitFor(hidden);
  result.passes.push('Palette-only migration and Dashboard suppression');
  if(!['fresh','failure'].includes(kind)&&index===1){
-  const cdp=await palette.context().newCDPSession(palette);
   const area=await palette.evaluate(()=>screen.availWidth);
   for(const [preset,ratio] of [['compact',.4],['standard',.55],['wide',.75],['full',.75]]){
    const updated=await desk.evaluate(value=>window.electronP0.desktopSurface.setWorkspaceWidth(value),preset);
@@ -81,8 +80,8 @@ async function run(index){
    const width=Math.round(area*ratio);
    await expect.poll(()=>palette.evaluate(()=>innerWidth)).toBe(width);
    await expect.poll(()=>grid.evaluate(el=>parseFloat(el.style.getPropertyValue('--mrc-grid-width')))).toBe(width-32);
-   const native=await cdp.send('Browser.getWindowForTarget').catch(()=>null);
-   result.widths.push({preset,workArea:area,window:native?.bounds?.width??null,viewport:width,grid:width-32});
+   const bounds=await waitFor(()=>native().find(window=>window.Visible&&window.Title.startsWith('BOGUNON DESK Desktop Palette')&&window.Width===width));
+   result.widths.push({preset,workArea:area,window:bounds.Width,viewport:width,grid:width-32});
    await palette.screenshot({path:join(evidence,'width-'+preset+'.png')});
   }
   const updated=await desk.evaluate(()=>window.electronP0.desktopSurface.setWorkspaceWidth('wide'));
@@ -100,12 +99,15 @@ async function run(index){
   await palette.evaluate(()=>window.electronPalette.openSettings());
   await expect(desk.getByText('업무 공간 너비',{exact:true})).toBeVisible();
   await desk.screenshot({path:join(evidence,'native-settings.png')});
-  await palette.evaluate(()=>window.electronPalette.openWorkspace());
+  result.phase='native settings close';
+  native('BOGUNON DESK · 설정');
   await waitFor(hidden);
+  result.phase='internal official document tool';
   await palette.evaluate(()=>window.electronPalette.openTool('official-document'));
   await expect(desk.getByRole('heading',{name:'공문작업실',exact:true})).toBeVisible();
   await desk.screenshot({path:join(evidence,'native-official.png')});
-  await palette.evaluate(()=>window.electronPalette.openWorkspace());
+  result.phase='native official document close';
+  native('BOGUNON DESK · 업무 도구');
   await waitFor(hidden);
   result.passes.push('settings and official document tool in internal host');
   result.phase='assistant offline';

@@ -1,28 +1,42 @@
 ﻿param([int]$ProcessId,[ValidateSet('다시 시도','종료')][string]$Choice)
 $ErrorActionPreference='Stop'
-Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-Add-Type -AssemblyName System.Drawing
-$ae=[System.Windows.Automation.AutomationElement]
-$scope=[System.Windows.Automation.TreeScope]
-$condition=[System.Windows.Automation.PropertyCondition]::new($ae::ProcessIdProperty,$ProcessId)
-$until=(Get-Date).AddSeconds(15)
-do {
-  $windows=$ae::RootElement.FindAll($scope::Children,$condition)
-  $dialog=$windows | Where-Object {$_.Current.Name -eq 'Desktop Palette 시작 오류'} | Select-Object -First 1
-  if($dialog){break}
-  Start-Sleep -Milliseconds 250
-} while((Get-Date) -lt $until)
-if(!$dialog){throw 'Owned Palette recovery dialog not found'}
-$rect=$dialog.Current.BoundingRectangle
-if(!$rect.IsEmpty){
-  $bmp=[Drawing.Bitmap]::new([int]$rect.Width,[int]$rect.Height)
-  $graphics=[Drawing.Graphics]::FromImage($bmp)
-  try{
-    $graphics.CopyFromScreen([int]$rect.X,[int]$rect.Y,0,0,$bmp.Size)
-    $label=if($Choice -eq '종료'){'exit'}else{'retry'}
-    $bmp.Save((Join-Path $env:RC_EVIDENCE "palette-failure-$label.png"),[Drawing.Imaging.ImageFormat]::Png)
-  } finally {$graphics.Dispose();$bmp.Dispose()}
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class B19Dialog {
+    delegate bool Callback(IntPtr hwnd,IntPtr param);
+    [DllImport("user32.dll")] static extern bool EnumWindows(Callback cb,IntPtr param);
+    [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr parent,Callback cb,IntPtr param);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd,StringBuilder text,int size);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint owner);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern bool PostMessage(IntPtr hwnd,uint msg,IntPtr w,IntPtr l);
+    static string Title(IntPtr hwnd) {
+        var text=new StringBuilder(512);
+        GetWindowText(hwnd,text,text.Capacity);
+        return text.ToString().Replace("&","");
+    }
+    public static bool TryClick(int process,string title,string choice) {
+        bool sent=false;
+        EnumWindows((window, context) => {
+            uint owner;
+            GetWindowThreadProcessId(window,out owner);
+            if(owner!=process||!IsWindowVisible(window)||Title(window)!=title)return true;
+            EnumChildWindows(window,(child,ignored) => {
+                if(!IsWindowVisible(child)||Title(child)!=choice)return true;
+                sent=PostMessage(child,0x00F5,IntPtr.Zero,IntPtr.Zero);
+                return false;
+            },IntPtr.Zero);
+            return false;
+        },IntPtr.Zero);
+        return sent;
+    }
 }
-$button=$dialog.FindFirst($scope::Descendants,[System.Windows.Automation.PropertyCondition]::new($ae::NameProperty,$Choice))
-if(!$button){throw 'Requested owned dialog action not found'}
-$button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+'@
+$until=(Get-Date).AddSeconds(18)
+do {
+  if([B19Dialog]::TryClick($ProcessId,'Desktop Palette 시작 오류',$Choice)){return}
+  Start-Sleep -Milliseconds 200
+} while((Get-Date) -lt $until)
+throw 'Owned dialog or exact button was unavailable'
