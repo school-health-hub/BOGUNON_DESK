@@ -57,7 +57,7 @@ const cardSettingsWidgetTypes=new Set<WidgetType>(['quick-memo','upcoming-schedu
 
 export function PaletteApp(){
  const {notice:exitNotice,dismiss:dismissExitNotice}=useRendererExitGuard(window.electronWorkExit);
- const interactive=useRef(false),settingsTrigger=useRef<HTMLButtonElement|null>(null),menuRef=useRef<HTMLElement|null>(null);
+ const interactive=useRef(false),settingsTrigger=useRef<HTMLButtonElement|null>(null),menuRef=useRef<HTMLElement|null>(null),controlsRef=useRef<HTMLDivElement|null>(null);
  const [layout,setLayout]=useState<DashboardLayout|null>(null),[dock,setDock]=useState<DockLayout|null>(null),[surface,setSurface]=useState<PaletteSurface|null>(null),[error,setError]=useState(false),[editing,setEditing]=useState(false),[settingsActive,setSettingsActive]=useState(false),[saving,setSaving]=useState(false),[libraryOpen,setLibraryOpen]=useState(false),[toolboxOpen,setToolboxOpen]=useState(false),[selected,setSelected]=useState<string|null>(null),[settingsWidgetId,setSettingsWidgetId]=useState<string|null>(null);
  useUpdateWorkGuard('바탕화면 편집',editing||settingsActive||saving);
  const [sudariControls,setSudariControls]=useState<HTMLDivElement|null>(null);
@@ -79,13 +79,61 @@ export function PaletteApp(){
  const [primaryWorkFolderName,setPrimaryWorkFolderName]=useState<string>();
  const [linkNotice,setLinkNotice]=useState<string|null>(null);
  const [memoOpen,setMemoOpen]=useState(false);
+ const [editTop,setEditTop]=useState(0);
  const [menuPosition,setMenuPosition]=useState<Readonly<{left:number;top:number}>|null>(null);
  const load=useCallback(async()=>{const [settings,readSurface,online]=await Promise.all([window.electronPalette.readSettings(),window.electronPalette.readSurface(),window.electronPalette.readOnlineHealthRoom()]);const fallback=settings?parseDashboardLayoutValue(settings.dashboard):createDefaultDashboardLayout(),stored=parseDashboardLayoutValue(readSurface.layout),nextDock=settings?parseDockLayoutValue(settings.dock):createDefaultDockLayout();if(!fallback||!nextDock)throw new Error('Desktop Palette settings unavailable');const nextSurface=readSurface.dockVisible&&readSurface.ownedWidgetIds.length===0&&!stored?await window.electronPalette.writeLayout(fallback):readSurface;setPrimaryWorkFolderName(readSurface.primaryWorkFolderName);setSurface(nextSurface);setLayout(withOwnership(parseDashboardLayoutValue(nextSurface.layout)??fallback,nextSurface.ownedWidgetIds));setDock(nextDock);setOnlineHealthRoom(online);},[]);
  useEffect(()=>{let active=true;void load().catch(()=>{if(active)setError(true);});const dispose=window.electronPalette.onSurfaceChanged(()=>{if(active)void load().catch(()=>setError(true));});return()=>{active=false;dispose();};},[load]);
  useEffect(()=>window.electronPalette.onSettingsActive(setSettingsActive),[]);
  useEffect(()=>{if(!layout||!dock||!surface||error)return;let active=true;const publish=async()=>{const dialog=[...document.querySelectorAll<HTMLElement>('.rose-overlay .rose-dialog')].at(-1);const widgets=[...document.querySelectorAll<HTMLElement>('[data-widget-type],[data-palette-interactive]')];const targets=dialog?dialog.closest('.is-nonmodal')?[...widgets,dialog]:[dialog]:widgets;const regions=settingsActive?[]:targets.map(element=>{const {x,y,width,height}=element.getBoundingClientRect();return{x,y,width,height};}).filter(region=>region.width>0&&region.height>0);try{await window.electronPalette.setHitRegions(regions);if(active){await document.fonts.ready;await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));if(active)await window.electronPalette.ready();}}catch{if(active)setError(true);}};const resize=new ResizeObserver(()=>void publish()),mutation=new MutationObserver(()=>void publish());resize.observe(document.documentElement);mutation.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style']});void publish();return()=>{active=false;resize.disconnect();mutation.disconnect();};},[layout,dock,surface,error,editing,libraryOpen,settingsActive,calendar]);
  useEffect(()=>{const set=(value:boolean)=>{if(interactive.current===value)return;interactive.current=value;void window.electronPalette.setInteractive(value);};const move=(event:MouseEvent)=>set(event.target instanceof Element&&event.target.closest('[data-widget-type],[data-palette-interactive],.rose-overlay .rose-dialog')!==null);const focus=()=>set(document.activeElement instanceof Element&&document.activeElement.closest('[data-widget-type],[data-palette-interactive],.rose-overlay .rose-dialog')!==null);document.addEventListener('mousemove',move);document.addEventListener('focusin',focus);document.addEventListener('focusout',focus);return()=>{document.removeEventListener('mousemove',move);document.removeEventListener('focusin',focus);document.removeEventListener('focusout',focus);void window.electronPalette.setInteractive(false);};},[]);
- useLayoutEffect(()=>{if(!selected||!editing)return;const update=()=>{const card=[...document.querySelectorAll<HTMLElement>('[data-widget-id]')].find(element=>element.dataset.widgetId===selected),menu=menuRef.current;if(!card||!menu)return;const rect=card.getBoundingClientRect();setMenuPosition(positionPaletteWidgetMenu({x:rect.x,y:rect.y,width:rect.width,height:rect.height},{width:menu.offsetWidth,height:menu.offsetHeight},{width:window.innerWidth,height:window.innerHeight}));};update();window.addEventListener('resize',update);return()=>window.removeEventListener('resize',update);},[selected,editing,layout,surface]);
+ useLayoutEffect(()=>{
+  const controls=controlsRef.current;
+  if(!editing||settingsActive||!controls){setEditTop(0);return;}
+  let frame:number|null=null;
+  const measure=()=>{
+   frame=null;
+   setEditTop(Math.ceil(controls.getBoundingClientRect().bottom)+8);
+  };
+  const schedule=()=>{if(frame===null)frame=requestAnimationFrame(measure);};
+  measure();
+  const observer=new ResizeObserver(schedule);
+  observer.observe(controls,{box:'border-box'});
+  window.addEventListener('resize',schedule);
+  return()=>{observer.disconnect();window.removeEventListener('resize',schedule);if(frame!==null)cancelAnimationFrame(frame);};
+ },[editing,settingsActive]);
+ useLayoutEffect(()=>{
+  if(!selected||!editing||settingsActive)return;
+  const card=[...document.querySelectorAll<HTMLElement>('[data-widget-id]')].find(element=>element.dataset.widgetId===selected);
+  const menu=menuRef.current;
+  if(!card||!menu)return;
+  let frame:number|null=null;
+  const measure=()=>{
+   frame=null;
+   const rect=card.getBoundingClientRect();
+   const next=positionPaletteWidgetMenu(rect,{width:menu.offsetWidth,height:menu.offsetHeight},{width:window.innerWidth,height:window.innerHeight});
+   setMenuPosition(previous=>previous?.left===next.left&&previous.top===next.top?previous:next);
+  };
+  const schedule=()=>{if(frame===null)frame=requestAnimationFrame(measure);};
+  const transition=(event:TransitionEvent)=>{if(event.target===card)schedule();};
+  measure();
+  // RGL can commit a new transform after the parent layout effect. Observe
+  // only the selected card's style, and never observe our own menu writes.
+  const transform=new MutationObserver(schedule);
+  transform.observe(card,{attributes:true,attributeFilter:['style']});
+  const size=new ResizeObserver(schedule);
+  size.observe(card,{box:'border-box'});
+  size.observe(menu,{box:'border-box'});
+  card.addEventListener('transitionend',transition);
+  card.addEventListener('transitioncancel',transition);
+  window.addEventListener('resize',schedule);
+  return()=>{
+   transform.disconnect();size.disconnect();
+   card.removeEventListener('transitionend',transition);
+   card.removeEventListener('transitioncancel',transition);
+   window.removeEventListener('resize',schedule);
+   if(frame!==null)cancelAnimationFrame(frame);
+  };
+ },[selected,editing,settingsActive,layout,surface,editTop]);
  if(error)return <main className="palette-status" role="alert" data-palette-interactive>Desktop Palette를 열지 못했습니다.<button type="button" onClick={()=>window.location.reload()}>다시 시도</button><button type="button" onClick={()=>void window.electronSudari?.action('quit')}>완전 종료</button></main>;
  if(!layout||!dock||!surface)return <main className="palette-status" role="status">위젯을 불러오는 중…</main>;
  const modernGrid=layout.gridProfile==='modern-rose-c',modernStarter=isModernRoseStarter(layout);
@@ -95,8 +143,13 @@ export function PaletteApp(){
  const maxRows=Math.max(modernGrid?11:10,Math.floor((viewport.height-(surface.dockVisible?184:96))/52));
  const projected=(modernStarter?projectModernRoseStarter(layout):starter?projectStarterWidgets(layout.widgets,viewport.width,viewport.height):fitWidgets(resolveDeskGeometry(layout,window.innerWidth).widgets,maxRows)).filter(widget=>widget.type!=='school-systems');
  const visible=projected.filter(widget=>widget.visible),rows=visible.reduce((max,widget)=>Math.max(max,widget.y+widget.h),1);
- const metrics=modernGrid?modernRoseGridMetrics(viewport.height,surface.dockVisible,rows):starterGridMetrics(viewport.height,surface.dockVisible,rows);
- const modernStyle=modernGrid?{'--mrc-grid-width':modernRoseGridWidth(viewport.width)+'px','--mrc-grid-top':modernRoseGridMetrics(viewport.height,surface.dockVisible,rows).top+'px'} as CSSProperties:undefined;
+ const reservedTop=editing&&!settingsActive?editTop:0;
+ const roseMetrics=modernRoseGridMetrics(viewport.height,surface.dockVisible,rows,reservedTop);
+ const metrics=modernGrid?roseMetrics:starterGridMetrics(viewport.height,surface.dockVisible,rows,Math.max(0,reservedTop-58));
+ const gridStyle={
+  '--palette-edit-top':reservedTop+'px',
+  ...(modernGrid?{'--mrc-grid-width':modernRoseGridWidth(viewport.width)+'px','--mrc-grid-top':roseMetrics.top+'px'}:{}),
+ } as CSSProperties;
  const open=async()=>window.electronPalette.openWorkspace();
  const persist=async(next:DashboardLayout)=>{setSaving(true);try{const updated=await window.electronPalette.writeLayout(next);setSurface(updated);setLayout(next);}catch{setError(true);}finally{setSaving(false);}};
  const updateLayout=(rendered:Parameters<typeof mergeRenderedGridLayout>[2])=>{if(!editing||settingsActive)return;void persist(mergeRenderedGridLayout(layout,projected,rendered));};
@@ -163,9 +216,9 @@ export function PaletteApp(){
    openCalendarDay={(date,anchor)=>void openCalendar({date,anchor,compact:true})}
    openCalendarEvent={(date,eventKey,anchor)=>void openCalendar({date,eventKey,anchor,compact:true})}
    openCalendarSettings={GOOGLE_CALENDAR_ENABLED?anchor=>void openCalendar({anchor,settings:true,compact:true}):undefined} openQuickAddFromMemo={title=>void composeTask(undefined,title)} openQuickMemoUrl={open} runDesktopAction={runAction} primaryWorkFolderName={primaryWorkFolderName} workFolderFavorites={[]} openWorkFolderFavorite={open}>
-  <main inert={settingsActive} style={modernStyle} className={`desktop-palette workspace-shell modern-rose-workspace ${layout.appearance.cardStyle==='flat'?'mrc-flat ':''}${layout.appearance.cornerStyle==='compact'?'mrc-compact-corners ':''}${modernGrid?'modern-rose-grid ':''}${starter?'palette-starter ':''}${compactStarter?'palette-starter-compact ':''}${editing&&!settingsActive?'is-edit-mode':'is-view-mode'}`} aria-label="BOGUNON DESK 바탕화면 위젯"><DesktopWidgetLayout bounded maxRows={Math.max(maxRows,rows)} widgets={projected} width={modernGrid?modernRoseGridWidth(viewport.width):starter?Math.max(1,viewport.width-32):Math.max(320,viewport.width)} compact={false} editing={editing&&!settingsActive} selectedId={settingsActive?null:selected} metrics={metrics} onLayoutChange={updateLayout} onHide={id=>void action({action:'hide',widgetId:id})} onOpenSettings={(id,trigger)=>{settingsTrigger.current=trigger;setSelected(null);setSettingsWidgetId(id);}} onSelect={setSelected} settingsEnabled={widget=>cardSettingsWidgetTypes.has(widget.type)} settingsWidgetId={settingsActive?null:settingsWidgetId} renderContent={widget=>widget.type==='clock'?<ClockWidget modern/>:widget.type==='today-summary'?<TodaySummaryWidget modern/>:widget.type==='monthly-calendar'?<CalendarWidget modern/>:widget.type==='today-tasks'?<TodayTasksWidget modern/>:undefined}/>{visible.length===0&&!schoolWidget&&!settingsActive&&<div className="palette-empty" data-palette-interactive><strong>이 모니터는 비어 있습니다.</strong><span>편집 모드에서 필요한 위젯을 추가하세요.</span><button type="button" onClick={()=>void edit()}>위젯 선택</button></div>}
+  <main inert={settingsActive} style={gridStyle} className={`desktop-palette workspace-shell modern-rose-workspace ${layout.appearance.cardStyle==='flat'?'mrc-flat ':''}${layout.appearance.cornerStyle==='compact'?'mrc-compact-corners ':''}${modernGrid?'modern-rose-grid ':''}${starter?'palette-starter ':''}${compactStarter?'palette-starter-compact ':''}${editing&&!settingsActive?'is-edit-mode':'is-view-mode'}`} aria-label="BOGUNON DESK 바탕화면 위젯"><DesktopWidgetLayout bounded maxRows={Math.max(maxRows,rows)} widgets={projected} width={modernGrid?modernRoseGridWidth(viewport.width):starter?Math.max(1,viewport.width-32):Math.max(320,viewport.width)} compact={false} editing={editing&&!settingsActive} selectedId={settingsActive?null:selected} metrics={metrics} onLayoutChange={updateLayout} onHide={id=>void action({action:'hide',widgetId:id})} onOpenSettings={(id,trigger)=>{settingsTrigger.current=trigger;setSelected(null);setSettingsWidgetId(id);}} onSelect={setSelected} settingsEnabled={widget=>cardSettingsWidgetTypes.has(widget.type)} settingsWidgetId={settingsActive?null:settingsWidgetId} renderContent={widget=>widget.type==='clock'?<ClockWidget modern/>:widget.type==='today-summary'?<TodaySummaryWidget modern/>:widget.type==='monthly-calendar'?<CalendarWidget modern/>:widget.type==='today-tasks'?<TodayTasksWidget modern/>:undefined}/>{visible.length===0&&!schoolWidget&&!settingsActive&&<div className="palette-empty" data-palette-interactive><strong>이 모니터는 비어 있습니다.</strong><span>편집 모드에서 필요한 위젯을 추가하세요.</span><button type="button" onClick={()=>void edit()}>위젯 선택</button></div>}
   {schoolWidget&&window.electronSchoolShortcuts&&<CompactSchoolLauncher key={surface.profileKey} api={window.electronSchoolShortcuts} position={modernRoseLauncherPosition(layout,viewport,surface.dockVisible,projected)} viewport={viewport} disabled={editing||settingsActive||saving} onPositionChange={saveLauncherPosition} onConfigure={()=>window.electronPalette.openSettings('school')}/>}
-  {!settingsActive&&<div className="palette-edit-controls" data-palette-interactive>{!editing?<><button type="button" onClick={()=>void edit()}>위젯 편집</button>{surface.dockVisible&&<div ref={setSudariControls}/>}</>:<><button type="button" onClick={()=>setLibraryOpen(true)}><Plus size={15}/>위젯 추가</button><button type="button" disabled={saving} title="다른 모니터의 기본 위젯도 이 화면으로 옮깁니다. 취소하면 이전 배치로 돌아갑니다." onClick={()=>void applyStarter()}>기본 업무 배치</button><button type="button" onClick={()=>void persist(withPaletteGrid(layout,arrangeWidgets(projected,maxRows)))}><AlignStartVertical size={15}/>배치 정리</button>{!surface.dockVisible&&<button type="button" onClick={()=>void window.electronPalette.setDockMonitor()}><MonitorUp size={15}/>Dock 이 화면으로</button>}<button type="button" onClick={()=>void finish(false)}><Undo2 size={15}/>취소</button><button type="button" onClick={()=>void finish(true)}><Check size={15}/>완료</button></>}{saving&&<span role="status">저장 중…</span>}</div>}
+  {!settingsActive&&<div ref={controlsRef} className="palette-edit-controls" data-palette-interactive>{!editing?<><button type="button" onClick={()=>void edit()}>위젯 편집</button>{surface.dockVisible&&<div ref={setSudariControls}/>}</>:<><button type="button" onClick={()=>setLibraryOpen(true)}><Plus size={15}/>위젯 추가</button><button type="button" disabled={saving} title="다른 모니터의 기본 위젯도 이 화면으로 옮깁니다. 취소하면 이전 배치로 돌아갑니다." onClick={()=>void applyStarter()}>기본 업무 배치</button><button type="button" onClick={()=>void persist(withPaletteGrid(layout,arrangeWidgets(projected,maxRows)))}><AlignStartVertical size={15}/>배치 정리</button>{!surface.dockVisible&&<button type="button" onClick={()=>void window.electronPalette.setDockMonitor()}><MonitorUp size={15}/>Dock 이 화면으로</button>}<button type="button" onClick={()=>void finish(false)}><Undo2 size={15}/>취소</button><button type="button" onClick={()=>void finish(true)}><Check size={15}/>완료</button></>}{saving&&<span role="status">저장 중…</span>}</div>}
   {!settingsActive&&editing&&selected&&<aside ref={menuRef} className="palette-widget-menu" style={menuPosition??undefined} data-palette-interactive aria-label="선택한 위젯 메뉴"><strong>{widgetDefinitions.find(item=>`widget-${item.type}`===selected)?.title??'선택한 위젯'}</strong>{selectedWidget&&<><span>크기 조절</span><div className="palette-widget-size-controls"><button type="button" onClick={()=>resizeSelected(selectedWidget.w-1,selectedWidget.h)}>너비 −</button><button type="button" onClick={()=>resizeSelected(selectedWidget.w+1,selectedWidget.h)}>너비 +</button><button type="button" onClick={()=>resizeSelected(selectedWidget.w,selectedWidget.h-1)}>높이 −</button><button type="button" onClick={()=>resizeSelected(selectedWidget.w,selectedWidget.h+1)}>높이 +</button></div>{selectedWidget.type==='monthly-calendar'&&<button type="button" onClick={()=>resizeSelected(4,5)}>컴팩트 크기</button>}</>}<button type="button" onClick={()=>void action({action:'hide',widgetId:selected})}>이 모니터에서 숨기기</button><button type="button" onClick={()=>void persist({...layout,widgets:fitWidgets(layout.widgets,maxRows)})}>화면 안으로 가져오기</button>{surface.profiles.filter(profile=>profile.connected&&profile.profileKey!==surface.profileKey).map(profile=><button key={profile.profileKey} type="button" onClick={()=>void action({action:'move',widgetId:selected,targetProfileKey:profile.profileKey})}>{profile.label}로 이동</button>)}</aside>}
   {!settingsActive&&libraryOpen&&<section className="palette-widget-library" data-palette-interactive role="dialog" aria-modal="false" aria-label="현재 모니터 위젯 선택"><header><div><strong>이 모니터에 위젯 추가</strong><span>위젯은 한 모니터에만 배치됩니다.</span></div><button type="button" aria-label="위젯 목록 닫기" onClick={()=>setLibraryOpen(false)}><X size={16}/></button></header><div>{widgetDefinitions.map(definition=>{const id=`widget-${definition.type}`,owner=ownerOf(id),here=owner?.profileKey===surface.profileKey,visibleHere=layout.widgets.find(widget=>widget.id===id)?.visible===true;return <article key={id}><definition.icon size={18}/><div><strong>{definition.title}</strong><span>{here?(visibleHere?'이 모니터에 표시 중':'이 모니터에서 숨김'):owner?`${owner.label}에 배치됨`:'배치되지 않음'}</span></div>{here?<button type="button" disabled={visibleHere} onClick={()=>void action({action:'show',widgetId:id})}>{visibleHere?'사용 중':'다시 표시'}</button>:<button type="button" onClick={()=>void action({action:owner?'move':'claim',widgetId:id,targetProfileKey:surface.profileKey})}>{owner?'이동':'추가'}</button>}</article>;})}</div></section>}
   {!settingsActive&&settingsWidget&&<WidgetSettingsPanel widget={settingsWidget} monitorLabel={surface.profiles.find(profile=>profile.profileKey===surface.profileKey)?.label??'현재 모니터'} monitorOptions={surface.profiles} ownerProfileKey={ownerOf(settingsWidget.id)?.profileKey??surface.profileKey} onCancel={closeWidgetSettings} onSave={saveWidgetSettings}/>}

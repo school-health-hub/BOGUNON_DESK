@@ -12,8 +12,8 @@ export function projectModernRoseStarter(layout:DashboardLayout):DashboardLayout
  if(!isModernRoseStarter(layout))return layout.widgets;
  return layout.widgets.map(w=>{const geometry=w.visible?getModernRoseStarterGeometry(w.id):undefined;return geometry?{...w,...geometry}:w;});
 }
-export function modernRoseGridMetrics(height:number,dockVisible:boolean,rows:number){
- const margin=height<640?8:height<760?12:16,top=height>=840?74:60;
+export function modernRoseGridMetrics(height:number,dockVisible:boolean,rows:number,minimumTop=0){
+ const margin=height<640?8:height<760?12:16,top=Math.max(minimumTop,height>=840?74:60);
  const available=Math.max(1,height-top-(dockVisible?96:24));
  const rowHeight=Math.max(1,Math.min(42,Math.floor((available-(rows+1)*margin)/rows)));
  return {rowHeight,margin,contentHeight:rows*rowHeight+(rows+1)*margin,top};
