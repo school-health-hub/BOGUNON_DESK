@@ -65,7 +65,10 @@ jobs:
       - name: Capture synthetic Electron assistant flows
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         run: |
-          node scripts/qa/sudari-ux-02/build.mjs
+          node scripts/qa/sudari-ux-02/build.mjs > artifacts/beta19-final/assistant-build.log 2>&1 || {
+            tail -30 artifacts/beta19-final/assistant-build.log | while IFS= read -r line; do printf '::error::%s\n' "$line"; done
+            exit 1
+          }
           sudo unshare --net bash -euc '
             ip link set lo up
             exec sudo -u "$1" env PATH="$2" HOME="$3" CI=true SUDARI_QA_ELECTRON="$4" xvfb-run -a -s "-screen 0 1920x1080x24" npx --no-install playwright test --config scripts/qa/sudari-ux-02/playwright.config.mjs
