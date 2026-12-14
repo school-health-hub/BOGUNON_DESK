@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[newsletter]') && '["newsletter"]' || contains(github.event.head_commit.message, '[compat]') && '["compat"]' || contains(github.event.head_commit.message, '[multi]') && '["installed"]' || '["installed","portable"]') }}
+        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[newsletter]') && '["newsletter"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || contains(github.event.head_commit.message, '[compat]') && '["compat"]' || contains(github.event.head_commit.message, '[multi]') && '["installed"]' || '["installed","portable"]') }}
     runs-on: windows-2025
     timeout-minutes: 35
     defaults:
@@ -92,6 +92,10 @@ jobs:
         env:
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
         run: ./scripts/qa/beta19-rc02/compat.ps1
+      - name: Observe native workspace close and Windows display bounds
+        if: matrix.kind == 'layout'
+        timeout-minutes: 4
+        run: node scripts/qa/beta19-rc02/layout.mjs
       - name: Seal only synthetic QA outputs
         if: "!cancelled() && env.RC_EVIDENCE != ''"
         env:
