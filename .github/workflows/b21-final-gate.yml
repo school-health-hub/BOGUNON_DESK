@@ -2,7 +2,7 @@ name: B21 final gate installed menu reachability
 on:
   push:
     branches: [qa/beta21-final-gate-01]
-    paths: [.github/workflows/b21-final-gate.yml, scripts/qa/beta21-public-rc/native.mjs]
+    paths: [.github/workflows/b21-final-gate.yml, scripts/qa/beta21-public-rc/native.mjs, 'scripts/qa/b21-gate-update-harness*', scripts/qa/beta21-public-rc/compat.ps1]
 permissions:
   contents: read
   actions: read
@@ -67,7 +67,22 @@ jobs:
           foreach($entry in $entries){Write-Output "::notice title=Beta21 SHA-256::$($entry.file) $($entry.sha256)"}
           foreach($sig in @(Get-Content verification/AUTHENTICODE.json -Raw|ConvertFrom-Json)){Write-Output "::notice title=Authenticode::$($sig.file) $($sig.status)"}
           Write-Output "::notice title=Encrypted payload SHA-256::$sha"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: contains(github.event.head_commit.message, '[gate-update]')
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49212658218
+          name: beta20-public-rc-encrypted-49212658218
+          path: old-envelope
+      - name: Isolated updater harness and original packaged profile comparison
+        if: contains(github.event.head_commit.message, '[gate-update]')
+        timeout-minutes: 8
+        env:
+          GATE_UPDATE_HARNESS: 'true'
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: ./scripts/qa/beta21-public-rc/compat.ps1
       - name: Install existing NSIS and run independent Windows scenario
+        if: "!contains(github.event.head_commit.message, '[gate-update]')"
         timeout-minutes: 8
         env:
           QA_SCENARIO: gate-menu
@@ -90,7 +105,7 @@ jobs:
           if(!$files.Count){throw 'No output'}
           foreach($f in $files){
             if($f.Extension -eq '.json'){Copy-Item $f.FullName "$env:RC_PRIVATE/public"}
-            if($f.Name -match '^(NATIVE|UPDATE-CONTRACT|INSTALLED-[a-z0-9-]+)\.json$'){
+            if($f.Name -match '^(NATIVE|UPDATE-CONTRACT|UPDATE-HARNESS|UPDATE-HARNESS-RESTART|INSTALLED-[a-z0-9-]+)\.json$'){
               $record=Get-Content $f.FullName -Raw|ConvertFrom-Json
               if($record.checks){$record=$record|Select-Object scenario,status,checks,rendererErrors}
               $summary=$record|ConvertTo-Json -Depth 6 -Compress

@@ -29,7 +29,35 @@ $env:RC_EXPECTED_VERSION='2.0.0-beta.20'
 node scripts/qa/beta21-public-rc/compat-probe.mjs
 if($LASTEXITCODE){throw 'Genuine beta20 fixture generation failed'}
 $final=Join-Path $root 'files/BOGUNON-DESK-Setup-2.0.0-beta.21-x64.exe'
-$exe19=Install-IsolatedNsis $final
+if($env:GATE_UPDATE_HARNESS -eq 'true'){
+ $env:GATE_UPDATE_ROOT=Join-Path $root 'standalone-handoff'
+ $env:GATE_UPDATE_NSIS=$final
+ $privateProfile=Join-Path $env:RC_PRIVATE 'upgrade-qa'
+ $original=@{}
+ foreach($key in @('APPDATA','LOCALAPPDATA','TEMP','TMP')){$original[$key]=[Environment]::GetEnvironmentVariable($key)}
+ try {
+   $env:APPDATA=Join-Path $privateProfile 'appdata'
+   $env:LOCALAPPDATA=Join-Path $privateProfile 'localappdata'
+   $env:TEMP=Join-Path $privateProfile 'temp'
+   $env:TMP=$env:TEMP
+   node node_modules/vitest/vitest.mjs run scripts/qa/b21-gate-update-harness.test.mjs --includeTaskLocation
+   if($LASTEXITCODE){throw 'Standalone updater harness did not complete'}
+   $until=(Get-Date).AddSeconds(25)
+   do {
+     $restarted=@(Get-CimInstance Win32_Process|Where-Object{$_.ExecutablePath -eq $oldExe -and $_.CommandLine -notmatch '--type='})
+     if($restarted.Count){break}
+     Start-Sleep -Milliseconds 200
+   } while((Get-Date) -lt $until)
+   if(!$restarted.Count){throw 'Verified handoff did not restart the installed executable'}
+   @{actualRestart=$true;version=[Diagnostics.FileVersionInfo]::GetVersionInfo($oldExe).FileVersion}|ConvertTo-Json|Set-Content "$env:RC_EVIDENCE/UPDATE-HARNESS-RESTART.json"
+   foreach($entry in $restarted){Stop-Process -Id $entry.ProcessId}
+ } finally {
+   foreach($key in $original.Keys){[Environment]::SetEnvironmentVariable($key,$original[$key])}
+ }
+ $exe19=$oldExe
+}else{
+ $exe19=Install-IsolatedNsis $final
+}
 # Reopen the existing isolated user profile after actual in-place installation.
 $env:RC_PRODUCT_SHA=$sha19
 $env:FINAL02_INSTALL_EXE=$exe19
