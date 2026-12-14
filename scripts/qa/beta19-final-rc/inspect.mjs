@@ -35,8 +35,8 @@ async function run(index){
  const response=await waitFor(async()=>{try{return (await fetch('http://127.0.0.1:'+port+'/json/version')).ok;}catch{return false;}},90000);
  const browser=await chromium.connectOverCDP('http://127.0.0.1:'+port);
  const session=await browser.newBrowserCDPSession();
- const info=await session.send('SystemInfo.getProcessInfo');
- const pid=info.processInfo.find(process=>process.type==='browser')?.id;
+ const processInfo=await session.send('SystemInfo.getProcessInfo');
+ const pid=processInfo.processInfo.find(process=>process.type==='browser')?.id;
  if(!pid)throw Error('Native browser PID unavailable');
  const native=()=>{
   const ps=spawnSync('powershell.exe',['-NoProfile','-File',resolve('scripts/qa/beta19-final-rc/window-state.ps1'),'-ProcessId',String(pid)],{encoding:'utf8',timeout:10000});
