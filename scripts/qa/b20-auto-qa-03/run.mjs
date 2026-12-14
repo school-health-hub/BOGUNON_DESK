@@ -148,13 +148,14 @@ async function widgets(desk,pal){
   await keys(library.getByRole('button',{name:'위젯 목록 닫기'}));
   await clickPalette(pal,memo);
   const oldHeight=await memo.getAttribute('data-grid-height');
-  await keys(button(pal,'높이 −'));
+  await keys(button(pal,'높이 +'));
   await expect(memo).not.toHaveAttribute('data-grid-height',oldHeight);
   result.checks.resize={status:'PASS',layer:'Windows GUI'};
   const box=await memo.boundingBox();
-  await pal.mouse.move(box.x+box.width/2,box.y+10);
+  const handle=await memo.locator('.widget-frame__drag').boundingBox();
+  await pal.mouse.move(handle.x+handle.width/2,handle.y+handle.height/2);
   await pal.mouse.down();
-  await pal.mouse.move(box.x+box.width/2+65,box.y+72,{steps:8});
+  await pal.mouse.move(handle.x+handle.width/2+65,handle.y+handle.height/2+64,{steps:8});
   await pal.mouse.up();
   const moved=await memo.boundingBox();
   result.observed.drag={before:box,after:moved};
@@ -176,9 +177,15 @@ async function widgets(desk,pal){
   result.checks.persistence={status:'PASS',layer:'Windows GUI and packaged state'};
 }
 async function calendar(desk,pal){
-  await keys(pal.locator('.palette-dock-region [data-dock-item="toolbox"]'));
-  await keys(button(pal,'일정 관리 열기'));
-  await keys(pal.getByRole('button',{name:'일정 추가',exact:true}).first());
+  await width(desk,'wide');
+  await clickPalette(pal,pal.locator('.palette-dock-region [data-dock-item="toolbox"]'));
+  await clickPalette(pal,button(pal,'일정 관리 열기'));
+  const panel=pal.getByRole('dialog',{name:'일정 관리',exact:true});
+  await expect(panel).toBeVisible({timeout:15000});
+  const add=panel.getByRole('button',{name:'일정 추가',exact:true});
+  await expect(add).toBeEnabled();
+  await shot(pal,'calendar-before-add');
+  await clickPalette(pal,add);
   const input=pal.getByLabel('일정 제목',{exact:true});
   const getEvents=()=>desk.evaluate(async()=>(await window.electronWork.events.load()).data.document.events);
   await input.fill('QA03 합성 일정');
@@ -227,8 +234,9 @@ async function recovery(desk,pal){
   await quit(pal);
 }
 async function workspace(desk,pal){
-  await pal.evaluate(()=>window.electronPalette.openSettings());
-  await expect(desk.getByRole('navigation',{name:'설정 카테고리'})).toBeVisible();
+  await clickPalette(pal,pal.locator('.palette-dock-region [data-dock-item="settings"]'));
+  await expect(desk.getByText('업무 공간 너비',{exact:true})).toBeVisible({timeout:20000});
+  await shot(desk,'workspace-prior-settings');
   await pal.evaluate(()=>window.electronPalette.openWorkspace());
   await expect(desk.locator('.app-shell.has-start-home')).toBeVisible({timeout:10000});
   const cdp=await browser.newBrowserCDPSession();

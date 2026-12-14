@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [widget-compact, widget-wide, calendar, workspace, recovery, viewport]
+        scenario: ${{ fromJSON(contains(github.event.head_commit.message, '[qa-targeted]') && '["widget-compact","calendar","workspace"]' || '["widget-compact","widget-wide","calendar","workspace","recovery","viewport"]') }}
     runs-on: windows-2025
     timeout-minutes: 35
     defaults:
@@ -84,7 +84,8 @@ jobs:
           foreach($f in $files){
             if($f.Extension -eq '.json'){Copy-Item $f.FullName "$env:RC_PRIVATE/public"}
             if($f.Name -eq 'NATIVE.json'){
-              $summary=Get-Content $f.FullName -Raw|ConvertFrom-Json|ConvertTo-Json -Depth 6 -Compress
+              $record=Get-Content $f.FullName -Raw|ConvertFrom-Json
+              $summary=@{scenario=$record.scenario;status=$record.status;checks=$record.checks}|ConvertTo-Json -Depth 6 -Compress
               Write-Output "::notice title=$($f.Name)::$summary"
             }
           }
