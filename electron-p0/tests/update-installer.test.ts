@@ -22,8 +22,12 @@ describe.skipIf(process.platform!=='win32')('isolated Windows update handoff',()
       catch(error){if(!(error instanceof Error&&'code' in error&&error.code==='ENOENT'))throw error;}
       await new Promise(resolve=>setTimeout(resolve,50));
     }
-    throw new Error('Update handoff did not write an outcome');
+    const phase=await readFile(path,'utf8').catch(()=>'<missing>');
+    const diagnostics=await readFile(path+'.diagnostics.txt','utf8').catch(()=>'<missing>');
+    throw new Error('Update handoff did not write an outcome: '+phase+'\n'+diagnostics);
   };
+  const diagnostics=async(path:string):Promise<Record<string,string>>=>
+    Object.fromEntries((await readFile(path+'.diagnostics.txt','utf8')).trim().split(/\r?\n/).map(line=>line.split('=')));
   it('reports a verified synthetic executable rejecting silent install',async()=>{
     const configured=process.env.UPDATE_QA_TEMP,systemRoot=process.env.SystemRoot;
     if(!configured||!systemRoot)throw new Error('Set UPDATE_QA_TEMP and SystemRoot');
@@ -36,7 +40,31 @@ describe.skipIf(process.platform!=='win32')('isolated Windows update handoff',()
     await startVerifiedUpdateInstaller({installerPath:installer,applicationPath:application,resultPath:result,parentPid:2147483647,currentVersion:'0.0.1',nextVersion:version,size:bytes.byteLength,sha256:createHash('sha256').update(bytes).digest('hex')});
     expect(version.length).toBeGreaterThan(0);
     expect(await outcome(result)).toBe('installer-exit-failed');
+    const diagnostic=await diagnostics(result);
+    expect(diagnostic).toMatchObject({state:'installer-exit-failed',parentExited:'True',installerExited:'True'});
+    expect(Number(diagnostic.installerExitCode)).toBeGreaterThan(0);
+    expect(Number(diagnostic.installerPid)).toBeGreaterThan(0);
+    expect(Object.values(diagnostic)).not.toContain(installer);
   },12000);
+  it('reports a live installer as pending and observes its real exit without killing it',async()=>{
+    const configured=process.env.UPDATE_QA_TEMP,systemRoot=process.env.SystemRoot;
+    if(!configured||!systemRoot)throw new Error('Set UPDATE_QA_TEMP and SystemRoot');
+    base=configured;root=await mkdtemp(join(configured,'installer-pending-'));
+    const installer=join(root,'synthetic-pending.exe'),application=join(root,'synthetic-app.exe'),result=join(root,'result.txt');
+    execFileSync(join(systemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoProfile','-NonInteractive','-Command',
+      'Add-Type -TypeDefinition "public class Installer { public static int Main() { System.Threading.Thread.Sleep(4000); return 7; } }" -OutputAssembly $env:BOGUNON_QA_EXE -OutputType ConsoleApplication'],
+      {encoding:'utf8',windowsHide:true,timeout:15000,env:{...process.env,BOGUNON_QA_EXE:installer}});
+    const bytes=await readFile(installer);
+    await copyFile(join(systemRoot,'System32','whoami.exe'),application);
+    await startVerifiedUpdateInstaller({installerPath:installer,applicationPath:application,resultPath:result,parentPid:2147483647,currentVersion:'0.0.1',nextVersion:'0.0.2',size:bytes.byteLength,sha256:createHash('sha256').update(bytes).digest('hex')});
+    await expect.poll(async()=>{try{return (await diagnostics(result)).state;}catch{return undefined;}},{timeout:3000}).toBe('installer-running');
+    const running=await diagnostics(result);
+    expect(running).toMatchObject({installerExited:'False',installerExitCode:'',restart:'not-attempted'});
+    expect(()=>process.kill(Number(running.installerPid),0)).not.toThrow();
+    expect(await outcome(result)).toBe('installer-exit-failed');
+    expect(await diagnostics(result)).toMatchObject({installerExited:'True',installerExitCode:'7'});
+    expect(await readFile(application)).toEqual(await readFile(join(systemRoot,'System32','whoami.exe')));
+  },20000);
   it('rejects changed installer bytes before executing them',async()=>{
     const configured=process.env.UPDATE_QA_TEMP,systemRoot=process.env.SystemRoot;
     if(!configured||!systemRoot)throw new Error('Set UPDATE_QA_TEMP and SystemRoot');
