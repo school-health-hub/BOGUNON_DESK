@@ -2,10 +2,15 @@ import { _electron, expect } from '@playwright/test';
 import { join } from 'node:path';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
-const out=process.env.RC_EVIDENCE,profile=join(process.env.RC_PRIVATE,'tool-profile');
-await mkdir(profile,{recursive:true});
-const env={};for(const key of ['PATH','WINDIR','SystemRoot','COMSPEC','PATHEXT','USERPROFILE','HOMEDRIVE','HOMEPATH','PROCESSOR_ARCHITECTURE','NUMBER_OF_PROCESSORS'])if(process.env[key])env[key]=process.env[key];
-Object.assign(env,{APPDATA:profile,LOCALAPPDATA:profile,TEMP:profile,TMP:profile,ELECTRON_P0_TEST_RUN:randomUUID(),ELECTRON_P0_QA_ROOT:profile,ELECTRON_P0_QA_PROFILE:'1',NODE_ENV:'production'});
+const out=process.env.RC_EVIDENCE,root=join(process.env.RC_PRIVATE,'tools-qa'),profile=join(root,'profile'),id=randomUUID();
+for(const p of [profile,join(root,'appdata'),join(root,'localappdata'),join(root,'temp'),join(profile,'test-runs',id,'user-data','poc-settings')])await mkdir(p,{recursive:true});
+const settings=join(profile,'test-runs',id,'user-data','poc-settings');
+{
+ await writeFile(join(settings,'onboarding.json'),JSON.stringify({version:1,completed:true}));
+ await writeFile(join(settings,'desktop-surface.json'),JSON.stringify({version:2,mode:'window',profiles:{},dockProfileKey:null,boardPlacement:{preset:'shared',target:null,iconSpace:25}}));
+}
+const env={};for(const k of ['PATH','SystemRoot','WINDIR','COMSPEC','PATHEXT','USERPROFILE','HOMEDRIVE','HOMEPATH','PROCESSOR_ARCHITECTURE','NUMBER_OF_PROCESSORS'])if(process.env[k])env[k]=process.env[k];
+Object.assign(env,{APPDATA:join(root,'appdata'),LOCALAPPDATA:join(root,'localappdata'),TEMP:join(root,'temp'),TMP:join(root,'temp'),RUNNER_TEMP:root,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:profile,ELECTRON_P0_TEST_RUN:id,ELECTRON_P0_DEV_URL:'',NODE_ENV:'production'});
 const results=[];
 let app;
 try{
