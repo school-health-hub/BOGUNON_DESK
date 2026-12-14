@@ -99,6 +99,25 @@ async function run(index){
   await waitFor(()=>duplicate.exitCode!==null,30000);
   if(duplicate.exitCode!==0||child.exitCode!==null)throw Error('Single instance return failed');
   result.passes.push('native assistant entry, offline input gate and duplicate launch returned');
+  result.phase='two dirty work windows';
+  const writers=[];
+  for(const draft of ['첫 번째 합성 업무 초안','두 번째 합성 업무 초안']){
+   await desk.evaluate(()=>{void window.electronWork.ai.openWriter({kind:'text'});});
+   const writer=await waitFor(async()=>{for(const p of pages())if(!writers.includes(p)&&await p.getByRole('textbox',{name:'주제와 요청'}).isVisible().catch(()=>false))return p;});
+   writers.push(writer);
+   await writer.locator('#brief').fill(draft);
+  }
+  await quit();
+  for(const button of ['#approve','#cancel']){
+   const dialog=await waitFor(async()=>{for(const p of pages())if(await p.locator('#approve').isVisible().catch(()=>false))return p;});
+   await dialog.locator(button).click({noWaitAfter:true}).catch(e=>{if(!dialog.isClosed())throw e;});
+   await waitFor(()=>dialog.isClosed());
+  }
+  await expect(writers[0].locator('#brief')).toHaveValue('첫 번째 합성 업무 초안');
+  await expect(writers[1].locator('#brief')).toHaveValue('두 번째 합성 업무 초안');
+  await writers[0].screenshot({path:join(evidence,'native-guarded-draft.png')});
+  for(const writer of writers)await writer.locator('#brief').fill('');
+  result.passes.push('first draft close approved, second vetoed; both retained');
  }
  await save();
  result.phase='user menu quit '+index;
