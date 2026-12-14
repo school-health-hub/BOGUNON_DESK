@@ -8,6 +8,7 @@ import {WidgetSessionProvider} from '../../../src/dashboard/WidgetSessionContext
 import {WorkConfirmationProvider} from '../../../electron-p0/renderer/WorkConfirmation';
 import {NativeWorkspaceProvider} from '../../../src/components/workspace/NativeWorkspaceContext';
 import {useUpdateWorkGuard,updateWorkRegistry} from '../../../src/components/workspace/UpdateWorkGuard';
+import {useRendererExitGuard} from '../../../src/components/workspace/RendererExitGuard';
 import {LocalWorkspaceProvider} from '../../../electron-p0/renderer/local-tasks/LocalWorkspaceProvider';
 import {LocalCalendarProvider} from '../../../electron-p0/renderer/local-calendar/LocalCalendarProvider';
 import {GoogleCalendarReadProvider} from '../../../electron-p0/renderer/google-calendar/GoogleCalendarReadProvider';
@@ -22,6 +23,7 @@ declare global {interface Window {readonly electronPaletteTasks:WorkBridge['task
 const limited={events:window.electronPaletteCalendarEvents,tasks:window.electronPaletteTasks,memo:{read:()=>window.electronPalette.readMemo(),write:(doc:Parameters<typeof window.electronPalette.writeMemo>[0])=>window.electronPalette.writeMemo(doc)}};
 Object.defineProperty(window,'electronWork',{value:limited as unknown as WorkBridge,writable:false,configurable:false});
 function Host(){const closeRef=useRef<(()=>void)|null>(null),[panel,setPanel]=useState(''),[other,setOther]=useState(''),[view,setView]=useState({width:innerWidth,height:innerHeight});
+ useRendererExitGuard(window.electronWorkExit);
  useUpdateWorkGuard('합성 다른 업무 창',!!other);window.onresize=()=>setView({width:innerWidth,height:innerHeight});(window as any).__SUDARI_DIRTY__=()=>updateWorkRegistry.pending();
  return <WidgetSessionProvider><LocalCalendarProvider><LocalWorkspaceProvider><GoogleCalendarReadProvider source={null}><PersistentMemoProvider><WorkConfirmationProvider><NativeWorkspaceProvider native={false} closeRef={closeRef}>
  <div className="desktop-palette modern-rose-workspace"><header data-palette-interactive style={{padding:16}}><h1>SUDARI-UX-01BC Electron Host</h1><p>실제 수다리·Main·production Palette Preload · 합성 Provider · 운영 API 0</p><button onClick={()=>setPanel(panel==='skills'?'':'skills')}>스킬 관리 검수</button><label>합성 다른 업무 창 미저장 문안<input aria-label="다른 업무 창 문안" value={other} onChange={e=>setOther(e.target.value)}/></label></header>

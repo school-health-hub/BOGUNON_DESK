@@ -23,7 +23,7 @@ jobs:
           REQUEST_HOST_ONLY: ${{ contains(github.event.head_commit.message, '[host-only]') }}
         run: |
           mode=full
-          baseline=a942ee7831364ba3065be7e8c4f95179c0cc77f6
+          baseline=3bdc5cf39193b5ea5f2d33f925ed4942fe7c8152
           if test "$REQUEST_HOST_ONLY" = true && git merge-base --is-ancestor "$baseline" HEAD; then
             if git diff --quiet "$baseline" HEAD -- . ':!.github/workflows/beta19-integration-qa.yml' ':!scripts/qa/beta19/**' ':!scripts/qa/sudari-ux-01bc/**' ':!docs/**' ':!BETA19-*'; then
               mode=host-only

@@ -9,6 +9,7 @@ import {SkillEngine} from '../../../electron-p0/main/skills/engine';
 import {createSkillHandlers} from '../../../electron-p0/main/skills/ipc';
 import {SkillOperationRouter,createSkillOperationHandlers} from '../../../electron-p0/main/skills/operation-bridge';
 import {assertSender} from '../../../electron-p0/main/policy';
+import {WorkExitCoordinator,registerWorkExitHandlers} from '../../../electron-p0/main/work-exit';
 import {showRoseConfirmation} from '../../../electron-p0/main/rose-confirmation';
 import {LocalTaskStore,createLocalTaskHandlers} from '../../../electron-p0/main/local-tasks';
 import {LocalEventStore,createLocalEventHandlers} from '../../../electron-p0/main/local-events';
@@ -31,6 +32,9 @@ async function boot(){
  await sudari.save({enabled:true,hidden:false,height:160,position:{x:.80,y:.65},pausedUntil:0});
  const win=new BrowserWindow({width:1280,height:800,title:'SUDARI-UX-01BC actual Host',show:true,webPreferences:{preload:resolve('build/electron-p0-app/preload/palette-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
  const url=pathToFileURL(resolve('artifacts/sudari-ux-01bc/renderer/index.html')).href;
+ const exit=new WorkExitCoordinator(15000);
+ registerWorkExitHandlers(ipcMain,exit);
+ exit.register(win,url,'workspace');
  const authorize=(e:{sender:unknown;senderFrame:unknown})=>assertSender(e,win.webContents,url);
  const service:AiService=new AiService({owner:()=>({contents:win.webContents,frame:win.webContents.mainFrame}),available:()=>control.available,vault:{available:false,exists:async()=>false,read:async()=>null,write:async()=>{throw Error('No real credentials');},clear:async()=>{}},readClipboard:async()=>'fixture-not-real-api-key',clearClipboard:async()=>{},reviewKey:async()=>true,timeoutMs:2000,now:()=>new Date(Date.now()+control.now),reviewSend:async(request,connection,prepared,signal)=>{counts.mediumReview++;return showRoseConfirmation(win,{title:`${connection.provider} · ${connection.model} 전송 검토`,message:(prepared??service.currentReview()?.view)?.preview??request.prompt,action:'확인 후 외부 전송'},signal??service.currentReview()?.signal);},fetch:async(url,init)=>{
   if(init.method==='GET'){counts.syntheticCatalog++;return Response.json({data:[{id:'gpt-5'}]});}
@@ -45,7 +49,7 @@ async function boot(){
  await service.connectFromClipboard({provider:'openai',remember:false});
  let router!:SkillOperationRouter;
  const engine=new SkillEngine(join(root,'skills'),{loadTasks:()=>tasks.load(),loadEvents:()=>events.load(),available:()=>control.available,confirmOperationCancel:owner=>router.cancelOwner(owner),reviewDraft:async()=>showRoseConfirmation(win,{title:'업무 등록 도움',message:'기존 등록창에서 내용 확인 후 저장합니다.',action:'등록창 열기'})});
- router=new SkillOperationRouter(engine,{ai:service,openWriter:created=>{counts.writerOpened++;return openLowWriter(win,service,resolve('build/electron-p0-app/preload/low-writer-preload.cjs'),{kind:'text'},{available:()=>control.available,onCreated:created});}});
+ router=new SkillOperationRouter(engine,{ai:service,openWriter:created=>{counts.writerOpened++;return openLowWriter(win,service,resolve('build/electron-p0-app/preload/low-writer-preload.cjs'),{kind:'text'},{available:()=>control.available,onCreated:created,exit});}});
  for(const [a,h]of Object.entries(createSkillHandlers(engine,authorize)))ipcMain.handle('p0:skills:'+a,h);
  for(const [a,h]of Object.entries(createSkillOperationHandlers(router,authorize)))ipcMain.handle('p0:skill-operations:'+a,h);
  for(const [a,h]of Object.entries(createLocalTaskHandlers(win.webContents,url,tasks)))ipcMain.handle('p2:tasks:'+a,async(e,...args)=>{const r=await h(e,...args);if(a==='save'&&r.ok)counts.taskWrites++;return r;});
@@ -54,7 +58,7 @@ async function boot(){
  for(const action of ['read','save','claim','status'])ipcMain.handle('p0:sudari:'+action,async(e,...args)=>{authorize(e);return action==='read'?sudari.preferences():action==='save'?sudari.save(args[0]):action==='claim'?sudari.claim(args[0],async()=>true):{version:null,suppressed:false};});
  // Actual generic handlers deliberately authorize another owner: palette cannot bypass them.
  const other={mainFrame:{},getURL:()=> 'file:///other-workspace.html'};for(const [a,h]of Object.entries(createAiHandlers(other,other.getURL(),service)))ipcMain.handle('p2:ai:'+a,h);
- (globalThis as any).__SUDARI_QA__={control,counts,engine,service,root,probeGuards:async()=>{probing=true;try{for(const run of [()=>globalThis.fetch('https://api.openai.com/v1/responses'),()=>net.fetch('https://api.openai.com/v1/responses')])try{await run();}catch{}return counts.blockedGuardProbes;}finally{probing=false;}},snapshot:async()=>({counts:{...counts},history:(await engine.state()).history,safety:service.safetyMetadata(),policy:service.policyMetadata(),tasks:await tasks.load(),preferences:await sudari.preferences(),resources:app.getAppMetrics().map(p=>({type:p.type,memory:p.memory,cpu:p.cpu}))}),confirmExit:()=>confirmLowWriterExit(win)};
+ (globalThis as any).__SUDARI_QA__={control,counts,engine,service,root,probeGuards:async()=>{probing=true;try{for(const run of [()=>globalThis.fetch('https://api.openai.com/v1/responses'),()=>net.fetch('https://api.openai.com/v1/responses')])try{await run();}catch{}return counts.blockedGuardProbes;}finally{probing=false;}},snapshot:async()=>({counts:{...counts},history:(await engine.state()).history,safety:service.safetyMetadata(),policy:service.policyMetadata(),tasks:await tasks.load(),preferences:await sudari.preferences(),resources:app.getAppMetrics().map(p=>({type:p.type,memory:p.memory,cpu:p.cpu}))}),requestExit:()=>exit.request(),exitStatus:()=>exit.status(),confirmExit:()=>confirmLowWriterExit(win)};
  win.webContents.on('render-process-gone',()=>{void engine.cancel(win.webContents);});win.on('closed',()=>{void engine.stop().catch(()=>{});service.dispose();app.quit();});await win.loadURL(url);
 }
 void boot().catch(error=>{console.error('SUDARI_QA_BOOT_FAILURE',String(error));app.exit(1);});
