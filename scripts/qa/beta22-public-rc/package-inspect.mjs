@@ -16,7 +16,7 @@ const check=(value,label)=>{if(!value)fail(label);};
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const source=process.env.PRODUCT_SOURCE_SHA;
 check(source==='fce5267497bb34a2a4c71d40db613a39365550a4','source pin');
-const resume=process.env.BETA21_RESUME==='true';
+const resume=process.env.B22_RESUME==='true';
 const staged=resume?process.env.MRC_PORTABLE_ASAR:'release-electron-p0/win-unpacked/resources/app.asar';
 const nativeHashes=resume?Object.fromEntries((await readFile(join(process.env.GOOGLE_PRODUCT_ROOT,'export/NATIVE-SHA256SUMS.txt'),'utf8')).trim().split(/\r?\n/).map(line=>{const [hash,file]=line.trim().split(/\s+/);return [file,hash.toLowerCase()];})):{};
 const expected=JSON.parse(await readFile(process.env.BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG,'utf8'));
