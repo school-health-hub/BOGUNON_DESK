@@ -332,25 +332,48 @@ async function edgeMenu(desk,pal){
     const handle=button(memo,'빠른 메모 이동');
     if(!await pal.locator('.palette-widget-menu').isVisible())await clickPalette(pal,handle);
     await expect(pal.locator('.palette-widget-menu')).toBeVisible();
-    const sample=await memo.evaluate(card=>{
+    const readBounds=()=>memo.evaluate(card=>{
       const m=document.querySelector('.palette-widget-menu').getBoundingClientRect(),r=card.getBoundingClientRect();
       const handle=card.querySelector('.widget-frame__drag'),h=handle.getBoundingClientRect();
       const target=document.elementFromPoint(h.left+h.width/2,h.top+h.height/2);
       return {menu:m.toJSON(),card:r.toJSON(),width:innerWidth,height:innerHeight,handleExposed:handle.contains(target),
+        target:target?.closest('.palette-widget-menu, button')?.className,
         cramped:r.left< m.width+24&&innerWidth-r.right<m.width+24&&r.top<m.height+24&&innerHeight-r.bottom<m.height+24};
     });
-    samples.push(sample);
+    const transition=await readBounds();
+    await wait(700);
+    const stable=await readBounds();
+    samples.push({y,transition,stable});
     result.observed.edges=samples;
-    cramped||=sample.cramped;
-    expect(sample.menu.top).toBeGreaterThanOrEqual(0);
-    expect(sample.menu.bottom).toBeLessThanOrEqual(sample.height+1);
-    expect(sample.menu.left).toBeGreaterThanOrEqual(0);
-    expect(sample.menu.right).toBeLessThanOrEqual(sample.width+1);
-    expect(sample.handleExposed,JSON.stringify(sample)).toBe(true);
-    if(sample.cramped)await shot(pal,'edge-cramped');
+    cramped||=stable.cramped;
+    await check('menu-stays-in-bounds-y'+y,'Installed Renderer geometry',async()=>{
+      expect(stable.menu.top).toBeGreaterThanOrEqual(0);
+      expect(stable.menu.bottom).toBeLessThanOrEqual(stable.height+1);
+      expect(stable.menu.left).toBeGreaterThanOrEqual(0);
+      expect(stable.menu.right).toBeLessThanOrEqual(stable.width+1);
+    });
+    if(stable.cramped||!stable.handleExposed)await shot(pal,'menu-position-after-update-y'+y);
+    await check('selected-handle-exposed-y'+y,'Installed Renderer geometry and DOM hit test',async()=>{
+      expect(stable.handleExposed,JSON.stringify(stable)).toBe(true);
+    });
+    if(!stable.handleExposed){
+      await finish(pal);
+      await edit(pal);
+      await clickPalette(pal,handle);
+      await expect(pal.locator('.palette-widget-menu')).toBeVisible();
+      const reselected=await readBounds();
+      samples.at(-1).reselected=reselected;
+      await shot(pal,'menu-position-reselected-y'+y);
+      await check('reselected-handle-exposed-y'+y,'Installed Renderer geometry and DOM hit test',async()=>{
+        expect(reselected.handleExposed,JSON.stringify(reselected)).toBe(true);
+      });
+    }
   }
   if(!cramped)result.checks['all-sides-cramped']={status:'NOT RUN',reason:'Fixture did not reach this geometry on the observed runner'};
-  else result.checks['all-sides-cramped']={status:'PASS',layer:'Actual installed Renderer geometry and DOM hit test'};
+  else result.checks['all-sides-cramped']={
+    status:samples.filter(row=>row.stable.cramped).every(row=>row.stable.handleExposed)?'PASS':'FAIL',
+    layer:'Actual installed Renderer geometry and DOM hit test',
+  };
   await finish(pal);
   await quit(pal);
 }
