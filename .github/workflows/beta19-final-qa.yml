@@ -29,7 +29,7 @@ jobs:
       - name: Candidate-specific regressions
         if: ${{ !cancelled() && (steps.autoqa.outcome == 'success' || steps.autoqa.outcome == 'failure') }}
         run: |
-          npx --no-install vitest run electron-p0/tests/{workspace-ux-01,primary-board-bounds,modern-rose-layout,sudari-assistant-launcher,sudari-assistant-placement,sudari-assistant-projection,google-calendar-oauth,google-calendar-ipc,google-calendar-mutations,work-items-sync}.test.ts electron-p0/tests/{sudari-assistant-ui,work-items-exit,local-calendar-ui,google-calendar-ui,record-helper-ui}.test.tsx --no-file-parallelism --maxWorkers=1
+          npx --no-install vitest run electron-p0/tests/{workspace-ux-01,primary-board-bounds,modern-rose-layout,sudari-assistant-launcher,sudari-assistant-placement,sudari-assistant-projection,google-calendar-oauth,google-calendar-ipc,google-calendar-mutations,work-items-sync,update-service,existing-instance}.test.ts electron-p0/tests/{sudari-assistant-ui,work-items-exit,local-calendar-ui,google-calendar-ui,record-helper-ui}.test.tsx --no-file-parallelism --maxWorkers=1
           npx --no-install vitest run electron-p0/tests/record-helper.test.ts --no-file-parallelism --maxWorkers=1 -t 'deidentification and outbound|approval omissions|excessive selection|pending picker|preload exposes'
       - name: Build production Main, Preloads and Renderers
         id: build
@@ -42,6 +42,13 @@ jobs:
             sed -nE 's/^([^ ]+)\(([0-9]+),([0-9]+)\): error (TS[0-9]+:.*)$/::error file=\1,line=\2,col=\3::\4/p' artifacts/beta19-final/build.log
           fi
           exit "$result"
+      - name: Verify generated runtime and protected inputs
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          test -s build/electron-p0-app/main/sudari-projection.cjs
+          test -s build/electron-p0-app/preload/palette-preload.cjs
+          test ! -e build/electron-p0-app/google-calendar-product-oauth.json
+          git diff --exit-code fa48787c59628cdc9383c8002dbe614e435b3523 HEAD -- config electron-p0/builder.json electron-p0/package.json electron-p0/main/google-calendar electron-p0/main/ai-safety school-workspace
       - name: Exercise C01 against built runtime
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: DESK_QA_RUNTIME="$PWD/build/electron-p0-app" DESK_QA_SOURCE="$GITHUB_SHA" node --test scripts/qa/electron-host/c01.test.mjs
