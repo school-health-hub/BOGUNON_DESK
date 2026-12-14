@@ -18,6 +18,7 @@ Object.assign(env, {
 });
 for (const path of [profile, env.APPDATA, env.LOCALAPPDATA, env.TEMP]) await mkdir(path, {recursive:true});
 const focus=process.env.QA_FOCUS==='true';
+const pointer=process.env.QA_POINTER==='true';
 const result = { focus, source:process.env.RC_PRODUCT_SHA, packageArtifact:16717917152, checks:{}, rendererErrors:[], observed:{} };
 const save = () => writeFile(join(out,'NATIVE.json'),JSON.stringify(result,null,2));
 const shot = (page, name) => page.screenshot({path:join(out,name+'.png'), timeout:10000});
@@ -59,6 +60,20 @@ const pages=()=>browser.contexts().flatMap(context=>context.pages());
 const desktop=()=>poll(()=>pages().find(page=>page.url().includes('/renderer/index.html')));
 const palette=()=>poll(()=>pages().find(page=>page.url().includes('/palette/index.html')));
 const read=desk=>desk.evaluate(()=>window.electronP0.desktopSurface.read());
+async function clickPalette(page, locator) {
+  if(!pointer)return locator.click({timeout:10000});
+  await expect(locator).toBeVisible({timeout:10000});
+  const box=await locator.boundingBox();
+  const display=await page.evaluate(()=>({x:screenX,y:screenY,scale:devicePixelRatio}));
+  if(!box||display.scale!==1)throw Error('Native pointer QA requires the observed 100% runner display');
+  const cdp=await browser.newBrowserCDPSession();
+  const {processInfo}=await cdp.send('SystemInfo.getProcessInfo');
+  const pid=processInfo.find(process=>process.type==='browser')?.id;
+  if(!pid)throw Error('Native pointer owner is unavailable');
+  const args=['-NoProfile','-File',resolve('scripts/qa/b20-auto-qa-02/owned-click.ps1'),'-ProcessId',String(pid),'-X',String(Math.round(display.x+box.x+box.width/2)),'-Y',String(Math.round(display.y+box.y+box.height/2))];
+  const result=spawnSync('powershell.exe',args,{encoding:'utf8',timeout:15000});
+  if(result.status!==0)throw Error('Native pointer guard did not click: '+String(result.error?.message??result.stderr).slice(0,180));
+}
 async function quit(pal) {
   await pal.evaluate(()=>window.electronSudari.action('quit')).catch(error=>{if(browser.isConnected())throw error;});
   await poll(()=>child.exitCode!==null);
@@ -134,17 +149,17 @@ try {
   });
   if(focus) await check('widget-edit-library','Windows GUI',async()=>{
     const before=await read(desk);
-    await button(pal,'위젯 편집').click({timeout:10000});
-    await button(pal,'위젯 추가').click({timeout:10000});
+    await clickPalette(pal,button(pal,'위젯 편집'));
+    await clickPalette(pal,button(pal,'위젯 추가'));
     const library=pal.getByRole('dialog',{name:'현재 모니터 위젯 선택'});
     await expect(library).toBeVisible();
     await shot(pal,'06-widget-library');
-    await library.getByRole('button',{name:'위젯 목록 닫기'}).click();
-    await button(pal,'취소').click();
+    await clickPalette(pal,library.getByRole('button',{name:'위젯 목록 닫기'}));
+    await clickPalette(pal,button(pal,'취소'));
     await expect(button(pal,'위젯 편집')).toBeVisible();
     expect(Object.values((await read(desk)).profiles).map(profile=>profile.layout)).toEqual(Object.values(before.profiles).map(profile=>profile.layout));
   });
-  if(focus) await check('task-gui-and-mobile-off','Windows GUI',async()=>{
+  if(focus&&!pointer) await check('task-gui-and-mobile-off','Windows GUI',async()=>{
     await pal.evaluate(()=>window.electronPalette.openTool('local-tasks'));
     const panel=desk.getByRole('dialog',{name:'할 일 관리',exact:true});
     await expect(panel).toBeVisible({timeout:15000});
@@ -168,12 +183,12 @@ try {
     await expect(panel).toHaveCount(0);
   });
   await check('sudari-offline-ui','Windows GUI',async()=>{
-    await button(pal,'수다리 설정').click({timeout:10000});
+    await clickPalette(pal,button(pal,'수다리 설정'));
     const enabled=pal.getByRole('checkbox',{name:'수다리 사용'});
-    await enabled.check({timeout:10000});
+    if(!await enabled.isChecked())await clickPalette(pal,enabled);
     await expect.poll(()=>pal.evaluate(async()=>(await window.electronSudari.read()).enabled)).toBe(true);
-    await button(pal,'수다리 환경설정 닫기').click({timeout:10000});
-    await button(pal,'수다리 열기').click({timeout:10000});
+    await clickPalette(pal,button(pal,'수다리 환경설정 닫기'));
+    await clickPalette(pal,button(pal,'수다리 열기'));
     const assistant=await poll(async()=>{
       for(const page of pages())if(await page.getByRole('textbox',{name:'수다리에게 요청하기'}).isVisible().catch(()=>false))return page;
     });
@@ -204,7 +219,7 @@ try {
   result.checks.run={layer:'Windows execution boundary',status:'FAIL',reason:String(error.message).split('\n')[0].slice(0,240)};
 } finally {
   if(child&&child.exitCode===null)spawnSync('taskkill.exe',['/PID',String(child.pid),'/T','/F'],{stdio:'ignore',timeout:10000});
-  const expected=focus?['fresh-onboarding','widget-edit-library','task-gui-and-mobile-off','sudari-offline-ui','renderer-errors']:['fresh-onboarding','starter-palette-dock','local-event-task-crud','calendar-width-display','mobile-sync-offline-state','sudari-offline-ui','settings-restart','renderer-errors'];
+  const expected=pointer?['fresh-onboarding','widget-edit-library','sudari-offline-ui','renderer-errors']:focus?['fresh-onboarding','widget-edit-library','task-gui-and-mobile-off','sudari-offline-ui','renderer-errors']:['fresh-onboarding','starter-palette-dock','local-event-task-crud','calendar-width-display','mobile-sync-offline-state','sudari-offline-ui','settings-restart','renderer-errors'];
   for(const name of expected)result.checks[name]??={status:'NOT RUN',reason:'Dependent application flow did not complete'};
   result.status=Object.values(result.checks).some(check=>check.status!=='PASS')?'PARTIAL':'PASS';
   await save();
