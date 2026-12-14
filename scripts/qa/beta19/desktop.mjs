@@ -16,6 +16,11 @@ try {
   const dock = page.getByRole('navigation', { name: '주요 기능' });
   await expect(dock).toBeVisible();
   assert.ok((await page.evaluate(() => window.electronP0.info())).userData.includes(profileId));
+  const schoolSetup = page.getByRole('dialog', {name:'학교 초기 설정', exact:true});
+  await expect(schoolSetup).toBeVisible();
+  await page.screenshot({path: 'artifacts/beta19/desktop-initial-school-setup.png'});
+  await schoolSetup.getByRole('button', {name:'나중에 설정', exact:true}).click();
+  await expect(schoolSetup).toHaveCount(0);
   await expect(page.getByRole('region', {name:'오늘 업무 시작'})).toBeVisible();
   await expect(page.getByRole('heading', {name:'오늘 일정', exact:true})).toBeVisible();
   await expect(page.getByRole('region', {name:'오늘 할 일', exact:true})).toBeVisible();
@@ -29,6 +34,10 @@ try {
   await page.getByRole('button', {name:'전체 업무 도구', exact:true}).click();
   await expect(page.getByRole('dialog', {name:'업무 도구', exact:true})).toBeVisible();
   await page.screenshot({path: 'artifacts/beta19/desktop-tools.png'});
+  await page.getByRole('dialog', {name:'업무 도구', exact:true})
+    .getByRole('button', {name:'공문작업실', exact:true}).click();
+  await expect(page.getByRole('heading', {name:'공문작업실', exact:true})).toBeVisible();
+  await page.screenshot({path: 'artifacts/beta19/desktop-official-workspace.png'});
 } finally {
   await app.close();
 }

@@ -20,7 +20,9 @@ test('LOW writer exit veto preserves pending input and shutdown rejects another 
   const before=(await snapshot(app)).counts.syntheticProvider;
   await app.evaluate(()=>{globalThis.__SUDARI_QA__.control.available=false;});
   await child.getByRole('button',{name:'작성',exact:true}).click();
-  await expect(child.locator('#notice')).toContainText('기존 입력');
+  await expect(child.locator('#notice')).toHaveText('요청·연결 또는 전송 내용이 변경되었습니다. 재승인이 필요합니다.');
+  const denied=await child.evaluate(brief=>window.writer.execute({brief,month:1,schoolType:'coeducational'}),brief);
+  expect(denied).toMatchObject({ok:false,error:{retryable:false,diagnostic:{code:'INVALID_REQUEST',reason:'SHUTTING_DOWN'}}});
   await expect(input).toHaveValue(brief);
   expect((await snapshot(app)).counts.syntheticProvider).toBe(before);
   await expect(child.locator('#deliver')).toBeDisabled();
@@ -44,7 +46,9 @@ for(const [width,height]of [[900,680],[1280,800]])test(`actual Sudari operation 
   await page.getByRole('textbox',{name:'다른 업무 창 문안'}).fill('PARENT_ONLY_LOCAL_DOCUMENT');
   expect(await page.evaluate(()=>window.electronWork.ai)).toBeUndefined();expect(await page.evaluate(()=>Object.isFrozen(window.electronSkillOperations))).toBe(true);
   await page.getByRole('button',{name:'수다리 메뉴',exact:true}).click();await shot('01-menu');await page.getByRole('button',{name:'수다리 메뉴',exact:true}).click();
-  const w=await writer(app,page,'글쓰기 도와줘');await expect(w.getByRole('textbox',{name:'주제와 요청'})).toHaveValue('');expect(await w.evaluate(()=>Object.keys(window.writer).sort())).toEqual(['cancel','close','deliver','dirty','execute','status']);expect(await w.evaluate(()=>typeof window.electronSkillOperations)).toBe('undefined');expect(await w.locator('body').innerText()).not.toContain('PARENT_ONLY_LOCAL_DOCUMENT');await shot('02-isolated-direct-input',w);
+const w=await writer(app,page,'글쓰기 도와줘');await expect(w.getByRole('textbox',{name:'주제와 요청'})).toHaveValue('');expect(await w.evaluate(()=>Object.keys(window.writer).sort())).toEqual(['cancel','close','deliver','dirty','execute','exit','onExit','status']);expect(await w.evaluate(()=>typeof window.electronSkillOperations)).toBe('undefined');expect(await w.locator('body').innerText()).not.toContain('PARENT_ONLY_LOCAL_DOCUMENT');await shot('02-isolated-direct-input',w);
+  expect(await w.evaluate(()=>Object.isFrozen(window.writer))).toBe(true);
+  expect(await w.evaluate(()=>window.writer.exit('no-active-reservation',false))).toMatchObject({ok:false,error:{diagnostic:{reason:'REQUEST_CHANGED'}}});
   const before=(await snapshot(app)).counts;await generate(w,'독감과 결핵 예방을 위한 일반 보건교육 문안을 작성해 주세요.');await shot('03-low-response',w);expect((await snapshot(app)).counts.mediumReview).toBe(before.mediumReview);expect((await snapshot(app)).policy).toMatchObject({risk:'LOW',approvalSource:'policy-user-request'});await choose(w,'기존 화면으로 결과 전달');await expect(page.getByRole('textbox',{name:'검토·편집할 작성 결과'})).toHaveValue(/합성 일반/);await shot('04-result-review');await expect(page.getByRole('textbox',{name:'다른 업무 창 문안'})).toHaveValue('PARENT_ONLY_LOCAL_DOCUMENT');expect((await snapshot(app)).counts.taskWrites).toBe(0);
   await page.getByRole('textbox',{name:'검토·편집할 작성 결과'}).fill('사용자가 검토한 합성 문안');await page.getByRole('button',{name:'검토 문안 복사',exact:true}).click();await expect(page.getByRole('status').filter({hasText:/검토 문안을 복사했습니다|문안을 선택했습니다/})).toBeVisible();if(await page.getByRole('status').filter({hasText:'문안을 선택했습니다'}).isVisible())await page.keyboard.press('Control+c');expect(await app.evaluate(({clipboard})=>clipboard.readText())).toBe('사용자가 검토한 합성 문안');
   await page.getByRole('button',{name:'수다리 업무 도움 닫기',exact:true}).click();await page.getByRole('dialog',{name:'작성 결과 검토'}).getByRole('button',{name:'취소',exact:true}).click();await expect(page.getByRole('textbox',{name:'검토·편집할 작성 결과'})).toHaveValue('사용자가 검토한 합성 문안');await shot('05-unsaved-review-protection');await closeSkill(page);

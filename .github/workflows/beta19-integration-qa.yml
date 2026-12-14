@@ -65,6 +65,12 @@ jobs:
         id: runtime
         if: "!cancelled() && steps.build.outcome == 'success'"
         run: |
+          if ! fc-list :lang=ko family | grep -q .; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+            fc-cache -f
+          fi
+          test -n "$(fc-list :lang=ko family)"
           node -e "const assert=require('node:assert/strict'); assert.equal(require('electron/package.json').version,'45.2.1'); assert.equal(require('./node_modules/electron/checksums.json')['electron-v45.2.1-linux-x64.zip'],'616efc1ae4784af1a4f3f0e8774e73e7030e7bd1708da9d09bcf543dfa499beb')"
           node node_modules/electron/install.js
           test -x node_modules/electron/dist/electron
