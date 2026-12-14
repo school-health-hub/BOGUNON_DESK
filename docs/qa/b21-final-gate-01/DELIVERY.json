@@ -1,0 +1,80 @@
+{
+  "id": "B21-FINAL-GATE-01",
+  "summary": "PARTIAL",
+  "qaBranch": "qa/beta21-final-gate-01",
+  "frozen": {
+    "productSource": "47b7839277336e0039fa0afd8c2216c1c8d51916",
+    "packagingSource": "9ec14384228989595fcf762f109346c505bdde99",
+    "releaseHead": "6127608c7f1a9b474c22bb62b524c5c11dc59042",
+    "releaseBranch": "release/beta21-public-rc",
+    "artifactId": 16778918481,
+    "version": "2.0.0-beta.21"
+  },
+  "gateA": {
+    "existingIpcStaleMenu": "FAIL",
+    "normalWindowsDrag": "PASS",
+    "normalArrangeMenuPosition": "PASS",
+    "normalArrangeHandleOcclusion": "FAIL",
+    "boundaryResize": "PASS",
+    "widthAndPlacementEditGuards": "PASS"
+  },
+  "gateB": {
+    "installedApplicationAutomaticUpdate": "NOT RUN",
+    "actualRollback": "NOT RUN",
+    "priorManualInPlace": "PASS",
+    "priorUpdateModules": "PASS",
+    "isolatedTransportAndIntegrity": "PASS",
+    "isolatedCancellation": "PASS",
+    "isolatedTamperRejection": "PASS",
+    "isolatedInstallerHandoff": "FAIL",
+    "isolatedFinalStage": "installer-running",
+    "isolatedRestartAndDataComparison": "NOT RUN"
+  },
+  "gateC": {
+    "policyInvestigation": "PASS",
+    "certificateOwnership": "BLOCKED",
+    "nsisAuthenticode": "NotSigned",
+    "portableAuthenticode": "NotSigned"
+  },
+  "gateD": {
+    "singleRunner": "PASS",
+    "physicalMultipleMonitors": "NOT RUN",
+    "realHighDpi": "NOT RUN"
+  },
+  "evidence": [
+    {
+      "runId": 49337253783,
+      "artifactId": 16781243413,
+      "scope": "frozen Compact IPC failure"
+    },
+    {
+      "runId": 49337681171,
+      "artifactId": 16780774343,
+      "scope": "frozen Windows vertical drag"
+    },
+    {
+      "runId": 49341496418,
+      "artifactId": 16782528303,
+      "scope": "Win32 arrangement and edit guard"
+    },
+    {
+      "runId": 49341633342,
+      "artifactId": 16783272618,
+      "scope": "Win32 boundary resize"
+    },
+    {
+      "runId": 49341487229,
+      "artifactId": 16785411360,
+      "scope": "isolated NSIS transfer and first installer handoff"
+    },
+    {
+      "runId": 49342432169,
+      "artifactId": 16785636643,
+      "scope": "isolated handoff stage timeline and timeout"
+    }
+  ],
+  "production": "HOLD",
+  "repackaged": false,
+  "productRuntimeChanged": false,
+  "qaExecutionHead": "8e07b42489c0aa349787de0967f6eb3a453f1e5a"
+}

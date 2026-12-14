@@ -1,0 +1,11 @@
+# GATE-C · Windows 게시자 서명
+
+**정책 조사 PASS · 조직 인증서 보유 확인 BLOCKED.** 고정 beta.21에서 NSIS와 Portable의 `Get-AuthenticodeSignature`는 모두 `NotSigned`다. 빌더의 `signExecutable: false`와 RC의 인증서 자동 탐색 비활성 설정도 그대로다. 기존 후보는 암호화된 검수 Artifact로 제한됐다. 이전 공개 베타 기록은 존재하지만, 이번 설치본을 일반 학교 PC에서 허용하는 정책이나 서명 면제를 입증하지는 않는다. [패키지 서명 영수증](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49335618261/artifacts/16780966895)
+
+GitHub에 있는 `beta18-update-signing` 및 `desktop-production-release` 환경 이름은 확인했다. 저장소 및 두 환경의 Secrets 이름 조회는 통합 권한 HTTP 403이었다. 저장소의 Windows 서명 설정에서 활성 Authenticode 인증서 연결은 확인되지 않았다. 인증서 또는 키 보유 여부는 미확정이며 비밀값은 조회하거나 기록하지 않았다. 기존 Ed25519 환경 이름은 Windows 게시자 인증서 보유의 증거로 사용하지 않았다.
+
+- **학교 PC** · SmartScreen의 다운로드 평판과 Windows 실행 통제는 별도 정책이다. 서명되지 않은 파일은 경고 또는 조직 정책상 차단될 수 있다. 정상 서명도 평판 확보 또는 App Control/AppLocker 허용을 보장하지 않는다. 실제 학교별 정책은 이 Runner에서 검수하지 않았다. [SmartScreen](https://learn.microsoft.com/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/) · [App Control](https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/)
+- **가능한 방식과 비용** · 승인된 조직 소유 인증서가 확인되면 보호된 서명 인프라를 재사용할 수 있다. 새 공개 신뢰 인증서 방식은 발급·갱신 및 하드웨어 토큰 또는 관리형 키 보관의 비용을 비교한다. Azure Artifact Signing은 Basic/Premium 요금제와 조직 신원 검증이 있다. Microsoft 원문에서 한국 조직의 Public Trust 자격을 확인했다. 개인 개발자 Public Trust 자격은 미국·캐나다로 명시된다. 금액과 기관 자격은 별도 견적·승인 단계다. 이 환경에서 공식 가격표를 읽지 못해 단가를 확정하지 않았다. [서비스·요금제](https://github.com/MicrosoftDocs/azure-docs/blob/main/articles/artifact-signing/overview.md) · [자격](https://github.com/MicrosoftDocs/azure-docs/blob/main/articles/artifact-signing/quickstart.md) · [가격표](https://azure.microsoft.com/pricing/details/artifact-signing/)
+- **서명 순서** · 제품 안쪽 실행 파일 및 최종 배포 파일을 승인된 게시자 정책으로 서명하고 타임스탬프를 검증한 뒤 최종 파일의 바이트·크기·SHA-256을 확정한다. 그 결과로 버전·URL·크기·해시가 포함된 업데이트 manifest에 기존 Ed25519 정책을 적용한다. Authenticode 서명 후 달라진 바이트에는 기존 후보 manifest를 재사용할 수 없다. 게시자 검사를 강제하기로 결정하면 기존 `publisherSubject` 지원과 서명·설치 호환성을 별도 승인으로 검수한다. 현 운영 설정에는 이 필드가 없다. [제품 검증 계약](https://github.com/school-health-hub/BOGUNON_DESK/blob/47b7839277336e0039fa0afd8c2216c1c8d51916/electron-p0/main/update-service.ts)
+
+일반 학교 PC 배포 전에 게시자 서명 정책과 적용 환경을 확정하는 것을 권고한다. 인증서 구매·발급·설치·실제 서명은 이번 범위에서 수행하지 않았다.
