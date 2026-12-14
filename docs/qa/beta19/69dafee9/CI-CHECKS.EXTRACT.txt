@@ -1,0 +1,5 @@
+Derived selected log lines / run 49185499054; ANSI escapes removed.
+verify	Exercise C01 coordination	2026-12-14T00:31:40.3922571Z ℹ tests 4
+verify	Exercise C01 coordination	2026-12-14T00:31:40.3923058Z ℹ pass 4
+verify	Exercise C01 coordination	2026-12-14T00:31:40.3923273Z ℹ fail 0
+verify	Exercise synthetic compact Electron Host	2026-12-14T00:32:27.5169254Z   7 passed (30.7s)

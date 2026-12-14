@@ -1,0 +1,14 @@
+[
+  {
+    "file": "electron-task-panel.png",
+    "sha256": "01e7dd5ea3854a41fb359219ac96635cd4c7f7b9d21d92fd72f877a2d8a6f245"
+  },
+  {
+    "file": "mobile-contract-browser.png",
+    "sha256": "5cf8da8c98ca79b5e4355f4fd17736d513a3db3392877252fb73c13e4843d8f9"
+  },
+  {
+    "file": "results.json",
+    "sha256": "1c16032f44fecabfd52605889744119a3b4f527ead256e908e79e517833f566e"
+  }
+]
