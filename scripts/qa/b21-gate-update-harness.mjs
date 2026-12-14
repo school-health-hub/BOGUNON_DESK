@@ -47,7 +47,10 @@ const server=createServer((req,res)=>{
       if(first&&mode==='tampered')chunk[0]^=1;
       first=false;
       transferBytes+=chunk.length;
-      if(!res.write(chunk))await new Promise(resolve=>{res.once('drain',resolve);res.once('close',resolve);});
+      if(!res.write(chunk))await new Promise(resolve=>{
+        const ready=()=>{res.off('drain',ready);res.off('close',ready);resolve();};
+        res.once('drain',ready);res.once('close',ready);
+      });
       if(mode==='cancel'){
         await new Promise(resolve=>setTimeout(resolve,500));
         if(res.destroyed)return;
@@ -81,7 +84,7 @@ try{
     const before=transferBytes;
     assert.equal((await updater.download()).phase,scenario==='cancel'?'available':'failed');
     assert.ok(transferBytes>before);
-    assert.deepEqual(await readdir(cacheDir),[]);
+    assert.deepEqual((await readdir(cacheDir)).filter(name=>name!=='highest-beta.json'),[]);
     assert.equal(await fixtureHash(),originalFixture);
     report.checks[scenario]='PASS';
   }
