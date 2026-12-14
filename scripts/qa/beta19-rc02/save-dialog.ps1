@@ -15,13 +15,6 @@ public static class OwnedWindows {
   [DllImport("user32")] static extern IntPtr GetWindow(IntPtr h,uint relation);
   [DllImport("user32")] static extern uint GetWindowThreadProcessId(IntPtr h,out uint id);
   [DllImport("user32")] static extern bool IsWindowVisible(IntPtr h);
-  [DllImport("oleacc.dll")] static extern int AccessibleObjectFromWindow(IntPtr hwnd,uint id,ref Guid iid,[MarshalAs(UnmanagedType.Interface)] out object accessible);
-  public static object Accessible(int handle) {
-    if(handle==0) throw new ArgumentException("No control handle");
-    Guid iid=new Guid("618736E0-3C3D-11CF-810C-00AA00389B71");
-    object value; Marshal.ThrowExceptionForHR(AccessibleObjectFromWindow(new IntPtr(handle),0xFFFFFFFC,ref iid,out value));
-    return value;
-  }
   [DllImport("user32")] public static extern IntPtr GetForegroundWindow();
   public static IntPtr[] For(int process) {
     var result=new List<IntPtr>();

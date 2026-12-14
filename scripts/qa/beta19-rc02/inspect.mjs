@@ -86,5 +86,5 @@ async function run(index){
  if(ps.status!==0||ps.stdout.trim()!=='0')throw Error('Owned processes remain');
  result.passes.push('user menu quit, disconnect, zero owned executables '+index);await save();
 }
-try{if(kind==='portable')await run(1);await run(2);result.status='PASS';}catch(e){result.status='INCOMPLETE';result.error=String(e.message).split('\n')[0].slice(0,220);}finally{await save();console.log(JSON.stringify(result));}
+try{if(kind==='portable')await run(1);await run(2);result.status=kind==='display'&&result.display?.edgeStatus!=='PASS'?'PARTIAL':'PASS';}catch(e){result.status='INCOMPLETE';result.error=String(e.message).split('\n')[0].slice(0,220);}finally{await save();console.log(JSON.stringify(result));}
 process.exit(result.status==='PASS'?0:1);
