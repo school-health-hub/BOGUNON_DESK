@@ -12,11 +12,13 @@ const app = await electron.launch({
 });
 try {
   const page = await app.firstWindow();
+  await page.screenshot({path: 'artifacts/beta19/desktop-first-window.png'});
   const dock = page.getByRole('navigation', { name: '주요 기능' });
   await expect(dock).toBeVisible();
   assert.ok((await page.evaluate(() => window.electronP0.info())).userData.includes(profileId));
-  const clock = page.locator('[data-widget-type="clock"]').first();
-  await expect(clock).toBeVisible();
+  await expect(page.getByRole('region', {name:'오늘 업무 시작'})).toBeVisible();
+  await expect(page.getByRole('heading', {name:'오늘 일정', exact:true})).toBeVisible();
+  await expect(page.getByRole('region', {name:'오늘 할 일', exact:true})).toBeVisible();
   const bounds = await dock.boundingBox();
   const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
   assert.ok(bounds && bounds.width > 0 && bounds.height > 0);
@@ -24,7 +26,7 @@ try {
     bounds.x + bounds.width <= viewport.width + 1 && bounds.y + bounds.height <= viewport.height + 1);
   await page.screenshot({path: 'artifacts/beta19/desktop-dock.png'});
   await writeFile('artifacts/beta19/desktop-geometry.json', JSON.stringify({viewport, dock: bounds}));
-  await dock.getByRole('button', {name:'업무 도구', exact:true}).click();
+  await page.getByRole('button', {name:'전체 업무 도구', exact:true}).click();
   await expect(page.getByRole('dialog', {name:'업무 도구', exact:true})).toBeVisible();
   await page.screenshot({path: 'artifacts/beta19/desktop-tools.png'});
 } finally {
