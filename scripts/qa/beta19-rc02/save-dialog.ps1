@@ -22,6 +22,7 @@ public static class OwnedWindows {
     object value; Marshal.ThrowExceptionForHR(AccessibleObjectFromWindow(new IntPtr(handle),0xFFFFFFFC,ref iid,out value));
     return value;
   }
+  [DllImport("user32")] public static extern IntPtr GetForegroundWindow();
   public static IntPtr[] For(int process) {
     var result=new List<IntPtr>();
     EnumWindows((h,p)=>{if(IsWindowVisible(h)){for(var owner=h;owner!=IntPtr.Zero;owner=GetWindow(owner,4)){
@@ -45,9 +46,18 @@ for($i=0;$i -lt 65;$i++){
      $edit=[OwnedWindows]::Accessible($file.Current.NativeWindowHandle)
      $button=[OwnedWindows]::Accessible($save.Current.NativeWindowHandle)
      if($edit.accRole(0) -ne 42 -or $button.accRole(0) -ne 43){throw 'Unexpected native accessible roles'}
-     $edit.accValue(0)=$Destination
+     if($env:RUNNER_ENVIRONMENT -ne 'github-hosted'){throw 'Keyboard inspection requires disposable runner'}
+     if([OwnedWindows]::GetForegroundWindow() -ne $hwnd){throw 'Save dialog does not hold foreground'}
+     Add-Type -AssemblyName System.Windows.Forms
+     $file.SetFocus()
+     if([Windows.Automation.AutomationElement]::FocusedElement.Current.NativeWindowHandle -ne $file.Current.NativeWindowHandle){throw 'Filename does not hold focus'}
+     [Windows.Forms.SendKeys]::SendWait('^a')
+     [Windows.Forms.Clipboard]::SetText($Destination)
+     [Windows.Forms.SendKeys]::SendWait('^v')
      if($edit.accValue(0) -ne $Destination){throw 'Filename did not stick'}
-     $button.accDoDefaultAction(0)
+     if([OwnedWindows]::GetForegroundWindow() -ne $hwnd){throw 'Save dialog lost foreground'}
+     [Windows.Forms.SendKeys]::SendWait('{ENTER}')
+     Write-Output 'Submitted owned native filename'
      exit 0
     }
     $value=$file.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)

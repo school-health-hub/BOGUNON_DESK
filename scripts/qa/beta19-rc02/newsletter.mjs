@@ -68,7 +68,9 @@ try{
   await btn('A4 '+format+' 출력').click();
   const dialog=spawnSync('powershell.exe',['-NoProfile','-File','scripts/qa/beta19-rc02/save-dialog.ps1',String(await app.evaluate(()=>process.pid)),file],{timeout:25000});
   if(dialog.status!==0){result.productFeedback=(await p.locator('.finished-feedback').innerText()).slice(0,240);result.nativeDialogStatus=dialog.status;result.nativeDiagnostic=String(dialog.stdout).slice(-250);result.nativeErrorClass=String(dialog.stderr).match(/(?:PSSecurityException|UnauthorizedAccessException|Owned Save dialog unavailable|MethodInvocationException|FileNotFoundException|ParameterBindingException|ElementNotAvailableException)/)?.[0]??'unidentified';throw Error('Native save dialog unavailable: '+format);}
-  await expect.poll(async()=>!!(await readFile(file).catch(()=>null))).toBe(true);
+  result.dialog={status:dialog.status,diagnostic:String(dialog.stdout).slice(-240)};
+  try {await expect.poll(async()=>!!(await readFile(file).catch(()=>null)),{timeout:15000}).toBe(true);}
+  catch {result.feedback=await p.locator('.finished-feedback').allTextContents();result.evidenceFiles=await readdir(out);throw Error('Native submission did not produce requested path');}
   const bytes=await readFile(file);
   if(format==='PNG')expect(digest(bytes)).toBe(firstHash);else expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
   result.passes.push('GUI '+format+' export');result[format]=digest(bytes);

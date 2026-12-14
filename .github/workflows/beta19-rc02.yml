@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[auto-gaps]') && '["scene","PNG","PDF","display"]' || contains(github.event.head_commit.message, '[newsletter]') && '["newsletter"]' || contains(github.event.head_commit.message, '[teardown]') && '["teardown"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || contains(github.event.head_commit.message, '[prefs]') && '["prefs"]' || contains(github.event.head_commit.message, '[compat]') && '["compat"]' || contains(github.event.head_commit.message, '[multi]') && '["installed"]' || '["installed","portable"]') }}
+        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[native-retry]') && '["PNG","PDF","display"]' || contains(github.event.head_commit.message, '[auto-gaps]') && '["scene","PNG","PDF","display"]' || contains(github.event.head_commit.message, '[newsletter]') && '["newsletter"]' || contains(github.event.head_commit.message, '[teardown]') && '["teardown"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || contains(github.event.head_commit.message, '[prefs]') && '["prefs"]' || contains(github.event.head_commit.message, '[compat]') && '["compat"]' || contains(github.event.head_commit.message, '[multi]') && '["installed"]' || '["installed","portable"]') }}
     runs-on: windows-2025
     timeout-minutes: 35
     defaults:
