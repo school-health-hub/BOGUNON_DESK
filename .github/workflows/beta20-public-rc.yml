@@ -1,0 +1,183 @@
+name: beta20 public candidate encrypted inspection
+on:
+  push:
+    branches: [release/beta20-public-rc]
+    paths: [.github/workflows/beta20-public-rc.yml, 'scripts/qa/beta20-public-rc/**']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: beta20-public-rc-package
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && contains(github.event.head_commit.message, '[beta20-public-rc-approved]')
+    runs-on: windows-2025
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: product
+    env:
+      PRODUCT_SOURCE_SHA: 43aa2470bcf2f5a4c1a0cf9213bd96a7cb8872f7
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          path: qa
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 43aa2470bcf2f5a4c1a0cf9213bd96a7cb8872f7
+          path: product
+          fetch-depth: 0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a4166ede8be4e88d396350774891778ab0877c59
+          path: cache-reference
+          sparse-checkout: package-lock.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: cache-reference/package-lock.json
+      - name: Guardian and immutable approved Source
+        run: |
+          if($env:GITHUB_RUN_ATTEMPT -ne 1){throw 'Use the original candidate; reruns may not repackage'}
+          if($env:RUNNER_ENVIRONMENT -ne 'github-hosted'){throw 'Disposable Cloud runner required'}
+          $ram=[double](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB
+          $disk=Get-PSDrive -Name ([IO.Path]::GetPathRoot((Get-Location).Path).Substring(0,1))
+          if($ram -lt 4 -or $disk.Free -lt 10GB){throw 'Guardian packaging threshold not met'}
+          Write-Host ('Guardian available RAMGiB '+[math]::Round($ram,2))
+          if((git rev-parse HEAD).Trim() -cne $env:PRODUCT_SOURCE_SHA -or (git status --porcelain)){throw 'Product Source mismatch/dirty'}
+          if((Get-Content electron-p0/package.json -Raw|ConvertFrom-Json).version -cne '2.0.0-beta.20'){throw 'Version mismatch'}
+          git merge-base --is-ancestor 479f086ee08df64c43bc7d116e8c577bff214a61 HEAD
+          if($LASTEXITCODE){throw 'School address source missing'}
+          git diff --exit-code a0e9486e8b702abf74826e42821aadf6c91c3a54 HEAD -- electron-p0/main/google-calendar/oauth.ts
+          if($LASTEXITCODE){throw 'Approved OAuth scope implementation changed'}
+          git diff --exit-code feaee2d0c38807306049f6e9d0bec21b698ad9a6 HEAD -- . ':!electron-p0/package.json'
+          if($LASTEXITCODE){throw 'Product change outside version file'}
+
+      - name: Prepare approved OAuth configuration; distinct wrapping secrets
+        env:
+          BOGUNON_GOOGLE_GC09_DESKTOP_JSON: ${{ secrets.BOGUNON_GOOGLE_GC09_DESKTOP_JSON }}
+          BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256: ${{ secrets.BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256 }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $root=Join-Path $env:RUNNER_TEMP "beta20-public-rc-$env:GITHUB_RUN_ID"
+          if(Test-Path $root){throw 'Owned temporary root exists'}
+          New-Item -ItemType Directory "$root/private","$root/export"|Out-Null
+          $acl=[Security.AccessControl.DirectorySecurity]::new();$acl.SetAccessRuleProtection($true,$false)
+          foreach($sid in @([Security.Principal.WindowsIdentity]::GetCurrent().User.Value,'S-1-5-18','S-1-5-32-544')){$acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]$sid,'FullControl','ContainerInherit,ObjectInherit','None','Allow'))}
+          Set-Acl "$root/private" $acl
+          "GOOGLE_PRODUCT_ROOT=$root" >> $env:GITHUB_ENV
+          if(!$env:BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE){throw 'Encrypted delivery unavailable'}
+          node ../qa/scripts/qa/google-oauth-product-final-01.mjs prepare . "$root/private/google-calendar-product-oauth.json"
+          if($LASTEXITCODE){throw 'Approved OAuth input rejected; values withheld'}
+          "BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG=$root/private/google-calendar-product-oauth.json" >> $env:GITHUB_ENV
+      - name: Original locked dependencies and SheetJS provenance
+        run: |
+          npm ci
+          if($LASTEXITCODE){throw 'Locked dependency installation failed'}
+          node -e "const fs=require('fs'),a=JSON.parse(fs.readFileSync('package-lock.json')),b=JSON.parse(fs.readFileSync('../cache-reference/package-lock.json')),x=a.packages['node_modules/xlsx'],y=b.packages['node_modules/xlsx'];if(x.version!=='0.20.3'||x.integrity!==y.integrity||x.resolved!==y.resolved||require('xlsx').version!=='0.20.3')throw Error('SheetJS provenance');console.log('SheetJS provenance PASS');"
+          if($LASTEXITCODE){throw 'SheetJS provenance failed'}
+          New-Item -ItemType Junction ../qa/node_modules -Target (Resolve-Path node_modules).Path|Out-Null
+      - name: Reuse approved native5 with source and executable provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          pwsh -NoProfile -File ../qa/scripts/qa/workspace-health-prepare.ps1
+          if($LASTEXITCODE){throw 'Native reuse failed; no silent rebuild'}
+          $e=Join-Path $env:RUNNER_TEMP "desk1516-$env:GITHUB_RUN_ID/evidence"
+          Copy-Item "$e/PROVENANCE.json" "$env:GOOGLE_PRODUCT_ROOT/export/NATIVE-REUSE.json"
+          Copy-Item "$e/NATIVE-SHA256SUMS.txt","$e/NATIVE-CHECKOUT.json" "$env:GOOGLE_PRODUCT_ROOT/export/"
+      - name: Build approved Electron product once
+        run: |
+          npm run electron:p0:build
+          if($LASTEXITCODE){throw 'Approved product build failed'}
+          npx --no-install vitest run electron-p0/tests/work-items-sync.test.ts --no-file-parallelism --maxWorkers=1
+          if($LASTEXITCODE){throw 'Official sync origin regression'}
+          node scripts/qa/bogunon-calendar-config-check.mjs build/electron-p0-app/account-config.json
+          if($LASTEXITCODE){throw 'BOGUNON account config unavailable/unsafe'}
+      - name: Emitted runtime packaging graph and locked PDF/Zod
+        run: |
+          node --input-type=module -e "process.env.GITHUB_SHA=process.env.PRODUCT_SOURCE_SHA;await import('./scripts/qa/beta18/runtime.mjs')"
+          if($LASTEXITCODE){throw 'Selected runtime graph/assets failed'}
+          Copy-Item artifacts/beta18/RUNTIME.json "$env:GOOGLE_PRODUCT_ROOT/export/RUNTIME.json"
+      - name: Create one NSIS and Portable set; never publish
+        run: |
+          npx --no-install electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
+          if($LASTEXITCODE){throw 'Windows candidate packaging failed'}
+      - name: Record actual files and preserveable candidate bytes
+        id: candidate
+        run: |
+          node -e "const a=require('@electron/asar'),m=JSON.parse(a.extractFile('release-electron-p0/win-unpacked/resources/app.asar','build-meta.json')),p=JSON.parse(a.extractFile('release-electron-p0/win-unpacked/resources/app.asar','package.json'));if(m.sourceSha!==process.env.PRODUCT_SOURCE_SHA||m.dirty||p.version!=='2.0.0-beta.20')throw Error('ASAR source mismatch')"
+          if($LASTEXITCODE){throw 'Basic candidate source failed'}
+          $files=@(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe')
+          if($files.Count -ne 2){throw 'Expected one NSIS and one Portable'}
+          $records=@($files|ForEach-Object{@{file=$_.Name;bytes=$_.Length;sha256=(Get-FileHash $_.FullName).Hash;sourceSha=$env:PRODUCT_SOURCE_SHA;controllerSha=$env:GITHUB_SHA;actualWindowsGUI='NOT RUN'}})
+          $records|ConvertTo-Json|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/CANDIDATES.json"
+          $records|ConvertTo-Json -Compress|Write-Host
+          $records|ForEach-Object{$_.sha256+'  '+$_.file}|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/SHA256SUMS.txt"
+          @{status='NOT VERIFIED';reason='Embedded payload and manifest verification pending';sourceSha=$env:PRODUCT_SOURCE_SHA}|ConvertTo-Json|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/BETA20-PACKAGE.json"
+          Compress-Archive -Path $files.FullName -DestinationPath "$env:GOOGLE_PRODUCT_ROOT/private/candidates.zip"
+          "ready=true" >> $env:GITHUB_OUTPUT
+      - name: Inspect both embedded payloads independently
+        run: |
+          foreach($kind in @('PORTABLE','NSIS')){
+            $file=@(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe'|Where-Object{if($kind -eq 'NSIS'){$_.Name -like '*Setup*'}else{$_.Name -notlike '*Setup*'}})
+            if($file.Count -ne 1){throw 'Candidate ambiguous'}
+            $outer=Join-Path $env:GOOGLE_PRODUCT_ROOT "private/$kind-outer";$payload=Join-Path $env:GOOGLE_PRODUCT_ROOT "private/$kind-payload"
+            & 7z x $file[0].FullName "-o$outer" -y|Out-Null
+            if($LASTEXITCODE){throw 'Outer extraction failed'}
+            $inner=@(Get-ChildItem $outer -Recurse -File -Filter '*.7z')
+            if($inner.Count -ne 1){throw 'Expected one application archive'}
+            & 7z x $inner[0].FullName "-o$payload" -y|Out-Null
+            if($LASTEXITCODE){throw 'Payload extraction failed'}
+            $a=@(Get-ChildItem $payload -Recurse -File -Filter app.asar)
+            if($a.Count -ne 1){throw 'ASAR ambiguous'}
+            [Environment]::SetEnvironmentVariable("MRC_$($kind)_ASAR",$a[0].FullName)
+          }
+          node ../qa/scripts/qa/beta20-public-rc/package-inspect.mjs
+          if($LASTEXITCODE){throw 'Embedded candidate contract failed'}
+          node scripts/qa/bogunon-calendar-config-check.mjs release-electron-p0/win-unpacked/resources/app.asar
+          if($LASTEXITCODE){throw 'Packaged account config unsafe'}
+          $signatures=@(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe'|ForEach-Object{@{file=$_.Name;status=(Get-AuthenticodeSignature $_.FullName).Status.ToString();publicRelease='NOT APPROVED'}})
+          $signatures|ConvertTo-Json|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/AUTHENTICODE.json"
+          $signatures|ConvertTo-Json -Compress|Write-Host
+      - name: Encrypt candidates even if later inspection fails; never upload plaintext
+        id: seal
+        if: always() && steps.candidate.outputs.ready == 'true'
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          node ../qa/scripts/qa/google-oauth-product-final-01.mjs seal "$env:GOOGLE_PRODUCT_ROOT/private/candidates.zip" "$env:GOOGLE_PRODUCT_ROOT/export/candidates.zip.bogc"
+          if($LASTEXITCODE){throw 'Encryption failed; no executable upload'}
+          $sha=(Get-FileHash "$env:GOOGLE_PRODUCT_ROOT/export/candidates.zip.bogc").Hash
+          "$sha  candidates.zip.bogc"|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/ENCRYPTED-SHA256SUMS.txt"
+          node ../qa/scripts/qa/google-oauth-stream-decrypt-01.mjs "$env:GOOGLE_PRODUCT_ROOT/export/candidates.zip.bogc" "$env:GOOGLE_PRODUCT_ROOT/private/recovered.zip" "--expected-sha256=$sha"
+          if($LASTEXITCODE -or (Get-FileHash "$env:GOOGLE_PRODUCT_ROOT/private/recovered.zip").Hash -cne (Get-FileHash "$env:GOOGLE_PRODUCT_ROOT/private/candidates.zip").Hash){throw 'Candidate recovery failed'}
+          Write-Host "Encrypted SHA256 $sha; authenticated recovery PASS"
+      - name: Encrypted inspection candidate and public summaries only
+        if: always() && steps.seal.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: beta20-public-rc-encrypted-${{ github.run_id }}
+          path: ${{ env.GOOGLE_PRODUCT_ROOT }}/export/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Clean only job-owned private inputs on every outcome
+        if: always()
+        run: |
+          if($env:GOOGLE_PRODUCT_ROOT){
+            foreach($part in @('private','recovery')){$p=Join-Path $env:GOOGLE_PRODUCT_ROOT $part;if(Test-Path $p){Remove-Item -LiteralPath $p -Recurse -Force}}
+          }
+          if($env:RC_PRIVATE -and (Test-Path $env:RC_PRIVATE)){Remove-Item -LiteralPath $env:RC_PRIVATE -Recurse -Force}
+          $oauth='build/electron-p0-app/google-calendar-product-oauth.json'
+          if(Test-Path $oauth){Remove-Item -LiteralPath $oauth -Force}
