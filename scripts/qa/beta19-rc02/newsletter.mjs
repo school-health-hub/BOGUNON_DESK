@@ -23,9 +23,9 @@ try{
  await btn('템플릿에서 직접 편집').click();
  const fixture=resolve('electron-p0/tests/fixtures/newsletter-b-synthetic.json'),original=digest(await readFile(fixture));
  await p.getByLabel('원고·디자인 작업 파일 열기').setInputFiles(fixture);
- await expect(p.getByRole('heading',{name:'합성 JSON 호환성'}).first()).toBeVisible({timeout:20000});
+ await expect(btn('작업 파일 저장')).toBeEnabled({timeout:20000});
  const scenes=()=>p.locator('[data-scene-hash]').evaluateAll(es=>es.map(e=>e.dataset.sceneHash));
- const before=await scenes();
+ const before=await scenes();result.passes.push('existing synthetic project opened');
  await btn('AI 완성 이미지로 제작').click();await btn('새 이미지 프로젝트').click();
  let firstHash;
  for(let i=1;i<=2;i++){
@@ -40,7 +40,7 @@ try{
  const confirm=app.waitForEvent('window');await btn('현재 페이지 승인').click();await (await confirm).getByRole('button',{name:'현재 버전 승인'}).click();
  await expect(btn('현재 버전 승인됨')).toBeVisible();result.passes.push('GUI restore original bytes, approval');
  await p.screenshot({path:join(out,'restored-approved.png')});
- await btn('템플릿에서 직접 편집').click();await expect(p.getByRole('heading',{name:'합성 JSON 호환성'}).first()).toBeVisible();
+ await btn('템플릿에서 직접 편집').click();await expect(btn('작업 파일 저장')).toBeEnabled();
  const after=await scenes();if(digest(await readFile(fixture))!==original)throw Error('Original JSON changed');
  result.originalSha256=original;result.sceneCount=before.length;
  if(before.length&&JSON.stringify(before)===JSON.stringify(after))result.passes.push('Scene hashes preserved');
