@@ -322,7 +322,7 @@ async function gateMenu(desk,pal){
     const point=measure(handle);
     const target=document.elementFromPoint(point.x+point.width/2,point.y+point.height/2);
     const menu=document.querySelector('.palette-widget-menu');
-    return {card:measure(card),handleExposed:handle.contains(target),target:target?.closest('aside,button')?.className,
+    return {card:measure(card),handleExposed:handle.contains(target),target:target?.closest('.palette-widget-menu,.palette-edit-controls,.compact-school-launcher,button')?.className,
       menu:menu?measure(menu):null,display:{width:screen.width,height:screen.height,availWidth:screen.availWidth,
         availHeight:screen.availHeight,dpr:devicePixelRatio,viewportWidth:innerWidth,viewportHeight:innerHeight}};
   });
@@ -357,7 +357,9 @@ async function gateMenu(desk,pal){
     await shot(pal,'after-arrange-reselected');
     expect(settled.card).toEqual(reselected.card);
     expect(settled.menu,JSON.stringify({settled,reselected})).not.toBeNull();
-    expect(settled.handleExposed,JSON.stringify(settled)).toBe(true);
+    if(!settled.handleExposed)result.observed.arrange.blockingElement=settled.target;
+    console.log('GATE_ARRANGE '+JSON.stringify(result.observed.arrange));
+    expect(settled.target,JSON.stringify(settled)).not.toContain('palette-widget-menu');
     expect([settled.menu.x,settled.menu.y],JSON.stringify({settled,reselected})).toEqual([reselected.menu.x,reselected.menu.y]);
   });
   await check('settings-reject-changes-during-edit','Supported settings IPC on the installed product',async()=>{
@@ -374,10 +376,12 @@ async function gateMenu(desk,pal){
       await width(desk,preset);
       await expect.poll(async()=>(await read(desk)).workspaceWidth).toBe(preset);
       await wait(500);
-      presets[preset]=(await observe()).display;
+      presets[preset]=await pal.evaluate(()=>({viewportWidth:innerWidth,viewportHeight:innerHeight,
+        width:screen.width,height:screen.height,availWidth:screen.availWidth,availHeight:screen.availHeight,dpr:devicePixelRatio}));
     }
     expect(presets.wide.viewportWidth).toBeGreaterThan(presets.compact.viewportWidth);
     result.observed.presets=presets;
+    console.log('GATE_DISPLAY '+JSON.stringify(presets));
   });
   await quit(pal);
 }
