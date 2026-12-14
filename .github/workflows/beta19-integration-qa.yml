@@ -47,12 +47,19 @@ jobs:
         run: |
           mkdir -p artifacts/electron-host
           DESK_QA_RUNTIME="$PWD/build/electron-p0-app" DESK_QA_SOURCE="$GITHUB_SHA" node --test scripts/qa/electron-host/c01.test.mjs
-      - name: Exercise synthetic compact Electron Host
+      - name: Install locked Electron runtime before network isolation
+        id: runtime
         if: "!cancelled() && steps.build.outcome == 'success'"
         run: |
-          sudo install -d -o "$(id -u)" -g "$(id -g)" /workspace/scratch/sudari-ux-01bc-qa
+          node -e "const assert=require('node:assert/strict'); assert.equal(require('electron/package.json').version,'45.2.1'); assert.equal(require('./node_modules/electron/checksums.json')['electron-v45.2.1-linux-x64.zip'],'616efc1ae4784af1a4f3f0e8774e73e7030e7bd1708da9d09bcf543dfa499beb')"
+          node node_modules/electron/install.js
+          test -x node_modules/electron/dist/electron
           sudo chown root:root node_modules/electron/dist/chrome-sandbox
           sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+      - name: Exercise synthetic compact Electron Host
+        if: "!cancelled() && steps.runtime.outcome == 'success'"
+        run: |
+          sudo install -d -o "$(id -u)" -g "$(id -g)" /workspace/scratch/sudari-ux-01bc-qa
           export SUDARI_QA_ELECTRON="$PWD/node_modules/electron/dist/electron"
           mkdir -p docs/qa/sudari-ux-01bc
           touch "$RUNNER_TEMP/b19-start"
@@ -65,9 +72,8 @@ jobs:
           if test -f "$RUNNER_TEMP/b19-start"; then
             find docs/qa/sudari-ux-01bc -maxdepth 1 -type f -newer "$RUNNER_TEMP/b19-start" -name '*.png' -exec cp -t artifacts/beta19 -- {} +
           fi
-          (cd artifacts/beta19 && sha256sum source.txt *.png > SHA256SUMS)
       - name: Open built desktop and Dock with loopback-only networking
-        if: "!cancelled() && steps.build.outcome == 'success'"
+        if: "!cancelled() && steps.runtime.outcome == 'success'"
         run: |
           runner_user=$(id -un)
           sudo unshare --net bash -euc '
@@ -82,7 +88,7 @@ jobs:
           fi
           (cd artifacts/beta19 && find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
-        if: "!cancelled() && steps.build.outcome == 'success'"
+        if: "!cancelled() && steps.runtime.outcome == 'success'"
         id: cli
         with:
           version: 2.109.1

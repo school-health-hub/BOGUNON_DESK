@@ -76,6 +76,10 @@ try{
  const deletedEvent=await desk.evaluate(async row=>{const status=await window.electronWorkItems.status();return window.electronBogunonCalendar.write({...status.data.identity,action:'delete',eventId:row.id,expectedUpdatedAt:row.updated_at,expectedVersion:row.sync_version,operationId:crypto.randomUUID()});},updateEvent.body);assert.deepEqual(deletedEvent,{ok:true,data:null});pass('event create/read/update/delete across actual calendar IPC and browser');
  // A successful database commit whose HTTP response is lost must remain one create.
  await desk.getByRole('button',{name:'새 온라인 업무',exact:true}).click();
+ const discard=desk.getByRole('dialog',{name:'온라인 할 일'});
+ await expect(discard).toContainText('저장하지 않은 온라인 업무 입력을 버릴까요?');
+ await discard.getByRole('button',{name:'입력 버리기',exact:true}).click();
+ await expect(desk.getByLabel('온라인 업무 제목',{exact:true})).toHaveValue('');
  await desk.getByLabel('온라인 업무 제목',{exact:true}).fill('DESK17 lost response '+runId);transport.loseNextResponse();
  await desk.getByRole('button',{name:'온라인 업무 저장',exact:true}).click();
  await expect(desk.getByRole('status').filter({hasText:'대기 1'})).toBeVisible();

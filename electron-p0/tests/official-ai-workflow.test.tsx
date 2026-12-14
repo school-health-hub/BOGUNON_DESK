@@ -42,7 +42,11 @@ it('invalidates a late response after a new edit and cancels only its owned Chat
 it('preserves prior proposal on cancelled, failed, or incomplete responses; keeps the API route',async()=>{
  const c=setup();draft();fireEvent.change(screen.getByLabelText('수정 요청 사항'),{target:{value:'다듬기'}});await send();await screen.findByDisplayValue('합성 AI 제안 본문. 끝.');
  c.chatgpt.generate.mockResolvedValueOnce(ok(null) as any);await send();await screen.findByText('전송을 취소했습니다. 원고와 이전 AI 결과는 유지했습니다.');expect(screen.getByDisplayValue('합성 AI 제안 본문. 끝.')).toBeTruthy();
- c.chatgpt.generate.mockRejectedValueOnce(Error('synthetic timeout'));await send();await screen.findByText(/AI 요청을 완료하지 못했습니다/);expect(screen.getByDisplayValue('합성 AI 제안 본문. 끝.')).toBeTruthy();
+ c.chatgpt.generate.mockRejectedValueOnce(Error('synthetic timeout'));await send();
+ await screen.findByText('요청을 완료하지 못했습니다. 기존 입력과 결과는 유지했습니다. 오류 확인 정보를 통해 실패 단계를 확인할 수 있습니다.');
+ expect(within(screen.getByLabelText('공문 AI 오류 확인 정보')).getByText(/오류 코드: UNKNOWN · 실패 단계: request · 요청 ID: [\da-f-]{36}/i)).toBeTruthy();
+ expect(screen.queryByText(/synthetic timeout/)).toBeNull();
+ expect(screen.getByDisplayValue('합성 AI 제안 본문. 끝.')).toBeTruthy();
  c.chatgpt.generate.mockResolvedValueOnce(ok({text:''}));await send();await waitFor(()=>expect((screen.getByRole('button',{name:'전송 전 내용 검토'}) as HTMLButtonElement).disabled).toBe(false));expect(screen.getByDisplayValue('합성 AI 제안 본문. 끝.')).toBeTruthy();
  fireEvent.change(screen.getByLabelText('공문 AI 연결'),{target:{value:'api'}});await send();await screen.findByDisplayValue('합성 API 제안');expect(c.ai.generate).toHaveBeenCalledOnce();expect(c.chatgpt.generate).toHaveBeenCalledTimes(4);
 });
