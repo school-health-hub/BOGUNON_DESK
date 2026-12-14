@@ -11,7 +11,8 @@ const suites=JSON.parse(readFileSync(new URL('./b20-qa-fix-01-suites.json',impor
 const phase=process.argv[2],outArg=process.argv.find(arg=>arg.startsWith('--out='))?.slice(6);
 if(!['focused','baseline','affected','types','lint'].includes(phase)||!outArg||!isAbsolute(outArg))throw Error('Use focused|baseline|affected|types|lint --out=<new absolute evidence directory>');
 const out=resolve(outArg);
-const approvedArg=process.platform==='win32'?'E:/BOGUNON_DEV/qa-output':process.argv.find(arg=>arg.startsWith('--approved-root='))?.slice(16);
+const approvedArg=process.platform==='win32'&&process.env.RUNNER_ENVIRONMENT!=='github-hosted'?'E:/BOGUNON_DEV/qa-output':process.argv.find(arg=>arg.startsWith('--approved-root='))?.slice(16)
+ ?? (process.platform==='win32'?'E:/BOGUNON_DEV/qa-output':undefined);
 if(!approvedArg||!isAbsolute(approvedArg))throw Error('An approved absolute evidence root is required');
 const approved=realpathSync(approvedArg),rel=relative(approved,out);
 if(!rel||rel.startsWith('..')||isAbsolute(rel))throw Error('Output must stay strictly inside the approved QA root');

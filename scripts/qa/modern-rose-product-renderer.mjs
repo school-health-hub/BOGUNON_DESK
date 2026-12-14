@@ -1,3 +1,4 @@
+import {runWidgetEditorChecks} from './b20-widget-editor-renderer.mjs';
 import {chromium,expect} from '@playwright/test';
 import {createServer} from 'node:http';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
@@ -14,17 +15,29 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff
 const server=createServer(async(req,res)=>{try{const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname),file=resolve(root,'.'+pathname);if(!file.startsWith(root+'/')&&!file.startsWith(root+'\\'))throw Error('path');const data=await readFile(file);res.writeHead(200,{'Content-Type':mime[extname(file)]??'application/octet-stream'});res.end(data);}catch{res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({channel:'chrome',headless:true});
+const widgetEditorOnly=process.argv.includes('--widget-editor');
 const result={classification:'BUILT PRODUCT PALETTE REACT RENDERER / CLOUD CHROMIUM / SYNTHETIC PRELOAD BRIDGES — NOT NATIVE WINDOWS ELECTRON',source:process.env.MRC_SOURCE,controller:process.env.GITHUB_SHA,osDpi125:'NOT RUN',osDpi150:'NOT RUN',hostedOAuth:'NOT RUN',packaging:'NOT RUN',checks:[],files:[]};
 const pngs={};let activePage;
 const record=(name,detail={})=>result.checks.push({name,status:'PASS',...detail});
 async function capture(page,name){const b=await page.screenshot({path:join(out,name+'.png')});pngs[name+'.png']=b;}
-async function fixture(width,height,state){
+async function fixture(width,height,state,widgetFixture){
  const base=layouts.createDefaultDashboardLayout(),seed=domain.reconcileDesktopProfiles({version:2,mode:'palette',profiles:{},dockProfileKey:null},[{id:1,label:'Cloud QA',primary:true,workArea:{x:0,y:0,width,height},scaleFactor:1}],base,'2026-12-14T00:41:26.000Z');
  const surface=[...seed.displayProfiles.values()][0];surface.profiles=[{profileKey:surface.profileKey,label:'Cloud QA',connected:true,ownedWidgetIds:surface.ownedWidgetIds}];
- return {surface,settings:{version:1,dashboard:base,dock:{version:2,items:['home','online-health-room','bogunon','toolbox','work-folder','quick-memo','settings'].map(id=>({id,visible:true}))}},state};
+ if(widgetFixture==='sparse'){
+  surface.layout={...surface.layout,widgets:surface.layout.widgets.map(widget=>{
+   if(widget.type==='school-systems')return {...widget,visible:true,settings:{launcherPosition:{x:.3,y:.05}}};
+   if(widget.type==='clock')return {...widget,x:0,y:4,w:4,h:2,visible:true};
+   if(widget.type==='quick-memo')return {...widget,x:0,y:2,w:4,h:2,visible:false};
+   return {...widget,visible:false};
+  })};
+  surface.ownedWidgetIds=[...new Set([...surface.ownedWidgetIds,'widget-quick-memo'])];
+  surface.profiles[0].ownedWidgetIds=surface.ownedWidgetIds;
+ }
+ return {surface,widgetFixture,settings:{version:1,dashboard:base,dock:{version:2,items:['home','online-health-room','bogunon','toolbox','work-folder','quick-memo','settings'].map(id=>({id,visible:true}))}},state};
 }
-async function open(width,height,state){
+async function open(width,height,state,widgetFixture){
  const context=await browser.newContext({viewport:{width,height},locale:'ko-KR',timezoneId:'Asia/Seoul',deviceScaleFactor:1});
+ if(widgetEditorOnly)await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
  const page=await context.newPage();activePage=page;await page.clock.setFixedTime(new Date('2026-12-14T00:41:26.000Z'));
  await page.addInitScript(f=>{
  const stamp='2026-12-14T00:41:26.000Z',uuid=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),owner=uuid(99);
@@ -38,27 +51,33 @@ async function open(width,height,state){
  const ok=data=>Promise.resolve({ok:true,data});
  const surfaceListeners=new Set(),taskListeners=new Set(),eventListeners=new Set();
  const surface=()=>read('qa-surface',f.surface),tasks=()=>read('qa-tasks',initialTasks),events=()=>read('qa-events',initialEvents);
- window.__mrcQA={calls:[],surface,tasks,events,replaceTasks:rows=>{put('qa-tasks',{...tasks(),revision:tasks().revision+1,tasks:rows});taskListeners.forEach(fn=>fn());}};
+ window.__mrcQA={calls:[],hitRegions:[],surface,tasks,events,replaceTasks:rows=>{put('qa-tasks',{...tasks(),revision:tasks().revision+1,tasks:rows});taskListeners.forEach(fn=>fn());}};
  const call=(name)=>window.__mrcQA.calls.push(name);
  let checkpoint;
  window.electronPalette={readSettings:async()=>f.settings,readSurface:async()=>surface(),readOnlineHealthRoom:async()=>({enabled:true,url:'https://example.invalid/qa'}),
  writeLayout:async layout=>{call('writeLayout');put('qa-surface',{...surface(),layout});return surface();},
  beginEdit:async()=>{checkpoint=structuredClone(surface());},finishEdit:async commit=>{if(!commit&&checkpoint)put('qa-surface',checkpoint);checkpoint=undefined;return surface();},
  onSurfaceChanged:fn=>{surfaceListeners.add(fn);return()=>surfaceListeners.delete(fn);},onSettingsActive:()=>()=>{},
- setHitRegions:async()=>{},setInteractive:async()=>{},ready:async()=>{},
+ setHitRegions:async regions=>{window.__mrcQA.hitRegions=regions;},setInteractive:async()=>{},ready:async()=>{},
  openWorkspace:async()=>call('openWorkspace'),openBogunon:async()=>true,openWorkFolder:async()=>'opened',openSettings:async()=>call('openSettings'),openTool:async id=>call('openTool:'+id),
  readMemo:()=>ok({version:1,text:'합성 메모',revision:0}),writeMemo:input=>ok(input),
- updateWidget:async()=>surface(),applyStarter:async()=>surface(),setDockMonitor:async()=>surface()};
+ updateWidget:async ({action,widgetId})=>{
+  if(f.widgetFixture==='sparse'&&['show','hide'].includes(action)){
+   const current=surface();
+   put('qa-surface',{...current,layout:{...current.layout,widgets:current.layout.widgets.map(widget=>widget.id===widgetId?{...widget,visible:action==='show'}:widget)}});
+  }
+  return surface();
+ },applyStarter:async()=>surface(),setDockMonitor:async()=>surface()};
  window.electronPaletteTasks={load:()=>ok({document:tasks(),recovered:false}),save:async(doc,revision)=>{if(revision!==tasks().revision)return {ok:false,error:{code:'CONFLICT',message:'합성 revision 충돌'}};call('task-save');put('qa-tasks',{...doc,revision:revision+1});return {ok:true,data:{document:tasks(),recovered:false}};},onChange:fn=>{taskListeners.add(fn);return()=>taskListeners.delete(fn);}};
  window.electronPaletteCalendarEvents={load:()=>ok({document:events(),recovered:false}),save:async input=>{const current=events();call('event-save');const row={...input.event,createdAt:current.events.find(e=>e.id===input.event.id)?.createdAt??stamp,updatedAt:stamp};put('qa-events',{...current,revision:current.revision+1,events:[...current.events.filter(e=>e.id!==row.id),row]});return {ok:true,data:{document:events(),recovered:false}};},remove:async input=>{const current=events();call('event-remove');put('qa-events',{...current,revision:current.revision+1,events:current.events.filter(e=>e.id!==input.id)});return {ok:true,data:{document:events(),recovered:false}};},onChange:fn=>{eventListeners.add(fn);return()=>eventListeners.delete(fn);}};
- window.electronSchoolShortcuts={load:()=>ok({schoolName:'합성 학교',revision:0,environment:'school',visibility:{portal:true,neis:true,edufine:true,evpn:false},available:{portal:true,neis:true,edufine:true,evpn:false},readonly:false}),onChange:()=>()=>{},open:()=>ok({status:'opened'})};
+ window.electronSchoolShortcuts={load:()=>ok({schoolName:'합성 학교',revision:0,environment:'school',visibility:{portal:true,neis:true,edufine:true,evpn:false},available:{portal:true,neis:true,edufine:true,evpn:false},readonly:false}),onChange:()=>()=>{},open:system=>{call('school-open:'+system);return ok({status:'launched'});}};
  const status=async()=>({phase:'connected',email:null,reason:null});
  window.electronGoogleCalendar={status,refreshStatus:status,connect:status,cancel:status,disconnect:status,reconnect:status,switchAccount:status};
  window.electronGoogleCalendarRead={calendars:async()=>({accountId:'synthetic-google',data:[{id:'qa-calendar',title:'합성 QA Calendar',timeZone:'Asia/Seoul',color:'#557b91',accessRole:'owner'}],loadedAt:stamp}),events:async()=>({accountId:'synthetic-google',data:google,loadedAt:stamp}),event:async()=>({accountId:'synthetic-google',data:google[0]??null})};
  window.electronBogunonCalendar={status:()=>ok({configured:true,status:'signedIn',identity:{accountId:owner,epoch:1}}),list:()=>ok(bogunon),onChange:()=>()=>{},onData:()=>()=>{},write:async()=>({ok:false,code:403,message:'합성 Renderer QA에서는 운영 쓰기 없음'})};
- },await fixture(width,height,state));
+ },await fixture(width,height,state,widgetFixture));
  const unexpected=[];page.on('request',r=>{if(!r.url().startsWith(origin))unexpected.push(r.url());});page.on('pageerror',e=>{result.runtimeErrors??=[];result.runtimeErrors.push(String(e).slice(0,500));});
- await page.goto(origin+'/palette/index.html');await page.addStyleTag({content:'html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 11% 7%,#fdfaf4 0,transparent 48%),radial-gradient(ellipse at 16% 80%,#e1e8e4 0,transparent 56%),linear-gradient(128deg,#eee9e4,#e3d9dd 66%,#d6c9d0)}html::after{content:"Cloud Product Renderer · 합성 Preload / 합성 배경 · Windows Electron 아님";position:fixed;bottom:14px;left:18px;max-width:250px;color:#62576a;font:12px sans-serif;pointer-events:none}'});await page.locator('.mrc-clock').waitFor();await page.evaluate(()=>document.fonts.ready);await expect(page.locator('[data-summary-events]')).toHaveText(state==='empty'?'0':'3');await expect(page.locator('.mrc-task-list li')).toHaveCount(state==='empty'?0:6);
+ await page.goto(origin+'/palette/index.html');await page.addStyleTag({content:'html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 11% 7%,#fdfaf4 0,transparent 48%),radial-gradient(ellipse at 16% 80%,#e1e8e4 0,transparent 56%),linear-gradient(128deg,#eee9e4,#e3d9dd 66%,#d6c9d0)}html::after{content:"Cloud Product Renderer · 합성 Preload / 합성 배경 · Windows Electron 아님";position:fixed;bottom:14px;left:18px;max-width:250px;color:#62576a;font:12px sans-serif;pointer-events:none}'});await page.locator('.mrc-clock').waitFor();await page.evaluate(()=>document.fonts.ready);if(!widgetFixture){await expect(page.locator('[data-summary-events]')).toHaveText(state==='empty'?'0':'3');await expect(page.locator('.mrc-task-list li')).toHaveCount(state==='empty'?0:6);}
  return {context,page,unexpected};
 }
 async function geometry(page){
@@ -70,6 +89,8 @@ async function geometry(page){
  return g;
 }
 try{
+ if(widgetEditorOnly){await runWidgetEditorChecks({open,capture,record});}
+ else{
  for(const [width,height]of [[1440,900],[1024,720]])for(const state of ['populated','empty']){
  const {context,page,unexpected}=await open(width,height,state);const g=await geometry(page);expect(unexpected).toEqual([]);expect(await page.evaluate(()=>window.__mrcQA.calls.filter(x=>x==='writeLayout'))).toEqual([]);
  if(state==='populated')await expect(page.locator('.mrc-event').first()).toBeVisible();await capture(page,'C-PRODUCT-'+state+'-'+width);
@@ -94,6 +115,8 @@ try{
  const {context,page}=await open(1440,900,'populated');const saved=await page.evaluate(()=>window.__mrcQA.surface().layout);await page.getByRole('button',{name:'위젯 편집',exact:true}).click();await page.getByRole('button',{name:'날짜·시계 이동',exact:true}).waitFor();await capture(page,'C-PRODUCT-edit');
  const clock=page.locator('[data-widget-type="clock"]'),handle=await clock.getByRole('button',{name:'날짜·시계 이동',exact:true}).boundingBox();await page.mouse.move(handle.x+handle.width/2,handle.y+handle.height/2);await page.mouse.down();await page.mouse.move(handle.x-170,handle.y+handle.height/2,{steps:12});await page.mouse.up();await expect.poll(()=>page.evaluate(()=>window.__mrcQA.calls.filter(x=>x==='writeLayout').length)).toBeGreaterThan(0);await page.getByRole('button',{name:'취소',exact:true}).click();expect(await page.evaluate(()=>window.__mrcQA.surface().layout)).toEqual(saved);
  await page.getByRole('button',{name:'위젯 편집',exact:true}).click();const drag=await clock.getByRole('button',{name:'날짜·시계 이동',exact:true}).boundingBox();await page.mouse.move(drag.x+drag.width/2,drag.y+drag.height/2);await page.mouse.down();await page.mouse.move(drag.x-170,drag.y+drag.height/2,{steps:12});await page.mouse.up();await page.waitForTimeout(150);await page.getByRole('button',{name:'완료',exact:true}).click();const before=await clock.boundingBox(),layout=await page.evaluate(()=>window.__mrcQA.surface().layout);expect(layout.gridProfile).toBe('modern-rose-c');await page.reload();await page.locator('.mrc-clock').waitFor();const after=await clock.boundingBox();expect(Math.abs(before.x-after.x)).toBeLessThanOrEqual(1);expect(await page.evaluate(()=>window.__mrcQA.surface().layout)).toEqual(layout);await capture(page,'C-PRODUCT-custom-restored');record('Actual RGL mouse drag, cancel checkpoint, edit save and reload restore without density jump');await context.close();
+ }
+ expect(result.runtimeErrors??[]).toEqual([]);
  result.status='PASS';
 }catch(error){result.status='FAIL';result.error=String(error.stack||error).slice(0,4000);if(activePage&&!activePage.isClosed()){await capture(activePage,'C-PRODUCT-FAIL').catch(()=>{});console.log('MRC_SAFE_DOM '+(await activePage.locator('body').innerText()).slice(-12000));}process.exitCode=1;}
-finally{await browser.close();await new Promise(r=>server.close(r));for(const [name,png]of Object.entries(pngs)){result.files.push({name,bytes:png.length,sha256:createHash('sha256').update(png).digest('hex')});}await writeFile(join(out,'MRC-RENDERER.json'),JSON.stringify(result,null,2));await writeFile(join(out,'SHA256SUMS.txt'),result.files.map(f=>f.sha256+'  '+f.name).join('\n')+'\n');console.log('MRC_RESULT '+JSON.stringify(result));for(const [name,png]of Object.entries(pngs)){const b=png.toString('base64');for(let n=0;n<b.length;n+=10000)console.log('MRC_PNG '+name+' '+b.slice(n,n+10000));}}
+finally{await browser.close();await new Promise(r=>server.close(r));for(const [name,png]of Object.entries(pngs)){result.files.push({name,bytes:png.length,sha256:createHash('sha256').update(png).digest('hex')});}await writeFile(join(out,'MRC-RENDERER.json'),JSON.stringify(result,null,2));await writeFile(join(out,'SHA256SUMS.txt'),result.files.map(f=>f.sha256+'  '+f.name).join('\n')+'\n');console.log('MRC_RESULT '+JSON.stringify(result));if(!widgetEditorOnly)for(const [name,png]of Object.entries(pngs)){const b=png.toString('base64');for(let n=0;n<b.length;n+=10000)console.log('MRC_PNG '+name+' '+b.slice(n,n+10000));}}

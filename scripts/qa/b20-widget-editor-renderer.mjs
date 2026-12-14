@@ -1,0 +1,145 @@
+import {expect} from '@playwright/test';
+
+const button=(scope,name)=>scope.getByRole('button',{name,exact:true});
+const layout=page=>page.evaluate(()=>window.__mrcQA.surface().layout);
+const widget=(page,type)=>page.locator(`[data-widget-type="${type}"]`);
+const geometry=(saved,type)=>saved.widgets.find(entry=>entry.type===type);
+const library=page=>page.getByRole('dialog',{name:'현재 모니터 위젯 선택'});
+
+async function hit(button,position){
+  const result=await button.evaluate((element,position)=>{
+    const {left,top,width,height}=element.getBoundingClientRect();
+    const point={x:left+(position==='left'?5:position==='right'?width-5:width/2),y:top+height/2};
+    const target=document.elementFromPoint(point.x,point.y);
+    const under=document.elementsFromPoint(point.x,point.y);
+    const region=window.__mrcQA.hitRegions.some(box=>point.x>=box.x&&point.x<box.x+box.width&&point.y>=box.y&&point.y<box.y+box.height);
+    return {point,target:target?.closest('button')?.textContent.trim(),ownsHit:element.contains(target),
+      launcherBelow:under.some(node=>node.closest('.compact-school-launcher')),region};
+  },position);
+  return result;
+}
+
+export async function runWidgetEditorChecks({open,capture,record}){
+  let overlaps=0;
+  for(const [preset,width] of [['Compact',410],['Standard',563],['Wide',768],['Full',1024]]){
+    const {context,page,unexpected}=await open(width,720,'empty');
+    try{
+      const original=await layout(page);
+      const launcher=button(page,'학교 업무 시스템');
+      const initialBox=await launcher.boundingBox();
+      await button(page,'위젯 편집').click();
+      await expect(launcher).toBeDisabled();
+      const add=button(page,'위젯 추가');
+      const points=[];
+      for(const position of ['center','left','right']){
+        await expect.poll(async()=>(await hit(add,position)).region).toBe(true);
+        const sample=await hit(add,position);
+        if(sample.launcherBelow){
+          overlaps++;
+          const oldLayer=await page.addStyleTag({content:'.desktop-palette.is-edit-mode .palette-edit-controls {z-index:31}'});
+          expect((await hit(add,position)).ownsHit).toBe(false);
+          await oldLayer.evaluate(element=>element.remove());
+        }
+        expect(sample.ownsHit,`${preset} ${position} click target: ${sample.target}`).toBe(true);
+        await page.mouse.click(sample.point.x,sample.point.y);
+        await expect(library(page)).toBeVisible();
+        await button(library(page),'위젯 목록 닫기').click();
+        await expect(library(page)).toHaveCount(0);
+        points.push(sample);
+      }
+      await add.focus();
+      await page.keyboard.press('Enter');
+      await expect(library(page)).toBeVisible();
+      await capture(page,`widget-library-${preset}`);
+      await button(library(page),'위젯 목록 닫기').click();
+      await button(page,'완료').click();
+      await expect(launcher).toBeEnabled();
+      expect(await launcher.boundingBox()).toEqual(initialBox);
+      await launcher.click();
+      await button(page,'업무포털').click();
+      await expect.poll(()=>page.evaluate(()=>window.__mrcQA.calls)).toContain('school-open:portal');
+      expect(await layout(page)).toEqual(original);
+      expect(unexpected).toEqual([]);
+      record(`${preset}: edit control center and edges, keyboard and launcher input restoration`,{points});
+    }finally{await context.close();}
+  }
+  expect(overlaps,'Overlap fixture must exercise the launcher stack').toBeGreaterThan(0);
+
+  const {context,page,unexpected}=await open(410,720,'empty','sparse');
+  try{
+    const original=await layout(page);
+    const memo=widget(page,'quick-memo');
+    await button(page,'위젯 편집').click();
+    const addMemo=async()=>{
+      await button(page,'위젯 추가').click();
+      await button(library(page).locator('article').filter({hasText:'빠른 메모'}),'다시 표시').click();
+      await button(library(page),'위젯 목록 닫기').click();
+      await expect(memo).toBeVisible();
+    };
+    await addMemo();
+    await button(memo,'빠른 메모 설정 보기').click();
+    const settings=page.locator('#widget-settings-panel');
+    await expect(settings).toBeVisible();
+    await settings.getByRole('checkbox',{name:'위젯 표시'}).uncheck();
+    await button(settings,'위젯 설정 닫기').click();
+    const confirm=settings.locator('.widget-settings-confirm');
+    await expect(confirm).toBeVisible();
+    await button(confirm,'변경 취소하고 닫기').click();
+    await expect(settings).toHaveCount(0);
+    await expect(memo).toBeVisible();
+
+    const drag=button(memo,'빠른 메모 이동');
+    await drag.click();
+    const occupied=await layout(page);
+    await button(page,'높이 +').click();
+    await expect(page.getByRole('alert')).toContainText('화면 경계나 다른 위젯과 겹칩니다');
+    expect(await layout(page)).toEqual(occupied);
+    await button(page,'안내 닫기').click();
+
+    await page.evaluate(()=>{
+      window.__b20Trace=[];
+      for(const type of ['pointerdown','pointermove','pointerup']){
+        document.addEventListener(type,event=>window.__b20Trace.push({type,x:event.clientX,y:event.clientY,trusted:event.isTrusted,
+          target:event.target.closest?.('.widget-frame__drag')?.getAttribute('aria-label')}),true);
+      }
+    });
+    const handle=await drag.boundingBox();
+    const start={x:handle.x+handle.width/2,y:handle.y+handle.height/2};
+    await expect.poll(()=>drag.evaluate(el=>{
+      const box=el.getBoundingClientRect(),x=box.x+box.width/2,y=box.y+box.height/2;
+      return el.contains(document.elementFromPoint(x,y))&&window.__mrcQA.hitRegions.some(region=>
+        x>=region.x&&x<region.x+region.width&&y>=region.y&&y<region.y+region.height);
+    })).toBe(true);
+    await page.mouse.move(start.x,start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x+160,start.y,{steps:12});
+    await page.mouse.up();
+    const trace=await page.evaluate(()=>window.__b20Trace);
+    expect(trace).toEqual(expect.arrayContaining([
+      expect.objectContaining({type:'pointerdown',trusted:true,target:'빠른 메모 이동'}),
+      expect.objectContaining({type:'pointermove',trusted:true}),
+      expect.objectContaining({type:'pointerup',trusted:true}),
+    ]));
+    await expect.poll(async()=>geometry(await layout(page),'quick-memo').x).toBeGreaterThanOrEqual(4);
+    const moved=geometry(await layout(page),'quick-memo');
+    await button(page,'높이 +').click();
+    await expect.poll(async()=>geometry(await layout(page),'quick-memo').h).toBe(3);
+    const resized=geometry(await layout(page),'quick-memo');
+    await button(memo,'빠른 메모 숨기기').click();
+    await expect(memo).toHaveCount(0);
+    await addMemo();
+    await button(page,'완료').click();
+    await expect(button(page,'위젯 편집')).toBeVisible();
+    const saved=await layout(page);
+    expect(geometry(saved,'quick-memo')).toEqual(resized);
+    expect(geometry(saved,'school-systems')).toEqual(geometry(original,'school-systems'));
+    expect(geometry(saved,'clock')).toEqual(geometry(original,'clock'));
+    await page.reload();
+    await expect(memo).toBeVisible();
+    expect(await layout(page)).toEqual(saved);
+    expect(unexpected).toEqual([]);
+    await capture(page,'widget-geometry-restored');
+    record('Compact sparse profile: settings, occupied resize rejection, pointer drag, free resize, hide/show and restore',
+      {before:geometry(occupied,'quick-memo'),moved,resized,trace});
+  }finally{await context.close();}
+}
