@@ -1,0 +1,126 @@
+{
+  "counts": {
+    "realAI": 0,
+    "realOutbound": 0,
+    "externalProcess": 0,
+    "syntheticCatalog": 1,
+    "syntheticProvider": 3,
+    "mediumReview": 0,
+    "taskWrites": 0,
+    "writerOpened": 1,
+    "blockedGuardProbes": 0,
+    "parentPayloadLeaks": 0,
+    "navigation": 0
+  },
+  "history": [
+    {
+      "skillId": "sudari.write",
+      "startedAt": "2026-12-14T02:56:34.238Z",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 112
+    }
+  ],
+  "safety": {
+    "pending": 0,
+    "active": false
+  },
+  "policy": {
+    "requestId": "9bd9cc0e-10fd-45ef-95ac-2f29afa49b3c",
+    "version": "risk-v1",
+    "operation": "assist.text",
+    "risk": "LOW",
+    "approvalSource": "policy-user-request"
+  },
+  "tasks": {
+    "document": {
+      "version": 1,
+      "revision": 1,
+      "tasks": [
+        {
+          "id": "256fdaa6-41df-4758-9600-9d0191c7e692",
+          "title": "합성 오늘 업무",
+          "scheduledDate": "2026-12-14",
+          "dueDate": null,
+          "completed": false,
+          "priority": "normal",
+          "category": "보고",
+          "dday": true
+        }
+      ]
+    },
+    "recovered": false
+  },
+  "preferences": {
+    "enabled": true,
+    "hidden": false,
+    "height": 160,
+    "position": {
+      "x": 0.8,
+      "y": 0.65
+    },
+    "pausedUntil": 0
+  },
+  "resources": [
+    {
+      "type": "Browser",
+      "memory": {
+        "workingSetSize": 172616,
+        "peakWorkingSetSize": 173904
+      },
+      "cpu": {
+        "cumulativeCPUUsage": 0.73,
+        "percentCPUUsage": 0,
+        "idleWakeupsPerSecond": 1453
+      }
+    },
+    {
+      "type": "GPU",
+      "memory": {
+        "workingSetSize": 118620,
+        "peakWorkingSetSize": 126600
+      },
+      "cpu": {
+        "cumulativeCPUUsage": 0.16,
+        "percentCPUUsage": 0,
+        "idleWakeupsPerSecond": 0
+      }
+    },
+    {
+      "type": "Utility",
+      "memory": {
+        "workingSetSize": 71980,
+        "peakWorkingSetSize": 71980
+      },
+      "cpu": {
+        "cumulativeCPUUsage": 0.04,
+        "percentCPUUsage": 0,
+        "idleWakeupsPerSecond": 0
+      }
+    },
+    {
+      "type": "Tab",
+      "memory": {
+        "workingSetSize": 147228,
+        "peakWorkingSetSize": 150456
+      },
+      "cpu": {
+        "cumulativeCPUUsage": 0.31,
+        "percentCPUUsage": 0,
+        "idleWakeupsPerSecond": 133
+      }
+    },
+    {
+      "type": "Tab",
+      "memory": {
+        "workingSetSize": 142820,
+        "peakWorkingSetSize": 142820
+      },
+      "cpu": {
+        "cumulativeCPUUsage": 0.47,
+        "percentCPUUsage": 0,
+        "idleWakeupsPerSecond": 133
+      }
+    }
+  ]
+}

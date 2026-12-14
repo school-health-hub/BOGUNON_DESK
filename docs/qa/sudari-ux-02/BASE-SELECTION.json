@@ -1,0 +1,13 @@
+{
+  "integration": "ffbe1addd2c64b4c5d580d03404727e88602a415",
+  "packagingSource": "7fd3ddc6b2f87a73712c63d7e87dedc4e63c1356",
+  "selectedBase": "fa48787c59628cdc9383c8002dbe614e435b3523",
+  "ancestry": "integration -> packagingSource -> RC HEAD, all ancestor checks passed",
+  "integrationToPackagingChanges": [
+    "electron-p0/builder.json",
+    "electron-p0/package.json"
+  ],
+  "packagingToRCChanges": "9 workflow/QA/report files only",
+  "excludedNewerRef": "qa/beta19-rc02 (read only, not imported)",
+  "preintegrationSudariBranchUsedAsBase": false
+}

@@ -1,0 +1,8 @@
+
+Running 1 test using 1 worker
+
+(node:16148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 scripts/qa/sudari-ux-02/assistant.spec.mjs:56:1 › captures actual character and assistant together inside the application region (1.6s)
+
+  1 passed (2.8s)

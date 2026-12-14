@@ -1,0 +1,12 @@
+
+ RUN  v5.0.1 /workspace/worktrees/sudari-practical-assistant
+
+
+ Test Files  4 passed (4)
+      Tests  21 passed (21)
+   Start at  11:59:00
+   Duration  2.05s (tests 61%, import 31%, transform 8%, worker 1%)
+
+    Isolate  4 workers spawned · ~127ms startup each (spawn + environment, per file)
+             at least ~381ms faster with isolate: false — reuses workers across files instead of one per file
+

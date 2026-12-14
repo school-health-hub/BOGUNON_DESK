@@ -1,0 +1,20 @@
+[
+  {
+    "title": "수다리",
+    "bounds": {
+      "x": 292,
+      "y": 200,
+      "width": 360,
+      "height": 392
+    }
+  },
+  {
+    "title": "Common AI Safety QA",
+    "bounds": {
+      "x": 80,
+      "y": 104,
+      "width": 1280,
+      "height": 828
+    }
+  }
+]

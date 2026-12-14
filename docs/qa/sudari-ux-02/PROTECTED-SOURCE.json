@@ -1,0 +1,211 @@
+{
+  "base": "fa48787c59628cdc9383c8002dbe614e435b3523",
+  "allUnchanged": true,
+  "files": [
+    {
+      "path": ".github/workflows/beta19-rc01-check.yml",
+      "unchanged": true,
+      "sha256": "5f3dd2161c08a7ffe2e828f20f415bea9b7d2e98eca18300dc09be7b9df10546"
+    },
+    {
+      "path": ".github/workflows/beta19-rc01.yml",
+      "unchanged": true,
+      "sha256": "fdef192f277b0aa12a6e971e5e4d3b484d5236b1076b2f3eb09c33d44a1b4c06"
+    },
+    {
+      "path": "config/production-electron-update.json",
+      "unchanged": true,
+      "sha256": "c8a451c563be720aad41d7df40947ac4e54c367b66ece9955ea17b4f372ca342"
+    },
+    {
+      "path": "docs/qa/B19-RC-01-WINDOWS.md",
+      "unchanged": true,
+      "sha256": "0a405949684c5c06d69cdc90f513889fa4f1e13dbbb42a188827a62f2fff6bac"
+    },
+    {
+      "path": "electron-p0/builder.json",
+      "unchanged": true,
+      "sha256": "581f17cbd39f568ebd586ee5348c6c414da3816fba611e5be0ba464d2178f706"
+    },
+    {
+      "path": "electron-p0/main/ai-image-contract.ts",
+      "unchanged": true,
+      "sha256": "682d51c5d173d23f8e151eae7d3e73dedb0dd5f295737b41c35f195b84a5f6ee"
+    },
+    {
+      "path": "electron-p0/main/ai-image-network.ts",
+      "unchanged": true,
+      "sha256": "76834a9ec3969708e7b0b97b0a7df0e5c98f673a6d39daaf3da95fc9ad6500a1"
+    },
+    {
+      "path": "electron-p0/main/ai-network.ts",
+      "unchanged": true,
+      "sha256": "a50e4e9f9a81946d0495bd4c22cd7e1f5f8434e5d9e46232fce6034a8653e4c0"
+    },
+    {
+      "path": "electron-p0/main/ai-privacy.ts",
+      "unchanged": true,
+      "sha256": "c3b8f6cc04582ef840e16d9ed18c71a48903233ca165cc73c832519ba2213af2"
+    },
+    {
+      "path": "electron-p0/main/ai-safety/authority.ts",
+      "unchanged": true,
+      "sha256": "0ccf0f8d2e4773d2b9efc3c75b6f5d530c695f0922908d7e376c9936c91c0289"
+    },
+    {
+      "path": "electron-p0/main/ai-safety/local-candidate.ts",
+      "unchanged": true,
+      "sha256": "2d2f0aebb6b2827217849ba153946ae3e3bd6d338c98c15a580c3b7954dbb89e"
+    },
+    {
+      "path": "electron-p0/main/ai-safety/official-analysis.ts",
+      "unchanged": true,
+      "sha256": "dd824b26261575276f6c755eba774c4e7adc5663b52edf7d963fd10b5e8282b4"
+    },
+    {
+      "path": "electron-p0/main/ai-safety/operations.ts",
+      "unchanged": true,
+      "sha256": "43b91ab9cbae7f0b43c7041b9f3982e173b6bcec307a294fb9b4ebd9723c4a2a"
+    },
+    {
+      "path": "electron-p0/main/ai-safety/privacy.ts",
+      "unchanged": true,
+      "sha256": "d0032b32ac653e2de1653b19df46bd6a6e7011e22c698036a263ca7694bc37f5"
+    },
+    {
+      "path": "electron-p0/main/ai-safety/protocol.ts",
+      "unchanged": true,
+      "sha256": "74c9816641ef31f086a9a6b3f764470b33e392c81772ce2575115e88e6448014"
+    },
+    {
+      "path": "electron-p0/main/ai-safety/response.ts",
+      "unchanged": true,
+      "sha256": "29fb78d323cb9066f73a92e6366236f13d7858b892bc00e3a3e60b3953aa89b7"
+    },
+    {
+      "path": "electron-p0/main/ai-service.ts",
+      "unchanged": true,
+      "sha256": "e4e229c6e2cb91ae891a94a284c5ebab5e8f01235089aa2118ab77ea62004073"
+    },
+    {
+      "path": "electron-p0/main/ai-vault.ts",
+      "unchanged": true,
+      "sha256": "f60cc60dcbf23dd788f8e30cfaa8cf157ba2ac735d6788046b88068a22b0d07d"
+    },
+    {
+      "path": "electron-p0/main/local-events.ts",
+      "unchanged": true,
+      "sha256": "04b945c6a83547983d0431db7d9fa20952e4f3c267835eee4959f849da7be16a"
+    },
+    {
+      "path": "electron-p0/main/local-tasks.ts",
+      "unchanged": true,
+      "sha256": "eadc24ab024cc2ba00e21a26112b955f428669e63007ddbfd08f1f3c37f418d3"
+    },
+    {
+      "path": "electron-p0/main/skills/engine.ts",
+      "unchanged": true,
+      "sha256": "e833a0894d4048696801989b0c81ae1ebb77f2bfc74815b43c0ee03fb23c96ba"
+    },
+    {
+      "path": "electron-p0/main/skills/ipc.ts",
+      "unchanged": true,
+      "sha256": "1e9bfc0e929aa219a4f1554294e55a7263b0f88046b99350ee34b9b66df5de6a"
+    },
+    {
+      "path": "electron-p0/main/skills/operation-bridge.ts",
+      "unchanged": true,
+      "sha256": "d8bb1007fa34750de66557cf1d6f14687823d393c95f1e3dcdd77dac4d80d951"
+    },
+    {
+      "path": "electron-p0/main/skills/registry.ts",
+      "unchanged": true,
+      "sha256": "8b2760812656b1b9a03ae887affa15f54099d42d6dc23e8cfd77e59e92cba826"
+    },
+    {
+      "path": "electron-p0/main/sudari-settings.ts",
+      "unchanged": true,
+      "sha256": "df93d2d5802ac1bef15278633e3fbb01c357a0c5e1866a325826287a4001ffa1"
+    },
+    {
+      "path": "electron-p0/main/work-exit.ts",
+      "unchanged": true,
+      "sha256": "6d1f0adf2ce4a2764dbe26e9ec5f529865cc591dc100b2a78dcab3d023662007"
+    },
+    {
+      "path": "electron-p0/main/work-items-http.ts",
+      "unchanged": true,
+      "sha256": "664689bd3b9de66d573be312f315048698a199721657a775b53f94f7953a94e9"
+    },
+    {
+      "path": "electron-p0/main/work-items-ipc.ts",
+      "unchanged": true,
+      "sha256": "3b6d59f14c5e171d2b25a39da62e8050e7627498217630c986b9fe2b4263e33f"
+    },
+    {
+      "path": "electron-p0/main/work-items-service.ts",
+      "unchanged": true,
+      "sha256": "fb7d08e62b04980714dc50f3266519c913b3bd1bbf526fcc96891064e1ef4b6d"
+    },
+    {
+      "path": "electron-p0/package.json",
+      "unchanged": true,
+      "sha256": "7bdcc31a269ab441e2c188b6a832eeb935f1211a210b3f2ca919aefc2e7d7405"
+    },
+    {
+      "path": "electron-p0/renderer/palette/sudari/assets/all-done.png",
+      "unchanged": true,
+      "sha256": "894af1e336f8c2d3998e6bdc48aeb16e2aa884308be9f5ba9b98754482ee14ea"
+    },
+    {
+      "path": "electron-p0/renderer/palette/sudari/assets/focus.png",
+      "unchanged": true,
+      "sha256": "a8a422ed34e12233435f600c09acede31140fdcf0c17f355bb2197a07e4b9815"
+    },
+    {
+      "path": "electron-p0/renderer/palette/sudari/assets/goodbye.png",
+      "unchanged": true,
+      "sha256": "29d27e5d978dc74121cb155fb90b8bdcf3d0ac0a1c2a07c10a4961a2b0c388f6"
+    },
+    {
+      "path": "electron-p0/renderer/palette/sudari/assets/greeting.png",
+      "unchanged": true,
+      "sha256": "061a8b85d92cd9c33fae263ecd627148fd63a2411c7bd51cdb8617f982661124"
+    },
+    {
+      "path": "electron-p0/renderer/palette/sudari/assets/idle.png",
+      "unchanged": true,
+      "sha256": "8ce6e26f93e159946c6b18a49e5c4579d342731b950bcc9cd04323c1973f3c19"
+    },
+    {
+      "path": "electron-p0/renderer/palette/sudari/assets/reminder.png",
+      "unchanged": true,
+      "sha256": "8eb06de64e6d2f198dad9ff7dcce8a42d8a6c655400cf666d1292ed5fa179d68"
+    },
+    {
+      "path": "electron-p0/renderer/palette/sudari/assets/success.png",
+      "unchanged": true,
+      "sha256": "b29bc5199dad523dbb540843ed630278ab6bdc826cd019c5f74d03f88b9f5fc4"
+    },
+    {
+      "path": "electron-p0/renderer/palette/sudari/assets/update.png",
+      "unchanged": true,
+      "sha256": "2034792211fbcea74d7adf1609801e4af072f0382a6c8b0c1aff29964031e87b"
+    },
+    {
+      "path": "electron-p0/renderer/palette/sudari/assets/urgent.png",
+      "unchanged": true,
+      "sha256": "4a4afc1fb5416e206f84b3d6d561aa7d1598596626aed267d1013273d4c88e1b"
+    },
+    {
+      "path": "src/components/workspace/RendererExitGuard.ts",
+      "unchanged": true,
+      "sha256": "afbc5655da934a62721aa6237677c9dd47b7479e830969f19e426736ebb54469"
+    },
+    {
+      "path": "src/components/workspace/UpdateWorkGuard.ts",
+      "unchanged": true,
+      "sha256": "23172b56f3a35289fe6402134e8599ae2a45d79f65162dc950cd2139fb86cd3d"
+    }
+  ]
+}

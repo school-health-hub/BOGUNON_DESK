@@ -1,0 +1,9 @@
+
+Running 2 tests using 1 worker
+
+(node:14439) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 scripts/qa/sudari-ux-02/assistant.spec.mjs:50:1 › disabled Skill Gate gives local feedback and keeps non-AI notifications alive (995ms)
+  ✓  2 scripts/qa/sudari-ux-02/assistant.spec.mjs:53:1 › notification navigation uses existing Task UI without AI or writes; shutdown blocks new send (1.1s)
+
+  2 passed (3.0s)

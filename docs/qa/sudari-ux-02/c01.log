@@ -1,0 +1,12 @@
+✔ C01 coordinator: duplicate requests, timeout, cancellation and re-readiness fail closed (52.15896ms)
+✔ C01 coordinator: participant closure and new-window lease invalidation (0.822663ms)
+✔ C01 coordinator: ownership, frame, stale response and transport failure (0.525204ms)
+✔ C01 production wiring retains common guard for normal quit and updater (8.945678ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.499389

@@ -1,0 +1,100 @@
+{
+  "counts": {
+    "realAI": 0,
+    "realOutbound": 0,
+    "externalProcess": 0,
+    "syntheticCatalog": 1,
+    "syntheticProvider": 0,
+    "mediumReview": 0,
+    "taskWrites": 0,
+    "writerOpened": 0,
+    "blockedGuardProbes": 0,
+    "parentPayloadLeaks": 0,
+    "navigation": 0
+  },
+  "history": [],
+  "safety": {
+    "pending": 0,
+    "active": false
+  },
+  "policy": null,
+  "tasks": {
+    "document": {
+      "version": 1,
+      "revision": 1,
+      "tasks": [
+        {
+          "id": "a9fc0c6c-6f79-480e-9d7a-193b985f6879",
+          "title": "합성 오늘 업무",
+          "scheduledDate": "2026-12-14",
+          "dueDate": null,
+          "completed": false,
+          "priority": "normal",
+          "category": "보고",
+          "dday": true
+        }
+      ]
+    },
+    "recovered": false
+  },
+  "preferences": {
+    "enabled": true,
+    "hidden": false,
+    "height": 160,
+    "position": {
+      "x": 0.8,
+      "y": 0.65
+    },
+    "pausedUntil": 0
+  },
+  "resources": [
+    {
+      "type": "Browser",
+      "memory": {
+        "workingSetSize": 164280,
+        "peakWorkingSetSize": 166232
+      },
+      "cpu": {
+        "cumulativeCPUUsage": 0.37,
+        "percentCPUUsage": 8.051421746890139,
+        "idleWakeupsPerSecond": 457
+      }
+    },
+    {
+      "type": "GPU",
+      "memory": {
+        "workingSetSize": 107008,
+        "peakWorkingSetSize": 111100
+      },
+      "cpu": {
+        "cumulativeCPUUsage": 0.09,
+        "percentCPUUsage": 0,
+        "idleWakeupsPerSecond": 13
+      }
+    },
+    {
+      "type": "Utility",
+      "memory": {
+        "workingSetSize": 72344,
+        "peakWorkingSetSize": 72344
+      },
+      "cpu": {
+        "cumulativeCPUUsage": 0.04,
+        "percentCPUUsage": 0,
+        "idleWakeupsPerSecond": 0
+      }
+    },
+    {
+      "type": "Tab",
+      "memory": {
+        "workingSetSize": 147676,
+        "peakWorkingSetSize": 147676
+      },
+      "cpu": {
+        "cumulativeCPUUsage": 0.28,
+        "percentCPUUsage": 2.6833031461729386,
+        "idleWakeupsPerSecond": 201
+      }
+    }
+  ]
+}

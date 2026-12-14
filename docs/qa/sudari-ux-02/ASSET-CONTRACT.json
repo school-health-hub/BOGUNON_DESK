@@ -1,0 +1,37 @@
+{
+  "status": "PASS_STATIC_ASSET_CHECK",
+  "mainRendererRuntimeDependency": false,
+  "packageGlob": "main/**",
+  "helperExports": [
+    "assistantNotice",
+    "assistantProjection"
+  ],
+  "files": [
+    {
+      "path": "build/electron-p0-app/main/low-writer.js",
+      "bytes": 19291
+    },
+    {
+      "path": "build/electron-p0-app/main/sudari-assistant.js",
+      "bytes": 1909
+    },
+    {
+      "path": "build/electron-p0-app/main/sudari-assistant-html.js",
+      "bytes": 11096
+    },
+    {
+      "path": "build/electron-p0-app/main/sudari-assistant-placement.js",
+      "bytes": 681
+    },
+    {
+      "path": "build/electron-p0-app/main/sudari-projection.cjs",
+      "bytes": 22241
+    },
+    {
+      "path": "build/electron-p0-app/preload/low-writer-preload.cjs",
+      "bytes": 949
+    }
+  ],
+  "fullProductBuild": "NOT RUN",
+  "windowsPackaging": "NOT RUN"
+}

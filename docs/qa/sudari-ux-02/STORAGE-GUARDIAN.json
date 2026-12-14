@@ -1,0 +1,19 @@
+{
+  "environment": "Cloud Linux x64; existing Electron 45.2.1",
+  "worktree": "/workspace/worktrees/sudari-practical-assistant",
+  "branch": "feature/sudari-practical-assistant",
+  "productSource": "1c1216e230f2e7a756c6604db452cc0ceb3c4c60",
+  "diskAvailableGiB": 27.09,
+  "memoryAvailableGiB": 16.59,
+  "dependencies": "existing /workspace/skill-tools/node_modules symlink; no install",
+  "outputs": [
+    "build/electron-p0-app",
+    "artifacts/sudari-ux-02",
+    "docs/qa/sudari-ux-02"
+  ],
+  "qaProfiles": "/workspace/scratch/sudari-ux-02-qa/<uuid>",
+  "temp": "/tmp",
+  "windowsPackaging": "NOT RUN",
+  "fullProductRendererBuild": "NOT RUN",
+  "guardian": "Read AGENTS.md and scripts/BUILD-STORAGE.md; sequential TS, focused tests, minimal host builds, Electron QA; no old cache/source/evidence deletion"
+}

@@ -1,0 +1,795 @@
+diff --git a/electron-p0/assistant-projection.ts b/electron-p0/assistant-projection.ts
+new file mode 100644
+index 0000000..272c836
+--- /dev/null
++++ b/electron-p0/assistant-projection.ts
+@@ -0,0 +1,16 @@
++import type {LocalTaskDocument} from './local-tasks';
++import type {EventDocument} from './local-events';
++import {localTaskWorkspace} from './renderer/local-tasks/selectors';
++import {withLocalEvents} from './renderer/local-calendar/selectors';
++import {koreaTime,planSudari,type SudariProjection} from './renderer/palette/sudari/rules';
++/** Reuse the existing projections. No store, scheduling, polling or transport lives here. */
++export function assistantProjection(tasks:LocalTaskDocument,events:EventDocument,now:Date):SudariProjection{
++ const anchor=new Date(koreaTime(now).day+'T12:00:00');
++ const state=withLocalEvents({status:'ready',data:localTaskWorkspace(tasks,anchor)},events,anchor);
++ return state.status==='ready'?{calendarEvents:state.data.calendarEvents.map(event=>({...event,completed:event.completed||tasks.eventCompletion?.includes(event.completionKey??event.id)})),ddayItems:state.data.ddayItems}:{calendarEvents:[],ddayItems:[]};
++}
++
++export function assistantNotice(tasks:LocalTaskDocument,events:EventDocument,now:Date,version?:string){
++ const next=planSudari(now,tasks.tasks,assistantProjection(tasks,events,now),undefined,version).notices.sort((a,b)=>b.priority-a.priority)[0];
++ return next?{text:next.text,count:next.keys.length}:{text:'',count:0};
++}
+diff --git a/electron-p0/main/desktop-surface-controller.ts b/electron-p0/main/desktop-surface-controller.ts
+index a863f5c..7ac8620 100644
+--- a/electron-p0/main/desktop-surface-controller.ts
++++ b/electron-p0/main/desktop-surface-controller.ts
+@@ -135,6 +135,15 @@ export class DesktopSurfaceController{
+     if(!this.timer)this.timer=setInterval(()=>this.routePointer(),50);
+   }
+   openOfficialCapture(event:Parameters<typeof assertSender>[0]):void{if(this.ports.workspace.isVisible()||this.toolHandoff||this.settingsHandoff||this.editCheckpoints.size)throw Error('현재 작업을 먼저 정리해 주세요.');this.openTool('official-capture',this.resolve(event));}
++  /** Main-owned navigation only; no AI data or new document capability crosses this boundary. */
++  openAssistantTarget(event:Parameters<typeof assertSender>[0],target:'settings'|'tasks'){
++    const entry=this.resolve(event);
++    if(target==='tasks'){this.openTool('local-tasks',entry);return;}
++    if(!this.ports.onboardingComplete())return;
++    if(this.settingsHandoff){this.presentSettings();this.ports.workspace.webContents.send('p0:open-settings',this.settingsHandoff.returnToPalette,'ai');return;}
++    this.settingsHandoff={returnToPalette:!this.ports.workspace.isVisible(),displayId:entry.displayId};
++    this.setSettingsActive(true);this.ports.workspace.webContents.send('p0:open-settings',this.settingsHandoff.returnToPalette,'ai');
++  }
+   assertPaletteSender(event:Parameters<typeof assertSender>[0]):void{this.resolve(event);}
+   dockDisplayId():number|undefined{return [...this.entries.values()].find(entry=>entry.dockVisible)?.displayId;}
+   private resolve(event:Parameters<typeof assertSender>[0]):Entry{const entry=[...this.entries.values()].find(candidate=>candidate.window.webContents===event.sender&&!candidate.window.isDestroyed());if(!entry)throw new Error('Unknown Desktop Palette');assertSender(event,entry.window.webContents,this.paletteUrl);return entry;}
+diff --git a/electron-p0/main/low-writer.ts b/electron-p0/main/low-writer.ts
+index 428a050..7474f8f 100644
+--- a/electron-p0/main/low-writer.ts
++++ b/electron-p0/main/low-writer.ts
+@@ -1,4 +1,6 @@
+-import {BrowserWindow,ipcMain,session} from 'electron';
++import {placeAssistantWindow} from './sudari-assistant-placement.js';
++import {sudariAssistantHtml} from './sudari-assistant-html.js';
++import {BrowserWindow,ipcMain,session,screen} from 'electron';
+ import {randomUUID} from 'node:crypto';
+ import type {AiService} from './ai-service.js';
+ import type {WriterOptions,WriterResult} from '../low-writer-protocol.js';
+@@ -8,12 +10,12 @@ import {AiSafetyError} from './ai-safety/privacy.js';
+ import {aiFailureStage} from '../ai-failure.js';
+ import {AiError} from './ai-network.js';
+ type Image=Awaited<ReturnType<AiService['generateNewsletterImageCandidate']>>;
+-export type WriterControl={cancel:()=>Promise<boolean>};
+-type WriterPorts={exit?:import('./work-exit.js').WorkExitCoordinator;onCreated?:(control:WriterControl)=>void;available:()=>boolean;image?:(value:Image,options:WriterOptions)=>Promise<WriterResult>};
+-const records=new Map<number,{window:BrowserWindow;service:AiService;url:string;options:WriterOptions;revoke:()=>void;result:unknown;dirty:boolean;ports:WriterPorts;resolve:(value:WriterResult|null)=>void;controller:AbortController}>();
++export type WriterControl={cancel:()=>Promise<boolean>;show?:()=>void};
++type WriterPorts={assistant?:{allowed:()=>Promise<boolean>;notice:()=>Promise<{text:string;count:number}>;navigate:(action:'settings'|'tasks')=>void};onReady?:()=>Promise<void>;exit?:import('./work-exit.js').WorkExitCoordinator;onCreated?:(control:WriterControl)=>void;available:()=>boolean;image?:(value:Image,options:WriterOptions)=>Promise<WriterResult>};
++const records=new Map<number,{window:BrowserWindow;service:AiService;url:string;options:WriterOptions;revoke:()=>void;result:unknown;dirty:boolean;ports:WriterPorts;resolve:(value:WriterResult|null)=>void;controller:AbortController;epoch:number;running:boolean}>();
+ let installed=false;
+ function install(){if(installed)return;installed=true;
+- for(const name of ['status','execute','cancel','deliver','close','dirty','exit'])ipcMain.handle('p2:low-writer:'+name,async(event,...args:unknown[])=>{
++ for(const name of ['status','execute','cancel','deliver','close','dirty','exit','navigate'])ipcMain.handle('p2:low-writer:'+name,async(event,...args:unknown[])=>{
+   const requestId=randomUUID();try{
+    const e=records.get(event.sender.id);if(!e)throw new AiSafetyError('CHANGED','RENDERER_CHANGED');assertSender(event,e.window.webContents,e.url);
+    if(name==='exit'){
+@@ -24,20 +26,27 @@ function install(){if(installed)return;installed=true;
+     guard.answer(event,id,ok);return {ok:true,data:null};
+    }
+    if(!e.ports.available())throw new AiSafetyError('CHANGED','SHUTTING_DOWN');
+-   const expected=name==='execute'||name==='dirty'?1:0;if(args.length!==expected)throw new AiSafetyError('UNINSPECTABLE');
++   const expected=name==='execute'||name==='dirty'||name==='navigate'?1:0;if(args.length!==expected)throw new AiSafetyError('UNINSPECTABLE');
+    const owner={contents:event.sender,frame:event.senderFrame};
+    switch(name){
+-    case 'status':{const s=await e.service.status();return {ok:true,data:{connected:s.connected,provider:s.provider,model:s.model,imageModel:s.imageModel}};}
++    case 'status':{const s=await e.service.status();const notice=e.ports.assistant?await e.ports.assistant.notice().catch(()=>({text:'',count:0})):undefined;if(notice&&!e.window.isDestroyed()){const b=e.window.getBounds(),area=screen.getDisplayMatching(b).workArea,zoom=e.window.webContents.getZoomFactor(),height=Math.min(Math.round((notice.count?440:392)*zoom),area.height-16),width=Math.min(Math.round(360*zoom),area.width-16);if(b.height!==height||b.width!==width)e.window.setBounds({...b,width,height,x:Math.max(area.x+8,Math.min(b.x,area.x+area.width-width-8)),y:Math.max(area.y+8,Math.min(b.y,area.y+area.height-height-8))});}return {ok:true,data:{connected:s.connected,provider:s.provider,model:s.model,imageModel:s.imageModel,...(notice?{assistantNotice:notice}:{} )}};}
++    case 'navigate':{if(!e.ports.assistant||args[0]!=='settings'&&args[0]!=='tasks')throw new AiSafetyError('UNINSPECTABLE');e.ports.assistant.navigate(args[0]);e.window.hide();if(args[0]==='settings'&&!e.dirty)e.window.destroy();return {ok:true,data:null};}
+     case 'dirty':if(args[0]===true)e.result=undefined;if(typeof args[0]!=='boolean')throw new AiSafetyError('UNINSPECTABLE');e.dirty=args[0];return {ok:true,data:null};
+     case 'execute':{
++     const initialEpoch=e.epoch;
++     if(e.ports.assistant&&!await e.ports.assistant.allowed())throw new AiSafetyError('CHANGED');
++     if(initialEpoch!==e.epoch)throw new AiSafetyError('CANCELLED');
++     if(e.running)throw new AiSafetyError('CHANGED','DUPLICATE_REQUEST');
+      const v=args[0];if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).sort().join(',')!=='brief,month,schoolType')throw new AiSafetyError('UNINSPECTABLE');
+      const x=v as {brief:unknown;month:unknown;schoolType:unknown};if(typeof x.brief!=='string'||!Number.isInteger(x.month)||Number(x.month)<1||Number(x.month)>12||!['girls','boys','coeducational'].includes(String(x.schoolType)))throw new AiSafetyError('UNINSPECTABLE');
++     const old=e.result;e.result=undefined;const ticket=++e.epoch;e.running=true;
++     try{
+      const s=await e.service.status(),id=randomUUID(),baseline=e.options.baseline??{projectId:'general-writer',projectRevision:0,projectHash:'0'.repeat(64),designRevision:0,designHash:'0'.repeat(64)};
+      const input=e.options.kind==='text'?{prompt:x.brief}:e.options.kind==='newsletter-text'?{baseline,requestId:id,month:x.month,schoolType:x.schoolType,brief:x.brief}:{baseline,requestId:id,topicId:e.options.topicId??'general-image',target:{kind:'topic',topicId:e.options.topicId??'general-image'},prompt:x.brief,provider:s.provider,model:s.imageModel,referenceTokens:[]};
+-     const old=e.result;e.result=undefined;
+-     try{const result=await e.service.lowExecute(owner,e.options.kind,input);if(e.controller.signal.aborted||records.get(event.sender.id)!==e)throw new AiSafetyError('CANCELLED');e.result=result;e.dirty=true;return {ok:true,data:result};}catch(error){e.result=old;throw error;}
++     if(ticket!==e.epoch||!e.ports.available())throw new AiSafetyError('CANCELLED');
++     const result=await e.service.lowExecute(owner,e.options.kind,input);if(ticket!==e.epoch||e.controller.signal.aborted||records.get(event.sender.id)!==e)throw new AiSafetyError('CANCELLED');e.result=result;e.dirty=true;return {ok:true,data:result};}catch(error){if(ticket===e.epoch)e.result=old;throw error;}finally{if(ticket===e.epoch)e.running=false;}
+     }
+-    case 'cancel':e.result=undefined;e.service.cancelSafe(owner);return {ok:true,data:null};
++    case 'cancel':e.epoch++;e.running=false;e.result=undefined;e.service.cancelSafe(owner);return {ok:true,data:null};
+     case 'deliver':{
+      if(!e.result)throw new AiSafetyError('UNINSPECTABLE');
+      const result=e.options.kind==='education-image'?await e.ports.image?.(e.result as Image,e.options):{kind:e.options.kind,value:e.result} as WriterResult;
+@@ -58,18 +67,18 @@ export async function openLowWriter(parent:BrowserWindow,service:AiService,prelo
+  // A second window is not a proxy for the parent's original-document contents.
+  const isolated=session.fromPartition('low-writer-'+randomUUID());isolated.setPermissionRequestHandler((_w,_p,cb)=>cb(false));isolated.setPermissionCheckHandler(()=>false);isolated.webRequest.onBeforeRequest((d,cb)=>cb({cancel:!d.url.startsWith('data:')}));isolated.on('will-download',e=>e.preventDefault());
+  if(!ports.available()||parent.isDestroyed())throw new AiSafetyError('CHANGED','SHUTTING_DOWN');
+- const win=new BrowserWindow({parent,width:720,height:640,minWidth:480,minHeight:400,title:'일반 AI 작성',backgroundColor:'#fff9fb',webPreferences:{session:isolated,preload,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,webviewTag:false}});
++ const win=new BrowserWindow({parent,...(ports.assistant?{...assistantWindowBounds(),minWidth:280,minHeight:300,titleBarStyle:'hidden' as const,titleBarOverlay:process.platform==='win32'?{color:'#fffdfd',symbolColor:'#8a3f5b',height:36}:false}:{width:720,height:640,minWidth:480,minHeight:400}),title:ports.assistant?'수다리':'일반 AI 작성',backgroundColor:'#fff9fb',webPreferences:{session:isolated,preload,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,webviewTag:false}});
+  win.webContents.setWindowOpenHandler(()=>({action:'deny'}));const owner={contents:win.webContents,frame:win.webContents.mainFrame};const revoke=service.registerLowContext(owner,options.kind);
+  let resolve!:(v:WriterResult|null)=>void;const result=new Promise<WriterResult|null>(r=>resolve=r),controller=new AbortController();
+- const e={window:win,service,url:'',options:structuredClone(options),revoke,result:undefined as unknown,dirty:false,ports,resolve,controller};records.set(win.webContents.id,e);
+- const id=win.webContents.id;win.on('close',event=>{if(e.dirty&&!parent.isDestroyed()&&ports.exit?.status().phase!=='sealed'){event.preventDefault();void import('./rose-confirmation.js').then(({showRoseConfirmation})=>showRoseConfirmation(win,{title:'작성 중인 내용을 닫을까요?',message:'아직 전달하지 않은 입력과 생성 결과가 있습니다.',action:'닫기',danger:true})).then(ok=>{if(ok){e.dirty=false;win.close();}});}});
++ const e={window:win,service,url:'',options:structuredClone(options),revoke,result:undefined as unknown,dirty:false,ports,resolve,controller,epoch:0,running:false};records.set(win.webContents.id,e);
++ const id=win.webContents.id;win.on('close',event=>{if(ports.assistant&&!parent.isDestroyed()&&ports.exit?.status().phase!=='sealed'){event.preventDefault();win.hide();return;}if(e.dirty&&!parent.isDestroyed()&&ports.exit?.status().phase!=='sealed'){event.preventDefault();void import('./rose-confirmation.js').then(({showRoseConfirmation})=>showRoseConfirmation(win,{title:'작성 중인 내용을 닫을까요?',message:'아직 전달하지 않은 입력과 생성 결과가 있습니다.',action:'닫기',danger:true})).then(ok=>{if(ok){e.dirty=false;win.close();}});}});
+ 
+  const parentClosed=()=>{e.dirty=false;if(!win.isDestroyed())win.destroy();};
+  const cleanup=()=>{controller.abort();e.revoke();e.result=undefined;records.delete(id);parent.off('closed',parentClosed);resolve(null);void isolated.clearStorageData();};win.on('closed',cleanup);parent.once('closed',parentClosed);
+  win.webContents.on('will-navigate',event=>{event.preventDefault();service.cancelSafe(owner);});win.webContents.on('render-process-gone',()=>{e.dirty=false;win.destroy();});
+- ports.onCreated?.({cancel:async()=>{if(win.isDestroyed())return true;if(e.dirty){const {showRoseConfirmation}=await import('./rose-confirmation.js');if(!await showRoseConfirmation(win,{title:'작성 중인 내용을 닫을까요?',message:'입력과 아직 전달하지 않은 결과가 있습니다. 취소하면 계속 편집할 수 있습니다.',action:'닫기',danger:true}))return false;}e.dirty=false;service.cancelSafe({contents:win.webContents,frame:win.webContents.mainFrame});win.close();return true;}});
++ ports.onCreated?.({...(ports.assistant?{show:()=>{if(!win.isDestroyed()){win.setBounds(assistantWindowBounds(win.getBounds().height));win.show();win.focus();}}}:{}),cancel:async()=>{if(win.isDestroyed())return true;if(e.dirty){const {showRoseConfirmation}=await import('./rose-confirmation.js');if(!await showRoseConfirmation(win,{title:'작성 중인 내용을 닫을까요?',message:'입력과 아직 전달하지 않은 결과가 있습니다. 취소하면 계속 편집할 수 있습니다.',action:'닫기',danger:true}))return false;}e.dirty=false;service.cancelSafe({contents:win.webContents,frame:win.webContents.mainFrame});if(ports.assistant)win.destroy();else win.close();return true;}});
+  if(win.isDestroyed())return null;
+- e.url='data:text/html;charset=utf-8,'+encodeURIComponent(writerHtml(options.kind));ports.exit?.register(win,e.url,'tool');await win.loadURL(e.url);e.url=win.webContents.getURL();revoke();e.revoke=service.registerLowContext({contents:win.webContents,frame:win.webContents.mainFrame},options.kind);ports.exit?.ready({sender:win.webContents,senderFrame:win.webContents.mainFrame},true);return result;
++ e.url='data:text/html;charset=utf-8,'+encodeURIComponent(ports.assistant?sudariAssistantHtml(process.platform==='win32'):writerHtml(options.kind));ports.exit?.register(win,e.url,'tool');await win.loadURL(e.url);e.url=win.webContents.getURL();revoke();e.revoke=service.registerLowContext({contents:win.webContents,frame:win.webContents.mainFrame},options.kind);ports.exit?.ready({sender:win.webContents,senderFrame:win.webContents.mainFrame},true);await ports.onReady?.();return result;
+ }
+ function writerHtml(kind:WriterOptions['kind']){const nonce=randomUUID();return `<!doctype html><html lang="ko"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'"><title>일반 AI 작성</title><style>*{box-sizing:border-box}body{font:15px/1.6 sans-serif;background:#fff9fb;color:#332532;margin:20px}h1{font-size:22px;color:#783c53}textarea{width:100%;min-height:140px;border:1px solid #b99ba8;border-radius:10px;padding:12px;background:white}button,select,input{font:inherit;padding:8px;margin:4px;border:1px solid #b99ba8;border-radius:8px}button{background:#fff}button.primary{background:#803e59;color:white}pre{white-space:pre-wrap;overflow-wrap:anywhere}img{max-width:100%;max-height:220px}</style><h1>${kind==='newsletter-text'?'보건소식지 원고 작성':kind==='education-image'?'교육용 그림 작성':'일반 AI 작성'}</h1><p>일반 교육·업무 주제를 자유롭게 적어 주세요. 기존 문서·학생자료는 자동으로 가져오지 않습니다. 개인정보와 인증정보는 넣지 마세요.</p><p id="connection">연결 확인 중</p><p>외부 AI 사용에는 요금이 발생할 수 있습니다. 이미 보낸 내용은 취소해도 회수되지 않습니다.</p><label>주제와 요청<textarea id="brief" aria-label="주제와 요청"></textarea></label><div ${kind==='newsletter-text'?'':'hidden'}>월 <input id="month" type="number" min="1" max="12" value="${new Date().getMonth()+1}"><select id="schoolType"><option value="coeducational">남녀공학</option><option value="girls">여학교</option><option value="boys">남학교</option></select></div><button id="generate" class="primary">작성</button><button id="cancel">요청 취소</button><button id="deliver" disabled>기존 화면으로 결과 전달</button><button id="close">닫기</button><p id="notice" role="status"></p><section id="result"></section><script nonce="${nonce}">
+ const $=id=>document.getElementById(id),api=window.writer;let active=0;const read=r=>{if(!r.ok)throw Error(r.error.message);return r.data;};
+@@ -87,3 +96,9 @@ export async function confirmLowWriterExit(parent:BrowserWindow):Promise<boolean
+  }
+  return true;
+ }
++
++/** Electron DIP workArea respects taskbars/DPI; no character position is changed. */
++export function assistantWindowBounds(preferredHeight=392){
++ const anchor=screen.getCursorScreenPoint(),area=screen.getDisplayNearestPoint(anchor).workArea;
++ return placeAssistantWindow(anchor,area,preferredHeight);
++}
+diff --git a/electron-p0/main/main.mts b/electron-p0/main/main.mts
+index e8a4f9b..d3091db 100644
+--- a/electron-p0/main/main.mts
++++ b/electron-p0/main/main.mts
+@@ -1,3 +1,5 @@
++import {createRequire} from 'node:module';
++import {SudariAssistantLauncher} from './sudari-assistant.js';
+ import {WorkExitCoordinator,registerWorkExitHandlers} from './work-exit.js';
+ import {SkillEngine} from './skills/engine.js';
+ import {createSkillHandlers} from './skills/ipc.js';
+@@ -471,6 +473,14 @@ else {
+   cancelAiSafety=()=>{aiService.cancel();chatgptService.cancel();};
+   skillOperationRouter=new SkillOperationRouter(skillEngine,{ai:aiService,openWriter:created=>openLowWriter(window,aiService,join(app.getAppPath(),'preload','low-writer-preload.cjs'),{kind:'text'},{exit:quitConsent,available:()=>!quitting&&!installingRequest&&!quitConsent.id&&!updateConsent.id&&!window.isDestroyed(),onCreated:created})});
+   for(const [action,handler] of Object.entries(createSkillOperationHandlers(skillOperationRouter,authorizeCalendarSender)))ipcMain.handle(`p0:skill-operations:${action}`,handler);
++  const assistantLauncher=new SudariAssistantLauncher(skillEngine,(owner,created,ready)=>{
++   const parentOwner=owner as Electron.WebContents;
++   return openLowWriter(window,aiService,join(app.getAppPath(),'preload','low-writer-preload.cjs'),{kind:'text'},{exit:quitConsent,onCreated:created,onReady:ready,available:()=>!quitting&&!installingRequest&&!quitConsent.id&&!updateConsent.id&&!window.isDestroyed(),assistant:{
++    allowed:async()=>(await skillEngine.state()).skills.some(s=>s.id==='sudari.write'&&s.enabled&&s.supported),
++    notice:async()=>{const preferences=await sudari.preferences();if(!preferences.enabled||preferences.hidden||preferences.pausedUntil>Date.now()||!mayShowSudari())return {text:'',count:0};const [loaded,events]=await Promise.all([taskStore.load(),eventStore.load()]);if(loaded.recovered||events.recovered)return {text:'',count:0};const {assistantNotice}=createRequire(import.meta.url)('./sudari-projection.cjs') as {assistantNotice:(tasks:import('../local-tasks.js').LocalTaskDocument,events:import('../local-events.js').EventDocument,now:Date,version?:string)=>{text:string;count:number}};return assistantNotice(loaded.document,events.document,new Date(),sudariVersion()??undefined);},
++    navigate:target=>desktopSurface.openAssistantTarget({sender:parentOwner,senderFrame:parentOwner.mainFrame} as Parameters<typeof assertSender>[0],target)
++   }});
++  });
+   const chatgptProcess=new ChatGptProcess(app.isPackaged?join(process.resourcesPath,'chatgpt-auth-cli','chatgpt-auth-cli.exe'):join(app.getAppPath(),'../../tools/chatgpt-auth-cli/target/debug/chatgpt-auth-cli.exe'),join(userData,'work-data','chatgpt'),target=>shell.openExternal(target));
+   const chatgptService=new ChatGptService(chatgptProcess,async(request,model)=>(await showRoseConfirmation(window,{title:`ChatGPT 요금제 · ${model}에 이 내용을 전송할까요?`,message:`${request.tool} · ChatGPT plan/credits 한도가 적용됩니다. API Key로 자동 전환하지 않습니다. 개인정보를 넣지 마세요.\n\n${request.prompt}`,action:'확인 후 외부 전송'})));
+   for(const [action,handler] of Object.entries(createChatGptHandlers(window.webContents,url,chatgptService)))ipcMain.handle(`p2:chatgpt:${action}`,handler);
+@@ -774,11 +784,12 @@ else {
+     return ['available','downloading','ready'].includes(status.phase)?status.nextVersion:null;
+   };
+   const mayShowSudari=()=>!quitting&&!BrowserWindow.getAllWindows().some(candidate=>candidate.isVisible()&&candidate.isFullScreen());
+-  for(const action of ['read','save','claim','updates','quit','capture'] as const){
++  for(const action of ['read','save','claim','updates','quit','capture','assistant'] as const){
+     ipcMain.handle(`p0:sudari:${action}`,(event,...args:unknown[])=>{
+       desktopSurface.assertPaletteSender(event);
+       if(quitting||args.length!==(action==='save'||action==='claim'?1:0))throw Error('Invalid SUDARI action');
+       switch(action){
++        case 'assistant':return assistantLauncher.show(event.sender);
+         case 'read':return sudari.preferences();
+         case 'save':return sudari.save(args[0]);
+         case 'claim':return sudari.claim(args[0],async()=>mayShowSudari()&&await systemAllowsSudariNotice()&&mayShowSudari());
+diff --git a/electron-p0/main/sudari-assistant-html.ts b/electron-p0/main/sudari-assistant-html.ts
+new file mode 100644
+index 0000000..50b8890
+--- /dev/null
++++ b/electron-p0/main/sudari-assistant-html.ts
+@@ -0,0 +1,22 @@
++import {randomUUID} from 'node:crypto';
++/** Static UI for the existing isolated text context. All text becomes textContent, never HTML. */
++export function sudariAssistantHtml(nativeCaption=false){const nonce=randomUUID();return `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'"><title>수다리</title><style>
++*{box-sizing:border-box}body{margin:0;background:#fffdfd;color:#243246;font:14px/1.5 'Malgun Gothic',sans-serif;height:100vh;overflow:hidden}main{height:100%;display:flex;flex-direction:column;padding:14px 16px;gap:9px}header{display:flex;align-items:center;justify-content:space-between;min-height:32px;app-region:drag;padding-right:${nativeCaption?'140px':'4px'}}header strong{font-size:18px}button,textarea{font:inherit;color:inherit}button{border:1px solid #e9dde2;border-radius:9px;background:#fff9fb;padding:7px 10px;cursor:pointer;min-height:34px;app-region:no-drag}button:hover{background:#f7dce4}button:disabled{opacity:.6;cursor:default}header button{color:#8a3f5b;border:0;background:transparent;font-size:12px;padding:0 8px}#close{font-size:19px}h2,p{margin:0}h2{font-size:16px}small,.muted{font-size:12px;color:#626874}.greeting{font-size:13px}.notification{padding:9px 10px;background:#fff9fb;border:1px solid #e9dde2;border-radius:10px;font-size:12px;display:flex;gap:8px;align-items:center}.notification span{flex:1}textarea{width:100%;height:92px;resize:none;min-height:60px;padding:10px;border:1px solid #8a7680;border-radius:10px;background:#fff9fb}textarea:focus-visible,button:focus-visible{outline:2px solid #8a3f5b;outline-offset:1px}button.primary{background:#8a3f5b;color:white;border-color:#8a3f5b;min-height:40px}.actions{display:flex;gap:6px}.actions .primary{flex:1}.suggestions{display:flex;gap:5px;flex-wrap:wrap}.suggestions button{font-size:12px;min-height:30px;padding:4px 8px}#notice{font-size:12px;color:#626874;min-height:18px;overflow-wrap:anywhere}footer{display:flex;align-items:center;gap:6px;border-top:1px solid #e9dde2;padding-top:8px;margin-top:auto;font-size:11px}footer span{flex:1}footer button{font-size:11px;padding:4px 7px;min-height:30px}.grow{flex:1;min-height:0}.result-screen{display:flex;flex:1;min-height:0;flex-direction:column;gap:8px}#result,#history{flex:1;min-height:0;overflow:auto;padding:10px;border:1px solid #e9dde2;border-radius:10px;background:#fff9fb;white-space:pre-wrap;overflow-wrap:anywhere}#history article{border-bottom:1px solid #e9dde2;padding:10px 0}#result[contenteditable]:focus-visible{outline:2px solid #8a3f5b;outline-offset:1px}#reset-check{padding:10px;background:#fff9fb;border:1px solid #e9dde2;border-radius:10px;font-size:12px}[hidden]{display:none!important}@media(max-height:360px){main{padding:8px 12px;gap:4px}.greeting{display:none}textarea{height:50px;min-height:50px}.notification{padding:5px}header{min-height:28px}.suggestions{flex-wrap:nowrap}.suggestions button{min-height:26px;padding:3px 5px;font-size:11px;white-space:nowrap}footer button{font-size:10px;padding:3px 4px}footer span{min-width:0;overflow-wrap:anywhere}}
++</style><main><header><strong>수다리</strong><div><button id="settings" aria-label="AI 연결 설정">설정</button><button id="close" ${nativeCaption?'hidden':''} aria-label="수다리 잠시 닫기">×</button></div></header><p class="greeting">선생님, 무엇을 도와드릴까요?</p><aside id="notification" class="notification" hidden><span id="notification-text"></span><button id="tasks">업무 보기</button></aside>
++<section id="compose"><label for="brief" class="muted">수다리에게 요청하기</label><textarea id="brief" aria-label="수다리에게 요청하기" placeholder="문장 다듬기, 메신저 문구, 업무 질문…" maxlength="16000"></textarea><div class="actions"><button id="generate" class="primary">전송</button><button id="cancel" hidden>요청 취소</button></div></section>
++<div id="suggestions" class="suggestions"><button data-example="다음 문장을 다듬어 주세요: ">문장 다듬기</button><button data-example="업무 메신저 문구를 작성해 주세요: ">메신저 작성</button><button data-example="다음 업무에 대해 알려 주세요: ">업무 질문</button></div><div id="result-screen" class="result-screen" hidden><h2>수다리의 답변</h2><div id="result" role="textbox" aria-label="검토할 답변" contenteditable="plaintext-only"></div><div class="actions"><button id="copy">복사</button><button id="revise">추가 수정 요청</button><button id="next">새 요청</button></div><small>AI 답변은 검토 후 활용해 주세요.</small></div><div id="history" hidden aria-label="이번 대화 기록"></div><div id="reset-check" hidden>현재 입력과 이번 대화를 정리할까요?<div class="actions"><button id="reset-keep">계속 작성</button><button id="reset-confirm">대화 정리</button></div></div><p id="notice" role="status"></p><div class="grow" id="spacer"></div><footer><span id="connection">연결 확인 중</span><button id="history-toggle">이번 대화</button><button id="reset">새 대화</button></footer></main><script nonce="${nonce}">
++const $=id=>document.getElementById(id),api=window.writer;let epoch=0,busy=false,connected=false,composing=false;const turns=[];const read=r=>{if(!r.ok){const reason=r.error.diagnostic&&r.error.diagnostic.reason;const error=Error(reason==='ACCOUNT_CHANGED'?'AI 연결이 변경되어 전송을 차단했어요. 입력은 유지됩니다. 내용을 확인한 뒤 새 대화로 정리하고 AI 연결 설정에서 새 창을 열어 주세요.':r.error.message);error.reason=reason;throw error;}return r.data;};
++function syncDirty(){api.dirty(!!$('brief').value||!!$('result').textContent||turns.length>0);}
++function status(){api.status().then(r=>{const s=read(r);connected=s.connected;$('connection').textContent=connected?s.provider+' · '+s.model:'AI 미연결';$('generate').disabled=busy||!connected||!$('brief').value.trim();$('brief').readOnly=busy||!connected;if(!connected)$('notice').textContent='AI 연결 후 수다리와 대화할 수 있어요.';const n=s.assistantNotice;$('notification').hidden=!n||!n.count;$('notification-text').textContent=n&&n.count?n.text+' · '+n.count+'건':'';}).catch(()=>{$('notice').textContent='연결 상태를 확인하지 못했어요.';});}
++function compose(){ $('compose').hidden=false;$('suggestions').hidden=false;$('result-screen').hidden=true;$('history').hidden=true;$('spacer').hidden=false;$('brief').focus();}
++function result(){ $('compose').hidden=true;$('suggestions').hidden=true;$('result-screen').hidden=false;$('history').hidden=true;$('spacer').hidden=true;}
++async function send(){if(busy||!connected||!$('brief').value.trim()||composing)return;const text=$('brief').value,ticket=++epoch;busy=true;$('generate').disabled=true;$('brief').readOnly=true;$('cancel').hidden=false;$('suggestions').hidden=true;$('notice').textContent='수다리가 생각하고 있어요…';try{const v=read(await api.execute({brief:text,month:1,schoolType:'coeducational'}));if(ticket!==epoch)return;if(typeof v.text!=='string')throw Error('답변을 확인하지 못했어요.');turns.push({request:text,response:v.text});if(turns.length>10)turns.shift();$('result').textContent=v.text;$('brief').value='';result();$('notice').textContent='답변이 준비됐어요.';syncDirty();}catch(e){if(ticket===epoch){$('notice').textContent=e.reason==='ACCOUNT_CHANGED'?e.message:e.message+' 입력을 확인하고 전송을 다시 눌러 주세요.';compose();}}finally{if(ticket===epoch){busy=false;$('cancel').hidden=true;$('brief').readOnly=!connected;$('generate').disabled=!connected||!$('brief').value.trim();}}}
++$('brief').addEventListener('input',()=>{syncDirty();$('generate').disabled=busy||!connected||!$('brief').value.trim();});$('brief').addEventListener('compositionstart',()=>composing=true);$('brief').addEventListener('compositionend',()=>composing=false);$('brief').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!composing){e.preventDefault();send();}});$('generate').onclick=send;
++$('cancel').onclick=()=>{epoch++;busy=false;api.cancel();$('brief').value='';$('brief').readOnly=!connected;$('generate').disabled=true;$('cancel').hidden=true;$('notice').textContent='요청을 취소했어요.';compose();syncDirty();};
++for(const button of document.querySelectorAll('[data-example]'))button.onclick=()=>{if(busy||!connected)return;if(!$('brief').value)$('brief').value=button.dataset.example;syncDirty();$('generate').disabled=false;$('brief').focus();};
++$('copy').onclick=()=>{const selection=getSelection(),range=document.createRange();range.selectNodeContents($('result'));selection.removeAllRanges();selection.addRange(range);let ok=false;try{ok=document.execCommand('copy');}catch{}$('notice').textContent=ok?'답변을 복사했어요.':'답변을 선택했어요. Ctrl+C로 복사하세요.';};
++$('result').addEventListener('input',syncDirty);$('revise').onclick=()=>{if(busy)return;const prefix='다음 문안을 수정해 주세요. 수정 방향: ';$('brief').value=prefix+String.fromCharCode(10)+String.fromCharCode(10)+$('result').textContent;compose();$('brief').setSelectionRange(prefix.length,prefix.length);$('brief').scrollTop=0;syncDirty();$('generate').disabled=!connected;};$('next').onclick=()=>{compose();$('notice').textContent='새 요청을 입력해 주세요.';};
++$('history-toggle').onclick=()=>{if(busy)return;$('compose').hidden=true;$('suggestions').hidden=true;$('result-screen').hidden=true;$('history').hidden=false;$('spacer').hidden=true;$('history').textContent='';if(!turns.length)$('history').textContent='이번 창에서 작성한 대화가 없어요.';for(const turn of turns){const article=document.createElement('article');article.textContent='나: '+turn.request+String.fromCharCode(10)+'수다리: '+turn.response;$('history').append(article);}const back=document.createElement('button');back.textContent='요청으로 돌아가기';back.onclick=compose;$('history').append(back);};
++$('reset').onclick=()=>{if(busy)return;$('reset-check').hidden=false;};$('reset-keep').onclick=()=>{$('reset-check').hidden=true;};$('reset-confirm').onclick=()=>{epoch++;api.cancel();turns.length=0;$('brief').value='';$('result').textContent='';$('history').textContent='';$('reset-check').hidden=true;compose();$('notice').textContent='새 대화를 시작해요.';syncDirty();$('generate').disabled=true;};
++const navigate=target=>api.navigate(target).then(read).catch(e=>{$('notice').textContent=e.message;});$('settings').onclick=()=>navigate('settings');$('tasks').onclick=()=>navigate('tasks');$('close').onclick=()=>api.close();api.onExit(id=>api.exit(id,!!$('brief').value||!!$('result').textContent||turns.length>0));window.addEventListener('focus',status);window.addEventListener('resize',status);status();
++</script></html>`;}
+diff --git a/electron-p0/main/sudari-assistant-placement.ts b/electron-p0/main/sudari-assistant-placement.ts
+new file mode 100644
+index 0000000..b182681
+--- /dev/null
++++ b/electron-p0/main/sudari-assistant-placement.ts
+@@ -0,0 +1,9 @@
++export type AssistantArea={x:number;y:number;width:number;height:number};
++/** Pure DIP placement; preserves the character's own saved position. */
++export function placeAssistantWindow(anchor:{x:number;y:number},area:AssistantArea,preferredHeight=392){
++ if(area.width<296||area.height<316)throw Error('Work area is too small');
++ const width=Math.min(360,area.width-16),height=Math.min(preferredHeight,area.height-16);
++ const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
++ const left=anchor.x-width-30,right=anchor.x+80;
++ return {width,height,x:clamp(left>=area.x+8?left:right,area.x+8,area.x+area.width-width-8),y:clamp(anchor.y+80-height,area.y+8,area.y+area.height-height-8)};
++}
+diff --git a/electron-p0/main/sudari-assistant.ts b/electron-p0/main/sudari-assistant.ts
+new file mode 100644
+index 0000000..17a9a3d
+--- /dev/null
++++ b/electron-p0/main/sudari-assistant.ts
+@@ -0,0 +1,24 @@
++import type {SkillEngine} from './skills/engine.js';
++import type {WriterControl} from './low-writer.js';
++/** Only opens/focuses a fixed text context. No prompt, Provider, approval or task-write capability. */
++export class SudariAssistantLauncher{
++ private opening:Promise<void>|null=null;
++ private control:WriterControl|null=null;
++ constructor(private readonly engine:SkillEngine,private readonly open:(owner:unknown,created:(control:WriterControl)=>void,ready:()=>Promise<void>)=>Promise<unknown>){}
++ async show(owner:unknown){
++  const state=await this.engine.state();if(!state.skills.some(s=>s.id==='sudari.write'&&s.supported&&s.enabled))throw Error('Assistant disabled');
++  if(this.control?.show){this.control.show();return;}
++  if(this.opening)return this.opening;
++  this.opening=this.start(owner);try{await this.opening;}finally{this.opening=null;}
++ }
++ private async start(owner:unknown){
++  const grant=await this.engine.prepare(owner,'sudari.write',{}),run=await this.engine.execute(owner,grant.grant);
++  if(run.result.kind!=='operation'||run.result.operation!=='assist.text')throw Error('Invalid assistant context');
++  let ready=false,resolveReady!:()=>void,rejectReady!:(error:unknown)=>void;
++  const opened=new Promise<void>((resolve,reject)=>{resolveReady=resolve;rejectReady=reject;});
++  let own:WriterControl|null=null;
++  const lifetime=Promise.resolve().then(()=>this.open(owner,control=>{own=control;this.control=control;},async()=>{await this.engine.completeOperation(owner,run.runId,'succeeded');ready=true;resolveReady();}));
++  void lifetime.then(()=>{if(!ready)rejectReady(Error('Assistant unavailable'));},error=>{rejectReady(error);}).finally(()=>{if(this.control===own)this.control=null;if(!ready)void this.engine.completeOperation(owner,run.runId,'failed').catch(()=>{});});
++  await opened;
++ }
++}
+diff --git a/electron-p0/preload/low-writer-preload.cts b/electron-p0/preload/low-writer-preload.cts
+index dda428b..73a22c6 100644
+--- a/electron-p0/preload/low-writer-preload.cts
++++ b/electron-p0/preload/low-writer-preload.cts
+@@ -2,5 +2,6 @@ const {contextBridge,ipcRenderer}=require('electron') as typeof import('electron
+ if(process.sandboxed&&process.contextIsolated)contextBridge.exposeInMainWorld('writer',Object.freeze({
+  onExit:(listener:(id:string)=>void):void=>{ipcRenderer.on('p0:quit:request',(_event,id:unknown)=>{if(typeof id==='string')listener(id);});},
+  exit:(id:string,dirty:boolean)=>ipcRenderer.invoke('p2:low-writer:exit',id,dirty),
++ navigate:(action:'settings'|'tasks')=>ipcRenderer.invoke('p2:low-writer:navigate',action),
+  status:()=>ipcRenderer.invoke('p2:low-writer:status'),execute:(input:unknown)=>ipcRenderer.invoke('p2:low-writer:execute',input),cancel:()=>ipcRenderer.invoke('p2:low-writer:cancel'),deliver:()=>ipcRenderer.invoke('p2:low-writer:deliver'),close:()=>ipcRenderer.invoke('p2:low-writer:close'),dirty:(value:boolean)=>ipcRenderer.invoke('p2:low-writer:dirty',value),
+ }));
+diff --git a/electron-p0/preload/palette-preload.cts b/electron-p0/preload/palette-preload.cts
+index d5d4318..8d5943f 100644
+--- a/electron-p0/preload/palette-preload.cts
++++ b/electron-p0/preload/palette-preload.cts
+@@ -84,7 +84,7 @@ contextBridge.exposeInMainWorld('electronSudari',Object.freeze({
+   read:()=>call<SudariPreferences>('p0:sudari:read'),
+   save:(preferences:SudariPreferences)=>call<SudariPreferences>('p0:sudari:save',preferences),
+   claim:(keys:readonly string[])=>call<import('../sudari-protocol.js').SudariClaim>('p0:sudari:claim',keys),
+-  action:(action:'updates'|'quit'|'capture')=>call<void>(`p0:sudari:${action}`),
++  action:(action:'updates'|'quit'|'capture'|'assistant')=>call<void>(`p0:sudari:${action}`),
+   status:()=>call<{version:string|null;suppressed:boolean}>('p0:sudari:status'),
+   onStatusChanged:(listener:()=>void)=>{
+     const run=()=>listener();
+diff --git a/electron-p0/preload/preload.cts b/electron-p0/preload/preload.cts
+index 2cbd8e6..91c50f1 100644
+--- a/electron-p0/preload/preload.cts
++++ b/electron-p0/preload/preload.cts
+@@ -16,7 +16,7 @@ const bridge: P0Bridge = Object.freeze({
+   writeSettings: (settings: P0Settings) => ipcRenderer.invoke('p0:write-settings',settings),
+   desktopSurface:Object.freeze({read:()=>ipcRenderer.invoke('p0:desktop-surface:read'),write:(mode:import('../desktop-surface-protocol.js').DesktopSurfaceMode)=>ipcRenderer.invoke('p0:desktop-surface:write',mode),placeBoard:(placement:import('../desktop-surface-protocol.js').BoardPlacement)=>ipcRenderer.invoke('p0:desktop-surface:place-board',placement)}),
+   completeOnboarding:(mode:'window'|'palette')=>ipcRenderer.invoke('p0:onboarding:complete',mode),
+-  onOpenSettings:(listener:(returnToPalette:boolean,category?:'onlineHealthRoom'|'school')=>void)=>{const callback=(_event:IpcRendererEvent,returnToPalette:unknown,category:unknown)=>listener(returnToPalette===true,category==='onlineHealthRoom'||category==='school'?category:undefined);ipcRenderer.on('p0:open-settings',callback);return()=>ipcRenderer.removeListener('p0:open-settings',callback);},
++  onOpenSettings:(listener:(returnToPalette:boolean,category?:'onlineHealthRoom'|'school'|'ai')=>void)=>{const callback=(_event:IpcRendererEvent,returnToPalette:unknown,category:unknown)=>listener(returnToPalette===true,category==='onlineHealthRoom'||category==='school'||category==='ai'?category:undefined);ipcRenderer.on('p0:open-settings',callback);return()=>ipcRenderer.removeListener('p0:open-settings',callback);},
+   onAppQuitRequested:(listener:(id:string)=>void)=>{const callback=(_event:IpcRendererEvent,id:unknown)=>{if(typeof id==='string')listener(id);};ipcRenderer.on('p0:quit:request',callback);return()=>ipcRenderer.removeListener('p0:quit:request',callback);},
+   windowsStartup:()=>ipcRenderer.invoke('p0:windows-startup:read'),
+   setWindowsStartup:(enabled:boolean)=>ipcRenderer.invoke('p0:windows-startup:set',enabled),
+diff --git a/electron-p0/protocol.ts b/electron-p0/protocol.ts
+index 6c4da29..36c861f 100644
+--- a/electron-p0/protocol.ts
++++ b/electron-p0/protocol.ts
+@@ -22,7 +22,7 @@ export interface P0Bridge {
+   writeSettings(settings: P0Settings): Promise<void>;
+   readonly desktopSurface:DesktopSurfaceBridge;
+   completeOnboarding?(mode:'window'|'palette'):Promise<void>;
+-  onOpenSettings(listener:(returnToPalette:boolean,category?:'onlineHealthRoom'|'school')=>void):()=>void;
++  onOpenSettings(listener:(returnToPalette:boolean,category?:'onlineHealthRoom'|'school'|'ai')=>void):()=>void;
+   windowsStartup?():Promise<WindowsStartupStatus>;
+   setWindowsStartup?(enabled:boolean):Promise<WindowsStartupStatus>;
+   reportNewsletterPending?(pending:boolean):void;
+diff --git a/electron-p0/renderer/P0App.tsx b/electron-p0/renderer/P0App.tsx
+index a70cef8..6133dda 100644
+--- a/electron-p0/renderer/P0App.tsx
++++ b/electron-p0/renderer/P0App.tsx
+@@ -141,7 +141,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
+   const workspaceCaller=useRef<HTMLElement|null>(null);
+   const closeWorkspace=()=>{setWorkspaceOpen(false);requestAnimationFrame(()=>{if(document.querySelector('[role="dialog"][aria-modal="true"]'))return;const caller=workspaceCaller.current;if(caller?.isConnected&&!caller.closest('[hidden],[inert]'))caller.focus();else document.querySelector<HTMLElement>('.dock button[data-dock-item="toolbox"]')?.focus();});};
+   const [onboardingOpen,setOnboardingOpen]=useState(initial.info.onboardingComplete===false);
+-  const [settingsStartCategory,setSettingsStartCategory]=useState<'appearance'|'school'|'onlineHealthRoom'>('appearance');
++  const [settingsStartCategory,setSettingsStartCategory]=useState<'appearance'|'school'|'onlineHealthRoom'|'ai'>('appearance');
+   const nativeCloseRef=useRef<(()=>void)|null>(null);
+   const [paletteSettingsReturn,setPaletteSettingsReturn]=useState<boolean|null>(null);
+   const [paletteTool,setPaletteTool]=useState<import('../palette-protocol').PaletteToolId|null>(null);
+diff --git a/electron-p0/renderer/SurfaceSettings.tsx b/electron-p0/renderer/SurfaceSettings.tsx
+index 15e54f0..df43dc2 100644
+--- a/electron-p0/renderer/SurfaceSettings.tsx
++++ b/electron-p0/renderer/SurfaceSettings.tsx
+@@ -1,14 +1,15 @@
+ import {SkillPanel} from './skills/SkillPanel';
+ import {TaskCalendarSettings} from './local-tasks/TaskCalendarSettings';
+ import {GOOGLE_CALENDAR_ENABLED} from '../calendar-release';
+-import {useState,type ReactNode} from 'react';
++import {useEffect,useState,type ReactNode} from 'react';
+ import {BrandLogo} from '../../src/branding/BrandLogo';
+ import {BoardPlacementSettings} from './BoardPlacementSettings';
+ import {WindowsLifecycleSettings} from './WindowsLifecycleSettings';
+ import { GoogleCalendarSettings } from './google-calendar/GoogleCalendarSettings';
+-export function SurfaceSettings({appearance,widgets,dock,desktopSurface,onlineHealthRoom,about,saveStatus,ai,school,workFolders,initialCategory='appearance'}:{appearance:ReactNode;widgets:ReactNode;dock:ReactNode;desktopSurface?:ReactNode;onlineHealthRoom?:ReactNode;about:ReactNode;saveStatus:string;ai?:ReactNode;school?:ReactNode;workFolders?:ReactNode;initialCategory?:'appearance'|'school'|'onlineHealthRoom'}){
++export function SurfaceSettings({appearance,widgets,dock,desktopSurface,onlineHealthRoom,about,saveStatus,ai,school,workFolders,initialCategory='appearance'}:{appearance:ReactNode;widgets:ReactNode;dock:ReactNode;desktopSurface?:ReactNode;onlineHealthRoom?:ReactNode;about:ReactNode;saveStatus:string;ai?:ReactNode;school?:ReactNode;workFolders?:ReactNode;initialCategory?:'appearance'|'school'|'onlineHealthRoom'|'ai'}){
+  const calendarBridge = !GOOGLE_CALENDAR_ENABLED||typeof window === 'undefined' ? undefined : window.electronGoogleCalendar;
+  const [category,setCategory]=useState<'calendar'|'appearance'|'widgets'|'dock'|'desktopSurface'|'onlineHealthRoom'|'about'|'ai'|'school'|'lifecycle'|'workFolders'|'skills'>(initialCategory);
++ useEffect(()=>window.electronP0?.onOpenSettings?.((_back,requested)=>{if(requested==='ai')setCategory('ai');}),[]);
+  const choices=[['appearance','화면'],['widgets','위젯'],['dock','Dock'],...(workFolders?[['workFolders','업무 폴더'] as const]:[]),...(onlineHealthRoom?[['onlineHealthRoom','온라인 보건실'] as const]:[]),...(desktopSurface?[['desktopSurface','Desktop Palette'] as const]:[]),...(window.electronSkills?[['skills','수다리 스킬'] as const]:[]),['about','앱 정보'],...(window.electronP0?.windowsStartup?[['lifecycle','시작 및 종료'] as const]:[]),...(school?[['school','학교 프로필'] as const]:[]),...(calendarBridge?[['calendar','캘린더 연결'] as const]:[]),...(ai?[['ai','AI 연결'] as const]:[])] as const;
+  const surfaceBridge = typeof window === 'undefined' ? undefined : window.electronP0?.desktopSurface;
+  return <div className="rose-settings"><nav aria-label="설정 카테고리">{choices.map(([id,label])=><button key={id} type="button" aria-pressed={category===id} onClick={()=>setCategory(id)}>{label}</button>)}</nav><section aria-label={choices.find(([id])=>id===category)![1]} className="rose-settings-content">{category==='about'&&<BrandLogo className="rose-settings-brand"/>}{{appearance,widgets,dock,desktopSurface,onlineHealthRoom,about,saveStatus,ai,school,workFolders,skills:<SkillPanel/>,lifecycle:null,calendar:calendarBridge?<GoogleCalendarSettings bridge={calendarBridge}/>:null}[category]}{category==='lifecycle'&&<WindowsLifecycleSettings bridge={window.electronP0}/>} {category==='appearance'&&surfaceBridge&&<BoardPlacementSettings bridge={surfaceBridge}/>} {category==='calendar'&&<TaskCalendarSettings/>} {saveStatus&&['appearance','widgets','dock'].includes(category)&&<p role="status">{saveStatus}</p>}</section></div>;
+diff --git a/electron-p0/renderer/palette/sudari/Sudari.tsx b/electron-p0/renderer/palette/sudari/Sudari.tsx
+index f7c3d92..e77e140 100644
+--- a/electron-p0/renderer/palette/sudari/Sudari.tsx
++++ b/electron-p0/renderer/palette/sudari/Sudari.tsx
+@@ -1,5 +1,3 @@
+-import {CompactWorkspace} from './CompactWorkspace';
+-import {useUpdateWorkGuard} from '../../../../src/components/workspace/UpdateWorkGuard';
+ import {SkillPanel} from '../../skills/SkillPanel';
+ import {SurfaceDialog} from '../../SurfaceDialog';
+ import type {SkillId} from '../../../skill-protocol';
+@@ -12,7 +10,7 @@ import { useWidgetSession } from '../../../../src/dashboard/WidgetSessionContext
+ import { useWorkspaceData } from '../../adapters/workspace';
+ import { useLocalWorkspace } from '../../local-tasks/LocalWorkspaceProvider';
+ import { koreaTime, planSudari, type SudariSnapshot, type SudariNotice, type SudariPose } from './rules';
+-import { placeSudari, placeSudariPanel, placeCompactSudariPanel } from './placement';
++import { placeSudari, placeSudariPanel } from './placement';
+ import './sudari.css';
+ 
+ type Status = { version: string | null; suppressed: boolean };
+@@ -22,7 +20,7 @@ type Bridge = {
+   claim(keys: readonly string[]): Promise<SudariClaim>;
+   status(): Promise<Status>;
+   onStatusChanged(listener: () => void): () => void;
+-  action(action: 'updates' | 'quit' | 'capture'): Promise<void>;
++  action(action: 'updates' | 'quit' | 'capture' | 'assistant'): Promise<void>;
+ };
+ declare global { interface Window { readonly electronSudari?: Bridge } }
+ 
+@@ -173,13 +171,12 @@ function useNotice(api: Bridge, preferences: SudariPreferences, blocked: boolean
+   return allowed ? notice : null;
+ }
+ 
+-function ActiveSudari({ api, preferences, blocked, view, position, occupied, menu, settings, drag, input, onInput, openMenu, perform, save, onDrag, onSettings, close, openTasks, openCalendar, openDesk }: Props & {
+-  api: Bridge; preferences: SudariPreferences; position: Point; occupied: DOMRect[]; menu: boolean; settings: boolean; drag: Point | null;
++function ActiveSudari({ api, preferences, blocked, view, position, occupied, menu, settings, drag, failed, openMenu, perform, save, onDrag, onSettings, close, openTasks, openCalendar, openDesk }: Props & {
++  failed:boolean; api: Bridge; preferences: SudariPreferences; position: Point; occupied: DOMRect[]; menu: boolean; settings: boolean; drag: Point | null;
+   openMenu(): void; perform(action: () => Promise<void>): void; save(value: SudariPreferences): void;
+-  input:string; onInput(value:string):void;
+   onDrag(point: Point | null): void; onSettings(): void; close(): void;
+ }) {
+-  const [more,setMore]=useState(false),[details,setDetails]=useState<'all'|'history'|null>(null);
++  const [details,setDetails]=useState<'all'|'history'|null>(null);
+   const notice = useNotice(api, preferences, blocked || menu || settings || drag !== null);
+   const pose = notice?.pose ?? 'idle', [center, top, foot] = art[pose];
+   const h = Math.min(preferences.height, Math.max(24, view.height - 30), Math.max(24, view.width - 30));
+@@ -189,8 +186,7 @@ function ActiveSudari({ api, preferences, blocked, view, position, occupied, men
+   const capture = useRef<{ pointer: number; x: number; y: number; origin: Point; moved: boolean } | null>(null);
+   const button = useRef<HTMLButtonElement>(null), panel = useRef<HTMLElement>(null);
+   const skipClick = useRef(false);
+-  const panelPlacement=menu&&!more?placeCompactSudariPanel(view,{...point,width:w,height:h},occupied):placeSudariPanel(view,{...point,width:w,height:h},occupied,settings?300:365);
+-  useEffect(()=>{if(!menu)setMore(false);},[menu]);
++  const panelPlacement=placeSudariPanel(view,{...point,width:w,height:h},occupied,settings?300:365);
+   const menuWidth = Math.min(260, view.width - 16);
+   const bubblePosition = placeSudari(view, { width: menuWidth, height: 78 },
+     { x: point.x + w / 2 - menuWidth / 2, y: point.y - 86 }, obstacles);
+@@ -246,11 +242,10 @@ function ActiveSudari({ api, preferences, blocked, view, position, occupied, men
+     [Power, '프로그램 종료', () => perform(() => api.action('quit'))],
+   ] as const;
+ 
+-  const openSkill=(id:SkillId)=>perform(async()=>{window.dispatchEvent(new CustomEvent('sudari-skill-open',{detail:id}));});
+   if (blocked) return null;
+   return <div data-sudari className="sudari">
+-    <button type="button" ref={button} className="sudari-character" data-palette-interactive aria-label="수다리 메뉴"
+-      aria-expanded={menu} onClick={() => { if (skipClick.current) { skipClick.current = false; return; } openMenu(); }}
++    <button onContextMenu={event=>{event.preventDefault();openMenu();}} type="button" ref={button} className="sudari-character" data-palette-interactive aria-label="수다리 열기"
++      aria-expanded={menu} onClick={() => { if (skipClick.current) { skipClick.current = false; return; } perform(()=>api.action('assistant')); }}
+       style={{ left: point.x, top: point.y, width: w, height: h }}
+       onPointerDown={event => {
+         if (event.button !== 0) return;
+@@ -271,13 +266,13 @@ function ActiveSudari({ api, preferences, blocked, view, position, occupied, men
+       <img src={sprites[`./assets/${pose}.png`]} alt="" draggable={false}
+         style={{ width: 1254 * scale, left: w / 2 - center * scale, top: -top * scale }} />
+     </button>
+-    {notice && bubblePosition && !menu && !settings && !drag && <div className={`sudari-bubble ${notice.pose === 'urgent' ? 'sudari-bubble-urgent' : ''}`}
+-      role="status" style={{ left: bubblePosition.x, top: bubblePosition.y, width: menuWidth }}>
+-      <strong>수다리</strong><span>{notice.text}</span>
++    {(notice||failed) && bubblePosition && !menu && !settings && !drag && <div className={`sudari-bubble ${notice?.pose === 'urgent' ? 'sudari-bubble-urgent' : ''}`}
++      role={failed?'alert':'status'} style={{ left: bubblePosition.x, top: bubblePosition.y, width: menuWidth }}>
++      <strong>수다리</strong><span>{failed?'수다리를 열거나 설정을 저장하지 못했어요. 설정을 확인하고 다시 시도해 주세요.':notice?.text}</span>
+     </div>}
+-    {(menu || settings) && panelPlacement && <section ref={panel} data-palette-interactive className={`sudari-panel ${menu&&!more?'sudari-panel-compact':''}`} aria-label={settings ? '수다리 환경설정' : '수다리 클릭 메뉴'}
+-      style={{ left: panelPlacement.x, top: panelPlacement.y, width: panelPlacement.width, maxHeight: panelPlacement.height, ...(menu&&!more?{height:panelPlacement.height}:{}) }}>
+-      {menu&&!more?<CompactWorkspace input={input} onInput={onInput} onSkill={openSkill} onAll={()=>setDetails('all')} onHistory={()=>setDetails('history')} onSettings={onSettings} onMore={()=>setMore(true)} onClose={close} onCalendar={()=>perform(openCalendar)} onTasks={()=>perform(openTasks)}/>:menu ? <><button onClick={()=>setMore(false)}>← 업무 비서</button><header>SUDARI <span>수다리</span></header>{menuItems.map(([Icon, label, action]) =>
++    {(menu || settings) && panelPlacement && <section ref={panel} data-palette-interactive className="sudari-panel" aria-label={settings ? '수다리 환경설정' : '수다리 클릭 메뉴'}
++      style={{ left: panelPlacement.x, top: panelPlacement.y, width: panelPlacement.width, maxHeight: panelPlacement.height }}>
++      {menu ? <><header>수다리 더보기</header><button onClick={()=>setDetails('all')}>전체 업무</button><button onClick={()=>setDetails('history')}>실행 기록</button>{menuItems.map(([Icon, label, action]) =>
+         <button type="button" key={label} onClick={action}><Icon size={16} aria-hidden="true"/>{label}</button>)}</> :
+         <SudariControls preferences={preferences} save={save} close={close}/>}
+     </section>}
+@@ -304,8 +299,6 @@ function SudariControls({ preferences, save, close }: { preferences: SudariPrefe
+ }
+ 
+ export function Sudari(props: Props) {
+-  const [input,setInput]=useState('');
+-  useUpdateWorkGuard('수다리 업무 찾기',!!input.trim());
+   const api = window.electronSudari;
+   const [preferences, setPreferences] = useState<SudariPreferences | null>(null);
+   const [skill,setSkill]=useState<SkillId|null>(null);
+@@ -350,8 +343,8 @@ export function Sudari(props: Props) {
+     }}>{preferences.hidden ? '수다리 다시 표시' : '수다리 설정'}</button>
+     {error && <span role="status">수다리 설정을 저장하거나 기능을 열지 못했습니다.</span>}</>, props.controls)}
+     {skill&&!props.blocked&&<SkillDialog initial={skill} onClose={()=>setSkill(null)}/>}
+-    {active && <ActiveSudari {...props} api={api} preferences={preferences} position={position ?? { x: 0, y: 0 }} blocked={props.blocked || !position} occupied={occupied} menu={panel === 'menu'}
+-      input={input} onInput={setInput} settings={panel === 'settings'} drag={drag} onDrag={setDrag} openMenu={() => setPanel(panel === 'menu' ? null : 'menu')}
++    {active && <ActiveSudari {...props} api={api} preferences={preferences} failed={error} position={position ?? { x: 0, y: 0 }} blocked={props.blocked || !position} occupied={occupied} menu={panel === 'menu'}
++      settings={panel === 'settings'} drag={drag} onDrag={setDrag} openMenu={() => setPanel(panel === 'menu' ? null : 'menu')}
+       perform={perform} save={save} onSettings={() => setPanel('settings')} close={close}/>}
+     {(!active || !position) && !props.blocked && panel === 'settings' && <section className="sudari-panel sudari-panel-fallback" data-palette-interactive data-sudari
+         aria-label="수다리 환경설정"><SudariControls preferences={preferences} save={save} close={close}/></section>}
+diff --git a/electron-p0/renderer/palette/sudari/rules.ts b/electron-p0/renderer/palette/sudari/rules.ts
+index adcaa2c..dc4a95a 100644
+--- a/electron-p0/renderer/palette/sudari/rules.ts
++++ b/electron-p0/renderer/palette/sudari/rules.ts
+@@ -1,5 +1,5 @@
+-import type { LocalTask } from '../../../local-tasks';
+-import type { WorkspaceData } from '../../../../src/workspace-data/types';
++import type { LocalTask } from '../../../local-tasks.js';
++export type SudariProjection={readonly calendarEvents:readonly {id:string;targetDate:string;taskId?:string;completionKey?:string;completed?:boolean}[];readonly ddayItems:readonly {id:string;targetDate:string;source:'task'|'event'}[]};
+ 
+ export type SudariPose = 'idle' | 'greeting' | 'reminder' | 'urgent' | 'focus' | 'success' | 'all-done' | 'goodbye' | 'update';
+ export type SudariNotice = { pose: SudariPose; text: string; seconds: number; keys: string[]; priority: number };
+@@ -13,7 +13,7 @@ export function koreaTime(now: Date) {
+   return { day, hour, tomorrow, midnight: Date.parse(tomorrow + 'T00:00:00+09:00') };
+ }
+ 
+-export function planSudari(now: Date, tasks: readonly LocalTask[], data: WorkspaceData, previous?: SudariSnapshot, version?: string) {
++export function planSudari(now: Date, tasks: readonly LocalTask[], data: SudariProjection, previous?: SudariSnapshot, version?: string) {
+   const { day, hour, tomorrow } = koreaTime(now);
+   const notices: SudariNotice[] = [];
+   const add = (pose: SudariPose, text: string, seconds: number, priority: number, keys: string[]) => {
+diff --git a/electron-p0/tests/sudari-assistant-launcher.test.ts b/electron-p0/tests/sudari-assistant-launcher.test.ts
+new file mode 100644
+index 0000000..021b53d
+--- /dev/null
++++ b/electron-p0/tests/sudari-assistant-launcher.test.ts
+@@ -0,0 +1,8 @@
++import {it,expect,vi} from 'vitest';
++import {SudariAssistantLauncher} from '../main/sudari-assistant';
++import type {SkillEngine} from '../main/skills/engine';
++function setup(){const engine={state:vi.fn(async()=>({skills:[{id:'sudari.write',supported:true,enabled:true}]})),prepare:vi.fn(async()=>({grant:'one'})),execute:vi.fn(async()=>({runId:'run',result:{kind:'operation',operation:'assist.text'}})),completeOperation:vi.fn(async()=>{})};const focus=vi.fn();let finish!:()=>void;const open=vi.fn(async(_owner,created,ready)=>{created({cancel:async()=>true,show:focus});await ready();return new Promise<void>(r=>{finish=r;});});return {engine,focus,open,end:()=>finish(),launcher:new SudariAssistantLauncher(engine as unknown as SkillEngine,open)};}
++it('uses only an empty fixed skill grant and records UI ready, never a prompt',async()=>{const x=setup();await x.launcher.show('trusted');expect(x.engine.prepare).toHaveBeenCalledExactlyOnceWith('trusted','sudari.write',{});expect(x.engine.execute).toHaveBeenCalledExactlyOnceWith('trusted','one');expect(x.engine.completeOperation).toHaveBeenCalledExactlyOnceWith('trusted','run','succeeded');x.end();});
++it('concurrent opens deduplicate and reopening focuses the same context',async()=>{const x=setup();await Promise.all([x.launcher.show('trusted'),x.launcher.show('trusted')]);expect(x.open).toHaveBeenCalledTimes(1);await x.launcher.show('trusted');expect(x.focus).toHaveBeenCalled();expect(x.open).toHaveBeenCalledTimes(1);x.end();});
++it('does not activate disabled skills or open a context',async()=>{const x=setup();x.engine.state.mockResolvedValue({skills:[{id:'sudari.write',supported:true,enabled:false}]});await expect(x.launcher.show('trusted')).rejects.toThrow('disabled');expect(x.open).not.toHaveBeenCalled();});
++it('failures release the open latch and fail only that UI execution',async()=>{const x=setup();x.open.mockRejectedValueOnce(Error('fixture'));await expect(x.launcher.show('trusted')).rejects.toThrow('fixture');await vi.waitFor(()=>expect(x.engine.completeOperation).toHaveBeenCalledWith('trusted','run','failed'));await x.launcher.show('trusted');expect(x.open).toHaveBeenCalledTimes(2);x.end();});
+diff --git a/electron-p0/tests/sudari-assistant-placement.test.ts b/electron-p0/tests/sudari-assistant-placement.test.ts
+new file mode 100644
+index 0000000..f970fb2
+--- /dev/null
++++ b/electron-p0/tests/sudari-assistant-placement.test.ts
+@@ -0,0 +1,5 @@
++import {it,expect} from 'vitest';
++import {placeAssistantWindow} from '../main/sudari-assistant-placement';
++for(const area of [{x:0,y:0,width:900,height:640},{x:0,y:0,width:1280,height:760},{x:0,y:0,width:450,height:340},{x:-1280,y:-100,width:1280,height:760}])it('stays inside workArea with close placement '+JSON.stringify(area),()=>{for(const x of [area.x,area.x+area.width/2,area.x+area.width])for(const y of [area.y,area.y+area.height/2,area.y+area.height])for(const height of [392,440]){const p=placeAssistantWindow({x,y},area,height);expect(p.x).toBeGreaterThanOrEqual(area.x+8);expect(p.y).toBeGreaterThanOrEqual(area.y+8);expect(p.x+p.width).toBeLessThanOrEqual(area.x+area.width-8);expect(p.y+p.height).toBeLessThanOrEqual(area.y+area.height-8);expect(p.width).toBeLessThanOrEqual(360);}});
++it('fails closed instead of opening an unclampable minimum size',()=>{expect(()=>placeAssistantWindow({x:10,y:10},{x:0,y:0,width:280,height:300})).toThrow();});
++it('uses a close 30px left gap when space exists, without moving the supplied anchor',()=>{const a={x:700,y:500};const p=placeAssistantWindow(a,{x:0,y:0,width:1280,height:800});expect(p.x+p.width).toBe(670);expect(a).toEqual({x:700,y:500});});
+diff --git a/electron-p0/tests/sudari-assistant-projection.test.ts b/electron-p0/tests/sudari-assistant-projection.test.ts
+new file mode 100644
+index 0000000..9eb5785
+--- /dev/null
++++ b/electron-p0/tests/sudari-assistant-projection.test.ts
+@@ -0,0 +1,12 @@
++import {it,expect} from 'vitest';
++import {assistantProjection,assistantNotice} from '../assistant-projection';
++import {planSudari} from '../renderer/palette/sudari/rules';
++import {emptyLocalTasks,type LocalTaskDocument} from '../local-tasks';
++import {emptyEvents,type EventDocument} from '../local-events';
++const now=new Date('2026-12-14T02:00:00Z'),id='11111111-1111-4111-8111-111111111111';
++const tasks:LocalTaskDocument={...emptyLocalTasks(),tasks:[{id,title:'합성 일정',scheduledDate:'2026-12-14',dueDate:null,completed:false,priority:'normal',category:'보고',dday:true}]};
++it('reuses existing D-Day fallback projection and preserves originals',()=>{const before=JSON.stringify(tasks),p=assistantProjection(tasks,emptyEvents(),now);expect(p.ddayItems).toMatchObject([{id,targetDate:'2026-12-14',source:'task'}]);expect(planSudari(now,tasks.tasks,p).notices.some(n=>n.text.includes('오늘 마감인 업무가 1건'))).toBe(true);expect(JSON.stringify(tasks)).toBe(before);});
++it('uses the existing Calendar day projection without document titles in a generated notice',()=>{const e:EventDocument={...emptyEvents(),events:[{id,title:'PRIVATE_LOCAL_TITLE',startDate:'2026-12-14',endDate:'2026-12-14',startTime:null,endTime:null,allDay:true,description:'PRIVATE_CONTENT',location:'PRIVATE_LOCATION',category:'교육',createdAt:'2026-12-14T00:00:00Z',updatedAt:'2026-12-14T00:00:00Z'}]};const p=assistantProjection(emptyLocalTasks(),e,now);expect(p.calendarEvents).toHaveLength(1);const notices=planSudari(now,[],p).notices;expect(notices.some(n=>n.text.includes('오늘 처리할 업무가 1건'))).toBe(true);expect(JSON.stringify(notices)).not.toMatch(/PRIVATE_/);});
++it('respects existing completion keys and excludes completed D-Day work',()=>{const completed={...tasks,tasks:tasks.tasks.map(t=>({...t,completed:true}))};expect(assistantProjection(completed,emptyEvents(),now).ddayItems).toHaveLength(0);});
++
++it('Main summary is only fixed text and count from existing rules',()=>{const n=assistantNotice(tasks,emptyEvents(),now);expect(n.count).toBe(1);expect(n.text).toContain('오늘 마감');expect(n.text).not.toContain('합성 일정');expect(Object.keys(n).sort()).toEqual(['count','text']);});
+diff --git a/electron-p0/tests/sudari-assistant-ui.test.ts b/electron-p0/tests/sudari-assistant-ui.test.ts
+new file mode 100644
+index 0000000..074bd4f
+--- /dev/null
++++ b/electron-p0/tests/sudari-assistant-ui.test.ts
+@@ -0,0 +1,13 @@
++import {it,expect,vi,afterEach} from 'vitest';
++import {createRequire} from 'node:module';
++const {JSDOM}=createRequire(import.meta.url)('jsdom');
++import {sudariAssistantHtml} from '../main/sudari-assistant-html';
++const pages:any[]=[];afterEach(()=>{for(const p of pages)p.window.close();pages.length=0;});
++async function setup(execute:(...args:any[])=>Promise<any>=vi.fn(async()=>({ok:true,data:{text:'합성 답변'}}))){const dirty=vi.fn(),cancel=vi.fn(async()=>({ok:true,data:null})),navigate=vi.fn(async()=>({ok:true,data:null}));const dom=new JSDOM(sudariAssistantHtml(),{runScripts:'dangerously',beforeParse(w:any){Object.defineProperty(w,'writer',{value:{status:async()=>({ok:true,data:{connected:true,provider:'openai',model:'fixture',assistantNotice:{count:0,text:''}}}),execute,dirty,cancel,navigate,close:vi.fn(),onExit:vi.fn(),exit:vi.fn()}});}});pages.push(dom);const d=dom.window.document;await vi.waitFor(()=>expect((d.getElementById('connection') as HTMLElement).textContent).toContain('fixture'));const input=d.getElementById('brief') as HTMLTextAreaElement;const enter=(text:string)=>{input.value=text;input.dispatchEvent(new dom.window.Event('input',{bubbles:true}));};const click=(id:string)=>(d.getElementById(id) as HTMLButtonElement).click();return {dom,d,input,enter,click,execute,dirty,cancel,navigate};}
++it('one direct input submits exact supported schema, clears only after success and keeps result',async()=>{const x=await setup();x.enter('메신저 문구 작성');x.click('generate');await vi.waitFor(()=>expect(x.d.getElementById('result')!.textContent).toBe('합성 답변'));expect(x.execute).toHaveBeenCalledExactlyOnceWith({brief:'메신저 문구 작성',month:1,schoolType:'coeducational'});expect(x.input.value).toBe('');expect(x.d.getElementById('compose')!.hidden).toBe(true);});
++it('failure retains input and retry is user initiated',async()=>{const execute=vi.fn().mockResolvedValueOnce({ok:false,error:{message:'합성 오류'}}).mockResolvedValueOnce({ok:true,data:{text:'재시도 결과'}});const x=await setup(execute);x.enter('실패 후 유지');x.click('generate');await vi.waitFor(()=>expect(x.d.getElementById('notice')!.textContent).toContain('합성 오류'));expect(x.input.value).toBe('실패 후 유지');expect(execute).toHaveBeenCalledTimes(1);x.click('generate');await vi.waitFor(()=>expect(x.d.getElementById('result')!.textContent).toBe('재시도 결과'));});
++it('busy duplicate send blocked; cancel clears request and discards late response',async()=>{let finish!:(x:unknown)=>void;const execute=vi.fn(()=>new Promise(r=>{finish=r;}));const x=await setup(execute);x.enter('취소할 요청');x.click('generate');x.click('generate');expect(execute).toHaveBeenCalledTimes(1);x.click('cancel');finish({ok:true,data:{text:'늦은 답변'}});await new Promise(r=>setTimeout(r,0));expect(x.input.value).toBe('');expect(x.d.getElementById('result')!.textContent).toBe('');expect(x.cancel).toHaveBeenCalledTimes(1);});
++it('IME and shift Enter never send; ordinary Enter sends after composition',async()=>{const x=await setup();x.enter('한글 질문');x.input.dispatchEvent(new x.dom.window.CompositionEvent('compositionstart'));x.input.dispatchEvent(new x.dom.window.KeyboardEvent('keydown',{key:'Enter',isComposing:true,bubbles:true}));x.input.dispatchEvent(new x.dom.window.CompositionEvent('compositionend'));x.input.dispatchEvent(new x.dom.window.KeyboardEvent('keydown',{key:'Enter',shiftKey:true,bubbles:true}));expect(x.execute).not.toHaveBeenCalled();x.input.dispatchEvent(new x.dom.window.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));expect(x.execute).toHaveBeenCalledTimes(1);});
++it('revision is a visible editable next request, not hidden conversation context',async()=>{const x=await setup();x.enter('문안');x.click('generate');await vi.waitFor(()=>expect(x.d.getElementById('result')!.textContent).toBe('합성 답변'));x.click('revise');expect(x.input.value).toContain('합성 답변');expect(x.input.selectionStart).toBe('다음 문안을 수정해 주세요. 수정 방향: '.length);expect(x.d.getElementById('compose')!.hidden).toBe(false);expect(x.execute).toHaveBeenCalledTimes(1);});
++it('session history stays in this UI, reset requires explicit confirmation',async()=>{const x=await setup();x.enter('합성 요청');x.click('generate');await vi.waitFor(()=>expect(x.d.getElementById('result')!.textContent).toBe('합성 답변'));x.click('history-toggle');expect(x.d.getElementById('history')!.textContent).toContain('합성 요청');x.click('reset');x.click('reset-keep');expect(x.d.getElementById('result')!.textContent).toBe('합성 답변');x.click('reset');x.click('reset-confirm');expect(x.d.getElementById('result')!.textContent).toBe('');expect(x.input.value).toBe('');expect(x.dirty).toHaveBeenLastCalledWith(false);expect(x.execute).toHaveBeenCalledTimes(1);});
++it('settings is a fixed navigation action with no request text',async()=>{const x=await setup();x.enter('절대 전달하지 않을 문안');x.click('settings');expect(x.navigate).toHaveBeenCalledExactlyOnceWith('settings');expect(x.execute).not.toHaveBeenCalled();});
+diff --git a/scripts/electron-p0/build.mjs b/scripts/electron-p0/build.mjs
+index 7c9367a..e310482 100644
+--- a/scripts/electron-p0/build.mjs
++++ b/scripts/electron-p0/build.mjs
+@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
+ import { mkdir,copyFile,writeFile,readFile,lstat } from 'node:fs/promises';
+ const run=(args)=>execFileSync(process.execPath,args,{stdio:'inherit'});
+ run(['scripts/electron-p0/build-ocr.mjs']);
++await import('./bundle-sudari-projection.mjs');
+ run(['node_modules/typescript/bin/tsc','-p','electron-p0/tsconfig.json']);
+ run(['node_modules/typescript/bin/tsc','-p','electron-p0/tsconfig.renderer.json']);
+ run(['node_modules/typescript/bin/tsc','-p','electron-p0/tsconfig.tests.json']);
+diff --git a/scripts/electron-p0/bundle-sudari-projection.mjs b/scripts/electron-p0/bundle-sudari-projection.mjs
+new file mode 100644
+index 0000000..19e06aa
+--- /dev/null
++++ b/scripts/electron-p0/bundle-sudari-projection.mjs
+@@ -0,0 +1,3 @@
++import {build} from 'vite';
++// Bundle existing workspace projections for Main without broadening Main's TS root or runtime dependencies.
++await build({configFile:false,publicDir:false,logLevel:'warn',build:{target:'node24',outDir:'build/electron-p0-app/main',emptyOutDir:false,copyPublicDir:false,minify:false,lib:{entry:'electron-p0/assistant-projection.ts',formats:['cjs'],fileName:()=> 'sudari-projection.cjs'}}});
+diff --git a/scripts/qa/sudari-ux-02/assistant.spec.mjs b/scripts/qa/sudari-ux-02/assistant.spec.mjs
+new file mode 100644
+index 0000000..b44d497
+--- /dev/null
++++ b/scripts/qa/sudari-ux-02/assistant.spec.mjs
+@@ -0,0 +1,59 @@
++import {test,expect,_electron} from '@playwright/test';import {mkdir,writeFile} from 'node:fs/promises';import {resolve,join} from 'node:path';import {randomUUID} from 'node:crypto';
++const evidence=resolve('docs/qa/sudari-ux-02');
++async function launch(width=900,height=680){const root=join('/workspace/scratch/sudari-ux-02-qa',randomUUID());await mkdir(root,{recursive:true});const app=await _electron.launch({executablePath:'/workspace/skill-tools/node_modules/electron/dist/electron',args:[resolve('artifacts/sudari-ux-02/main.mjs')],env:{...process.env,DISPLAY:':0',XAUTHORITY:process.env.XAUTHORITY,SUDARI_QA_HOST:'1',SUDARI_QA_ROOT:root},chromiumSandbox:true});const parent=await app.firstWindow();await parent.getByRole('button',{name:'수다리 열기',exact:true}).waitFor();await app.evaluate(({BrowserWindow},v)=>BrowserWindow.getAllWindows()[0].setContentSize(v.width,v.height),{width,height});return {app,parent};}
++async function open(app,parent){const e=app.waitForEvent('window');await parent.getByRole('button',{name:'수다리 열기',exact:true}).click();const p=await e;await p.getByRole('textbox',{name:'수다리에게 요청하기'}).waitFor();await expect(p.locator('#connection')).not.toHaveText('연결 확인 중');return p;}
++const snap=app=>app.evaluate(async()=>globalThis.__SUDARI_QA__.snapshot());const choose=async(p,name)=>{try{await (name==='닫기'?p.locator('#approve'):p.getByRole('button',{name,exact:true})).click({noWaitAfter:true});}catch(e){if(!p.isClosed())throw e;}};
++for(const [width,height] of [[900,680],[1280,800]])test(`single input practical assistant ${width}x${height}`,async()=>{const {app,parent}=await launch(width,height);const prefix=`${width}x${height}`;try{
++ await parent.getByRole('textbox',{name:'다른 업무 창 문안'}).fill('PARENT_ONLY_LOCAL_DOCUMENT');await app.evaluate(({clipboard})=>clipboard.writeText('CLIPBOARD_SENTINEL'));
++ const p=await open(app,parent);const shot=async n=>p.screenshot({path:join(evidence,prefix+'-'+n+'.png')});const input=p.locator('#brief');
++ await expect(parent.getByRole('dialog',{name:'수다리 업무 도움'})).toHaveCount(0);await expect(input).toHaveValue('');await expect(p.locator('#notification')).toBeHidden();await expect(p.locator('.suggestions button')).toHaveCount(3);await expect(p.getByRole('button',{name:'오늘의 업무',exact:true})).toHaveCount(0);expect(await p.evaluate(()=>typeof window.electronWork)).toBe('undefined');await shot('01-basic-no-notice');await parent.screenshot({path:join(evidence,prefix+'-00-character.png')});
++ const geometry=await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().map(w=>({title:w.getTitle(),bounds:w.getBounds()})));await writeFile(join(evidence,prefix+'-WINDOWS.json'),JSON.stringify(geometry,null,2));
++ await app.evaluate(()=>{globalThis.__SUDARI_QA__.control.notice=2;});await p.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect(p.locator('#notification')).toBeVisible();await shot('02-notification');expect((await snap(app)).counts.syntheticProvider).toBe(0);
++ await input.fill('업무 메신저 문구를 작성해 주세요.');await shot('03-input');await input.evaluate(e=>e.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true})));await input.press('Enter');expect((await snap(app)).counts.syntheticProvider).toBe(0);await input.evaluate(e=>e.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true})));
++ await app.evaluate(()=>{globalThis.__SUDARI_QA__.control.delay=true;});await p.getByRole('button',{name:'전송',exact:true}).click();await expect(p.locator('#notice')).toContainText('생각하고');await shot('04-busy');await expect(p.locator('#generate')).toBeDisabled();await expect(p.getByRole('textbox',{name:'검토할 답변'})).toBeVisible();await shot('05-short-result');await expect(input).toHaveValue('');expect((await snap(app)).counts.syntheticProvider).toBe(1);expect((await snap(app)).counts.mediumReview).toBe(0);expect((await snap(app)).policy).toMatchObject({risk:'LOW',approvalSource:'policy-user-request'});
++ await p.getByRole('button',{name:'복사',exact:true}).click();if((await p.locator('#notice').innerText()).includes('선택'))await p.keyboard.press('Control+c');expect(await app.evaluate(()=>globalThis.__SUDARI_QA__.clipboardText())).toContain('합성');
++ await p.getByRole('button',{name:'추가 수정 요청'}).click();await expect(input).toHaveValue(/다음 문안을 수정/);await shot('06-visible-revision');expect((await snap(app)).counts.syntheticProvider).toBe(1);await input.fill('업무 협조 메신저를 조금 더 부드럽게 작성해 주세요.');await p.getByRole('button',{name:'전송',exact:true}).click();await expect(p.getByRole('textbox',{name:'검토할 답변'})).toBeVisible();await expect(input).toHaveValue('');
++ await p.getByRole('button',{name:'이번 대화',exact:true}).click();await expect(p.locator('#history')).toContainText('업무 메신저');await shot('07-session-history');await p.getByRole('button',{name:'요청으로 돌아가기'}).click();await app.evaluate(()=>{globalThis.__SUDARI_QA__.control.long=true;globalThis.__SUDARI_QA__.control.delay=false;});await input.fill('일반 업무 아이디어를 길게 작성해 주세요.');await p.getByRole('button',{name:'전송',exact:true}).click();await expect(p.locator('#result')).toContainText('합성 긴 답변');expect(await p.locator('#result').evaluate(e=>e.scrollHeight>e.clientHeight)).toBe(true);await shot('08-long-result');
++ await p.getByRole('button',{name:'새 대화',exact:true}).click();await p.getByRole('button',{name:'계속 작성'}).click();await expect(p.locator('#result')).toContainText('합성 긴 답변');await p.getByRole('button',{name:'새 대화',exact:true}).click();await p.getByRole('button',{name:'대화 정리',exact:true}).click();await expect(input).toHaveValue('');await expect(p.locator('#result')).toBeEmpty();await shot('09-new-conversation');
++ expect(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight)).toBe(true);expect((await snap(app)).counts.taskWrites).toBe(0);expect((await snap(app)).counts.parentPayloadLeaks).toBe(0);expect((await snap(app)).counts.realOutbound).toBe(0);expect((await snap(app)).counts.externalProcess).toBe(0);await expect(parent.getByRole('textbox',{name:'다른 업무 창 문안'})).toHaveValue('PARENT_ONLY_LOCAL_DOCUMENT');await writeFile(join(evidence,prefix+'-FLOW.json'),JSON.stringify(await snap(app),null,2));
++ }finally{await app.close();}});
++test('disconnected notifications and real AI settings navigation',async()=>{const {app,parent}=await launch();try{
++ await app.evaluate(async()=>{const q=globalThis.__SUDARI_QA__;await q.service.disconnect();q.control.notice=1;});const p=await open(app,parent);await expect(p.locator('#notice')).toContainText('AI 연결 후 수다리와 대화할 수 있어요.');await expect(p.locator('#brief')).toHaveJSProperty('readOnly',true);await expect(p.locator('#notification')).toBeVisible();expect((await snap(app)).counts.syntheticProvider).toBe(0);await p.screenshot({path:join(evidence,'900x680-10-disconnected.png')});
++ const settingsEvent=app.waitForEvent('window');await p.getByRole('button',{name:'AI 연결 설정'}).click();const settings=await settingsEvent;await expect(settings.getByRole('heading',{name:'기존 AI 연결 설정 · 합성 Host'})).toBeVisible();await expect(settings.getByRole('button',{name:'AI 연결',exact:true})).toHaveAttribute('aria-pressed','true');await settings.screenshot({path:join(evidence,'800x640-11-real-ai-settings.png')});expect((await snap(app)).counts.navigation).toBe(1);expect((await snap(app)).counts.syntheticProvider).toBe(0);await settings.getByRole('button',{name:'화면',exact:true}).click();const e2=app.waitForEvent('window');await parent.getByRole('button',{name:'수다리 열기',exact:true}).click();const p2=await e2;await p2.getByRole('button',{name:'AI 연결 설정'}).click();await expect(settings.getByRole('button',{name:'AI 연결',exact:true})).toHaveAttribute('aria-pressed','true');await writeFile(join(evidence,'DISCONNECTED.json'),JSON.stringify(await snap(app),null,2));
++ }finally{await app.close();}});
++test('input lifecycle, errors, cancel, permissions and coordinated exit veto',async()=>{const {app,parent}=await launch();try{
++ const p=await open(app,parent),input=p.locator('#brief');await input.fill('잠시 닫아도 남을 요청');await p.getByRole('button',{name:'수다리 잠시 닫기'}).click();await parent.getByRole('button',{name:'수다리 열기',exact:true}).click();await expect(input).toHaveValue('잠시 닫아도 남을 요청');expect((await snap(app)).counts.writerOpened).toBe(1);await p.screenshot({path:join(evidence,'900x680-12-restored-input.png')});
++ await app.evaluate(()=>{globalThis.__SUDARI_QA__.control.error=true;});await p.locator('#generate').click();await expect(p.locator('#notice')).toContainText('다시 눌러');await expect(input).toHaveValue('잠시 닫아도 남을 요청');expect(await p.locator('body').innerText()).not.toContain('SYNTHETIC_PRIVATE_PROVIDER_ERROR');await p.screenshot({path:join(evidence,'900x680-13-error-retry.png')});await app.evaluate(()=>{globalThis.__SUDARI_QA__.control.error=false;});await p.locator('#generate').click();await expect(p.locator('#result-screen')).toBeVisible();await p.locator('#next').click();
++ await app.evaluate(()=>{globalThis.__SUDARI_QA__.control.delay=true;});await input.fill('늦은 결과를 취소해 주세요.');await p.locator('#generate').click();await p.getByRole('button',{name:'요청 취소',exact:true}).click();await p.waitForTimeout(600);await expect(input).toHaveValue('');await expect(p.locator('#notice')).toContainText('취소');await p.screenshot({path:join(evidence,'900x680-14-cancelled.png')});
++ const before=(await snap(app)).counts.syntheticProvider;await input.fill('학생 이름: 가상학생\n질병명: 가상진단');await p.locator('#generate').click();await expect(p.locator('#notice')).toContainText('다시 눌러');expect((await snap(app)).counts.syntheticProvider).toBe(before);await expect(input).toHaveValue(/가상학생/);await p.screenshot({path:join(evidence,'900x680-15-private-block.png')});
++ const forged=await app.evaluate(async({ipcMain,BrowserWindow})=>{const w=BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('/index.html'));return ipcMain._invokeHandlers.get('p2:low-writer:execute')({sender:w.webContents,senderFrame:w.webContents.mainFrame},{brief:'raw',month:1,schoolType:'coeducational'});});expect(forged.ok).toBe(false);
++ const extra=await p.evaluate(()=>window.writer.execute({brief:'일반 문안',month:1,schoolType:'coeducational',prompt:'HIDDEN_PARENT_RAW',file:'raw'}));expect(extra.ok).toBe(false);expect((await snap(app)).counts.syntheticProvider).toBe(before);
++ await input.fill('종료 거부 후 남을 요청');await parent.getByRole('textbox',{name:'다른 업무 창 문안'}).fill('다른 업무의 미저장 문안');const promptEvent=app.waitForEvent('window');const exit=app.evaluate(()=>globalThis.__SUDARI_QA__.requestExit());const rose=await promptEvent;await rose.screenshot({path:join(evidence,'900x680-16-c01-veto.png')});await choose(rose,'취소');expect(await exit).toBe(false);await expect(input).toHaveValue('종료 거부 후 남을 요청');
++ expect(await parent.evaluate(()=>window.__SUDARI_DIRTY__().length)).toBeGreaterThan(0);const promptEvent2=app.waitForEvent('window');const exit2=app.evaluate(()=>globalThis.__SUDARI_QA__.requestExit());await choose(await promptEvent2,'닫기');expect(await exit2).toBe(false);await expect(parent.getByRole('textbox',{name:'다른 업무 창 문안'})).toHaveValue('다른 업무의 미저장 문안');await expect(input).toHaveValue('종료 거부 후 남을 요청');
++ await app.evaluate(async()=>{await globalThis.__SUDARI_QA__.engine.setEnabled('sudari.write',false);});await input.fill('비활성 후 실행 차단');await p.locator('#generate').click();await expect(p.locator('#notice')).toContainText('다시 눌러');expect((await snap(app)).counts.syntheticProvider).toBe(before);await app.evaluate(async()=>{await globalThis.__SUDARI_QA__.engine.setEnabled('sudari.write',true);});
++ const final=await snap(app);expect(final.counts.realOutbound).toBe(0);expect(final.counts.externalProcess).toBe(0);expect(final.counts.taskWrites).toBe(0);await writeFile(join(evidence,'LIFECYCLE-SECURITY.json'),JSON.stringify(final,null,2));
++ }finally{await app.close();}});
++test('legacy writer and native compact bounds remain usable',async()=>{const {app,parent}=await launch();try{
++ const event=app.waitForEvent('window');const pending=app.evaluate(()=>globalThis.__SUDARI_QA__.openLegacy());const legacy=await event;await legacy.getByRole('textbox',{name:'주제와 요청'}).fill('일반적인 보건교육 문안');await legacy.getByRole('button',{name:'작성',exact:true}).click();await expect(legacy.locator('#notice')).toContainText('검토 후 결과');await legacy.screenshot({path:join(evidence,'720x640-17-legacy-writer.png')});await legacy.getByRole('button',{name:'기존 화면으로 결과 전달'}).click();expect((await pending).kind).toBe('text');
++ const p=await open(app,parent);await expect(p.locator('#brief')).toHaveValue('');const data=await app.evaluate(({BrowserWindow,screen})=>{const w=BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().startsWith('data:')&&w.getTitle()==='수다리');const bounds=w.getBounds(),area=screen.getDisplayMatching(bounds).workArea,anchor=screen.getCursorScreenPoint();return {bounds,area,anchor};});expect(data.bounds.width).toBe(360);expect(data.bounds.height).toBe(392);expect(data.bounds.x).toBeGreaterThanOrEqual(data.area.x);expect(data.bounds.y).toBeGreaterThanOrEqual(data.area.y);expect(data.bounds.x+data.bounds.width).toBeLessThanOrEqual(data.area.x+data.area.width);expect(data.bounds.y+data.bounds.height).toBeLessThanOrEqual(data.area.y+data.area.height);
++ for(const zoom of [1,1.25,1.5,2]){await app.evaluate(({BrowserWindow},zoom)=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().startsWith('data:')&&w.getTitle()==='수다리').webContents.setZoomFactor(zoom),zoom);await p.waitForTimeout(100);const layout=await p.evaluate(()=>({width:innerWidth,height:innerHeight,bodyScroll:document.documentElement.scrollHeight>innerHeight,footer:document.querySelector('footer').getBoundingClientRect().bottom}));expect(layout.bodyScroll).toBe(false);expect(layout.footer).toBeLessThanOrEqual(layout.height);await writeFile(join(evidence,'LAYOUT-'+zoom+'.json'),JSON.stringify(layout));await writeFile(join(evidence,'360x392-zoom-'+zoom+'.png'),Buffer.from(await app.evaluate(async({BrowserWindow})=>(await BrowserWindow.getAllWindows().find(w=>w.getTitle()==='수다리').capturePage()).toPNG().toString('base64')),'base64'));}
++ await writeFile(join(evidence,'NATIVE-BOUNDS.json'),JSON.stringify(data,null,2));expect((await snap(app)).counts.realOutbound).toBe(0);expect((await snap(app)).counts.externalProcess).toBe(0);
++ }finally{await app.close();}});
++test('Main duplicate rejection, navigation allowlist and changed authentication stay fail closed',async()=>{const {app,parent}=await launch();try{
++ expect(await app.evaluate(()=>globalThis.__SUDARI_QA__.probeGuards())).toBe(2);const p=await open(app,parent);await app.evaluate(()=>{globalThis.__SUDARI_QA__.control.delay=true;});const duplicate=await p.evaluate(async()=>{const request={brief:'일반적인 업무 질문',month:1,schoolType:'coeducational'},first=window.writer.execute(request),second=await window.writer.execute(request);return {first:(await first).ok,second:second.ok};});expect(duplicate).toEqual({first:true,second:false});expect((await snap(app)).counts.syntheticProvider).toBe(1);
++ const badNavigation=await p.evaluate(()=>window.writer.navigate('https://invalid.example'));expect(badNavigation.ok).toBe(false);expect((await snap(app)).counts.navigation).toBe(0);
++ await app.evaluate(async()=>{const q=globalThis.__SUDARI_QA__;q.control.delay=false;await q.service.disconnect();await q.service.connectFromClipboard({provider:'openai',remember:false});});const before=(await snap(app)).counts.syntheticProvider;
++ await p.locator('#brief').fill('계정 변경 뒤 보존할 입력');await p.locator('#generate').click();await expect(p.locator('#notice')).toContainText('AI 연결이 변경');await expect(p.locator('#brief')).toHaveValue('계정 변경 뒤 보존할 입력');expect((await snap(app)).counts.syntheticProvider).toBe(before);await p.screenshot({path:join(evidence,'360x392-18-account-bound.png')});
++ const ownedFrame=await app.evaluate(async({BrowserWindow,ipcMain})=>{const child=BrowserWindow.getAllWindows().find(w=>w.getTitle()==='수다리');return ipcMain._invokeHandlers.get('p2:low-writer:status')({sender:child.webContents,senderFrame:{}});});expect(ownedFrame.ok).toBe(false);
++ expect((await snap(app)).counts.realOutbound).toBe(0);expect((await snap(app)).counts.externalProcess).toBe(0);await writeFile(join(evidence,'BOUNDARIES.json'),JSON.stringify({duplicate,badNavigation:badNavigation.ok,frame:ownedFrame.ok,...await snap(app)},null,2));
++ }finally{await app.close();}});
++test('disabled Skill Gate gives local feedback and keeps non-AI notifications alive',async()=>{const {app,parent}=await launch();try{
++ await app.evaluate(async()=>{await globalThis.__SUDARI_QA__.engine.setEnabled('sudari.write',false);});await parent.getByRole('button',{name:'수다리 열기',exact:true}).click();await expect(parent.getByRole('alert')).toContainText('수다리를 열거나');expect((await snap(app)).counts.writerOpened).toBe(0);expect((await snap(app)).counts.syntheticProvider).toBe(0);await parent.screenshot({path:join(evidence,'900x680-19-disabled-local-feedback.png')});await writeFile(join(evidence,'DISABLED.json'),JSON.stringify(await snap(app),null,2));
++ }finally{await app.close();}});
++test('notification navigation uses existing Task UI without AI or writes; shutdown blocks new send',async()=>{const {app,parent}=await launch();try{
++ await app.evaluate(()=>{globalThis.__SUDARI_QA__.control.notice=1;});const p=await open(app,parent);await p.getByRole('button',{name:'업무 보기',exact:true}).click();const tasks=parent.getByRole('dialog',{name:'할 일 관리',exact:true});await expect(tasks).toContainText('합성 오늘 업무');expect((await snap(app)).counts.syntheticProvider).toBe(0);expect((await snap(app)).counts.taskWrites).toBe(0);await parent.screenshot({path:join(evidence,'900x680-20-existing-tasks.png')});await tasks.getByRole('button',{name:'할 일 관리 닫기',exact:true}).click();await parent.getByRole('button',{name:'수다리 열기',exact:true}).click();await p.locator('#brief').fill('종료 준비 중 보존할 요청');await app.evaluate(()=>{globalThis.__SUDARI_QA__.control.available=false;});await p.locator('#generate').click();await expect(p.locator('#notice')).toContainText('다시 눌러');await expect(p.locator('#brief')).toHaveValue('종료 준비 중 보존할 요청');expect((await snap(app)).counts.syntheticProvider).toBe(0);await app.evaluate(()=>{globalThis.__SUDARI_QA__.control.available=true;});await writeFile(join(evidence,'NOTIFICATION-NAVIGATION.json'),JSON.stringify(await snap(app),null,2));
++ }finally{await app.close();}});
++test('captures actual character and assistant together inside the application region',async()=>{const {app,parent}=await launch();try{
++ await app.evaluate(()=>{globalThis.__SUDARI_QA__.control.notice=-1;});const p=await open(app,parent);await expect(p.locator('#connection')).toContainText('gpt-5');await expect(p.locator('#notification')).toBeVisible();await p.screenshot({path:join(evidence,'360x440-22-real-notice.png')});const capture=await app.evaluate(async({BrowserWindow,desktopCapturer,screen})=>{const workspace=BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('/index.html')),assistant=BrowserWindow.getAllWindows().find(w=>w.getTitle()==='수다리');workspace.moveTop();assistant.moveTop();assistant.focus();await new Promise(r=>setTimeout(r,250));const bounds=workspace.getBounds(),a=assistant.getBounds(),display=screen.getDisplayMatching(bounds);const sources=await desktopCapturer.getSources({types:['screen'],thumbnailSize:display.size});const source=sources.find(s=>s.display_id===String(display.id))??sources[0];if(!source||source.thumbnail.isEmpty())return {status:'NOT RUN',reason:'Screen capture unavailable'};const size=source.thumbnail.getSize(),sx=size.width/display.bounds.width,sy=size.height/display.bounds.height;const roi={x:Math.max(0,Math.round((bounds.x-display.bounds.x)*sx)),y:Math.max(0,Math.round((bounds.y-display.bounds.y)*sy)),width:Math.round(bounds.width*sx),height:Math.round(bounds.height*sy)};roi.width=Math.min(roi.width,size.width-roi.x);roi.height=Math.min(roi.height,size.height-roi.y);return {status:'PASS',image:source.thumbnail.crop(roi).toPNG().toString('base64'),bounds,assistant:a,roi};});
++ if(capture.image){await writeFile(join(evidence,'900x680-21-native-character-and-panel.png'),Buffer.from(capture.image,'base64'));delete capture.image;}await writeFile(join(evidence,'PAIRED-CAPTURE.json'),JSON.stringify(capture,null,2));expect((await snap(app)).counts.syntheticProvider).toBe(0);
++ }finally{await app.close();}});
+diff --git a/scripts/qa/sudari-ux-02/build.mjs b/scripts/qa/sudari-ux-02/build.mjs
+new file mode 100644
+index 0000000..4368f92
+--- /dev/null
++++ b/scripts/qa/sudari-ux-02/build.mjs
+@@ -0,0 +1,5 @@
++import {build} from 'esbuild';
++await import('../../electron-p0/bundle-sudari-projection.mjs');import {execFileSync} from 'node:child_process';
++execFileSync(process.execPath,['node_modules/typescript/bin/tsc','-p','electron-p0/tsconfig.json'],{stdio:'inherit'});
++await build({entryPoints:['scripts/qa/sudari-ux-02/main.ts'],outfile:'artifacts/sudari-ux-02/main.mjs',bundle:true,platform:'node',format:'esm',external:['electron']});
++execFileSync(process.execPath,['node_modules/vite/bin/vite.js','build','--config','scripts/qa/sudari-ux-02/vite.config.ts'],{stdio:'inherit'});
+diff --git a/scripts/qa/sudari-ux-02/index.html b/scripts/qa/sudari-ux-02/index.html
+new file mode 100644
+index 0000000..fd41b32
+--- /dev/null
++++ b/scripts/qa/sudari-ux-02/index.html
+@@ -0,0 +1 @@
++<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self' data:"><title>Common AI Safety QA</title></head><body><div id="root"></div><script type="module" src="./renderer.tsx"></script></body></html>
+diff --git a/scripts/qa/sudari-ux-02/main.ts b/scripts/qa/sudari-ux-02/main.ts
+new file mode 100644
+index 0000000..6a9c8cf
+--- /dev/null
++++ b/scripts/qa/sudari-ux-02/main.ts
+@@ -0,0 +1,72 @@
++import {createRequire} from 'node:module';
++import {SudariAssistantLauncher} from '../../../electron-p0/main/sudari-assistant';
++// Development-only entry. Actual product factories, Preloads and final payload builders.
++import {app,BrowserWindow,ipcMain,session,net,clipboard} from 'electron';
++import {mkdir,readFile} from 'node:fs/promises';import {join,resolve,relative,isAbsolute} from 'node:path';import {pathToFileURL} from 'node:url';
++import {randomUUID} from 'node:crypto';
++import cp from 'node:child_process';import http from 'node:http';import https from 'node:https';import {syncBuiltinESMExports} from 'node:module';
++import {AiService,createAiHandlers} from '../../../electron-p0/main/ai-service';
++import {openLowWriter,confirmLowWriterExit} from '../../../electron-p0/main/low-writer';
++import {SkillEngine} from '../../../electron-p0/main/skills/engine';
++import {createSkillHandlers} from '../../../electron-p0/main/skills/ipc';
++import {SkillOperationRouter,createSkillOperationHandlers} from '../../../electron-p0/main/skills/operation-bridge';
++import {assertSender} from '../../../electron-p0/main/policy';
++import {WorkExitCoordinator,registerWorkExitHandlers} from '../../../electron-p0/main/work-exit';
++import {showRoseConfirmation} from '../../../electron-p0/main/rose-confirmation';
++import {LocalTaskStore,createLocalTaskHandlers} from '../../../electron-p0/main/local-tasks';
++import {LocalEventStore,createLocalEventHandlers} from '../../../electron-p0/main/local-events';
++import {MemoStore,createMemoHandlers} from '../../../electron-p0/main/memo-ipc';
++import {SudariSettings} from '../../../electron-p0/main/sudari-settings';
++import {koreaTime} from '../../../electron-p0/renderer/palette/sudari/rules';
++async function boot(){
++ const base='/workspace/scratch/sudari-ux-02-qa',root=resolve(process.env.SUDARI_QA_ROOT??''),rel=relative(base,root);
++ if(process.env.SUDARI_QA_HOST!=='1'||app.isPackaged||!rel||rel.startsWith('..')||isAbsolute(rel)||app.commandLine.hasSwitch('no-sandbox'))throw Error('Isolated sandboxed Host required');
++ for(const [key,dir]of [['appData','app-data'],['userData','user-data'],['sessionData','session'],['temp','temp']] as const){await mkdir(join(root,dir),{recursive:true});app.setPath(key,join(root,dir));}
++ const counts={realAI:0,realOutbound:0,externalProcess:0,syntheticCatalog:0,syntheticProvider:0,mediumReview:0,taskWrites:0,writerOpened:0,blockedGuardProbes:0,parentPayloadLeaks:0,navigation:0};
++ const control={delay:false,malformed:false,available:true,now:0,error:false,notice:0,long:false};
++ let probing=false;
++ const block=()=>{if(probing)counts.blockedGuardProbes++;else counts.realOutbound++;throw Error('Outbound denied in synthetic Host');};globalThis.fetch=async()=>block();(net as any).fetch=async()=>block();(net as any).request=block;
++ for(const module of [http,https])for(const key of ['request','get'] as const)(module as any)[key]=block;
++ for(const key of ['spawn','exec','execFile','fork','spawnSync','execSync','execFileSync'] as const)(cp as any)[key]=()=>{counts.externalProcess++;throw Error('External programs denied in Host');};syncBuiltinESMExports();
++ await app.whenReady();session.defaultSession.setPermissionRequestHandler((_w,_p,cb)=>cb(false));session.defaultSession.webRequest.onBeforeRequest((d,cb)=>{const allowed=/^(file:|data:|blob:)/.test(d.url);if(!allowed)counts.realOutbound++;cb({cancel:!allowed});});
++ const tasks=new LocalTaskStore(join(root,'tasks')),events=new LocalEventStore(join(root,'events')),memo=new MemoStore(join(root,'memo')),sudari=new SudariSettings(join(root,'sudari'));
++ const seed=await tasks.load();await tasks.save({...seed.document,tasks:[{id:randomUUID(),title:'합성 오늘 업무',scheduledDate:koreaTime(new Date()).day,dueDate:null,completed:false,priority:'normal',category:'보고',dday:true}]},seed.document.revision);
++ await sudari.save({enabled:true,hidden:false,height:160,position:{x:.80,y:.65},pausedUntil:0});
++ const win=new BrowserWindow({width:1280,height:800,title:'SUDARI-UX-02 actual Host',show:true,webPreferences:{preload:resolve('build/electron-p0-app/preload/palette-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
++ const url=pathToFileURL(resolve('artifacts/sudari-ux-02/renderer/index.html')).href;
++ const exit=new WorkExitCoordinator(15000);
++ registerWorkExitHandlers(ipcMain,exit);
++ exit.register(win,url,'workspace');
++ const authorize=(e:{sender:unknown;senderFrame:unknown})=>assertSender(e,win.webContents,url);
++ const service:AiService=new AiService({owner:()=>({contents:win.webContents,frame:win.webContents.mainFrame}),available:()=>control.available,vault:{available:false,exists:async()=>false,read:async()=>null,write:async()=>{throw Error('No real credentials');},clear:async()=>{}},readClipboard:async()=>'fixture-not-real-api-key',clearClipboard:async()=>{},reviewKey:async()=>true,timeoutMs:2000,now:()=>new Date(Date.now()+control.now),reviewSend:async(request,connection,prepared,signal)=>{counts.mediumReview++;return showRoseConfirmation(win,{title:`${connection.provider} · ${connection.model} 전송 검토`,message:(prepared??service.currentReview()?.view)?.preview??request.prompt,action:'확인 후 외부 전송'},signal??service.currentReview()?.signal);},fetch:async(url,init)=>{
++  if(init.method==='GET'){counts.syntheticCatalog++;return Response.json({data:[{id:'gpt-5'}]});}
++  if(/PARENT_ONLY_LOCAL_DOCUMENT|HIDDEN_PARENT_RAW|CLIPBOARD_SENTINEL|확인할 업무가 있어요|합성 오늘 업무/.test(String(init.body))){counts.parentPayloadLeaks++;throw Error('Parent payload isolation failed');}
++  counts.syntheticProvider++;if(control.delay)await new Promise(r=>setTimeout(r,450));if(control.error)throw Error('SYNTHETIC_PRIVATE_PROVIDER_ERROR');
++  const body=JSON.parse(String(init.body)),prompt=String(body.input??body.contents?.[0]?.parts?.[0]?.text??'');
++  const source='업무: 보건교육 자료 제출\n제출기한: 2026-12-20\n제출방법: 내부 시스템\n준비자료: 교육 자료';
++  const bounded=prompt.includes('<untrusted_document>');
++  const text=control.long?'합성 긴 답변입니다. 검토 후 활용해 주세요. '.repeat(150):control.malformed?'':bounded?JSON.stringify({title:'',issuer:'',target:'',summary:'합성 공문 요약',checks:'원문 확인 필요',tasks:[{title:'보건교육 자료 제출',deadline:'2026-12-20',evidence:source,destination:'',method:'내부 시스템',materials:'교육 자료',uncertain:''}]}):prompt.includes('기안')?'제목: 합성 보건교육 운영 계획\n1. 목적: 일반 보건교육을 운영하고자 합니다.\n2. 내용: 검토 후 활용하세요.':prompt.includes('가정통신문')?'가정통신문\n가정에서 실천하는 손 씻기 안내입니다. 건강한 생활을 함께 실천해 주세요.':prompt.includes('안내')?'보건실 이용 안내\n일반 보건교육 안내 문안입니다.':'합성 일반 AI 작성 결과 · 비신뢰 제안 · 검토 후 활용하세요.';
++  return Response.json({status:'completed',output:[{content:[{type:'output_text',text}]}]});
++ }});
++ await service.connectFromClipboard({provider:'openai',remember:false});
++ let router!:SkillOperationRouter;
++ const engine=new SkillEngine(join(root,'skills'),{loadTasks:()=>tasks.load(),loadEvents:()=>events.load(),available:()=>control.available,confirmOperationCancel:owner=>router.cancelOwner(owner),reviewDraft:async()=>showRoseConfirmation(win,{title:'업무 등록 도움',message:'기존 등록창에서 내용 확인 후 저장합니다.',action:'등록창 열기'})});
++ router=new SkillOperationRouter(engine,{ai:service,openWriter:created=>{counts.writerOpened++;return openLowWriter(win,service,resolve('build/electron-p0-app/preload/low-writer-preload.cjs'),{kind:'text'},{available:()=>control.available,onCreated:created,exit});}});
++ let settingsWindow:BrowserWindow|undefined;
++ const settingsUrl=pathToFileURL(resolve('artifacts/sudari-ux-02/renderer/settings.html')).href;
++ const navigate=(action:'settings'|'tasks')=>{counts.navigation++;if(action==='tasks'){void win.webContents.executeJavaScript("window.dispatchEvent(new Event('qa-existing-tasks'))");win.show();win.focus();return;}if(settingsWindow&&!settingsWindow.isDestroyed()){settingsWindow.webContents.send('p0:open-settings',false,'ai');settingsWindow.show();return;}settingsWindow=new BrowserWindow({width:800,height:640,title:'기존 AI 연결 설정 · 합성 Host',webPreferences:{preload:resolve('build/electron-p0-app/preload/preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});exit.register(settingsWindow,settingsUrl,'workspace');void settingsWindow.loadURL(settingsUrl);};
++ const {assistantNotice}=createRequire(import.meta.url)(resolve('build/electron-p0-app/main/sudari-projection.cjs'));
++ const assistant=new SudariAssistantLauncher(engine,(_owner,created,ready)=>{counts.writerOpened++;return openLowWriter(win,service,resolve('build/electron-p0-app/preload/low-writer-preload.cjs'),{kind:'text'},{available:()=>control.available&&!exit.id,onCreated:created,onReady:ready,exit,assistant:{allowed:async()=>(await engine.state()).skills.some(s=>s.id==='sudari.write'&&s.enabled),notice:async()=>{if(control.notice>=0)return {text:'확인할 업무가 있어요.',count:control.notice};const [t,e]=await Promise.all([tasks.load(),events.load()]);return assistantNotice(t.document,e.document,new Date());},navigate}});});
++ ipcMain.handle('p0:sudari:assistant',async(e,...args)=>{authorize(e);if(args.length)throw Error('Invalid assistant arguments');await assistant.show(e.sender);});
++ for(const [a,h]of Object.entries(createSkillHandlers(engine,authorize)))ipcMain.handle('p0:skills:'+a,h);
++ for(const [a,h]of Object.entries(createSkillOperationHandlers(router,authorize)))ipcMain.handle('p0:skill-operations:'+a,h);
++ for(const [a,h]of Object.entries(createLocalTaskHandlers(win.webContents,url,tasks)))ipcMain.handle('p2:tasks:'+a,async(e,...args)=>{const r=await h(e,...args);if(a==='save'&&r.ok)counts.taskWrites++;return r;});
++ for(const [a,h]of Object.entries(createLocalEventHandlers(win.webContents,url,events)))ipcMain.handle('p2:events:'+a,h);
++ const memoHandlers=createMemoHandlers(win.webContents,url,memo);ipcMain.handle('p0:palette:memo:read',memoHandlers.read);ipcMain.handle('p0:palette:memo:write',memoHandlers.write);
++ for(const action of ['read','save','claim','status'])ipcMain.handle('p0:sudari:'+action,async(e,...args)=>{authorize(e);return action==='read'?sudari.preferences():action==='save'?sudari.save(args[0]):action==='claim'?sudari.claim(args[0],async()=>true):{version:null,suppressed:false};});
++ // Actual generic handlers deliberately authorize another owner: palette cannot bypass them.
++ for(const action of Object.keys(createAiHandlers({mainFrame:{},getURL:()=>''},'',service)))ipcMain.handle('p2:ai:'+action,(event,...args)=>{if(!settingsWindow||settingsWindow.isDestroyed())return {ok:false,error:{code:'FORBIDDEN',message:'허용되지 않은 요청',retryable:false}};return createAiHandlers(settingsWindow.webContents,settingsUrl,service)[action as keyof ReturnType<typeof createAiHandlers>](event,...args);});
++ (globalThis as any).__SUDARI_QA__={control,counts,engine,service,root,openLegacy:()=>openLowWriter(win,service,resolve('build/electron-p0-app/preload/low-writer-preload.cjs'),{kind:'text'},{exit,available:()=>control.available}),clipboardText:()=>clipboard.readText(),probeGuards:async()=>{probing=true;try{for(const run of [()=>globalThis.fetch('https://api.openai.com/v1/responses'),()=>net.fetch('https://api.openai.com/v1/responses')])try{await run();}catch{}return counts.blockedGuardProbes;}finally{probing=false;}},snapshot:async()=>({counts:{...counts},history:(await engine.state()).history,safety:service.safetyMetadata(),policy:service.policyMetadata(),tasks:await tasks.load(),preferences:await sudari.preferences(),resources:app.getAppMetrics().map(p=>({type:p.type,memory:p.memory,cpu:p.cpu}))}),requestExit:()=>exit.request(),exitStatus:()=>exit.status(),confirmExit:()=>confirmLowWriterExit(win)};
++ win.webContents.on('render-process-gone',()=>{void engine.cancel(win.webContents);});win.on('closed',()=>{void engine.stop().catch(()=>{});service.dispose();app.quit();});await win.loadURL(url);
++}
++void boot().catch(error=>{console.error('SUDARI_QA_BOOT_FAILURE',String(error));app.exit(1);});
+diff --git a/scripts/qa/sudari-ux-02/playwright.config.mjs b/scripts/qa/sudari-ux-02/playwright.config.mjs
+new file mode 100644
+index 0000000..668b833
+--- /dev/null
++++ b/scripts/qa/sudari-ux-02/playwright.config.mjs
+@@ -0,0 +1,2 @@
++import {defineConfig} from '@playwright/test';import {resolve} from 'node:path';
++export default defineConfig({testDir:'.',testMatch:'assistant.spec.mjs',workers:1,retries:0,timeout:90000,expect:{timeout:5000},reporter:[['list'],['json',{outputFile:resolve('docs/qa/sudari-ux-02/ELECTRON-RESULTS.json')}]],outputDir:'../../../artifacts/sudari-ux-02/traces',use:{trace:'retain-on-failure'}});
+diff --git a/scripts/qa/sudari-ux-02/renderer.tsx b/scripts/qa/sudari-ux-02/renderer.tsx
+new file mode 100644
+index 0000000..d14a055
+--- /dev/null
++++ b/scripts/qa/sudari-ux-02/renderer.tsx
+@@ -0,0 +1,35 @@
++// Development Host composes actual product views, without a test preload.
++import {useEffect,useRef,useState} from 'react';import {createRoot} from 'react-dom/client';
++import type {WorkBridge} from '../../../electron-p0/protocol';
++import {Sudari} from '../../../electron-p0/renderer/palette/sudari/Sudari';
++import {SurfaceSettings} from '../../../electron-p0/renderer/SurfaceSettings';
++import {SurfaceDialog} from '../../../electron-p0/renderer/SurfaceDialog';
++import {WidgetSessionProvider} from '../../../src/dashboard/WidgetSessionContext';
++import {WorkConfirmationProvider} from '../../../electron-p0/renderer/WorkConfirmation';
++import {NativeWorkspaceProvider} from '../../../src/components/workspace/NativeWorkspaceContext';
++import {useUpdateWorkGuard,updateWorkRegistry} from '../../../src/components/workspace/UpdateWorkGuard';
++import {useRendererExitGuard} from '../../../src/components/workspace/RendererExitGuard';
++import {LocalWorkspaceProvider} from '../../../electron-p0/renderer/local-tasks/LocalWorkspaceProvider';
++import {LocalCalendarProvider} from '../../../electron-p0/renderer/local-calendar/LocalCalendarProvider';
++import {GoogleCalendarReadProvider} from '../../../electron-p0/renderer/google-calendar/GoogleCalendarReadProvider';
++import {PersistentMemoProvider} from '../../../electron-p0/renderer/adapters/PersistentMemo';
++import {LocalTasksPanel} from '../../../electron-p0/renderer/local-tasks/LocalTasksPanel';
++import {LocalCalendarPanel} from '../../../electron-p0/renderer/local-calendar/LocalCalendarPanel';
++import '../../../src/styles/base.css';import '../../../src/styles/components.css';import '../../../src/styles/desktop-workspace.css';
++import '../../../electron-p0/renderer/p0.css';import '../../../electron-p0/renderer/soft-rose.css';import '../../../electron-p0/renderer/native-workspace.css';
++import '../../../electron-p0/renderer/palette/palette.css';import '../../../electron-p0/renderer/palette/modern-rose.css';
++// Exact limited palette adapter from product palette/main.tsx. No AI/credential/file capability.
++declare global {interface Window {readonly electronPaletteTasks:WorkBridge['tasks'];readonly electronPaletteCalendarEvents:import('../../../electron-p0/local-events').LocalEventsBridge}}
++const limited={events:window.electronPaletteCalendarEvents,tasks:window.electronPaletteTasks,memo:{read:()=>window.electronPalette.readMemo(),write:(doc:Parameters<typeof window.electronPalette.writeMemo>[0])=>window.electronPalette.writeMemo(doc)}};
++Object.defineProperty(window,'electronWork',{value:limited as unknown as WorkBridge,writable:false,configurable:false});
++function Host(){const closeRef=useRef<(()=>void)|null>(null),[panel,setPanel]=useState(''),[other,setOther]=useState(''),[view,setView]=useState({width:innerWidth,height:innerHeight});
++ useEffect(()=>{const open=()=>setPanel('tasks');window.addEventListener('qa-existing-tasks',open);return()=>window.removeEventListener('qa-existing-tasks',open);},[]);
++ useRendererExitGuard(window.electronWorkExit);
++ useUpdateWorkGuard('합성 다른 업무 창',!!other);window.onresize=()=>setView({width:innerWidth,height:innerHeight});(window as any).__SUDARI_DIRTY__=()=>updateWorkRegistry.pending();
++ return <WidgetSessionProvider><LocalCalendarProvider><LocalWorkspaceProvider><GoogleCalendarReadProvider source={null}><PersistentMemoProvider><WorkConfirmationProvider><NativeWorkspaceProvider native={false} closeRef={closeRef}>
++ <div className="desktop-palette modern-rose-workspace"><header data-palette-interactive style={{padding:16}}><h1>SUDARI-UX-02 Electron Host</h1><p>실제 수다리·Main·production Palette Preload · 합성 Provider · 운영 API 0</p><button onClick={()=>setPanel(panel==='skills'?'':'skills')}>스킬 관리 검수</button><label>합성 다른 업무 창 미저장 문안<input aria-label="다른 업무 창 문안" value={other} onChange={e=>setOther(e.target.value)}/></label></header>
++ {panel==='skills'&&<SurfaceDialog title="환경설정" onClose={()=>setPanel('')}><SurfaceSettings appearance={<p>합성 QA 설정</p>} widgets={null} dock={null} about={null} saveStatus=""/></SurfaceDialog>}{panel==='tasks'&&<LocalTasksPanel request={{key:'qa-tasks'}} onClose={()=>setPanel('')}/>}{panel==='calendar'&&<LocalCalendarPanel onClose={()=>setPanel('')}/>}
++ <Sudari blocked={false} controls={null} view={view} openTasks={async()=>setPanel('tasks')} openCalendar={async()=>setPanel('calendar')} openDesk={async()=>setPanel('skills')}/>
++ </div></NativeWorkspaceProvider></WorkConfirmationProvider></PersistentMemoProvider></GoogleCalendarReadProvider></LocalWorkspaceProvider></LocalCalendarProvider></WidgetSessionProvider>;
++}
++document.body.classList.add('electron-soft-rose','desktop-palette-root');createRoot(document.getElementById('root')!).render(<Host/>);
+diff --git a/scripts/qa/sudari-ux-02/settings.html b/scripts/qa/sudari-ux-02/settings.html
+new file mode 100644
+index 0000000..ed291eb
+--- /dev/null
++++ b/scripts/qa/sudari-ux-02/settings.html
+@@ -0,0 +1 @@
++<!doctype html><html lang="ko"><meta charset="utf-8"><div id="root"></div><script type="module" src="./settings.tsx"></script></html>
+\ No newline at end of file
+diff --git a/scripts/qa/sudari-ux-02/settings.tsx b/scripts/qa/sudari-ux-02/settings.tsx
+new file mode 100644
+index 0000000..ecc5ac3
+--- /dev/null
++++ b/scripts/qa/sudari-ux-02/settings.tsx
+@@ -0,0 +1,8 @@
++import {createRoot} from 'react-dom/client';
++import {SurfaceSettings} from '../../../electron-p0/renderer/SurfaceSettings';
++import {AiSettings} from '../../../electron-p0/renderer/ai/AiTools';
++import {WorkConfirmationProvider} from '../../../electron-p0/renderer/WorkConfirmation';
++import {useRendererExitGuard} from '../../../src/components/workspace/RendererExitGuard';
++import '../../../src/styles/base.css';import '../../../src/styles/components.css';import '../../../electron-p0/renderer/soft-rose.css';import '../../../electron-p0/renderer/p0.css';
++function Settings(){useRendererExitGuard(window.electronWorkExit);return <WorkConfirmationProvider><h1>기존 AI 연결 설정 · 합성 Host</h1><SurfaceSettings initialCategory="ai" ai={<AiSettings/>} appearance={null} widgets={null} dock={null} about={null} saveStatus=""/></WorkConfirmationProvider>;}
++document.body.classList.add('electron-soft-rose');createRoot(document.getElementById('root')!).render(<Settings/>);
+diff --git a/scripts/qa/sudari-ux-02/tsconfig.json b/scripts/qa/sudari-ux-02/tsconfig.json
+new file mode 100644
+index 0000000..d316b88
+--- /dev/null
++++ b/scripts/qa/sudari-ux-02/tsconfig.json
+@@ -0,0 +1 @@
++{"extends":"../../../electron-p0/tsconfig.tests.json","include":["main.ts","renderer.tsx","../../../electron-p0/renderer/bridge.d.ts"],"references":[]}
+diff --git a/scripts/qa/sudari-ux-02/vite.config.ts b/scripts/qa/sudari-ux-02/vite.config.ts
+new file mode 100644
+index 0000000..eb9f372
+--- /dev/null
++++ b/scripts/qa/sudari-ux-02/vite.config.ts
+@@ -0,0 +1,2 @@
++import product from '../../../electron-p0/vite.config';import {defineConfig} from 'vite';import {resolve} from 'node:path';
++export default defineConfig({...product,root:resolve('scripts/qa/sudari-ux-02'),envDir:resolve('scripts/qa/sudari-ux-02'),envPrefix:'QA_PUBLIC_',build:{outDir:resolve('artifacts/sudari-ux-02/renderer'),emptyOutDir:true,rollupOptions:{input:{main:resolve('scripts/qa/sudari-ux-02/index.html'),settings:resolve('scripts/qa/sudari-ux-02/settings.html')}}}});

@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "bounds": {
+    "x": 92,
+    "y": 120,
+    "width": 900,
+    "height": 708
+  },
+  "assistant": {
+    "x": 292,
+    "y": 200,
+    "width": 360,
+    "height": 440
+  },
+  "roi": {
+    "x": 92,
+    "y": 120,
+    "width": 900,
+    "height": 708
+  }
+}
