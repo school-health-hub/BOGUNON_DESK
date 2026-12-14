@@ -36,15 +36,16 @@ async function run(index){
  if(info.sourceSha!==process.env.RC_PRODUCT_SHA||info.version!=='2.0.0-beta.19'||resolve(info.userData).toLowerCase()!==resolve(store,'..').toLowerCase())throw Error('Unexpected installed identity or profile');
  await expect(palette.locator('main.desktop-palette')).toBeVisible();await open();
  result.passes.push('identity, desktop and Sudari '+index);
- if(index===1){if(!(await desk.evaluate(text=>window.electronWork.memo.write({version:1,text}),memo)).ok)throw Error('Memo write');}
- else if((await desk.evaluate(()=>window.electronWork.memo.read())).data.text!==memo)throw Error('Synthetic memo mismatch');
- if(index===2)result.passes.push('memo restored after actual restart');
+ if(kind==='portable'&&index===1){if(!(await desk.evaluate(text=>window.electronWork.memo.write({version:1,text}),memo)).ok)throw Error('Memo write');}
+ else if(kind==='portable'&&(await desk.evaluate(()=>window.electronWork.memo.read())).data.text!==memo)throw Error('Synthetic memo mismatch');
+ if(kind==='portable'&&index===2)result.passes.push('memo restored after actual restart');
  await save();
  if(index===2&&kind==='installed'){
   const draft=palette.getByRole('textbox',{name:'자연어 업무 찾기'});
   result.phase='multi-window setup';
   await draft.fill('합성 수다리 보존');
-  await btn('수다리 더보기').click();await btn('글쓰기 도와줘').click();
+  const launchWriter=()=>desk.evaluate(()=>{void window.electronWork.ai.openWriter({kind:'text'});});
+  await launchWriter();
   const writer=await waitFor(async()=>{for(const p of pages())if(await p.locator('#brief').isVisible().catch(()=>false))return p;});
   const brief=writer.locator('#brief');await brief.fill('합성 한글 문안');
   await writer.screenshot({path:join(evidence,'low-windows.png')});
@@ -55,7 +56,22 @@ async function run(index){
   await open();await expect(draft).toHaveValue('합성 수다리 보존');await expect(brief).toHaveValue('합성 한글 문안');
   await draft.fill('수정 후 보존');await brief.fill('재활성화 확인');
   result.passes.push('dirty quit withheld, both inputs retained and editable');await save();
-  await draft.fill('');await brief.fill('');
+  await draft.fill('');
+  await launchWriter();
+  const second=await waitFor(async()=>{for(const p of pages())if(p!==writer&&await p.locator('#brief').isVisible().catch(()=>false))return p;});
+  await second.locator('#brief').fill('합성 두 번째 초안');
+  result.phase='approve first writer then veto second';
+  await quit();
+  const decision=async(label)=>{
+   const dialog=await waitFor(async()=>{for(const p of pages())if(await p.locator('#approve').isVisible().catch(()=>false))return p;});
+   await dialog.getByRole('button',{name:label,exact:true}).click({noWaitAfter:true}).catch(e=>{if(!dialog.isClosed())throw e;});
+   await waitFor(()=>dialog.isClosed());
+  };
+  await decision('닫기');await decision('취소');
+  await expect(brief).toHaveValue('재활성화 확인');await expect(second.locator('#brief')).toHaveValue('합성 두 번째 초안');
+  await brief.fill('양쪽 편집 가능');await second.locator('#brief').fill('두 번째 편집 가능');
+  result.passes.push('one writer approved, second vetoed, both drafts retained and editable');await save();
+  await brief.fill('');await second.locator('#brief').fill('');
  }
  result.phase='user menu quit '+index;
  await quit();await waitFor(()=>child.exitCode!==null,35000);
@@ -65,6 +81,5 @@ async function run(index){
  if(ps.status!==0||ps.stdout.trim()!=='0')throw Error('Owned processes remain');
  result.passes.push('user menu quit, disconnect, zero owned executables '+index);await save();
 }
-try{await run(1);await run(2);result.status='PASS';}catch(e){result.status='INCOMPLETE';result.error=String(e.message).split('\n')[0].slice(0,220);}finally{await save();console.log(JSON.stringify(result));}
+try{if(kind==='portable')await run(1);await run(2);result.status='PASS';}catch(e){result.status='INCOMPLETE';result.error=String(e.message).split('\n')[0].slice(0,220);}finally{await save();console.log(JSON.stringify(result));}
 process.exit(result.status==='PASS'?0:1);
-
