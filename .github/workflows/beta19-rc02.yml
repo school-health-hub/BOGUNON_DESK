@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[newsletter]') && '["newsletter"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || contains(github.event.head_commit.message, '[prefs]') && '["prefs"]' || contains(github.event.head_commit.message, '[compat]') && '["compat"]' || contains(github.event.head_commit.message, '[multi]') && '["installed"]' || '["installed","portable"]') }}
+        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[newsletter]') && '["newsletter"]' || contains(github.event.head_commit.message, '[teardown]') && '["teardown"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || contains(github.event.head_commit.message, '[prefs]') && '["prefs"]' || contains(github.event.head_commit.message, '[compat]') && '["compat"]' || contains(github.event.head_commit.message, '[multi]') && '["installed"]' || '["installed","portable"]') }}
     runs-on: windows-2025
     timeout-minutes: 35
     defaults:
@@ -97,6 +97,10 @@ jobs:
         if: matrix.kind == 'layout'
         timeout-minutes: 4
         run: node scripts/qa/beta19-rc02/layout.mjs
+      - name: Diagnose RC01 automation teardown separately from user exit
+        if: matrix.kind == 'teardown'
+        timeout-minutes: 4
+        run: node scripts/qa/beta19-rc02/teardown.mjs
       - name: Seal only synthetic QA outputs
         if: "!cancelled() && env.RC_EVIDENCE != ''"
         env:
