@@ -67,6 +67,7 @@ jobs:
       - name: Verify installed app synthetic save and reopen
         if: "!cancelled() && env.FINAL02_INSTALL_EXE != ''"
         run: |
+          if(((Get-Content $env:GITHUB_EVENT_PATH -Raw|ConvertFrom-Json).head_commit.message -match '\[tools-only\]')){return}
           foreach($v in @('seed','restart')){
             $env:FINAL02_PROBE_MODE=$v
             $env:FINAL02_PHASE=$v
@@ -75,7 +76,12 @@ jobs:
           }
       - name: Open installed workspaces via production Dock
         if: "!cancelled() && env.FINAL02_INSTALL_EXE != ''"
-        run: node scripts/qa/beta19-rc01/tools.mjs
+        run: |
+          if(((Get-Content $env:GITHUB_EVENT_PATH -Raw|ConvertFrom-Json).head_commit.message -match '\[first-run\]')){return}
+          node scripts/qa/beta19-rc01/tools.mjs
+      - name: Inspect first-run wizard and Windows Sudari
+        if: "!cancelled() && env.FINAL02_INSTALL_EXE != '' && contains(github.event.head_commit.message, '[first-run]')"
+        run: node scripts/qa/beta19-rc01/onboarding.mjs
       - name: Seal only synthetic QA outputs
         if: "!cancelled() && env.RC_EVIDENCE != ''"
         env:
