@@ -11,6 +11,9 @@ import type { Layout } from 'react-grid-layout';
 import type { DashboardLayout, WidgetLayout } from '../../src/dashboard/types';
 import type { DockLayout } from '../../src/dock/types';
 
+// Mirror the packaged renderer alias; the root Vitest config has no Electron aliases.
+vi.mock('../../src/workspace-data/WorkspaceDataContext', async () => await import('../renderer/adapters/workspace'));
+
 type ValidSettings = P0Settings & Readonly<{
   dashboard: DashboardLayout;
   dock: DockLayout;
@@ -80,7 +83,7 @@ function setup(readSettings: () => Promise<P0Settings | null>, appId = 'kr.sunga
   return writeSettings;
 }
 
-it('writes first-run settings before mounting the dashboard when settings are absent', async () => {
+it('persists first-run settings before showing Workspace Start and preserves the editable starter geometry', async () => {
   // Given
   const writeSettings = setup(async () => null);
 
@@ -88,11 +91,17 @@ it('writes first-run settings before mounting the dashboard when settings are ab
   render(<P0App />);
 
   // Then
-  const dashboard = await screen.findByTestId('dashboard-widget-ids');
+  await screen.findByRole('region', { name: '오늘 업무 시작' });
+  expect(screen.queryByTestId('dashboard-widget-ids')).toBeNull();
   expect(writeSettings).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole('button', { name: '화면 꾸미기' }));
+  const dashboard = await screen.findByTestId('dashboard-widget-ids');
   const normalizedBento = defaultWidgetLayouts.map(defaultWidget =>
     design07WidgetLayouts.find(widget => widget.type === defaultWidget.type) ?? defaultWidget);
+  // Persistence keeps the approved 13-row preset; the read adapter normalizes it to the full registry.
+  expect(writeSettings.mock.calls[0]?.[0]).toEqual({version:1,dashboard:{version:1,presetId:'default',appearance:{background:'blue-gray',cardStyle:'default',cornerStyle:'soft'},widgets:design07WidgetLayouts},dock:createDefaultDockLayout()});
   expect(dashboard.getAttribute('data-widget-layouts')).toBe(JSON.stringify(normalizedBento));
+  expect(writeSettings).toHaveBeenCalledTimes(1);
 });
 
 it('preserves saved custom geometry and hidden state instead of applying the Bento default', async () => {
@@ -115,7 +124,7 @@ it('preserves saved custom geometry and hidden state instead of applying the Ben
   expect(writeSettings).not.toHaveBeenCalled();
 });
 
-it('awaits the first-run write before mounting the dashboard', async () => {
+it('awaits the first-run write before mounting either Workspace Start or the dashboard', async () => {
   // Given
   const writeSettings = setup(async () => null);
   let finishWrite: () => void = () => { throw new Error('write was not started'); };
@@ -127,8 +136,11 @@ it('awaits the first-run write before mounting the dashboard', async () => {
 
   // Then
   expect(screen.queryByTestId('dashboard-widget-ids')).toBeNull();
+  expect(screen.queryByRole('region', { name: '오늘 업무 시작' })).toBeNull();
   finishWrite();
-  await screen.findByTestId('dashboard-widget-ids');
+  await screen.findByRole('region', { name: '오늘 업무 시작' });
+  expect(screen.queryByTestId('dashboard-widget-ids')).toBeNull();
+  expect(writeSettings).toHaveBeenCalledTimes(1);
 });
 
 it('blocks a wrong app identity before settings can be read or written', async () => {
@@ -179,7 +191,8 @@ it('performs the first-run write once under StrictMode', async () => {
   render(<StrictMode><P0App /></StrictMode>);
 
   // Then
-  await screen.findByTestId('dashboard-widget-ids');
+  await screen.findByRole('region', { name: '오늘 업무 시작' });
+  expect(screen.queryByTestId('dashboard-widget-ids')).toBeNull();
   expect(readSettings).toHaveBeenCalledTimes(1);
   expect(writeSettings).toHaveBeenCalledTimes(1);
 });
@@ -219,6 +232,7 @@ it('does not mount the dashboard when the first-run write fails', async () => {
   // Then
   await screen.findByRole('alert');
   await waitFor(() => expect(screen.queryByTestId('dashboard-widget-ids')).toBeNull());
+  expect(screen.queryByRole('region', { name: '오늘 업무 시작' })).toBeNull();
   expect(writeSettings).toHaveBeenCalledTimes(1);
 });
 

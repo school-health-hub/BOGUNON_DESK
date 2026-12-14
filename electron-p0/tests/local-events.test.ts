@@ -1,5 +1,5 @@
 import {afterEach,it,expect,vi} from 'vitest';
-import {mkdtemp,readFile,writeFile,readdir,rm,symlink} from 'node:fs/promises';import {join} from 'node:path';import {tmpdir} from 'node:os';
+import {mkdtemp,readFile,writeFile,readdir,rm,symlink,link,lstat,mkdir} from 'node:fs/promises';import {join} from 'node:path';import {tmpdir} from 'node:os';
 import {emptyEvents,validateEventDraft,validateEvents,eventInterval,eventsForDate,conflictingEvents,kstDate,type LocalEventDraft} from '../local-events';
 import {LocalEventStore,createLocalEventHandlers,EventConflict} from '../main/local-events';
 import {LocalTaskStore} from '../main/local-tasks';
@@ -47,7 +47,20 @@ it('rejects linked storage and forged IPC and does not accept path or timestamp 
  const path=await root(),store=new LocalEventStore(path),frame={},contents={mainFrame:frame,getURL:()=> 'file:///events'},eventRequest={sender:contents,senderFrame:frame},handlers=createLocalEventHandlers(contents,'file:///events',store);
  expect(await handlers.load({...eventRequest,senderFrame:{}})).toMatchObject({ok:false,error:{code:'FORBIDDEN'}});expect(await handlers.load(eventRequest,'extra')).toMatchObject({ok:false,error:{code:'INVALID_INPUT'}});
  expect(await handlers.save(eventRequest,{event:{...draft(),createdAt:stamp},expectedRevision:0,expectedUpdatedAt:null})).toMatchObject({ok:false});expect(await readdir(path)).toEqual([]);
- const other=await root();await writeFile(join(other,'elsewhere'),'untouched');await symlink(join(other,'elsewhere'),join(path,'events.json'));await expect(store.load()).rejects.toThrow();expect(await readFile(join(other,'elsewhere'),'utf8')).toBe('untouched');
+ const other=await root(),target=join(other,'elsewhere');await writeFile(target,'untouched');await (process.platform==='win32'?link(target,join(path,'events.json')):symlink(target,join(path,'events.json')));
+ const info=await lstat(join(path,'events.json'));expect(process.platform==='win32'?info.nlink>1:info.isSymbolicLink()).toBe(true);
+ await expect(store.load()).rejects.toThrow('Unsafe event file');await expect(store.save({event:draft(),expectedRevision:0,expectedUpdatedAt:null})).rejects.toThrow('Unsafe event file');expect(await readFile(target,'utf8')).toBe('untouched');
+});
+it('rejects real linked event directories and ancestors while preserving target bytes',async()=>{
+ const outside=await root();await mkdir(join(outside,'child'));const original=JSON.stringify(emptyEvents());await writeFile(join(outside,'events.json'),original);await writeFile(join(outside,'child','events.json'),original);
+ const alias=join(await root(),'linked');await symlink(outside,alias,process.platform==='win32'?'junction':'dir');expect((await lstat(alias)).isSymbolicLink()).toBe(true);
+ for(const path of [alias,join(alias,'child')]){const store=new LocalEventStore(path);await expect(store.load()).rejects.toThrow('Unsafe event directory');await expect(store.save({event:draft(),expectedRevision:0,expectedUpdatedAt:null})).rejects.toThrow('Unsafe event directory')}
+ expect(await readFile(join(outside,'events.json'),'utf8')).toBe(original);expect(await readFile(join(outside,'child','events.json'),'utf8')).toBe(original);
+});
+it('rejects linked event backups before touching the primary',async()=>{
+ const path=await root(),target=join(await root(),'elsewhere'),original=JSON.stringify(emptyEvents());await writeFile(target,original);
+ await (process.platform==='win32'?link(target,join(path,'events.backup.json')):symlink(target,join(path,'events.backup.json')));
+ const store=new LocalEventStore(path);await expect(store.load()).rejects.toThrow('Unsafe event file');await expect(store.save({event:draft(),expectedRevision:0,expectedUpdatedAt:null})).rejects.toThrow('Unsafe event file');expect(await readFile(target,'utf8')).toBe(original);expect(await readdir(path)).toEqual(['events.backup.json']);
 });
 it('merges real events into Dashboard calendar/weekly/today counts without changing Task/D-Day semantics',()=>{
  const now=new Date(2026,10,5,12),tasks={version:1 as const,revision:0,tasks:[{id,title:'보존할 업무',scheduledDate:'2026-11-05',dueDate:'2026-11-06',completed:false,priority:'normal' as const,category:'보고' as const,dday:true}]};

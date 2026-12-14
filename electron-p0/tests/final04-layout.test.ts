@@ -13,8 +13,21 @@ it('projects the untouched starter into the actual narrow board without overlap 
   const m=starterGridMetrics(height,true,10);expect(58+m.contentHeight+112).toBeLessThanOrEqual(height);
  }
 });
-it('retains large starter geometry and all saved custom geometry',()=>{
- const widgets=starter();expect(projectStarterWidgets(widgets,1440,900)).toBe(widgets);
+it('projects the untouched large starter without saving it and retains all saved custom geometry',()=>{
+ const widgets=starter(),saved=structuredClone(widgets);
+ // The approved responsive projection is presentation-only, not a write to saved layout.
+ for(const [width,height] of [[1440,900],[1920,1080]]){
+  const projected=projectStarterWidgets(widgets,width,height);
+  expect(projected.find(w=>w.id==='widget-monthly-calendar')).toMatchObject({x:4,y:2,w:5,h:7});
+  expect(projected.find(w=>w.id==='widget-clock')).toMatchObject({x:9,y:0,w:3,h:2});
+  expect(projected.find(w=>w.id==='widget-today-summary')).toMatchObject({x:4,y:0,w:5,h:2});
+  expect(projected.find(w=>w.id==='widget-today-tasks')).toMatchObject({x:9,y:2,w:3,h:4});
+  expect(projected.map(w=>w.id)).toEqual(saved.map(w=>w.id));
+  const withoutGeometry=({x:_x,y:_y,w:_w,h:_h,...rest}:typeof widgets[number])=>rest;
+  expect(projected.map(withoutGeometry)).toEqual(saved.map(withoutGeometry));
+  expect(widgets).toEqual(saved);
+ }
  const custom=widgets.map(w=>w.id==='widget-clock'?{...w,x:0}:w);
  expect(projectStarterWidgets(custom,768,720)).toBe(custom);
+ expect(projectStarterWidgets(custom,1440,900)).toBe(custom);
 });
