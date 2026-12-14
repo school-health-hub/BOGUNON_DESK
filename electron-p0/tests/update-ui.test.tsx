@@ -25,8 +25,8 @@ it('keeps download consent separate and explains unsigned-install restriction',a
   expect(download).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button',{name:'업데이트 받기'}));
   await waitFor(()=>expect(download).toHaveBeenCalledTimes(1));
-  expect(await screen.findByText(/현재 미서명 QA 후보는 앱에서 자동 설치하지 않습니다/)).toBeTruthy();
-  expect(screen.queryByRole('button',{name:'업데이트 설치하고 다시 시작'})).toBeNull();
+  expect(await screen.findByText(/이 실행본에서는 자동 설치를 지원하지 않습니다/)).toBeTruthy();
+  expect(screen.queryByRole('button',{name:'업데이트 설치하기'})).toBeNull();
 });
 it('offers a separate install action only for a trusted ready installer',async()=>{
   const ready:P0UpdateState={phase:'ready',currentVersion:info.version,nextVersion:'2.0.0-beta.6',progress:100,installSupported:true,message:'서명 확인 대기'};

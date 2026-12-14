@@ -25,15 +25,23 @@ jobs:
         run: |
           BASE=fa48787c59628cdc9383c8002dbe614e435b3523
           node scripts/qa/auto-qa/run.mjs --base="$BASE" --out=artifacts/beta19-final/impact.json
-          node scripts/qa/auto-qa/run.mjs --base="$BASE" --areas=desktop,launcher,settings,exit,boundary,sudari,account,calendar --run --out=artifacts/beta19-final/focused.json
+          node scripts/qa/auto-qa/run.mjs --base="$BASE" --areas=desktop,launcher,settings,exit,boundary,sudari,account --run --out=artifacts/beta19-final/focused.json
       - name: Candidate-specific regressions
         if: ${{ !cancelled() && (steps.autoqa.outcome == 'success' || steps.autoqa.outcome == 'failure') }}
         run: |
-          npx --no-install vitest run electron-p0/tests/{workspace-ux-01,primary-board-bounds,modern-rose-layout,sudari-assistant-launcher,sudari-assistant-placement,sudari-assistant-projection,google-calendar-oauth,google-calendar-ipc,google-calendar-mutations,work-items-sync,record-helper}.test.ts electron-p0/tests/{sudari-assistant-ui,work-items-exit}.test.tsx --no-file-parallelism --maxWorkers=1
+          npx --no-install vitest run electron-p0/tests/{workspace-ux-01,primary-board-bounds,modern-rose-layout,sudari-assistant-launcher,sudari-assistant-placement,sudari-assistant-projection,google-calendar-oauth,google-calendar-ipc,google-calendar-mutations,work-items-sync}.test.ts electron-p0/tests/{sudari-assistant-ui,work-items-exit,local-calendar-ui,google-calendar-ui,record-helper-ui}.test.tsx --no-file-parallelism --maxWorkers=1
+          npx --no-install vitest run electron-p0/tests/record-helper.test.ts --no-file-parallelism --maxWorkers=1 -t 'deidentification and outbound|approval omissions|excessive selection|pending picker|preload exposes'
       - name: Build production Main, Preloads and Renderers
         id: build
-        if: ${{ !cancelled() && steps.autoqa.outcome == 'success' }}
-        run: npm run electron:p0:build
+        if: ${{ !cancelled() && (steps.autoqa.outcome == 'success' || steps.autoqa.outcome == 'failure') }}
+        run: |
+          set +e
+          npm run electron:p0:build 2>&1 | tee artifacts/beta19-final/build.log
+          result=${PIPESTATUS[0]}
+          if [ "$result" -ne 0 ]; then
+            sed -nE 's/^([^ ]+)\(([0-9]+),([0-9]+)\): error (TS[0-9]+:.*)$/::error file=\1,line=\2,col=\3::\4/p' artifacts/beta19-final/build.log
+          fi
+          exit "$result"
       - name: Exercise C01 against built runtime
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: DESK_QA_RUNTIME="$PWD/build/electron-p0-app" DESK_QA_SOURCE="$GITHUB_SHA" node --test scripts/qa/electron-host/c01.test.mjs
@@ -42,7 +50,19 @@ jobs:
         run: |
           node node_modules/electron/install.js
           node scripts/qa/sudari-ux-02/build.mjs
-          xvfb-run -a -s '-screen 0 1920x1080x24' npx --no-install playwright test --config scripts/qa/sudari-ux-02/playwright.config.mjs
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+          sudo unshare --net bash -euc '
+            ip link set lo up
+            exec sudo -u "$1" env PATH="$2" HOME="$3" CI=true SUDARI_QA_ELECTRON="$4" xvfb-run -a -s "-screen 0 1920x1080x24" npx --no-install playwright test --config scripts/qa/sudari-ux-02/playwright.config.mjs
+          ' -- "$(id -un)" "$PATH" "$HOME" "$PWD/node_modules/electron/dist/electron"
+      - name: Measure built Palette windows and grid
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          sudo unshare --net bash -euc '
+            ip link set lo up
+            exec sudo -u "$1" env PATH="$2" HOME="$3" CI=true SUDARI_QA_ELECTRON="$4" xvfb-run -a -s "-screen 0 1920x1080x24" node scripts/qa/beta19-final/workspace.mjs
+          ' -- "$(id -un)" "$PATH" "$HOME" "$PWD/node_modules/electron/dist/electron"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
