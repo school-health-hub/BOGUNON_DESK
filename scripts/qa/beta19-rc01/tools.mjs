@@ -16,19 +16,19 @@ let app;
 try{
  app=await _electron.launch({executablePath:process.env.FINAL02_INSTALL_EXE,env,chromiumSandbox:true,timeout:45000});
  const page=await app.firstWindow();
- await expect(page.getByRole('navigation',{name:'주요 기능'})).toBeVisible();
- const later=page.getByRole('button',{name:'나중에 설정'});
- if(await later.isVisible())await later.click();
  await page.screenshot({path:join(out,'workspace.png')});
  for(const [name,id] of [['공문작업실','official'],['보건소식지 제작소','newsletter'],['품의 도우미','purchase'],['교육영상 찾기','finder'],['물품관리','inventory'],['MY FINANCE','finance'],['생활기록부 도우미','record-helper']]){
   try{
-   await page.getByRole('button',{name:'전체 업무 도구',exact:true}).click({timeout:5000});
+   const dismiss=page.getByRole('button',{name:'나중에 설정',exact:true});
+   await dismiss.waitFor({state:'visible',timeout:6000}).catch(()=>{});
+   if(await dismiss.isVisible())await dismiss.click();
+   await page.locator('button[data-dock-item="toolbox"]').click({timeout:6000});
    await page.getByRole('dialog',{name:'업무 도구',exact:true}).getByRole('button',{name,exact:true}).click({timeout:5000});
    const surface=page.locator('[data-workspace="'+id+'"]:visible').first();
    await expect(surface).toBeVisible({timeout:15000});
    if(!(await surface.innerText()).trim())throw Error('Empty workspace');
    await page.screenshot({path:join(out,'tool-'+id+'.png')});results.push({name,result:'PASS'});
-  }catch{results.push({name,result:'NOT VERIFIED'});}
+  }catch(error){results.push({name,result:'NOT VERIFIED',reason:error.message.split('\n')[0].slice(0,240)});}
   await page.reload();
  }
 }finally{

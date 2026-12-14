@@ -73,7 +73,7 @@ jobs:
             node scripts/qa/beta19-rc01/probe.mjs
             if($LASTEXITCODE){throw "Installed $v scenario incomplete"}
           }
-      - name: Open installed workspaces with synthetic offline profile
+      - name: Open installed workspaces via production Dock
         if: "!cancelled() && env.FINAL02_INSTALL_EXE != ''"
         run: node scripts/qa/beta19-rc01/tools.mjs
       - name: Seal only synthetic QA outputs
