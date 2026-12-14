@@ -113,7 +113,13 @@ jobs:
         run: |
           $files=@(Get-ChildItem $env:RC_EVIDENCE -File)
           if(!$files.Count){throw 'No output'}
-          foreach($f in $files){if($f.Extension -eq '.json'){Copy-Item $f.FullName "$env:RC_PRIVATE/public"}}
+          foreach($f in $files){
+            if($f.Extension -eq '.json'){Copy-Item $f.FullName "$env:RC_PRIVATE/public"}
+            if($f.Name -match '^(NATIVE|record|INSTALLED-[a-z0-9-]+)\.json$'){
+              $summary=Get-Content $f.FullName -Raw|ConvertFrom-Json|ConvertTo-Json -Depth 6 -Compress
+              Write-Output "::notice title=$($f.Name)::$summary"
+            }
+          }
           Compress-Archive -Path $files.FullName -DestinationPath "$env:RC_PRIVATE/qa.zip"
           node scripts/qa/google-oauth-product-final-01.mjs seal "$env:RC_PRIVATE/qa.zip" "$env:RC_PRIVATE/public/qa.zip.bogc"
           if($LASTEXITCODE){throw 'QA seal failed'}
