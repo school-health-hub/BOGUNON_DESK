@@ -133,10 +133,12 @@ export async function startVerifiedUpdateInstaller(input:InstallHandoff):Promise
   const environment=Object.fromEntries(Object.entries(process.env).filter(([key,value])=>allowed.has(key.toLowerCase())&&typeof value==='string'));
   const env={...environment,BOGUNON_UPDATE_INSTALLER:input.installerPath,BOGUNON_UPDATE_APP:input.applicationPath,BOGUNON_UPDATE_RESULT:input.resultPath,BOGUNON_UPDATE_PARENT:String(input.parentPid),BOGUNON_UPDATE_CURRENT:input.currentVersion,BOGUNON_UPDATE_VERSION:input.nextVersion,BOGUNON_UPDATE_SIZE:String(input.size),BOGUNON_UPDATE_SHA256:input.sha256};
   const command=Buffer.from(bootstrap,'utf16le').toString('base64');
-  const trampoline=Buffer.from('& ([ScriptBlock]::Create([Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($env:BOGUNON_UPDATE_BOOTSTRAP))))','utf16le').toString('base64');
+  const powershellDirectory=join(systemRoot,'System32','WindowsPowerShell','v1.0');
   await rm(input.resultPath,{force:true});
   await rm(input.resultPath+'.diagnostics.txt',{force:true});
-  const child=spawn(join(systemRoot,'System32','cmd.exe'),['/d','/c',`powershell.exe -NoProfile -NonInteractive -EncodedCommand ${trampoline}`],{cwd:join(systemRoot,'System32','WindowsPowerShell','v1.0'),env:{...env,BOGUNON_UPDATE_BOOTSTRAP:command},stdio:'ignore',windowsHide:true,detached:true});
+  // Native process creation keeps the diagnostics script out of cmd.exe's
+  // shorter command/environment limits. Keep the helper detached from Electron.
+  const child=spawn(join(powershellDirectory,'powershell.exe'),['-NoProfile','-NonInteractive','-EncodedCommand',command],{cwd:powershellDirectory,env,stdio:'ignore',windowsHide:true,detached:true});
   await new Promise<void>((resolve,reject)=>{child.once('error',reject);child.once('spawn',resolve);});
   for(let attempt=0;attempt<100;attempt++){
     try{
