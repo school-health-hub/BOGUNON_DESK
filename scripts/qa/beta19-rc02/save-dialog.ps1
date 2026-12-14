@@ -7,6 +7,7 @@ $desc=[Windows.Automation.TreeScope]::Descendants
 $test=[Windows.Automation.Condition]::TrueCondition
 for($i=0;$i -lt 80;$i++){
  foreach($w in $root.FindAll($children,$test)){
+  if($i -eq 0 -and $w.Current.ProcessId -eq $OwnerId){Write-Output ('owned window class '+$w.Current.ClassName)}
   if($w.Current.ProcessId -ne $OwnerId -or $w.Current.ClassName -ne '#32770' ){continue}
   $file=$w.FindFirst($desc,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'1001'))
   $save=$w.FindFirst($desc,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'1'))
