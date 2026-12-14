@@ -16,7 +16,8 @@
     "rc": 49352938618,
     "sourceFinal": 49352718357,
     "installedHttpsRetry": 49353432100,
-    "rcVerification": 49355373178
+    "rcVerification": 49355373178,
+    "focusedInstalled": 49356267036
   },
   "candidateArtifact": {
     "id": 16789873424,
@@ -47,6 +48,39 @@
   "notRun": [
     "PHYSICAL_DUAL_MONITOR",
     "PHYSICAL_HIGH_DPI",
-    "OPERATIONAL_UPDATE"
-  ]
+    "OPERATIONAL_UPDATE",
+    "ACTUAL_NSIS_PARTIAL_INSTALL_ROLLBACK",
+    "ACTUAL_RESTART_FAILURE_INJECTION",
+    "LIVE_GOOGLE_CALENDAR",
+    "LIVE_AI",
+    "OPERATIONAL_MOBILE_SYNC"
+  ],
+  "evidence": {
+    "verifiedPackage": 16791823896,
+    "updatePreflightHttps": 16792910151,
+    "widgetLayer": 16793086413,
+    "widgetGeometry": 16792188896,
+    "verticalAndCramped": 16791768919,
+    "selectedGeometry": 16791384266,
+    "upgradeCompatibility": 16793175402,
+    "offlineUi": 16791768749,
+    "portableAndUpdateContracts": 16789729782,
+    "calendar": 16791899086,
+    "tasks": 16793195303,
+    "workspace": 16793150365,
+    "automaticUpdateExactTarget": 16792607236,
+    "compactArrange": 16790654415,
+    "sudariReceipt": 16792732162
+  },
+  "windowsAcceptance": {
+    "package": "PASS",
+    "widgetEditor": "PASS",
+    "sudariReceipt": "PASS",
+    "compatibility13DomainsAndDpapi": "PASS",
+    "isolatedAutomaticUpdateWithExactBeta22Installer": "PASS",
+    "installerExitCode": 0,
+    "installerElapsedSeconds": 138,
+    "liveOperationalFeed": "NOT RUN",
+    "transactionalRollbackAfterPartialInstall": "NOT RUN"
+  }
 }

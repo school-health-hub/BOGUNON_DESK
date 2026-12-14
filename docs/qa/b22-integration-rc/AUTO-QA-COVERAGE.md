@@ -8,7 +8,8 @@
 | Windows 업데이트 계약 | 서명·다운로드·미저장 입력 보호, Windows 헬퍼, SUDARI 렌더러 | 43 PASS |
 | 실제 고정 Windows 바이너리 | beta.20→beta.21 헬퍼 설치·자동 재실행, 후속 프로필 읽기 | PASS |
 | Linux HTTPS | 기본 신뢰 거부, 시험 CA 신뢰시 전송, 서명 및 바이트 변조 검증 | PASS |
-| 실제 RC Windows | 설치·Portable·Win32·격리 업데이트. RC 실행 영수증에 판정 기록 | [실행](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49355373178) |
+| 실제 RC Windows | 설치·Portable·Win32·격리 업데이트. 일부 경계 fixture 한계는 별도 시나리오에서 보완 | PASS [실행](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49355373178) |
+| 실제 RC 후속 확인 | Compact 배치 정리 후 OS 포인터 핸들 접근 및 합성 영수증 기반 수다리 완료·복구·대체 창 | PASS |
 | 운영 및 물리 환경 | 실제 계정, 실 AI, 운영 동기화, 운영 업데이트, 물리 듀얼모니터·고배율 | NOT RUN |
 
 [Compact 실행](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49352095481) · [업데이트 선행 실행](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49351496221)
