@@ -343,38 +343,42 @@ async function gateMenu(desk,pal){
   await check('user-arrange-retains-selection',nativeLayer,async()=>{
     await clickPalette(pal,button(pal,'배치 정리'));
     await expect.poll(async()=>part(await paletteLayout(pal),'quick-memo').y).toBe(0);
-    await expect(menu).toBeVisible();
     await expect.poll(async()=>(await observe()).card.y).toBeLessThan(initial.card.y);
     await wait(700);
     const settled=await observe();
+    result.observed.arrange={initial,settled};
     await shot(pal,'after-arrange-selected');
     await finish(pal);
     await edit(pal);
-    await clickPalette(pal,handle);
-    await expect(menu).toBeVisible();
+    await clickPalette(pal,memo);
+    await expect(menu,'Fresh selection after arrangement').toBeVisible();
     const reselected=await observe();
+    result.observed.arrange.reselected=reselected;
     await shot(pal,'after-arrange-reselected');
-    result.observed.arrange={initial,settled,reselected};
     expect(settled.card).toEqual(reselected.card);
+    expect(settled.menu,JSON.stringify({settled,reselected})).not.toBeNull();
     expect(settled.handleExposed,JSON.stringify(settled)).toBe(true);
     expect([settled.menu.x,settled.menu.y],JSON.stringify({settled,reselected})).toEqual([reselected.menu.x,reselected.menu.y]);
   });
-  await check('preset-ipc-retains-selection','Supported settings IPC and actual Windows window geometry',async()=>{
-    if(!await menu.isVisible())await clickPalette(pal,handle);
-    const presets={};
-    for(const preset of ['wide','full','compact']){
-      const previous=(await observe()).display.viewportWidth;
-      await width(desk,preset);
-      if(preset!=='full')await expect.poll(async()=>(await observe()).display.viewportWidth).not.toBe(previous);
-      await expect(menu).toBeVisible();
-      await wait(450);
-      presets[preset]=await observe();
-      await shot(pal,'selected-'+preset);
-    }
-    result.observed.presets=presets;
-    for(const sample of Object.values(presets))expect(sample.handleExposed,JSON.stringify(sample)).toBe(true);
+  await check('settings-reject-changes-during-edit','Supported settings IPC on the installed product',async()=>{
+    const state=await read(desk);
+    await expect(width(desk,'wide')).rejects.toThrow('Finish editing widgets before changing workspace width');
+    await expect(desk.evaluate(placement=>window.electronP0.desktopSurface.placeBoard(placement),
+      state.boardPlacement??{preset:'shared',target:null,iconSpace:25})).rejects.toThrow('Finish editing widgets before changing screen layout');
+    expect(await read(desk)).toEqual(state);
   });
   await finish(pal);
+  await check('preset-after-edit','Supported settings IPC and actual Windows window geometry',async()=>{
+    const presets={};
+    for(const preset of ['compact','wide','full','compact']){
+      await width(desk,preset);
+      await expect.poll(async()=>(await read(desk)).workspaceWidth).toBe(preset);
+      await wait(500);
+      presets[preset]=(await observe()).display;
+    }
+    expect(presets.wide.viewportWidth).toBeGreaterThan(presets.compact.viewportWidth);
+    result.observed.presets=presets;
+  });
   await quit(pal);
 }
 async function deepEdge(desk,pal){
