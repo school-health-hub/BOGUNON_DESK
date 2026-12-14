@@ -1,0 +1,13 @@
+{
+  "status": "PARTIAL",
+  "repository": "school-health-hub/BOGUNON_DESK",
+  "branch": "release/beta22-public-rc",
+  "version": "2.0.0-beta.22",
+  "previous": {"source": "47b7839277336e0039fa0afd8c2216c1c8d51916", "packageArtifact": 16778918481},
+  "productSource": "fce5267497bb34a2a4c71d40db613a39365550a4",
+  "packagingSha": "8b2db45b84b43b98967b80394aab4236486ed1b8",
+  "runs": {"compact": 49352095481, "updatePreflight": 49351496221, "installedHttpsPreflight": 49352629584, "rc": 49352938618},
+  "candidateArtifact": null,
+  "holds": ["PUBLIC_RELEASE", "OPERATIONAL_UPDATE_FEED", "WEB_PROD", "OPERATIONAL_AUTH_DB_SYNC", "LIVE_AI"],
+  "notRun": ["PHYSICAL_DUAL_MONITOR", "PHYSICAL_HIGH_DPI", "OPERATIONAL_UPDATE"]
+}

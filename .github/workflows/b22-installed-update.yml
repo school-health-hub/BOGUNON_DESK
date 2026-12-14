@@ -96,7 +96,7 @@ jobs:
             Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
             if(@(Get-NetFirewallProfile -PolicyStore ActiveStore|Where-Object {!$_.Enabled}).Count){throw 'Runner firewall policy is not enabled'}
             $rule='B22 isolated installed app '+$env:GITHUB_RUN_ID
-            New-NetFirewallRule -DisplayName $rule -Direction Outbound -Program $app -Action Block -RemoteAddress @('0.0.0.0-126.255.255.255','128.0.0.0-255.255.255.255','::/0')|Out-Null
+            New-NetFirewallRule -DisplayName $rule -Direction Outbound -Program $app -Action Block -RemoteAddress Any|Out-Null
             if(!(Get-NetFirewallRule -PolicyStore ActiveStore -DisplayName $rule -ErrorAction Stop)){throw 'Outbound isolation unavailable'}
             $openssl='C:/Program Files/Git/usr/bin/openssl.exe'
             if(!(Test-Path $openssl)){throw 'Runner OpenSSL unavailable'}
