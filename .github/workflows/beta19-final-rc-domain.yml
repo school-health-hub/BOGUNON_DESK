@@ -1,0 +1,38 @@
+name: B19 official work sync origin regression
+on:
+  push:
+    branches: [release/beta19-final-rc]
+    paths:
+      - .github/workflows/beta19-final-rc-domain.yml
+      - electron-p0/main/work-items-http.ts
+      - electron-p0/tests/work-items-sync.test.ts
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Verify protected configuration and typecheck
+        run: |
+          git diff --exit-code 582ffe319b3b03c6266d92c2128ec4ade6ad8f21 HEAD -- config electron-p0/main/main.mts electron-p0/main/work-items-service.ts electron-p0/main/work-items-ipc.ts electron-p0/main/account-service.ts scripts/electron-p0/build.mjs
+          node node_modules/typescript/bin/tsc --noEmit -p electron-p0/tsconfig.json
+          node node_modules/typescript/bin/tsc --noEmit -p electron-p0/tsconfig.renderer.json
+      - name: Synthetic work-item and Calendar contract regression
+        run: |
+          npx --no-install vitest run electron-p0/tests/work-items-sync.test.ts electron-p0/tests/work-items-exit.test.tsx electron-p0/tests/bogunon-calendar-ipc.test.ts electron-p0/tests/account.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=domain-regression.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: beta19-official-origin-regression
+          path: domain-regression.json
+          retention-days: 30
