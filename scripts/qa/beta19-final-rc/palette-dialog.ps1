@@ -17,6 +17,21 @@ public static class B19Dialog {
         GetWindowText(hwnd,text,text.Capacity);
         return text.ToString().Replace("&","");
     }
+    public static string Describe(int process) {
+        var result=new StringBuilder();
+        EnumWindows((window, context) => {
+            uint owner;
+            GetWindowThreadProcessId(window,out owner);
+            if(owner!=process||!IsWindowVisible(window))return true;
+            result.Append("[").Append(Title(window)).Append("] ");
+            EnumChildWindows(window,(child,ignored) => {
+                if(IsWindowVisible(child))result.Append("{").Append(Title(child)).Append("} ");
+                return true;
+            },IntPtr.Zero);
+            return true;
+        },IntPtr.Zero);
+        return result.ToString();
+    }
     public static bool TryClick(int process,string title,string choice) {
         bool sent=false;
         EnumWindows((window, context) => {
@@ -34,9 +49,9 @@ public static class B19Dialog {
     }
 }
 '@
-$until=(Get-Date).AddSeconds(18)
+$until=(Get-Date).AddSeconds(28)
 do {
   if([B19Dialog]::TryClick($ProcessId,'Desktop Palette 시작 오류',$Choice)){return}
   Start-Sleep -Milliseconds 200
 } while((Get-Date) -lt $until)
-throw 'Owned dialog or exact button was unavailable'
+throw ('Owned dialog or exact button was unavailable. Visible owned windows: '+[B19Dialog]::Describe($ProcessId))

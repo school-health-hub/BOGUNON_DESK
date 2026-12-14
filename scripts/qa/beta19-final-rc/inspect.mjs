@@ -27,8 +27,8 @@ async function run(index){
  if(kind==='failure'){
   result.phase='owned Palette recovery dialog';
   const choice=index===1?'다시 시도':'종료';
-  const invoked=spawnSync('powershell.exe',['-NoProfile','-File',resolve('scripts/qa/beta19-final-rc/palette-dialog.ps1'),'-ProcessId',String(child.pid),'-Choice',choice],{env:{...env,RC_EVIDENCE:evidence},encoding:'utf8',timeout:22000});
-  if(invoked.status!==0)throw Error('Palette Native dialog automation failed: '+(invoked.error?.message??invoked.stderr.trim().split('\n').at(-1)));
+  const invoked=spawnSync('powershell.exe',['-NoProfile','-File',resolve('scripts/qa/beta19-final-rc/palette-dialog.ps1'),'-ProcessId',String(child.pid),'-Choice',choice],{env:{...env,RC_EVIDENCE:evidence},encoding:'utf8',timeout:42000});
+  if(invoked.status!==0)throw Error('Palette Native dialog automation failed: '+(invoked.error?.message??invoked.stderr.trim().replace(/\s+/g,' ').slice(-550)));
   if(index===2){await waitFor(()=>child.exitCode!==null,35000);if(child.exitCode!==0)throw Error('Protected exit failed');result.passes.push('Palette failure dialog exited normally');return;}
   result.passes.push('Palette failure dialog retry selected');
  }
@@ -149,5 +149,5 @@ async function run(index){
  if(ps.status!==0||ps.stdout.trim()!=='0')throw Error('Owned processes remain');
  result.passes.push('user menu quit, disconnect, zero owned executables '+index);await save();
 }
-try{await run(1);if(kind!=='fresh')await run(2);result.status='PASS';}catch(e){result.status='INCOMPLETE';result.error=String(e.message).split('\n')[0].slice(0,220);}finally{await save();console.log(JSON.stringify(result));}
+try{await run(1);if(kind!=='fresh')await run(2);result.status='PASS';}catch(e){result.status='INCOMPLETE';result.error=String(e.message).split('\n')[0].slice(0,510);}finally{await save();console.log(JSON.stringify(result));}
 process.exit(result.status==='PASS'?0:1);

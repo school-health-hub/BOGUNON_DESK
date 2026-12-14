@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[compat-only]') && '["compat"]' || contains(github.event.head_commit.message, '[installed-only]') && '["installed"]' || '["installed","portable","fresh","failure"]') }}
+        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[compat-only]') && '["compat"]' || contains(github.event.head_commit.message, '[installed-only]') && '["installed"]' || contains(github.event.head_commit.message, '[failure-only]') && '["failure"]' || '["installed","portable","fresh","failure"]') }}
     runs-on: windows-2025
     timeout-minutes: 35
     defaults:
