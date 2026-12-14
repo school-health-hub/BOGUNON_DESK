@@ -1,4 +1,4 @@
-param([int]$OwnerId, [string]$Destination)
+﻿param([int]$OwnerId, [string]$Destination)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $root=[Windows.Automation.AutomationElement]::RootElement
@@ -7,9 +7,10 @@ $desc=[Windows.Automation.TreeScope]::Descendants
 $test=[Windows.Automation.Condition]::TrueCondition
 for($i=0;$i -lt 80;$i++){
  foreach($w in $root.FindAll($children,$test)){
-  if($w.Current.ProcessId -ne $OwnerId -or $w.Current.ClassName -ne '#32770' -or $w.Current.Name -ne '승인된 완성 이미지 출력'){continue}
+  if($w.Current.ProcessId -ne $OwnerId -or $w.Current.ClassName -ne '#32770' ){continue}
   $file=$w.FindFirst($desc,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'1001'))
   $save=$w.FindFirst($desc,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'1'))
+  Write-Output ('owned dialog: edit='+[bool]$file+' save='+[bool]$save)
   if($file -and $save){
     $file.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($Destination)
     $save.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()

@@ -1,7 +1,7 @@
 import {_electron,expect} from '@playwright/test';
 import {PDFDocument} from 'pdf-lib';
 import {PNG} from 'pngjs';
-import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {mkdir,writeFile,readFile,readdir} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 import {join,resolve} from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
@@ -25,6 +25,20 @@ try{
  await p.getByLabel('원고·디자인 작업 파일 열기').setInputFiles(fixture);
  await expect(btn('작업 파일 저장')).toBeEnabled({timeout:20000});
  const scenes=()=>p.locator('[data-scene-hash]').evaluateAll(es=>es.map(e=>e.dataset.sceneHash));
+ await p.locator('summary').filter({hasText:'이 PC 프로젝트·저장 이력'}).click();
+ await btn('프로젝트 내부 저장').click();
+ await expect(p.getByText('프로젝트를 저장했습니다 · 저장 단계 1')).toBeVisible();
+ const archive=join(store,'..','work-data','newsletter-projects');
+ async function inventory(dir){
+  const list=[];
+  for(const entry of await readdir(dir,{withFileTypes:true})){
+   const path=join(dir,entry.name);
+   if(entry.isDirectory())list.push(...await inventory(path));else list.push([path.slice(archive.length),digest(await readFile(path))]);
+  }
+  return list.sort((a,b)=>a[0].localeCompare(b[0]));
+ }
+ const projectBefore=await inventory(archive);
+ await p.locator('[data-scene-hash]').first().waitFor({timeout:4000}).catch(()=>{});
  const before=await scenes();result.passes.push('existing synthetic project opened');
  await btn('AI 완성 이미지로 제작').click();await btn('새 이미지 프로젝트').click();
  let firstHash;
@@ -42,14 +56,14 @@ try{
  await p.screenshot({path:join(out,'restored-approved.png')});
  await btn('템플릿에서 직접 편집').click();await expect(btn('작업 파일 저장')).toBeEnabled();
  const after=await scenes();if(digest(await readFile(fixture))!==original)throw Error('Original JSON changed');
- result.originalSha256=original;result.sceneCount=before.length;
+ expect(projectBefore.length).toBeGreaterThan(0);expect(await inventory(archive)).toEqual(projectBefore);result.passes.push('saved template project including design files byte-identical');result.originalSha256=original;result.sceneCount=before.length;
  if(before.length&&JSON.stringify(before)===JSON.stringify(after))result.passes.push('Scene hashes preserved');
  await btn('AI 완성 이미지로 제작').click();
  for(const format of ['PNG','PDF']){
   const file=join(out,'rc02.'+format.toLowerCase());
   await btn('A4 '+format+' 출력').click();
   const dialog=spawnSync('powershell.exe',['-NoProfile','-File','scripts/qa/beta19-rc02/save-dialog.ps1',String(app.process().pid),file],{timeout:25000});
-  if(dialog.status!==0)throw Error('Native save dialog unavailable: '+format);
+  if(dialog.status!==0){result.nativeDialogStatus=dialog.status;result.nativeDiagnostic=String(dialog.stdout).slice(-250);throw Error('Native save dialog unavailable: '+format);}
   await expect.poll(async()=>!!(await readFile(file).catch(()=>null))).toBe(true);
   const bytes=await readFile(file);
   if(format==='PNG')expect(digest(bytes)).toBe(firstHash);else expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
