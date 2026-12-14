@@ -63,7 +63,9 @@ try {
       [IO.File]::WriteAllText($env:BOGUNON_UPDATE_RESULT,$state)
       $start=[Diagnostics.ProcessStartInfo]::new($env:BOGUNON_UPDATE_INSTALLER)
       $start.UseShellExecute=$true
-      $start.Arguments='/S'
+      # NSIS requires /D to be the final argument, without quotes.
+      $target=[IO.Path]::GetDirectoryName($env:BOGUNON_UPDATE_APP)
+      $start.Arguments='/S --updated /D='+$target
       $start.WorkingDirectory=[IO.Path]::GetDirectoryName($env:BOGUNON_UPDATE_INSTALLER)
       $process=[Diagnostics.Process]::Start($start)
       if ($null -eq $process) { throw 'Installer did not start' }
