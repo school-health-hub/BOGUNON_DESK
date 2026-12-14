@@ -8,7 +8,7 @@ const fail=label=>{throw Error('Modern Rose package boundary: '+label+' (configu
 const check=(value,label)=>{if(!value)fail(label);};
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const source=process.env.PRODUCT_SOURCE_SHA;
-check(source==='47b7839277336e0039fa0afd8c2216c1c8d51916','source pin');
+check(source==='fce5267497bb34a2a4c71d40db613a39365550a4','source pin');
 const resume=process.env.BETA21_RESUME==='true';
 const staged=resume?process.env.MRC_PORTABLE_ASAR:'release-electron-p0/win-unpacked/resources/app.asar';
 const nativeHashes=resume?Object.fromEntries((await readFile(join(process.env.GOOGLE_PRODUCT_ROOT,'export/NATIVE-SHA256SUMS.txt'),'utf8')).trim().split(/\r?\n/).map(line=>{const [hash,file]=line.trim().split(/\s+/);return [file,hash.toLowerCase()];})):{};

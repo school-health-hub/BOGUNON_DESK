@@ -9,6 +9,10 @@ on:
         type: string
         required: false
         default: ''
+      verification-run:
+        type: string
+        required: false
+        default: ''
       scenarios:
         type: string
         required: false
@@ -50,6 +54,13 @@ jobs:
           run-id: ${{ env.RC_PACKAGE_RUN }}
           name: beta22-public-rc-encrypted-${{ env.RC_PACKAGE_RUN }}
           path: envelope
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: inputs.verification-run != ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.verification-run }}
+          name: beta22-verified-package
+          path: verification
       - name: Authenticate encrypted candidates and install on disposable profile
         env:
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
@@ -63,7 +74,12 @@ jobs:
           Expand-Archive "$root/files.zip" "$root/files"
           $entries=@(Get-Content envelope/CANDIDATES.json -Raw|ConvertFrom-Json)
           if($entries.Count -ne 2){throw 'Expected two final candidates'}
-          $package=Get-Content envelope/BETA22-PACKAGE.json -Raw|ConvertFrom-Json
+          $report=if(Test-Path verification/BETA22-PACKAGE.json){'verification'}else{'envelope'}
+          $package=Get-Content "$report/BETA22-PACKAGE.json" -Raw|ConvertFrom-Json
+          if($report -eq 'verification'){
+            $recovered=Get-Content verification/RESUME-PROVENANCE.json -Raw|ConvertFrom-Json
+            if($recovered.cipherSha256 -cne $sha -or $recovered.run -ne [long]$env:RC_PACKAGE_RUN){throw 'Package verification belongs to a different envelope'}
+          }
           if($package.status -ne 'PASS' -or $package.sourceSha -cne $env:RC_PRODUCT_SHA){throw 'Candidate inspection did not pass'}
           foreach($entry in $entries){
             if($entry.sourceSha -cne $env:RC_PRODUCT_SHA -or $entry.file -notin @('BOGUNON-DESK-Setup-2.0.0-beta.22-x64.exe','BOGUNON-DESK-2.0.0-beta.22-win-x64.exe')){throw 'Wrong final candidate receipt'}
@@ -79,7 +95,7 @@ jobs:
           "RC_PRIVATE=$root" >> $env:GITHUB_ENV
           "RC_EVIDENCE=$root/evidence" >> $env:GITHUB_ENV
           foreach($entry in $entries){Write-Output "::notice title=Beta22 SHA-256::$($entry.file) $($entry.sha256)"}
-          foreach($sig in @(Get-Content envelope/AUTHENTICODE.json -Raw|ConvertFrom-Json)){Write-Output "::notice title=Authenticode::$($sig.file) $($sig.status)"}
+          foreach($sig in @(Get-Content "$report/AUTHENTICODE.json" -Raw|ConvertFrom-Json)){Write-Output "::notice title=Authenticode::$($sig.file) $($sig.status)"}
           Write-Output "::notice title=Encrypted payload SHA-256::$sha"
       - name: Run the exact Portable with DESK17 off
         timeout-minutes: 6

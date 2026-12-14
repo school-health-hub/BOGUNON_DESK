@@ -20,17 +20,67 @@ jobs:
           run=49352938618
           test "$(gh run view "$run" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = '8b2db45b84b43b98967b80394aab4236486ed1b8'
           for ((attempt=0; attempt<65; attempt++)); do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" --jq '.artifacts[] | select(.name=="beta22-public-rc-encrypted-49352938618" and .expired==false) | .id' | grep -qE '^[0-9]+$'; then exit 0; fi
             package="$(gh run view "$run" --repo "$GITHUB_REPOSITORY" --json jobs --jq '.jobs[] | select(.name == "package") | .conclusion')"
-            if test "$package" = success; then exit 0; fi
             if test -n "$package"; then exit 1; fi
             sleep 20
           done
           exit 1
-  inspect:
+  verify:
     needs: candidate
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PRODUCT_SOURCE_SHA: fce5267497bb34a2a4c71d40db613a39365550a4
+      B22_RESUME: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify disposable Runner and install locked inspection tools
+        run: |
+          if($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 4){throw 'Disposable runner with 4GiB required'}
+          $disk=Get-PSDrive -Name ([IO.Path]::GetPathRoot($env:RUNNER_TEMP).Substring(0,1))
+          if($disk.Free -lt 10GB){throw 'Insufficient disk'}
+          npm ci --ignore-scripts --no-audit --no-fund
+          if($LASTEXITCODE){throw 'Inspection dependencies unavailable'}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49352938618
+          name: beta22-public-rc-encrypted-49352938618
+          path: envelope
+      - name: Recover and inspect the exact encrypted binaries without packaging
+        env:
+          BOGUNON_GOOGLE_GC09_DESKTOP_JSON: ${{ secrets.BOGUNON_GOOGLE_GC09_DESKTOP_JSON }}
+          BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256: ${{ secrets.BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256 }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          try { ./scripts/qa/beta22-public-rc/resume.ps1 }
+          catch { Write-Output "::error title=Frozen package inspection::$($_.Exception.Message)"; throw }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: beta22-verified-package
+          path: ${{ env.GOOGLE_PRODUCT_ROOT }}/export/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove job-owned inspection copies
+        if: always() && env.GOOGLE_PRODUCT_ROOT != ''
+        run: |
+          if($env:GOOGLE_PRODUCT_ROOT -cne (Join-Path $env:RUNNER_TEMP "verified-package-$env:GITHUB_RUN_ID")){throw 'Unexpected cleanup root'}
+          Remove-Item -LiteralPath $env:GOOGLE_PRODUCT_ROOT -Recurse -Force
+          if(Test-Path 'build/electron-p0-app'){Remove-Item -LiteralPath 'build/electron-p0-app' -Recurse -Force}
+  inspect:
+    needs: verify
     uses: ./.github/workflows/beta22-public-rc-native.yml
     with:
       package-run: '49352938618'
+      verification-run: ${{ format('{0}', github.run_id) }}
       source: fce5267497bb34a2a4c71d40db613a39365550a4
-      scenarios: '["update-e2e"]'
     secrets: inherit
