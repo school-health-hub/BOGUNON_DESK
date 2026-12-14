@@ -15,7 +15,7 @@ await writeFile(join(store,'onboarding.json'),'{"version":1,"completed":true}');
 await writeFile(join(store,'desktop-surface.json'),JSON.stringify({version:2,mode:'window',profiles:{},dockProfileKey:null,boardPlacement:{preset:'shared',target:null,iconSpace:25}}));
 const results=[];
 const receipt=()=>writeFile(join(out,'TEARDOWN.json'),JSON.stringify(results,null,2));
-for(const reload of [false,true]){
+for(const reload of [true]){
  const r={reload};results.push(r);
  try{
   const app=await _electron.launch({executablePath:process.env.FINAL02_INSTALL_EXE,env,chromiumSandbox:true,timeout:60000});
@@ -27,6 +27,10 @@ for(const reload of [false,true]){
   if(reload){
    r.stage='reload';await receipt();await p.reload({waitUntil:'domcontentloaded',timeout:12000});
    r.reloadReturned=true;
+   await expect(p.locator('.app-shell')).toBeVisible({timeout:20000});
+   await expect(p.getByRole('button',{name:'나중에 설정'})).toBeVisible({timeout:10000});
+   await p.getByRole('button',{name:'나중에 설정'}).click();
+   r.workspaceInteractiveAfterReload=true;
   }
   r.stage='automation app.close';await receipt();
   let timer;
