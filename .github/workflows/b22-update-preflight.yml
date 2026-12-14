@@ -2,7 +2,7 @@ name: B22 frozen-package updater preflight
 on:
   push:
     branches: [release/beta22-public-rc]
-    paths-ignore: ['docs/**']
+    paths: [.github/workflows/b22-update-preflight.yml, 'electron-p0/**', 'scripts/qa/b21-gate-update-harness*']
 permissions:
   contents: read
   actions: read

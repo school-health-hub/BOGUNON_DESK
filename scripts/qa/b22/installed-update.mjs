@@ -8,7 +8,7 @@ import * as asar from '@electron/asar';
 import ts from 'typescript';
 import {startChannel} from './update-channel.mjs';
 
-const {RUNNER_ENVIRONMENT,RUNNER_TEMP,RC_EVIDENCE,B22_INSTALLED_EXE,B22_TARGET_NSIS,B22_TARGET_HASH,B22_TARGET_VERSION,B22_RUNNER_PROFILE,B22_OPENSSL}=process.env;
+const {RUNNER_ENVIRONMENT,RUNNER_TEMP,RC_EVIDENCE,B22_INSTALLED_EXE,B22_TARGET_NSIS,B22_TARGET_HASH,B22_TARGET_VERSION,B22_RUNNER_PROFILE,B22_OPENSSL,B22_BASE_VERSION='2.0.0-beta.20'}=process.env;
 assert.equal(process.platform,'win32');
 assert.equal(RUNNER_ENVIRONMENT,'github-hosted');
 assert.ok(RUNNER_TEMP&&RC_EVIDENCE&&B22_INSTALLED_EXE&&B22_TARGET_NSIS&&B22_TARGET_HASH&&B22_TARGET_VERSION&&B22_RUNNER_PROFILE&&B22_OPENSSL);
@@ -17,7 +17,7 @@ const profile=resolve(B22_RUNNER_PROFILE,'BOGUNON-DESK-ELECTRON-P0');
 const packagePath=join(dirname(B22_INSTALLED_EXE),'resources','app.asar');
 const channel=await startChannel({root,installer:B22_TARGET_NSIS,version:B22_TARGET_VERSION,expectedHash:B22_TARGET_HASH,openssl:B22_OPENSSL});
 const receipt=join(profile,'update-downloads','last-install-result.txt');
-const evidence={status:'FAIL',scope:'disposable beta.20 installed app with QA ASAR overlay to genuine target NSIS via HTTPS',
+const evidence={status:'FAIL',scope:'disposable previous installed app with QA ASAR overlay to genuine target NSIS via HTTPS', previousVersion:B22_BASE_VERSION,
   targetVersion:B22_TARGET_VERSION,targetHash:B22_TARGET_HASH,trustKeySha256:channel.keyFingerprint,steps:{}};
 const record=async()=>writeFile(join(RC_EVIDENCE,'NATIVE-UPDATE-E2E.json'),JSON.stringify(evidence,null,2));
 const settings=join(profile,'poc-settings');
@@ -49,7 +49,7 @@ try{
   // Staging lives only on this runner. Neither the supplied NSIS nor the
   // production trust configuration in the branch is changed.
   const staging=join(root,'previous-app-test-only');
-  assert.equal(JSON.parse(asar.extractFile(packagePath,'package.json')).version,'2.0.0-beta.20');
+  assert.equal(JSON.parse(asar.extractFile(packagePath,'package.json')).version,B22_BASE_VERSION);
   asar.extractAll(packagePath,staging);
   await writeFile(join(staging,'update-config.json'),JSON.stringify(channel.feed));
   const mainPath=join(staging,'main','main.mjs');
@@ -59,7 +59,7 @@ try{
   await writeFile(join(staging,'main','update-installer.js'),ts.transpileModule(helper,{
     compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022},
   }).outputText);
-  const repack=join(root,'sandbox-beta20.asar');
+  const repack=join(root,'sandbox-previous-version.asar');
   await asar.createPackage(staging,repack);
   await rename(repack,packagePath);
 
@@ -69,7 +69,7 @@ try{
   const env={};
   for(const key of ['PATH','SystemRoot','WINDIR','COMSPEC','PATHEXT','USERPROFILE','HOMEDRIVE','HOMEPATH','PROCESSOR_ARCHITECTURE','NUMBER_OF_PROCESSORS','APPDATA','LOCALAPPDATA','TEMP','TMP','SystemDrive','ProgramFiles','ProgramFiles(x86)'])if(process.env[key])env[key]=process.env[key];
   app=await _electron.launch({executablePath:B22_INSTALLED_EXE,env,chromiumSandbox:true,timeout:60000});
-  assert.equal(await app.evaluate(({app})=>app.getVersion()),'2.0.0-beta.20');
+  assert.equal(await app.evaluate(({app})=>app.getVersion()),B22_BASE_VERSION);
   assert.equal(resolve(await app.evaluate(({app})=>app.getPath('userData'))).toLowerCase(),profile.toLowerCase());
   const main=await app.firstWindow();
   await main.waitForFunction(()=>!!window.electronWork&&!!window.electronP0);
@@ -112,7 +112,7 @@ try{
     await update.getByRole('button',{name:'업데이트 받기'}).click();
     await expect(update.getByRole('button',{name:'다시 시도'})).toBeVisible({timeout:90000});
     assert.equal(await readFile(receipt,'utf8').catch(()=>null),null);
-    assert.equal(getVersion(),'2.0.0-beta.20');
+    assert.equal(getVersion(),B22_BASE_VERSION);
     evidence.steps[key]='PASS';
     channel.mode('good');
     await update.getByRole('button',{name:'다시 시도'}).click();

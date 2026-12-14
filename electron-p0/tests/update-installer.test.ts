@@ -1,5 +1,5 @@
 import {afterEach,describe,expect,it} from 'vitest';
-import {execFileSync} from 'node:child_process';
+import {execFileSync,spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {copyFile,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {join,resolve,sep} from 'node:path';
@@ -80,7 +80,12 @@ describe.skipIf(process.platform!=='win32')('isolated Windows update handoff',()
     if(!configured||!systemRoot)throw new Error('Set UPDATE_QA_TEMP and SystemRoot');
     base=configured;root=await mkdtemp(join(configured,'installer-missing-'));
     const installer=join(root,'missing-setup.exe'),application=join(root,'synthetic-app.exe'),result=join(root,'result.txt');
-    await startVerifiedUpdateInstaller({installerPath:installer,applicationPath:application,resultPath:result,parentPid:2147483647,currentVersion:'0.0.1',nextVersion:'0.0.2',size:1,sha256:'0'.repeat(64)});
+    // Main always arms the helper while the original process is alive.
+    const parent=spawn(process.execPath,['-e','setInterval(()=>{}, 1000)'],{stdio:'ignore',windowsHide:true});
+    try {
+      await new Promise<void>((resolve,reject)=>{parent.once('spawn',resolve);parent.once('error',reject);});
+      await startVerifiedUpdateInstaller({installerPath:installer,applicationPath:application,resultPath:result,parentPid:parent.pid!,currentVersion:'0.0.1',nextVersion:'0.0.2',size:1,sha256:'0'.repeat(64)});
+    } finally { parent.kill(); }
     expect(await outcome(result)).toBe('installer-open-failed');
   });
   it('continues installation after the launching process exits',async()=>{
