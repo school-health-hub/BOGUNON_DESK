@@ -274,15 +274,16 @@ else {
     screen.on('display-added',reflow);screen.on('display-removed',reflow);screen.on('display-metrics-changed',reflow);
     current.on('closed',()=>{
       screen.removeListener('display-added',reflow);screen.removeListener('display-removed',reflow);screen.removeListener('display-metrics-changed',reflow);
-      if(updateWindow===current){updateConsent.cancel();if(!approvedInstallOwner)quitConsent.cancel();updateWindow=null;}
+      if(updateWindow===current){if(confirmationOwner===current)updateConsent.cancel();if(!requestedInstallOwner&&!approvedInstallOwner)quitConsent.cancel();updateWindow=null;}
     });
-    current.webContents.on('render-process-gone',()=>{if(updateWindow===current){updateConsent.cancel();if(!approvedInstallOwner)quitConsent.cancel();}});
+    current.webContents.on('render-process-gone',()=>{if(updateWindow===current){if(confirmationOwner===current)updateConsent.cancel();if(!requestedInstallOwner&&!approvedInstallOwner)quitConsent.cancel();}});
     current.webContents.setWindowOpenHandler(()=>({action:'deny'}));current.webContents.on('will-navigate',event=>event.preventDefault());
     void current.loadURL(updateUrl).then(()=>{if(!current.isDestroyed()){if(focus)current.show();else current.showInactive();}}).catch(()=>{if(!current.isDestroyed())current.close();});
   };
   let updates:UpdateService;
   let refreshUpdateMenu=()=>{};
   let menuPhase='idle';
+  let lastSudariProgress:number|undefined;
   const notice=new UpdateNotice(join(userData,'update-downloads','last-notified.json'),async version=>{
     if(process.platform==='win32'&&await routeUpdate(false))return true;
     if(process.platform!=='win32'||!Notification.isSupported())return false;
@@ -298,7 +299,15 @@ else {
     }catch{return false;}
   });
   await notice.load();
-  updates=new UpdateService({currentVersion:app.getVersion(),feed:updateFeed,cacheDir:join(userData,'update-downloads'),enabled:app.isPackaged&&process.platform==='win32'&&!process.env.PORTABLE_EXECUTABLE_FILE,emit:state=>{if(!window.isDestroyed())window.webContents.send('p0:update:state',state);if(updateWindow&&!updateWindow.isDestroyed())updateWindow.webContents.send('p0:update:state',{...state,outcome:previousUpdateOutcome});desktopSurface.sudariUpdateWindow()?.webContents.send('p0:sudari:update-changed');if(menuPhase!==state.phase){menuPhase=state.phase;refreshUpdateMenu();}void notice.observe(state).catch(()=>{});},verifySignature:verifyWindowsUpdateSignature,confirmClose:async()=>{
+  updates=new UpdateService({currentVersion:app.getVersion(),feed:updateFeed,cacheDir:join(userData,'update-downloads'),enabled:app.isPackaged&&process.platform==='win32'&&!process.env.PORTABLE_EXECUTABLE_FILE,emit:state=>{
+    if(!window.isDestroyed())window.webContents.send('p0:update:state',state);
+    if(updateWindow&&!updateWindow.isDestroyed())updateWindow.webContents.send('p0:update:state',{...state,outcome:previousUpdateOutcome});
+    if(state.phase!=='downloading'||menuPhase!=='downloading'||state.progress!==lastSudariProgress)
+      desktopSurface.sudariUpdateWindow()?.webContents.send('p0:sudari:update-changed');
+    lastSudariProgress=state.progress;
+    if(menuPhase!==state.phase){menuPhase=state.phase;refreshUpdateMenu();}
+    void notice.observe(state).catch(()=>{});
+  },verifySignature:verifyWindowsUpdateSignature,confirmClose:async()=>{
     if(quitting||quitConsent.id)return false;
     if(!requestedInstallOwner)openUpdate();
     const owner=requestedInstallOwner??updateWindow;
@@ -312,9 +321,13 @@ else {
     const notify=(id?:string)=>sudariOwner
       ?contents.send('p0:sudari:update-changed')
       :contents.send('p0:update:state',{...updates.status(),confirmationId:id});
+    const surfaceWatch=sudariOwner?setInterval(()=>{
+      if(owner.isDestroyed()||!owner.isVisible()||desktopSurface.sudariUpdateWindow()!==owner)cancel();
+    },250):undefined;
     let approved=false;
     try{approved=await updateConsent.request(notify);}
     finally{
+      clearInterval(surfaceWatch);
       owner.removeListener('closed',cancel);
       contents.removeListener('render-process-gone',cancel);
       confirmationOwner=null;
