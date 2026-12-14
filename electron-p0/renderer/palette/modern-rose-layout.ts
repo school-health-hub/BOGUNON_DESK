@@ -18,7 +18,7 @@ export function modernRoseGridMetrics(height:number,dockVisible:boolean,rows:num
  const rowHeight=Math.max(1,Math.min(42,Math.floor((available-(rows+1)*margin)/rows)));
  return {rowHeight,margin,contentHeight:rows*rowHeight+(rows+1)*margin,top};
 }
-export const modernRoseGridWidth=(width:number)=>Math.max(1,Math.min(1050,width-32));
+export const modernRoseGridWidth=(width:number)=>Math.max(1,width-32);
 
 /** View-only default. Explicitly saved positions always win, even {x:0,y:0}. */
 export function modernRoseLauncherPosition(layout:DashboardLayout,viewport:Readonly<{width:number;height:number}>,dockVisible:boolean,rendered=projectModernRoseStarter(layout)){

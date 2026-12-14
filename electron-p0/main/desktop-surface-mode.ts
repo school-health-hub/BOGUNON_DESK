@@ -1,4 +1,4 @@
-import {defaultBoardPlacement,type BoardPlacement,type DesktopSurfaceDocument,type DesktopSurfaceProfile,type MonitorIdentity} from '../desktop-surface-protocol.js';
+import {defaultBoardPlacement,type BoardPlacement,type DesktopSurfaceDocument,type DesktopSurfaceProfile,type MonitorIdentity,type WorkspaceWidthPreset} from '../desktop-surface-protocol.js';
 import {SettingsStore} from './settings.js';
 
 const defaults=():DesktopSurfaceDocument=>({version:2,mode:'palette',profiles:{},dockProfileKey:null,boardPlacement:defaultBoardPlacement});
@@ -9,6 +9,10 @@ export function parseBoardPlacement(value: unknown): BoardPlacement {
     || typeof value.iconSpace !== 'number' || !Number.isInteger(value.iconSpace)
     || value.iconSpace < 20 || value.iconSpace > 25) throw new Error('Invalid board placement');
   return { preset: value.preset, target: value.target, iconSpace: value.iconSpace };
+}
+export function parseWorkspaceWidth(value: unknown): WorkspaceWidthPreset {
+  if(value!=='compact'&&value!=='standard'&&value!=='wide'&&value!=='full')throw new Error('Invalid workspace width');
+  return value;
 }
 const monitor=(value:unknown):MonitorIdentity=>{
   if(!isRecord(value)||typeof value.fingerprint!=='string'||typeof value.label!=='string'||typeof value.lastDisplayId!=='number'||!Number.isInteger(value.lastDisplayId)||typeof value.scaleFactor!=='number'||!isRecord(value.workArea))throw new Error('Invalid monitor identity');
@@ -26,7 +30,8 @@ export function validateDesktopSurfaceDocument(value:unknown):DesktopSurfaceDocu
     profiles[key]={visible:profile.visible,layout:structuredClone(profile.layout),ownedWidgetIds:[...new Set(profile.ownedWidgetIds)],monitor:monitor(profile.monitor),dormant:profile.dormant,updatedAt:profile.updatedAt};
   }
   return {version:2,mode:value.mode,profiles,dockProfileKey:value.dockProfileKey,
-    ...(value.boardPlacement === undefined ? {} : { boardPlacement: parseBoardPlacement(value.boardPlacement) })};
+    ...(value.boardPlacement === undefined ? {} : { boardPlacement: parseBoardPlacement(value.boardPlacement) }),
+    ...(value.workspaceWidth === undefined ? {} : { workspaceWidth: parseWorkspaceWidth(value.workspaceWidth) })};
 }
 export class DesktopSurfaceModeStore{
   private readonly store:SettingsStore<DesktopSurfaceDocument>;

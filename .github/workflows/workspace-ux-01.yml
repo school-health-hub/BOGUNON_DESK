@@ -1,0 +1,42 @@
+name: WORKSPACE-UX-01 focused QA
+on:
+  push:
+    branches: [feature/workspace-ux-01]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Main and Renderer TypeScript
+        run: |
+          npx tsc --noEmit -p electron-p0/tsconfig.json
+          npx tsc --noEmit -p electron-p0/tsconfig.renderer.json
+      - name: WORKSPACE-UX-01 focused contracts
+        run: npx vitest run electron-p0/tests/workspace-ux-01.test.ts electron-p0/tests/primary-board-bounds.test.ts electron-p0/tests/modern-rose-layout.test.ts electron-p0/tests/desktop-surface-mode.test.ts electron-p0/tests/existing-instance.test.ts --no-file-parallelism --maxWorkers=1 --reporter=json --outputFile=artifacts/workspace-ux-01-linux.json
+      - name: Renderer production build
+        run: npx vite build --config electron-p0/vite.config.ts
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with: {name: workspace-ux-01-linux, path: artifacts, if-no-files-found: warn, retention-days: 30}
+  focused-windows:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Focused Windows contracts
+        run: npx vitest run electron-p0/tests/workspace-ux-01.test.ts electron-p0/tests/primary-board-bounds.test.ts electron-p0/tests/modern-rose-layout.test.ts electron-p0/tests/desktop-surface-mode.test.ts electron-p0/tests/existing-instance.test.ts --no-file-parallelism --maxWorkers=1 --reporter=json --outputFile=artifacts/workspace-ux-01-windows.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with: {name: workspace-ux-01-windows, path: artifacts, if-no-files-found: error, retention-days: 30}

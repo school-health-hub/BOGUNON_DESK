@@ -1,0 +1,57 @@
+{
+  "environment": "Cloud Linux Chromium visual measurement harness; not Windows native validation",
+  "measurements": [
+    {
+      "preset": "compact",
+      "workAreaDip": {
+        "width": 1920,
+        "height": 1040
+      },
+      "iconSpacePercent": 25,
+      "requestedDip": 768,
+      "appliedDip": 768,
+      "x": 1152,
+      "limitedByIconProtection": false,
+      "rendererGridDip": 736
+    },
+    {
+      "preset": "standard",
+      "workAreaDip": {
+        "width": 1920,
+        "height": 1040
+      },
+      "iconSpacePercent": 25,
+      "requestedDip": 1056,
+      "appliedDip": 1056,
+      "x": 864,
+      "limitedByIconProtection": false,
+      "rendererGridDip": 1024
+    },
+    {
+      "preset": "wide",
+      "workAreaDip": {
+        "width": 1920,
+        "height": 1040
+      },
+      "iconSpacePercent": 25,
+      "requestedDip": 1440,
+      "appliedDip": 1440,
+      "x": 480,
+      "limitedByIconProtection": false,
+      "rendererGridDip": 1408
+    },
+    {
+      "preset": "full",
+      "workAreaDip": {
+        "width": 1920,
+        "height": 1040
+      },
+      "iconSpacePercent": 25,
+      "requestedDip": 1920,
+      "appliedDip": 1440,
+      "x": 480,
+      "limitedByIconProtection": true,
+      "rendererGridDip": 1408
+    }
+  ]
+}
