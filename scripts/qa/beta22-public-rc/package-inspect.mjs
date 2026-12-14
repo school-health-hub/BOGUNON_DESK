@@ -4,7 +4,14 @@ import {createHash} from 'node:crypto';
 import {join,resolve,normalize} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {extractFile,listPackage} from '@electron/asar';
-const fail=label=>{throw Error('Modern Rose package boundary: '+label+' (configuration values withheld)');};
+const fail=label=>{
+ console.log('::error title=Package contract::'+label);
+ throw Error('Package boundary: '+label+' (configuration values withheld)');
+};
+process.on('uncaughtExceptionMonitor',error=>{
+ console.log('::error title=Package inspection error::'+
+   (/^ENOENT|^ERR_/.test(error.code??'')?error.code+' '+(typeof error.path==='string'?error.path.replaceAll('\\','/').split('/').slice(-3).join('/'):''):error.name));
+});
 const check=(value,label)=>{if(!value)fail(label);};
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const source=process.env.PRODUCT_SOURCE_SHA;

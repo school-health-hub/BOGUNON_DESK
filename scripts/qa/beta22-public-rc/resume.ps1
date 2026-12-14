@@ -34,7 +34,7 @@ $signatures=@(foreach($kind in $expected.Keys){
   $match=@($entries|Where-Object {$_.file -ceq $name})
   if($match.Count -ne 1){throw 'Wrong candidate name'}
   $hash=$match[0].sha256
-  Write-Output "::notice title=File SHA-256::$name $hash"
+  Write-Host "::notice title=File SHA-256::$name $hash"
 
   $file=Join-Path "$root/private/files" $name
   if((Get-FileHash $file).Hash -cne $hash){throw "Original candidate hash mismatch: $kind"}
