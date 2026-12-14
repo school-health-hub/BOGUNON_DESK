@@ -1,0 +1,97 @@
+{
+  "id": "B20-AUTO-QA-03",
+  "status": "PARTIAL",
+  "branch": "qa/b20-auto-qa-03",
+  "productSource": "43aa2470bcf2f5a4c1a0cf9213bd96a7cb8872f7",
+  "releaseHead": "b3719b35f573a26d0e2987a72bf13f14cd107409",
+  "priorQaHead": "3931fc11a4d75847bbda754a82499178542ecf9d",
+  "testSource": "3e9f74336b8923448cf994ac57e2b96d5340cc6b",
+  "packageArtifactId": 16717917152,
+  "packageArtifactExpiresAt": "2027-01-13T04:35:13Z",
+  "nsisSha256": "6d4261345f65171c3753d9871029f817edcfe53bfbe0c4b239d35f17ccf989a6",
+  "workflow": ".github/workflows/b20-auto-qa-03.yml",
+  "runner": "scripts/qa/b20-auto-qa-03/run.mjs",
+  "runs": [
+    49325811426,
+    49326516089,
+    49327262866,
+    49327867865
+  ],
+  "evidence": [
+    {
+      "scenario": "widget-wide",
+      "runId": 49325811426,
+      "artifactId": 16775825071
+    },
+    {
+      "scenario": "widget-compact",
+      "runId": 49325811426,
+      "artifactId": 16775485210
+    },
+    {
+      "scenario": "recovery",
+      "runId": 49325811426,
+      "artifactId": 16774338941
+    },
+    {
+      "scenario": "viewport",
+      "runId": 49325811426,
+      "artifactId": 16772804332
+    },
+    {
+      "scenario": "workspace",
+      "runId": 49326516089,
+      "artifactId": 16774239439
+    },
+    {
+      "scenario": "resize",
+      "runId": 49326516089,
+      "artifactId": 16774703997
+    },
+    {
+      "scenario": "calendar-create-update",
+      "runId": 49327262866,
+      "artifactId": 16776880408
+    },
+    {
+      "scenario": "widget-hide-drag",
+      "runId": 49327262866,
+      "artifactId": 16775586509
+    },
+    {
+      "scenario": "calendar-crud",
+      "runId": 49327867865,
+      "artifactId": 16776735823,
+      "expiresAt": "2027-01-13T15:56:26Z"
+    },
+    {
+      "scenario": "widget-persistence",
+      "runId": 49327867865,
+      "artifactId": 16775472020,
+      "expiresAt": "2027-01-13T15:56:21Z"
+    }
+  ],
+  "documents": [
+    "RESULTS.md",
+    "WIDGET-EDITOR-ROOT-CAUSE.md",
+    "AUTO-QA-COVERAGE.md",
+    "INTEGRATION-HANDOFF.md"
+  ],
+  "production": "HOLD",
+  "verdicts": {
+    "wideMouseLibrary": "FAIL",
+    "compactLibrary": "PASS",
+    "widgetAdd": "PASS",
+    "widgetHide": "PASS",
+    "widgetDrag": "FAIL",
+    "widgetResize": "FAIL",
+    "widgetPersistence": "PASS",
+    "calendarCrud": "PASS",
+    "workspaceStart": "PASS",
+    "crashRecovery": "PASS",
+    "viewportPresetSwitch": "PASS",
+    "osResolutionChange": "NOT RUN",
+    "physicalMultimonitor": "NOT RUN",
+    "realHighDpi": "NOT RUN"
+  }
+}
