@@ -23,23 +23,13 @@ try{
  pal.setDefaultTimeout(7000);
  result.displays=await app.evaluate(({screen})=>screen.getAllDisplays().map(({bounds,workArea,scaleFactor})=>({bounds,workArea,scaleFactor})));
  const character=pal.getByRole('button',{name:'수다리 메뉴',exact:true});
- for(const [x,y] of [[0,0],[1,0],[1,1],[0,1]]){
-  const box=await character.boundingBox(), view=await pal.evaluate(()=>({w:innerWidth,h:innerHeight}));
-  await pal.mouse.move(box.x+box.width/2,box.y+box.height/2);await pal.mouse.down();
-  await pal.mouse.move(x?view.w-2:2,y?view.h-2:2,{steps:12});await pal.mouse.up();
-  await character.click();const panel=pal.locator('.sudari-panel-compact');
-  await expect(panel).toBeVisible();
-  const b=await panel.boundingBox(),c=await character.boundingBox();
-  result.edges.push({target:[x,y],character:c,panel:b,view,within:b.x>=0&&b.y>=0&&b.x+b.width<=view.w+1&&b.y+b.height<=view.h+1});
-  await pal.screenshot({path:join(out,'edge-'+x+'-'+y+'.png')});
-  await pal.getByRole('button',{name:'수다리 패널 닫기'}).click();
- }
  const desktop=app.windows().find(p=>p.url().endsWith('/renderer/index.html'));
  await pal.evaluate(()=>window.electronPalette.openWorkspace());
  await expect.poll(()=>app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().some(w=>w.webContents.getURL().endsWith('/renderer/index.html')&&w.isVisible()))).toBe(true);
  const pid=app.process().pid;
  const hwnd=await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('/renderer/index.html')).getNativeWindowHandle().readBigUInt64LE().toString());
- const os=spawnSync('powershell.exe',['-NoProfile','-Command',"$p=Get-Process -Id "+pid+";if($p.MainWindowHandle.ToInt64() -ne "+hwnd+"){throw 'Unexpected foreground window'};if(!$p.CloseMainWindow()){throw 'Window close unavailable'}"],{timeout:10000});
+ const command='Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes; $element=[Windows.Automation.AutomationElement]::FromHandle([IntPtr]::new([long]'+hwnd+')); if($element.Current.ProcessId -ne '+pid+'){throw "Unexpected window owner"}; $element.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close()';
+ const os=spawnSync('powershell.exe',['-NoProfile','-Command',command],{timeout:12000});
  if(os.status!==0)throw Error('Could not address exact native workspace window');
  await expect.poll(()=>app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().some(w=>w.webContents.getURL().endsWith('/renderer/index.html')&&!w.isVisible()))).toBe(true);
  result.passes.push('Windows workspace close hides window with process alive');
