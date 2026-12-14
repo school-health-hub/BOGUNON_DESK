@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: ${{ fromJSON(contains(github.event.head_commit.message, '[qa-targeted]') && '["widget-compact","calendar","workspace"]' || '["widget-compact","widget-wide","calendar","workspace","recovery","viewport"]') }}
+        scenario: ${{ fromJSON(contains(github.event.head_commit.message, '[qa-remaining]') && '["widget-compact","calendar"]' || contains(github.event.head_commit.message, '[qa-targeted]') && '["widget-compact","calendar","workspace"]' || '["widget-compact","widget-wide","calendar","workspace","recovery","viewport"]') }}
     runs-on: windows-2025
     timeout-minutes: 35
     defaults:
