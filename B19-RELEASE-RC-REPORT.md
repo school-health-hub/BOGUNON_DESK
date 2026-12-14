@@ -60,3 +60,14 @@ Palette 시작 실패의 실제 Windows 오류 대화상자에서 재시도 후 
 ## 공식 앱 origin 호환성
 
 추가 승인된 제품 변경은 `feaee2d0c38807306049f6e9d0bec21b698ad9a6`에 고정했다. 기존 패키지에는 이 변경이 들어 있지 않다. 운영 호스트가 307 리디렉션 중이라는 제공된 조사 결과를 반영해 운영 API, 기존 웹 열기 링크, redirect 거부 및 기본 OFF를 유지했다. 이번에는 패키지를 다시 만들지 않았다. [DESK17·DESK20 공동 인계](DESK17-DESK20-ORIGIN-HANDOFF.md)
+
+## 최종 출시 판단
+
+[설정·업무창 집중 Windows 재검수](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49212029388)가 PASS다. 실제 NSIS 실행본에서 내부 설정창과 공문작업실을 열고 닫았다. 독립 수다리 창의 연결 전 입력 차단, 중복 실행 반환, 첫 업무 창의 닫기 승인 뒤 두 번째 창의 취소에 따른 두 초안 보존, 정상 종료와 잔여 0개를 확인했다. [실행 캡처와 영수증](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49212029388/artifacts/16716324054)
+
+- **PARTIAL** — 수다리의 실제 Windows 표시와 연결 전 경계는 PASS다. 결과 복사·취소·오류·재시도는 기존 합성 Electron 증거를 재사용한다. 최종 Windows 실행본의 실제 AI 응답은 미실행이다.
+- **NOT RUN** — Windows 알림 영역 트레이 조작, 물리 다중 모니터, 다른 OS DPI, Windows 로그인 자동 시작, 별도 사람의 한글 글리프 판정. 실제 GUI 캡처는 Artifact에 보존했다.
+- **BLOCKED** — 운영 카탈로그를 변경하지 않는 현재 조건에서 실제 제품의 자동 업데이트 종단과 같은 버전 RC01에서의 버전 강제 전환. 인플레이스 설치와 모듈은 위 판정을 따른다.
+- **HOLD** — 이 두 EXE는 한 번 만든 암호화 검수 후보로 확정했다. 공개 전에는 동일 버전 사용자의 버전 이관 정책과 `NotSigned` 상태를 검토하고, 승인된 Google Calendar·AI 및 실제 자동 업데이트 잔여 항목을 판정한다. 공식 origin 추가분을 배포본에 포함하기로 결정하면 새 제품 SHA로 패키징해야 한다. 현재 운영은 기존 주소를 유지한다.
+
+제품 출시 차단 결함을 이유로 기존 EXE를 교체하지 않았다. 검수기에서 수정한 항목은 Chromium visibility 대신 실제 HWND 조회, 설정 복귀의 실제 창 닫기, Windows PowerShell 호환성 및 호환 검수 프로필 UUID다. 공식 도메인 호환성은 별도 승인 범위의 제품 변경이다.
