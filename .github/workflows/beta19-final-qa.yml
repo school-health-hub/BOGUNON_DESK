@@ -1,0 +1,54 @@
+name: B19 final focused QA
+on:
+  push:
+    branches: [integration/beta19-final]
+    paths-ignore: ['**/*.md', 'docs/qa/beta19-final/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Auto QA impact and focused contracts
+        id: autoqa
+        run: |
+          BASE=fa48787c59628cdc9383c8002dbe614e435b3523
+          node scripts/qa/auto-qa/run.mjs --base="$BASE" --out=artifacts/beta19-final/impact.json
+          node scripts/qa/auto-qa/run.mjs --base="$BASE" --areas=desktop,launcher,settings,exit,boundary,sudari,account,calendar --run --out=artifacts/beta19-final/focused.json
+      - name: Candidate-specific regressions
+        if: ${{ !cancelled() && (steps.autoqa.outcome == 'success' || steps.autoqa.outcome == 'failure') }}
+        run: |
+          npx --no-install vitest run electron-p0/tests/{workspace-ux-01,primary-board-bounds,modern-rose-layout,sudari-assistant-launcher,sudari-assistant-placement,sudari-assistant-projection,google-calendar-oauth,google-calendar-ipc,google-calendar-mutations,work-items-sync,record-helper}.test.ts electron-p0/tests/{sudari-assistant-ui,work-items-exit}.test.tsx --no-file-parallelism --maxWorkers=1
+      - name: Build production Main, Preloads and Renderers
+        id: build
+        if: ${{ !cancelled() && steps.autoqa.outcome == 'success' }}
+        run: npm run electron:p0:build
+      - name: Exercise C01 against built runtime
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: DESK_QA_RUNTIME="$PWD/build/electron-p0-app" DESK_QA_SOURCE="$GITHUB_SHA" node --test scripts/qa/electron-host/c01.test.mjs
+      - name: Capture synthetic Electron assistant flows
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          node node_modules/electron/install.js
+          node scripts/qa/sudari-ux-02/build.mjs
+          xvfb-run -a -s '-screen 0 1920x1080x24' npx --no-install playwright test --config scripts/qa/sudari-ux-02/playwright.config.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: beta19-final-qa
+          path: |
+            artifacts/beta19-final
+            docs/qa/sudari-ux-02
+          if-no-files-found: warn
+          retention-days: 30
