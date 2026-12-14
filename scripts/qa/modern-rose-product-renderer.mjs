@@ -40,6 +40,15 @@ async function open(width,height,state,widgetFixture){
  if(widgetEditorOnly)await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
  const page=await context.newPage();activePage=page;await page.clock.setFixedTime(new Date('2026-12-14T00:41:26.000Z'));
  await page.addInitScript(f=>{
+ const menuObservers=new Set();
+ const NativeMutationObserver=window.MutationObserver;
+ window.MutationObserver=class extends NativeMutationObserver{
+  observe(target,options){
+   if(target.hasAttribute?.('data-widget-id')&&options.attributeFilter?.length===1&&options.attributeFilter[0]==='style')menuObservers.add(this);
+   return super.observe(target,options);
+  }
+  disconnect(){menuObservers.delete(this);super.disconnect();}
+ };
  const stamp='2026-12-14T00:41:26.000Z',uuid=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),owner=uuid(99);
  const read=(key,value)=>JSON.parse(sessionStorage.getItem(key)??JSON.stringify(value)),put=(key,value)=>sessionStorage.setItem(key,JSON.stringify(value));
  const titles=['보건실 운영 보고 초안 정리','건강검진 미회신 확인','응급키트 소모품 목록 점검','겨울방학 건강 안내문 검토','12월 의약품 유효기간 확인','보건교육 일정 공유'];
@@ -51,11 +60,11 @@ async function open(width,height,state,widgetFixture){
  const ok=data=>Promise.resolve({ok:true,data});
  const surfaceListeners=new Set(),taskListeners=new Set(),eventListeners=new Set();
  const surface=()=>read('qa-surface',f.surface),tasks=()=>read('qa-tasks',initialTasks),events=()=>read('qa-events',initialEvents);
- window.__mrcQA={calls:[],hitRegions:[],surface,tasks,events,replaceTasks:rows=>{put('qa-tasks',{...tasks(),revision:tasks().revision+1,tasks:rows});taskListeners.forEach(fn=>fn());}};
+ window.__mrcQA={calls:[],hitRegions:[],surface,tasks,events,menuObserverCount:()=>menuObservers.size,replaceTasks:rows=>{put('qa-tasks',{...tasks(),revision:tasks().revision+1,tasks:rows});taskListeners.forEach(fn=>fn());}};
  const call=(name)=>window.__mrcQA.calls.push(name);
  let checkpoint;
  window.electronPalette={readSettings:async()=>f.settings,readSurface:async()=>surface(),readOnlineHealthRoom:async()=>({enabled:true,url:'https://example.invalid/qa'}),
- writeLayout:async layout=>{call('writeLayout');put('qa-surface',{...surface(),layout});return surface();},
+ writeLayout:async layout=>{call('writeLayout');put('qa-surface',{...surface(),layout});surfaceListeners.forEach(fn=>fn());return surface();},
  beginEdit:async()=>{checkpoint=structuredClone(surface());},finishEdit:async commit=>{if(!commit&&checkpoint)put('qa-surface',checkpoint);checkpoint=undefined;return surface();},
  onSurfaceChanged:fn=>{surfaceListeners.add(fn);return()=>surfaceListeners.delete(fn);},onSettingsActive:()=>()=>{},
  setHitRegions:async regions=>{window.__mrcQA.hitRegions=regions;},setInteractive:async()=>{},ready:async()=>{},

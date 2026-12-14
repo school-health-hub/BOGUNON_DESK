@@ -166,4 +166,60 @@ export async function runWidgetEditorChecks({open,capture,record}){
     await capture(page,'widget-geometry-failure').catch(()=>{});
     throw error;
   }finally{await context.close();}
+  const fresh=await open(410,720,'empty','sparse');
+  const page=fresh.page;
+  try{
+    const memo=widget(page,'quick-memo'),handle=button(memo,'빠른 메모 이동');
+    const menu=page.locator('.palette-widget-menu');
+    const seed=async y=>page.evaluate(y=>{
+      const next=window.__mrcQA.surface().layout;
+      for(const entry of next.widgets){
+        if(entry.type==='quick-memo')Object.assign(entry,{x:3,y,w:6,h:4,visible:true});
+        else if(entry.type!=='school-systems')entry.visible=false;
+      }
+      return window.electronPalette.writeLayout(next);
+    },y);
+    await button(page,'위젯 편집').click();
+    await seed(7);
+    await handle.click();
+    await expect(menu).toBeVisible();
+    await expect.poll(()=>page.evaluate(()=>window.__mrcQA.menuObserverCount())).toBe(1);
+    const before=await memo.boundingBox();
+    await seed(3);
+    await expect.poll(async()=>(await memo.boundingBox()).y).toBeLessThan(before.y);
+    const reach=()=>handle.evaluate(node=>{
+      const r=node.getBoundingClientRect();
+      return node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    });
+    await expect.poll(reach).toBe(true);
+    const movedMenu=await menu.boundingBox();
+    await capture(page,'external-geometry-y7-to-y3');
+    // The real Arrange button can move a card to grid row zero while selected.
+    await button(page,'배치 정리').click();
+    await expect.poll(async()=>geometry(await layout(page),'quick-memo').y).toBe(0);
+    await expect.poll(reach).toBe(true);
+    const toolbar=await page.locator('.palette-edit-controls').boundingBox();
+    const card=await memo.boundingBox();
+    expect(card.y).toBeGreaterThanOrEqual(toolbar.y+toolbar.height);
+    await capture(page,'compact-arranged-handle');
+    const drag=await handle.boundingBox();
+    const x=drag.x+drag.width/2,y=drag.y+drag.height/2;
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(x,y+115,{steps:12});
+    await page.mouse.up();
+    await expect.poll(async()=>geometry(await layout(page),'quick-memo').y).toBeGreaterThan(0);
+    const saved=await layout(page);
+    await button(page,'완료').click();
+    await expect(menu).toHaveCount(0);
+    await expect.poll(()=>page.evaluate(()=>window.__mrcQA.menuObserverCount())).toBe(0);
+    await page.reload();
+    await expect(memo).toBeVisible();
+    expect(await layout(page)).toEqual(saved);
+    const restored=await page.locator('main.desktop-palette').evaluate(node=>node.style.getPropertyValue('--palette-edit-top'));
+    expect(restored).toBe('0px');
+    record('Selected IPC y=7→3, visible handle after Arrange, vertical drag, observer cleanup and restore',{movedMenu,toolbar,card});
+    expect(fresh.unexpected).toEqual([]);
+  }finally{await fresh.context.close();}
+
 }
