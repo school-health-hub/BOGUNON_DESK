@@ -77,7 +77,9 @@ export async function runWidgetEditorChecks({open,capture,record}){
       await expect(memo).toBeVisible();
     };
     await addMemo();
-    await button(memo,'빠른 메모 설정 보기').click();
+    const settingsTrigger=button(memo,'빠른 메모 설정 보기');
+    await settingsTrigger.focus();
+    await page.keyboard.press('Enter');
     const settings=page.locator('#widget-settings-panel');
     await expect(settings).toBeVisible();
     await settings.getByRole('checkbox',{name:'위젯 표시'}).uncheck();
@@ -141,5 +143,8 @@ export async function runWidgetEditorChecks({open,capture,record}){
     await capture(page,'widget-geometry-restored');
     record('Compact sparse profile: settings, occupied resize rejection, pointer drag, free resize, hide/show and restore',
       {before:geometry(occupied,'quick-memo'),moved,resized,trace});
+  }catch(error){
+    await capture(page,'widget-geometry-failure').catch(()=>{});
+    throw error;
   }finally{await context.close();}
 }
