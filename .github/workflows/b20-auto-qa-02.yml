@@ -1,0 +1,100 @@
+name: B20 AUTO-QA-02 frozen Windows package
+on:
+  push:
+    branches: [qa/b20-auto-qa-02]
+    paths: [.github/workflows/b20-auto-qa-02.yml, 'scripts/qa/b20-auto-qa-02/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      RC_PRODUCT_SHA: 43aa2470bcf2f5a4c1a0cf9213bd96a7cb8872f7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Guardian preflight
+        run: |
+          if($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 4){throw 'Disposable runner with 4GiB required'}
+          $disk=Get-PSDrive -Name ([IO.Path]::GetPathRoot($env:RUNNER_TEMP).Substring(0,1))
+          if($disk.Free -lt 10GB){throw 'Insufficient disk'}
+          npm ci --ignore-scripts --no-audit --no-fund
+          if($LASTEXITCODE){throw "QA dependencies unavailable"}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49212658218
+          name: beta20-public-rc-encrypted-49212658218
+          path: envelope
+      - name: Authenticate encrypted candidates and install on disposable profile
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $root=Join-Path $env:RUNNER_TEMP "verified-install-$env:GITHUB_RUN_ID"
+          if(Test-Path $root){throw 'Owned directory exists'}
+          New-Item -ItemType Directory $root,"$root/evidence","$root/public"|Out-Null
+          $sha=((Get-Content envelope/ENCRYPTED-SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
+          node scripts/qa/google-oauth-stream-decrypt-01.mjs envelope/candidates.zip.bogc "$root/files.zip" "--expected-sha256=$sha"
+          if($LASTEXITCODE){throw 'Authentication failed'}
+          Expand-Archive "$root/files.zip" "$root/files"
+          $entries=@(Get-Content envelope/CANDIDATES.json -Raw|ConvertFrom-Json)
+          if($entries.Count -ne 2){throw 'Expected two final candidates'}
+          $package=Get-Content envelope/BETA20-PACKAGE.json -Raw|ConvertFrom-Json
+          if($package.status -ne 'PASS' -or $package.sourceSha -cne $env:RC_PRODUCT_SHA){throw 'Candidate inspection did not pass'}
+          foreach($entry in $entries){
+            if($entry.sourceSha -cne $env:RC_PRODUCT_SHA -or $entry.file -notin @('BOGUNON-DESK-Setup-2.0.0-beta.20-x64.exe','BOGUNON-DESK-2.0.0-beta.20-win-x64.exe')){throw 'Wrong final candidate receipt'}
+            if((Get-FileHash (Join-Path "$root/files" $entry.file)).Hash -ine $entry.sha256){throw 'Candidate hash mismatch'}
+          }
+          $setup=Join-Path "$root/files" 'BOGUNON-DESK-Setup-2.0.0-beta.20-x64.exe'
+          if((Get-FileHash $setup).Hash -cne '6D4261345F65171C3753D9871029F817EDCFE53BFBE0C4B239D35F17CCF989A6'){throw 'Pinned NSIS hash mismatch'}
+          $dir=Join-Path $root 'installed'
+          $proc=Start-Process $setup -ArgumentList @('/S',"/D=$dir") -WindowStyle Hidden -PassThru
+          if(!$proc.WaitForExit(120000) -or $proc.ExitCode -ne 0){throw 'Isolated install failed'}
+          $exe=Join-Path $dir 'BOGUNON DESK.exe'
+          if(!(Test-Path -LiteralPath $exe)){throw 'Installed executable unavailable'}
+          New-NetFirewallRule -DisplayName 'B20 QA application offline' -Direction Outbound -Program $exe -Action Block|Out-Null
+          "FINAL02_INSTALL_EXE=$exe" >> $env:GITHUB_ENV
+          "RC_PRIVATE=$root" >> $env:GITHUB_ENV
+          "RC_EVIDENCE=$root/evidence" >> $env:GITHUB_ENV
+      - name: Exercise added Windows scenarios
+        timeout-minutes: 12
+        run: node scripts/qa/b20-auto-qa-02/run.mjs
+      - name: Seal only synthetic QA outputs
+        if: "!cancelled() && env.RC_EVIDENCE != ''"
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $files=@(Get-ChildItem $env:RC_EVIDENCE -File)
+          if(!$files.Count){throw 'No output'}
+          foreach($f in $files){
+            if($f.Extension -eq '.json'){Copy-Item $f.FullName "$env:RC_PRIVATE/public"}
+            if($f.Name -eq 'NATIVE.json'){
+              $summary=Get-Content $f.FullName -Raw|ConvertFrom-Json|ConvertTo-Json -Depth 6 -Compress
+              Write-Output "::notice title=$($f.Name)::$summary"
+            }
+          }
+          Compress-Archive -Path $files.FullName -DestinationPath "$env:RC_PRIVATE/qa.zip"
+          node scripts/qa/google-oauth-product-final-01.mjs seal "$env:RC_PRIVATE/qa.zip" "$env:RC_PRIVATE/public/qa.zip.bogc"
+          if($LASTEXITCODE){throw 'QA seal failed'}
+          (Get-FileHash "$env:RC_PRIVATE/public/qa.zip.bogc").Hash+'  qa.zip.bogc'|Set-Content "$env:RC_PRIVATE/public/ENCRYPTED-SHA256SUMS.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: "!cancelled() && env.RC_PRIVATE != ''"
+        with:
+          name: b20-auto-qa-02-${{ github.run_id }}
+          path: ${{ env.RC_PRIVATE }}/public/
+          retention-days: 30
+      - name: Remove owned Windows QA working files
+        if: always() && env.RC_PRIVATE != ''
+        run: |
+          $expected=Join-Path $env:RUNNER_TEMP "verified-install-$env:GITHUB_RUN_ID"
+          if($env:RC_PRIVATE -cne $expected){throw 'Unexpected QA cleanup path'}
+          if(Test-Path -LiteralPath $expected){Remove-Item -LiteralPath $expected -Recurse -Force}

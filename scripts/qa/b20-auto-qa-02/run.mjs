@@ -1,0 +1,171 @@
+import { chromium, expect } from '@playwright/test';
+import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:net';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { randomUUID } from 'node:crypto';
+
+const root = resolve(process.env.RC_PRIVATE, 'fresh-qa');
+const out = process.env.RC_EVIDENCE;
+const exe = process.env.FINAL02_INSTALL_EXE;
+const runId = randomUUID();
+const profile = join(root, 'profile');
+const env = Object.fromEntries(['PATH','SystemRoot','WINDIR','COMSPEC','PATHEXT','USERPROFILE','HOMEDRIVE','HOMEPATH'].map(key => [key, process.env[key]]).filter(([, value]) => value));
+Object.assign(env, {
+  APPDATA: join(root,'appdata'), LOCALAPPDATA: join(root,'local'), TEMP: join(root,'temp'), TMP: join(root,'temp'),
+  RUNNER_TEMP: root, ELECTRON_P0_QA_PROFILE: '1', ELECTRON_P0_QA_ROOT: profile,
+  ELECTRON_P0_TEST_RUN: runId, NODE_ENV: 'production',
+});
+for (const path of [profile, env.APPDATA, env.LOCALAPPDATA, env.TEMP]) await mkdir(path, {recursive:true});
+const result = { source:process.env.RC_PRODUCT_SHA, packageArtifact:16717917152, checks:{}, rendererErrors:[], observed:{} };
+const save = () => writeFile(join(out,'NATIVE.json'),JSON.stringify(result,null,2));
+const shot = (page, name) => page.screenshot({path:join(out,name+'.png'), timeout:10000});
+const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
+async function poll(action, timeout=30000) {
+  const deadline = Date.now()+timeout;
+  while(Date.now()<deadline){
+    const value=await action();
+    if(value)return value;
+    await wait(200);
+  }
+  throw Error('Timed out waiting for application state');
+}
+async function check(name, layer, task) {
+  try { await task(); result.checks[name]={layer,status:'PASS'}; }
+  catch(error){ result.checks[name]={layer,status:'FAIL',reason:String(error.message).split('\n').slice(0,3).join(' ').slice(0,240)}; }
+  await save();
+  return result.checks[name].status==='PASS';
+}
+const button = (page, name) => page.getByRole('button',{name,exact:true});
+let child, browser;
+async function launch() {
+  const socket=createServer();
+  await new Promise(resolve=>socket.listen(0,'127.0.0.1',resolve));
+  const port=socket.address().port;
+  await new Promise(resolve=>socket.close(resolve));
+  child=spawn(exe,['--remote-debugging-address=127.0.0.1','--remote-debugging-port='+port,'--proxy-server=http://127.0.0.1:9'],{env,stdio:'ignore'});
+  const url='http://127.0.0.1:'+port;
+  await poll(async()=>{
+    if(child.exitCode!==null)throw Error('Application exited before CDP readiness: '+child.exitCode);
+    return fetch(url+'/json/version').then(response=>response.ok).catch(()=>false);
+  },90000);
+  browser=await chromium.connectOverCDP(url);
+  const attach=page=>page.on('pageerror',error=>result.rendererErrors.push(String(error.message).slice(0,180)));
+  browser.contexts()[0].on('page',attach);
+  browser.contexts()[0].pages().forEach(attach);
+}
+const pages=()=>browser.contexts().flatMap(context=>context.pages());
+const desktop=()=>poll(()=>pages().find(page=>page.url().includes('/renderer/index.html')));
+const palette=()=>poll(()=>pages().find(page=>page.url().includes('/palette/index.html')));
+const read=desk=>desk.evaluate(()=>window.electronP0.desktopSurface.read());
+async function quit(pal) {
+  await pal.evaluate(()=>window.electronSudari.action('quit')).catch(error=>{if(browser.isConnected())throw error;});
+  await poll(()=>child.exitCode!==null);
+  expect(child.exitCode).toBe(0);
+  await poll(()=>!browser.isConnected());
+}
+try {
+  await launch();
+  let desk=await desktop();
+  const ready=await check('fresh-onboarding','Windows GUI',async()=>{
+    const info=await desk.evaluate(()=>window.electronP0.info());
+    expect(info.version).toBe('2.0.0-beta.20');
+    expect(info.sourceSha).toBe(process.env.RC_PRODUCT_SHA);
+    expect(resolve(info.userData).toLowerCase()).toBe(join(profile,'test-runs',runId,'user-data').toLowerCase());
+    expect(info.onboardingComplete).toBe(false);
+    await expect(desk.getByRole('dialog',{name:'BOGUNON DESK 시작 안내'})).toBeVisible({timeout:20000});
+    await shot(desk,'01-onboarding');
+    for(let index=0;index<3;index++)await button(desk,'다음').click({timeout:8000});
+    await button(desk,'BOGUNON DESK 시작하기').click({timeout:8000});
+  });
+  if(!ready)throw Error('Onboarding must succeed before interacting with the Palette');
+  let pal=await palette();
+  await expect(pal.locator('main.desktop-palette')).toBeVisible({timeout:30000});
+  await check('starter-palette-dock','Windows GUI and packaged IPC',async()=>{
+    expect((await read(desk)).mode).toBe('palette');
+    await expect(pal.locator('main.modern-rose-grid')).toBeVisible();
+    for(const type of ['clock','monthly-calendar','today-summary','today-tasks'])
+      await expect(pal.locator('[data-widget-type="'+type+'"]')).toBeVisible();
+    await expect(pal.locator('.palette-dock-region [data-dock-item="home"]')).toBeVisible();
+    result.observed.initialWidgets=await pal.locator('[data-widget-type]').evaluateAll(nodes=>nodes.map(node=>node.dataset.widgetType));
+    await shot(pal,'02-starter-palette');
+  });
+  const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const fixture={date,eventId:randomUUID(),taskId:randomUUID()};
+  await check('local-event-task-crud','Windows packaged IPC',async()=>{
+    await desk.evaluate(async({date,eventId,taskId})=>{
+      const need=r=>{if(!r.ok)throw Error('Product IPC rejected: '+r.code);return r.data.document;};
+      const {events,tasks}=window.electronWork;
+      let e=need(await events.load());
+      const draft={id:eventId,title:'B20 QA 일정',startDate:date,endDate:date,allDay:true,startTime:null,endTime:null,description:'',location:'',category:'보고'};
+      e=need(await events.save({event:draft,expectedRevision:e.revision,expectedUpdatedAt:null}));
+      const event=e.events.find(row=>row.id===eventId);
+      e=need(await events.save({event:{...draft,title:'B20 QA 일정 수정'},expectedRevision:e.revision,expectedUpdatedAt:event.updatedAt}));
+      if(!e.events.some(row=>row.id===eventId&&row.title==='B20 QA 일정 수정'))throw Error('Event readback mismatch');
+      let t=need(await tasks.load());
+      const task={id:taskId,title:'B20 QA 할 일',scheduledDate:date,dueDate:null,completed:false,priority:'normal',category:'보고',dday:true};
+      t=need(await tasks.save({...t,tasks:[...t.tasks,task]},t.revision));
+      t=need(await tasks.save({...t,tasks:t.tasks.map(row=>row.id===taskId?{...row,title:'B20 QA 할 일 수정'}:row)},t.revision));
+      if(!t.tasks.some(row=>row.id===taskId&&row.title==='B20 QA 할 일 수정'))throw Error('Task readback mismatch');
+      const removed=need(await tasks.save({...t,tasks:t.tasks.filter(row=>row.id!==taskId)},t.revision));
+      if(removed.tasks.some(row=>row.id===taskId))throw Error('Task deletion did not persist');
+      const removedEvent=need(await events.remove({id:eventId,expectedRevision:e.revision,expectedUpdatedAt:e.events.find(row=>row.id===eventId).updatedAt,confirmed:true}));
+      if(removedEvent.events.some(row=>row.id===eventId))throw Error('Event deletion did not persist');
+      need(await events.save({event:{...draft,id:crypto.randomUUID()},expectedRevision:removedEvent.revision,expectedUpdatedAt:null}));
+    },fixture);
+  });
+  await check('calendar-width-display','Windows GUI with IPC fixture',async()=>{
+    const widths={};
+    for(const preset of ['compact','wide']){
+      await desk.evaluate(preset=>window.electronP0.desktopSurface.setWorkspaceWidth(preset),preset);
+      const widget=pal.locator('[data-widget-type="monthly-calendar"]');
+      await expect(widget.locator('[title*="B20 QA 일정"]').first()).toBeVisible({timeout:12000});
+      const bounds=await widget.boundingBox();
+      widths[preset]={width:bounds.width,height:bounds.height,viewport:await pal.evaluate(()=>innerWidth)};
+      await shot(pal,'03-calendar-'+preset);
+    }
+    result.observed.calendarWidths=widths;
+    expect(widths.wide.width).toBeGreaterThan(widths.compact.width);
+  });
+  await check('mobile-sync-offline-state','Windows packaged IPC',async()=>{
+    const state=await desk.evaluate(()=>window.electronWorkItems.status());
+    expect(state).toMatchObject({ok:true,data:{enabled:false}});
+  });
+  await check('sudari-offline-ui','Windows GUI',async()=>{
+    await pal.evaluate(()=>window.electronSudari.save({enabled:true,hidden:false,height:144,position:null,pausedUntil:0}));
+    await button(pal,'수다리 열기').click({timeout:10000});
+    const assistant=await poll(async()=>{
+      for(const page of pages())if(await page.getByRole('textbox',{name:'수다리에게 요청하기'}).isVisible().catch(()=>false))return page;
+    });
+    await expect(assistant.locator('#connection')).toHaveText('AI 미연결');
+    await expect(assistant.getByRole('textbox',{name:'수다리에게 요청하기'})).toHaveJSProperty('readOnly',true);
+    await shot(assistant,'04-sudari-offline');
+  });
+  await check('settings-restart','Windows GUI and packaged IPC',async()=>{
+    await desk.evaluate(()=>window.electronP0.desktopSurface.setWorkspaceWidth('wide'));
+    const before=await read(desk);
+    await quit(pal);
+    await launch();
+    desk=await desktop();
+    pal=await palette();
+    await expect(pal.locator('main.desktop-palette')).toBeVisible({timeout:30000});
+    const after=await read(desk);
+    expect(after.workspaceWidth).toBe('wide');
+    expect(after.dockProfileKey).toBe(before.dockProfileKey);
+    expect(Object.values(after.profiles).map(profile=>profile.layout)).toEqual(Object.values(before.profiles).map(profile=>profile.layout));
+    await shot(pal,'05-restored-palette');
+    await quit(pal);
+  });
+  await check('renderer-errors','Windows CDP pageerror and process lifecycle',async()=>{
+    expect(result.rendererErrors).toEqual([]);
+  });
+} catch(error) {
+  result.checks.run={layer:'Windows execution boundary',status:'FAIL',reason:String(error.message).split('\n')[0].slice(0,240)};
+} finally {
+  if(child&&child.exitCode===null)spawnSync('taskkill.exe',['/PID',String(child.pid),'/T','/F'],{stdio:'ignore',timeout:10000});
+  const expected=['fresh-onboarding','starter-palette-dock','local-event-task-crud','calendar-width-display','mobile-sync-offline-state','sudari-offline-ui','settings-restart','renderer-errors'];
+  for(const name of expected)result.checks[name]??={status:'NOT RUN',reason:'Dependent application flow did not complete'};
+  result.status=Object.values(result.checks).some(check=>check.status!=='PASS')?'PARTIAL':'PASS';
+  await save();
+}
+process.exit(result.status==='PASS'?0:1);
