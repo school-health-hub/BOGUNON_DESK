@@ -1,5 +1,6 @@
 $ErrorActionPreference='Stop'
 $root=$env:RC_PRIVATE
+$env:FINAL02_TEST_RUN=[guid]::NewGuid().ToString()
 $exe19=$env:FINAL02_INSTALL_EXE
 $sha19=$env:RC_PRODUCT_SHA
 $old=Join-Path $root 'old-candidate'

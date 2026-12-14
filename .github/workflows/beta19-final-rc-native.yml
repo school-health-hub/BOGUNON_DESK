@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [installed, portable, fresh, compat, failure]
+        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[compat-only]') && '["compat"]' || '["installed","portable","fresh","failure"]') }}
     runs-on: windows-2025
     timeout-minutes: 35
     defaults:
