@@ -117,7 +117,9 @@ jobs:
         env:
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
           RC_PREFERENCES_ONLY: ${{ matrix.kind == 'prefs' }}
-        run: ./scripts/qa/beta19-final-rc/compat.ps1
+        run: |
+          try { ./scripts/qa/beta19-final-rc/compat.ps1 }
+          catch { Write-Output "::error title=Compatibility stage::$($_.Exception.Message)"; throw }
       - name: Seal only synthetic QA outputs
         if: "!cancelled() && env.RC_EVIDENCE != ''"
         env:

@@ -28,12 +28,22 @@ async function run(index){
   result.phase='owned Palette recovery dialog';
   const choice=index===1?'다시 시도':'종료';
   const invoked=spawnSync('powershell.exe',['-NoProfile','-File',resolve('scripts/qa/beta19-final-rc/palette-dialog.ps1'),'-ProcessId',String(child.pid),'-Choice',choice],{env:{...env,RC_EVIDENCE:evidence},encoding:'utf8',timeout:22000});
-  if(invoked.status!==0)throw Error('Palette Native dialog automation failed');
+  if(invoked.status!==0)throw Error('Palette Native dialog automation failed: '+(invoked.error?.message??invoked.stderr.trim().split('\n').at(-1)));
   if(index===2){await waitFor(()=>child.exitCode!==null,35000);if(child.exitCode!==0)throw Error('Protected exit failed');result.passes.push('Palette failure dialog exited normally');return;}
   result.passes.push('Palette failure dialog retry selected');
  }
  const response=await waitFor(async()=>{try{return (await fetch('http://127.0.0.1:'+port+'/json/version')).ok;}catch{return false;}},90000);
  const browser=await chromium.connectOverCDP('http://127.0.0.1:'+port);
+ const session=await browser.newBrowserCDPSession();
+ const info=await session.send('SystemInfo.getProcessInfo');
+ const pid=info.processInfo.find(process=>process.type==='browser')?.id;
+ if(!pid)throw Error('Native browser PID unavailable');
+ const native=()=>{
+  const ps=spawnSync('powershell.exe',['-NoProfile','-File',resolve('scripts/qa/beta19-final-rc/window-state.ps1'),'-ProcessId',String(pid)],{encoding:'utf8',timeout:10000});
+  if(ps.status!==0)throw Error('Native window enumeration failed');
+  return JSON.parse(ps.stdout);
+ };
+ const hidden=()=>native().some(window=>window.Title==='BOGUNON DESK'&&!window.Visible);
  const pages=()=>browser.contexts().flatMap(c=>c.pages());
  const find=async predicate=>waitFor(()=>pages().find(predicate));
  const desk=await find(p=>p.url().includes('/renderer/index.html'));
@@ -59,8 +69,8 @@ async function run(index){
  const initial=await state();
  if(initial.mode!=='palette')throw Error('Legacy window migration failed');
  await palette.evaluate(()=>window.electronPalette.openWorkspace());
- const hidden=await waitFor(async()=>!(await desk.locator('body').evaluate(()=>document.visibilityState==='visible')));
- if(!hidden)throw Error('Dashboard exposed');
+ result.phase='native Dashboard suppression';
+ await waitFor(hidden);
  result.passes.push('Palette-only migration and Dashboard suppression');
  if(!['fresh','failure'].includes(kind)&&index===1){
   const cdp=await palette.context().newCDPSession(palette);
@@ -91,12 +101,12 @@ async function run(index){
   await expect(desk.getByText('업무 공간 너비',{exact:true})).toBeVisible();
   await desk.screenshot({path:join(evidence,'native-settings.png')});
   await palette.evaluate(()=>window.electronPalette.openWorkspace());
-  await expect.poll(()=>desk.evaluate(()=>document.visibilityState)).toBe('hidden');
+  await waitFor(hidden);
   await palette.evaluate(()=>window.electronPalette.openTool('official-document'));
   await expect(desk.getByRole('heading',{name:'공문작업실',exact:true})).toBeVisible();
   await desk.screenshot({path:join(evidence,'native-official.png')});
   await palette.evaluate(()=>window.electronPalette.openWorkspace());
-  await expect.poll(()=>desk.evaluate(()=>document.visibilityState)).toBe('hidden');
+  await waitFor(hidden);
   result.passes.push('settings and official document tool in internal host');
   result.phase='assistant offline';
   await palette.getByRole('button',{name:'수다리 열기',exact:true}).click();
