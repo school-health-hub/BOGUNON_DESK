@@ -144,7 +144,8 @@ try{
   report.beforeHandoff=await inspect();
   assert.equal((await updater.install()).phase,'installing');
   report.handoffStates=[];
-  for(let i=0;i<750;i++){
+  const deadline=Date.now()+240_000;
+  for(let i=0;Date.now()<deadline;i++){
     const state=await readFile(handoff,'utf8').catch(()=>'');
     if(state&&report.handoffStates.at(-1)!==state){
       report.handoffStates.push(state);
@@ -155,12 +156,19 @@ try{
       await writeFile(join(process.env.RC_EVIDENCE,'UPDATE-HARNESS.json'),JSON.stringify(report,null,2));
     }
     report.handoff=state;
-    if(state.startsWith('installed:')||/failed$|timeout$|rejected-hash/.test(state))break;
+    if(/failed$|timeout$|rejected-hash/.test(state))break;
+    if(state.startsWith('installed:')){
+      const diagnostic=await readFile(handoff+'.diagnostics.txt','utf8').catch(()=>'');
+      if(diagnostic.includes('restart=started'))break;
+    }
     await new Promise(resolve=>setTimeout(resolve,200));
   }
   report.afterObservation=await inspect();
   report.productDiagnostics=await readFile(handoff+'.diagnostics.txt','utf8').catch(()=>null);
   assert.equal(report.handoff,`installed:${version}`,JSON.stringify(report.handoffStates));
+  assert.match(report.productDiagnostics,/installerExitCode=0\b/);
+  assert.match(report.productDiagnostics,/restart=started\b/);
+  assert.equal(report.afterObservation.version,version);
   report.checks.verifiedInstallerHandoff='PASS';
   report.status='PASS';
 }catch(error){

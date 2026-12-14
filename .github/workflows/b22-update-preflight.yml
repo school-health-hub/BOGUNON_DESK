@@ -2,7 +2,7 @@ name: B22 frozen-package updater preflight
 on:
   push:
     branches: [release/beta22-public-rc]
-    paths: [.github/workflows/b22-update-preflight.yml, 'scripts/qa/b21-gate-update-harness*', scripts/qa/beta21-public-rc/compat.ps1, electron-p0/main/update-installer.ts, electron-p0/tests/update-installer.test.ts]
+    paths-ignore: ['docs/**']
 permissions:
   contents: read
   actions: read
@@ -96,9 +96,15 @@ jobs:
         run: |
           $env:UPDATE_QA_TEMP=Join-Path $env:RC_PRIVATE 'contracts'
           New-Item -ItemType Directory $env:UPDATE_QA_TEMP | Out-Null
-          node node_modules/vitest/vitest.mjs run electron-p0/tests/update-installer.test.ts electron-p0/tests/update-service.test.ts electron-p0/tests/update-work-guard.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:RC_EVIDENCE/UPDATE-CONTRACTS.json"
-          if($LASTEXITCODE){throw 'Update regression failed'}
-          node node_modules/typescript/bin/tsc --noEmit -p electron-p0/tsconfig.json
+          node node_modules/vitest/vitest.mjs run electron-p0/tests/update-installer.test.ts electron-p0/tests/update-service.test.ts electron-p0/tests/update-work-guard.test.tsx electron-p0/tests/sudari-update.test.tsx electron-p0/tests/update-window.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:RC_EVIDENCE/UPDATE-CONTRACTS.json"
+          $report=Get-Content "$env:RC_EVIDENCE/UPDATE-CONTRACTS.json" -Raw|ConvertFrom-Json
+          $failures=@($report.testResults|ForEach-Object {$_.assertionResults}|Where-Object {$_.status -eq 'failed'}|ForEach-Object {"$($_.fullName): $((($_.failureMessages -join ' ') -split '\r?\n')[0])"})
+          Write-Output "::notice title=Updater source tests::Passed=$($report.numPassedTests) Failed=$($report.numFailedTests) $($failures -join ' | ')"
+          if($report.numFailedTests -or !$report.success){throw 'Update regression failed'}
+          foreach($config in @('tsconfig.json','tsconfig.renderer.json','tsconfig.tests.json')){
+            node node_modules/typescript/bin/tsc --noEmit -p "electron-p0/$config"
+            if($LASTEXITCODE){throw "TypeScript failed: $config"}
+          }
       - name: Seal only synthetic QA outputs
         if: "!cancelled() && env.RC_EVIDENCE != ''"
         env:

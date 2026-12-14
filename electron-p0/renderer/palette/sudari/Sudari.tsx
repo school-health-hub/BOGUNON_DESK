@@ -11,10 +11,12 @@ import { useWorkspaceData } from '../../adapters/workspace';
 import { useLocalWorkspace } from '../../local-tasks/LocalWorkspaceProvider';
 import { koreaTime, planSudari, type SudariSnapshot, type SudariNotice, type SudariPose } from './rules';
 import { placeSudari, placeSudariPanel } from './placement';
+import {SudariUpdateCard,useSudariUpdate,type SudariUpdateBridge} from './UpdateCard';
 import './sudari.css';
 
 type Status = { version: string | null; suppressed: boolean };
 type Bridge = {
+  update?: SudariUpdateBridge;
   read(): Promise<SudariPreferences>;
   save(preferences: SudariPreferences): Promise<SudariPreferences>;
   claim(keys: readonly string[]): Promise<SudariClaim>;
@@ -96,7 +98,7 @@ function useNotice(api: Bridge, preferences: SudariPreferences, blocked: boolean
   const allowed = !blocked && notificationsEnabled;
   const ready = local.document && !local.recovered && !local.error && state.status === 'ready';
   const plan = ready && local.document && state.status === 'ready'
-    ? planSudari(now, local.document.tasks, state.data, previous.current?.day === day ? previous.current.snapshot : undefined, status.version ?? undefined)
+    ? planSudari(now, local.document.tasks, state.data, previous.current?.day === day ? previous.current.snapshot : undefined, api.update ? undefined : status.version ?? undefined)
     : null;
   const nextCompletion = plan?.notices.find(item => item.pose === 'success' || item.pose === 'all-done');
   const queue = (plan?.notices ?? []).filter(item => item.pose !== 'success' && item.pose !== 'all-done');
@@ -177,8 +179,10 @@ function ActiveSudari({ api, preferences, blocked, view, position, occupied, men
   onDrag(point: Point | null): void; onSettings(): void; close(): void;
 }) {
   const [details,setDetails]=useState<'all'|'history'|null>(null);
-  const notice = useNotice(api, preferences, blocked || menu || settings || drag !== null);
-  const pose = notice?.pose ?? 'idle', [center, top, foot] = art[pose];
+  const update = useSudariUpdate(api.update);
+  const showUpdate=update?.visible&&(!menu&&!settings&&!drag&&!details||Boolean(update.status.state.confirmationId));
+  const notice = useNotice(api, preferences, blocked || menu || settings || drag !== null || Boolean(showUpdate));
+  const pose = showUpdate?'update':notice?.pose ?? 'idle', [center, top, foot] = art[pose];
   const h = Math.min(preferences.height, Math.max(24, view.height - 30), Math.max(24, view.width - 30));
   const w = h * .94, scale = h / (foot - top);
   const point = position;
@@ -266,7 +270,10 @@ function ActiveSudari({ api, preferences, blocked, view, position, occupied, men
       <img src={sprites[`./assets/${pose}.png`]} alt="" draggable={false}
         style={{ width: 1254 * scale, left: w / 2 - center * scale, top: -top * scale }} />
     </button>
-    {(notice||failed) && bubblePosition && !menu && !settings && !drag && <div className={`sudari-bubble ${notice?.pose === 'urgent' ? 'sudari-bubble-urgent' : ''}`}
+    {showUpdate&&api.update&&update&&<SudariUpdateCard api={api.update} status={update.status} dismiss={update.dismiss}
+      style={panelPlacement?{left:panelPlacement.x,top:panelPlacement.y,width:panelPlacement.width,maxHeight:panelPlacement.height}:
+        {right:12,bottom:12,width:'min(300px, calc(100vw - 24px))',maxHeight:'calc(100vh - 24px)'}}/>}
+    {!showUpdate&&(notice||failed) && bubblePosition && !menu && !settings && !drag && <div className={`sudari-bubble ${notice?.pose === 'urgent' ? 'sudari-bubble-urgent' : ''}`}
       role={failed?'alert':'status'} style={{ left: bubblePosition.x, top: bubblePosition.y, width: menuWidth }}>
       <strong>수다리</strong><span>{failed?'수다리를 열거나 설정을 저장하지 못했어요. 설정을 확인하고 다시 시도해 주세요.':notice?.text}</span>
     </div>}

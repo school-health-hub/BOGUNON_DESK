@@ -85,6 +85,20 @@ contextBridge.exposeInMainWorld('electronSudari',Object.freeze({
   save:(preferences:SudariPreferences)=>call<SudariPreferences>('p0:sudari:save',preferences),
   claim:(keys:readonly string[])=>call<import('../sudari-protocol.js').SudariClaim>('p0:sudari:claim',keys),
   action:(action:'updates'|'quit'|'capture'|'assistant')=>call<void>(`p0:sudari:${action}`),
+  update:Object.freeze({
+    status:()=>call<import('../update-protocol.js').SudariUpdateStatus>('p0:sudari:update:status'),
+    check:()=>call<void>('p0:sudari:update:check'),
+    download:()=>call<void>('p0:sudari:update:download'),
+    cancel:()=>call<void>('p0:sudari:update:cancel'),
+    install:()=>call<void>('p0:sudari:update:install'),
+    answer:(id:string,accepted:boolean)=>call<void>('p0:sudari:update:answer',id,accepted),
+    onChange:(listener:()=>void)=>{
+      const run=()=>listener();
+      ipcRenderer.on('p0:sudari:update-changed',run);
+      ipcRenderer.on('p0:sudari:status-changed',run);
+      return()=>{ipcRenderer.removeListener('p0:sudari:update-changed',run);ipcRenderer.removeListener('p0:sudari:status-changed',run);};
+    },
+  }),
   status:()=>call<{version:string|null;suppressed:boolean}>('p0:sudari:status'),
   onStatusChanged:(listener:()=>void)=>{
     const run=()=>listener();

@@ -107,7 +107,7 @@ try { [IO.File]::WriteAllText($env:BOGUNON_UPDATE_RESULT,$state) } catch {}
 if (-not $parentExited -or ($installerStarted -and -not $installerExited)) {
   $restartState='skipped-process-state'
   WriteDiagnostics
-} elseif ($state.StartsWith('installed:') -or ([IO.File]::Exists($env:BOGUNON_UPDATE_APP) -and [Diagnostics.FileVersionInfo]::GetVersionInfo($env:BOGUNON_UPDATE_APP).FileVersion -eq $env:BOGUNON_UPDATE_CURRENT)) {
+} elseif ($state.StartsWith('installed:') -or (-not $installerStarted -and [IO.File]::Exists($env:BOGUNON_UPDATE_APP) -and [Diagnostics.FileVersionInfo]::GetVersionInfo($env:BOGUNON_UPDATE_APP).FileVersion -eq $env:BOGUNON_UPDATE_CURRENT)) {
   try {
     $restart=[Diagnostics.ProcessStartInfo]::new($env:BOGUNON_UPDATE_APP)
     $restart.UseShellExecute=$true
@@ -123,7 +123,7 @@ if (-not $parentExited -or ($installerStarted -and -not $installerExited)) {
   }
   WriteDiagnostics
 } else {
-  $restartState='skipped-version'
+  $restartState='skipped-unverified-installation'
   WriteDiagnostics
 }
 `;

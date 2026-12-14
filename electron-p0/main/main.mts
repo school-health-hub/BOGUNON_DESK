@@ -96,6 +96,7 @@ import { app, BrowserWindow, ipcMain, session, Menu, Tray, Notification, nativeI
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { updateOutcome } from './update-outcome.js';
 import { pathToFileURL } from 'node:url';
 import { createWindowsStartup } from './windows-startup.js';
 import { APP_ID, PRODUCT_NAME, PROFILE_NAME } from '../protocol.js';
@@ -227,6 +228,26 @@ else {
   let finishedNewsletters:FinishedNewsletterStore|undefined;
   let installingRequest=false;
   let approvedInstallOwner:BrowserWindow|null=null;
+  let requestedInstallOwner:BrowserWindow|null=null;
+  let confirmationOwner:BrowserWindow|null=null;
+  let presentation=0;
+  const installResultPath=join(userData,'update-downloads','last-install-result.txt');
+  const previousUpdateOutcome=updateOutcome(await readFile(installResultPath,'utf8').catch(()=>''),app.getVersion());
+  const routeUpdate=async(focus:boolean)=>{
+    if(quitting)return false;
+    const preferences=await sudari.preferences().catch(()=>null);
+    if(quitting)return false;
+    if(preferences?.enabled&&!preferences.hidden&&desktopSurface.sudariUpdateWindow()){
+      if(focus){
+        await desktopSurface.restorePaletteVisibility();
+        presentation++;
+        desktopSurface.notifySudariStatus();
+      }
+      return true;
+    }
+    openUpdate(focus);
+    return false;
+  };
   const protectWorkWindows=async()=>{
     if(finishedNewsletters?.pending)return false;
     cancelAiSafety();
@@ -262,11 +283,11 @@ else {
   let updates:UpdateService;
   let refreshUpdateMenu=()=>{};
   let menuPhase='idle';
-  const notice=new UpdateNotice(join(userData,'update-downloads','last-notified.json'),version=>{
-    if(process.platform==='win32')openUpdate(false);
+  const notice=new UpdateNotice(join(userData,'update-downloads','last-notified.json'),async version=>{
+    if(process.platform==='win32'&&await routeUpdate(false))return true;
     if(process.platform!=='win32'||!Notification.isSupported())return false;
     try{const notification=new Notification({id:`bogunon-update-${version}`,title:'BOGUNON DESK 업데이트',body:`새로운 버전 ${version}이 준비됐어요. 클릭하면 업데이트 카드를 열 수 있습니다.`,icon:nativeImage.createFromPath(join(app.getAppPath(),'app-icon.png'))});
-      notification.on('click',()=>openUpdate());
+      notification.on('click',()=>{void routeUpdate(true).catch(()=>{});});
       activeNotification=notification;
       return new Promise<boolean>(resolve=>{
         const finish=(shown:boolean)=>{clearTimeout(timeout);notification.removeListener('show',onShow);notification.removeListener('failed',onFailed);if(!shown)activeNotification=null;resolve(shown);};
@@ -277,21 +298,60 @@ else {
     }catch{return false;}
   });
   await notice.load();
-  updates=new UpdateService({currentVersion:app.getVersion(),feed:updateFeed,cacheDir:join(userData,'update-downloads'),enabled:app.isPackaged&&process.platform==='win32'&&!process.env.PORTABLE_EXECUTABLE_FILE,emit:state=>{if(!window.isDestroyed())window.webContents.send('p0:update:state',state);if(updateWindow&&!updateWindow.isDestroyed())updateWindow.webContents.send('p0:update:state',state);if(menuPhase!==state.phase){menuPhase=state.phase;refreshUpdateMenu();desktopSurface.notifySudariStatus();}void notice.observe(state).catch(()=>{});},verifySignature:verifyWindowsUpdateSignature,confirmClose:async()=>{
+  updates=new UpdateService({currentVersion:app.getVersion(),feed:updateFeed,cacheDir:join(userData,'update-downloads'),enabled:app.isPackaged&&process.platform==='win32'&&!process.env.PORTABLE_EXECUTABLE_FILE,emit:state=>{if(!window.isDestroyed())window.webContents.send('p0:update:state',state);if(updateWindow&&!updateWindow.isDestroyed())updateWindow.webContents.send('p0:update:state',{...state,outcome:previousUpdateOutcome});desktopSurface.sudariUpdateWindow()?.webContents.send('p0:sudari:update-changed');if(menuPhase!==state.phase){menuPhase=state.phase;refreshUpdateMenu();}void notice.observe(state).catch(()=>{});},verifySignature:verifyWindowsUpdateSignature,confirmClose:async()=>{
     if(quitting||quitConsent.id)return false;
-    openUpdate();
-    const owner=updateWindow;
+    if(!requestedInstallOwner)openUpdate();
+    const owner=requestedInstallOwner??updateWindow;
     if(!owner||owner.isDestroyed())return false;
-    const approved=await updateConsent.request(id=>{owner.webContents.send('p0:update:state',{...updates.status(),confirmationId:id});});
-    if(!approved||owner.isDestroyed()||quitting)return false;
-    owner.webContents.send('p0:update:state',updates.status());
+    confirmationOwner=owner;
+    const cancel=()=>updateConsent.cancel();
+    owner.once('closed',cancel);
+    owner.webContents.once('render-process-gone',cancel);
+    const sudariOwner=owner!==updateWindow;
+    const contents=owner.webContents;
+    const notify=(id?:string)=>sudariOwner
+      ?contents.send('p0:sudari:update-changed')
+      :contents.send('p0:update:state',{...updates.status(),confirmationId:id});
+    let approved=false;
+    try{approved=await updateConsent.request(notify);}
+    finally{
+      owner.removeListener('closed',cancel);
+      contents.removeListener('render-process-gone',cancel);
+      confirmationOwner=null;
+    }
+    if(owner.isDestroyed()||quitting)return false;
+    notify();
+    if(!approved)return false;
     if(!await protectWorkWindows()||owner.isDestroyed()||quitting){quitConsent.cancel();return false;}
     // Prevent new edits while the verified installer is rechecked and armed.
     // Every approved business window is reserved by the shared exit lease.
     approvedInstallOwner=owner;
     return true;
-  },launchInstaller:async(path,manifest)=>{if(!approvedInstallOwner||approvedInstallOwner.isDestroyed()||quitting||!quitConsent.canCommit())throw Error('Update consent window unavailable');approvedInstallOwner.setEnabled(false);if(!quitConsent.seal())throw Error('Work exit approval expired');await startVerifiedUpdateInstaller({installerPath:path,applicationPath:app.getPath('exe'),resultPath:join(userData,'update-downloads','last-install-result.txt'),parentPid:process.pid,currentVersion:app.getVersion(),nextVersion:manifest.version,size:manifest.size,sha256:manifest.sha256});quit();}});
-  for(const action of ['status','check','download','cancel','install'] as const)ipcMain.handle(`p0:update:${action}`,(event,...args:unknown[])=>{if(event.sender===window.webContents)assertSender(event,window.webContents,url);else if(updateWindow&&!updateWindow.isDestroyed())assertSender(event,updateWindow.webContents,updateUrl);else throw new Error('Update IPC caller denied');if(args.length)throw new Error('Invalid update request');if(action==='status'&&event.sender===updateWindow?.webContents)return {...updates.status(),confirmationId:updateConsent.id};if(action!=='install')return updates[action]();if(quitting||quitConsent.id||installingRequest)return updates.status();installingRequest=true;cancelAiSafety();return updates.install().finally(()=>{installingRequest=false;approvedInstallOwner=null;if(!quitting){quitConsent.cancel();if(updateWindow&&!updateWindow.isDestroyed())updateWindow.setEnabled(true);}});});
+  },launchInstaller:async(path,manifest)=>{if(!approvedInstallOwner||approvedInstallOwner.isDestroyed()||quitting||!quitConsent.canCommit())throw Error('Update consent window unavailable');approvedInstallOwner.setEnabled(false);if(!quitConsent.seal())throw Error('Work exit approval expired');await startVerifiedUpdateInstaller({installerPath:path,applicationPath:app.getPath('exe'),resultPath:installResultPath,parentPid:process.pid,currentVersion:app.getVersion(),nextVersion:manifest.version,size:manifest.size,sha256:manifest.sha256});quit();}});
+  const requestInstall=(owner:BrowserWindow|null)=>{
+    if(quitting||quitConsent.id||installingRequest)return updates.status();
+    installingRequest=true;
+    requestedInstallOwner=owner;
+    cancelAiSafety();
+    return updates.install().finally(()=>{
+      installingRequest=false;
+      requestedInstallOwner=null;
+      const owner=approvedInstallOwner;
+      approvedInstallOwner=null;
+      if(!quitting){quitConsent.cancel();if(owner&&!owner.isDestroyed())owner.setEnabled(true);}
+    });
+  };
+  for(const action of ['status','check','download','cancel','install'] as const){
+    ipcMain.handle(`p0:update:${action}`,(event,...args:unknown[])=>{
+      if(event.sender===window.webContents)assertSender(event,window.webContents,url);
+      else if(updateWindow&&!updateWindow.isDestroyed())assertSender(event,updateWindow.webContents,updateUrl);
+      else throw new Error('Update IPC caller denied');
+      if(args.length)throw new Error('Invalid update request');
+      if(action==='status'&&event.sender===updateWindow?.webContents)
+        return {...updates.status(),confirmationId:confirmationOwner===updateWindow?updateConsent.id:undefined,outcome:previousUpdateOutcome};
+      return action==='install'?requestInstall(null):updates[action]();
+    });
+  }
   ipcMain.handle('p0:update:release-details',(event,...args:unknown[])=>{
     if(quitting||!updateWindow||updateWindow.isDestroyed()||args.length)throw Error('Update details unavailable');
     assertSender(event,updateWindow.webContents,updateUrl);
@@ -302,7 +362,7 @@ else {
   ipcMain.handle('p0:update:confirm-install',(event,...args:unknown[])=>{
     if(!updateWindow||updateWindow.isDestroyed())throw Error('Update confirmation window unavailable');
     assertSender(event,updateWindow.webContents,updateUrl);
-    if(args.length!==2||!updateConsent.answer(args[0],args[1]))throw Error('Invalid or expired installation response');
+    if(confirmationOwner!==updateWindow||args.length!==2||!updateConsent.answer(args[0],args[1]))throw Error('Invalid or expired installation response');
   });
   ipcMain.on('p0:update:dismiss',event=>{if(updateWindow&&!updateWindow.isDestroyed()){assertSender(event,updateWindow.webContents,updateUrl);updateWindow.close();}});
   app.on('will-quit',()=>updates.cancel());
@@ -477,7 +537,7 @@ else {
    const parentOwner=owner as Electron.WebContents;
    return openLowWriter(window,aiService,join(app.getAppPath(),'preload','low-writer-preload.cjs'),{kind:'text'},{exit:quitConsent,onCreated:created,onReady:ready,available:()=>!quitting&&!installingRequest&&!quitConsent.id&&!updateConsent.id&&!window.isDestroyed(),assistant:{
     allowed:async()=>(await skillEngine.state()).skills.some(s=>s.id==='sudari.write'&&s.enabled&&s.supported),
-    notice:async()=>{const preferences=await sudari.preferences();if(!preferences.enabled||preferences.hidden||preferences.pausedUntil>Date.now()||!mayShowSudari())return {text:'',count:0};const [loaded,events]=await Promise.all([taskStore.load(),eventStore.load()]);if(loaded.recovered||events.recovered)return {text:'',count:0};const {assistantNotice}=createRequire(import.meta.url)('./sudari-projection.cjs') as {assistantNotice:(tasks:import('../local-tasks.js').LocalTaskDocument,events:import('../local-events.js').EventDocument,now:Date,version?:string)=>{text:string;count:number}};return assistantNotice(loaded.document,events.document,new Date(),sudariVersion()??undefined);},
+    notice:async()=>{const preferences=await sudari.preferences();if(!preferences.enabled||preferences.hidden||preferences.pausedUntil>Date.now()||!mayShowSudari())return {text:'',count:0};const [loaded,events]=await Promise.all([taskStore.load(),eventStore.load()]);if(loaded.recovered||events.recovered)return {text:'',count:0};const {assistantNotice}=createRequire(import.meta.url)('./sudari-projection.cjs') as {assistantNotice:(tasks:import('../local-tasks.js').LocalTaskDocument,events:import('../local-events.js').EventDocument,now:Date,version?:string)=>{text:string;count:number}};return assistantNotice(loaded.document,events.document,new Date());},
     navigate:target=>desktopSurface.openAssistantTarget({sender:parentOwner,senderFrame:parentOwner.mainFrame} as Parameters<typeof assertSender>[0],target)
    }});
   });
@@ -776,13 +836,9 @@ else {
     void protectWorkWindows().then(approved=>{if(approved&&quitConsent.canCommit())quit();});
   };
   const checkForUpdates=()=>{
-    openUpdate();
+    void routeUpdate(true).catch(()=>{});
     const phase=updates.status().phase;
     if(phase!=='available'&&phase!=='downloading'&&phase!=='ready'&&phase!=='installing')void updates.check();
-  };
-  const sudariVersion=()=>{
-    const status=updates.status();
-    return ['available','downloading','ready'].includes(status.phase)?status.nextVersion:null;
   };
   const mayShowSudari=()=>!quitting&&!BrowserWindow.getAllWindows().some(candidate=>candidate.isVisible()&&candidate.isFullScreen());
   for(const action of ['read','save','claim','updates','quit','capture','assistant'] as const){
@@ -803,8 +859,28 @@ else {
   ipcMain.handle('p0:sudari:status',(event,...args:unknown[])=>{
     desktopSurface.assertPaletteSender(event);
     if(args.length)throw Error('Invalid SUDARI status request');
-    return {version:sudariVersion()??null,suppressed:!mayShowSudari()};
+    const state=updates.status();
+    return {version:['available','downloading','ready'].includes(state.phase)?state.nextVersion??null:null,suppressed:!mayShowSudari()};
   });
+  for(const action of ['status','check','download','cancel','install','answer'] as const){
+    ipcMain.handle(`p0:sudari:update:${action}`,async(event,...args:unknown[])=>{
+      const owner=desktopSurface.assertSudariUpdateSender(event);
+      const preferences=await sudari.preferences();
+      if(quitting||owner.isDestroyed()||!preferences.enabled||preferences.hidden||args.length!==(action==='answer'?2:0))throw Error('Invalid SUDARI update request');
+      switch(action){
+        case 'status':return {
+          state:{...updates.status(),confirmationId:confirmationOwner===owner?updateConsent.id:undefined},
+          outcome:previousUpdateOutcome,presentation,
+          suppressed:!mayShowSudari()||preferences.pausedUntil>Date.now(),
+        };
+        case 'install':return requestInstall(owner);
+        case 'answer':
+          if(confirmationOwner!==owner||!updateConsent.answer(args[0],args[1]))throw Error('Invalid or expired installation response');
+          return;
+        default:return updates[action]();
+      }
+    });
+  }
   const notifySudari=()=>desktopSurface.notifySudariStatus();
   app.on('browser-window-created',(_event,created)=>{
     created.on('enter-full-screen',notifySudari);
@@ -817,7 +893,7 @@ else {
       {label:'바탕화면 다시 표시',click:show},
       {type:'separator'},
       {label:'업데이트 확인',click:checkForUpdates},
-      ...(updates.status().phase==='available'||updates.status().phase==='ready'?[{label:'새 버전 보기',click:()=>openUpdate()} satisfies Electron.MenuItemConstructorOptions]:[]),
+      ...(updates.status().phase==='available'||updates.status().phase==='ready'?[{label:'새 버전 보기',click:()=>{void routeUpdate(true).catch(()=>{});}} satisfies Electron.MenuItemConstructorOptions]:[]),
       {type:'separator'},{label:'완전 종료',click:requestQuit}
     ];
     tray?.setContextMenu(Menu.buildFromTemplate(items));
@@ -863,6 +939,7 @@ else {
     window.show();window.focus();
   }
   instanceActivation.ready(()=>activateExistingInstance({window,quitting:()=>quitting,onboardingComplete:()=>onboardingComplete,paletteMode:()=>desktopSurface.isPaletteMode(),restorePalette:()=>desktopSurface.restorePaletteVisibility()}));
+  if(previousUpdateOutcome)void routeUpdate(false).catch(()=>{});
   if(updates.status().phase==='idle')setTimeout(()=>{if(!quitting)void updates.check();},30000).unref();
   }).catch((error: unknown)=>{ console.error('Electron P0 startup failed:', error instanceof Error ? error.message : 'unknown'); app.exit(1); });
 }

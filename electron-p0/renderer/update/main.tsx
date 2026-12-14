@@ -91,6 +91,9 @@ export function UpdateWindow(){
         <div><h1>BOGUNON DESK 업데이트</h1><p role="status">{phase?descriptions[phase]:'업데이트 상태 확인 중…'}</p></div>
       </header>
       <section className="update-body">
+        {state?.outcome==='completed'&&<p role="status">{state.currentVersion} 업데이트를 마쳤습니다.</p>}
+        {state?.outcome==='recovery'&&<p role="alert">설치 또는 다시 열기에 문제가 있었습니다. 실행 중인 버전을 확인해 주세요.</p>}
+        {state?.outcome==='uncertain'&&<p role="alert">이전 설치 결과를 확인하지 못했습니다. 설치 프로그램이 실행 중이라면 마칠 때까지 기다려 주세요.</p>}
         <h2>{phase==='available'?'새 업데이트가 있어요':phase==='ready'?'다운로드 완료':phase==='current'?'최신 버전입니다':'앱 업데이트'}</h2>
         <p className="update-version">현재 {state?.currentVersion??'확인 중'}{hasCandidate&&<> <span aria-hidden="true">→</span> 새 버전 {state?.nextVersion}</>}</p>
         {phase==='downloading'&&<div className="update-progress">
