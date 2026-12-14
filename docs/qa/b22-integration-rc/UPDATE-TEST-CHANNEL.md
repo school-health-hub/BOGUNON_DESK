@@ -7,5 +7,5 @@
 패키징 전 검문은 고정 운영 피드 설정 해시와 스테이징 설정을 확인하고, Main에서 시험 신뢰 설정이 검출되면 빌드를 중단한다. 패키징 후에는 NSIS·Portable에서 추출한 ASAR의 스테이징 일치와 시험 파일 및 신뢰 설정 부재를 검사한다. 시험 개인키와 개조한 앱은 Artifact에 포함하지 않는다.
 
 - Linux HTTPS 계약 PASS. 미신뢰 CA 거부, 시험 CA 추가 후 인증, 실제 응답 바이트, 서명 오류, 변조 응답을 확인했다.
-- [Windows 선행 시험](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49352629584)
+- Windows 선행 시험 PASS. 실제 설치된 이전 앱에서 HTTPS·Ed25519와 사용자 동의를 거쳐 원본 beta.21 설치기를 설치하고 새 버전을 실행했다. [영수증 및 합성 화면](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49353432100/artifacts/16792910151)
 - [시험 코드](https://github.com/school-health-hub/BOGUNON_DESK/tree/release/beta22-public-rc/scripts/qa/b22)
