@@ -166,6 +166,7 @@ export async function runWidgetEditorChecks({open,capture,record}){
     await capture(page,'widget-geometry-failure').catch(()=>{});
     throw error;
   }finally{await context.close();}
+  {
   const fresh=await open(410,720,'empty','sparse');
   const page=fresh.page;
   try{
@@ -221,5 +222,6 @@ export async function runWidgetEditorChecks({open,capture,record}){
     record('Selected IPC y=7→3, visible handle after Arrange, vertical drag, observer cleanup and restore',{movedMenu,toolbar,card});
     expect(fresh.unexpected).toEqual([]);
   }finally{await fresh.context.close();}
+  }
 
 }
