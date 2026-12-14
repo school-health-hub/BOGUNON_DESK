@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[newsletter]') && '["newsletter"]' || contains(github.event.head_commit.message, '[multi]') && '["installed"]' || '["installed","portable"]') }}
+        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[newsletter]') && '["newsletter"]' || contains(github.event.head_commit.message, '[compat]') && '["compat"]' || contains(github.event.head_commit.message, '[multi]') && '["installed"]' || '["installed","portable"]') }}
     runs-on: windows-2025
     timeout-minutes: 35
     defaults:
@@ -73,12 +73,25 @@ jobs:
           "FINAL02_TEST_RUN=$([guid]::NewGuid())" >> $env:GITHUB_ENV
       - name: Inspect exact Windows executable
         timeout-minutes: 7
-        if: matrix.kind != 'newsletter'
+        if: matrix.kind == 'portable' || matrix.kind == 'installed'
         run: node scripts/qa/beta19-rc02/inspect.mjs ${{ matrix.kind }}
       - name: Inspect installed newsletter GUI
         if: matrix.kind == 'newsletter'
         timeout-minutes: 5
         run: node scripts/qa/beta19-rc02/newsletter.mjs
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: matrix.kind == 'compat'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49066891878
+          name: beta18-private-candidate-49066891878
+          path: old-envelope
+      - name: Read a copy of a genuine offline beta18 synthetic profile
+        if: matrix.kind == 'compat'
+        timeout-minutes: 6
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: ./scripts/qa/beta19-rc02/compat.ps1
       - name: Seal only synthetic QA outputs
         if: "!cancelled() && env.RC_EVIDENCE != ''"
         env:
