@@ -1,3 +1,5 @@
+import {createRequire} from 'node:module';
+import {SudariAssistantLauncher} from './sudari-assistant.js';
 import {WorkExitCoordinator,registerWorkExitHandlers} from './work-exit.js';
 import {SkillEngine} from './skills/engine.js';
 import {createSkillHandlers} from './skills/ipc.js';
@@ -471,6 +473,14 @@ else {
   cancelAiSafety=()=>{aiService.cancel();chatgptService.cancel();};
   skillOperationRouter=new SkillOperationRouter(skillEngine,{ai:aiService,openWriter:created=>openLowWriter(window,aiService,join(app.getAppPath(),'preload','low-writer-preload.cjs'),{kind:'text'},{exit:quitConsent,available:()=>!quitting&&!installingRequest&&!quitConsent.id&&!updateConsent.id&&!window.isDestroyed(),onCreated:created})});
   for(const [action,handler] of Object.entries(createSkillOperationHandlers(skillOperationRouter,authorizeCalendarSender)))ipcMain.handle(`p0:skill-operations:${action}`,handler);
+  const assistantLauncher=new SudariAssistantLauncher(skillEngine,(owner,created,ready)=>{
+   const parentOwner=owner as Electron.WebContents;
+   return openLowWriter(window,aiService,join(app.getAppPath(),'preload','low-writer-preload.cjs'),{kind:'text'},{exit:quitConsent,onCreated:created,onReady:ready,available:()=>!quitting&&!installingRequest&&!quitConsent.id&&!updateConsent.id&&!window.isDestroyed(),assistant:{
+    allowed:async()=>(await skillEngine.state()).skills.some(s=>s.id==='sudari.write'&&s.enabled&&s.supported),
+    notice:async()=>{const preferences=await sudari.preferences();if(!preferences.enabled||preferences.hidden||preferences.pausedUntil>Date.now()||!mayShowSudari())return {text:'',count:0};const [loaded,events]=await Promise.all([taskStore.load(),eventStore.load()]);if(loaded.recovered||events.recovered)return {text:'',count:0};const {assistantNotice}=createRequire(import.meta.url)('./sudari-projection.cjs') as {assistantNotice:(tasks:import('../local-tasks.js').LocalTaskDocument,events:import('../local-events.js').EventDocument,now:Date,version?:string)=>{text:string;count:number}};return assistantNotice(loaded.document,events.document,new Date(),sudariVersion()??undefined);},
+    navigate:target=>desktopSurface.openAssistantTarget({sender:parentOwner,senderFrame:parentOwner.mainFrame} as Parameters<typeof assertSender>[0],target)
+   }});
+  });
   const chatgptProcess=new ChatGptProcess(app.isPackaged?join(process.resourcesPath,'chatgpt-auth-cli','chatgpt-auth-cli.exe'):join(app.getAppPath(),'../../tools/chatgpt-auth-cli/target/debug/chatgpt-auth-cli.exe'),join(userData,'work-data','chatgpt'),target=>shell.openExternal(target));
   const chatgptService=new ChatGptService(chatgptProcess,async(request,model)=>(await showRoseConfirmation(window,{title:`ChatGPT 요금제 · ${model}에 이 내용을 전송할까요?`,message:`${request.tool} · ChatGPT plan/credits 한도가 적용됩니다. API Key로 자동 전환하지 않습니다. 개인정보를 넣지 마세요.\n\n${request.prompt}`,action:'확인 후 외부 전송'})));
   for(const [action,handler] of Object.entries(createChatGptHandlers(window.webContents,url,chatgptService)))ipcMain.handle(`p2:chatgpt:${action}`,handler);
@@ -774,11 +784,12 @@ else {
     return ['available','downloading','ready'].includes(status.phase)?status.nextVersion:null;
   };
   const mayShowSudari=()=>!quitting&&!BrowserWindow.getAllWindows().some(candidate=>candidate.isVisible()&&candidate.isFullScreen());
-  for(const action of ['read','save','claim','updates','quit','capture'] as const){
+  for(const action of ['read','save','claim','updates','quit','capture','assistant'] as const){
     ipcMain.handle(`p0:sudari:${action}`,(event,...args:unknown[])=>{
       desktopSurface.assertPaletteSender(event);
       if(quitting||args.length!==(action==='save'||action==='claim'?1:0))throw Error('Invalid SUDARI action');
       switch(action){
+        case 'assistant':return assistantLauncher.show(event.sender);
         case 'read':return sudari.preferences();
         case 'save':return sudari.save(args[0]);
         case 'claim':return sudari.claim(args[0],async()=>mayShowSudari()&&await systemAllowsSudariNotice()&&mayShowSudari());

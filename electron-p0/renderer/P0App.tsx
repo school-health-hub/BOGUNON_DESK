@@ -141,7 +141,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
   const workspaceCaller=useRef<HTMLElement|null>(null);
   const closeWorkspace=()=>{setWorkspaceOpen(false);requestAnimationFrame(()=>{if(document.querySelector('[role="dialog"][aria-modal="true"]'))return;const caller=workspaceCaller.current;if(caller?.isConnected&&!caller.closest('[hidden],[inert]'))caller.focus();else document.querySelector<HTMLElement>('.dock button[data-dock-item="toolbox"]')?.focus();});};
   const [onboardingOpen,setOnboardingOpen]=useState(initial.info.onboardingComplete===false);
-  const [settingsStartCategory,setSettingsStartCategory]=useState<'appearance'|'school'|'onlineHealthRoom'>('appearance');
+  const [settingsStartCategory,setSettingsStartCategory]=useState<'appearance'|'school'|'onlineHealthRoom'|'ai'>('appearance');
   const nativeCloseRef=useRef<(()=>void)|null>(null);
   const [paletteSettingsReturn,setPaletteSettingsReturn]=useState<boolean|null>(null);
   const [paletteTool,setPaletteTool]=useState<import('../palette-protocol').PaletteToolId|null>(null);

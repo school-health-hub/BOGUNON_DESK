@@ -135,6 +135,15 @@ export class DesktopSurfaceController{
     if(!this.timer)this.timer=setInterval(()=>this.routePointer(),50);
   }
   openOfficialCapture(event:Parameters<typeof assertSender>[0]):void{if(this.ports.workspace.isVisible()||this.toolHandoff||this.settingsHandoff||this.editCheckpoints.size)throw Error('현재 작업을 먼저 정리해 주세요.');this.openTool('official-capture',this.resolve(event));}
+  /** Main-owned navigation only; no AI data or new document capability crosses this boundary. */
+  openAssistantTarget(event:Parameters<typeof assertSender>[0],target:'settings'|'tasks'){
+    const entry=this.resolve(event);
+    if(target==='tasks'){this.openTool('local-tasks',entry);return;}
+    if(!this.ports.onboardingComplete())return;
+    if(this.settingsHandoff){this.presentSettings();this.ports.workspace.webContents.send('p0:open-settings',this.settingsHandoff.returnToPalette,'ai');return;}
+    this.settingsHandoff={returnToPalette:!this.ports.workspace.isVisible(),displayId:entry.displayId};
+    this.setSettingsActive(true);this.ports.workspace.webContents.send('p0:open-settings',this.settingsHandoff.returnToPalette,'ai');
+  }
   assertPaletteSender(event:Parameters<typeof assertSender>[0]):void{this.resolve(event);}
   dockDisplayId():number|undefined{return [...this.entries.values()].find(entry=>entry.dockVisible)?.displayId;}
   private resolve(event:Parameters<typeof assertSender>[0]):Entry{const entry=[...this.entries.values()].find(candidate=>candidate.window.webContents===event.sender&&!candidate.window.isDestroyed());if(!entry)throw new Error('Unknown Desktop Palette');assertSender(event,entry.window.webContents,this.paletteUrl);return entry;}
