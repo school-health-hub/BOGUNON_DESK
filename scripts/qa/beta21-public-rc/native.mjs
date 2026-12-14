@@ -385,6 +385,49 @@ async function gateMenu(desk,pal){
   });
   await quit(pal);
 }
+async function gateResize(desk,pal){
+  await width(desk,'compact');
+  await edit(pal);
+  await keys(add(pal));
+  await keys(library(pal).locator('article').filter({hasText:'빠른 메모'}).getByRole('button',{name:/^(추가|다시 표시)$/}));
+  await keys(closeLibrary(pal));
+  await pal.evaluate(async()=>{
+    const api=window.electronPalette;
+    const layout=(await api.readSurface()).layout;
+    for(const item of layout.widgets){
+      if(item.type==='quick-memo')Object.assign(item,{x:3,y:8,w:6,h:3,visible:true});
+      else if(item.type!=='school-systems')item.visible=false;
+    }
+    await api.writeLayout(layout);
+  });
+  const memo=widget(pal,'quick-memo'),handle=button(memo,'빠른 메모 이동');
+  const snap=()=>memo.evaluate(card=>{
+    const handle=card.querySelector('.widget-frame__drag').getBoundingClientRect();
+    const owner=document.elementFromPoint(handle.x+handle.width/2,handle.y+handle.height/2);
+    return {card:card.getBoundingClientRect().toJSON(), menu:document.querySelector('.palette-widget-menu').getBoundingClientRect().toJSON(),
+      menuIntercepts:!!owner?.closest('.palette-widget-menu'),handleOwner:owner?.closest('.palette-widget-menu,.palette-edit-controls,button')?.className};
+  });
+  await expect(widget(pal,'clock')).toHaveCount(0);
+  await clickPalette(pal,handle);
+  await expect(pal.locator('.palette-widget-menu')).toBeVisible();
+  await check('selected-resize-at-grid-boundary',nativeLayer,async()=>{
+    const beforeGrid=part(await paletteLayout(pal),'quick-memo');
+    const before=await snap();
+    await shot(pal,'before-boundary-resize');
+    await clickPalette(pal,button(pal,'높이 +'));
+    await expect.poll(async()=>part(await paletteLayout(pal),'quick-memo').h).toBe(4);
+    await wait(700);
+    const afterGrid=part(await paletteLayout(pal),'quick-memo');
+    const after=await snap();
+    result.observed.selectedResize={beforeGrid,before,afterGrid,after};
+    console.log('GATE_RESIZE '+JSON.stringify(result.observed.selectedResize));
+    await shot(pal,'after-boundary-resize');
+    expect(afterGrid.y).toBeLessThan(beforeGrid.y);
+    expect(after.menuIntercepts,JSON.stringify(after)).toBe(false);
+  });
+  await finish(pal);
+  await quit(pal);
+}
 async function deepEdge(desk,pal){
   await width(desk,'compact');
   await trace(pal);
@@ -600,7 +643,7 @@ async function workspace(desk,pal){
 try{
   const {desk,pal}=await boot();
   result.checks['profile-and-onboarding']={status:'PASS',layer:'Installed Renderer and packaged IPC'};
-  const operation={'widget-layer':layers,'widget-geometry':widgetGeometry,calendar,workspace,'offline-ui':offline,task,'edge-menu':edgeMenu,'deep-edge':deepEdge,'gate-menu':gateMenu}[scenario];
+  const operation={'widget-layer':layers,'widget-geometry':widgetGeometry,calendar,workspace,'offline-ui':offline,task,'edge-menu':edgeMenu,'deep-edge':deepEdge,'gate-menu':gateMenu,'gate-resize':gateResize}[scenario];
   const passed=await check(scenario,'Windows installed GUI and packaged state',()=>operation(desk,pal));
   if(!passed&&!pal.isClosed())await shot(pal,'failure-palette').catch(()=>{});
 } catch(error){

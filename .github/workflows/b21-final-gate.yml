@@ -85,7 +85,7 @@ jobs:
         if: "!contains(github.event.head_commit.message, '[gate-update]')"
         timeout-minutes: 8
         env:
-          QA_SCENARIO: gate-menu
+          QA_SCENARIO: ${{ contains(github.event.head_commit.message, '[gate-resize]') && 'gate-resize' || 'gate-menu' }}
         run: |
           $dir=Join-Path $env:RC_PRIVATE 'installed'
           $setup=Join-Path $env:RC_PRIVATE 'files/BOGUNON-DESK-Setup-2.0.0-beta.21-x64.exe'
