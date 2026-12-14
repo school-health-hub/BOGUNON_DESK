@@ -65,7 +65,8 @@
 
 - 원본 운영 문서/실행기: `03209da72e54764501bfcf6e83add732237a284a:docs/qa/AUTO-QA-01.md`, `scripts/qa/auto-qa/run.mjs`
 - 이 브랜치 집중 workflow: `.github/workflows/workspace-ux-01.yml`
-- Artifact 보존: Linux/Windows 각각 30일. 실제 run URL과 만료일은 push 후 Actions 결과에 추가한다.
+- Actions PASS: `https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49207014686`
+- Artifact: `workspace-ux-01-linux` / `workspace-ux-01-windows`, 만료 `2027-01-13 12:41 KST` (GitHub API `2027-01-13T03:41:40Z`).
 
 ## 남은 출시 검수
 
