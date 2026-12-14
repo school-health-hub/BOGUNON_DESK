@@ -19,6 +19,7 @@ Object.assign(env, {
 for (const path of [profile, env.APPDATA, env.LOCALAPPDATA, env.TEMP]) await mkdir(path, {recursive:true});
 const focus=process.env.QA_FOCUS==='true';
 const pointer=process.env.QA_POINTER==='true';
+const sudariOnly=process.env.QA_SUDARI_ONLY==='true';
 const result = { focus, source:process.env.RC_PRODUCT_SHA, packageArtifact:16717917152, checks:{}, rendererErrors:[], observed:{} };
 const save = () => writeFile(join(out,'NATIVE.json'),JSON.stringify(result,null,2));
 const shot = (page, name) => page.screenshot({path:join(out,name+'.png'), timeout:10000});
@@ -97,6 +98,7 @@ try {
   if(!ready)throw Error('Onboarding must succeed before interacting with the Palette');
   let pal=await palette();
   await expect(pal.locator('main.desktop-palette')).toBeVisible({timeout:30000});
+  if(sudariOnly)await shot(pal,'08-sudari-before');
   if(!focus) await check('starter-palette-dock','Windows GUI and packaged IPC',async()=>{
     expect((await read(desk)).mode).toBe('palette');
     await expect(pal.locator('main.modern-rose-grid')).toBeVisible();
@@ -147,7 +149,7 @@ try {
     const state=await desk.evaluate(()=>window.electronWorkItems.status());
     expect(state).toMatchObject({ok:true,data:{enabled:false}});
   });
-  if(focus) await check('widget-edit-library','Windows GUI',async()=>{
+  if(focus&&!sudariOnly) await check('widget-edit-library','Windows GUI',async()=>{
     const before=await read(desk);
     await clickPalette(pal,button(pal,'위젯 편집'));
     await clickPalette(pal,button(pal,'위젯 추가'));
@@ -219,7 +221,7 @@ try {
   result.checks.run={layer:'Windows execution boundary',status:'FAIL',reason:String(error.message).split('\n')[0].slice(0,240)};
 } finally {
   if(child&&child.exitCode===null)spawnSync('taskkill.exe',['/PID',String(child.pid),'/T','/F'],{stdio:'ignore',timeout:10000});
-  const expected=pointer?['fresh-onboarding','widget-edit-library','sudari-offline-ui','renderer-errors']:focus?['fresh-onboarding','widget-edit-library','task-gui-and-mobile-off','sudari-offline-ui','renderer-errors']:['fresh-onboarding','starter-palette-dock','local-event-task-crud','calendar-width-display','mobile-sync-offline-state','sudari-offline-ui','settings-restart','renderer-errors'];
+  const expected=sudariOnly?['fresh-onboarding','sudari-offline-ui','renderer-errors']:pointer?['fresh-onboarding','widget-edit-library','sudari-offline-ui','renderer-errors']:focus?['fresh-onboarding','widget-edit-library','task-gui-and-mobile-off','sudari-offline-ui','renderer-errors']:['fresh-onboarding','starter-palette-dock','local-event-task-crud','calendar-width-display','mobile-sync-offline-state','sudari-offline-ui','settings-restart','renderer-errors'];
   for(const name of expected)result.checks[name]??={status:'NOT RUN',reason:'Dependent application flow did not complete'};
   result.status=Object.values(result.checks).some(check=>check.status!=='PASS')?'PARTIAL':'PASS';
   await save();

@@ -68,6 +68,7 @@ jobs:
       - name: Exercise added Windows scenarios
         timeout-minutes: 12
         env:
+          QA_SUDARI_ONLY: ${{ contains(github.event.head_commit.message, '[qa-sudari-only]') }}
           QA_POINTER: ${{ contains(github.event.head_commit.message, '[qa-pointer]') }}
           QA_FOCUS: ${{ contains(github.event.head_commit.message, '[qa-focus]') }}
         run: node scripts/qa/b20-auto-qa-02/run.mjs
