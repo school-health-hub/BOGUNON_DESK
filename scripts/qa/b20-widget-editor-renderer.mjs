@@ -107,11 +107,16 @@ export async function runWidgetEditorChecks({open,capture,record}){
     });
     const handle=await drag.boundingBox();
     const start={x:handle.x+handle.width/2,y:handle.y+handle.height/2};
-    await expect.poll(()=>drag.evaluate(el=>{
+    const dragHit=()=>drag.evaluate(el=>{
       const box=el.getBoundingClientRect(),x=box.x+box.width/2,y=box.y+box.height/2;
-      return el.contains(document.elementFromPoint(x,y))&&window.__mrcQA.hitRegions.some(region=>
-        x>=region.x&&x<region.x+region.width&&y>=region.y&&y<region.y+region.height);
-    })).toBe(true);
+      const target=document.elementFromPoint(x,y);
+      return {x,y,ownsHit:el.contains(target),target:target?.closest('button,aside,[data-widget-type]')?.outerHTML.slice(0,250),
+        menu:document.querySelector('.palette-widget-menu')?.getBoundingClientRect().toJSON(),
+        card:el.closest('[data-widget-type]')?.getBoundingClientRect().toJSON(),insideRegion:window.__mrcQA.hitRegions.some(region=>
+          x>=region.x&&x<region.x+region.width&&y>=region.y&&y<region.y+region.height)};
+    });
+    const actualHit=await dragHit();
+    expect(actualHit).toMatchObject({ownsHit:true,insideRegion:true});
     await page.mouse.move(start.x,start.y);
     await page.mouse.down();
     await page.mouse.move(start.x+160,start.y,{steps:12});
