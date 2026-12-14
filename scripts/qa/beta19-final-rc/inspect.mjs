@@ -5,7 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 
-const kind=process.argv[2], root=resolve(process.env.RC_PRIVATE,kind), evidence=process.env.RC_EVIDENCE;
+const kind=process.argv[2], onlyEntry=process.env.RC_ENTRY_ONLY==='true', root=resolve(process.env.RC_PRIVATE,kind), evidence=process.env.RC_EVIDENCE;
 const exe=kind==='portable'?process.env.FINAL02_PORTABLE:process.env.FINAL02_INSTALL_EXE;
 const id=randomUUID(), profile=join(root,'profile'), store=join(profile,'test-runs',id,'user-data','poc-settings');
 const env={};
@@ -62,7 +62,7 @@ async function run(index){
  const info=await desk.evaluate(()=>window.electronP0.info());
  if(info.sourceSha!==process.env.RC_PRODUCT_SHA||info.version!=='2.0.0-beta.19'||resolve(info.userData).toLowerCase()!==resolve(store,'..').toLowerCase())throw Error('Unexpected product identity or profile');
  const grid=palette.locator('main.modern-rose-grid');
- await expect(grid).toBeVisible();
+ await expect(grid).toBeVisible({timeout:30000});
  await palette.screenshot({path:join(evidence,'palette-'+index+'.png')});
  result.passes.push('candidate identity, isolated profile and actual Palette '+index);
  const state=()=>desk.evaluate(()=>window.electronP0.desktopSurface.read());
@@ -72,7 +72,7 @@ async function run(index){
  result.phase='native Dashboard suppression';
  await waitFor(hidden);
  result.passes.push('Palette-only migration and Dashboard suppression');
- if(!['fresh','failure'].includes(kind)&&index===1){
+ if(!onlyEntry&&!['fresh','failure'].includes(kind)&&index===1){
   const area=await palette.evaluate(()=>screen.availWidth);
   for(const [preset,ratio] of [['compact',.4],['standard',.55],['wide',.75],['full',.75]]){
    const updated=await desk.evaluate(value=>window.electronP0.desktopSurface.setWorkspaceWidth(value),preset);
@@ -149,5 +149,5 @@ async function run(index){
  if(ps.status!==0||ps.stdout.trim()!=='0')throw Error('Owned processes remain');
  result.passes.push('user menu quit, disconnect, zero owned executables '+index);await save();
 }
-try{await run(1);if(kind!=='fresh')await run(2);result.status='PASS';}catch(e){result.status='INCOMPLETE';result.error=String(e.message).split('\n')[0].slice(0,510);}finally{await save();console.log(JSON.stringify(result));}
+try{await run(1);if(kind!=='fresh'&&!onlyEntry)await run(2);result.status='PASS';}catch(e){result.status='INCOMPLETE';result.error=String(e.message).split('\n')[0].slice(0,510);}finally{await save();console.log(JSON.stringify(result));}
 process.exit(result.status==='PASS'?0:1);

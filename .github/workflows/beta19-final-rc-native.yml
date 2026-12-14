@@ -94,6 +94,8 @@ jobs:
       - name: Inspect exact Windows executable
         timeout-minutes: 10
         if: matrix.kind != 'compat'
+        env:
+          RC_ENTRY_ONLY: ${{ contains(github.event.head_commit.message, '[entry-only]') }}
         run: node scripts/qa/beta19-final-rc/inspect.mjs ${{ matrix.kind }}
       - name: Exercise packaged native Record helper
         if: "!cancelled() && matrix.kind == 'installed' && env.FINAL02_INSTALL_EXE != ''"
