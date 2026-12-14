@@ -61,10 +61,10 @@ async function run(index){
   const second=await waitFor(async()=>{for(const p of pages())if(p!==writer&&await p.locator('#brief').isVisible().catch(()=>false))return p;});
   await second.locator('#brief').fill('합성 두 번째 초안');
   result.phase='approve first writer then veto second';
-  await quit();
+  await palette.evaluate(()=>window.electronSudari.action('quit'));
   const decision=async(label)=>{
    const dialog=await waitFor(async()=>{for(const p of pages())if(await p.locator('#approve').isVisible().catch(()=>false))return p;});
-   await dialog.getByRole('button',{name:label,exact:true}).click({noWaitAfter:true}).catch(e=>{if(!dialog.isClosed())throw e;});
+   await dialog.locator(label==='닫기'?'#approve':'#cancel').click({noWaitAfter:true}).catch(e=>{if(!dialog.isClosed())throw e;});
    await waitFor(()=>dialog.isClosed());
   };
   await decision('닫기');await decision('취소');
