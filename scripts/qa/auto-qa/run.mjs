@@ -29,18 +29,19 @@ const base=option('base')??baseline;
 const git=(...argv)=>execFileSync('git',argv,{encoding:'utf8'}).trim();
 const changed=git('diff','--name-only',base,'HEAD','--').split('\n').filter(Boolean);
 const product=changed.filter(f=>!/^((docs|scripts\/qa|\.github\/workflows)\/|AGENTS\.md$|BETA19-)/.test(f));
-const common=product.some(f=>/main\.mts|P0App|package(-lock)?\.json|protocol\.ts|PaletteApp|bridge\.d\.ts|preload\.cts/.test(f)||!areas.some(a=>a.pattern.test(f)));
+const runtime=product.filter(f=>!f.includes('/tests/')&&!/\.test\.[cm]?[jt]sx?$/.test(f));
+const common=runtime.some(f=>/main\.mts|P0App|package(-lock)?\.json|protocol\.ts|PaletteApp|bridge\.d\.ts|preload\.cts/.test(f)||!areas.some(a=>a.pattern.test(f)));
 const requested=option('areas')?.split(',');
 if(requested?.some(id=>!areas.some(a=>a.id===id)))throw Error('Unknown area');
 const selected=areas.filter(a=>requested?requested.includes(a.id):common||product.some(f=>a.pattern.test(f)));
 for(const a of areas)for(const f of a.files)if(!existsSync(f))throw Error('Missing suite '+f);
-const report={source:git('rev-parse','HEAD'),base:git('rev-parse',base),product,common,inventory:areas.map(({id,name,files})=>({id,name,files})),selected:selected.map(a=>a.id),checks:[]};
+const report={source:git('rev-parse','HEAD'),base:git('rev-parse',base),changed,product:runtime,common,inventory:areas.map(({id,name,files})=>({id,name,files})),selected:selected.map(a=>a.id),checks:[]};
 function run(name,file,argv) {
  const r=spawnSync(process.execPath,[file,...argv],{stdio:'inherit'});
  report.checks.push({name,status:r.status===0?'PASS':'FAIL',exit:r.status});
 }
 if(args.includes('--run')){
- if(product.length || args.includes('--types'))for(const config of ['electron-p0/tsconfig.json','electron-p0/tsconfig.renderer.json'])
+ if(runtime.length || args.includes('--types'))for(const config of ['electron-p0/tsconfig.json','electron-p0/tsconfig.renderer.json'])
   run(config,'node_modules/typescript/bin/tsc',['--noEmit','-p',config]);
  for(const area of selected)run(area.id,'node_modules/vitest/vitest.mjs',['run',...area.files,'--no-file-parallelism','--maxWorkers=1']);
 }

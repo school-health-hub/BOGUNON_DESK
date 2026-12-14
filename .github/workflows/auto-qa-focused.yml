@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   functional:
-    if: contains(github.event.head_commit.message, '[functional-gaps]')
+    if: contains(github.event.head_commit.message, '[functional-gaps]') || contains(github.event.head_commit.message, '[functional-retry]')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -20,7 +20,9 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - name: Exercise existing synthetic business scenarios
-        run: node scripts/qa/auto-qa/run.mjs --areas=desktop,today,memo,launcher,official,newsletter,purchase,finder,inventory,finance,record,settings,exit --run --out=artifacts/business.json
+        env:
+          AREAS: ${{ contains(github.event.head_commit.message, '[functional-retry]') && 'official,exit' || 'desktop,today,memo,launcher,official,newsletter,purchase,finder,inventory,finance,record,settings,exit' }}
+        run: node scripts/qa/auto-qa/run.mjs --areas="$AREAS" --run --out=artifacts/business.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
