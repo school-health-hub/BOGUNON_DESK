@@ -16,6 +16,20 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Verify prior focused and DESK17 evidence applies
+        id: scope
+        env:
+          REQUEST_HOST_ONLY: ${{ contains(github.event.head_commit.message, '[host-only]') }}
+        run: |
+          mode=full
+          baseline=a942ee7831364ba3065be7e8c4f95179c0cc77f6
+          if test "$REQUEST_HOST_ONLY" = true && git merge-base --is-ancestor "$baseline" HEAD; then
+            if git diff --quiet "$baseline" HEAD -- . ':!.github/workflows/beta19-integration-qa.yml' ':!scripts/qa/beta19/**' ':!scripts/qa/sudari-ux-01bc/**' ':!docs/**' ':!BETA19-*'; then
+              mode=host-only
+            fi
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.22.3'
@@ -31,7 +45,7 @@ jobs:
         id: build
         run: npm run electron:p0:build
       - name: Exercise affected contracts
-        if: success() || steps.build.outcome == 'failure'
+        if: "!cancelled() && steps.scope.outputs.mode == 'full' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure')"
         run: |
           suites=(
             electron-p0/tests/{ai-safety-integration,ai-safety-preload-contract,ai-risk-recovery,ai-preload,ai-service,ai-network,ai-vault}.test.ts
@@ -63,7 +77,7 @@ jobs:
           export SUDARI_QA_ELECTRON="$PWD/node_modules/electron/dist/electron"
           mkdir -p docs/qa/sudari-ux-01bc
           touch "$RUNNER_TEMP/b19-start"
-          npx --no-install esbuild scripts/qa/sudari-ux-01bc/main.ts --bundle --platform=node --format=esm --external:electron --outfile=artifacts/sudari-ux-01bc/main.mjs
+          node --input-type=module -e "import {build} from 'vite'; await build({configFile:false,publicDir:false,build:{ssr:true,target:'node24',outDir:'artifacts/sudari-ux-01bc',emptyOutDir:false,lib:{entry:'scripts/qa/sudari-ux-01bc/main.ts',formats:['es'],fileName:()=> 'main.mjs'},rollupOptions:{external:['electron',/^node:/],output:{codeSplitting:false}}}})"
           npx --no-install vite build --config scripts/qa/sudari-ux-01bc/vite.config.ts
           xvfb-run --server-num=0 --server-args="-screen 0 1920x1080x24" npx --no-install playwright test --config scripts/qa/sudari-ux-01bc/playwright.config.mjs
       - name: Identify newly generated synthetic screenshots
@@ -78,17 +92,14 @@ jobs:
           runner_user=$(id -un)
           sudo unshare --net bash -euc '
             ip link set lo up
-            exec sudo -u "$1" env PATH="$2" HOME="$3" CI=true xvfb-run -a node node_modules/@playwright/test/cli.js test --config electron-p0/playwright.config.ts dashboard.e2e.ts --grep INT-EL-05C
+            exec sudo -u "$1" env PATH="$2" HOME="$3" CI=true xvfb-run -a -s "-screen 0 1920x1080x24" node scripts/qa/beta19/desktop.mjs
           ' -- "$runner_user" "$PATH" "$HOME"
       - name: Copy desktop evidence if captured
         if: "!cancelled() && steps.build.outcome == 'success'"
         run: |
-          if test -d artifacts/electron-p0-e2e; then
-            find artifacts/electron-p0-e2e -maxdepth 1 -name 'int-el05c-*.png' -exec cp -t artifacts/beta19 -- {} +
-          fi
           (cd artifacts/beta19 && find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
-        if: "!cancelled() && steps.runtime.outcome == 'success'"
+        if: "!cancelled() && steps.runtime.outcome == 'success' && steps.scope.outputs.mode == 'full'"
         id: cli
         with:
           version: 2.109.1

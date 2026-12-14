@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { resolve } from 'node:path';
+import { writeFile } from 'node:fs/promises';
+import { _electron as electron, expect } from '@playwright/test';
+
+const profileId = randomUUID();
+const app = await electron.launch({
+  chromiumSandbox: true,
+  args: [resolve('build/electron-p0-app')],
+  env: { ...process.env, ELECTRON_P0_TEST_RUN: profileId, ELECTRON_P0_DEV_URL: '' },
+});
+try {
+  const page = await app.firstWindow();
+  const dock = page.getByRole('navigation', { name: '주요 기능' });
+  await expect(dock).toBeVisible();
+  assert.ok((await page.evaluate(() => window.electronP0.info())).userData.includes(profileId));
+  const clock = page.locator('[data-widget-type="clock"]').first();
+  await expect(clock).toBeVisible();
+  const bounds = await dock.boundingBox();
+  const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+  assert.ok(bounds && bounds.width > 0 && bounds.height > 0);
+  assert.ok(bounds.x >= -1 && bounds.y >= -1 &&
+    bounds.x + bounds.width <= viewport.width + 1 && bounds.y + bounds.height <= viewport.height + 1);
+  await page.screenshot({path: 'artifacts/beta19/desktop-dock.png'});
+  await writeFile('artifacts/beta19/desktop-geometry.json', JSON.stringify({viewport, dock: bounds}));
+  await dock.getByRole('button', {name:'업무 도구', exact:true}).click();
+  await expect(page.getByRole('dialog', {name:'업무 도구', exact:true})).toBeVisible();
+  await page.screenshot({path: 'artifacts/beta19/desktop-tools.png'});
+} finally {
+  await app.close();
+}
