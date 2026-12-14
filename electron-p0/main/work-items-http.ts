@@ -7,7 +7,14 @@ export function parseWorkSyncConfig(value:unknown):WorkSyncConfig|null{
  const v=value as Record<string,unknown>;
  // Activation is deliberately explicit and accepts no path, credentials, query or HTTP endpoint.
  if(v.enabled!==true||typeof v.origin!=='string'||Object.keys(v).sort().join(',')!=='enabled,origin')return null;
- try{const u=new URL(v.origin);if(u.protocol!=='https:'||u.origin!==v.origin||u.username||u.password||!u.hostname.endsWith('.vercel.app'))return null;return {enabled:true,origin:u.origin};}catch{return null;}
+ try {
+  const url = new URL(v.origin);
+  if (url.protocol !== 'https:' || url.origin !== v.origin || url.username || url.password) return null;
+  if (url.origin !== 'https://app.bogunon.com' && !url.hostname.endsWith('.vercel.app')) return null;
+  return {enabled:true,origin:url.origin};
+ } catch {
+  return null;
+ }
 }
 export function allowedWorkItemsRequest(url:string,method:string,origin:string){try{const u=new URL(url);return u.origin===origin&&u.pathname==='/api/desktop/work-items'&&!u.search&&!u.hash&&!u.username&&!u.password&&(method==='GET'||method==='POST');}catch{return false;}}
 export class WorkItemsHttp{

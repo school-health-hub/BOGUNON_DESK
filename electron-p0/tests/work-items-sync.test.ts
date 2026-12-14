@@ -7,7 +7,7 @@ import {createBogunonCalendarHandlers} from '../main/bogunon-calendar-ipc';
 import {workMutation,workSnapshot,WorkSyncError} from '../work-items-protocol';
 import type {AccountService} from '../main/account-service';
 const owner='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',id='33333333-3333-4333-8333-333333333333',op='44444444-4444-4444-8444-444444444444';
-const identity={accountId:owner,epoch:1},origin='https://desk17-synthetic.vercel.app';
+const identity={accountId:owner,epoch:1},origin='https://desk17-synthetic.vercel.app',officialOrigin='https://app.bogunon.com';
 const row={id,user_id:owner,sync_version:1,title:'synthetic',area:'healthWork',status:'planned',last_non_completed_status:'planned',priority:'normal',category:'other',scheduled_date:null,due_date:null,follow_up_date:null,memo:null,description:null,estimated_minutes:null,completed_at:null,recurrence_frequency:null,recurrence_source_id:null,recurrence_date:null};
 const snapshot=()=>({events:[],tasks:[row],deletions:[],eventLinks:[],eventReminders:[],taskLinks:[],taskReminders:[],checklist:[]});
 const create={operationId:op,kind:'task' as const,action:'create' as const,values:{title:'synthetic'}};
@@ -18,12 +18,46 @@ function fixture(handler:(init?:RequestInit)=>Response|Promise<Response>){
  const service=new WorkItemsService(account,new WorkItemsHttp({enabled:true,origin},fetcher as typeof fetch),{read:async()=>structuredClone(stored),write:async(entries,guard)=>{guard?.();stored=structuredClone(entries);}},()=>{},()=>1000000);
  return {service,fetcher,account:account as unknown as AccountService,switch:()=>{current={accountId:other,epoch:2};listener();},stored:()=>stored};
 }
-it('defaults off and admits only configured preview path/method',()=>{
- for(const config of [null,{}, {enabled:false,origin},{enabled:true,origin:'http://localhost:3000'},{enabled:true,origin:'https://app.bogunon.com'},{enabled:true,origin:origin+'/x'}])expect(parseWorkSyncConfig(config)).toBeNull();
- expect(parseWorkSyncConfig({enabled:true,origin})).toEqual({enabled:true,origin});
- expect(workSyncRequested(null)).toBe(false);expect(workSyncRequested({enabled:false})).toBe(false);expect(workSyncRequested({enabled:true,origin:'invalid'})).toBe(true);expect(workSyncRequested({})).toBe(true);
- expect(allowedWorkItemsRequest(origin+'/api/desktop/work-items','POST',origin)).toBe(true);
- for(const path of ['/rest/v1/tasks','/api/desktop/work-items?x=1','/api/desktop/work-items/'])expect(allowedWorkItemsRequest(origin+path,'POST',origin)).toBe(false);
+it('defaults off and accepts only the official origin and the existing Vercel origin contract',()=>{
+ for(const config of [null,{}, {enabled:false,origin}])expect(parseWorkSyncConfig(config)).toBeNull();
+ for(const invalid of [
+  'http://app.bogunon.com','https://bogunon.com','https://other.bogunon.com',
+  'https://app.bogunon.com.attacker.test','https://fake-app.bogunon.com',
+  'https://app.bogunon.com:444','https://user:password@app.bogunon.com',
+  officialOrigin+'/',officialOrigin+'/x',officialOrigin+'?x=1',officialOrigin+'#part',
+  origin+'/x','https://desk17-synthetic.vercel.app.attacker.test','https://example.test',
+ ])expect(parseWorkSyncConfig({enabled:true,origin:invalid})).toBeNull();
+ for(const allowed of [origin,officialOrigin])expect(parseWorkSyncConfig({enabled:true,origin:allowed})).toEqual({enabled:true,origin:allowed});
+ expect(workSyncRequested(null)).toBe(false);
+ expect(workSyncRequested({enabled:false})).toBe(false);
+ expect(workSyncRequested({enabled:true,origin:'invalid'})).toBe(true);
+ expect(workSyncRequested({})).toBe(true);
+});
+it.each([origin,officialOrigin])('keeps the configured endpoint and authenticated request options for %s',async allowed=>{
+ const endpoint=allowed+'/api/desktop/work-items';
+ for(const method of ['GET','POST'])expect(allowedWorkItemsRequest(endpoint,method,allowed)).toBe(true);
+ for(const method of ['PUT','DELETE','HEAD'])expect(allowedWorkItemsRequest(endpoint,method,allowed)).toBe(false);
+ for(const path of ['/rest/v1/tasks','/api/desktop/work-items?x=1','/api/desktop/work-items/','/api/desktop/work-items#part'])
+  expect(allowedWorkItemsRequest(allowed+path,'POST',allowed)).toBe(false);
+ expect(allowedWorkItemsRequest(endpoint,'GET',allowed===origin?officialOrigin:origin)).toBe(false);
+ const fetcher=vi.fn<typeof fetch>()
+  .mockResolvedValueOnce(Response.json(snapshot()))
+  .mockResolvedValueOnce(Response.json(row))
+  .mockRejectedValueOnce(new TypeError('redirect denied'));
+ const config=parseWorkSyncConfig({enabled:true,origin:allowed});
+ expect(config).not.toBeNull();
+ const http=new WorkItemsHttp(config!,fetcher);
+ const context={userId:owner,accessToken:'synthetic-only',signal:new AbortController().signal};
+ await expect(http.request(context)).resolves.toMatchObject(snapshot());
+ await expect(http.request(context,create)).resolves.toMatchObject(row);
+ await expect(http.request(context)).rejects.toMatchObject({reason:'SYNC_UNAVAILABLE'});
+ expect(fetcher).toHaveBeenCalledTimes(3);
+ for(const [url,options] of fetcher.mock.calls){
+  expect(url).toBe(endpoint);
+  expect(options).toMatchObject({credentials:'omit',redirect:'error',cache:'no-store',headers:{Authorization:'Bearer synthetic-only'}});
+ }
+ expect(fetcher.mock.calls[0][1]?.method).toBe('GET');
+ expect(fetcher.mock.calls[1][1]).toMatchObject({method:'POST',body:JSON.stringify(create),headers:{'Content-Type':'application/json'}});
 });
 it('rejects ownership, version bypass, incomplete snapshot and malformed mutations',()=>{
  for(const value of [{...create,user_id:other},{...create,id},{...create,values:{user_id:other}},{operationId:op,kind:'task',action:'delete',id},{...create,action:'update',id,expectedVersion:0}])expect(()=>workMutation(value)).toThrow();
