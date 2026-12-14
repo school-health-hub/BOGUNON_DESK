@@ -1,4 +1,4 @@
-param([int]$ProcessId,[ValidateSet('다시 시도','종료')][string]$Choice)
+﻿param([int]$ProcessId,[ValidateSet('다시 시도','종료')][string]$Choice)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 Add-Type -AssemblyName System.Drawing
