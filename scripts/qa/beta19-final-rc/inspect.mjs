@@ -40,7 +40,7 @@ async function run(index){
  if(!pid)throw Error('Native browser PID unavailable');
  const native=(closeTitle)=>{
   const ps=spawnSync('powershell.exe',['-NoProfile','-File',resolve('scripts/qa/beta19-final-rc/window-state.ps1'),'-ProcessId',String(pid),...(closeTitle?['-CloseTitle',closeTitle]:[])],{encoding:'utf8',timeout:10000});
-  if(ps.status!==0)throw Error('Native window enumeration failed');
+  if(ps.status!==0)throw Error('Native window automation failed: '+(ps.error?.message??ps.stderr.trim().split('\n').slice(0,2).join(' ')));
   return closeTitle?undefined:JSON.parse(ps.stdout);
  };
  const hidden=()=>native().some(window=>window.Title==='BOGUNON DESK'&&!window.Visible);

@@ -34,7 +34,8 @@ public static class B19Windows {
             GetWindowThreadProcessId(window, out owner);
             if(owner!=process)return true;
             var title=new StringBuilder(512);
-            if(GetWindowText(window,title,title.Capacity)>0&&GetWindowRect(window,out RECT rect))result.Add(new State {Title=title.ToString(), Visible=IsWindowVisible(window),Width=rect.right-rect.left,Height=rect.bottom-rect.top});
+            RECT rect;
+            if(GetWindowText(window,title,title.Capacity)>0&&GetWindowRect(window,out rect))result.Add(new State {Title=title.ToString(), Visible=IsWindowVisible(window),Width=rect.right-rect.left,Height=rect.bottom-rect.top});
             return true;
         },IntPtr.Zero);
         return result.ToArray();
