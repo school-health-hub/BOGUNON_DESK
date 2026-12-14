@@ -55,7 +55,7 @@ for(const kind of ['PORTABLE','NSIS']){
  check(get('update-config.json').equals(await readFile('config/production-electron-update.json')),'exact approved update configuration');
  check(!entries.some(p=>/b22-qa|test-channel|host\.pem|ca\.key/.test(p)),'QA update channel files excluded');
  check(!/BOGUNON_B22_TEST_CHANNEL|B22 Disposable QA Root|setDefaultCACertificates/.test(get('main/main.mjs').toString()),'QA trust bootstrap excluded');
- check(allJs.includes('수다리 업데이트'),'SUDARI update UI included');
+ check(allJs.includes('sudari-update-panel')&&get('preload/palette-preload.cjs').toString().includes('p0:sudari:update:status'),'SUDARI update UI and bridge included');
  const update=JSON.parse(get('update-config.json').toString());
  const registry=JSON.parse(await readFile('config/beta18-update-key.json','utf8'));
  check(digest((await import('node:crypto')).createPublicKey(update.publicKeyPem).export({type:'spki',format:'der'}))===registry.fingerprint,'new Ed25519 fingerprint');

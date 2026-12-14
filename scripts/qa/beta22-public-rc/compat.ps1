@@ -27,6 +27,7 @@ $oldApp=Install-IsolatedNsis $file
 if($EndToEnd){
   $profile=[Environment]::GetFolderPath([Environment+SpecialFolder]::ApplicationData)
   if(!$profile -or (Test-Path (Join-Path $profile 'BOGUNON-DESK-ELECTRON-P0'))){throw 'Disposable profile was not empty'}
+  Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
   if(@(Get-NetFirewallProfile -PolicyStore ActiveStore|Where-Object {!$_.Enabled}).Count){throw 'Firewall protection unavailable'}
   $rule='B22 isolated installed app '+$env:GITHUB_RUN_ID
   New-NetFirewallRule -DisplayName $rule -Direction Outbound -Program $oldApp -Action Block -RemoteAddress Any|Out-Null

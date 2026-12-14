@@ -93,6 +93,7 @@ try{
   const before=await snapshot();
   const previousPid=app.process().pid;
   evidence.steps.syntheticProfile='PASS';
+  await record();
 
   channel.mode('signature');
   const invalid=await main.evaluate(()=>window.electronP0.updates.check());
@@ -106,6 +107,7 @@ try{
   await expect(update.getByRole('heading',{name:'새 업데이트가 있어요'})).toBeVisible();
   await update.screenshot({path:join(RC_EVIDENCE,'b22-update-offer.png')});
   evidence.steps.detectionAndNotice='PASS';
+  await record();
 
   for(const [mode,key] of [['disconnect','interruptedTransfer'],['tampered','tamperedInstaller']]){
     channel.mode(mode);
@@ -141,6 +143,7 @@ try{
   });
   await Promise.race([oldExit,pause(20000).then(()=>{if(app.process().exitCode===null)throw Error('Previous product did not exit');})]);
   evidence.steps.previousProcessExit='PASS';
+  await record();
   const deadline=Date.now()+240000;
   let state='',diagnostic='';
   do {
@@ -165,6 +168,8 @@ try{
 }catch(error){
   evidence.reason=String(error.message).split('\n')[0].slice(0,240);
   process.exitCode=1;
+  await record();
+  console.error('B22 QA stage:',evidence.reason);
 }finally{
   if(app&&!handoff)await app.close().catch(()=>{});
   await channel.close();
