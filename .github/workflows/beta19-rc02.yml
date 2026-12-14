@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[newsletter]') && '["newsletter"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || contains(github.event.head_commit.message, '[compat]') && '["compat"]' || contains(github.event.head_commit.message, '[multi]') && '["installed"]' || '["installed","portable"]') }}
+        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[newsletter]') && '["newsletter"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || contains(github.event.head_commit.message, '[prefs]') && '["prefs"]' || contains(github.event.head_commit.message, '[compat]') && '["compat"]' || contains(github.event.head_commit.message, '[multi]') && '["installed"]' || '["installed","portable"]') }}
     runs-on: windows-2025
     timeout-minutes: 35
     defaults:
@@ -80,17 +80,18 @@ jobs:
         timeout-minutes: 5
         run: node scripts/qa/beta19-rc02/newsletter.mjs
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        if: matrix.kind == 'compat'
+        if: matrix.kind == 'compat' || matrix.kind == 'prefs'
         with:
           github-token: ${{ github.token }}
           run-id: 49066891878
           name: beta18-private-candidate-49066891878
           path: old-envelope
       - name: Read a copy of a genuine offline beta18 synthetic profile
-        if: matrix.kind == 'compat'
+        if: matrix.kind == 'compat' || matrix.kind == 'prefs'
         timeout-minutes: 6
         env:
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+          RC_PREFERENCES_ONLY: ${{ matrix.kind == 'prefs' }}
         run: ./scripts/qa/beta19-rc02/compat.ps1
       - name: Observe native workspace close and Windows display bounds
         if: matrix.kind == 'layout'

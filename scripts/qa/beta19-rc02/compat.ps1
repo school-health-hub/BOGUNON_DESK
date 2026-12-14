@@ -25,6 +25,7 @@ $env:FINAL02_PHASE='beta18-seed'
 $env:FINAL02_PROBE_MODE='seed'
 $probe='scripts/qa/beta19-rc02/beta18-seed.mjs'
 (Get-Content scripts/qa/beta19-rc01/probe.mjs -Raw).Replace("'2.0.0-beta.19'","'2.0.0-beta.18'")|Set-Content -Encoding utf8 $probe
+if($env:RC_PREFERENCES_ONLY -eq 'true'){$probe='scripts/qa/beta19-rc02/preferences.mjs'}
 node $probe
 if($LASTEXITCODE){throw 'Genuine beta18 generation failed'}
 $env:RC_PRIVATE=Join-Path $root 'copy'
@@ -33,5 +34,5 @@ $env:RC_PRODUCT_SHA=$sha19
 $env:FINAL02_INSTALL_EXE=$exe19
 $env:FINAL02_PHASE='beta19-copy'
 $env:FINAL02_PROBE_MODE='restart'
-node scripts/qa/beta19-rc01/probe.mjs
+if($env:RC_PREFERENCES_ONLY -eq 'true'){node scripts/qa/beta19-rc02/preferences.mjs}else{node scripts/qa/beta19-rc01/probe.mjs}
 if($LASTEXITCODE){throw 'Genuine beta18 profile comparison failed'}

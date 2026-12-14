@@ -1,0 +1,32 @@
+import {_electron,expect} from '@playwright/test';
+import {PDFDocument} from 'pdf-lib';
+import {PNG} from 'pngjs';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
+import {join,resolve} from 'node:path';
+import {randomUUID,createHash} from 'node:crypto';
+const root=join(process.env.RC_PRIVATE,'newsletter-ui'),out=process.env.RC_EVIDENCE,id=process.env.FINAL02_TEST_RUN,profile=join(root,'profile');
+const store=join(profile,'test-runs',id,'user-data','poc-settings');
+const env={};
+for(const key of ['PATH','SystemRoot','WINDIR','COMSPEC','PATHEXT','USERPROFILE','HOMEDRIVE','HOMEPATH','PROCESSOR_ARCHITECTURE','NUMBER_OF_PROCESSORS'])if(process.env[key])env[key]=process.env[key];
+Object.assign(env,{APPDATA:join(root,'appdata'),LOCALAPPDATA:join(root,'local'),TEMP:join(root,'temp'),TMP:join(root,'temp'),RUNNER_TEMP:root,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:profile,ELECTRON_P0_TEST_RUN:id,NODE_ENV:'production'});
+for(const p of [store,env.APPDATA,env.LOCALAPPDATA,env.TEMP])await mkdir(p,{recursive:true});
+if(process.env.FINAL02_PROBE_MODE==='seed')await writeFile(join(store,'onboarding.json'),'{"version":1,"completed":true}');
+if(process.env.FINAL02_PROBE_MODE==='seed')await writeFile(join(store,'desktop-surface.json'),JSON.stringify({version:2,mode:'palette',profiles:{},dockProfileKey:null,boardPlacement:{preset:'shared',target:null,iconSpace:25}}));
+const original=process.env.FINAL02_PROBE_MODE==='seed';
+const result={phase:original?'beta18':'beta19',status:'INCOMPLETE'};
+try{
+ const app=await _electron.launch({executablePath:process.env.FINAL02_INSTALL_EXE,env,chromiumSandbox:true,timeout:60000});
+ let palette;
+ await expect.poll(async()=>{for(const p of app.windows())if(await p.locator('main.desktop-palette').isVisible().catch(()=>false)){palette=p;return true;}return false;},{timeout:20000}).toBe(true);
+ const desk=app.windows().find(p=>p.url().endsWith('/renderer/index.html'));
+ const info=await desk.evaluate(()=>window.electronP0.info());expect(info.sourceSha).toBe(process.env.RC_PRODUCT_SHA);
+ const expected={enabled:true,hidden:false,height:144,position:{x:0.28,y:0.71},pausedUntil:0};
+ if(original)await palette.evaluate(v=>window.electronSudari.save(v),expected);
+ expect(await palette.evaluate(()=>window.electronSudari.read())).toEqual(expected);
+ result.sudari='PASS';
+ const account=await desk.evaluate(async()=>{const a=await window.electronWork.account.status();return {ok:a.ok,status:a.data?.status??null};});
+ result.accountLocalStatus=account;
+ await app.close();result.status='PASS';
+}catch(e){result.error=e.message.split('\n')[0].slice(0,160);}
+await writeFile(join(out,'PREFS-'+result.phase+'.json'),JSON.stringify(result));console.log(JSON.stringify(result));process.exit(result.status==='PASS'?0:1);
