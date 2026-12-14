@@ -24,19 +24,24 @@ public static class OwnedWindows {
   }
 }
 "@
-for($i=0;$i -lt 80;$i++){
+for($i=0;$i -lt 65;$i++){
  foreach($hwnd in [OwnedWindows]::For($OwnerId)){
-  $w=[Windows.Automation.AutomationElement]::FromHandle($hwnd)
-  if($i -eq 0){Write-Output ('owned window class '+$w.Current.ClassName)}
-  if($w.Current.Name -ne '승인된 완성 이미지 출력'){continue}
-  $file=$w.FindFirst($desc,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'1001'))
-  $save=$w.FindFirst($desc,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'1'))
-  if($file -and $save){
-    $file.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($Destination)
+  try{
+   $w=[Windows.Automation.AutomationElement]::FromHandle($hwnd)
+   if($w.Current.ClassName -ne '#32770'){continue}
+   $file=$w.FindFirst($desc,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'1001'))
+   $save=$w.FindFirst($desc,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'1'))
+   if($file -and $save){
+    if($i -lt 2){Write-Output ('id1001='+$file.Current.ControlType.ProgrammaticName+' id1='+$save.Current.ControlType.ProgrammaticName)}
+    $value=$file.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
+    $value.SetValue($Destination)
+    if($value.Current.Value -ne $Destination){throw 'Filename did not stick'}
     $save.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
     exit 0
-  }
+   }
+   if($i -lt 2){Write-Output ('missing file='+(!$file)+' save='+(!$save))}
+  }catch{if($i -lt 2){Write-Output $_.Exception.GetType().Name}}
  }
- Start-Sleep -Milliseconds 150
+ Start-Sleep -Milliseconds 180
 }
 throw 'Owned Save dialog unavailable'
