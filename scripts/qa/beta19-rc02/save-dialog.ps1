@@ -32,6 +32,7 @@ public static class OwnedWindows {
   }
 }
 "@
+. "$PSScriptRoot/../auto-qa/native-input.ps1"
 for($i=0;$i -lt 65;$i++){
  foreach($hwnd in [OwnedWindows]::For($OwnerId)){
   try{
@@ -43,20 +44,19 @@ for($i=0;$i -lt 65;$i++){
     if($i -lt 2){Write-Output ('id1001='+$file.Current.ControlType.ProgrammaticName+' id1='+$save.Current.ControlType.ProgrammaticName)}
     $pattern=$null
     if(!$file.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern,[ref]$pattern)){
-     $edit=[OwnedWindows]::Accessible($file.Current.NativeWindowHandle)
-     $button=[OwnedWindows]::Accessible($save.Current.NativeWindowHandle)
-     if($edit.accRole(0) -ne 42 -or $button.accRole(0) -ne 43){throw 'Unexpected native accessible roles'}
-     if($env:RUNNER_ENVIRONMENT -ne 'github-hosted'){throw 'Keyboard inspection requires disposable runner'}
-     if([OwnedWindows]::GetForegroundWindow() -ne $hwnd){throw 'Save dialog does not hold foreground'}
-     Add-Type -AssemblyName System.Windows.Forms
-     $file.SetFocus()
-     if([Windows.Automation.AutomationElement]::FocusedElement.Current.NativeWindowHandle -ne $file.Current.NativeWindowHandle){throw 'Filename does not hold focus'}
+     $rect=$file.Current.BoundingRectangle
+     if($rect.IsEmpty){throw 'No filename rectangle'}
+     [QaPointer]::ClickInWindow([int]($rect.X+$rect.Width/2),[int]($rect.Y+$rect.Height/2),$hwnd)
+     $editHandle=[IntPtr]::new([long]$file.Current.NativeWindowHandle)
+     if(![QaPointer]::FocusIs($editHandle,$hwnd)){throw 'Name field does not hold focus'}
      [Windows.Forms.SendKeys]::SendWait('^a')
      [Windows.Forms.Clipboard]::SetText($Destination)
      [Windows.Forms.SendKeys]::SendWait('^v')
-     if($edit.accValue(0) -ne $Destination){throw 'Filename did not stick'}
+     Start-Sleep -Milliseconds 120
+     if([QaPointer]::ReadField($editHandle) -ne $Destination){throw 'Filename did not stick'}
      if([OwnedWindows]::GetForegroundWindow() -ne $hwnd){throw 'Save dialog lost foreground'}
-     [Windows.Forms.SendKeys]::SendWait('{ENTER}')
+     $rect=$save.Current.BoundingRectangle
+     [QaPointer]::ClickInWindow([int]($rect.X+$rect.Width/2),[int]($rect.Y+$rect.Height/2),$hwnd)
      Write-Output 'Submitted owned native filename'
      exit 0
     }
@@ -67,7 +67,7 @@ for($i=0;$i -lt 65;$i++){
     exit 0
    }
    if($i -lt 2){Write-Output ('missing file='+(!$file)+' save='+(!$save))}
-  }catch{if($i -lt 2){Write-Output $_.Exception.GetType().Name}}
+  }catch{if($i -lt 2){Write-Output $_.Exception.GetBaseException().Message}}
  }
  Start-Sleep -Milliseconds 180
 }

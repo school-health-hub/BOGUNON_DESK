@@ -42,7 +42,7 @@ async function run(index){
  await save();
  if(kind==='display'){
   const {measure}=await import('../auto-qa/display.mjs');
-  await measure({palette,desk,pages,waitFor,open,evidence,result});
+  await measure({palette,desk,pages,waitFor,open,evidence,result,ownerPid:child.pid});
   await save();
  }
  if(index===2&&kind==='installed'){
