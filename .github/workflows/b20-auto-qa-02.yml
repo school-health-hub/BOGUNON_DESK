@@ -67,6 +67,8 @@ jobs:
           "RC_EVIDENCE=$root/evidence" >> $env:GITHUB_ENV
       - name: Exercise added Windows scenarios
         timeout-minutes: 12
+        env:
+          QA_FOCUS: ${{ contains(github.event.head_commit.message, '[qa-focus]') }}
         run: node scripts/qa/b20-auto-qa-02/run.mjs
       - name: Seal only synthetic QA outputs
         if: "!cancelled() && env.RC_EVIDENCE != ''"

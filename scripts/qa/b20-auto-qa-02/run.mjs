@@ -17,7 +17,8 @@ Object.assign(env, {
   ELECTRON_P0_TEST_RUN: runId, NODE_ENV: 'production',
 });
 for (const path of [profile, env.APPDATA, env.LOCALAPPDATA, env.TEMP]) await mkdir(path, {recursive:true});
-const result = { source:process.env.RC_PRODUCT_SHA, packageArtifact:16717917152, checks:{}, rendererErrors:[], observed:{} };
+const focus=process.env.QA_FOCUS==='true';
+const result = { focus, source:process.env.RC_PRODUCT_SHA, packageArtifact:16717917152, checks:{}, rendererErrors:[], observed:{} };
 const save = () => writeFile(join(out,'NATIVE.json'),JSON.stringify(result,null,2));
 const shot = (page, name) => page.screenshot({path:join(out,name+'.png'), timeout:10000});
 const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
@@ -81,7 +82,7 @@ try {
   if(!ready)throw Error('Onboarding must succeed before interacting with the Palette');
   let pal=await palette();
   await expect(pal.locator('main.desktop-palette')).toBeVisible({timeout:30000});
-  await check('starter-palette-dock','Windows GUI and packaged IPC',async()=>{
+  if(!focus) await check('starter-palette-dock','Windows GUI and packaged IPC',async()=>{
     expect((await read(desk)).mode).toBe('palette');
     await expect(pal.locator('main.modern-rose-grid')).toBeVisible();
     for(const type of ['clock','monthly-calendar','today-summary','today-tasks'])
@@ -92,7 +93,7 @@ try {
   });
   const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const fixture={date,eventId:randomUUID(),taskId:randomUUID()};
-  await check('local-event-task-crud','Windows packaged IPC',async()=>{
+  if(!focus) await check('local-event-task-crud','Windows packaged IPC',async()=>{
     await desk.evaluate(async({date,eventId,taskId})=>{
       const need=r=>{if(!r.ok)throw Error('Product IPC rejected: '+r.code);return r.data.document;};
       const {events,tasks}=window.electronWork;
@@ -114,7 +115,7 @@ try {
       need(await events.save({event:{...draft,id:crypto.randomUUID()},expectedRevision:removedEvent.revision,expectedUpdatedAt:null}));
     },fixture);
   });
-  await check('calendar-width-display','Windows GUI with IPC fixture',async()=>{
+  if(!focus) await check('calendar-width-display','Windows GUI with IPC fixture',async()=>{
     const widths={};
     for(const preset of ['compact','wide']){
       await desk.evaluate(preset=>window.electronP0.desktopSurface.setWorkspaceWidth(preset),preset);
@@ -127,12 +128,51 @@ try {
     result.observed.calendarWidths=widths;
     expect(widths.wide.width).toBeGreaterThan(widths.compact.width);
   });
-  await check('mobile-sync-offline-state','Windows packaged IPC',async()=>{
+  if(!focus) await check('mobile-sync-offline-state','Windows packaged IPC',async()=>{
     const state=await desk.evaluate(()=>window.electronWorkItems.status());
     expect(state).toMatchObject({ok:true,data:{enabled:false}});
   });
+  if(focus) await check('widget-edit-library','Windows GUI',async()=>{
+    const before=await read(desk);
+    await button(pal,'위젯 편집').click({timeout:10000});
+    await button(pal,'위젯 추가').click({timeout:10000});
+    const library=pal.getByRole('dialog',{name:'현재 모니터 위젯 선택'});
+    await expect(library).toBeVisible();
+    await shot(pal,'06-widget-library');
+    await library.getByRole('button',{name:'위젯 목록 닫기'}).click();
+    await button(pal,'취소').click();
+    await expect(button(pal,'위젯 편집')).toBeVisible();
+    expect(Object.values((await read(desk)).profiles).map(profile=>profile.layout)).toEqual(Object.values(before.profiles).map(profile=>profile.layout));
+  });
+  if(focus) await check('task-gui-and-mobile-off','Windows GUI',async()=>{
+    await pal.evaluate(()=>window.electronPalette.openTool('local-tasks'));
+    const panel=desk.getByRole('dialog',{name:'할 일 관리',exact:true});
+    await expect(panel).toBeVisible({timeout:15000});
+    await expect(panel.getByRole('region',{name:/BOGUNON 온라인/})).toHaveCount(0);
+    const input=panel.getByRole('textbox',{name:'로컬 업무 제목'});
+    await input.fill('B20 GUI 할 일');
+    await button(panel,'할 일 저장').click();
+    await expect(button(panel,'B20 GUI 할 일 수정')).toBeVisible();
+    await button(panel,'B20 GUI 할 일 수정').click();
+    await input.fill('B20 GUI 할 일 수정본');
+    await button(panel,'할 일 저장').click();
+    await expect(button(panel,'B20 GUI 할 일 수정본 삭제')).toBeVisible();
+    await shot(desk,'07-task-gui-offline');
+    await button(panel,'B20 GUI 할 일 수정본 삭제').click();
+    const confirm=await poll(async()=>{
+      for(const page of pages())if(await page.getByRole('button',{name:'삭제',exact:true}).isVisible().catch(()=>false))return page;
+    });
+    await button(confirm,'삭제').click({noWaitAfter:true}).catch(error=>{if(!confirm.isClosed())throw error;});
+    await expect(button(panel,'B20 GUI 할 일 수정본 삭제')).toHaveCount(0);
+    await pal.evaluate(()=>window.electronPalette.openWorkspace());
+    await expect(panel).toHaveCount(0);
+  });
   await check('sudari-offline-ui','Windows GUI',async()=>{
-    await pal.evaluate(()=>window.electronSudari.save({enabled:true,hidden:false,height:144,position:null,pausedUntil:0}));
+    await button(pal,'수다리 설정').click({timeout:10000});
+    const enabled=pal.getByRole('checkbox',{name:'수다리 사용'});
+    await enabled.check({timeout:10000});
+    await expect.poll(()=>pal.evaluate(async()=>(await window.electronSudari.read()).enabled)).toBe(true);
+    await button(pal,'수다리 환경설정 닫기').click({timeout:10000});
     await button(pal,'수다리 열기').click({timeout:10000});
     const assistant=await poll(async()=>{
       for(const page of pages())if(await page.getByRole('textbox',{name:'수다리에게 요청하기'}).isVisible().catch(()=>false))return page;
@@ -141,7 +181,7 @@ try {
     await expect(assistant.getByRole('textbox',{name:'수다리에게 요청하기'})).toHaveJSProperty('readOnly',true);
     await shot(assistant,'04-sudari-offline');
   });
-  await check('settings-restart','Windows GUI and packaged IPC',async()=>{
+  if(!focus) await check('settings-restart','Windows GUI and packaged IPC',async()=>{
     await desk.evaluate(()=>window.electronP0.desktopSurface.setWorkspaceWidth('wide'));
     const before=await read(desk);
     await quit(pal);
@@ -156,6 +196,7 @@ try {
     await shot(pal,'05-restored-palette');
     await quit(pal);
   });
+  if(focus)await quit(pal);
   await check('renderer-errors','Windows CDP pageerror and process lifecycle',async()=>{
     expect(result.rendererErrors).toEqual([]);
   });
@@ -163,7 +204,7 @@ try {
   result.checks.run={layer:'Windows execution boundary',status:'FAIL',reason:String(error.message).split('\n')[0].slice(0,240)};
 } finally {
   if(child&&child.exitCode===null)spawnSync('taskkill.exe',['/PID',String(child.pid),'/T','/F'],{stdio:'ignore',timeout:10000});
-  const expected=['fresh-onboarding','starter-palette-dock','local-event-task-crud','calendar-width-display','mobile-sync-offline-state','sudari-offline-ui','settings-restart','renderer-errors'];
+  const expected=focus?['fresh-onboarding','widget-edit-library','task-gui-and-mobile-off','sudari-offline-ui','renderer-errors']:['fresh-onboarding','starter-palette-dock','local-event-task-crud','calendar-width-display','mobile-sync-offline-state','sudari-offline-ui','settings-restart','renderer-errors'];
   for(const name of expected)result.checks[name]??={status:'NOT RUN',reason:'Dependent application flow did not complete'};
   result.status=Object.values(result.checks).some(check=>check.status!=='PASS')?'PARTIAL':'PASS';
   await save();
