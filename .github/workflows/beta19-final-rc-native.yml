@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [installed, portable, fresh, compat]
+        kind: [installed, portable, fresh, compat, failure]
     runs-on: windows-2025
     timeout-minutes: 35
     defaults:
@@ -80,7 +80,7 @@ jobs:
           "RC_EVIDENCE=$root/evidence" >> $env:GITHUB_ENV
           "FINAL02_TEST_RUN=$([guid]::NewGuid())" >> $env:GITHUB_ENV
       - name: Inspect exact Windows executable
-        timeout-minutes: 7
+        timeout-minutes: 10
         if: matrix.kind != 'compat'
         run: node scripts/qa/beta19-final-rc/inspect.mjs ${{ matrix.kind }}
       - name: Exercise packaged native Record helper

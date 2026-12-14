@@ -22,7 +22,16 @@ async function waitFor(fn,timeout=15000){const end=Date.now()+timeout;while(Date
 const memo='Final RC synthetic '+id;
 async function run(index){
  const socket=createServer();await new Promise(r=>socket.listen(0,'127.0.0.1',r));const port=socket.address().port;await new Promise(r=>socket.close(r));
- const child=spawn(exe,['--remote-debugging-address=127.0.0.1','--remote-debugging-port='+port,'--proxy-server=http://127.0.0.1:9'],{env,stdio:'ignore'});
+ const launchEnv=kind==='failure'?{...env,ELECTRON_P0_QA_FAIL_PALETTE:'once'}:env;
+ const child=spawn(exe,['--remote-debugging-address=127.0.0.1','--remote-debugging-port='+port,'--proxy-server=http://127.0.0.1:9'],{env:launchEnv,stdio:'ignore'});
+ if(kind==='failure'){
+  result.phase='owned Palette recovery dialog';
+  const choice=index===1?'다시 시도':'종료';
+  const invoked=spawnSync('powershell.exe',['-NoProfile','-File',resolve('scripts/qa/beta19-final-rc/palette-dialog.ps1'),'-ProcessId',String(child.pid),'-Choice',choice],{env:{...env,RC_EVIDENCE:evidence},encoding:'utf8',timeout:22000});
+  if(invoked.status!==0)throw Error('Palette Native dialog automation failed');
+  if(index===2){await waitFor(()=>child.exitCode!==null,35000);if(child.exitCode!==0)throw Error('Protected exit failed');result.passes.push('Palette failure dialog exited normally');return;}
+  result.passes.push('Palette failure dialog retry selected');
+ }
  const response=await waitFor(async()=>{try{return (await fetch('http://127.0.0.1:'+port+'/json/version')).ok;}catch{return false;}},90000);
  const browser=await chromium.connectOverCDP('http://127.0.0.1:'+port);
  const pages=()=>browser.contexts().flatMap(c=>c.pages());
@@ -53,7 +62,7 @@ async function run(index){
  const hidden=await waitFor(async()=>!(await desk.locator('body').evaluate(()=>document.visibilityState==='visible')));
  if(!hidden)throw Error('Dashboard exposed');
  result.passes.push('Palette-only migration and Dashboard suppression');
- if(kind!=='fresh'&&index===1){
+ if(!['fresh','failure'].includes(kind)&&index===1){
   const cdp=await palette.context().newCDPSession(palette);
   const area=await palette.evaluate(()=>screen.availWidth);
   for(const [preset,ratio] of [['compact',.4],['standard',.55],['wide',.75],['full',.75]]){
