@@ -79,6 +79,7 @@ jobs:
         if: "!cancelled() && env.FINAL02_INSTALL_EXE != ''"
         run: |
           if(((Get-Content $env:GITHUB_EVENT_PATH -Raw|ConvertFrom-Json).head_commit.message -match '\[first-run\]')){return}
+          if(((Get-Content $env:GITHUB_EVENT_PATH -Raw|ConvertFrom-Json).head_commit.message -match '\[purchase-only\]')){$env:RC_PURCHASE_ONLY='1'}
           node scripts/qa/beta19-rc01/tools.mjs
       - name: Inspect persisted opt-in and compact Windows panel
         if: "!cancelled() && env.FINAL02_INSTALL_EXE != '' && contains(github.event.head_commit.message, '[first-run]')"
