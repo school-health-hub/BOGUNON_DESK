@@ -12,10 +12,12 @@ jobs:
     defaults:
       run:
         shell: pwsh
+        working-directory: product
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
+          path: product
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -42,14 +44,14 @@ jobs:
           "MRC_EVIDENCE=$root/renderer" >> $env:GITHUB_ENV
           npm ci --ignore-scripts --no-audit --no-fund
           if($LASTEXITCODE){throw 'Original dependency install failed'}
-          node -e "const fs=require('fs'),a=JSON.parse(fs.readFileSync('package-lock.json')),b=JSON.parse(fs.readFileSync('cache-reference/package-lock.json')),x=a.packages['node_modules/xlsx'],y=b.packages['node_modules/xlsx'];if(x.version!=='0.20.3'||x.integrity!==y.integrity||x.resolved!=='https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz'||require('xlsx').version!=='0.20.3')throw Error('SheetJS provenance');"
+          node -e "const fs=require('fs'),a=JSON.parse(fs.readFileSync('package-lock.json')),b=JSON.parse(fs.readFileSync('../cache-reference/package-lock.json')),x=a.packages['node_modules/xlsx'],y=b.packages['node_modules/xlsx'];if(x.version!=='0.20.3'||x.integrity!==y.integrity||x.resolved!=='https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz'||require('xlsx').version!=='0.20.3')throw Error('SheetJS provenance');"
       - name: Existing 297 source regressions
         run: node scripts/qa/b20-qa-fix-01.mjs baseline "--out=$env:B20_QA_ROOT/baseline" "--approved-root=$env:B20_QA_ROOT"
       - name: Impacted source regressions
-        if: "!cancelled() && env.B20_QA_ROOT != '' && hashFiles('node_modules/vitest/vitest.mjs') != ''"
+        if: "!cancelled() && env.B20_QA_ROOT != '' && hashFiles('product/node_modules/vitest/vitest.mjs') != ''"
         run: node scripts/qa/b20-qa-fix-01.mjs affected "--out=$env:B20_QA_ROOT/affected" "--approved-root=$env:B20_QA_ROOT"
       - name: Main Renderer and Tests TypeScript
-        if: "!cancelled() && env.B20_QA_ROOT != '' && hashFiles('node_modules/typescript/bin/tsc') != ''"
+        if: "!cancelled() && env.B20_QA_ROOT != '' && hashFiles('product/node_modules/typescript/bin/tsc') != ''"
         run: |
           $failed = @()
           foreach($target in @('tsconfig.json','tsconfig.renderer.json','tsconfig.tests.json')){
@@ -66,7 +68,7 @@ jobs:
           if($LASTEXITCODE){throw 'Renderer QA syntax check failed'}
           node --check scripts/qa/b20-widget-editor-renderer.mjs
       - name: Compile Renderer and run isolated browser regression
-        if: "!cancelled() && env.B20_QA_ROOT != '' && hashFiles('node_modules/vite/bin/vite.js') != ''"
+        if: "!cancelled() && env.B20_QA_ROOT != '' && hashFiles('product/node_modules/vite/bin/vite.js') != ''"
         env:
           MRC_SOURCE: ${{ github.sha }}
         run: |
