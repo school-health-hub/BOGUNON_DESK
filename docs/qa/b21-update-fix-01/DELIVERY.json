@@ -1,0 +1,44 @@
+{
+  "id": "B21-UPDATE-FIX-01",
+  "branch": "fix/b21-update-fix-01",
+  "baseProductSource": "47b7839277336e0039fa0afd8c2216c1c8d51916",
+  "productSource": "244274052dec3c43b8c1b25e2feac3c593563f71",
+  "frozenReleaseHead": "6127608c7f1a9b474c22bb62b524c5c11dc59042",
+  "frozenArtifactId": 16778918481,
+  "tests": {
+    "windowsFocusedPassCount": 36,
+    "mainTypeScript": "PASS"
+  },
+  "evidence": [
+    {
+      "runId": 49344364031,
+      "artifactId": 16787401634,
+      "scope": "frozen installer process tree diagnostic"
+    },
+    {
+      "runId": 49347045154,
+      "artifactId": 16787738507,
+      "scope": "candidate Windows contracts and Main TypeScript"
+    },
+    {
+      "runId": 49346832285,
+      "artifactId": 16787903093,
+      "scope": "candidate updater on original NSIS; installer still running after 150 seconds"
+    }
+  ],
+  "installedProductAutomaticUpdate": "NOT RUN",
+  "actualRollback": "NOT RUN",
+  "repackaged": false,
+  "production": "HOLD",
+  "status": "PARTIAL",
+  "qaSource": "369ad3b",
+  "isolatedCandidatePackageHandoff": {
+    "transportAndIntegrity": "PASS",
+    "installerCompletion": "NOT CONFIRMED",
+    "lastStage": "installer-running",
+    "installerTerminatedByHarness": false,
+    "restart": "NOT RUN",
+    "versionObserved": "2.0.0-beta.20",
+    "protectedAsarAndThreeSyntheticDataHashesUnchanged": true
+  }
+}
