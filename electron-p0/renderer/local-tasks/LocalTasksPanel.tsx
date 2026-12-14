@@ -12,15 +12,17 @@ import {formatWorkspaceDate,createWorkspaceDateRange} from '../../../src/workspa
 import {useWidgetSession} from '../../../src/dashboard/WidgetSessionContext'
 export type LocalTaskRequest={key:string;id?:string;date?:string;title?:string}
 export function LocalTasksPanel({request,onClose,desktop=false}:{request:LocalTaskRequest;onClose:()=>void;desktop?:boolean}){
- const data=useLocalWorkspace(),closeHandler=useRef(onClose)
- return <SurfaceDialog modal={!desktop} title="할 일 관리" closeDisabled={data.pendingTaskId!==null} onClose={()=>closeHandler.current()}>
+ const data=useLocalWorkspace(),onlineLeave=useRef<(()=>Promise<boolean>)|null>(null)
+ const afterLocalClose=()=>{const leave=onlineLeave.current;if(leave)void leave().then(ok=>{if(ok)onClose();});else onClose();};
+ const closeHandler=useRef(afterLocalClose)
+ return <SurfaceDialog modal={!desktop} title="할 일 관리" closeDisabled={data.pendingTaskId!==null} onClose={()=>data.document?closeHandler.current():afterLocalClose()}>
   <p>이 PC에 저장됩니다. BOGUNON 온라인 일정과는 별도로 관리합니다. 학생·교직원 개인정보와 건강정보를 입력하지 마세요.</p>
   {data.error&&<p role="alert">{data.error} 마지막 정상 화면과 입력은 유지됩니다.</p>}
   {data.recovered&&<p role="alert">손상된 원본 대신 백업을 읽었습니다. 원본 파일을 보존하기 위해 현재는 읽기 전용입니다.</p>}
   <button type="button" disabled={data.pendingTaskId!==null} onClick={()=>void data.refresh()}>새로고침</button>
-  <WorkItemsPanel/>
+  <WorkItemsPanel leaveGuard={onlineLeave}/>
   <TaskCalendarSettings/>
-  {!data.document?<p role="status">{data.busy?'업무 불러오는 중…':'업무를 불러오지 못했습니다. 다시 불러오기를 눌러 주세요.'}</p>:<TaskEditor key={request.key} request={request} onClose={onClose} closeHandler={closeHandler}/>}
+  {!data.document?<p role="status">{data.busy?'업무 불러오는 중…':'업무를 불러오지 못했습니다. 다시 불러오기를 눌러 주세요.'}</p>:<TaskEditor key={request.key} request={request} onClose={afterLocalClose} closeHandler={closeHandler}/>}
  </SurfaceDialog>
 }
 function TaskEditor({request,onClose,closeHandler}:{request:LocalTaskRequest;onClose:()=>void;closeHandler:MutableRefObject<()=>void>}){

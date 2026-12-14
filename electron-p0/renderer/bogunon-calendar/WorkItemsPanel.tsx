@@ -1,15 +1,21 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState,type MutableRefObject} from 'react';
+import {useUpdateWorkGuard} from '../../../src/components/workspace/UpdateWorkGuard';
 import type {BogunonIdentity} from '../../bogunon-calendar-protocol';
 import type {WorkBridge,WorkMutation,WorkRow,WorkView} from '../../work-items-protocol';
 import {useWorkConfirmation} from '../WorkConfirmation';
 declare global{interface Window{readonly electronWorkItems?:WorkBridge}}
 const statusLabels:Record<string,string>={planned:'예정',inProgress:'진행 중',waitingForReply:'회신 대기',needsCheck:'확인 필요',completed:'완료',onHold:'보류'};
 
-export function WorkItemsPanel({queueOnly=false}:{queueOnly?:boolean}){
+function rowForm(row:WorkRow|null){return {title:row?.title??'',date:String(row?.scheduled_date??''),due:String(row?.due_date??''),memo:String(row?.memo??''),status:String(row?.status??'planned')};}
+export function WorkItemsPanel({queueOnly=false,leaveGuard}:{queueOnly?:boolean;leaveGuard?:MutableRefObject<(()=>Promise<boolean>)|null>}){
  const [enabled,setEnabled]=useState(false),[identity,setIdentity]=useState<BogunonIdentity|null>(null),[view,setView]=useState<WorkView|null>(null);
  const [form,setForm]=useState({title:'',date:'',due:'',memo:'',status:'planned'}),[selected,setSelected]=useState<WorkRow|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [uncertain,setUncertain]=useState(false);
  const live=useRef(0),identityRef=useRef(identity),operation=useRef<{key:string;body:WorkMutation}|null>(null),locked=useRef(false),confirm=useWorkConfirmation();identityRef.current=identity;
+ const dirty=enabled&&!!identity&&!queueOnly&&JSON.stringify(form)!==JSON.stringify(rowForm(selected));
+ useUpdateWorkGuard('온라인 할 일 입력',dirty||busy);
+ const canLeave=async()=>!locked.current&&(!dirty||await confirm({title:'온라인 할 일',message:'저장하지 않은 온라인 업무 입력을 버릴까요?',action:'입력 버리기',danger:true}));
+ useLayoutEffect(()=>{if(leaveGuard)leaveGuard.current=canLeave;return()=>{if(leaveGuard)leaveGuard.current=null;};});
  const refresh=async(retry=false)=>{
   const bridge=window.electronWorkItems;if(!bridge)return;
   const ticket=++live.current;
@@ -29,8 +35,9 @@ export function WorkItemsPanel({queueOnly=false}:{queueOnly?:boolean}){
   }catch{if(ticket===live.current)setMessage('온라인 업무를 불러오지 못했습니다. 마지막 조회와 입력을 유지합니다.');}
  };
  useEffect(()=>{void refresh();const timer=setInterval(()=>void refresh(),30000),focus=()=>void refresh();window.addEventListener('focus',focus);window.addEventListener('online',focus);const unsubscribe=window.electronBogunonCalendar?.onChange?.(()=>{live.current++;setIdentity(null);setView(null);setSelected(null);setForm({title:'',date:'',due:'',memo:'',status:'planned'});operation.current=null;void refresh();});return()=>{live.current++;clearInterval(timer);window.removeEventListener('focus',focus);window.removeEventListener('online',focus);unsubscribe?.();};},[]);
- const choose=(row:WorkRow|null)=>{setSelected(row);setForm({title:row?.title??'',date:String(row?.scheduled_date??''),due:String(row?.due_date??''),memo:String(row?.memo??''),status:String(row?.status??'planned')});operation.current=null;setMessage('');};
+ const choose=(row:WorkRow|null)=>{setSelected(row);setForm(rowForm(row));operation.current=null;setMessage('');};
  async function submit(action:'save'|'delete'|'complete',row=selected){
+  if(action==='complete'&&dirty&&!await canLeave())return;
   if(!identity||!window.electronWorkItems||locked.current||uncertain||view?.stale||row?.recurrence_source_id||row?.recurrence_frequency)return;
   if(view?.pending.some(p=>row?p.operation.id===row.id:p.operation.kind==='task'&&p.operation.action==='create'))return;
   const owner=identity;locked.current=true;setBusy(true);let submitted=false;
@@ -74,7 +81,7 @@ export function WorkItemsPanel({queueOnly=false}:{queueOnly?:boolean}){
    <label>온라인 업무 메모<textarea maxLength={4000} value={form.memo} onChange={e=>setForm({...form,memo:e.target.value})}/></label>
    <label>온라인 업무 상태<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}>{Object.entries(statusLabels).map(([status,label])=><option key={status} value={status}>{label}</option>)}</select></label>
    <button type="submit">온라인 업무 저장</button>{selected&&<button type="button" onClick={()=>void submit('delete')}>온라인 업무 삭제</button>}
-  </fieldset></form><button disabled={busy} type="button" onClick={()=>choose(null)}>새 온라인 업무</button>
-  <ul aria-label="온라인 업무 목록">{view?.snapshot?.tasks.map(row=><li key={row.id}><span>{row.title} · {statusLabels[String(row.status)]??'상태 확인 필요'}</span><button disabled={busy} type="button" onClick={()=>choose(row)}>온라인 업무 수정</button><button type="button" disabled={busy||!!view.stale||!!row.recurrence_frequency||!!row.recurrence_source_id||pending.some(p=>p.operation.id===row.id)} onClick={()=>void submit('complete',row)}>{row.status==='completed'?'완료 취소':'완료'}</button></li>)}</ul></>}
+  </fieldset></form><button disabled={busy} type="button" onClick={()=>{void canLeave().then(ok=>{if(ok)choose(null);});}}>새 온라인 업무</button>
+  <ul aria-label="온라인 업무 목록">{view?.snapshot?.tasks.map(row=><li key={row.id}><span>{row.title} · {statusLabels[String(row.status)]??'상태 확인 필요'}</span><button disabled={busy} type="button" onClick={()=>{void canLeave().then(ok=>{if(ok)choose(row);});}}>온라인 업무 수정</button><button type="button" disabled={busy||!!view.stale||!!row.recurrence_frequency||!!row.recurrence_source_id||pending.some(p=>p.operation.id===row.id)} onClick={()=>void submit('complete',row)}>{row.status==='completed'?'완료 취소':'완료'}</button></li>)}</ul></>}
  </section>;
 }

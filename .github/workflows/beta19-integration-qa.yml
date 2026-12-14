@@ -33,7 +33,15 @@ jobs:
       - name: Exercise affected contracts
         if: success() || steps.build.outcome == 'failure'
         run: |
-          npx --no-install vitest run electron-p0/tests/{ai-safety-integration,ai-safety-preload-contract,skill-operation-bridge,sudari-panel-placement,sudari,work-items-sync,work-items-ui,account,account-ui,local-calendar-ui,google-calendar-ipc,google-calendar-ui,bogunon-calendar-ipc,bogunon-calendar-http,bogunon-calendar-ui,local-tasks-ui,local-tasks-selectors,local-tasks-store,local-tasks-preload}.test.* --no-file-parallelism --maxWorkers=1
+          suites=(
+            electron-p0/tests/{ai-safety-integration,ai-safety-preload-contract,ai-risk-recovery,ai-preload,ai-service,ai-network,ai-vault}.test.ts
+            electron-p0/tests/{compact-routing,skill-operation-bridge,skills-engine,skills-today,sudari-panel-placement,sudari}.test.ts
+            electron-p0/tests/{compact-workspace,skills-document-review,official-ai-workflow,update-work-guard}.test.tsx
+            electron-p0/tests/{work-items-sync,account,google-calendar-ipc,bogunon-calendar-ipc,bogunon-calendar-http,local-tasks-selectors,local-tasks-store,local-tasks-preload}.test.ts
+            electron-p0/tests/{work-items-ui,work-items-exit,account-ui,local-calendar-ui,google-calendar-ui,bogunon-calendar-ui,official-task-calendar,local-tasks-ui}.test.tsx
+          )
+          for suite in "${suites[@]}"; do test -f "$suite"; done
+          npx --no-install vitest run "${suites[@]}" --no-file-parallelism --maxWorkers=1
       - name: Exercise C01 coordination
         if: "!cancelled() && steps.build.outcome == 'success'"
         run: |

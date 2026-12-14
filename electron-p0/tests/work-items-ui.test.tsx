@@ -47,6 +47,6 @@ it('undo restores the previous server status and preserves canonical bundle rela
  const detailed:WorkView={...view,snapshot:{...view.snapshot!,tasks:[row],checklist:[{user_id:owner,task_id:id,title:'두 번째',is_completed:true,position:1},{user_id:owner,task_id:id,title:'첫 번째',is_completed:false,position:0}],taskLinks:[{user_id:owner,task_id:id,title:'합성 링크',url:'https://example.test'}],taskReminders:[{user_id:owner,task_id:id,offset_minutes:30,reference_type:'due'}]}};
  const mutate=vi.fn(async(_input:Parameters<WorkBridge['mutate']>[0])=>({ok:true as const,data:row}));
  bridge({snapshot:async()=>({ok:true,data:detailed}),mutate});render(<WorkItemsPanel/>);
- fireEvent.click(await screen.findByRole('button',{name:'완료 취소',exact:true}));await waitFor(()=>expect(mutate).toHaveBeenCalledOnce());
+ fireEvent.click(await screen.findByRole('button',{name:'완료 취소'}));await waitFor(()=>expect(mutate).toHaveBeenCalledOnce());
  expect(mutate.mock.calls[0]![0]).toMatchObject({identity,operation:{kind:'task',action:'update',id,expectedVersion:7,values:{title:row.title,status:'waitingForReply',category:'officialDocument',priority:'high',memo:row.memo},checklist:[{title:'첫 번째',isCompleted:false},{title:'두 번째',isCompleted:true}],links:[{title:'합성 링크',url:'https://example.test'}],reminders:[{offsetMinutes:30,referenceType:'due'}]}});
 });

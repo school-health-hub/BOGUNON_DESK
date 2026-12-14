@@ -13,7 +13,7 @@ const snapshot=()=>({events:[],tasks:[row],deletions:[],eventLinks:[],eventRemin
 const create={operationId:op,kind:'task' as const,action:'create' as const,values:{title:'synthetic'}};
 function fixture(handler:(init?:RequestInit)=>Response|Promise<Response>){
  let current={...identity},listener=()=>{},stored:Record<string,string>={};const signal=new AbortController();
- const account={calendarStatus:async()=>({configured:true,status:'signedIn',identity:current}),subscribeCalendar:(fn:()=>void)=>{listener=fn;return()=>{};},withCalendarSession:async<T>(expected:typeof identity,action:(ctx:{userId:string;accessToken:string;signal:AbortSignal})=>Promise<T>)=>{if(JSON.stringify(expected)!==JSON.stringify(current))throw new WorkSyncError(401,'changed');return action({userId:current.accountId,accessToken:'synthetic-only',signal:signal.signal});}};
+ const account:Pick<AccountService,'calendarStatus'|'subscribeCalendar'|'withCalendarSession'>={calendarStatus:async()=>({configured:true,status:'signedIn' as const,identity:current}),subscribeCalendar:(fn:()=>void)=>{listener=fn;return()=>{if(listener!==fn)return false;listener=()=>{};return true;};},withCalendarSession:async<T>(expected:typeof identity,action:(ctx:{userId:string;accessToken:string;signal:AbortSignal})=>Promise<T>)=>{if(JSON.stringify(expected)!==JSON.stringify(current))throw new WorkSyncError(401,'changed');return action({userId:current.accountId,accessToken:'synthetic-only',signal:signal.signal});}};
  const fetcher=vi.fn(async(_input:unknown,init?:RequestInit)=>handler(init));
  const service=new WorkItemsService(account,new WorkItemsHttp({enabled:true,origin},fetcher as typeof fetch),{read:async()=>structuredClone(stored),write:async(entries,guard)=>{guard?.();stored=structuredClone(entries);}},()=>{},()=>1000000);
  return {service,fetcher,account:account as unknown as AccountService,switch:()=>{current={accountId:other,epoch:2};listener();},stored:()=>stored};
@@ -109,7 +109,7 @@ it('explicit conflict resolution adopts the server snapshot and allows a reviewe
  conflict=false;await expect(f.service.mutate(identity,{...create,operationId:other})).resolves.toMatchObject(row);
 });
 it('configuration disables cookies/redirects and caps responses before accepting a snapshot',async()=>{
- const fetcher=vi.fn(async()=>Response.json(snapshot()));const api=new WorkItemsHttp({enabled:true,origin},fetcher as typeof fetch);
+ const fetcher=vi.fn(async(_input:RequestInfo|URL,_init?:RequestInit)=>Response.json(snapshot()));const api=new WorkItemsHttp({enabled:true,origin},fetcher as typeof fetch);
  await api.request({userId:owner,accessToken:'synthetic',signal:new AbortController().signal});
  expect(fetcher.mock.calls[0]?.[1]).toMatchObject({credentials:'omit',redirect:'error',cache:'no-store',headers:{Authorization:'Bearer synthetic'}});
  const huge=new WorkItemsHttp({enabled:true,origin},(async()=>new Response('x'.repeat(8*1024*1024+1))) as typeof fetch);
