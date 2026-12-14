@@ -1,0 +1,19 @@
+{
+  "id": "B21-PRODUCT-FIX-02",
+  "status": "PASS_SOURCE_RENDERER",
+  "branch": "fix/b21-product-fix-02",
+  "base": "47b7839277336e0039fa0afd8c2216c1c8d51916",
+  "productSource": "874a9773c502e1cf59cd7a034b35eeb48d7aa0d5",
+  "qaSource": "8b965373bb90c1846a6bff97b184edfc90c41331",
+  "runs": {
+    "source": 49344709043,
+    "renderer": 49345855649
+  },
+  "rendererArtifactId": 16788131694,
+  "tests": {
+    "baseline": 301,
+    "affected": 69
+  },
+  "newWindowsPackage": "NOT RUN",
+  "production": "HOLD"
+}
