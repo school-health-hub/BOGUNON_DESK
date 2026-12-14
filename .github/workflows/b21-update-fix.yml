@@ -29,18 +29,21 @@ jobs:
           if($disk.Free -lt 10GB){throw 'Insufficient disk'}
           npm ci --ignore-scripts --no-audit --no-fund
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: contains(github.event.head_commit.message, '[gate-update]')
         with:
           github-token: ${{ github.token }}
           run-id: 49333608563
           name: beta21-public-rc-encrypted-49333608563
           path: envelope
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: contains(github.event.head_commit.message, '[gate-update]')
         with:
           github-token: ${{ github.token }}
           run-id: 49335618261
           name: beta21-verified-package
           path: verification
       - name: Authenticate encrypted candidates and install on disposable profile
+        if: contains(github.event.head_commit.message, '[gate-update]')
         env:
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
         run: |
@@ -81,12 +84,19 @@ jobs:
           GATE_UPDATE_HARNESS: 'true'
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
         run: ./scripts/qa/beta21-public-rc/compat.ps1
+      - name: Isolate source-only QA receipts
+        if: "!cancelled() && !contains(github.event.head_commit.message, '[gate-update]')"
+        run: |
+          $root=Join-Path $env:RUNNER_TEMP "verified-install-$env:GITHUB_RUN_ID"
+          New-Item -ItemType Directory $root,"$root/evidence","$root/public"|Out-Null
+          "RC_PRIVATE=$root" >> $env:GITHUB_ENV
+          "RC_EVIDENCE=$root/evidence" >> $env:GITHUB_ENV
       - name: Focused updater regression
         if: "!cancelled() && env.RC_EVIDENCE != ''"
         run: |
           $env:UPDATE_QA_TEMP=Join-Path $env:RC_PRIVATE 'contracts'
           New-Item -ItemType Directory $env:UPDATE_QA_TEMP | Out-Null
-          node node_modules/vitest/vitest.mjs run electron-p0/tests/update-installer.test.ts electron-p0/tests/update-service.test.ts electron-p0/tests/update-work-guard.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=json --outputFile="$env:RC_EVIDENCE/UPDATE-CONTRACTS.json"
+          node node_modules/vitest/vitest.mjs run electron-p0/tests/update-installer.test.ts electron-p0/tests/update-service.test.ts electron-p0/tests/update-work-guard.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:RC_EVIDENCE/UPDATE-CONTRACTS.json"
           if($LASTEXITCODE){throw 'Update regression failed'}
           node node_modules/typescript/bin/tsc --noEmit -p electron-p0/tsconfig.json
       - name: Seal only synthetic QA outputs
