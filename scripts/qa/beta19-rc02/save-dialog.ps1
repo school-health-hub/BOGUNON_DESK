@@ -1,4 +1,4 @@
-﻿param([int]$OwnerId, [string]$Destination)
+param([int]$OwnerId, [string]$Destination)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $root=[Windows.Automation.AutomationElement]::RootElement
@@ -15,6 +15,13 @@ public static class OwnedWindows {
   [DllImport("user32")] static extern IntPtr GetWindow(IntPtr h,uint relation);
   [DllImport("user32")] static extern uint GetWindowThreadProcessId(IntPtr h,out uint id);
   [DllImport("user32")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("oleacc.dll")] static extern int AccessibleObjectFromWindow(IntPtr hwnd,uint id,ref Guid iid,[MarshalAs(UnmanagedType.Interface)] out object accessible);
+  public static object Accessible(int handle) {
+    if(handle==0) throw new ArgumentException("No control handle");
+    Guid iid=new Guid("618736E0-3C3D-11CF-810C-00AA00389B71");
+    object value; Marshal.ThrowExceptionForHR(AccessibleObjectFromWindow(new IntPtr(handle),0xFFFFFFFC,ref iid,out value));
+    return value;
+  }
   public static IntPtr[] For(int process) {
     var result=new List<IntPtr>();
     EnumWindows((h,p)=>{if(IsWindowVisible(h)){for(var owner=h;owner!=IntPtr.Zero;owner=GetWindow(owner,4)){
@@ -33,6 +40,16 @@ for($i=0;$i -lt 65;$i++){
    $save=$w.FindFirst($desc,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'1'))
    if($file -and $save){
     if($i -lt 2){Write-Output ('id1001='+$file.Current.ControlType.ProgrammaticName+' id1='+$save.Current.ControlType.ProgrammaticName)}
+    $pattern=$null
+    if(!$file.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern,[ref]$pattern)){
+     $edit=[OwnedWindows]::Accessible($file.Current.NativeWindowHandle)
+     $button=[OwnedWindows]::Accessible($save.Current.NativeWindowHandle)
+     if($edit.accRole(0) -ne 42 -or $button.accRole(0) -ne 43){throw 'Unexpected native accessible roles'}
+     $edit.accValue(0)=$Destination
+     if($edit.accValue(0) -ne $Destination){throw 'Filename did not stick'}
+     $button.accDoDefaultAction(0)
+     exit 0
+    }
     $value=$file.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
     $value.SetValue($Destination)
     if($value.Current.Value -ne $Destination){throw 'Filename did not stick'}

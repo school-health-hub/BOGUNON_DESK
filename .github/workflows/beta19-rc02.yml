@@ -1,8 +1,8 @@
 name: B19 RC02 frozen Windows inspection
 on:
   push:
-    branches: [qa/beta19-rc02]
-    paths: ['.github/workflows/beta19-rc02.yml', 'scripts/qa/beta19-rc02/**']
+    branches: [qa/beta19-rc02, qa/auto-qa-01]
+    paths: ['.github/workflows/beta19-rc02.yml', 'scripts/qa/beta19-rc02/**', 'scripts/qa/auto-qa/**']
 permissions:
   contents: read
   actions: read
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[newsletter]') && '["newsletter"]' || contains(github.event.head_commit.message, '[teardown]') && '["teardown"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || contains(github.event.head_commit.message, '[prefs]') && '["prefs"]' || contains(github.event.head_commit.message, '[compat]') && '["compat"]' || contains(github.event.head_commit.message, '[multi]') && '["installed"]' || '["installed","portable"]') }}
+        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[auto-gaps]') && '["scene","PNG","PDF","display"]' || contains(github.event.head_commit.message, '[newsletter]') && '["newsletter"]' || contains(github.event.head_commit.message, '[teardown]') && '["teardown"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || contains(github.event.head_commit.message, '[prefs]') && '["prefs"]' || contains(github.event.head_commit.message, '[compat]') && '["compat"]' || contains(github.event.head_commit.message, '[multi]') && '["installed"]' || '["installed","portable"]') }}
     runs-on: windows-2025
     timeout-minutes: 35
     defaults:
@@ -76,9 +76,9 @@ jobs:
         if: matrix.kind == 'portable' || matrix.kind == 'installed'
         run: node scripts/qa/beta19-rc02/inspect.mjs ${{ matrix.kind }}
       - name: Inspect installed newsletter GUI
-        if: matrix.kind == 'newsletter'
+        if: contains(fromJSON('["newsletter","scene","PNG","PDF"]'), matrix.kind)
         timeout-minutes: 5
-        run: node scripts/qa/beta19-rc02/newsletter.mjs
+        run: node scripts/qa/beta19-rc02/newsletter.mjs ${{ matrix.kind }}
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         if: matrix.kind == 'compat' || matrix.kind == 'prefs'
         with:
@@ -97,6 +97,9 @@ jobs:
         if: matrix.kind == 'layout'
         timeout-minutes: 4
         run: node scripts/qa/beta19-rc02/layout.mjs
+      - name: Inspect physical display and LOW window
+        if: matrix.kind == 'display'
+        run: node scripts/qa/beta19-rc02/inspect.mjs display
       - name: Diagnose RC01 automation teardown separately from user exit
         if: matrix.kind == 'teardown'
         timeout-minutes: 4

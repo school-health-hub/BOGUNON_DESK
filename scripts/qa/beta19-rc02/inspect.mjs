@@ -40,6 +40,11 @@ async function run(index){
  else if(kind==='portable'&&(await desk.evaluate(()=>window.electronWork.memo.read())).data.text!==memo)throw Error('Synthetic memo mismatch');
  if(kind==='portable'&&index===2)result.passes.push('memo restored after actual restart');
  await save();
+ if(kind==='display'){
+  const {measure}=await import('../auto-qa/display.mjs');
+  await measure({palette,desk,pages,waitFor,open,evidence,result});
+  await save();
+ }
  if(index===2&&kind==='installed'){
   const draft=palette.getByRole('textbox',{name:'자연어 업무 찾기'});
   result.phase='multi-window setup';

@@ -13,7 +13,8 @@ Object.assign(env,{APPDATA:join(root,'appdata'),LOCALAPPDATA:join(root,'local'),
 for(const p of [store,env.APPDATA,env.LOCALAPPDATA,env.TEMP])await mkdir(p,{recursive:true});
 await writeFile(join(store,'onboarding.json'),'{"version":1,"completed":true}');
 await writeFile(join(store,'desktop-surface.json'),JSON.stringify({version:2,mode:'window',profiles:{},dockProfileKey:null,boardPlacement:{preset:'shared',target:null,iconSpace:25}}));
-const result={passes:[]},digest=b=>createHash('sha256').update(b).digest('hex');
+const mode=process.argv[2]??'newsletter';
+const result={mode,passes:[]},digest=b=>createHash('sha256').update(b).digest('hex');
 const record=()=>writeFile(join(out,'GUI.json'),JSON.stringify(result,null,2));
 let app;
 try{
@@ -21,7 +22,8 @@ try{
  const p=await app.firstWindow();p.setDefaultTimeout(10000);const btn=name=>p.getByRole('button',{name,exact:true});
  await btn('나중에 설정').click();await p.locator('button[data-dock-item="toolbox"]').click();await btn('보건소식지 제작소').click();
  await btn('템플릿에서 직접 편집').click();
- const fixture=resolve('electron-p0/tests/fixtures/newsletter-b-synthetic.json'),original=digest(await readFile(fixture));
+ const scene=mode==='scene'?await import('../auto-qa/scene.mjs'):null;
+ const fixture=scene?await scene.createSceneFixture(root):resolve('electron-p0/tests/fixtures/newsletter-b-synthetic.json'),original=digest(await readFile(fixture));
  await p.getByLabel('원고·디자인 작업 파일 열기').setInputFiles(fixture);
  await expect(btn('작업 파일 저장')).toBeEnabled({timeout:20000});
  const scenes=()=>p.locator('[data-scene-hash]').evaluateAll(es=>es.map(e=>e.dataset.sceneHash));
@@ -39,6 +41,7 @@ try{
  }
  const projectBefore=await inventory(archive);
  await p.locator('[data-scene-hash]').first().waitFor({timeout:4000}).catch(()=>{});
+ const renderedBefore=scene?await scene.captureScene(p,root,out,'scene-before'):null;
  const before=await scenes();result.passes.push('existing synthetic project opened');
  await btn('AI 완성 이미지로 제작').click();await btn('새 이미지 프로젝트').click();
  let firstHash;
@@ -55,11 +58,12 @@ try{
  await expect(btn('현재 버전 승인됨')).toBeVisible();result.passes.push('GUI restore original bytes, approval');
  await p.screenshot({path:join(out,'restored-approved.png')});
  await btn('템플릿에서 직접 편집').click();await expect(btn('작업 파일 저장')).toBeEnabled();
+ if(scene){const renderedAfter=await scene.captureScene(p,root,out,'scene-after');result.rendered={before:renderedBefore,after:renderedAfter};expect(renderedAfter).toEqual(renderedBefore);result.passes.push('Image-backed GUI Scene RGBA and geometry preserved');}
  const after=await scenes();if(digest(await readFile(fixture))!==original)throw Error('Original JSON changed');
  expect(projectBefore.length).toBeGreaterThan(0);expect(await inventory(archive)).toEqual(projectBefore);result.passes.push('saved template project including design files byte-identical');result.originalSha256=original;result.sceneCount=before.length;
  if(before.length&&JSON.stringify(before)===JSON.stringify(after))result.passes.push('Scene hashes preserved');
  await btn('AI 완성 이미지로 제작').click();
- for(const format of ['PNG','PDF']){
+ for(const format of (scene?[]:['PNG','PDF'].includes(mode)?[mode]:['PNG','PDF'])){
   const file=join(out,'rc02.'+format.toLowerCase());
   await btn('A4 '+format+' 출력').click();
   const dialog=spawnSync('powershell.exe',['-NoProfile','-File','scripts/qa/beta19-rc02/save-dialog.ps1',String(await app.evaluate(()=>process.pid)),file],{timeout:25000});
