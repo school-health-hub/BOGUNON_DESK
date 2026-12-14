@@ -1,3 +1,4 @@
+import {AiSafetyError} from './ai-safety/privacy.js';
 import {randomUUID} from 'node:crypto';
 import {aiFailureStage,type AiFailureCode} from '../ai-failure.js';
 import {AiError} from './ai-network.js';
@@ -55,13 +56,14 @@ export class ChatGptService{
  async selectModel(input:unknown){if(!object(input)||Object.keys(input).join(',')!=='model'||typeof input.model!=='string'||this.controller||!this.state.models.some(m=>m.id===input.model))throw Error('조회한 ChatGPT 모델을 선택해 주세요.');this.state={...this.state,model:input.model,textCallVerified:false};return this.snapshot();}
  async acknowledge(){return this.run(async(s,e)=>{this.accept(await this.invoke('acknowledge',s,e));}).then(()=>this.snapshot());}
  async disconnect(){return this.run(async(s,e)=>{this.imageVersion++;this.accept(await this.invoke('disconnect',s,e));}).then(()=>this.snapshot());}
- async generate(input:unknown){
+ async generate(input:unknown){this.blockSharedGeneration();
   if(!object(input)||Object.keys(input).sort().join(',')!=='prompt,tool')throw Error('AI 요청 내용을 확인해 주세요.');
   validateAiRequest({tool:input.tool==='connection-test'?'finder':input.tool,prompt:input.prompt});const request=input as ChatGptRequest;
   return this.generateText(request);
  }
  // Main-only Record path: its structured packet has already passed the Record privacy/approval gate.
- async generateRecord(prompt:string,signal:AbortSignal){if(typeof prompt!=='string'||Buffer.byteLength(prompt)>65536||!prompt.trim())throw Error('Invalid reviewed packet');return this.generateText({tool:'record-helper',prompt},signal);}
+ async generateRecord(prompt:string,signal:AbortSignal){this.blockSharedGeneration();if(typeof prompt!=='string'||Buffer.byteLength(prompt)>65536||!prompt.trim())throw Error('Invalid reviewed packet');return this.generateText({tool:'record-helper',prompt},signal);}
+ private blockSharedGeneration():void{throw new AiSafetyError('CHANGED','LEGACY_BLOCKED');}
  private generateText(request:ChatGptRequest,outerSignal?:AbortSignal){
   return this.run(async(s,e)=>{const {accountId,model}=this.state;if(!accountId||!model)throw new ChatGptError('notConfigured');if(!this.state.planUsageEnabled||!this.state.models.some(m=>m.id===model)||this.state.phase!=='ready')throw new ChatGptError('permissionDenied');
    if(outerSignal?.aborted)throw new ChatGptError('cancelled');
@@ -79,7 +81,7 @@ export class ChatGptService{
   });
  }
  imageContext():ImageAiConnection|null{const s=this.state;return !this.controller&&s.phase==='ready'&&s.planUsageEnabled&&s.accountId?{provider:'chatgpt',connectionId:`${s.accountId}:${this.imageVersion}`,models:[...s.models]}:null;}
- async generateImages(expected:string,model:string,prompt:string,images:readonly OutboundImage[],outerSignal:AbortSignal){
+ async generateImages(expected:string,model:string,prompt:string,images:readonly OutboundImage[],outerSignal:AbortSignal){this.blockSharedGeneration();
   if(this.imageContext()?.connectionId!==expected)throw new ChatGptError('accountChanged');
   return this.run(async(s,e)=>{const accountId=this.state.accountId;if(!accountId||!this.state.planUsageEnabled||!this.state.models.some(m=>m.id===model)||!supportsImage('chatgpt',model)||outerSignal.aborted)throw new ChatGptError('permissionDenied');
    const abort=()=>this.cancel();outerSignal.addEventListener('abort',abort,{once:true});
@@ -95,7 +97,7 @@ export function createChatGptHandlers(contents:Parameters<typeof assertSender>[1
   const requestId=randomUUID();
   try{assertSender(event,contents,url);}catch{return {ok:false,error:{code:'FORBIDDEN',message:'허용하지 않는 ChatGPT 요청입니다.',retryable:false,diagnostic:{code:'AUTH',stage:'authorization',requestId}}};}
   if(args.length!==count)return {ok:false,error:{code:'INVALID_INPUT',message:'ChatGPT 요청 내용을 확인해 주세요.',retryable:false,diagnostic:{code:'INVALID_REQUEST',stage:'request',requestId}}};
-  try{return {ok:true,data:await work(args[0])};}catch(error){return {ok:false,error:{code:'INTERNAL_ERROR',message:error instanceof Error&&Object.values(errors).includes(error.message)?error.message:'ChatGPT 요청을 완료하지 못했습니다. 기존 자료를 유지합니다.',retryable:true,diagnostic:{code:error instanceof ChatGptServiceFailure||error instanceof AiError?error.failureCode:'UNKNOWN',stage:aiFailureStage(error instanceof ChatGptServiceFailure||error instanceof AiError?error.failureCode:'UNKNOWN'),requestId}}};}
+  try{return {ok:true,data:await work(args[0])};}catch(error){return {ok:false,error:{code:'INTERNAL_ERROR',message:error instanceof AiSafetyError?error.message:error instanceof Error&&Object.values(errors).includes(error.message)?error.message:'ChatGPT 요청을 완료하지 못했습니다. 기존 자료를 유지합니다.',retryable:true,diagnostic:{code:error instanceof ChatGptServiceFailure||error instanceof AiError?error.failureCode:'UNKNOWN',stage:aiFailureStage(error instanceof ChatGptServiceFailure||error instanceof AiError?error.failureCode:'UNKNOWN'),requestId,...(error instanceof AiSafetyError?{reason:error.reason}:{})}}};}
  };
  return {status:wrap(0,()=>service.status()),signIn:wrap(0,()=>service.signIn()),refreshModels:wrap(0,()=>service.refreshModels()),selectModel:wrap(1,v=>service.selectModel(v)),acknowledge:wrap(0,()=>service.acknowledge()),disconnect:wrap(0,()=>service.disconnect()),generate:wrap(1,v=>service.generate(v)),cancel:wrap(0,()=>service.cancel())};
 }

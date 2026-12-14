@@ -54,3 +54,23 @@
 .sudari-panel-fallback { top: 57px; right: 12px; width: min(260px, calc(100vw - 24px)); max-height: calc(100vh - 70px); }
 
 .sudari-panel{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable}.desktop-palette .sudari-panel button{white-space:normal;line-height:1.4;flex-shrink:0}.sudari-panel header{gap:8px}.sudari-panel output{font-size:12px;white-space:nowrap}
+
+/* Compact assistant is scoped; character sprites and the shared Rose theme are unchanged. */
+.sudari-panel.sudari-panel-compact{padding:16px;display:block;overflow:hidden;scrollbar-gutter:auto;border-color:#e9dde2;background:#fffdfd;color:#243246;max-width:calc(100vw - 16px)}
+.sudari-compact{height:100%;display:flex;flex-direction:column;min-height:0;font-size:14px;line-height:1.45}
+.sudari-compact header{padding:0;flex:none}.sudari-compact header strong{font-size:18px}.sudari-compact header>div{display:flex;gap:4px}
+.desktop-palette .sudari-compact button{min-height:36px;font-size:13px;color:#243246;justify-content:center;font-weight:500}
+.sudari-compact .compact-greeting{margin:8px 0 12px;font-size:14px}
+.compact-input-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sudari-compact textarea{width:100%;height:66px;min-height:66px;resize:none;padding:10px;border:1px solid #8a7680;border-radius:10px;background:#fff9fb;color:#243246;font:14px/1.5 Pretendard,sans-serif;box-sizing:border-box}
+.desktop-palette .sudari-compact .compact-primary{min-height:44px;background:#8a3f5b;color:white;margin-top:8px;flex:none}.desktop-palette .sudari-compact .compact-primary:hover{background:#713149}
+.sudari-compact .compact-hint{font-size:11px;color:#626874;margin:7px 0 10px;line-height:1.5}
+.compact-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.desktop-palette .compact-quick button{min-height:52px;border:1px solid #e9dde2;background:#fff9fb;justify-content:flex-start;padding:9px;gap:7px;font-weight:600}
+.compact-quick span{min-width:0}.compact-status{font-size:12px;color:#626874;min-height:18px;max-height:44px;overflow:auto;margin-top:5px}
+.sudari-compact footer{display:flex;justify-content:space-between;border-top:1px solid #e9dde2;padding-top:4px;margin-top:auto;flex:none;gap:0}.desktop-palette .sudari-compact footer button{font-size:11px;padding:5px;min-height:34px}
+.compact-detail{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:4px}.compact-detail h3{font-size:16px;margin:6px 0}.compact-detail p{font-size:12px;color:#626874;margin:5px 0}.compact-detail button{flex:none;border-color:#e9dde2!important;justify-content:flex-start!important}.compact-counts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0}.compact-counts span{background:#fff9fb;padding:8px;border-radius:8px;font-size:12px}.compact-counts b{display:block;font-size:20px;color:#8a3f5b}
+.sudari-compact button:focus-visible,.sudari-compact textarea:focus-visible{outline:3px solid #8a3f5b;outline-offset:2px}.sudari-compact button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-height:480px){.sudari-panel.sudari-panel-compact{padding:10px}.sudari-compact .compact-greeting{margin:4px 0}.sudari-compact textarea{height:50px;min-height:50px}.sudari-compact .compact-hint{margin:4px 0;font-size:10px}.desktop-palette .compact-quick button{min-height:42px}.sudari-compact footer{padding-top:2px}}
+@media(max-height:480px){.desktop-palette .sudari-compact header button{min-height:28px;padding:3px}.sudari-compact header strong{font-size:16px}.sudari-compact .compact-greeting{font-size:12px;margin:3px 0 6px}.sudari-compact textarea{height:40px;min-height:40px}.desktop-palette .sudari-compact .compact-primary{min-height:34px;margin-top:5px}.sudari-compact .compact-hint{display:none}.compact-quick{margin-top:8px;gap:5px}.desktop-palette .compact-quick button{min-height:40px;padding:6px;font-size:12px}.desktop-palette .sudari-compact footer button{min-height:28px}.compact-status{font-size:10px;line-height:1.3;max-height:28px}}
+@media(max-height:480px){.sudari-compact textarea{padding:6px 10px}}

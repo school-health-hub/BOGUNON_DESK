@@ -1,4 +1,8 @@
 import {WorkExitCoordinator,registerWorkExitHandlers} from './work-exit.js';
+import {SkillEngine} from './skills/engine.js';
+import {createSkillHandlers} from './skills/ipc.js';
+import {SkillOperationRouter,createSkillOperationHandlers} from './skills/operation-bridge.js';
+import {openLowWriter} from './low-writer.js';
 import {systemAllowsSudariNotice} from './sudari-fullscreen.js';
 import {SudariSettings} from './sudari-settings.js';
 import {FINISHED_LABELS} from '../finished-newsletter-protocol.js';
@@ -196,6 +200,7 @@ else {
   updateSession.on('will-download',event=>event.preventDefault());
   updateSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!resourceAllowed(details.url,renderer,dev?new URL(dev).origin:undefined)}));
   const updateConsent=new PendingDecision();
+  let cancelAiSafety:()=>void=()=>{};
   ipcMain.on('p0:quit:newsletter-pending',(event,pending:unknown,...args:unknown[])=>{
     try {
       assertSender(event,window.webContents,url);
@@ -219,6 +224,7 @@ else {
   let approvedInstallOwner:BrowserWindow|null=null;
   const protectWorkWindows=async()=>{
     if(finishedNewsletters?.pending)return false;
+    cancelAiSafety();
     const approved=await quitConsent.request();
     if(approved&&finishedNewsletters?.pending){quitConsent.cancel();return false;}
     return approved&&quitConsent.canCommit();
@@ -367,6 +373,13 @@ else {
     if (event.sender === window.webContents) assertSender(event, window.webContents, url);
     else desktopSurface.assertPaletteSender(event);
   };
+  let skillOperationRouter:SkillOperationRouter|undefined;
+  const skillEngine=new SkillEngine(join(userData,'poc-settings','sudari-skills'),{
+   loadTasks:()=>taskStore.load(),loadEvents:()=>eventStore.load(),available:()=>!quitting&&!installingRequest&&!quitConsent.id&&!updateConsent.id,
+   confirmOperationCancel:owner=>skillOperationRouter?.cancelOwner(owner)??Promise.resolve(true),
+   reviewDraft:async owner=>{const parent=BrowserWindow.fromWebContents(owner as Electron.WebContents);return !!parent&&await showRoseConfirmation(parent,{title:'업무 등록 도움',message:'초안을 기존 할 일 추가 창으로 전달합니다. 실제 저장은 등록창에서 확인합니다.',action:'등록창 열기'});}
+  });
+  for(const [action,handler] of Object.entries(createSkillHandlers(skillEngine,authorizeCalendarSender)))ipcMain.handle(`p0:skills:${action}`,handler);
   const calendarWindows=()=>BrowserWindow.getAllWindows().flatMap(candidate=>{
       try{authorizeCalendarSender({sender:candidate.webContents,senderFrame:candidate.webContents.mainFrame} as Parameters<typeof assertSender>[0]);return [candidate.webContents];}catch{return [];}
     });
@@ -431,12 +444,15 @@ else {
   aiSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
   aiSession.setPermissionCheckHandler(()=>false);
   aiSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!allowedAiUrl(details.url)}));
-  const aiService=new AiService({chatGptSupported:process.platform==='win32',vault:new EncryptedAiVault(join(userData,'work-data','ai'),{
+  const aiService:AiService=new AiService({owner:()=>({contents:window.webContents,frame:window.webContents.mainFrame}),available:()=>!quitting&&!installingRequest&&!quitConsent.id&&!window.isDestroyed(),chatGptSupported:process.platform==='win32',vault:new EncryptedAiVault(join(userData,'work-data','ai'),{
    available:process.platform==='win32'&&safeStorage.isEncryptionAvailable(),encrypt:text=>safeStorage.encryptString(text),decrypt:bytes=>safeStorage.decryptString(bytes)}),
    fetch:(target,init)=>aiSession.fetch(target,init),readClipboard:()=>clipboard.readText(),clearClipboard:async expected=>{if(await clipboard.readText()===expected)await clipboard.clear();},
    reviewKey:async input=>(await showRoseConfirmation(window,{title:`클립보드의 ${input.provider==='openai'?'OpenAI':'Gemini'} API Key로 연결할까요?`,message:`명시적으로 복사한 API Key만 사용해 주세요. 모델 목록 조회를 위해 해당 제공자에게 Key를 전송합니다. 연결 성공 후 클립보드에서 이 값을 지웁니다. ${input.remember?'Windows 암호화로 이 Electron 프로필에 저장하며 이전 저장 연결을 대체합니다.':'앱 메모리에서만 사용하며 이전 Electron 저장 연결은 제거합니다.'} Tauri 인증정보는 읽거나 변경하지 않습니다.`,action:'API 연결'})),
-   reviewSend:async(request,connection)=>(await showRoseConfirmation(window,{title:`${connection.provider} · ${connection.model}에 이 내용을 전송할까요?`,message:`${request.tool} · API 사용 요금이 발생할 수 있습니다. 개인정보가 없는지 확인하세요.\n\n${request.prompt}`,action:'확인 후 외부 전송'})),
-   reviewNewsletter:async manifest=>(await showRoseConfirmation(window,{title:`${manifest.provider} · ${manifest.model}에 보건소식지 자료를 전송할까요?`,message:formatNewsletterAiConsentDetail(manifest),action:'확인 후 외부 전송'}))?'approved':'declined'});
+   reviewSend:async(request,connection,prepared,signal)=>(await showRoseConfirmation(window,{title:`${connection.provider} · ${connection.model} 외부 전송 승인`,message:(prepared??aiService.currentReview()?.view)?`${(prepared??aiService.currentReview()!.view).purpose} · 첨부 없음 · 준비 후 120초 만료\n완전한 익명화 보장이 아닙니다. 실제 전송 데이터:\n${(prepared??aiService.currentReview()!.view).preview}`:request.prompt,action:'확인 후 외부 전송'},signal??aiService.currentReview()?.signal)),
+   reviewNewsletter:async manifest=>(await showRoseConfirmation(window,{title:`${manifest.provider} · ${manifest.model}에 보건소식지 자료를 전송할까요?`,message:formatNewsletterAiConsentDetail(manifest)+'\n\n실제 최종 전송 데이터:\n'+(aiService.currentReview()?.view.preview??''),action:'확인 후 외부 전송'},aiService.currentReview()?.signal))?'approved':'declined'});
+  cancelAiSafety=()=>{aiService.cancel();chatgptService.cancel();};
+  skillOperationRouter=new SkillOperationRouter(skillEngine,{ai:aiService,openWriter:created=>openLowWriter(window,aiService,join(app.getAppPath(),'preload','low-writer-preload.cjs'),{kind:'text'},{exit:quitConsent,available:()=>!quitting&&!installingRequest&&!quitConsent.id&&!updateConsent.id&&!window.isDestroyed(),onCreated:created})});
+  for(const [action,handler] of Object.entries(createSkillOperationHandlers(skillOperationRouter,authorizeCalendarSender)))ipcMain.handle(`p0:skill-operations:${action}`,handler);
   const chatgptProcess=new ChatGptProcess(app.isPackaged?join(process.resourcesPath,'chatgpt-auth-cli','chatgpt-auth-cli.exe'):join(app.getAppPath(),'../../tools/chatgpt-auth-cli/target/debug/chatgpt-auth-cli.exe'),join(userData,'work-data','chatgpt'),target=>shell.openExternal(target));
   const chatgptService=new ChatGptService(chatgptProcess,async(request,model)=>(await showRoseConfirmation(window,{title:`ChatGPT 요금제 · ${model}에 이 내용을 전송할까요?`,message:`${request.tool} · ChatGPT plan/credits 한도가 적용됩니다. API Key로 자동 전환하지 않습니다. 개인정보를 넣지 마세요.\n\n${request.prompt}`,action:'확인 후 외부 전송'})));
   for(const [action,handler] of Object.entries(createChatGptHandlers(window.webContents,url,chatgptService)))ipcMain.handle(`p2:chatgpt:${action}`,handler);
@@ -451,6 +467,9 @@ else {
   const newsletterAiCandidates=new NewsletterAiCandidateStore();
   const newsletterAiAssets=new NewsletterAiAssetStorage(join(userData,'work-data','newsletter-ai-assets'));
   const newsletterAiAuthority=new NewsletterAiProjectAuthority();
+  window.webContents.on('render-process-gone',()=>aiService.cancel());
+  window.webContents.on('will-navigate',()=>aiService.cancel());
+  window.on('closed',()=>aiService.dispose());
   const aiHandlers=createAiHandlers(window.webContents,url,aiService);
   for(const [action,handler] of Object.entries(aiHandlers))ipcMain.handle(`p2:ai:${action}`,async(event,...args:unknown[])=>{
    const result=await handler(event,...args);
@@ -467,6 +486,15 @@ else {
   const newsletterAiConnections=new NewsletterAiConnectionRouter(newsletterAiLivePort,newsletterChatGptPort);
   const newsletterAiPort=createNewsletterAiComposition({qaProfile:qaPaths.qa,packaged:app.isPackaged,nodeEnv:process.env.NODE_ENV,mockOptIn:process.env.NEWSLETTER_AI_MOCK,seed:process.env.NEWSLETTER_AI_MOCK_SEED??testRun??'newsletter-windows-qa',live:newsletterAiConnections});
   for(const action of NEWSLETTER_AI_ACTIONS)ipcMain.handle(`p2:newsletter:ai:${action}`,createNewsletterAiHandler({action,contents:window.webContents,url,service:newsletterAiPort,store:newsletterAiCandidates,assets:newsletterAiAssets,authority:newsletterAiAuthority,sessionId:`newsletter-${newsletterAiOwnerId}`}));
+  ipcMain.handle('p2:ai:openWriter',async(event,...args:unknown[])=>{
+   assertSender(event,window.webContents,url);if(args.length!==1)return {ok:false,error:{code:'INVALID_INPUT',message:'작성 요청을 확인하세요.',retryable:false}};
+   try{return {ok:true,data:await openLowWriter(window,aiService,join(app.getAppPath(),'preload','low-writer-preload.cjs'),args[0],{exit:quitConsent,available:()=>!quitting&&!installingRequest&&!quitConsent.id&&!window.isDestroyed(),image:async(generated,options)=>{
+    if(!options.baseline||!options.topicId)throw Error('Missing image target');const candidate={...generated,topicId:options.topicId,target:{kind:'topic' as const,topicId:options.topicId}};
+    const candidateToken=newsletterAiCandidates.issue({ownerId:newsletterAiOwnerId,sessionId:`newsletter-${newsletterAiOwnerId}`,connectionKey:`${generated.provenance.provider}:${generated.provenance.model}`,baseline:options.baseline,candidate});
+    if(!candidateToken)throw Error('Candidate unavailable');newsletterAiAuthority.grant(newsletterAiOwnerId,`newsletter-${newsletterAiOwnerId}`,options.baseline.projectId);
+    const {bytesBase64:omitted,...metadata}=candidate;void omitted;return {kind:'education-image' as const,value:{candidateToken,candidate:metadata}};
+   }})};}catch{return {ok:false,error:{code:'INTERNAL_ERROR',message:'일반 작성 창을 열지 못했습니다. 기존 원고는 유지됩니다.',retryable:false}};}
+  });
   window.on('closed',()=>{newsletterAiCandidates.dispose();newsletterAiAuthority.disposeOwner(newsletterAiOwnerId);});window.webContents.on('will-navigate',()=>{newsletterAiCandidates.dispose();newsletterAiAuthority.disposeOwner(newsletterAiOwnerId);});window.webContents.on('render-process-gone',()=>{newsletterAiCandidates.dispose();newsletterAiAuthority.disposeOwner(newsletterAiOwnerId);});app.on('will-quit',()=>newsletterAiCandidates.dispose());
   window.on('closed',()=>aiService.dispose());window.webContents.on('will-navigate',()=>aiService.dispose());window.webContents.on('render-process-gone',()=>aiService.dispose());app.on('will-quit',()=>aiService.dispose());
   const financeWorker=new FinanceProcess(app.isPackaged?join(process.resourcesPath,'my-finance-cli','my-finance-cli.exe'):join(app.getAppPath(),'../../tools/my-finance-cli/target/debug/my-finance-cli.exe'),join(userData,'work-data','my-finance'));
@@ -711,7 +739,7 @@ else {
     catch{desktop.closeBehavior='quit';refreshMenu();return false;}
   };
   const capture=()=>{if(onboardingComplete&&!window.isDestroyed()&&!window.isMinimized()&&!desktopSurface.isSettingsPresented()&&!desktopSurface.isToolPresented()){desktop.bounds=fitBounds(window.getNormalBounds(),screen.getAllDisplays().map(d=>d.workArea));desktop.maximized=window.isMaximized();}};
-  const quit=()=>{if(quitting)return;quitting=true;updateConsent.cancel();quitConsent.seal();updates.cancel();clearInterval(updateCheckTimer);activeNotification?.close();desktopSurface.beginQuit();instructorFiles.dispose();accountHandlers.dispose();fileDrop.dispose();workFolderHandlers.dispose();recordHandlers.dispose();finderCompat.dispose();finderV2Export.dispose();finderSearch.dispose();purchaseAi?.dispose();chatgptService.dispose();aiService.dispose();inventoryQa.close();imageImport.dispose();officialImages.dispose();schoolHandlers.dispose();adminHandlers.dispose();officialFiles.dispose();educationVideoExport.dispose();specialOutputs.forEach(o=>o.dispose());purchaseExport.dispose();excelHandlers.dispose();pdfHandlers.dispose();clearTimeout(timer);capture();void persist().then(()=>Promise.allSettled([instructorFiles.flush(),accountHandlers.flush(),fileDrop.flush(),workFoldersStore.flush(),recordHandlers.flush(),finderSearch.flush(),finderV2Export.flush(),chatgptService.flush(),imageImport.flush(),officialImages.flush(),officialCapture.clear(),adminStore.flush(),smartLauncherStore.flush(),schoolStore.flush(),financeService.close(),store.flush(),onlineHealthRoomStore.flush(),purchaseSettingsStore.flush(),desktopStore.flush(),desktopSurfaceStore.flush(),sudari.flush(),memoStore.flush(),taskStore.flush(),eventStore.flush(),educationVideoStore.flush(),educationVideoExport.flush(),inventoryStore.flush(),projects.flush(),finishedNewsletters?.flush(),excelService.flush(),officialService.flush(),purchaseExport.flush(),...specialOutputs.map(o=>o.flush())])).then(results=>{
+  const quit=()=>{if(quitting)return;quitting=true;void skillEngine.stop().catch(()=>{});updateConsent.cancel();quitConsent.seal();updates.cancel();clearInterval(updateCheckTimer);activeNotification?.close();desktopSurface.beginQuit();instructorFiles.dispose();accountHandlers.dispose();fileDrop.dispose();workFolderHandlers.dispose();recordHandlers.dispose();finderCompat.dispose();finderV2Export.dispose();finderSearch.dispose();purchaseAi?.dispose();chatgptService.dispose();aiService.dispose();inventoryQa.close();imageImport.dispose();officialImages.dispose();schoolHandlers.dispose();adminHandlers.dispose();officialFiles.dispose();educationVideoExport.dispose();specialOutputs.forEach(o=>o.dispose());purchaseExport.dispose();excelHandlers.dispose();pdfHandlers.dispose();clearTimeout(timer);capture();void persist().then(()=>Promise.allSettled([skillEngine.flush(),instructorFiles.flush(),accountHandlers.flush(),fileDrop.flush(),workFoldersStore.flush(),recordHandlers.flush(),finderSearch.flush(),finderV2Export.flush(),chatgptService.flush(),imageImport.flush(),officialImages.flush(),officialCapture.clear(),adminStore.flush(),smartLauncherStore.flush(),schoolStore.flush(),financeService.close(),store.flush(),onlineHealthRoomStore.flush(),purchaseSettingsStore.flush(),desktopStore.flush(),desktopSurfaceStore.flush(),sudari.flush(),memoStore.flush(),taskStore.flush(),eventStore.flush(),educationVideoStore.flush(),educationVideoExport.flush(),inventoryStore.flush(),projects.flush(),finishedNewsletters?.flush(),excelService.flush(),officialService.flush(),purchaseExport.flush(),...specialOutputs.map(o=>o.flush())])).then(results=>{
     if(results.some(result=>result.status==='rejected'))console.error('A data store failed to flush during shutdown');
   }).finally(()=>workspaceProduct.dispose()).finally(()=>{tray?.destroy();app.quit();}).catch(()=>console.error('Shutdown cleanup failed'));};
   const requestQuit=()=>{

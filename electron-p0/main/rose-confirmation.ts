@@ -6,8 +6,8 @@ const escapeHtml=(value:string)=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<
 const activeParents=new WeakSet<BrowserWindow>();
 
 // Main owns the one-shot decision. No preload, IPC channel or output summary is exposed.
-export async function showRoseConfirmation(parent:BrowserWindow,copy:ConfirmationCopy):Promise<boolean>{
- if(parent.isDestroyed()||activeParents.has(parent))return false;
+export async function showRoseConfirmation(parent:BrowserWindow,copy:ConfirmationCopy,signal?:AbortSignal):Promise<boolean>{
+ if(signal?.aborted||parent.isDestroyed()||activeParents.has(parent))return false;
  const previous=BrowserWindow.getFocusedWindow();
  const isolated=session.fromPartition(`rose-confirmation-${randomUUID()}`);
  isolated.setPermissionCheckHandler(()=>false);
@@ -31,7 +31,8 @@ export async function showRoseConfirmation(parent:BrowserWindow,copy:Confirmatio
  confirmation.webContents.on('will-redirect',event=>event.preventDefault());
  confirmation.webContents.on('before-input-event',(event,input)=>{if(input.type==='keyDown'&&input.key==='Escape'){event.preventDefault();finish(false);}});
  const parentClosed=()=>finish(false);
- confirmation.on('closed',()=>{activeParents.delete(parent);parent.off('closed',parentClosed);if(!finished){finished=true;settle(false);}void isolated.clearStorageData();if(previous&&!previous.isDestroyed())previous.focus();else if(!parent.isDestroyed())parent.focus();});
+ signal?.addEventListener('abort',parentClosed,{once:true});if(signal?.aborted)parentClosed();
+ confirmation.on('closed',()=>{signal?.removeEventListener('abort',parentClosed);activeParents.delete(parent);parent.off('closed',parentClosed);if(!finished){finished=true;settle(false);}void isolated.clearStorageData();if(previous&&!previous.isDestroyed())previous.focus();else if(!parent.isDestroyed())parent.focus();});
  parent.once('closed',parentClosed);
  try{await confirmation.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);if(!finished){confirmation.show();await confirmation.webContents.executeJavaScript(`
   (()=>{const controls=[...document.querySelectorAll('button, [tabindex="0"]')];document.getElementById('cancel')?.focus();for(const control of controls)control.addEventListener('click',()=>{location.href=control.id==='approve'?'bogunon-dialog://approve':'bogunon-dialog://cancel';});document.addEventListener('keydown',event=>{

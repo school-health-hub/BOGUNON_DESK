@@ -24,11 +24,11 @@ export function allowedAiUrl(value:string){
  }catch{return false;}
 }
 const object=(value:unknown):value is Record<string,unknown>=>!!value&&typeof value==='object'&&!Array.isArray(value);
-export async function aiJson(fetcher:AiFetch,url:string,provider:AiProvider,key:string,signal:AbortSignal,body?:unknown):Promise<unknown>{
+export async function aiJson(fetcher:AiFetch,url:string,provider:AiProvider,key:string,signal:AbortSignal,body?:unknown,beforeSend?:()=>void):Promise<unknown>{
  if(!allowedAiUrl(url))throw new AiError(AI_ERROR.connection);
  let response:Response|undefined;
  try{
-  response=await fetcher(url,{method:body===undefined?'GET':'POST',redirect:'error',credentials:'omit',signal,headers:{Accept:'application/json',...(provider==='openai'?{Authorization:`Bearer ${key}`}:{'x-goog-api-key':key}),...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+  beforeSend?.();response=await fetcher(url,{method:body===undefined?'GET':'POST',redirect:'error',credentials:'omit',signal,headers:{Accept:'application/json',...(provider==='openai'?{Authorization:`Bearer ${key}`}:{'x-goog-api-key':key}),...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{body:typeof body==='string'?body:JSON.stringify(body)})});
   if(signal.aborted)throw new AiError(AI_ERROR.cancelled);
   if(!response.ok){await response.body?.cancel();throw new AiError(response.status===401||response.status===403?AI_ERROR.auth:response.status===429?AI_ERROR.limit:AI_ERROR.connection);}
   if(response.redirected||response.url&&!allowedAiUrl(response.url))throw new AiError(AI_ERROR.connection);
@@ -66,11 +66,15 @@ export async function discoverAiCatalog(fetcher:AiFetch,provider:AiProvider,key:
  if(!models.length||models.length>500||capabilityModels.length>500)throw new AiError('이 계정에서 사용할 텍스트 모델을 찾지 못했습니다.');return {models,capabilityModels};
 }
 export async function discoverAiModels(fetcher:AiFetch,provider:AiProvider,key:string,signal:AbortSignal):Promise<AiModel[]>{return [...(await discoverAiCatalog(fetcher,provider,key,signal)).models];}
-export async function generateAiText(fetcher:AiFetch,provider:AiProvider,key:string,model:string,prompt:string,signal:AbortSignal):Promise<string>{
+export type ProviderEnvelope=Readonly<{url:string;body:string}>;
+export function buildAiTextPayload(provider:AiProvider,model:string,prompt:string):ProviderEnvelope{
  const url=provider==='openai'?'https://api.openai.com/v1/responses':`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
- // Responses reasoning models can reject temperature. Leave provider default for OpenAI.
  const body=provider==='openai'?{model,input:prompt}:{contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2}};
- const result=await aiJson(fetcher,url,provider,key,signal,body);return extractAiText(provider,result);
+ return Object.freeze({url,body:JSON.stringify(body)});
+}
+export async function generateAiText(fetcher:AiFetch,provider:AiProvider,key:string,model:string,prompt:string,signal:AbortSignal,beforeSend?:(payload:ProviderEnvelope)=>void):Promise<string>{
+ const payload=buildAiTextPayload(provider,model,prompt);
+ const result=await aiJson(fetcher,payload.url,provider,key,signal,payload.body,beforeSend?()=>beforeSend(payload):undefined);return extractAiText(provider,result);
 }
 export function extractAiText(provider:AiProvider,result:unknown):string{
  if(!object(result))throw new AiError(AI_ERROR.invalid);

@@ -1,0 +1,1 @@
+{"extends":"../../../electron-p0/tsconfig.tests.json","include":["main.ts","renderer.tsx","../../../electron-p0/renderer/bridge.d.ts"],"references":[]}

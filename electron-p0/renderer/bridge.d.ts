@@ -4,3 +4,6 @@ declare global { interface Window { electronP0: P0Bridge; electronWork: WorkBrid
 declare global { interface Window { readonly electronSchoolShortcuts?: import('../school-launcher.js').ShortcutBridge } }
 
 declare global {interface Window {readonly electronWorkExit?:import('../../src/components/workspace/RendererExitGuard').WorkExitBridge}}
+declare global { interface Window { readonly electronSkills?: import('../skill-protocol.js').SkillBridge } }
+
+declare global {interface Window {readonly electronSkillOperations?:import('../skill-protocol.js').SkillOperationBridge}}

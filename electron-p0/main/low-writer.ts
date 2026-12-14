@@ -1,0 +1,89 @@
+import {BrowserWindow,ipcMain,session} from 'electron';
+import {randomUUID} from 'node:crypto';
+import type {AiService} from './ai-service.js';
+import type {WriterOptions,WriterResult} from '../low-writer-protocol.js';
+import {newsletterAiBaselineSchema} from '../newsletter-ai-protocol.js';
+import {assertSender} from './policy.js';
+import {AiSafetyError} from './ai-safety/privacy.js';
+import {aiFailureStage} from '../ai-failure.js';
+import {AiError} from './ai-network.js';
+type Image=Awaited<ReturnType<AiService['generateNewsletterImageCandidate']>>;
+export type WriterControl={cancel:()=>Promise<boolean>};
+type WriterPorts={exit?:import('./work-exit.js').WorkExitCoordinator;onCreated?:(control:WriterControl)=>void;available:()=>boolean;image?:(value:Image,options:WriterOptions)=>Promise<WriterResult>};
+const records=new Map<number,{window:BrowserWindow;service:AiService;url:string;options:WriterOptions;revoke:()=>void;result:unknown;dirty:boolean;ports:WriterPorts;resolve:(value:WriterResult|null)=>void;controller:AbortController}>();
+let installed=false;
+function install(){if(installed)return;installed=true;
+ for(const name of ['status','execute','cancel','deliver','close','dirty','exit'])ipcMain.handle('p2:low-writer:'+name,async(event,...args:unknown[])=>{
+  const requestId=randomUUID();try{
+   const e=records.get(event.sender.id);if(!e)throw new AiSafetyError('CHANGED','RENDERER_CHANGED');assertSender(event,e.window.webContents,e.url);
+   if(name==='exit'){
+    const guard=e.ports.exit, id=args[0];
+    if(!guard||typeof id!=='string'||args.length!==2||typeof args[1]!=='boolean'||id!==guard.id)throw new AiSafetyError('CHANGED');
+    const dirty=e.dirty||args[1];
+    const ok=!dirty||await (await import('./rose-confirmation.js')).showRoseConfirmation(e.window,{title:'작성 중인 내용을 닫을까요?',message:'아직 전달하지 않은 AI 입력·결과가 있습니다.',action:'닫기',danger:true});
+    guard.answer(event,id,ok);return {ok:true,data:null};
+   }
+   if(!e.ports.available())throw new AiSafetyError('CHANGED','SHUTTING_DOWN');
+   const expected=name==='execute'||name==='dirty'?1:0;if(args.length!==expected)throw new AiSafetyError('UNINSPECTABLE');
+   const owner={contents:event.sender,frame:event.senderFrame};
+   switch(name){
+    case 'status':{const s=await e.service.status();return {ok:true,data:{connected:s.connected,provider:s.provider,model:s.model,imageModel:s.imageModel}};}
+    case 'dirty':if(args[0]===true)e.result=undefined;if(typeof args[0]!=='boolean')throw new AiSafetyError('UNINSPECTABLE');e.dirty=args[0];return {ok:true,data:null};
+    case 'execute':{
+     const v=args[0];if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).sort().join(',')!=='brief,month,schoolType')throw new AiSafetyError('UNINSPECTABLE');
+     const x=v as {brief:unknown;month:unknown;schoolType:unknown};if(typeof x.brief!=='string'||!Number.isInteger(x.month)||Number(x.month)<1||Number(x.month)>12||!['girls','boys','coeducational'].includes(String(x.schoolType)))throw new AiSafetyError('UNINSPECTABLE');
+     const s=await e.service.status(),id=randomUUID(),baseline=e.options.baseline??{projectId:'general-writer',projectRevision:0,projectHash:'0'.repeat(64),designRevision:0,designHash:'0'.repeat(64)};
+     const input=e.options.kind==='text'?{prompt:x.brief}:e.options.kind==='newsletter-text'?{baseline,requestId:id,month:x.month,schoolType:x.schoolType,brief:x.brief}:{baseline,requestId:id,topicId:e.options.topicId??'general-image',target:{kind:'topic',topicId:e.options.topicId??'general-image'},prompt:x.brief,provider:s.provider,model:s.imageModel,referenceTokens:[]};
+     const old=e.result;e.result=undefined;
+     try{const result=await e.service.lowExecute(owner,e.options.kind,input);if(e.controller.signal.aborted||records.get(event.sender.id)!==e)throw new AiSafetyError('CANCELLED');e.result=result;e.dirty=true;return {ok:true,data:result};}catch(error){e.result=old;throw error;}
+    }
+    case 'cancel':e.result=undefined;e.service.cancelSafe(owner);return {ok:true,data:null};
+    case 'deliver':{
+     if(!e.result)throw new AiSafetyError('UNINSPECTABLE');
+     const result=e.options.kind==='education-image'?await e.ports.image?.(e.result as Image,e.options):{kind:e.options.kind,value:e.result} as WriterResult;
+     if(!result)throw new AiSafetyError('UNINSPECTABLE');e.dirty=false;e.resolve(result);e.window.close();return {ok:true,data:null};
+    }
+    case 'close':e.window.close();return {ok:true,data:null};
+   }
+  }catch(error){const code=error instanceof AiError?error.failureCode:'UNKNOWN';return {ok:false,error:{code:'INTERNAL_ERROR',message:error instanceof AiError?error.message:'요청을 완료하지 못했습니다. 기존 입력을 유지합니다.',retryable:false,diagnostic:{code,stage:aiFailureStage(code),requestId,...(error instanceof AiSafetyError?{reason:error.reason}:{})}}};}
+ });
+}
+/** Main-created capability context. No parent text, document or generic IPC is passed in. */
+export async function openLowWriter(parent:BrowserWindow,service:AiService,preload:string,input:unknown,ports:WriterPorts):Promise<WriterResult|null>{
+ install();if([...records.values()].filter(e=>e.window.getParentWindow()===parent).length>=4)throw new AiSafetyError('CHANGED','DUPLICATE_REQUEST');if(!ports.available()||parent.isDestroyed())throw new AiSafetyError('CHANGED','SHUTTING_DOWN');
+ if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['kind','expectedProvider','baseline','topicId'].includes(k)))throw new AiSafetyError('UNINSPECTABLE');
+ const options=input as WriterOptions;if(!['text','newsletter-text','education-image'].includes(options.kind))throw new AiSafetyError('UNINSPECTABLE');
+ const selected=await service.status();if(options.expectedProvider!==undefined&&options.expectedProvider!==selected.provider)throw new AiSafetyError('CHANGED','PROVIDER_CHANGED');
+ if(options.baseline)newsletterAiBaselineSchema.parse(options.baseline);if(options.topicId!==undefined&&!/^[A-Za-z0-9][A-Za-z0-9-]{0,127}$/.test(options.topicId))throw new AiSafetyError('UNINSPECTABLE');
+ // A second window is not a proxy for the parent's original-document contents.
+ const isolated=session.fromPartition('low-writer-'+randomUUID());isolated.setPermissionRequestHandler((_w,_p,cb)=>cb(false));isolated.setPermissionCheckHandler(()=>false);isolated.webRequest.onBeforeRequest((d,cb)=>cb({cancel:!d.url.startsWith('data:')}));isolated.on('will-download',e=>e.preventDefault());
+ if(!ports.available()||parent.isDestroyed())throw new AiSafetyError('CHANGED','SHUTTING_DOWN');
+ const win=new BrowserWindow({parent,width:720,height:640,minWidth:480,minHeight:400,title:'일반 AI 작성',backgroundColor:'#fff9fb',webPreferences:{session:isolated,preload,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,webviewTag:false}});
+ win.webContents.setWindowOpenHandler(()=>({action:'deny'}));const owner={contents:win.webContents,frame:win.webContents.mainFrame};const revoke=service.registerLowContext(owner,options.kind);
+ let resolve!:(v:WriterResult|null)=>void;const result=new Promise<WriterResult|null>(r=>resolve=r),controller=new AbortController();
+ const e={window:win,service,url:'',options:structuredClone(options),revoke,result:undefined as unknown,dirty:false,ports,resolve,controller};records.set(win.webContents.id,e);
+ const id=win.webContents.id;win.on('close',event=>{if(e.dirty&&!parent.isDestroyed()&&ports.exit?.status().phase!=='sealed'){event.preventDefault();void import('./rose-confirmation.js').then(({showRoseConfirmation})=>showRoseConfirmation(win,{title:'작성 중인 내용을 닫을까요?',message:'아직 전달하지 않은 입력과 생성 결과가 있습니다.',action:'닫기',danger:true})).then(ok=>{if(ok){e.dirty=false;win.close();}});}});
+
+ const parentClosed=()=>{e.dirty=false;if(!win.isDestroyed())win.destroy();};
+ const cleanup=()=>{controller.abort();e.revoke();e.result=undefined;records.delete(id);parent.off('closed',parentClosed);resolve(null);void isolated.clearStorageData();};win.on('closed',cleanup);parent.once('closed',parentClosed);
+ win.webContents.on('will-navigate',event=>{event.preventDefault();service.cancelSafe(owner);});win.webContents.on('render-process-gone',()=>{e.dirty=false;win.destroy();});
+ ports.onCreated?.({cancel:async()=>{if(win.isDestroyed())return true;if(e.dirty){const {showRoseConfirmation}=await import('./rose-confirmation.js');if(!await showRoseConfirmation(win,{title:'작성 중인 내용을 닫을까요?',message:'입력과 아직 전달하지 않은 결과가 있습니다. 취소하면 계속 편집할 수 있습니다.',action:'닫기',danger:true}))return false;}e.dirty=false;service.cancelSafe({contents:win.webContents,frame:win.webContents.mainFrame});win.close();return true;}});
+ if(win.isDestroyed())return null;
+ e.url='data:text/html;charset=utf-8,'+encodeURIComponent(writerHtml(options.kind));ports.exit?.register(win,e.url,'tool');await win.loadURL(e.url);e.url=win.webContents.getURL();revoke();e.revoke=service.registerLowContext({contents:win.webContents,frame:win.webContents.mainFrame},options.kind);ports.exit?.ready({sender:win.webContents,senderFrame:win.webContents.mainFrame},true);return result;
+}
+function writerHtml(kind:WriterOptions['kind']){const nonce=randomUUID();return `<!doctype html><html lang="ko"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'"><title>일반 AI 작성</title><style>*{box-sizing:border-box}body{font:15px/1.6 sans-serif;background:#fff9fb;color:#332532;margin:20px}h1{font-size:22px;color:#783c53}textarea{width:100%;min-height:140px;border:1px solid #b99ba8;border-radius:10px;padding:12px;background:white}button,select,input{font:inherit;padding:8px;margin:4px;border:1px solid #b99ba8;border-radius:8px}button{background:#fff}button.primary{background:#803e59;color:white}pre{white-space:pre-wrap;overflow-wrap:anywhere}img{max-width:100%;max-height:220px}</style><h1>${kind==='newsletter-text'?'보건소식지 원고 작성':kind==='education-image'?'교육용 그림 작성':'일반 AI 작성'}</h1><p>일반 교육·업무 주제를 자유롭게 적어 주세요. 기존 문서·학생자료는 자동으로 가져오지 않습니다. 개인정보와 인증정보는 넣지 마세요.</p><p id="connection">연결 확인 중</p><p>외부 AI 사용에는 요금이 발생할 수 있습니다. 이미 보낸 내용은 취소해도 회수되지 않습니다.</p><label>주제와 요청<textarea id="brief" aria-label="주제와 요청"></textarea></label><div ${kind==='newsletter-text'?'':'hidden'}>월 <input id="month" type="number" min="1" max="12" value="${new Date().getMonth()+1}"><select id="schoolType"><option value="coeducational">남녀공학</option><option value="girls">여학교</option><option value="boys">남학교</option></select></div><button id="generate" class="primary">작성</button><button id="cancel">요청 취소</button><button id="deliver" disabled>기존 화면으로 결과 전달</button><button id="close">닫기</button><p id="notice" role="status"></p><section id="result"></section><script nonce="${nonce}">
+const $=id=>document.getElementById(id),api=window.writer;let active=0;const read=r=>{if(!r.ok)throw Error(r.error.message);return r.data;};
+api.onExit(id=>api.exit(id,!!$('brief').value||!$('deliver').disabled));
+api.status().then(r=>{const s=read(r);$('connection').textContent=s.connected?s.provider+' · '+s.model:'기존 AI 연결 설정에서 먼저 연결하세요.';}).catch(()=>{});
+$('brief').addEventListener('input',()=>{active++;api.cancel();api.dirty(!!$('brief').value);$('generate').disabled=false;$('deliver').disabled=true;});
+$('generate').onclick=async()=>{const ticket=++active;$('generate').disabled=true;$('notice').textContent='작성 중';try{const v=read(await api.execute({brief:$('brief').value,month:Number($('month').value),schoolType:$('schoolType').value}));if(ticket!==active)return;$('result').textContent='';const pre=document.createElement('pre');pre.textContent=v.text??(v.topics?v.topics.map(t=>t.title+'\\n'+t.lead+'\\n'+t.actions.join('\\n')).join('\\n\\n'):'이미지 후보 · 검토 후 전달하세요.');$('result').append(pre);if(v.bytesBase64){const img=document.createElement('img');img.src='data:'+v.mediaType+';base64,'+v.bytesBase64;$('result').append(img);}$('deliver').disabled=false;$('notice').textContent='검토 후 결과를 전달하세요. 기존 원고는 변경하지 않았습니다.';}catch(e){if(ticket===active)$('notice').textContent=e.message;}finally{if(ticket===active)$('generate').disabled=false;}};
+$('cancel').onclick=()=>{active++;api.cancel();$('deliver').disabled=true;$('generate').disabled=false;$('notice').textContent='취소했습니다. 기존 입력을 유지합니다.';};$('deliver').onclick=()=>api.deliver();$('close').onclick=()=>api.close();
+</script></html>`;}
+
+export async function confirmLowWriterExit(parent:BrowserWindow):Promise<boolean>{
+ const {showRoseConfirmation}=await import('./rose-confirmation.js');
+ for(const e of records.values())if(e.window.getParentWindow()===parent&&e.dirty&&!e.window.isDestroyed()){
+  const ok=await showRoseConfirmation(e.window,{title:'작성 중인 내용을 닫을까요?',message:'아직 전달하지 않은 AI 입력·결과가 있습니다. 닫기를 취소하면 계속 편집할 수 있습니다.',action:'닫기',danger:true});if(!ok)return false;
+ }
+ return true;
+}

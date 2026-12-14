@@ -100,3 +100,22 @@ contextBridge.exposeInMainWorld('electronWorkExit',Object.freeze({
  onRequest:(listener:(id:string)=>void)=>{const callback=(_event:IpcRendererEvent,id:unknown)=>{if(typeof id==='string')listener(id);};ipcRenderer.on('p0:quit:request',callback);return()=>ipcRenderer.removeListener('p0:quit:request',callback);},
  onRelease:(listener:(id:string)=>void)=>{const callback=(_event:IpcRendererEvent,id:unknown)=>{if(typeof id==='string')listener(id);};ipcRenderer.on('p0:quit:release',callback);return()=>ipcRenderer.removeListener('p0:quit:release',callback);}
 }));
+// Fixed methods only; no arbitrary IPC channel or code execution surface.
+const skillBridge:import('../skill-protocol.js').SkillBridge=Object.freeze({
+ state:()=>ipcRenderer.invoke('p0:skills:state'),
+ setEnabled:(id:import('../skill-protocol.js').SkillId,enabled:boolean)=>ipcRenderer.invoke('p0:skills:setEnabled',id,enabled),
+ prepare:(id:import('../skill-protocol.js').SkillId,input:unknown)=>ipcRenderer.invoke('p0:skills:prepare',id,input),
+ execute:(grant:string)=>ipcRenderer.invoke('p0:skills:execute',grant),
+ check:(id:string)=>ipcRenderer.invoke('p0:skills:check',id),
+ cancel:()=>ipcRenderer.invoke('p0:skills:cancel'),
+ finish:(id:string,outcome:'saved'|'cancelled'|'failed',taskId?:string)=>ipcRenderer.invoke('p0:skills:finish',id,outcome,taskId)
+});
+contextBridge.exposeInMainWorld('electronSkills',skillBridge);
+
+const skillOperations:import('../skill-protocol.js').SkillOperationBridge=Object.freeze({
+ open:(runId:string)=>ipcRenderer.invoke('p0:skill-operations:open',runId),
+ prepare:(runId:string,input:import('../main/ai-safety/protocol.js').SafetyInput)=>ipcRenderer.invoke('p0:skill-operations:prepare',runId,input),
+ approve:(runId:string,input:{requestId:string})=>ipcRenderer.invoke('p0:skill-operations:approve',runId,input),
+ execute:(runId:string,input:{requestId:string})=>ipcRenderer.invoke('p0:skill-operations:execute',runId,input),
+ cancel:(runId:string)=>ipcRenderer.invoke('p0:skill-operations:cancel',runId)
+});contextBridge.exposeInMainWorld('electronSkillOperations',skillOperations);
