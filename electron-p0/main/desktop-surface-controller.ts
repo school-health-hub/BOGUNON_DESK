@@ -101,8 +101,16 @@ export class DesktopSurfaceController{
     return this.read();
   }
   private async activatePalette():Promise<void>{
-    try{await this.reconcile();await this.waitUntilReady();if(!this.ports.quitting())this.ports.workspace.hide();}
-    catch(error){this.ports.workspace.show();this.ports.workspace.focus();throw error;}
+    try {
+      await this.reconcile();
+      await this.waitUntilReady();
+      if (!this.ports.quitting()) this.ports.workspace.hide();
+    } catch (error) {
+      for (const entry of this.entries.values()) {
+        if (!entry.ready) entry.lifecycle.beginQuit();
+      }
+      throw error;
+    }
   }
   private async waitUntilReady():Promise<void>{
     const deadline=Date.now()+10000;
@@ -143,7 +151,7 @@ export class DesktopSurfaceController{
       const entry:Entry={displayId:display.id,profileKey,dockVisible:connected.dockVisible,window,lifecycle:new DesktopPaletteLifecycle(window,()=>new Promise<void>((resolve,reject)=>{const timeout=setTimeout(()=>finish(new Error('Palette compositor frame unavailable')),8000);let done=false;const finish=(error?:Error)=>{if(done)return;done=true;clearTimeout(timeout);if(!window.webContents.isDestroyed())window.webContents.endFrameSubscription();if(error)reject(error);else resolve();};window.webContents.beginFrameSubscription(false,image=>{if(!image.isEmpty())finish();});window.webContents.invalidate();void window.webContents.capturePage(undefined,{stayHidden:true,stayAwake:true}).catch(error=>finish(error));})),ready:false,regions:[]};this.entries.set(display.id,entry);
       window.webContents.setWindowOpenHandler(()=>({action:'deny'}));window.webContents.on('will-navigate',event=>event.preventDefault());window.webContents.on('will-redirect',event=>event.preventDefault());window.webContents.on('will-attach-webview',event=>event.preventDefault());
       const senderId = window.webContents.id;
-      window.on('closed',()=>{this.editCheckpoints.delete(senderId);if(this.entries.get(display.id)===entry)this.entries.delete(display.id);});void entry.lifecycle.show();window.once('ready-to-show',()=>{void entry.lifecycle.nativeReady().then(()=>{entry.ready=entry.lifecycle.isReady();}).catch(()=>{if(!this.ports.quitting())this.ports.workspace.show();});});
+      window.on('closed',()=>{this.editCheckpoints.delete(senderId);if(this.entries.get(display.id)===entry)this.entries.delete(display.id);});void entry.lifecycle.show();window.once('ready-to-show',()=>{void entry.lifecycle.nativeReady().then(()=>{entry.ready=entry.lifecycle.isReady();}).catch(()=>entry.lifecycle.beginQuit());});
       await window.loadURL(this.paletteUrl);
     }));
     if(!this.timer)this.timer=setInterval(()=>this.routePointer(),50);

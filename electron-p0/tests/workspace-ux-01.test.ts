@@ -15,6 +15,9 @@ it('migrates only the legacy surface mode and provides retry or guarded exit on 
   const main=readFileSync('electron-p0/main/main.mts','utf8');
   expect(controller).toContain("if(this.document.mode==='window'){const next={...this.document,mode:'palette' as const}");
   expect(main).toContain("buttons:['다시 시도','종료']");
+  const activation = controller.slice(controller.indexOf('private async activatePalette'), controller.indexOf('private activateWindow'));
+  expect(activation).not.toContain('workspace.show()');
+  expect(activation).toContain('entry.lifecycle.beginQuit()');
   expect(main).toContain('requestQuit();break;');
 });
 

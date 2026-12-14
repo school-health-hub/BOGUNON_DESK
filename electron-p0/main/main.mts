@@ -851,7 +851,7 @@ else {
   while(!paletteStarted&&!quitting){
     try{await desktopSurface.start();paletteStarted=true;}
     catch{
-      const choice=await dialog.showMessageBox(window,{type:'error',title:'Desktop Palette 시작 오류',message:'Desktop Palette를 열지 못했습니다.',detail:'기존 설정과 업무 자료는 그대로 유지됩니다. 다시 시도하거나 BOGUNON DESK를 정상 종료할 수 있습니다.',buttons:['다시 시도','종료'],defaultId:0,cancelId:1,noLink:true});
+      const choice=await dialog.showMessageBox({type:'error',title:'Desktop Palette 시작 오류',message:'Desktop Palette를 열지 못했습니다.',detail:'기존 설정과 업무 자료는 그대로 유지됩니다. 다시 시도하거나 BOGUNON DESK를 정상 종료할 수 있습니다.',buttons:['다시 시도','종료'],defaultId:0,cancelId:1,noLink:true});
       if(choice.response===1){requestQuit();break;}
     }
   }
