@@ -119,3 +119,10 @@ const skillOperations:import('../skill-protocol.js').SkillOperationBridge=Object
  execute:(runId:string,input:{requestId:string})=>ipcRenderer.invoke('p0:skill-operations:execute',runId,input),
  cancel:(runId:string)=>ipcRenderer.invoke('p0:skill-operations:cancel',runId)
 });contextBridge.exposeInMainWorld('electronSkillOperations',skillOperations);
+contextBridge.exposeInMainWorld('electronWorkItems',Object.freeze({
+ status:()=>ipcRenderer.invoke('p2:work-items:status'),
+ snapshot:(identity:import('../bogunon-calendar-protocol.js').BogunonIdentity)=>ipcRenderer.invoke('p2:work-items:snapshot',identity),
+ mutate:(input:Parameters<import('../work-items-protocol.js').WorkBridge['mutate']>[0])=>ipcRenderer.invoke('p2:work-items:mutate',input),
+ retry:(identity:import('../bogunon-calendar-protocol.js').BogunonIdentity)=>ipcRenderer.invoke('p2:work-items:retry',identity),
+ resolve:(input:Parameters<import('../work-items-protocol.js').WorkBridge['resolve']>[0])=>ipcRenderer.invoke('p2:work-items:resolve',input),
+} satisfies import('../work-items-protocol.js').WorkBridge));

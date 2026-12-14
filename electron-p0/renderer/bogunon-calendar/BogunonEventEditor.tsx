@@ -5,6 +5,7 @@ import {useWorkConfirmation} from '../WorkConfirmation';
 export function BogunonEventEditor({row,identity,readOnly,onChange,onDraftState}:Readonly<{row:BogunonRow;identity:BogunonIdentity|null;readOnly:boolean;onChange:()=>void;onDraftState:(state:{dirty:boolean;busy:boolean})=>void}>){
  const [draft,setDraft]=useState(()=>bogunonDraftOf(row)),[pending,setPending]=useState(false),[message,setMessage]=useState('');
  const confirm=useWorkConfirmation(),lock=useRef(false),live=useRef(true);
+ const operationRef=useRef<{key:string;id:string}|null>(null);
  const identityRef=useRef(identity);identityRef.current=identity;
  const dirty=JSON.stringify(draft)!==JSON.stringify(bogunonDraftOf(row));
  const blocked=readOnly||bogunonRestricted(row)||identity?.accountId!==row.user_id;
@@ -16,7 +17,10 @@ export function BogunonEventEditor({row,identity,readOnly,onChange,onDraftState}
   try{
    if(action==='delete'&&!await confirm({title:'BOGUNON 일정 삭제',message:'온라인 BOGUNON 앱에서도 이 일정이 삭제됩니다. 선택한 일정만 삭제할까요?',action:'일정 삭제',danger:true}))return;
    if(!live.current||identityRef.current?.accountId!==identity.accountId||identityRef.current?.epoch!==identity.epoch)return;
-   if(action==='delete')await submitBogunonWrite({...identity,action,eventId:row.id,expectedUpdatedAt:row.updated_at});
+   const key=JSON.stringify([action,row.id,row.sync_version,draft]);
+   if(!operationRef.current||operationRef.current.key!==key)operationRef.current={key,id:crypto.randomUUID()};
+   const version=row.sync_version?{expectedVersion:row.sync_version,operationId:operationRef.current.id}:{};
+   if(action==='delete')await submitBogunonWrite({...identity,action,eventId:row.id,expectedUpdatedAt:row.updated_at,...version});
    else await submitBogunonWrite({...identity,action,eventId:row.id,expectedUpdatedAt:row.updated_at,draft:validateBogunonDraft(draft)});
    if(live.current&&identityRef.current?.accountId===identity.accountId&&identityRef.current?.epoch===identity.epoch)onChange();
   }catch(error){if(live.current)setMessage(error instanceof Error?error.message:'BOGUNON 요청에 실패했습니다.');}

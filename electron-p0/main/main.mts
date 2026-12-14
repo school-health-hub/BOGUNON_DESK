@@ -3,6 +3,9 @@ import {SkillEngine} from './skills/engine.js';
 import {createSkillHandlers} from './skills/ipc.js';
 import {SkillOperationRouter,createSkillOperationHandlers} from './skills/operation-bridge.js';
 import {openLowWriter} from './low-writer.js';
+import {parseWorkSyncConfig,workSyncRequested,allowedWorkItemsRequest,WorkItemsHttp} from './work-items-http.js';
+import {WorkItemsService} from './work-items-service.js';
+import {registerWorkItems} from './work-items-ipc.js';
 import {systemAllowsSudariNotice} from './sudari-fullscreen.js';
 import {SudariSettings} from './sudari-settings.js';
 import {FINISHED_LABELS} from '../finished-newsletter-protocol.js';
@@ -286,7 +289,7 @@ else {
     approvedInstallOwner=owner;
     return true;
   },launchInstaller:async(path,manifest)=>{if(!approvedInstallOwner||approvedInstallOwner.isDestroyed()||quitting||!quitConsent.canCommit())throw Error('Update consent window unavailable');approvedInstallOwner.setEnabled(false);if(!quitConsent.seal())throw Error('Work exit approval expired');await startVerifiedUpdateInstaller({installerPath:path,applicationPath:app.getPath('exe'),resultPath:join(userData,'update-downloads','last-install-result.txt'),parentPid:process.pid,currentVersion:app.getVersion(),nextVersion:manifest.version,size:manifest.size,sha256:manifest.sha256});quit();}});
-  for(const action of ['status','check','download','cancel','install'] as const)ipcMain.handle(`p0:update:${action}`,(event,...args:unknown[])=>{if(event.sender===window.webContents)assertSender(event,window.webContents,url);else if(updateWindow&&!updateWindow.isDestroyed())assertSender(event,updateWindow.webContents,updateUrl);else throw new Error('Update IPC caller denied');if(args.length)throw new Error('Invalid update request');if(action==='status'&&event.sender===updateWindow?.webContents)return {...updates.status(),confirmationId:updateConsent.id};if(action!=='install')return updates[action]();if(quitting||quitConsent.id||installingRequest)return updates.status();installingRequest=true;return updates.install().finally(()=>{installingRequest=false;approvedInstallOwner=null;if(!quitting){quitConsent.cancel();if(updateWindow&&!updateWindow.isDestroyed())updateWindow.setEnabled(true);}});});
+  for(const action of ['status','check','download','cancel','install'] as const)ipcMain.handle(`p0:update:${action}`,(event,...args:unknown[])=>{if(event.sender===window.webContents)assertSender(event,window.webContents,url);else if(updateWindow&&!updateWindow.isDestroyed())assertSender(event,updateWindow.webContents,updateUrl);else throw new Error('Update IPC caller denied');if(args.length)throw new Error('Invalid update request');if(action==='status'&&event.sender===updateWindow?.webContents)return {...updates.status(),confirmationId:updateConsent.id};if(action!=='install')return updates[action]();if(quitting||quitConsent.id||installingRequest)return updates.status();installingRequest=true;cancelAiSafety();return updates.install().finally(()=>{installingRequest=false;approvedInstallOwner=null;if(!quitting){quitConsent.cancel();if(updateWindow&&!updateWindow.isDestroyed())updateWindow.setEnabled(true);}});});
   ipcMain.handle('p0:update:release-details',(event,...args:unknown[])=>{
     if(quitting||!updateWindow||updateWindow.isDestroyed()||args.length)throw Error('Update details unavailable');
     assertSender(event,updateWindow.webContents,updateUrl);
@@ -383,15 +386,29 @@ else {
   const calendarWindows=()=>BrowserWindow.getAllWindows().flatMap(candidate=>{
       try{authorizeCalendarSender({sender:candidate.webContents,senderFrame:candidate.webContents.mainFrame} as Parameters<typeof assertSender>[0]);return [candidate.webContents];}catch{return [];}
     });
+  const workSyncInput:unknown=await readFile(join(app.getAppPath(),'desk17-sync-config.json'),'utf8').then(JSON.parse).catch(error=>(error as NodeJS.ErrnoException).code==='ENOENT'?null:{enabled:true});
+  const workSyncConfig=parseWorkSyncConfig(workSyncInput),syncRequested=workSyncRequested(workSyncInput);
+  let workItems:WorkItemsService|null=null;
+  if(workSyncConfig){
+    const syncSession=session.fromPartition('bogunon-work-items-egress');
+    syncSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
+    syncSession.setPermissionCheckHandler(()=>false);
+    syncSession.on('will-download',event=>event.preventDefault());
+    syncSession.allowNTLMCredentialsForDomains('');
+    syncSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!allowedWorkItemsRequest(details.url,details.method,workSyncConfig.origin)}));
+    const queueCipher={available:process.platform==='win32'&&safeStorage.isEncryptionAvailable(),encrypt:(value:string)=>safeStorage.encryptString(value),decrypt:(value:Buffer)=>safeStorage.decryptString(value)};
+    workItems=new WorkItemsService(accountService,new WorkItemsHttp(workSyncConfig,(input,init)=>syncSession.fetch(input instanceof URL?input.href:input,init)),new AccountVault(join(userData,'work-data','desk17-outbox'),queueCipher),()=>{for(const contents of calendarWindows())if(!contents.isDestroyed())contents.send('p2:bogunon-calendar:data-changed');});
+  }
+  const unregisterWorkItems=registerWorkItems(workItems,authorizeCalendarSender);
   const bogunonCalendarSession=session.fromPartition('bogunon-calendar-egress');
   bogunonCalendarSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
   bogunonCalendarSession.setPermissionCheckHandler(()=>false);
   bogunonCalendarSession.on('will-download',event=>event.preventDefault());
   bogunonCalendarSession.allowNTLMCredentialsForDomains('');
-  bogunonCalendarSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!accountConfig||!allowedBogunonCalendarRequest(details.url,details.method,accountConfig.origin)}));
+  bogunonCalendarSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!accountConfig||syncRequested&&details.method!=='GET'||!allowedBogunonCalendarRequest(details.url,details.method,accountConfig.origin)}));
   const unregisterBogunonCalendar=registerBogunonCalendar(accountService,accountConfig,
     (input,init)=>bogunonCalendarSession.fetch(input instanceof URL?input.href:input,init),authorizeCalendarSender,
-    calendarWindows);
+    calendarWindows,workItems,syncRequested);
   // Keep Calendar activation and teardown independent of the BOGUNON account.
   const activateGoogleCalendar = async () => {
   const googleCalendarCipher = {
@@ -435,6 +452,7 @@ else {
     app.removeListener('will-quit', disposeCalendars);
     closeGoogleCalendar();
     unregisterBogunonCalendar();
+    unregisterWorkItems();
   };
   window.once('closed', disposeCalendars);
   app.once('will-quit', disposeCalendars);
