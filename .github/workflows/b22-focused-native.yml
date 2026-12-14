@@ -1,0 +1,18 @@
+name: B22 focused installed RC receipts
+on:
+  push:
+    branches: [release/beta22-public-rc]
+    paths: [.github/workflows/b22-focused-native.yml, scripts/qa/beta22-public-rc/native.mjs]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK'
+    uses: ./.github/workflows/beta22-public-rc-native.yml
+    with:
+      package-run: '49352938618'
+      verification-run: '49355373178'
+      source: fce5267497bb34a2a4c71d40db613a39365550a4
+      scenarios: '["compact-arrange","sudari-receipt"]'
+    secrets: inherit

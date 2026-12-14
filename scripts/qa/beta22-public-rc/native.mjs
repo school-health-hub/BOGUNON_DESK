@@ -444,6 +444,71 @@ async function edgeMenu(desk,pal){
   await finish(pal);
   await quit(pal);
 }
+async function compactArrange(desk,pal){
+  await width(desk,'compact');
+  await trace(pal);
+  await edit(pal);
+  await keys(add(pal));
+  await keys(library(pal).locator('article').filter({hasText:'빠른 메모'}).getByRole('button',{name:/^(추가|다시 표시)$/}));
+  await keys(closeLibrary(pal));
+  await pal.evaluate(async()=>{
+    const api=window.electronPalette;
+    const layout=(await api.readSurface()).layout;
+    for(const item of layout.widgets){
+      if(item.type==='quick-memo')Object.assign(item,{x:3,y:7,w:4,h:3,visible:true});
+      else if(item.type!=='school-systems')item.visible=false;
+    }
+    await api.writeLayout(layout);
+  });
+  await expect.poll(async()=>part(await paletteLayout(pal),'quick-memo').y).toBe(7);
+  await clickPalette(pal,button(pal,'배치 정리'));
+  await expect.poll(async()=>part(await paletteLayout(pal),'quick-memo').y).toBeLessThan(7);
+  const handle=button(widget(pal,'quick-memo'),'빠른 메모 이동');
+  const geometry=await handle.evaluate(element=>{
+    const handle=element.getBoundingClientRect(),toolbar=document.querySelector('.palette-edit-controls').getBoundingClientRect();
+    return {handle:handle.toJSON(),toolbar:toolbar.toJSON(),reachable:element.contains(document.elementFromPoint(handle.x+handle.width/2,handle.y+handle.height/2))};
+  });
+  result.observed.arranged=geometry;
+  expect(geometry.reachable).toBe(true);
+  expect(geometry.handle.top).toBeGreaterThanOrEqual(geometry.toolbar.bottom);
+  await clickPalette(pal,handle);
+  await expect(pal.locator('.palette-widget-menu')).toBeVisible();
+  const events=await pal.evaluate(()=>window.__b21Trace);
+  expect(events).toEqual(expect.arrayContaining([expect.objectContaining({type:'pointerdown',trusted:true,target:'빠른 메모 이동'})]));
+  await shot(pal,'compact-arrange-win32');
+  await finish(pal);
+  await quit(pal);
+}
+const testUserData=join(profile,'test-runs',runId,'user-data');
+async function seedReceipt(state,enabled){
+  const settings=join(testUserData,'poc-settings'),cache=join(testUserData,'update-downloads');
+  await mkdir(settings,{recursive:true});
+  await mkdir(cache,{recursive:true});
+  await writeFile(join(settings,'onboarding.json'),JSON.stringify({version:1,completed:true}));
+  await writeFile(join(settings,'sudari.json'),JSON.stringify({preferences:{enabled,hidden:false,height:100,position:null,pausedUntil:0},seen:[]}));
+  await writeFile(join(cache,'last-install-result.txt'),state);
+}
+async function sudariReceipt(_desk,pal){
+  const card=pal.getByRole('region',{name:'수다리 업데이트'});
+  await expect(card.getByText('2.0.0-beta.22 업데이트를 마쳤어요!')).toBeVisible();
+  await shot(pal,'sudari-update-completion');
+  await clickPalette(pal,button(card,'닫기'));
+  await expect(card).toHaveCount(0);
+  await quit(pal);
+  await seedReceipt('installer-exit-failed',true);
+  ({pal}=await boot());
+  await expect(pal.getByRole('region',{name:'수다리 업데이트'}).getByRole('alert')).toContainText('설치 또는 다시 열기에 문제가 있었어요');
+  await shot(pal,'sudari-update-recovery');
+  await quit(pal);
+  await seedReceipt('installer-exit-failed',false);
+  ({pal}=await boot());
+  const fallback=await poll(()=>pages().find(page=>page.url().includes('/update/index.html')));
+  await expect(fallback.getByRole('alert')).toContainText('설치 또는 다시 열기에 문제가 있었습니다.');
+  await expect(pal.getByRole('region',{name:'수다리 업데이트'})).toHaveCount(0);
+  await shot(fallback,'sudari-disabled-update-fallback');
+  await button(fallback,'나중에 하기').click();
+  await quit(pal);
+}
 async function offline(desk,pal){
   await check('starter-palette-dock','Installed Renderer and IPC',async()=>{
     expect((await read(desk)).mode).toBe('palette');
@@ -521,9 +586,10 @@ async function workspace(desk,pal){
   await quit(pal);
 }
 try{
+  if(scenario==='sudari-receipt')await seedReceipt('installed:2.0.0-beta.22',true);
   const {desk,pal}=await boot();
   result.checks['profile-and-onboarding']={status:'PASS',layer:'Installed Renderer and packaged IPC'};
-  const operation={'widget-layer':layers,'widget-geometry':widgetGeometry,calendar,workspace,'offline-ui':offline,task,'edge-menu':edgeMenu,'deep-edge':deepEdge}[scenario];
+  const operation={'widget-layer':layers,'widget-geometry':widgetGeometry,calendar,workspace,'offline-ui':offline,task,'edge-menu':edgeMenu,'deep-edge':deepEdge,'compact-arrange':compactArrange,'sudari-receipt':sudariReceipt}[scenario];
   const passed=await check(scenario,'Windows installed GUI and packaged state',()=>operation(desk,pal));
   if(!passed&&!pal.isClosed())await shot(pal,'failure-palette').catch(()=>{});
 } catch(error){
