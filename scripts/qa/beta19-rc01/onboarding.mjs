@@ -31,7 +31,7 @@ try {
   let palette;
   await expect.poll(async () => {
     for (const win of app.windows()) {
-      if (await win.getByRole('button',{name:'수다리 메뉴'}).isVisible().catch(()=>false)) {
+      if (await win.locator('main.desktop-palette').isVisible().catch(()=>false)) {
         palette=win;
         return true;
       }
@@ -39,6 +39,12 @@ try {
     return false;
   }, {timeout:30000}).toBe(true);
   result.onboarding='PASS';
+  await palette.screenshot({path:join(out,'desktop-palette.png'),timeout:8000});
+  await palette.getByRole('button',{name:'수다리 설정',exact:true}).click({timeout:8000});
+  const enable=palette.getByRole('checkbox',{name:'수다리 사용'});
+  await enable.check({timeout:8000});
+  const close=palette.getByRole('button',{name:'수다리 환경설정 닫기'});
+  if(await close.isVisible())await close.click({timeout:8000});
   await palette.getByRole('button',{name:'수다리 메뉴'}).click({timeout:10000});
   const panel=palette.locator('.sudari-panel-compact');
   await expect(panel).toBeVisible();
