@@ -6,7 +6,7 @@ import {createHash,generateKeyPairSync,sign} from 'node:crypto';
 import {createReadStream} from 'node:fs';
 import {mkdir,readFile,readdir,stat,writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
-import {join} from 'node:path';
+import {dirname,join} from 'node:path';
 import {UpdateService} from '../../electron-p0/main/update-service.ts';
 import {startVerifiedUpdateInstaller} from '../../electron-p0/main/update-installer.ts';
 
@@ -76,7 +76,7 @@ function service(scenario){
       parentPid:2147483647,currentVersion,nextVersion:manifest.version,size:manifest.size,sha256:manifest.sha256})});
   return {updater,cacheDir};
 }
-function inspect(){
+async function inspect(){
   const script=String.raw`
 $root=$env:QA_ROOT
 $app=$env:QA_APP
@@ -92,13 +92,31 @@ $rows=@($items|ForEach-Object{
  @{name=$_.Name;pid=$_.ProcessId;parent=$_.ParentProcessId;hasWindow=($null -ne $p -and $p.MainWindowHandle -ne 0);responding=$p.Responding;location=if($_.ExecutablePath -eq $app){'installed'}elseif($_.ExecutablePath -like "$installerPrefix*"){'verified-cache'}else{'child'}}
 })
 $version=[Diagnostics.FileVersionInfo]::GetVersionInfo($app).FileVersion
-$asar=Join-Path ([IO.Path]::GetDirectoryName($app)) 'resources/app.asar'
-@{processes=$rows;version=$version;asar=if(Test-Path $asar){(Get-FileHash $asar).Hash}else{$null}}|ConvertTo-Json -Depth 5 -Compress
+@{processes=$rows;version=$version}|ConvertTo-Json -Depth 5 -Compress
 `;
   const output=execFileSync(powershell,['-NoProfile','-NonInteractive','-Command',script],{
     env:{...process.env,QA_ROOT:root,QA_APP:application},encoding:'utf8',timeout:20000,windowsHide:true,
   });
-  return JSON.parse(output);
+  const asar=join(dirname(application),'resources','app.asar');
+  const bytes=await readFile(asar).catch(error=>{
+    if(error.code==='ENOENT')return null;
+    throw error;
+  });
+  const profile=join(process.env.RC_PRIVATE,'upgrade-qa','profile','test-runs',process.env.FINAL02_TEST_RUN,'user-data');
+  const protectedRoot=join(profile,'work-data');
+  const protectedNames=['local-tasks','local-events','quick-memo'];
+  const protectedHashes={};
+  for(const domain of protectedNames){
+    const folder=join(protectedRoot,domain);
+    const files=await readdir(folder,{withFileTypes:true}).catch(error=>{
+      if(error.code==='ENOENT')return [];
+      throw error;
+    });
+    for(const item of files.filter(item=>item.isFile()).sort((a,b)=>a.name.localeCompare(b.name))){
+      protectedHashes[domain+'/'+item.name]=createHash('sha256').update(await readFile(join(folder,item.name))).digest('hex');
+    }
+  }
+  return {...JSON.parse(output),asarSha256:bytes?createHash('sha256').update(bytes).digest('hex'):null,protectedHashes};
 }
 try{
   mode='bad-signature';
@@ -123,7 +141,7 @@ try{
   assert.equal(transferBytes-previous,size);
   report.checks.signedDownload={status:'PASS',bytes:size,sha256};
   report.installArguments='/S';
-  report.beforeHandoff=inspect();
+  report.beforeHandoff=await inspect();
   assert.equal((await updater.install()).phase,'installing');
   report.handoffStates=[];
   for(let i=0;i<750;i++){
@@ -133,14 +151,15 @@ try{
       console.log('B21_GATE_HANDOFF '+state);
     }
     if([25,150,450].includes(i)){
-      (report.snapshots??=[]).push({state,...inspect()});
+      (report.snapshots??=[]).push({state,...await inspect()});
       await writeFile(join(process.env.RC_EVIDENCE,'UPDATE-HARNESS.json'),JSON.stringify(report,null,2));
     }
     report.handoff=state;
     if(state.startsWith('installed:')||/failed$|timeout$|rejected-hash/.test(state))break;
     await new Promise(resolve=>setTimeout(resolve,200));
   }
-  report.afterObservation=inspect();
+  report.afterObservation=await inspect();
+  report.productDiagnostics=await readFile(handoff+'.diagnostics.txt','utf8').catch(()=>null);
   assert.equal(report.handoff,`installed:${version}`,JSON.stringify(report.handoffStates));
   report.checks.verifiedInstallerHandoff='PASS';
   report.status='PASS';
