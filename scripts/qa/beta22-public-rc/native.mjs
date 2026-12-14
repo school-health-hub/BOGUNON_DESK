@@ -18,7 +18,7 @@ Object.assign(env, {
 });
 for (const path of [profile, env.APPDATA, env.LOCALAPPDATA, env.TEMP]) await mkdir(path, {recursive:true});
 const scenario=process.env.QA_SCENARIO;
-const result={scenario,source:process.env.RC_PRODUCT_SHA,packageRun:Number(process.env.GITHUB_RUN_ID),checks:{},rendererErrors:[],observed:{}};
+const result={scenario,source:process.env.RC_PRODUCT_SHA,packageRun:Number(process.env.RC_PACKAGE_RUN??process.env.GITHUB_RUN_ID),checks:{},rendererErrors:[],observed:{}};
 const save = () => writeFile(join(out,'NATIVE.json'),JSON.stringify(result,null,2));
 const shot = (page, name) => page.screenshot({path:join(out,name+'.png'), timeout:10000});
 const wait = ms => new Promise(resolve => setTimeout(resolve,ms));

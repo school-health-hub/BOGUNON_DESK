@@ -1,0 +1,36 @@
+name: B22 frozen RC Windows QA recovery
+on:
+  push:
+    branches: [release/beta22-public-rc]
+    paths: [.github/workflows/b22-frozen-windows-qa.yml, .github/workflows/beta22-public-rc-native.yml, 'scripts/qa/b22/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  candidate:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && contains(github.event.head_commit.message, '[b22-resume-update]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Wait for the frozen encrypted artifact
+        run: |
+          set -euo pipefail
+          run=49352938618
+          test "$(gh run view "$run" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = '8b2db45b84b43b98967b80394aab4236486ed1b8'
+          for ((attempt=0; attempt<65; attempt++)); do
+            package="$(gh run view "$run" --repo "$GITHUB_REPOSITORY" --json jobs --jq '.jobs[] | select(.name == "package") | .conclusion')"
+            if test "$package" = success; then exit 0; fi
+            if test -n "$package"; then exit 1; fi
+            sleep 20
+          done
+          exit 1
+  inspect:
+    needs: candidate
+    uses: ./.github/workflows/beta22-public-rc-native.yml
+    with:
+      package-run: '49352938618'
+      source: fce5267497bb34a2a4c71d40db613a39365550a4
+      scenarios: '["update-e2e"]'
+    secrets: inherit
