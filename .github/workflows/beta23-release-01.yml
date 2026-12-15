@@ -16,7 +16,6 @@ jobs:
     environment: beta18-update-signing
     timeout-minutes: 15
     env:
-      ROOT: ${{ runner.temp }}/beta23-release
       TAG: v2.0.0-beta.23
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -29,7 +28,9 @@ jobs:
         run: |
           node -e "if(require('node:os').freemem()<1.5*1024**3)throw Error('Guardian RAM hold')"
           test "$(df -Pk "$RUNNER_TEMP" | awk 'NR==2{print $4}')" -ge 10485760
+          ROOT="$RUNNER_TEMP/beta23-release"
           mkdir "$ROOT"
+          printf 'ROOT=%s\n' "$ROOT" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           github-token: ${{ github.token }}
