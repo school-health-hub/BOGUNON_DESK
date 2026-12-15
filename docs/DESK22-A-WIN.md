@@ -1,6 +1,8 @@
 # DESK22-A-WIN — Windows 기술 검증
 
-상태: **실행 대기**. 이 문서는 제품 통합 승인이 아니라 Windows 전용 기술 검증의 범위와 판정 계약이다.
+상태: **완료 / 종합 PARTIAL 유지**. 이 문서는 제품 통합 승인이 아니라 Windows 전용 기술 검증 결과다.
+
+최종 증거는 [GitHub Actions run 49676632203](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49676632203)이다. 실행 SHA는 `c40bb333733c06d8df1e9832efc8df140e8fb2d3`, 성공 시간은 1분 42초다. 14일 evidence artifact의 ID는 `16943557348`, 업로드 ZIP SHA-256은 `95cb6e02840a6e7455819ee648f3aa09fecfa181f093bfd8733919c11fa7a3c0`이다.
 
 ## 고정 입력
 
@@ -36,6 +38,63 @@ Authenticode가 유효하지 않아도 사실을 보존하기 위해 전체 하�
 | C. Electron 런타임 재사용 | 설치본의 Electron 실행 파일, CLI payload와 shared WASM의 실제 크기 | BOGUNON DESK Electron과 ABI/Node 버전/리소스 배치를 별도로 검증해야 함 |
 
 설치판 CLI는 `IeumOffice.exe`를 `ELECTRON_RUN_AS_NODE=1`로 실행한다. 따라서 A의 기능 검증과 C의 기술 근거가 겹치지만, A는 전체 프로그램 설치 방식이고 C는 런타임과 핵심 payload만 분리 재사용할 수 있는지의 판단이다. Linux CLI 용량은 Windows 크기 근거로 사용하지 않는다.
+
+## 실제 Windows 결과
+
+| 항목 | 판정 | 실제 결과 |
+| --- | --- | --- |
+| 공식 Release와 고정 Source | PASS | `v0.14.2`, 태그 커밋 `bf5ebf…`; 태그와 asset metadata를 API로 재확인 |
+| 설치 파일 전체 SHA-256 | PASS | `f5a19210…e5a487`, 292,485,126 bytes |
+| Authenticode | LIMITATION | `NotSigned` |
+| 공식 설치판 CLI | PASS | `resources/cli/genoffice.cjs`를 설치된 `IeumOffice.exe`의 Node mode로 실행, `ieumoffice 0.14.2` |
+| HWP/HWPX 생성 | PASS | 한글·공백 경로에서 HWP 13,824 bytes, HWPX 8,554 bytes 생성 |
+| 재열기·한글·표 | PASS | 제목, 본문, `흐르는 물에 30초`, `보건실` 표 셀을 두 형식에서 재확인 |
+| HWPX 사본 편집 | PASS | `보건실` → `학교 보건실`, 편집본 재열기 성공 |
+| 원본 무결성 | PASS | 전후 SHA-256 `e88aa224…a8ced8` 유지; 편집본은 `f86c8ed1…c5a6d` |
+| 손상 문서 거부 | PASS | 잘린 HWPX를 exit code 2로 거부 |
+| 허용 경로 밖 접근 차단 | PASS | `GENOFFICE_ALLOWED_ROOTS` 밖 파일을 exit code 2로 거부 |
+| 오프라인 로컬 처리 | PASS | `IeumOffice.exe` outbound firewall block 상태에서 편집 HWPX 재열기 성공 |
+| HWPX → PDF | PASS | 추가 오피스 renderer 없이 숨은 이음오피스 renderer로 33,370-byte PDF 생성; SHA-256 `a69c695a…93aeac` |
+| 콘솔 창 비노출 | PASS | 직접 실행에 `CreateNoWindow=true`, hidden window style 사용 |
+| timeout·프로세스 정리 | PASS | 모든 실행에 deadline 적용, 초과 시 `Kill(entireProcessTree=true)` |
+| 한컴오피스 교차 호환 | NOT RUN | 승인된 자동화 환경 없음 |
+| DOCX/XLSX/PPTX | NOT RUN | 공식 지원 선언만 확인; 이번 단계에서 실제 실행하지 않음 |
+
+생성 HWP/HWPX/PDF 자체는 임시 runner에서만 존재했고 제품이나 Release에 포함하지 않았다. evidence에는 release/tag 원문, Authenticode 결과, 전체 설치 파일 SHA-256 manifest, 크기, CLI audit와 판정 JSON이 들어 있다.
+
+## 실제 크기와 방식별 판단
+
+| 방식 | Windows에서 확인한 실제 크기 | 장점 | 제한·판정 |
+| --- | ---: | --- | --- |
+| A. 공식 설치판 CLI | installer 278.94 MiB; 설치 후 1,079.53 MiB / 5,908 files | 공식 패키지 그대로이며 HWP/HWPX와 PDF까지 실제 성공 | 전체 GUI 중복 설치, unsigned installer; 기본 통합 방향에 맞지 않아 우선 제외 |
+| B. 고정 Source headless CLI | 공식 Windows 독립 artifact 없음; 따라서 실제 배포 크기 `NOT RUN` | 필요한 핵심만 선별할 가능성 | Windows 재현 빌드, 재배포 고지, 네이티브/WASM/font 의존성 확정 전에는 크기나 배포 가능성을 PASS로 볼 수 없음 |
+| C. 런타임 재사용 | 설치본 CLI payload 41.07 MiB / 1,493 files; shared WASM 35.43 MiB / 7 files; Electron EXE만 226.85 MiB | 별도 Node 설치 없이 실행됨 | BOGUNON DESK는 Tauri라 재사용할 Electron runtime이 없음. 최소 세 조각만 합쳐도 약 303 MiB이고 다른 renderer 자원도 필요하므로 채택하지 않음 |
+
+위 수치는 서로 겹칠 수 있는 구성요소를 분리 측정한 값이며 단순 합계를 완전한 최소 번들 크기로 주장하지 않는다. 특히 B는 Windows 패키지를 실제 만들지 않았으므로 Linux CLI 27 MiB를 대입하지 않는다.
+
+## 권장 통합 구조
+
+현 시점 권장은 **외부 실행 어댑터가 있는 BOGUNON DESK 공통 문서 처리 서비스**다. 서비스는 허용 root, 사본 우선 쓰기, 원본 해시, deadline, process-tree 종료, JSON 결과 계약을 한곳에서 강제하고 수다리 AI·공문 작업실·보건소식지·일반 문서 작성이 같은 API를 사용한다.
+
+다만 실행 backend는 다음 승인 전까지 연결하지 않는다.
+
+1. 설치된 공식 이음오피스를 선택적으로 발견해 쓰는 A는 기술적으로 가능하지만 필수 설치나 자동 설치로 만들지 않는다.
+2. B는 이음오피스 측에서 Windows 독립 CLI artifact와 재배포 BOM을 제공하거나, 고정 소스 재현 빌드·용량·라이선스 검증을 별도 승인받은 뒤에만 후보로 올린다.
+3. C는 현재 Tauri 제품 구조와 맞지 않으므로 제외한다.
+
+## 라이선스와 보안 제한
+
+- 소스 저장소 최상위 라이선스는 Apache-2.0이고 `NOTICE`와 다수의 제3자 고지를 포함한다. 이것만으로 실제 Windows subset의 재배포 승인이 끝난 것은 아니다.
+- 설치 트리에는 1,493-file CLI payload, 7개 shared WASM, 폰트·네이티브 helper·Electron/Node 계열 의존성이 있다. 실제 포함 파일별 SPDX/BOM과 폰트 고지 보존 여부를 B 단계 전에 확정해야 한다.
+- 공식 Windows installer는 Authenticode `NotSigned`다. 다운로드 SHA-256과 고정 GitHub provenance는 확인했지만 코드 서명 신뢰를 대신하지 않는다.
+- HWPX → PDF는 독립 CLI만으로 끝나는 순수 엔진 경로가 아니라 설치된 앱의 숨은 renderer를 사용한다. 따라서 PDF까지 필요한 경량 번들은 renderer 모듈과 Electron 자원을 추가로 요구한다.
+- Actions의 checkout/upload-artifact 고정 SHA는 유지했으나 runner는 Node 20 action을 Node 24로 강제 실행한다는 deprecation warning을 냈다. 검증 결과에는 영향이 없었지만 다음 갱신 때 action SHA를 재검토한다.
+
+## DESK22-B 예상 변경 범위
+
+승인될 경우에만 다음 신규 영역이 필요하다: Rust/Tauri subprocess adapter, 공통 문서 작업 요청·응답 형식, 허용 workspace 관리, 원본/사본 및 해시 정책, timeout/process-tree 정리, JSON audit, backend capability probe, 합성 fixture와 Windows 계약 테스트. 기존 UI·AI 안전 계약·공문 저장 계약은 호출부만 연결하고 의미를 바꾸지 않는다.
+
+제품 bundle, NSIS/Portable, updater, beta 후보, 운영 DB와 홈페이지는 DESK22-B 범위가 아니며 계속 HOLD다.
 
 ## 후속 단계 경계
 
