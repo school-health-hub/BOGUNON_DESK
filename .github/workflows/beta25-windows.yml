@@ -2,7 +2,7 @@ name: Inventory installed Windows host
 on:
   push:
     branches: [fix/beta25-inventory-entry]
-    paths: ['scripts/qa/beta25-inventory/**', '.github/workflows/beta25-windows.yml', 'electron-p0/renderer/**']
+    paths: ['scripts/qa/beta25-inventory/**', '.github/workflows/beta25-windows.yml', 'electron-p0/renderer/**', 'electron-p0/main/desktop-surface-controller.ts']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +20,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node scripts/run-with-build-env.mjs --task=frontend -- node node_modules/vite/bin/vite.js build --config electron-p0/vite.config.ts
+      - run: node scripts/run-with-build-env.mjs --task=check -- node node_modules/typescript/bin/tsc -p electron-p0/tsconfig.json
+      - run: node scripts/run-with-build-env.mjs --task=unit -- node node_modules/vitest/vitest.mjs run electron-p0/tests/inventory-handoff.test.ts electron-p0/tests/workspace-ux-01.test.ts electron-p0/tests/desktop-palette-lifecycle.test.ts electron-p0/tests/desktop-surface-mode.test.ts --maxWorkers=1
       - run: ./scripts/qa/beta25-inventory/run.ps1
         env:
           RC_PRIVATE: ${{ runner.temp }}\inventory25

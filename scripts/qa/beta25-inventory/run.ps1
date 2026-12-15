@@ -23,6 +23,7 @@ if($LASTEXITCODE){throw 'extract'}
 if((Get-Content "$resources\app\build-meta.json" -Raw | ConvertFrom-Json).sourceSha -ne 'e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6'){throw 'base mismatch'}
 Move-Item "$resources\app.asar" "$root\original.asar"
 Move-Item "$resources\app\renderer" "$root\original-renderer"
+Copy-Item build/electron-p0-app/main/desktop-surface-controller.js "$resources\app\main\desktop-surface-controller.js" -Force
 Copy-Item -Recurse build/electron-p0-app/renderer "$resources\app\renderer"
 node scripts/qa/beta25-inventory/ui.mjs
 if($LASTEXITCODE){throw 'Windows inventory probe failed'}
