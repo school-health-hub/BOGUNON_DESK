@@ -86,7 +86,8 @@ try{
     ok(await work.memo.write({version:1,text:'합성 업데이트 메모'}));
     await window.electronP0.writeSettings(await window.electronP0.readSettings());
   });
-  await palette.evaluate(()=>window.electronSudari.save({enabled:B22_BASE_VERSION!=='2.0.0-beta.22',hidden:false,height:144,position:{x:.3,y:.7},pausedUntil:0}));
+  const useLegacyUpdateCard=B22_BASE_VERSION==='2.0.0-beta.22';
+  await palette.evaluate(enabled=>window.electronSudari.save({enabled,hidden:false,height:144,position:{x:.3,y:.7},pausedUntil:0}),!useLegacyUpdateCard);
   await main.evaluate(()=>window.electronP0.desktopSurface.setWorkspaceWidth('wide'));
   const dpapi=await app.evaluate(({safeStorage})=>safeStorage.encryptString('B22 synthetic storage').toString('base64'));
   await writeFile(join(profile,'synthetic-dpapi.bin'),Buffer.from(dpapi,'base64'));
