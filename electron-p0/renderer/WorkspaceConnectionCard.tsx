@@ -1,12 +1,11 @@
-import {CalendarDays,ListTodo,NotebookPen,Package,Users,Pill,Siren,HeartPulse,ShieldCheck,ExternalLink,LogIn,RefreshCw,LoaderCircle,TriangleAlert,Clock3} from 'lucide-react';
+import {CalendarDays,ListTodo,NotebookPen,Package,Users,Siren,HeartPulse,ShieldCheck,ExternalLink,LogIn,RefreshCw,LoaderCircle,TriangleAlert,Clock3} from 'lucide-react';
 import type {DesktopConnectionStatus} from '../workspace-desktop-protocol';
 const previews=[
  [CalendarDays,'공유 일정','학교의 주요 일정과 준비 일정을 확인합니다.'],
  [ListTodo,'공동 업무','담당 업무와 진행 상황을 함께 관리합니다.'],
  [NotebookPen,'인수인계','전달사항과 읽음 상태를 확인합니다.'],
- [Package,'물품 관리','학교 물품의 입고·사용·재고를 관리합니다.'],
+ [Package,'물품·의약품 관리','학교 물품·의약품의 입고·사용·재고와 유효기간을 관리합니다.'],
  [Users,'보건지원강사 관리','근무기록·정산·출력 자료를 확인합니다.'],
- [Pill,'의약품 관리','공동 재고의 의약품과 유효기간을 확인합니다.'],
  [Siren,'행사 보건지원','행사별 준비사항과 준비 수량을 관리합니다.'],
  [HeartPulse,'AED 및 안전점검','기기 상태와 안전점검 기록을 확인합니다.'],
 ] as const;

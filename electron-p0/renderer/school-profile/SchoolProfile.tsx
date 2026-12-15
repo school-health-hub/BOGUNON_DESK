@@ -7,6 +7,7 @@ import {ShortcutToggles} from './SchoolShortcuts';
 import {SchoolAddressEditor} from './SchoolAddressEditor';
 import {EDUCATION_OFFICES,type SchoolLoad,type SchoolSearch,type SchoolSelection,type OfficeCode} from '../../school-protocol';
 import type {IpcResult} from '../../protocol';
+import type {AccountState} from '../../account-protocol';
 import {SurfaceDialog} from '../SurfaceDialog';
 import './school-profile.css';
 function read<T>(result:IpcResult<T>):T{if(!result.ok)throw Error(result.error.message);return result.data;}
@@ -20,13 +21,20 @@ export function SchoolProfileProvider({children}:{children:ReactNode}){
  return <Context.Provider value={{data,loading,error,refresh,selected}}>{children}</Context.Provider>;
 }
 export function SchoolInitialSetup({suspended=false,onConfigure}:{suspended?:boolean;onConfigure?:()=>void}={}){
- const state=useContext(Context),[dismissed,setDismissed]=useState(false),[started,setStarted]=useState(false);
- useEffect(()=>{if(state?.data&&!state.loading&&!state.error&&!state.data.document.school)setStarted(true);},[state?.data,state?.loading,state?.error]);
- if(!state?.data||state.loading||state.error||state.data.document.school&&!started||dismissed||suspended)return null;
- return <SurfaceDialog title="학교 초기 설정" onClose={()=>setDismissed(true)}>
+ const state=useContext(Context),api=window.electronWork.account;
+ const [account,setAccount]=useState<AccountState|null>(null),[checked,setChecked]=useState(!api),[dismissed,setDismissed]=useState(''),[started,setStarted]=useState('');
+ useEffect(()=>{let live=true,epoch=0;const load=async()=>{const token=++epoch;try{const r=await api?.status();if(live&&token===epoch){setAccount(r?.ok?r.data:null);setChecked(true);}}catch{if(live&&token===epoch){setAccount(null);setChecked(true);}}};void load();window.addEventListener('focus',load);return()=>{live=false;epoch++;window.removeEventListener('focus',load);};},[api]);
+ const verified=account?.status==='signedIn'&&account.schoolStatus==='ready'&&!!account.school;
+ const scope=JSON.stringify([account?.user?.id??'local',account?.school?.officeCode??'',account?.school?.schoolCode??'']);
+ const key='bogunon:school-setup-dismissed:'+scope;
+ const persisted=()=>{try{return localStorage.getItem(key)==='1';}catch{return false;}};
+ const dismiss=()=>{setDismissed(scope);try{localStorage.setItem(key,'1');}catch{/* Session dismissal still works if storage is unavailable. */}};
+ useEffect(()=>{if(checked&&state?.data&&!state.loading&&!state.error&&!state.data.document.school&&!verified&&dismissed!==scope&&!persisted())setStarted(scope);},[checked,state?.data,state?.loading,state?.error,verified,scope,dismissed]);
+ if(!checked||!state?.data||state.loading||state.error||verified||state.data.document.school&&started!==scope||dismissed===scope||persisted()||suspended)return null;
+ return <SurfaceDialog title="학교 초기 설정" onClose={dismiss}>
   <SchoolProfileSettings showAddresses={false} initial/>
-  <SchoolShortcutPreferences complete={!!state.data.document.school} onComplete={()=>setDismissed(true)}/>
-  <div className="school-setup-actions"><button type="button" onClick={()=>setDismissed(true)}>나중에 설정</button>
+  <SchoolShortcutPreferences complete={!!state.data.document.school} onComplete={dismiss}/>
+  <div className="school-setup-actions"><button type="button" onClick={dismiss}>나중에 설정</button>
    {onConfigure&&<button type="button" onClick={onConfigure}>환경설정에서 주소 편집</button>}</div>
  </SurfaceDialog>;
 }

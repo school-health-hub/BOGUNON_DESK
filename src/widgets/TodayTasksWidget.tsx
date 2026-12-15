@@ -1,3 +1,4 @@
+import {useInventoryCheckTasks} from '../inventory-tasks/InventoryTasksContext';
 import { useState } from "react";
 import { formatWorkspaceDate } from "../workspace-data/workspaceDataAdapter";
 import { Check, CheckSquare2, Plus } from "lucide-react";
@@ -16,6 +17,7 @@ const timingLabel = {
 } as const;
 
 export function TodayTasksWidget({modern=false}:{modern?:boolean}={}) {
+  const checks=useInventoryCheckTasks();
   const { now } = useWidgetSession();
   const { openBogunonTask, openInbox, openQuickAddTask } = useDesktopPanels();
   const { state, setTaskCompleted, pendingTaskId, taskMutationError } = useWorkspaceData();
@@ -33,6 +35,8 @@ export function TodayTasksWidget({modern=false}:{modern?:boolean}={}) {
       className={modern?"mrc-widget mrc-tasks":"task-panel"}
       action={<button type="button" className={modern?"mrc-add":"agenda-event-link"} aria-label="할 일 추가" title="할 일 추가" onClick={addTask}><Plus size={14}/>{!modern&&"할 일 추가"}</button>}
     >
+      {checks.tasks.length>0&&<ul className={modern?"mrc-task-list":"task-list"} aria-label="학교 재고 확인 업무">{checks.tasks.map(task=><li key={task.id}><button type="button" className={modern?"mrc-task-title":"task-title task-title-action"} onClick={checks.open}>{task.title}</button></li>)}</ul>}
+      {checks.notice&&<p role="status">{checks.notice}</p>}
       {state.status !== "ready" ? <WorkspaceDataNotice state={state} /> : tasks.length === 0 ? (
         modern?<div className="mrc-task-empty"><div><span className="mrc-empty-symbol"><CheckSquare2 size={19} aria-hidden="true"/></span><p>등록된 할 일이 없습니다.<small>오늘 할 일을 가볍게 적어 보세요.</small></p></div><button type="button" className="mrc-empty-add" onClick={addTask}><Plus size={14}/>할 일 추가</button></div>:<><WorkspaceDataEmpty>등록된 할 일이 없습니다.</WorkspaceDataEmpty></>
       ) : <>

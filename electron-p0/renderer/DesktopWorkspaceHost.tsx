@@ -18,20 +18,20 @@ import {preferredSchool,preferenceKey,roleLabel} from './workspace-home-model';
 import './workspace-web.css';
 import './workspace-mint.css';
 import './workspace-rose.css';
-const labels={home:'보건실 홈',events:'공유 일정',tasks:'공동 업무',notes:'인수인계',inventory:'물품 관리',instructor:'보건지원강사 관리',medicine:'의약품 관리',eventHealth:'행사 보건지원',aed:'AED 및 안전점검'};
+const labels={home:'보건실 홈',events:'공유 일정',tasks:'공동 업무',notes:'인수인계',inventory:'물품·의약품 관리',instructor:'보건지원강사 관리',medicine:'의약품 관리',eventHealth:'행사 보건지원',aed:'AED 및 안전점검'};
 const icons={home:House,events:CalendarDays,tasks:ListTodo,notes:NotebookPen,inventory:Package,instructor:Users,medicine:Pill,eventHealth:Siren,aed:HeartPulse};
 type Tab=keyof typeof labels;
 function Tasks({api,school}:{api:DesktopWorkspaceApi;school:string}){const[store]=useState(()=>new TaskClientStore(productBridges(api).tasks));return <TaskBoard store={store} school={school}/>;}
 function Activity({api,school,tab,onTasks}:{api:DesktopWorkspaceApi;school:string;tab:'home'|'events'|'notes';onTasks:()=>void}){const[store]=useState(()=>new ActivityStore(productBridges(api).activity));return <ActivityWorkspace store={store} school={school} tab={tab} onTasks={onTasks}/>;}
-export function DesktopWorkspaceHost({api,web,onClose}:{api:DesktopWorkspaceApi;web?:WorkspaceWebApi;onClose:()=>void}){
+export function DesktopWorkspaceHost({api,web,onClose,initialInventory=false}:{initialInventory?:boolean;api:DesktopWorkspaceApi;web?:WorkspaceWebApi;onClose:()=>void}){
  const[revision,setRevision]=useState(0);
  useEffect(()=>api.onChanged(()=>setRevision(v=>v+1)),[api]);
- return <Connected key={revision} api={api} web={web} onClose={onClose}/>;
+ return <Connected initialInventory={initialInventory} key={revision} api={api} web={web} onClose={onClose}/>;
 }
-function Connected({api,web,onClose}:{api:DesktopWorkspaceApi;web?:WorkspaceWebApi;onClose:()=>void}){
+function Connected({api,web,onClose,initialInventory=false}:{initialInventory?:boolean;api:DesktopWorkspaceApi;web?:WorkspaceWebApi;onClose:()=>void}){
  const[bridges]=useState(()=>productBridges(api)),[store]=useState(()=>new SchoolClientStore(bridges.school));
  const state=useSyncExternalStore(store.subscribe,store.snapshot,store.snapshot);
- const[status,setStatus]=useState<DesktopConnectionStatus>(),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[tab,setTab]=useState<Tab>('home');
+ const[status,setStatus]=useState<DesktopConnectionStatus>(),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[tab,setTab]=useState<Tab>(initialInventory?'inventory':'home');
  const pending=useRef(false),live=useRef(false);
  const refresh=useCallback(async()=>{
   if(pending.current)return;pending.current=true;if(live.current)setBusy(true);
@@ -65,7 +65,7 @@ function Connected({api,web,onClose}:{api:DesktopWorkspaceApi;web?:WorkspaceWebA
  return <WorkspaceShell name="school-desktop-api"><section className="desk-workspace-web desk-school-mint desk-school-rose" aria-label="우리 보건실 직접 연결">
  <header className="mint-header"><div className="mint-brand" aria-label="BOGUNON DESK"><span aria-hidden="true">B</span><b>BOGUN<span>ON</span> DESK</b></div><div className="mint-title"><h1>우리 보건실</h1><span>학교 공동 업무 공간</span></div><div className="mint-header-actions"><button type="button" onClick={onClose}><ArrowLeft size={16}/>보건 업무로</button><button type="button" disabled={busy} onClick={account}><ExternalLink size={16}/>학교·계정 관리</button></div></header>
  {status?.connected&&<div className="mint-schoolbar"><School size={22} aria-hidden="true"/><label>소속 학교{state.self.memberships.length===1&&current?<strong className="mint-single-school">{current.school_name}</strong>:<select aria-label="소속 학교" disabled={busy} value={selected??''} onChange={e=>{attempted.current=undefined;void act(()=>chooseSchool(e.target.value));}}><option value="">학교 선택</option>{state.self.memberships.map(m=><option key={m.school_id} value={m.school_id} disabled={m.status!=='active'}>{m.school_name}{m.status!=='active'?' · 이용 상태 확인':''}</option>)}</select>}</label>{approved&&<span className="mint-role">{roleLabel(role)}</span>}<span className="mint-connection"><CheckCircle2 size={14}/>계정 연결됨</span><div className="mint-school-actions"><button type="button" aria-label="학교 새로고침" disabled={busy} onClick={()=>void act(()=>store.command('refresh'))}><RefreshCw size={16}/><span>새로고침</span></button><button type="button" aria-label="BOGUNON 로그아웃" disabled={busy} onClick={()=>void act(()=>store.command('logout'))}><LogOut size={16}/><span>로그아웃</span></button></div></div>}
- {approved&&<nav aria-label="학교 공동 업무 메뉴" className="mint-nav">{(Object.keys(labels) as Tab[]).filter(allowed).map(id=>{const Icon=icons[id];return <button type="button" key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}><Icon size={19}/><span>{labels[id]}</span></button>;})}</nav>}
+ {approved&&<nav aria-label="학교 공동 업무 메뉴" className="mint-nav">{(Object.keys(labels) as Tab[]).filter(id=>id!=='medicine'&&allowed(id)).map(id=>{const Icon=icons[id];return <button type="button" key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}><Icon size={19}/><span>{labels[id]}</span></button>;})}</nav>}
  <div className="desk-workspace-web-body mint-content">
  {status?.connected&&message&&<p role="alert" className="mint-notice">{message}</p>}
  {!status?.connected?<WorkspaceConnectionCard status={status} busy={busy} message={message} onConnect={()=>void act(()=>api.school.signIn({}))} onRefresh={()=>void refresh()} onAccount={account} canOpenWeb={!!web}/>:

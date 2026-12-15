@@ -71,3 +71,10 @@ it('hides denied assistant capabilities without exposing their home cards',async
  expect(nav.textContent).toContain('공유 일정');expect(nav.textContent).not.toContain('공동 업무');expect(nav.textContent).not.toContain('인수인계');expect(nav.textContent).not.toContain('물품 관리');
  expect(screen.queryByText('내 담당 공동 업무')).toBeNull();
 });
+it('offers one inventory menu and retains school access checks',async()=>{
+ const {api}=fixture();render(<DesktopWorkspaceHost api={api} onClose={()=>{}}/>);
+ const nav=await screen.findByRole('navigation',{name:'학교 공동 업무 메뉴'});
+ expect(nav.querySelectorAll('button').length).toBe(8);
+ expect(screen.getByRole('button',{name:'물품·의약품 관리'})).toBeTruthy();
+ expect(screen.queryByRole('button',{name:'의약품 관리'})).toBeNull();
+});

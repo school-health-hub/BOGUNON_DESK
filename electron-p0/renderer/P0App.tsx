@@ -1,3 +1,5 @@
+import {PersonalInventorySchoolNotice} from './PersonalInventorySchoolNotice';
+import {InventoryCheckTasksProvider} from './InventoryCheckTasksProvider';
 import {useRendererExitGuard} from '../../src/components/workspace/RendererExitGuard';
 import {OfficialQuickCapture} from './official-document/OfficialQuickCapture';
 import {updateWorkRegistry} from '../../src/components/workspace/UpdateWorkGuard';
@@ -138,6 +140,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
   const [inventoryMode,setInventoryMode]=useState<'local'|'preview'>('local');
   const [layout,setLayout] = useState(initial.layout);
   const [workspaceOpen,setWorkspaceOpen]=useState(false);
+  const [inventoryEntry,setInventoryEntry]=useState(false);
   const workspaceCaller=useRef<HTMLElement|null>(null);
   const closeWorkspace=()=>{setWorkspaceOpen(false);requestAnimationFrame(()=>{if(document.querySelector('[role="dialog"][aria-modal="true"]'))return;const caller=workspaceCaller.current;if(caller?.isConnected&&!caller.closest('[hidden],[inert]'))caller.focus();else document.querySelector<HTMLElement>('.dock button[data-dock-item="toolbox"]')?.focus();});};
   const [onboardingOpen,setOnboardingOpen]=useState(initial.info.onboardingComplete===false);
@@ -239,7 +242,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
   });
   const runTool=(id:ToolId)=>{
     switch(id){
-      case 'school-health-room':workspaceCaller.current=document.activeElement as HTMLElement|null;setActive('home');setPanel(null);setEditing(false);setWorkspaceOpen(true);return;
+      case 'school-health-room':setInventoryEntry(false);workspaceCaller.current=document.activeElement as HTMLElement|null;setActive('home');setPanel(null);setEditing(false);setWorkspaceOpen(true);return;
       case 'newsletter':openNewsletter();return;
       case 'inventory-local':setActive('home');setInventoryMode('local');setInventoryOpen(true);return;
       case 'inventory-preview':if(import.meta.env.DEV){setActive('home');setInventoryMode('preview');setInventoryOpen(true);}return;
@@ -271,7 +274,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
     setOnboardingOpen(false);
     if(openAccount){setPaletteSettingsReturn(true);setSettingsStartCategory('school');setActive('settings');}
   }}/>;
-  return <NativeWorkspaceProvider native={paletteTool!==null||paletteSettingsReturn!==null} closeRef={nativeCloseRef}><WidgetSessionProvider><GoogleCalendarRuntime><BogunonCalendarRuntime><LocalCalendarProvider><LocalWorkspaceProvider><PersistentMemoProvider><DesktopPanelProvider notify={setNotice} openInbox={()=>openTasks()} openQuickAddTask={(date,title)=>setTaskComposer({date,title})} openBogunonTask={async id=>openTasks({id})} openQuickAddEventForDate={date=>openUtility('calendar',{date})} openCalendarEvent={(date,eventKey)=>openUtility('calendar',{date,eventKey})} openQuickAddFromMemo={title=>openUtility('quick-add',{title})} openQuickMemoUrl={async url=>{try{await openMemoUrl(url);}catch(e){setNotice(e instanceof Error?e.message:'링크를 열지 못했습니다.');}}} runDesktopAction={async id=>navigate(id)} workFolderFavorites={folders.snapshot?.favorites??[]} openWorkFolderFavorite={async folder=>{const message=await folders.open(folder.id);if(message)setNotice(message);}}>
+  return <InventoryCheckTasksProvider revision={workspaceOpen} onOpen={()=>{setInventoryEntry(true);setWorkspaceOpen(true);}}><NativeWorkspaceProvider native={paletteTool!==null||paletteSettingsReturn!==null} closeRef={nativeCloseRef}><WidgetSessionProvider><GoogleCalendarRuntime><BogunonCalendarRuntime><LocalCalendarProvider><LocalWorkspaceProvider><PersistentMemoProvider><DesktopPanelProvider notify={setNotice} openInbox={()=>openTasks()} openQuickAddTask={(date,title)=>setTaskComposer({date,title})} openBogunonTask={async id=>openTasks({id})} openQuickAddEventForDate={date=>openUtility('calendar',{date})} openCalendarEvent={(date,eventKey)=>openUtility('calendar',{date,eventKey})} openQuickAddFromMemo={title=>openUtility('quick-add',{title})} openQuickMemoUrl={async url=>{try{await openMemoUrl(url);}catch(e){setNotice(e instanceof Error?e.message:'링크를 열지 못했습니다.');}}} runDesktopAction={async id=>navigate(id)} workFolderFavorites={folders.snapshot?.favorites??[]} openWorkFolderFavorite={async folder=>{const message=await folders.open(folder.id);if(message)setNotice(message);}}>
     <div hidden={officialCaptureOpen||recordOpen||newsletterOpen||educationVideoOpen||officialDocumentOpen||purchaseOpen||inventoryOpen||financeOpen||adminOpen||active==='settings'||paletteSettingsReturn===true} style={{display:officialCaptureOpen||recordOpen||newsletterOpen||educationVideoOpen||officialDocumentOpen||purchaseOpen||inventoryOpen||financeOpen||adminOpen||active==='settings'||paletteSettingsReturn===true?"none":undefined}} className={`app-shell workspace-shell ${showWorkspaceStart?'has-start-home ':''}${isCanonicalDeskLayout(layout)?'is-floating-b':''} ${editing?'is-edit-mode':'is-view-mode'} bg-${layout.appearance.background} card-${layout.appearance.cardStyle} corner-${layout.appearance.cornerStyle}`}>
       {!showWorkspaceStart&&<header className="rose-surface-header"><BrandLogo/><SurfaceDate/><span>이 PC에 저장됩니다 · 계정과 AI 연결은 별도 설정</span></header>}
       {School04Entry&&<Suspense fallback={null}><School04Entry/></Suspense>}
@@ -295,7 +298,7 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
       {status&&<span className="p0-save" role="status" data-p0-save>{status}</span>}
       <div className="dock-zone"><AppDock activeActionId={active} dockLayout={onlineHealthRoomDock(dock,onlineHealthRoom.enabled)} onAction={navigate}/></div>
     </div>
-    {initial.info.onboardingComplete!==false&&<SchoolInitialSetup suspended={workspaceOpen||active==='settings'||paletteSettingsReturn!==null} onConfigure={()=>{setSettingsStartCategory('school');navigate('settings');}}/>}
+    {initial.info.onboardingComplete!==false&&<SchoolInitialSetup suspended={workspaceOpen||inventoryOpen||purchaseOpen||officialDocumentOpen||recordOpen||newsletterOpen||educationVideoOpen||financeOpen||adminOpen||active==='settings'||paletteSettingsReturn!==null} onConfigure={()=>{setSettingsStartCategory('school');navigate('settings');}}/>}
     {aiSettingsOpen&&<SurfaceDialog title="AI 연결" onClose={()=>setAiSettingsOpen(false)}><AiSettings/></SurfaceDialog>}
     {adminOpen&&<Suspense fallback={<p role="status">학교 행정 업무를 불러오는 중…</p>}><WorkspaceShell name="school-admin"><SchoolAdmin onClose={()=>setAdminOpen(false)}/></WorkspaceShell></Suspense>}
     {financeOpen&&<Suspense fallback={<p role="status">MY FINANCE를 불러오는 중…</p>}><WorkspaceShell name="finance"><FinanceHost onClose={()=>setFinanceOpen(false)}/></WorkspaceShell></Suspense>}
@@ -308,9 +311,9 @@ function P0Dashboard({initial}:{readonly initial:{layout:DashboardLayout;dock:Do
     {officialCaptureOpen&&<OfficialQuickCapture onClose={()=>setOfficialCaptureOpen(false)} onSettings={()=>setAiSettingsOpen(true)}/>}
     {officialDocumentOpen&&<Suspense fallback={<main role="status">공문작업실을 불러오는 중…</main>}><WorkspaceShell name="official"><OfficialDocumentWorkspace dropped={dropped?.target==='official-document'?dropped:undefined} onDropDone={()=>setDropped(current=>current?.token===dropped?.token?undefined:current)} renderAiWorkflow={context=><WorkspaceDisclosure title="AI 초안·수정·요약 — 전송 전 내용 검토"><OfficialAiWorkflow key={context.sessionId} context={context} onSettings={()=>setAiSettingsOpen(true)}/></WorkspaceDisclosure>} onClose={()=>{if(dropped?.target==='official-document')clearDropped();setOfficialDocumentOpen(false);}}/></WorkspaceShell></Suspense>}
     {import.meta.env.DEV&&inventoryQaOpen&&<InventoryLocalQa onClose={()=>setInventoryQaOpen(false)}/>}
-    {inventoryOpen&&<Suspense fallback={<main role="status">재고 관리를 불러오는 중…</main>}><WorkspaceShell name="inventory"><InventoryHost onPurchase={lines=>{setPurchaseIncoming({id:crypto.randomUUID(),lines});setInventoryOpen(false);setPurchaseOpen(true);}} mode={inventoryMode} onModeChange={setInventoryMode} onClose={()=>setInventoryOpen(false)}/></WorkspaceShell></Suspense>}
-    {workspaceOpen&&<SurfaceDialog title="우리 보건실" overlayClassName="school-workspace-surface" hideCloseButton initialFocus="[data-workspace=school] button" onClose={closeWorkspace}><WorkspaceBoundary onClose={closeWorkspace}><Suspense fallback={<p role="status">공동 공간을 불러오는 중…</p>}><WorkspaceShell name="school"><WorkspaceProductHost onClose={closeWorkspace}/></WorkspaceShell></Suspense></WorkspaceBoundary></SurfaceDialog>}
+    {inventoryOpen&&<Suspense fallback={<main role="status">재고 관리를 불러오는 중…</main>}><WorkspaceShell name="inventory"><PersonalInventorySchoolNotice onOpen={()=>{setInventoryOpen(false);setInventoryEntry(true);setWorkspaceOpen(true);}}/><InventoryHost onPurchase={lines=>{setPurchaseIncoming({id:crypto.randomUUID(),lines});setInventoryOpen(false);setPurchaseOpen(true);}} mode={inventoryMode} onModeChange={setInventoryMode} onClose={()=>setInventoryOpen(false)}/></WorkspaceShell></Suspense>}
+    {workspaceOpen&&<SurfaceDialog title="우리 보건실" overlayClassName="school-workspace-surface" hideCloseButton initialFocus="[data-workspace=school] button" onClose={closeWorkspace}><WorkspaceBoundary onClose={closeWorkspace}><Suspense fallback={<p role="status">공동 공간을 불러오는 중…</p>}><WorkspaceShell name="school"><WorkspaceProductHost onClose={closeWorkspace} initialInventory={inventoryEntry}/></WorkspaceShell></Suspense></WorkspaceBoundary></SurfaceDialog>}
     <DesktopUtilities request={utility} onOpen={(kind,initial)=>openUtility(kind,initial)} onClose={()=>closeUtility()} onNotice={setNotice} onCommand={command} favorites={folders.snapshot?.favorites??[]} onFolder={async folder=>{const message=await folders.open(folder.id);if(message){setNotice(message);throw Error(message);}closeUtility();}} blocked={utilityBlocked}/>
     <GlobalFileDrop blocked={dropBlocked} onDeliver={receiveDrop}/>
-  </DesktopPanelProvider></PersistentMemoProvider></LocalWorkspaceProvider></LocalCalendarProvider></BogunonCalendarRuntime></GoogleCalendarRuntime></WidgetSessionProvider></NativeWorkspaceProvider>;
+  </DesktopPanelProvider></PersistentMemoProvider></LocalWorkspaceProvider></LocalCalendarProvider></BogunonCalendarRuntime></GoogleCalendarRuntime></WidgetSessionProvider></NativeWorkspaceProvider></InventoryCheckTasksProvider>;
 }
