@@ -1,88 +1,195 @@
-name: Beta25 update UX Windows QA
+name: beta.25 Windows RC-01 sealed package
 on:
-  workflow_dispatch:
   push:
     branches: [fix/beta25-update-ux]
-    paths:
-      - '.github/workflows/beta25-update-ux.yml'
-      - 'electron-p0/main/update-*.ts'
-      - 'electron-p0/renderer/update/**'
-      - 'electron-p0/tests/update-*.ts*'
-      - 'electron-p0/builder.json'
-      - 'electron-p0/package.json'
-      - 'tools/update-helper/**'
-      - 'scripts/electron-p0/build-update-helper.mjs'
+    paths: [.github/workflows/beta25-update-ux.yml, 'scripts/qa/beta25/**']
 permissions:
   contents: read
-
+  actions: read
+concurrency:
+  group: beta25-package
+  cancel-in-progress: false
 jobs:
-  source-contracts:
-    name: Source and beta.24 host-overlay contracts
+  package:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && contains(github.event.head_commit.message, '[package-ux]')
     runs-on: windows-2025
-    timeout-minutes: 20
-    defaults: { run: { shell: pwsh } }
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: product
+    env:
+      PRODUCT_SOURCE_SHA: ${{ github.sha }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with: { persist-credentials: false, fetch-depth: 0 }
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with: { node-version: '24', cache: npm }
-      - name: Disposable runner and source identity
-        run: |
-          if($env:RUNNER_ENVIRONMENT -ne 'github-hosted'){throw 'GitHub-hosted runner required'}
-          if((git merge-base HEAD v2.0.0-beta.24) -ne (git rev-parse v2.0.0-beta.24)){throw 'Branch is not based on beta.24'}
-          npm ci --ignore-scripts --no-audit --no-fund
-      - name: Build native GUI update helper
-        run: node scripts/electron-p0/build-update-helper.mjs --release
-      - name: Prove GUI subsystem and package contract
-        run: |
-          $helper='build/update-helper/bogunon-update-helper.exe'
-          if(!(Test-Path $helper)){throw 'Missing helper'}
-          $bytes=[IO.File]::ReadAllBytes((Resolve-Path $helper))
-          $offset=[BitConverter]::ToInt32($bytes,0x3c)
-          $subsystem=[BitConverter]::ToUInt16($bytes,$offset+24+68)
-          if($subsystem -ne 2){throw "Helper is not Windows GUI subsystem: $subsystem"}
-          if(Select-String electron-p0/main/update-installer.ts -Pattern 'cmd\.exe|powershell|EncodedCommand' -CaseSensitive:$false){throw 'Shell handoff returned'}
-          $config=Get-Content electron-p0/builder.json -Raw|ConvertFrom-Json
-          if(-not ($config.win.extraResources.from -contains 'build/update-helper')){throw 'Helper is not packaged'}
-      - name: Focused update regression
-        run: |
-          $env:UPDATE_QA_TEMP=Join-Path $env:RUNNER_TEMP 'beta25-update-contracts'
-          New-Item -ItemType Directory $env:UPDATE_QA_TEMP|Out-Null
-          node node_modules/vitest/vitest.mjs run electron-p0/tests/update-installer.test.ts electron-p0/tests/update-service.test.ts electron-p0/tests/update-window.test.tsx electron-p0/tests/update-ui.test.tsx electron-p0/tests/update-work-guard.test.tsx electron-p0/tests/update-notice.test.ts --no-file-parallelism --maxWorkers=1 --reporter=json --outputFile=UPDATE-CONTRACTS.json
-          node node_modules/typescript/bin/tsc --noEmit -p electron-p0/tsconfig.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: beta25-update-host-overlay-contracts-${{ github.run_id }}-${{ github.run_attempt }}
-          path: UPDATE-CONTRACTS.json
-          retention-days: 30
+          persist-credentials: false
+          path: qa
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          path: product
+          fetch-depth: 0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a4166ede8be4e88d396350774891778ab0877c59
+          path: cache-reference
+          sparse-checkout: package-lock.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: cache-reference/package-lock.json
+      - name: Guardian and immutable approved Source
+        run: |
+          if($env:GITHUB_RUN_ATTEMPT -ne 1){throw 'Use the original candidate; reruns may not repackage'}
+          if($env:RUNNER_ENVIRONMENT -ne 'github-hosted'){throw 'Disposable Cloud runner required'}
+          $ram=[double](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB
+          $disk=Get-PSDrive -Name ([IO.Path]::GetPathRoot((Get-Location).Path).Substring(0,1))
+          if($ram -lt 4 -or $disk.Free -lt 10GB){throw 'Guardian packaging threshold not met'}
+          Write-Host ('Guardian available RAMGiB '+[math]::Round($ram,2))
+          if((git rev-parse HEAD).Trim() -cne $env:PRODUCT_SOURCE_SHA -or (git status --porcelain)){throw 'Product Source mismatch/dirty'}
+          if((Get-Content electron-p0/package.json -Raw|ConvertFrom-Json).version -cne '2.0.0-beta.25'){throw 'Version mismatch'}
+          git merge-base --is-ancestor 479f086ee08df64c43bc7d116e8c577bff214a61 HEAD
+          if($LASTEXITCODE){throw 'School address source missing'}
+          git diff --exit-code a0e9486e8b702abf74826e42821aadf6c91c3a54 HEAD -- electron-p0/main/google-calendar/oauth.ts
+          if($LASTEXITCODE){throw 'Approved OAuth scope implementation changed'}
+          git diff --exit-code fce5267497bb34a2a4c71d40db613a39365550a4 HEAD -- config/production-electron-update.json package-lock.json
+          if($LASTEXITCODE){throw 'Approved operational trust, dependencies or installer configuration changed'}
 
-  candidate-package:
-    name: Beta.25 candidate package (no publication)
-    runs-on: windows-2025
-    timeout-minutes: 45
-    defaults: { run: { shell: pwsh } }
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with: { persist-credentials: false }
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with: { node-version: '24', cache: npm }
-      - name: Guardian and dependencies
+      - name: Prepare approved OAuth configuration; distinct wrapping secrets
+        env:
+          BOGUNON_GOOGLE_GC09_DESKTOP_JSON: ${{ secrets.BOGUNON_GOOGLE_GC09_DESKTOP_JSON }}
+          BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256: ${{ secrets.BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256 }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
         run: |
-          if(((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 4){throw '4 GiB available RAM required'}
-          npm ci --ignore-scripts --no-audit --no-fund
-      - name: Build candidate without publishing
-        run: npm run electron:p0:package:win:internal -- --win nsis --x64 --publish never
-      - name: Inspect candidate and bundled helper
+          $root=Join-Path $env:RUNNER_TEMP "beta25-$env:GITHUB_RUN_ID"
+          if(Test-Path $root){throw 'Owned temporary root exists'}
+          New-Item -ItemType Directory "$root/private","$root/export"|Out-Null
+          $acl=[Security.AccessControl.DirectorySecurity]::new();$acl.SetAccessRuleProtection($true,$false)
+          foreach($sid in @([Security.Principal.WindowsIdentity]::GetCurrent().User.Value,'S-1-5-18','S-1-5-32-544')){$acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]$sid,'FullControl','ContainerInherit,ObjectInherit','None','Allow'))}
+          Set-Acl "$root/private" $acl
+          "GOOGLE_PRODUCT_ROOT=$root" >> $env:GITHUB_ENV
+          if(!$env:BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE){throw 'Encrypted delivery unavailable'}
+          node ../qa/scripts/qa/google-oauth-product-final-01.mjs prepare . "$root/private/google-calendar-product-oauth.json"
+          if($LASTEXITCODE){throw 'Approved OAuth input rejected; values withheld'}
+          "BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG=$root/private/google-calendar-product-oauth.json" >> $env:GITHUB_ENV
+      - name: Original locked dependencies and SheetJS provenance
         run: |
-          $setup=@(Get-ChildItem release-electron-p0 -Filter 'BOGUNON-DESK-Setup-2.0.0-beta.25-x64.exe')
-          if($setup.Count -ne 1){throw 'Expected one beta.25 NSIS candidate'}
-          $unpacked='release-electron-p0/win-unpacked/resources/update-helper/bogunon-update-helper.exe'
-          if(!(Test-Path $unpacked)){throw 'Packaged helper missing'}
-          @{scope='BETA25_CANDIDATE_PACKAGE';sourceSha=$env:GITHUB_SHA;installer=$setup[0].Name;sha256=(Get-FileHash $setup[0]).Hash;helperSha256=(Get-FileHash $unpacked).Hash;published=$false}|ConvertTo-Json|Set-Content BETA25-CANDIDATE.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+          npm ci
+          if($LASTEXITCODE){throw 'Locked dependency installation failed'}
+          node -e "const fs=require('fs'),a=JSON.parse(fs.readFileSync('package-lock.json')),b=JSON.parse(fs.readFileSync('../cache-reference/package-lock.json')),x=a.packages['node_modules/xlsx'],y=b.packages['node_modules/xlsx'];if(x.version!=='0.20.3'||x.integrity!==y.integrity||x.resolved!==y.resolved||require('xlsx').version!=='0.20.3')throw Error('SheetJS provenance');console.log('SheetJS provenance PASS');"
+          if($LASTEXITCODE){throw 'SheetJS provenance failed'}
+          New-Item -ItemType Junction ../qa/node_modules -Target (Resolve-Path node_modules).Path|Out-Null
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: beta25-update-candidate-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            BETA25-CANDIDATE.json
-            release-electron-p0/BOGUNON-DESK-Setup-2.0.0-beta.25-x64.exe
-          retention-days: 14
+          github-token: ${{ github.token }}
+          run-id: 49352938618
+          name: beta22-public-rc-encrypted-49352938618
+          path: ${{ env.GOOGLE_PRODUCT_ROOT }}/private/b22
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49446258964
+          name: sudari-ai04-production-feature-development-module
+          path: ${{ env.GOOGLE_PRODUCT_ROOT }}/private/addon
+      - name: Reuse unchanged helper binaries and stage the exact approved ChatGPT addon
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          pwsh -NoProfile -File ../qa/scripts/qa/beta25/stage-native.ps1
+          if($LASTEXITCODE){throw 'Native staging failed'}
+      - name: Build approved Electron product once
+        run: |
+          node scripts/electron-p0/build-update-helper.mjs --release
+          if($LASTEXITCODE -or (git status --porcelain)){throw 'Helper build failed or source dirty'}
+          npm run electron:p0:build
+          if($LASTEXITCODE){throw 'Approved product build failed'}
+          node scripts/qa/bogunon-calendar-config-check.mjs build/electron-p0-app/account-config.json
+          if($LASTEXITCODE){throw 'BOGUNON account config unavailable/unsafe'}
+      - name: Emitted runtime packaging graph and locked PDF/Zod
+        run: |
+          node --input-type=module -e "process.env.GITHUB_SHA=process.env.PRODUCT_SOURCE_SHA;await import('./scripts/qa/beta18/runtime.mjs')"
+          if($LASTEXITCODE){throw 'Selected runtime graph/assets failed'}
+          Copy-Item artifacts/beta18/RUNTIME.json "$env:GOOGLE_PRODUCT_ROOT/export/RUNTIME.json"
+      - name: Create one NSIS and Portable set; never publish
+        run: |
+          git status --porcelain
+          Get-Content build/electron-p0-app/build-meta.json
+          if(git status --porcelain){throw 'Dirty before packaging'}
+          npx --no-install electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
+          if($LASTEXITCODE){throw 'Windows candidate packaging failed'}
+      - name: Record actual files and preserveable candidate bytes
+        id: candidate
+        run: |
+          node -e "const a=require('@electron/asar'),m=JSON.parse(a.extractFile('release-electron-p0/win-unpacked/resources/app.asar','build-meta.json')),p=JSON.parse(a.extractFile('release-electron-p0/win-unpacked/resources/app.asar','package.json'));if(m.sourceSha!==process.env.PRODUCT_SOURCE_SHA||m.dirty||p.version!=='2.0.0-beta.25')throw Error('ASAR source mismatch')"
+          if($LASTEXITCODE){throw 'Basic candidate source failed'}
+          $files=@(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe')
+          if($files.Count -ne 2){throw 'Expected one NSIS and one Portable'}
+          $records=@($files|ForEach-Object{@{file=$_.Name;bytes=$_.Length;sha256=(Get-FileHash $_.FullName).Hash;authenticode=(Get-AuthenticodeSignature $_.FullName).Status.ToString();sourceSha=$env:PRODUCT_SOURCE_SHA;controllerSha=$env:GITHUB_SHA;actualWindowsGUI='NOT RUN'}})
+          $records|ConvertTo-Json|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/CANDIDATES.json"
+          $records|ConvertTo-Json -Compress|Write-Host
+          $records|ForEach-Object{$_.sha256+'  '+$_.file}|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/SHA256SUMS.txt"
+          @{status='NOT VERIFIED';reason='Embedded payload and manifest verification pending';sourceSha=$env:PRODUCT_SOURCE_SHA}|ConvertTo-Json|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/BETA25-PACKAGE.json"
+          Compress-Archive -Path $files.FullName -DestinationPath "$env:GOOGLE_PRODUCT_ROOT/private/candidates.zip"
+          "ready=true" >> $env:GITHUB_OUTPUT
+      - name: Inspect both embedded payloads independently
+        run: |
+          foreach($kind in @('PORTABLE','NSIS')){
+            $file=@(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe'|Where-Object{if($kind -eq 'NSIS'){$_.Name -like '*Setup*'}else{$_.Name -notlike '*Setup*'}})
+            if($file.Count -ne 1){throw 'Candidate ambiguous'}
+            $outer=Join-Path $env:GOOGLE_PRODUCT_ROOT "private/$kind-outer";$payload=Join-Path $env:GOOGLE_PRODUCT_ROOT "private/$kind-payload"
+            & 7z x $file[0].FullName "-o$outer" -y|Out-Null
+            if($LASTEXITCODE){throw 'Outer extraction failed'}
+            $inner=@(Get-ChildItem $outer -Recurse -File -Filter '*.7z')
+            if($inner.Count -ne 1){throw 'Expected one application archive'}
+            & 7z x $inner[0].FullName "-o$payload" -y|Out-Null
+            if($LASTEXITCODE){throw 'Payload extraction failed'}
+            $a=@(Get-ChildItem $payload -Recurse -File -Filter app.asar)
+            if($a.Count -ne 1){throw 'ASAR ambiguous'}
+            [Environment]::SetEnvironmentVariable("MRC_$($kind)_ASAR",$a[0].FullName)
+          }
+          node ../qa/scripts/qa/beta25/package-inspect.mjs
+          if($LASTEXITCODE){throw 'Embedded candidate contract failed'}
+          node scripts/qa/bogunon-calendar-config-check.mjs release-electron-p0/win-unpacked/resources/app.asar
+          if($LASTEXITCODE){throw 'Packaged account config unsafe'}
+          $signatures=@(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe'|ForEach-Object{@{file=$_.Name;status=(Get-AuthenticodeSignature $_.FullName).Status.ToString();publicRelease='NOT APPROVED'}})
+          $signatures|ConvertTo-Json|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/AUTHENTICODE.json"
+          $signatures|ConvertTo-Json -Compress|Write-Host
+      - name: Encrypt candidates even if later inspection fails; never upload plaintext
+        id: seal
+        if: always() && steps.candidate.outputs.ready == 'true'
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          node ../qa/scripts/qa/google-oauth-product-final-01.mjs seal "$env:GOOGLE_PRODUCT_ROOT/private/candidates.zip" "$env:GOOGLE_PRODUCT_ROOT/export/candidates.zip.bogc"
+          if($LASTEXITCODE){throw 'Encryption failed; no executable upload'}
+          Copy-Item ../qa/scripts/qa/google-oauth-stream-decrypt-01.mjs "$env:GOOGLE_PRODUCT_ROOT/export/"
+          $sha=(Get-FileHash "$env:GOOGLE_PRODUCT_ROOT/export/candidates.zip.bogc").Hash
+          "$sha  candidates.zip.bogc"|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/ENCRYPTED-SHA256SUMS.txt"
+          node ../qa/scripts/qa/google-oauth-stream-decrypt-01.mjs "$env:GOOGLE_PRODUCT_ROOT/export/candidates.zip.bogc" "$env:GOOGLE_PRODUCT_ROOT/private/recovered.zip" "--expected-sha256=$sha"
+          if($LASTEXITCODE -or (Get-FileHash "$env:GOOGLE_PRODUCT_ROOT/private/recovered.zip").Hash -cne (Get-FileHash "$env:GOOGLE_PRODUCT_ROOT/private/candidates.zip").Hash){throw 'Candidate recovery failed'}
+          Write-Host "Encrypted SHA256 $sha; authenticated recovery PASS"
+      - name: Encrypted inspection candidate and public summaries only
+        if: always() && steps.seal.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: beta25-encrypted-${{ github.run_id }}
+          path: ${{ env.GOOGLE_PRODUCT_ROOT }}/export/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Clean only job-owned private inputs on every outcome
+        if: always()
+        run: |
+          if($env:GOOGLE_PRODUCT_ROOT){
+            foreach($part in @('private','recovery')){$p=Join-Path $env:GOOGLE_PRODUCT_ROOT $part;if(Test-Path $p){Remove-Item -LiteralPath $p -Recurse -Force}}
+          }
+          if($env:RC_PRIVATE -and (Test-Path $env:RC_PRIVATE)){Remove-Item -LiteralPath $env:RC_PRIVATE -Recurse -Force}
+          $oauth='build/electron-p0-app/google-calendar-product-oauth.json'
+          if(Test-Path $oauth){Remove-Item -LiteralPath $oauth -Force}
