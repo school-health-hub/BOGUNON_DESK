@@ -108,6 +108,10 @@ jobs:
       - name: Build approved Electron product once
         run: |
           node scripts/electron-p0/build-update-helper.mjs --release
+          if($LASTEXITCODE){throw 'Locked build failed'}
+          git status --porcelain
+          $bytes=[IO.File]::ReadAllBytes((Resolve-Path 'build/update-helper/bogunon-update-helper.exe'))
+          if([BitConverter]::ToUInt16($bytes,[BitConverter]::ToInt32($bytes,60)+92) -ne 2){throw 'GUI subsystem required'}
           if($LASTEXITCODE -or (git status --porcelain)){throw 'Helper build failed or source dirty'}
           npm run electron:p0:build
           if($LASTEXITCODE){throw 'Approved product build failed'}
