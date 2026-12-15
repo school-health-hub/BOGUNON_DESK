@@ -16,6 +16,7 @@ import { AccountSyncProvider } from "./settings/AccountSyncContext";
 import { WorkspaceDataProvider } from "./workspace-data/WorkspaceDataContext";
 import { WeatherDataProvider } from "./weather/WeatherDataContext";
 import { DesktopUpdaterProvider } from "./updater/DesktopUpdaterContext";
+import { AppDialogProvider } from "./components/dialog/AppDialogContext";
 
 const FinanceScreen = lazy(() => import("./my-finance/FinanceScreen").then((module) => ({ default: module.FinanceScreen })));
 
@@ -26,7 +27,7 @@ export function App() {
     requestAnimationFrame(() => document.querySelector<HTMLButtonElement>("[data-finance-launcher]")?.focus());
   };
   return (
-    <>
+    <AppDialogProvider>
     <div hidden={financeOpen} inert={financeOpen} style={{ display: financeOpen ? "none" : undefined }}>
     <ChatGptConnectionProvider>
       <AiConnectionProvider>
@@ -53,6 +54,6 @@ export function App() {
     </ChatGptConnectionProvider>
     </div>
     {financeOpen && <Suspense fallback={<main aria-busy="true"><p role="status">MY FINANCE 화면을 불러오는 중입니다…</p><button type="button" onClick={closeFinance}>보건 업무로</button></main>}><FinanceScreen onClose={closeFinance} /></Suspense>}
-    </>
+    </AppDialogProvider>
   );
 }

@@ -26,6 +26,7 @@ import type { SchoolInfoState } from "../../school-info/types";
 import type { WorkFolderFavorite } from "../../work-folders/types";
 import { workFolderService } from "../../work-folders/workFolderService";
 import { useDesktopUpdater } from "../../updater/DesktopUpdaterContext";
+import { useAppDialog } from "../dialog/AppDialogContext";
 import {
   AccountSettingsSection,
   AiSettingsSection,
@@ -59,6 +60,7 @@ export function DesktopSettingsPanel({
   onOpenOnboarding,
   onOpenWorkspaceEditor,
 }: DesktopSettingsPanelProps) {
+  const dialog = useAppDialog();
   const auth = useAuth();
   const ai = useAiConnection();
   const chatgpt = useChatGptConnection();
@@ -212,7 +214,7 @@ export function DesktopSettingsPanel({
   };
 
   const deleteWorkFolder = async (favorite: WorkFolderFavorite): Promise<void> => {
-    if (!window.confirm(`'${favorite.name}' 폴더 즐겨찾기를 삭제할까요?\n실제 폴더나 파일은 삭제되지 않습니다.`)) return;
+    if (!await dialog.confirm({ title: "폴더 즐겨찾기 삭제", description: `'${favorite.name}' 폴더 즐겨찾기를 삭제할까요? 실제 폴더나 파일은 삭제되지 않습니다.`, confirmLabel: "삭제", tone: "danger" })) return;
     try { setWorkFolderFavorites(await workFolderService.remove(favorite.id)); }
     catch (error: unknown) { onNotice(getDesktopErrorMessage(error)); }
   };

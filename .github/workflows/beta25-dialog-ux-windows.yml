@@ -1,0 +1,35 @@
+name: BETA25 dialog UX Windows QA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/beta25-dialog-ux]
+
+permissions:
+  contents: read
+
+jobs:
+  dialog-qa:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - run: npm ci
+      - run: npx playwright install chromium
+      - run: npm test -- --maxWorkers=4
+      - run: npm run build
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-msvc launcher
+      - run: node scripts/qa/beta25-dialog-visual.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: beta25-dialog-ux-${{ github.sha }}
+          path: artifacts/beta25-dialog-qa/**
+          if-no-files-found: error
+          retention-days: 30

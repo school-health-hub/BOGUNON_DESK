@@ -1,11 +1,25 @@
-import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
-import { executeNativeDesktopAction, getDesktopErrorMessage } from "../../desktop/actions";
+import { createElement, useCallback, useState, type Dispatch, type SetStateAction } from "react";
+import { useAuth } from "../../auth/AuthContext";
+import { useAppDialog } from "../dialog/AppDialogContext";
+import { executeNativeDesktopAction, getDesktopErrorMessage, getLauncherSettings } from "../../desktop/actions";
 import { desktopActionRegistry } from "../../desktop/actionRegistry";
 import { runExternalDesktopAction } from "../../desktop/runExternalDesktopAction";
 import type { DesktopActionId, InternalDesktopTarget } from "../../desktop/types";
 import { settingsService } from "../../settings/settingsService";
 import { resolveWorkspaceEditorPanel, type SettingsSectionId, type WorkspaceEditorTarget } from "../../settings/settingsNavigation";
 import { useToolbox } from "../desktop/useToolbox";
+import { loadSchoolInfoState } from "../../school-info/schoolInfoService";
+
+const workPortalDetails = (url: string, schoolName: string) => createElement("div", null,
+  createElement("dl", null,
+    createElement("div", null, createElement("dt", null, "대상 시스템"), createElement("dd", null, "업무포털")),
+    createElement("div", null, createElement("dt", null, "연결 학교"), createElement("dd", null, schoolName)),
+    createElement("div", null, createElement("dt", null, "접속 주소"), createElement("dd", null, url)),
+  ),
+  createElement("p", { className: "app-dialog__note" }, "학교 외부에서는 eVPN 연결이 필요할 수 있습니다."),
+  createElement("p", { className: "app-dialog__note" }, "로그인 정보를 저장하거나 자동 로그인·업무 처리를 하지 않습니다."),
+  createElement("p", { className: "app-dialog__note" }, "이 주소는 사용자가 등록한 주소이며, BOGUNON DESK가 공식 출처를 검증하지 않았습니다."),
+);
 
 export type DashboardEditorPanel = "library" | "presets" | "appearance" | "dock" | null;
 
@@ -24,6 +38,8 @@ type UseDesktopNavigationOptions = {
 };
 
 export function useDesktopNavigation(options: UseDesktopNavigationOptions) {
+  const auth = useAuth();
+  const dialog = useAppDialog();
   const { setActivePanel, setIsCalculatorOpen, setIsPurchaseHelperOpen, setIsOfficialDocumentOpen, setIsRecordHelperOpen, setIsEditing, setIsInboxOpen, setIsQuickMemoOpen, setIsWorkFoldersOpen, setNotice, setSelectedWidgetId } = options;
   const [activeActionId, setActiveActionId] = useState<DesktopActionId>("home");
   const [isDesktopSettingsOpen, setIsDesktopSettingsOpen] = useState(false);
@@ -158,6 +174,24 @@ export function useDesktopNavigation(options: UseDesktopNavigationOptions) {
       return;
     }
     try {
+      if (actionId === "work-portal") {
+        const settings = await getLauncherSettings();
+        if (settings.workPortalUrl === null) {
+          const outcome = await executeNativeDesktopAction(actionId);
+          if (outcome.message !== null) setNotice(outcome.message);
+          return;
+        }
+        const schoolState = await loadSchoolInfoState(auth.state.user?.id ?? null);
+        const schoolName = schoolState.status === "ready" ? schoolState.school.schoolName : "연결된 학교 정보 없음";
+        const confirmed = await dialog.confirm({
+          title: "학교 업무 시스템 열기",
+          description: createElement("p", null, "업무포털을 기본 브라우저에서 열까요?"),
+          details: workPortalDetails(settings.workPortalUrl, schoolName),
+          confirmLabel: "브라우저에서 열기",
+          tone: "external",
+        });
+        if (!confirmed) return;
+      }
       const outcome = await runExternalDesktopAction(actionId, {
         execute: executeNativeDesktopAction,
         loadLauncherLinks: settingsService.account.loadLauncherLinks,
@@ -185,7 +219,7 @@ export function useDesktopNavigation(options: UseDesktopNavigationOptions) {
     } catch (error) {
       setNotice(getDesktopErrorMessage(error));
     }
-  }, [clearSettingsTarget, closePanels, focusInternalTarget, openToolSettings, setIsCalculatorOpen, setIsPurchaseHelperOpen, setIsOfficialDocumentOpen, setIsRecordHelperOpen, setIsInboxOpen, setIsQuickMemoOpen, setIsWorkFoldersOpen, setNotice]);
+  }, [auth.state.user?.id, clearSettingsTarget, closePanels, dialog, focusInternalTarget, openToolSettings, setIsCalculatorOpen, setIsPurchaseHelperOpen, setIsOfficialDocumentOpen, setIsRecordHelperOpen, setIsInboxOpen, setIsQuickMemoOpen, setIsWorkFoldersOpen, setNotice]);
 
   const openWorkspaceEditor = useCallback((target: WorkspaceEditorTarget) => {
     setIsDesktopSettingsOpen(false);

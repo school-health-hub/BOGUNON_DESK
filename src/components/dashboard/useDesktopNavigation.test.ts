@@ -3,6 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   closePanels: vi.fn(),
   executeNativeDesktopAction: vi.fn(),
+  getLauncherSettings: vi.fn(),
+  confirm: vi.fn(),
+  loadSchoolInfoState: vi.fn(),
   loadLauncherLinks: vi.fn(),
   openToolSettings: vi.fn(),
   runExternalDesktopAction: vi.fn(),
@@ -19,6 +22,7 @@ vi.mock("react", () => {
   ];
   let stateIndex = 0;
   return {
+    createElement: vi.fn((type, props, ...children) => ({ type, props: { ...props, children } })),
     useCallback: <Callback>(callback: Callback): Callback => callback,
     useState: <Value>(initial: Value): [Value, (value: Value) => void] => {
       const setter = setters[stateIndex] ?? vi.fn();
@@ -30,8 +34,13 @@ vi.mock("react", () => {
 
 vi.mock("../../desktop/actions", () => ({
   executeNativeDesktopAction: mocks.executeNativeDesktopAction,
+  getLauncherSettings: mocks.getLauncherSettings,
   getDesktopErrorMessage: vi.fn(() => "오류"),
 }));
+
+vi.mock("../../auth/AuthContext", () => ({ useAuth: () => ({ state: { status: "signedIn", user: { id: "user-1" } } }) }));
+vi.mock("../dialog/AppDialogContext", () => ({ useAppDialog: () => ({ confirm: mocks.confirm }) }));
+vi.mock("../../school-info/schoolInfoService", () => ({ loadSchoolInfoState: mocks.loadSchoolInfoState }));
 
 vi.mock("../../desktop/runExternalDesktopAction", () => ({
   runExternalDesktopAction: mocks.runExternalDesktopAction,
@@ -94,6 +103,40 @@ describe("desktop navigation record helper route", () => {
     expect(setIsEditing).toHaveBeenCalledWith(false);
     expect(mocks.closePanels).toHaveBeenCalledOnce();
     expect(mocks.loadLauncherLinks).not.toHaveBeenCalled();
+    expect(mocks.runExternalDesktopAction).not.toHaveBeenCalled();
+    expect(mocks.executeNativeDesktopAction).not.toHaveBeenCalled();
+  });
+
+  it("opens the work portal only after the branded confirmation", async () => {
+    mocks.getLauncherSettings.mockResolvedValue({ workPortalUrl: "https://portal.example.kr/" });
+    mocks.loadSchoolInfoState.mockResolvedValue({ status: "ready", school: { schoolName: "보건고등학교" } });
+    mocks.confirm.mockResolvedValue(true);
+    mocks.runExternalDesktopAction.mockResolvedValue({ status: "completed", message: null });
+    const navigation = useDesktopNavigation({
+      setActivePanel: vi.fn(), setIsCalculatorOpen: vi.fn(), setIsEditing: vi.fn(), setIsInboxOpen: vi.fn(),
+      setIsOfficialDocumentOpen: vi.fn(), setIsPurchaseHelperOpen: vi.fn(), setIsQuickMemoOpen: vi.fn(),
+      setIsRecordHelperOpen: vi.fn(), setIsWorkFoldersOpen: vi.fn(), setNotice: vi.fn(), setSelectedWidgetId: vi.fn(),
+    });
+
+    await navigation.runDesktopAction("work-portal");
+
+    expect(mocks.confirm).toHaveBeenCalledOnce();
+    expect(mocks.confirm.mock.calls[0]?.[0]).toMatchObject({ title: "학교 업무 시스템 열기", confirmLabel: "브라우저에서 열기", tone: "external" });
+    expect(mocks.runExternalDesktopAction).toHaveBeenCalledOnce();
+  });
+
+  it("does nothing when work portal confirmation is cancelled", async () => {
+    mocks.getLauncherSettings.mockResolvedValue({ workPortalUrl: "https://portal.example.kr/" });
+    mocks.loadSchoolInfoState.mockResolvedValue({ status: "missing" });
+    mocks.confirm.mockResolvedValue(false);
+    const navigation = useDesktopNavigation({
+      setActivePanel: vi.fn(), setIsCalculatorOpen: vi.fn(), setIsEditing: vi.fn(), setIsInboxOpen: vi.fn(),
+      setIsOfficialDocumentOpen: vi.fn(), setIsPurchaseHelperOpen: vi.fn(), setIsQuickMemoOpen: vi.fn(),
+      setIsRecordHelperOpen: vi.fn(), setIsWorkFoldersOpen: vi.fn(), setNotice: vi.fn(), setSelectedWidgetId: vi.fn(),
+    });
+
+    await navigation.runDesktopAction("work-portal");
+
     expect(mocks.runExternalDesktopAction).not.toHaveBeenCalled();
     expect(mocks.executeNativeDesktopAction).not.toHaveBeenCalled();
   });

@@ -2,6 +2,7 @@ import { Clipboard, Eraser, ExternalLink, Link, ListPlus } from "lucide-react";
 import { useMemo } from "react";
 import { extractMemoUrls } from "../../quick-memo/extractMemoUrls";
 import { memoToTaskDraft } from "../../quick-memo/memoToTaskDraft";
+import { useAppDialog } from "../dialog/AppDialogContext";
 
 type QuickMemoEditorProps = {
   readonly id: string;
@@ -22,6 +23,7 @@ export function QuickMemoEditor({
   onNotice,
   onOpenUrl,
 }: QuickMemoEditorProps) {
+  const dialog = useAppDialog();
   const urls = useMemo(() => extractMemoUrls(memo), [memo]);
   const taskDraft = useMemo(() => memoToTaskDraft(memo), [memo]);
   const hasMemo = memo !== "";
@@ -35,8 +37,8 @@ export function QuickMemoEditor({
     }
   };
 
-  const clearMemo = (): void => {
-    if (window.confirm("빠른 메모를 모두 지울까요?")) onChange("");
+  const clearMemo = async (): Promise<void> => {
+    if (await dialog.confirm({ title: "빠른 메모 비우기", description: "빠른 메모를 모두 지울까요?", confirmLabel: "모두 지우기", tone: "danger" })) onChange("");
   };
 
   const openUrl = async (url: string): Promise<void> => {

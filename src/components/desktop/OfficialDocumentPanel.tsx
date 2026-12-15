@@ -30,6 +30,7 @@ import {
 } from "../../official-document/summaryToQuickAddDraft";
 import type { OfficialDocumentMode } from "../../official-document/types";
 import { getDesktopErrorMessage } from "../../desktop/actions";
+import { useAppDialog } from "../dialog/AppDialogContext";
 import {
   OfficialDocumentAiConfirmation,
   type OfficialDocumentAiConfirmationData,
@@ -60,6 +61,7 @@ type PendingAiConfirmation = OfficialDocumentAiConfirmationData & {
 export { OfficialDocumentAiConfirmation } from "./OfficialDocumentAiConfirmation";
 
 export function OfficialDocumentPanel({ onClose, onNotice, onOpenAiSettings, onSendSummaryToQuickAdd }: OfficialDocumentPanelProps) {
+  const dialog = useAppDialog();
   const ai = useAiConnection();
   const chatGpt = useChatGptConnection();
   const { state, dispatch } = useOfficialDocumentSession();
@@ -176,11 +178,12 @@ export function OfficialDocumentPanel({ onClose, onNotice, onOpenAiSettings, onS
 
   const importSource = async (mode: "revision" | "summary"): Promise<void> => {
     const currentText = mode === "revision" ? state.revisionInput.original : state.summaryOriginal;
+    if (currentText.trim() !== "" && !await dialog.confirm({ title: "공문 원문 바꾸기", description: "현재 입력한 내용을 가져온 문서로 바꿀까요?", confirmLabel: "바꾸기", tone: "warning" })) return;
     setImportingMode(mode);
     try {
       const result = await importOfficialDocumentSource({
         currentText,
-        confirmReplace: window.confirm.bind(window),
+        confirmReplace: () => true,
         pickDocument: pickAndExtractOfficialDocument,
       });
       if (result === null) return;

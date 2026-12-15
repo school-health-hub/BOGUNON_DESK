@@ -14,6 +14,7 @@ import { WorkFoldersPanel } from "../desktop/WorkFoldersPanel";
 import { PurchaseHelperPanel } from "../desktop/PurchaseHelperPanel";
 import { OfficialDocumentPanel } from "../desktop/OfficialDocumentPanel";
 import { RecordHelperPanel } from "../desktop/RecordHelperPanel";
+import { useAppDialog } from "../dialog/AppDialogContext";
 import { DesktopPanelProvider } from "../desktop/DesktopPanelContext";
 import { createQuickAddOpenState, type QuickAddOpenOptions } from "./quickAddOpenState";
 import { AppDock } from "../../dock/AppDock";
@@ -67,6 +68,7 @@ import { extractRecordHelperPaths, type RecordHelperImportBatch } from "../../re
 
 export function DashboardCanvas({ onOpenFinance, suspended = false }: { readonly onOpenFinance?: () => void; readonly suspended?: boolean } = {}) {
   const auth = useAuth();
+  const appDialog = useAppDialog();
   const onboarding = useOnboarding();
   const updater = useDesktopUpdater();
   const officialDocumentSession = useOfficialDocumentSession();
@@ -248,8 +250,8 @@ export function DashboardCanvas({ onOpenFinance, suspended = false }: { readonly
     setDashboardLayout((current) => ({ ...current, appearance }));
   };
 
-  const resetDashboard = () => {
-    if (window.confirm(RESET_DASHBOARD_CONFIRMATION)) {
+  const resetDashboard = async () => {
+    if (await appDialog.confirm({ title: "화면 배치 초기화", description: RESET_DASHBOARD_CONFIRMATION, confirmLabel: "초기화", tone: "warning" })) {
       setDashboardLayout((current) => resetDashboardLayout(current));
       setActivePanel(null);
     }
@@ -466,7 +468,11 @@ export function DashboardCanvas({ onOpenFinance, suspended = false }: { readonly
       {isEditing && activePanel === "presets" && (
         <PresetSelector
           currentPresetId={dashboardLayout.presetId}
-          onApply={(presetId) => setDashboardLayout((current) => applyPreset(current, presetId, window.confirm))}
+          onApply={async (presetId) => {
+            if (await appDialog.confirm({ title: "화면 프리셋 적용", description: "현재 화면 배치를 이 프리셋으로 변경할까요?", confirmLabel: "적용", tone: "warning" })) {
+              setDashboardLayout((current) => applyPreset(current, presetId, () => true));
+            }
+          }}
           onClose={() => setActivePanel(null)}
         />
       )}

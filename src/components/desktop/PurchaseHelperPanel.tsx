@@ -18,6 +18,7 @@ import {
   type PurchaseHelperNativeBridge,
 } from "./purchaseHelperNativeLifecycle";
 import { PurchaseSettlementEditor } from "./PurchaseSettlementEditor";
+import { useAppDialog } from "../dialog/AppDialogContext";
 
 type Props = {
   readonly items: readonly PurchaseItem[];
@@ -49,6 +50,7 @@ const purchaseHelperStateQueue = createPurchaseHelperStateQueue((active, templat
 );
 
 export function PurchaseHelperPanel({ items, sources, columns, candidates, templates, draft, draftTemplates, settlement, onAnalysis, onAddItem, onChange, onCandidatesChange, onColumnsChange, onSourcesChange, onTemplatesChange, onDraftChange, onDraftTemplatesChange, onSettlementChange, onClose, onNotice }: Props) {
+  const dialog = useAppDialog();
   const [activeView, setActiveView] = useState<"items" | "draft" | "settlement">("items");
   const [busy, setBusy] = useState(false);
   const [nativeReady, setNativeReady] = useState(() => !isDesktopRuntime());
@@ -166,7 +168,7 @@ export function PurchaseHelperPanel({ items, sources, columns, candidates, templ
     setBusy(true); try { if (await purchaseRepository.exportEdufine(items)) onNotice("에듀파인용 Excel 파일로 저장했습니다."); } catch { onNotice("에듀파인용 Excel 파일을 저장하지 못했습니다."); } finally { setBusy(false); }
   };
   const startNew = async (): Promise<void> => {
-    if (items.length > 0 && !window.confirm("현재 품목내역과 품의문 초안, 구매결과를 비우고 새 작업을 시작할까요?")) return;
+    if (items.length > 0 && !await dialog.confirm({ title: "새 구매 작업 시작", description: "현재 품목내역과 품의문 초안, 구매결과를 비우고 새 작업을 시작할까요?", confirmLabel: "새 작업", tone: "warning" })) return;
     acceptNativeResultsRef.current = false;
     setBusy(true);
     try {
@@ -198,7 +200,7 @@ export function PurchaseHelperPanel({ items, sources, columns, candidates, templ
         if (name.length === 0 || name.length > 40) onNotice("템플릿 이름은 1~40자로 입력해 주세요.");
         else {
           const existing = templates.find((template) => JSON.stringify(template.headerSignature) === JSON.stringify(headerOption.signature));
-          const maySave = existing === undefined || window.confirm("같은 형식의 저장된 열 설정이 있습니다. 현재 설정으로 바꿀까요?");
+          const maySave = existing === undefined || await dialog.confirm({ title: "열 설정 바꾸기", description: "같은 형식의 저장된 열 설정이 있습니다. 현재 설정으로 바꿀까요?", confirmLabel: "바꾸기", tone: "warning" });
           if (maySave) {
             if (existing === undefined && templates.length >= 20) onNotice("가져오기 템플릿은 최대 20개까지 저장할 수 있습니다.");
             else onTemplatesChange(existing === undefined ? [...templates, { id: `import-template-${Date.now()}`, name, headerSignature: headerOption.signature, mapping }] : templates.map((template) => template.id === existing.id ? { ...template, name, mapping } : template));
@@ -226,7 +228,7 @@ export function PurchaseHelperPanel({ items, sources, columns, candidates, templ
         <div className="purchase-helper-tabs" role="tablist" aria-label="품의 도우미 단계"><button type="button" role="tab" aria-selected={activeView === "items"} onClick={() => setActiveView("items")}>품목내역</button><button type="button" role="tab" aria-selected={activeView === "draft"} onClick={() => setActiveView("draft")}>품의문 작성</button><button type="button" role="tab" aria-selected={activeView === "settlement"} onClick={() => { if (!readiness.ready) { onNotice("입력 오류와 금액 불일치를 먼저 확인해 주세요."); setActiveView("items"); return; } if (settlement === null) onSettlementChange(createPurchaseSettlement(items)); setActiveView("settlement"); }}>구매결과</button></div>
         {selectedCount > 0 && !readiness.ready && <div className="purchase-helper-readiness" role="status"><strong>최종 활용 전 확인이 필요합니다.</strong><span>{readiness.blockingCount > 0 && `입력 오류 ${readiness.blockingCount}건`}{readiness.blockingCount > 0 && readiness.unreviewedMismatchCount > 0 && " · "}{readiness.unreviewedMismatchCount > 0 && `금액 불일치 확인 ${readiness.unreviewedMismatchCount}건`}</span><button type="button" onClick={() => setActiveView("items")}>문제 행 확인</button></div>}
         {activeView === "items" ? <>
-        {showTemplates && <section className="purchase-import-templates"><strong>저장된 열 설정</strong>{templates.length === 0 ? <p>저장된 설정이 없습니다.</p> : templates.map((template) => <div key={template.id}><span><b>{template.name}</b><small>{Object.keys(template.mapping).length}개 열 연결</small></span><button type="button" onClick={() => { if (window.confirm(`'${template.name}' 열 설정을 삭제할까요?`)) onTemplatesChange(templates.filter((entry) => entry.id !== template.id)); }}>삭제</button></div>)}</section>}
+        {showTemplates && <section className="purchase-import-templates"><strong>저장된 열 설정</strong>{templates.length === 0 ? <p>저장된 설정이 없습니다.</p> : templates.map((template) => <div key={template.id}><span><b>{template.name}</b><small>{Object.keys(template.mapping).length}개 열 연결</small></span><button type="button" onClick={() => void dialog.confirm({ title: "열 설정 삭제", description: `'${template.name}' 열 설정을 삭제할까요?`, confirmLabel: "삭제", tone: "danger" }).then((confirmed) => { if (confirmed) onTemplatesChange(templates.filter((entry) => entry.id !== template.id)); })}>삭제</button></div>)}</section>}
         {sources.length > 0 && <div className="purchase-helper-sources" aria-label="가져온 파일"><strong>가져오기 결과</strong>{sources.map((source, index) => <span key={`${source.sourceName}-${index}`} className={`is-${source.status}`}>{source.sourceName} · {source.status === "success" ? `${source.rowCount}개` : source.message}{source.status === "needsMapping" && source.candidateId !== undefined && <button type="button" onClick={() => { if (source.candidateId !== undefined) openMapping(source.candidateId); }}>열 지정</button>}</span>)}</div>}
         <button className={`purchase-helper-dropzone${items.length > 0 ? " is-compact" : ""}`} type="button" onClick={() => void importFiles()} disabled={busy || !nativeReady}><FilePlus2 size={items.length > 0 ? 16 : 22} /><strong>파일을 여기에 놓거나 선택하세요.</strong><span>XLSX · XLS · CSV · 텍스트형 PDF 자동 분석</span><small>스캔 PDF · PNG · JPG OCR은 아직 지원하지 않습니다.</small></button>
         <div className="purchase-helper-table-wrap">
