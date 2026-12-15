@@ -26,3 +26,7 @@ Move-Item "$resources\app\renderer" "$root\original-renderer"
 Copy-Item -Recurse build/electron-p0-app/renderer "$resources\app\renderer"
 node scripts/qa/beta25-inventory/ui.mjs
 if($LASTEXITCODE){throw 'Windows inventory probe failed'}
+if(Get-Process | Where-Object {$_.Path -eq $env:FINAL02_INSTALL_EXE}){throw 'Host still running'}
+$env:FINAL02_PROBE_MODE='resume'
+node scripts/qa/beta25-inventory/ui.mjs
+if($LASTEXITCODE){throw 'Windows relaunch failed'}

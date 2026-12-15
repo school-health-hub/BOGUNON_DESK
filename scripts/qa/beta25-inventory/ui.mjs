@@ -18,8 +18,11 @@ Object.assign(env,{APPDATA:join(root,'appdata'),LOCALAPPDATA:join(root,'localapp
 import * as X from 'xlsx'
 const file=join(settings,'..','work-data','inventory','inventory.json')
 await mkdir(join(file,'..'),{recursive:true})
-const seed=JSON.stringify({version:1,updatedAt:new Date().toISOString(),items:[{itemId:'local1',name:'QA개인밴드',baseUnit:'개',recommendedStock:2}],lots:[],movements:[]})
-await writeFile(file,seed)
+const seed=JSON.stringify({version:1,updatedAt:'2026-01-01T00:00:00.000Z',items:[{itemId:'local1',name:'QA개인밴드',baseUnit:'개',recommendedStock:2}],lots:[],movements:[]})
+const resuming=mode==='resume'
+if(!resuming)await writeFile(file,seed)
+const original=await readFile(file,'utf8')
+expect(original).toBe(seed)
 const app=await _electron.launch({executablePath:exe,env,args:['--proxy-server=http://127.0.0.1:9'],chromiumSandbox:true,timeout:60000})
 let page,surface
 const trace=[]
@@ -29,6 +32,8 @@ try{
  surface=app.windows().find(w=>w.url().includes('/palette/index.html'))
  page=app.windows().find(w=>w.url().endsWith('/renderer/index.html'))
  if(!page)throw Error('Workspace missing '+app.windows().map(w=>w.url().split('/').slice(-2).join('/')))
+ const paths=await app.evaluate(({app})=>['userData','appData','sessionData','temp'].map(k=>app.getPath(k)))
+ for(const p of paths){const rel=relative(root,p);if(rel.startsWith('..')||isAbsolute(rel))throw Error('profile escape')}
  const win=await app.browserWindow(page)
  const visible=()=>win.evaluate(w=>w.isVisible()&&!w.isMinimized())
  const shot=async name=>{await page.waitForTimeout(450);expect(await visible()).toBe(true);await page.screenshot({path:join(out,name+'.png')});pass(name)}
@@ -63,6 +68,20 @@ try{
  const close=async()=>{await button(page,'보건 업무로').click({timeout:5000});await expect.poll(visible).toBe(false)}
  const excel=page.getByText('엑셀·CSV 초기 재고 가져오기',{exact:true})
  const stock=page.getByText('현재 재고 엑셀 내보내기',{exact:true})
+ if(resuming){
+  await scenario('admin')
+  await button(surface,'업무 도구').click({timeout:12000})
+  await button(surface,'우리 보건실 열기').click({timeout:6000})
+  await button(page,'물품·의약품 관리').click({timeout:10000})
+  await expect(excel).toBeVisible()
+  await shot('relaunch-school-menu')
+  await button(page,'개인 물품관리 열기').click()
+  await expect(page.getByText('QA개인밴드',{exact:true}).first()).toBeAttached()
+  await button(page,'우리 보건실 물품·의약품 관리 열기').click({timeout:5000})
+  await expect(excel).toBeVisible()
+  await shot('relaunch-return')
+  await close()
+ }else{
  await scenario('admin');await open()
  await expect(excel).toBeVisible();await shot('admin')
  await excel.click()
@@ -95,12 +114,13 @@ try{
   await shot(mode);await close()
  }
  await scenario('admin');await open();await expect(excel).toBeVisible();await close();pass('reopened')
+ }
 } catch(e){
  for(const [key,w] of Object.entries({surface,page}))if(w){console.log(key,(await w.locator('body').innerText()).slice(-450));await w.screenshot({path:join(out,key+'.png'),timeout:3000}).catch(()=>{})}
  throw e
 } finally{
  await app.close()
- expect(await readFile(file,'utf8')).toBe(seed)
- await writeFile(join(out,'steps.json'),JSON.stringify(trace))
+ expect(await readFile(file,'utf8')).toBe(original)
+ await writeFile(join(out,mode+'-steps.json'),JSON.stringify(trace))
 }
 pass('local unchanged')
