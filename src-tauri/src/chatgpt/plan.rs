@@ -455,6 +455,10 @@ async fn refresh<S: ChatGptCredentialStorage, T: PlanTransport>(
     storage
         .save_credential(&replacement)
         .map_err(|_| InternalError::TRANSPORT)?;
+    // OAuth may return a reduced scope set. Persist it and stop before any API use.
+    if !replacement.plan_usage_enabled() {
+        return Err(InternalError::bare(InternalErrorKind::Permission));
+    }
     Ok(access)
 }
 

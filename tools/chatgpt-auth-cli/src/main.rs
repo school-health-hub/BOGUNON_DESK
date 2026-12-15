@@ -65,27 +65,9 @@ fn identity(storage: &DefaultChatGptStorage) -> Result<Option<String>, String> {
         .map(|registration| registration.map(|value| value.account_id()))
         .map_err(|_| "storage".into())
 }
-fn public_state(
-    storage: &DefaultChatGptStorage,
-    mut connection: chatgpt::model::ChatGptConnectionStateDto,
-) -> Result<Value, String> {
-    if connection.plan_usage_enabled {
-        let granted = storage.load_credential().map_err(|_| "storage")?
-            .is_some_and(|credential| credential.sudari_inference_granted());
-        if !granted {
-            connection.plan_usage_enabled = false;
-            connection.show_plan_usage_notice = false;
-            connection.notice = Some(chatgpt::model::ChatGptNoticeDto {
-                code: chatgpt::model::ChatGptNoticeCode::PlanUsageUnavailable,
-                message: "ChatGPT 요금제 사용 권한이 없어 연결만 유지됩니다.",
-            });
-        }
-    }
-    Ok(json!({"connection":connection,"accountId":identity(storage)?}))
-}
 fn state(storage: &DefaultChatGptStorage) -> Result<Value, String> {
     let connection = lifecycle::connection_state(storage, false, None).map_err(|_| "storage")?;
-    public_state(storage, connection)
+    Ok(json!({"connection":connection,"accountId":identity(storage)?}))
 }
 async fn execute(storage: &DefaultChatGptStorage, request: Request) -> Result<Value, String> {
     let guard = ChatGptCredentialMutationState::default();
@@ -108,14 +90,14 @@ async fn execute(storage: &DefaultChatGptStorage, request: Request) -> Result<Va
                 )) => "cancelled".to_owned(),
                 _ => "authentication".to_owned(),
             })?;
-            public_state(storage, connection)
+            Ok(json!({"connection":connection,"accountId":identity(storage)?}))
         }
         Request::Disconnect {} => {
             let transport = chatgpt::http::ReqwestTransport::new().map_err(|_| "connection")?;
             let connection = lifecycle::disconnect(storage, &transport, &guard)
                 .await
                 .map_err(|_| "storage")?;
-            public_state(storage, connection)
+            Ok(json!({"connection":connection,"accountId":identity(storage)?}))
         }
         Request::Acknowledge {} => {
             if let Some(mut registration) = storage.load_registration().map_err(|_| "storage")? {

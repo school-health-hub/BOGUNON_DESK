@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   preserve:
-    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/fix/sudari-ai-04'
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/fix/sudari-ai-04'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -115,6 +115,8 @@ jobs:
         shell: pwsh
         run: |
           $env:CARGO_BUILD_JOBS = '2'
+          cargo test --locked --manifest-path tools/chatgpt-auth-cli/Cargo.toml --bin chatgpt-auth-cli sudari
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node scripts/electron-p0/sudari-native-package.mjs "$env:SUDARI_QA_ROOT"
           exit $LASTEXITCODE
       - name: Install pinned tools and verify changed code
@@ -134,6 +136,8 @@ jobs:
           Copy-Item build/electron-p0-app/main/chatgpt-native.js,build/electron-p0-app/main/chatgpt-process.js "$root/loader"
           '{"type":"module"}' | Set-Content "$root/loader/package.json"
           @{sourceSha=$env:GITHUB_SHA;dirty=$false} | ConvertTo-Json -Compress | Set-Content "$root/electron-p0-app/build-meta.json"
+          node --input-type=module -e "import {verifySudariNativePackage} from './scripts/electron-p0/sudari-native-package.mjs'; await verifySudariNativePackage(process.env.SUDARI_QA_ROOT)"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Copy-Item scripts/qa/sudari-ai-04/windows.mjs "$root/windows.mjs"
           $exe = node -p "require('electron')"
           if ($LASTEXITCODE -or !(Test-Path $exe -PathType Leaf)) { throw 'Pinned Electron missing' }

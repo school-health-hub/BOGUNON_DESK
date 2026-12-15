@@ -1009,3 +1009,55 @@ fn public_dtos_contain_no_token_fields() {
         assert!(!encoded.to_ascii_lowercase().contains(forbidden));
     }
 }
+
+fn sudari_approval_for(storage: &MemoryStorage) -> sudari_approval::Approval {
+    use sha2::{Digest, Sha256};
+    let body = json!({
+        "model": "fixture",
+        "input": [{"role": "user", "content": "Synthetic announcement"}],
+        "store": false,
+        "stream": true
+    }).to_string();
+    serde_json::from_value(json!({
+        "requestId": uuid::Uuid::new_v4(),
+        "accountId": storage.registration.account_id(),
+        "generation": 1, "model": "fixture", "method": "POST", "url": RESPONSES_URL,
+        "body": body, "bodySha256": format!("{:x}", Sha256::digest(body.as_bytes())),
+        "expiresAtMs": sudari_approval::now_ms() + 20_000
+    })).expect("valid approval")
+}
+
+#[tokio::test]
+async fn sudari_uses_the_granted_direct_scope_without_a_duplicate_resource_scope() {
+    let storage = MemoryStorage::new(credential(sudari_approval::now_ms() / 1000, 3600));
+    let transport = FakeTransport::new(vec![raw_response(200, concat!(
+        r#"data: {"type":"response.output_text.delta","delta":"Synthetic result"}"#, "\n\n",
+        r#"data: {"type":"response.completed"}"#, "\n\n",
+    ))]);
+    let result = sudari_approval::generate(
+        &storage, &transport, &ChatGptCredentialMutationState::default(),
+        sudari_approval_for(&storage), 1, "fixture", || false
+    ).await.expect("direct scope is sufficient");
+    assert_eq!(result, "Synthetic result");
+    assert_eq!(transport.requests().len(), 1);
+}
+
+#[tokio::test]
+async fn sudari_stops_if_refresh_removes_the_direct_scope() {
+    let storage = MemoryStorage::new(credential(1, 10));
+    let transport = FakeTransport::new(vec![
+        discovery_response(),
+        response(200, json!({
+            "access_token": "identity-only", "refresh_token": "rotated",
+            "token_type": "Bearer", "expires_in": 3600, "scope": "openid"
+        })),
+    ]);
+    let error = sudari_approval::generate(
+        &storage, &transport, &ChatGptCredentialMutationState::default(),
+        sudari_approval_for(&storage), 1, "fixture", || false
+    ).await.expect_err("inference permission has been withdrawn");
+    assert_eq!(error.code, ChatGptPlanErrorCode::PermissionDenied);
+    assert_eq!(transport.requests().len(), 2);
+    assert!(transport.requests().iter().all(|req| req.url != RESPONSES_URL));
+    assert!(!storage.credential().unwrap().plan_usage_enabled());
+}
