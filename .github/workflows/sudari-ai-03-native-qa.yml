@@ -56,7 +56,16 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Copy-Item "$env:CARGO_TARGET_DIR/debug/chatgpt-auth-cli.exe" "$env:SUDARI_QA_ROOT/chatgpt-auth-cli.exe"
       - name: Install locked Electron build tools
-        run: npm ci
+        shell: pwsh
+        run: |
+          npm ci
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Remove-Item Env:ELECTRON_SKIP_BINARY_DOWNLOAD -ErrorAction SilentlyContinue
+          node node_modules/electron/install.js
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $exe = node -p "require('electron')"
+          if ($LASTEXITCODE -or !(Test-Path $exe -PathType Leaf)) { throw 'Pinned Electron runtime missing' }
+          "SUDARI_ELECTRON_EXE=$exe" >> $env:GITHUB_ENV
       - name: Typecheck and build the isolated Electron QA host
         shell: pwsh
         run: |
@@ -67,7 +76,7 @@ jobs:
       - name: Exercise the Main-to-native path on Windows
         shell: pwsh
         run: |
-          $exe = (Resolve-Path node_modules/electron/dist/electron.exe).Path
+          $exe = $env:SUDARI_ELECTRON_EXE
           $ErrorActionPreference = 'Stop'
           $rule = "SUDARI QA outbound block $env:GITHUB_RUN_ID"
           New-NetFirewallRule -DisplayName $rule -Direction Outbound -Action Block -Program $exe | Out-Null
