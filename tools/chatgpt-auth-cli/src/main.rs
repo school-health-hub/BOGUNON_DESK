@@ -132,90 +132,9 @@ async fn execute(storage: &DefaultChatGptStorage, request: Request) -> Result<Va
                 })?;
             Ok(json!({"models":models,"state":state(storage)?}))
         }
-        Request::GenerateImages {
-            model,
-            prompt,
-            account_id,
-            images,
-        } => {
-            if identity(storage)?.as_deref() != Some(&account_id)
-                || prompt.is_empty()
-                || prompt.len() > 65536
-            {
-                return Err("accountChanged".into());
-            }
-            let transport = chatgpt::plan::ReqwestPlanTransport::new().map_err(|_| "connection")?;
-            let text = chatgpt::plan::generate_electron_images(
-                storage,
-                &transport,
-                &guard,
-                timestamp()?,
-                &model,
-                &prompt,
-                &images,
-            )
-            .await
-            .map_err(|e| {
-                serde_json::to_string(&e.code)
-                    .unwrap_or_default()
-                    .trim_matches('"')
-                    .to_owned()
-            })?;
-            if text.len() > 65536 {
-                return Err("invalidResponse".into());
-            }
-            Ok(json!({"text":text,"accountId":account_id}))
-        }
-        Request::Generate {
-            model,
-            prompt,
-            account_id,
-        } => {
-            if identity(storage)?.as_deref() != Some(&account_id) {
-                return Err("accountChanged".into());
-            }
-            if model.is_empty()
-                || model.len() > 128
-                || !model
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b"-._".contains(&b))
-                || prompt.trim().is_empty()
-                || prompt.len() > 65536
-                || prompt.contains('\0')
-            {
-                return Err("input".into());
-            }
-            let transport = chatgpt::plan::ReqwestPlanTransport::new().map_err(|_| "connection")?;
-            let models = chatgpt::plan::list_models(storage, &transport, &guard, timestamp()?)
-                .await
-                .map_err(|e| {
-                    serde_json::to_string(&e.code)
-                        .unwrap_or_default()
-                        .trim_matches('"')
-                        .to_owned()
-                })?;
-            if !models.iter().any(|m| m.slug == model) {
-                return Err("model".into());
-            }
-            let text = chatgpt::plan::generate_text(
-                storage,
-                &transport,
-                &guard,
-                timestamp()?,
-                &chatgpt::plan::GenerateTextRequest::new(model, prompt),
-            )
-            .await
-            .map_err(|e| {
-                serde_json::to_string(&e.code)
-                    .unwrap_or_default()
-                    .trim_matches('"')
-                    .to_owned()
-            })?;
-            if text.trim().is_empty() || text.len() > 65536 {
-                return Err("invalidResponse".into());
-            }
-            Ok(json!({"text":text,"accountId":account_id}))
-        }
+        // A JSON request is not proof of a Main approval. Keep the native
+        // generation entry closed until an authenticated handoff is available.
+        Request::Generate { .. } | Request::GenerateImages { .. } => Err("legacyBlocked".into()),
     }
 }
 #[tokio::main]
@@ -248,6 +167,10 @@ async fn run() -> Result<Value, String> {
     let request: Request = serde_json::from_slice(&bytes).map_err(|_| "input")?;
     if !matches!(&request, Request::GenerateImages { .. }) && bytes.len() > 70000 {
         return Err("input".into());
+    }
+    // Reject generation before validating or opening any credential storage.
+    if matches!(&request, Request::Generate { .. } | Request::GenerateImages { .. }) {
+        return Err("legacyBlocked".into());
     }
     if !cfg!(windows) {
         return Err("unsupportedPlatform".into());
