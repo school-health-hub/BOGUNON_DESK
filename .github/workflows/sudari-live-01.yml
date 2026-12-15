@@ -1,0 +1,134 @@
+name: SUDARI LIVE-01 isolated Windows build
+
+on:
+  push:
+    branches: [qa/sudari-live-01]
+    paths:
+      - '.github/workflows/sudari-live-01.yml'
+      - 'scripts/qa/sudari-live-01/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  windows:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/qa/sudari-live-01'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check frozen product source and Storage Guardian capacity
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $approved = '033052617b320c08a87a9dd3d109b8e74e4434bf'
+          git diff --exit-code $approved HEAD -- electron-p0 src-tauri tools/chatgpt-auth-cli package.json package-lock.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $root = Join-Path $env:RUNNER_TEMP "sudari-live-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          $drive = Get-PSDrive -Name ([IO.Path]::GetPathRoot($root).Substring(0,1))
+          if ($drive.Free -lt 10GB -or (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory * 1KB -lt 2.5GB) { throw 'Storage Guardian capacity insufficient' }
+          New-Item -ItemType Directory -Path "$root/export","$root/private","$root/bundle/app/chatgpt-main" -Force | Out-Null
+          "SUDARI_LIVE_ROOT=$root" >> $env:GITHUB_ENV
+          "SUDARI_LIVE_APP=$root/bundle/app" >> $env:GITHUB_ENV
+          "CARGO_TARGET_DIR=$(Join-Path $root 'cargo')" >> $env:GITHUB_ENV
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: sudari-ai04-production-feature-development-module
+          run-id: 49446258964
+          github-token: ${{ github.token }}
+          path: ${{ env.SUDARI_LIVE_ROOT }}/approved
+      - name: Verify exact approved module and compile the existing auth CLI
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $approved = '033052617b320c08a87a9dd3d109b8e74e4434bf'
+          $sha = 'f64edff46c75306ba40c9b66211fc25f1824eee8b4037bad49875d442d407073'
+          $source = Join-Path $env:SUDARI_LIVE_ROOT 'approved'
+          $pin = Get-Content "$source/chatgpt-native-integrity.json" -Raw | ConvertFrom-Json
+          if ($pin.format -ne 1 -or $pin.sourceSha -cne $approved -or $pin.sha256 -cne $sha -or (Get-FileHash "$source/chatgpt_main.node").Hash.ToLowerInvariant() -cne $sha) { throw 'Approved addon mismatch' }
+          $appRoot = $env:SUDARI_LIVE_APP
+          Copy-Item "$source/chatgpt_main.node" "$appRoot/chatgpt-main/"
+          New-Item -ItemType Directory -Path "$appRoot/main" -Force | Out-Null
+          Copy-Item "$source/chatgpt-native-integrity.json" "$appRoot/main/"
+          @{sourceSha=$approved;dirty=$false} | ConvertTo-Json -Compress | Set-Content "$appRoot/build-meta.json"
+          $env:CARGO_BUILD_JOBS = '2'
+          cargo build --locked --manifest-path tools/chatgpt-auth-cli/Cargo.toml --release --bin chatgpt-auth-cli
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item "$env:CARGO_TARGET_DIR/release/chatgpt-auth-cli.exe" "$appRoot/"
+          (Get-FileHash "$appRoot/chatgpt-auth-cli.exe").Hash.ToLowerInvariant() | Set-Content "$appRoot/auth.sha256"
+      - name: Build the isolated launch folder with pinned Electron
+        run: |
+          $ErrorActionPreference = 'Stop'
+          npm ci
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Remove-Item Env:ELECTRON_SKIP_BINARY_DOWNLOAD -ErrorAction SilentlyContinue
+          node node_modules/electron/install.js
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx --no-install tsc --ignoreConfig --target es2022 --module nodenext --moduleResolution nodenext --strict --skipLibCheck --noEmit scripts/qa/sudari-live-01/host.ts scripts/qa/sudari-live-01/boundary.test.ts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx --no-install vitest run scripts/qa/sudari-live-01/boundary.test.ts --no-file-parallelism --maxWorkers=1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/qa/sudari-live-01/build.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $bundle = Join-Path $env:SUDARI_LIVE_ROOT 'bundle'
+          Copy-Item 'node_modules/electron/dist' "$bundle/runtime" -Recurse
+          Copy-Item 'scripts/qa/sudari-live-01/START-SUDARI-LIVE.cmd','scripts/qa/sudari-live-01/실행안내.md' "$bundle/"
+          Copy-Item 'scripts/qa/google-oauth-stream-decrypt-01.mjs' "$env:SUDARI_LIVE_ROOT/export/"
+      - name: Smoke launch with network blocked and a disposable Windows profile
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = $env:SUDARI_LIVE_ROOT
+          $exe = (Resolve-Path -LiteralPath (Join-Path $root 'bundle/runtime/electron.exe')).ProviderPath
+          $auth = (Resolve-Path -LiteralPath (Join-Path $root 'bundle/app/chatgpt-auth-cli.exe')).ProviderPath
+          $rules = @()
+          $proc = $null
+          try {
+            foreach ($program in @($exe,$auth)) { $rules += New-NetFirewallRule -DisplayName "SUDARI LIVE smoke $env:GITHUB_RUN_ID" -Direction Outbound -Action Block -Program $program }
+            $env:LOCALAPPDATA = Join-Path $root 'smoke-local'
+            New-Item -ItemType Directory -Path $env:LOCALAPPDATA | Out-Null
+            $stdout = Join-Path $root 'private/smoke.stdout'
+            $proc = Start-Process -FilePath $exe -ArgumentList ('"' + "$env:SUDARI_LIVE_APP" + '"') -PassThru -RedirectStandardOutput $stdout -RedirectStandardError "$root/private/smoke.stderr"
+            $ready = $false
+            for ($i=0; $i -lt 60; $i++) {
+              if ($proc.HasExited) { throw 'Smoke process quit before becoming ready' }
+              if ((Get-Content $stdout -Raw -ErrorAction SilentlyContinue) -match 'SUDARI_LIVE_READY') { $ready=$true; break }
+              Start-Sleep -Milliseconds 500
+            }
+            if (!$ready) { throw 'Windows smoke UI did not become ready' }
+            if (Test-Path "$env:LOCALAPPDATA/BOGUNON-SUDARI-LIVE-01/request-used.json") { throw 'Unexpected inference attempt' }
+            @{status='PASS'; source=$env:GITHUB_SHA; isolatedProfile=$true; inference='NOT RUN'; moduleSha256='f64edff46c75306ba40c9b66211fc25f1824eee8b4037bad49875d442d407073'} |
+                ConvertTo-Json | Set-Content "$root/export/BUILD-RECEIPT.json"
+          } finally {
+            if ($proc -and !$proc.HasExited) { taskkill /PID $proc.Id /T /F | Out-Null }
+            if ($rules.Count) { $rules | Remove-NetFirewallRule }
+          }
+      - name: Seal launch folder using the approved encrypted delivery format
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = $env:SUDARI_LIVE_ROOT
+          $zip = "$root/private/SUDARI-LIVE-01.zip"
+          & 'C:\Program Files\7-Zip\7z.exe' a -tzip -mx=3 $zip "$root/bundle/*"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $sealed = "$root/export/SUDARI-LIVE-01.zip.bogc"
+          node scripts/qa/google-oauth-product-final-01.mjs seal $zip $sealed
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $sha = (Get-FileHash $sealed).Hash.ToLowerInvariant()
+          "$sha  SUDARI-LIVE-01.zip.bogc" | Set-Content "$root/export/ENCRYPTED-SHA256SUMS.txt"
+          Write-Host "Encrypted artifact SHA-256 $sha"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sudari-live-01-encrypted-windows
+          path: ${{ env.SUDARI_LIVE_ROOT }}/export/
+          retention-days: 7
+          if-no-files-found: error
