@@ -1,0 +1,83 @@
+name: beta.23 anonymous public release verification
+on:
+  push:
+    branches: [prep/beta23-release-02]
+    paths: [.github/workflows/beta23-public-verification.yml]
+permissions:
+  contents: read
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Identify the approved official website and verify all approved screenshot bytes
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {readFile} from 'node:fs/promises';
+          import {setTimeout} from 'node:timers/promises';
+          const base='https://bogunon-desk-web.vercel.app';
+          const wait=Date.now()+13*60000;
+          const png='/assets/beta23/01-windows-desktop.png';
+          let ready=false;
+          const get=path=>fetch(base+path,{signal:AbortSignal.timeout(15000)});
+          while(Date.now()<wait){
+            const home=await get('/').catch(()=>null);
+            if(home?.ok&&(await home.text()).includes(png)){ready=true;break;}
+            await setTimeout(10000);
+          }
+          assert.ok(ready,'Official domain did not serve the approved website');
+          for(const [route,title] of [['/download','Windows 다운로드'],['/guide','사용 설명서'],['/privacy','개인정보처리방침'],['/support','사용자 지원']]){
+            const response=await get(route);assert.ok(response.ok,route);assert.ok((await response.text()).includes(title),route);
+          }
+          const catalog=JSON.parse(await readFile('docs/qa/beta23-release-02/WEB-ASSET-03-SOURCE.json'));
+          assert.equal(catalog.images.length,16);
+          for(const asset of catalog.images){
+            const response=await get('/assets/beta23/'+asset.file);assert.ok(response.ok,asset.file);
+            assert.equal(createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex'),asset.sha256,asset.file);
+          }
+          console.log('PASS: anonymous official site, guide, privacy and support, and sixteen exact PNGs');
+          JS
+  release:
+    needs: website
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Wait for anonymous release visibility and production cache
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {setTimeout} from 'node:timers/promises';
+          const catalog='https://api.github.com/repos/school-health-hub/BOGUNON_DESK/releases/tags/v2.0.0-beta.23';
+          const download='https://bogunon-desk-web.vercel.app/download';
+          const wait=Date.now()+22*60000;
+          const get=async url=>fetch(url,{signal:AbortSignal.timeout(15000)}).catch(()=>null);
+          let releaseObserved=false;
+          while(Date.now()<wait){
+            if(!releaseObserved){
+              const r=await get(catalog);
+              if(r?.ok){const data=await r.json();if(data.draft===false){assert.equal(data.immutable,true);releaseObserved=true;}}
+            }
+            if(releaseObserved){
+              const r=await get(download);
+              if(r?.ok&&(await r.text()).includes('BOGUNON-DESK-2.0.0-beta.23-win-x64.exe')){console.log('PASS: immutable release and homepage links visible');process.exit(0);}
+            }
+            await setTimeout(15000);
+          }
+          throw Error(releaseObserved?'Homepage did not converge after release visibility':'Release did not become publicly visible');
+          JS
+      - name: Verify the approved EXE bytes, operational Ed25519 signature and download links
+        run: node --experimental-strip-types scripts/qa/beta23-release-gate.mjs public https://bogunon-desk-web.vercel.app/download
