@@ -32,8 +32,8 @@ try{
     'package.json':JSON.stringify({version}),
     'main/chatgpt-native-integrity.json':JSON.stringify(pin),
     'main/main.mjs':await readFile('build/electron-p0-app/main/main.mjs'),
-    'main/sudari-assets/pacifico-Pacifico-Regular.ttf':await readFile('scripts/qa/sudari-ux-03/fonts/pacifico-Pacifico-Regular.ttf'),
-    'main/sudari-assets/pacifico-OFL.txt':await readFile('scripts/qa/sudari-ux-03/fonts/pacifico-OFL.txt'),
+    'main/sudari-assets/Sniglet-Regular.ttf':await readFile('scripts/qa/sudari-ux-03/fonts/Sniglet-Regular.ttf'),
+    'main/sudari-assets/sniglet-OFL.txt':await readFile('scripts/qa/sudari-ux-03/fonts/sniglet-OFL.txt'),
     'scripts/qa/sudari-live-01/host.mjs':'fixture must be excluded',
     'tools/chatgpt-auth-cli/src/synthetic-transport.rs':'fixture must be excluded',
   };
@@ -68,7 +68,7 @@ try{
   const archive=join(root,'contract-only.asar');
   await createPackage(staging,archive);
   const names=listPackage(archive).map(name=>name.replaceAll('\\','/').replace(/^\//,''));
-  for(const name of ['main/chatgpt-native-integrity.json','main/sudari-assets/pacifico-Pacifico-Regular.ttf','main/sudari-assets/pacifico-OFL.txt']){
+  for(const name of ['main/chatgpt-native-integrity.json','main/sudari-assets/Sniglet-Regular.ttf','main/sudari-assets/sniglet-OFL.txt']){
     assert(names.includes(name),name);
     assert(Buffer.from(extractFile(archive,normalize(name))).equals(Buffer.from(files[name])),name);
   }
@@ -77,5 +77,5 @@ try{
   assert.match(main,/app\.isPackaged\s*\?\s*readChatGptAddonDigest\(app\.getAppPath\(\)\)/);
   assert.doesNotMatch(main,/BOGUNON-SUDARI-LIVE-01|request-used\.json|보건실 운영시간 안내 문구를 한 문장으로 써 주세요\./);
   console.log(JSON.stringify({status:'PASS',source:head,nativeReusedFrom:approvedSource,addonSha256:approvedHash,
-    builderResource:'chatgpt-main/chatgpt_main.node',embeddedPin:true,dirtyAndTamperedRejected:true,wordmark:'Pacifico',installer:'NOT RUN',realInference:'NOT RUN'}));
+    builderResource:'chatgpt-main/chatgpt_main.node',embeddedPin:true,dirtyAndTamperedRejected:true,wordmark:'Sniglet',installer:'NOT RUN',realInference:'NOT RUN'}));
 }finally{await rm(root,{recursive:true,force:true});}

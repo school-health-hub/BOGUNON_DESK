@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdir,copyFile,writeFile,readFile,lstat } from 'node:fs/promises';
+import { mkdir,copyFile,writeFile,readFile,lstat,rm } from 'node:fs/promises';
 const run=(args)=>execFileSync(process.execPath,args,{stdio:'inherit'});
 run(['scripts/electron-p0/build-ocr.mjs']);
 await import('./bundle-sudari-projection.mjs');
@@ -73,5 +73,9 @@ for(const file of ['PretendardVariable.woff2','OFL-1.1.txt']){
 await copyFile('electron-p0/renderer/palette/sudari/assets/greeting.png',sudariAssetRoot+'/greeting.png');
 
 for(const file of ['pacifico-Pacifico-Regular.ttf','pacifico-OFL.txt']){
+  await rm(sudariAssetRoot+'/'+file,{force:true});
+}
+
+for(const file of ['Sniglet-Regular.ttf','sniglet-OFL.txt']){
   await copyFile('scripts/qa/sudari-ux-03/fonts/'+file,sudariAssetRoot+'/'+file);
 }

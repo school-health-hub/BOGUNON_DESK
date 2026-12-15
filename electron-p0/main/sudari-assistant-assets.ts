@@ -6,7 +6,7 @@ const asset=async(root:string,file:string)=>readFile(join(root,file)).then(buffe
 
 export async function readSudariArtwork(root:string):Promise<SudariArtwork>{
   const [uiFont,character,wordmark]=await Promise.all([
-    asset(root,'PretendardVariable.woff2'),asset(root,'greeting.png'),asset(root,'pacifico-Pacifico-Regular.ttf'),
+    asset(root,'PretendardVariable.woff2'),asset(root,'greeting.png'),asset(root,'Sniglet-Regular.ttf'),
   ]);
   return {uiFont,character,wordmark};
 }

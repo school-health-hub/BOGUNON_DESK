@@ -22,3 +22,7 @@ beta.22 제품 Source `fce5267497bb34a2a4c71d40db613a39365550a4`를 조상으로
 - AI-04에서 검수된 모듈의 Rust Source가 동일함과 실제 addon SHA-256을 대조했다. 격리 ASAR 계약에서 고정 리소스 경로, 신뢰 pin, Pacifico 및 라이선스 포함과 합성·LIVE 파일 제외를 확인했다. 무결성 pin 불일치와 더티 Source는 거부했다. [Windows 검수](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49451895954)
 
 실제 최종 NSIS·Portable 생성 및 설치, main 병합, 공개 Release와 운영 업데이트 송출은 별도 승인 전 HOLD다. beta.22 학교 PC 설치본과 사용자 자료를 보존한다.
+
+## UX-03B 최종 워드마크
+
+사용자가 B안 Sniglet을 최종 선택했다. 27px Regular와 1.1px 자간을 적용했다. Sniglet 원본과 SIL OFL 1.1을 제품 준비 경로에 포함하고 기존 Pacifico 파일은 새 스테이징에서 제거한다. 360 × 392 격리 Electron 화면에서 폰트 로딩과 제목 잘림 여부를 확인했다. [Sniglet 화면](SUDARI-Sniglet.png)

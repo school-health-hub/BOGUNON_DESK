@@ -8,7 +8,7 @@ Key directly used components include:
 | Component | License |
 | --- | --- |
 | Pretendard / @fontsource/pretendard | SIL Open Font License 1.1 |
-| Pacifico | SIL Open Font License 1.1 |
+| Sniglet | SIL Open Font License 1.1 |
 | React / react-dom | MIT |
 | Supabase JavaScript client | MIT |
 | Tauri and Tauri plugins | MIT and/or Apache-2.0 |
@@ -43,6 +43,6 @@ Source: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
 License: Apache-2.0; full text is retained in
 `school-workspace/instructors/SHEETJS-LICENSE.txt`.
 
-## Pacifico
+## Sniglet
 
-The SUDARI wordmark uses Pacifico under the SIL Open Font License 1.1. The Windows application includes the original license alongside the font in `main/sudari-assets/pacifico-OFL.txt`. [Original license](scripts/qa/sudari-ux-03/fonts/pacifico-OFL.txt)
+The SUDARI wordmark uses Sniglet under the SIL Open Font License 1.1. The Windows application includes the original license alongside the font in `main/sudari-assets/sniglet-OFL.txt`. [Original license](scripts/qa/sudari-ux-03/fonts/sniglet-OFL.txt)
