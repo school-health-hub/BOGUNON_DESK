@@ -160,16 +160,22 @@ async function captureDesktopTools(desk,pal) {
     ['TOOL-FINANCE','MY FINANCE','finance'],
     ['TOOL-SCHOOL-ADMIN','학교 행정 도우미','school-admin']
   ]) await check(id,'installed Desktop workspace, offline',async()=>{
-    const toolbox=desk.getByRole('searchbox',{name:'업무 도구 검색'});
-    if(!await toolbox.isVisible())await desk.getByRole('button',{name:'업무 도구',exact:true}).last().click();
-    await expect(toolbox).toBeVisible({timeout:12000});
-    await toolbox.fill(name);
-    await desk.getByRole('button',{name:new RegExp(name,'i')}).first().click();
-    const {target}=await surface(`[data-workspace="${key}"]`);
-    await image(id,'homepage + guide / 업무 도구',name+' 실행 화면 · 외부 전송 없음',target);
+    const launcher=desk.locator('.workspace-start__tool').filter({hasText:name});
+    if(await launcher.count())await launcher.first().click({timeout:10000});
+    else {
+      const toolbox=desk.getByRole('searchbox',{name:'업무 도구 검색'});
+      if(!await toolbox.isVisible())await desk.getByRole('button',{name:'업무 도구',exact:true}).last().click();
+      await expect(toolbox).toBeVisible({timeout:12000});
+      await toolbox.fill(name);
+      await desk.getByRole('button',{name:new RegExp(name,'i')}).first().click({timeout:10000});
+    }
+    const {page,target}=await surface(`[data-workspace="${key}"]`);
+    await image(id,'homepage + guide / 업무 도구',name+' 실행 화면 · 외부 전송 없음',page);
     if(key==='school-admin'){
-      await image('TOOL-SCHOOL-DRAFT','guide / 복무 신청 초안','제출하지 않은 로컬 복무 초안 입력란',target.locator('[aria-labelledby="admin-leave"]'));
-      await image('TOOL-SCHOOL-EXCEL','guide / Excel 업무 입력 보조','파일 선택 전 Excel 업무 입력 보조',target.locator('[aria-labelledby="admin-excel"]'));
+      await target.locator('#admin-leave').scrollIntoViewIfNeeded();
+      await image('TOOL-SCHOOL-DRAFT','guide / 복무 신청 초안','제출하지 않은 로컬 복무 초안 입력란',page);
+      await target.locator('#admin-excel').scrollIntoViewIfNeeded();
+      await image('TOOL-SCHOOL-EXCEL','guide / Excel 업무 입력 보조','파일 선택 전 Excel 업무 입력 보조',page);
     }
     const close=target.getByRole('button',{name:/닫기|돌아가기/}).first();
     if(await close.isVisible())await close.click();
