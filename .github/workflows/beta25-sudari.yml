@@ -1,0 +1,35 @@
+name: SUDARI menu installed Windows host
+on:
+  push:
+    branches: [fix/beta25-sudari-menu]
+    paths: ['scripts/qa/beta25-sudari/**', '.github/workflows/beta25-sudari.yml', 'electron-p0/renderer/**', 'electron-p0/main/desktop-surface-controller.ts']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  installed:
+    runs-on: windows-2025
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/run-with-build-env.mjs --task=frontend -- node node_modules/vite/bin/vite.js build --config electron-p0/vite.config.ts
+      - run: node scripts/run-with-build-env.mjs --task=check -- node node_modules/typescript/bin/tsc -p electron-p0/tsconfig.renderer.json --noEmit
+      - run: node scripts/run-with-build-env.mjs --task=unit -- node node_modules/vitest/vitest.mjs run electron-p0/tests/sudari-menu.test.ts electron-p0/tests/sudari-panel-placement.test.ts electron-p0/tests/sudari-assistant-ui.test.ts electron-p0/tests/sudari-assistant-launcher.test.ts electron-p0/tests/sudari-provider-state.test.ts electron-p0/tests/sudari-chatgpt-approval.test.ts electron-p0/tests/sudari-update.test.tsx electron-p0/tests/skills-engine.test.ts electron-p0/tests/skills-document-review.test.tsx --maxWorkers=1
+      - run: ./scripts/qa/beta25-sudari/run.ps1
+        env:
+          RC_PRIVATE: ${{ runner.temp }}\sudari25
+          RC_EVIDENCE: ${{ runner.temp }}\sudari-evidence
+          FINAL02_PROBE_MODE: seed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sudari-window-evidence
+          path: ${{ runner.temp }}/sudari-evidence/
+          retention-days: 30
