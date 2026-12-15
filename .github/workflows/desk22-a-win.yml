@@ -1,0 +1,66 @@
+name: DESK22-A-WIN IeumOffice technical validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_qa_sha:
+        description: Exact reviewed QA branch SHA (40 lowercase hexadecimal characters)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desk22-a-win
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.sha == inputs.expected_qa_sha
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      IEUM_REPOSITORY: pblsketch/ieumoffice
+      IEUM_TAG: v0.14.2
+      IEUM_SOURCE_SHA: bf5ebf92a6cfe792afffcadab7fd41c8ffb44c91
+      IEUM_INSTALLER: IeumOffice-Setup-0.14.2.exe
+      IEUM_INSTALLER_SHA256: f5a19210d58f76b46543219b8f9fdc2943957b79ecd4998a829a297fd6e5a487
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.expected_qa_sha }}
+          persist-credentials: false
+
+      - name: Verify immutable QA and upstream inputs
+        shell: pwsh
+        env:
+          EXPECTED_QA_SHA: ${{ inputs.expected_qa_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ($env:EXPECTED_QA_SHA -notmatch '^[a-f0-9]{40}$') { throw 'expected_qa_sha must be a full lowercase commit SHA' }
+          if ((git rev-parse HEAD) -ne $env:EXPECTED_QA_SHA -or $env:GITHUB_SHA -ne $env:EXPECTED_QA_SHA) { throw 'QA SHA mismatch' }
+          if (git status --porcelain) { throw 'Dirty QA checkout' }
+          $release = gh api "repos/$env:IEUM_REPOSITORY/releases/tags/$env:IEUM_TAG" | ConvertFrom-Json
+          $tag = gh api "repos/$env:IEUM_REPOSITORY/git/ref/tags/$env:IEUM_TAG" | ConvertFrom-Json
+          if ($tag.object.sha -ne $env:IEUM_SOURCE_SHA) { throw 'Pinned source tag moved' }
+          $asset = @($release.assets | Where-Object name -eq $env:IEUM_INSTALLER)
+          if ($asset.Count -ne 1 -or $asset[0].digest -ne "sha256:$env:IEUM_INSTALLER_SHA256") { throw 'Pinned release asset metadata mismatch' }
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          $release | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 evidence/release.json
+          $tag | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 evidence/tag.json
+
+      - name: Run isolated Windows document validation
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/qa/desk22-a-win.ps1 -EvidenceDirectory evidence
+
+      - name: Upload evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DESK22-A-WIN-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
