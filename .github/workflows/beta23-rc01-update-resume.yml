@@ -1,0 +1,18 @@
+name: beta.23 frozen candidate isolated update acceptance
+on:
+  push:
+    branches: [release/beta23-rc01]
+    paths:
+      - .github/workflows/beta23-rc01-update-resume.yml
+      - scripts/qa/b22/installed-update.mjs
+permissions:
+  contents: read
+  actions: read
+jobs:
+  update:
+    uses: ./.github/workflows/beta23-rc01-native.yml
+    with:
+      source: bb1a9cc373c1ed1be5f80d8396653d15173f0586
+      package-run: '49470348060'
+      scenarios: '["update-e2e"]'
+    secrets: inherit
