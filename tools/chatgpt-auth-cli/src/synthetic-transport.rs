@@ -13,6 +13,7 @@ impl PlanTransport for SyntheticTransport {
             return Err(InternalError::INVALID_RESPONSE);
         }
         SYNTHETIC_DISPATCHES.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        tokio::time::sleep(std::time::Duration::from_millis(500)).await;
         Ok(ApiResponse {
             status: 200, request_id: None,
             body: concat!(

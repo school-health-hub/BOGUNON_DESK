@@ -1,4 +1,5 @@
-import {lstatSync, realpathSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {lstatSync, readFileSync, realpathSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {join, resolve} from 'node:path';
 import {ChatGptError} from './chatgpt-process.js';
@@ -39,13 +40,14 @@ export function bindChatGptNative(binding: ChatGptNativeBinding, credentialRoot:
 }
 
 /** Only Main can resolve the addon. Missing or unusable development resources leave the provider held. */
-export function loadChatGptNative(resourceRoot: string, credentialRoot: string): ChatGptNativePort | null {
-  if (process.platform !== 'win32' || process.arch !== 'x64') return null;
+export function loadChatGptNative(resourceRoot: string, credentialRoot: string, expectedSha256: string): ChatGptNativePort | null {
+  if (process.platform !== 'win32' || process.arch !== 'x64' || !/^[a-f0-9]{64}$/.test(expectedSha256)) return null;
   try {
     const folder = join(realpathSync(resourceRoot), 'chatgpt-main');
     const filename = join(folder, 'chatgpt_main.node');
     if (realpathSync(folder) !== resolve(folder) || realpathSync(filename) !== resolve(filename)
-        || !lstatSync(filename).isFile()) return null;
+        || !lstatSync(filename).isFile()
+        || createHash('sha256').update(readFileSync(filename)).digest('hex') !== expectedSha256) return null;
     const binding = createRequire(import.meta.url)(filename) as ChatGptNativeBinding;
     if (binding.isSynthetic() || typeof binding.generateApproved !== 'function' || typeof binding.cancelApproved !== 'function') return null;
     return bindChatGptNative(binding, credentialRoot);

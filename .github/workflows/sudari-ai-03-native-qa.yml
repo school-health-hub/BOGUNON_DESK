@@ -3,6 +3,14 @@ name: SUDARI AI-03 native Windows QA
 on:
   push:
     branches: [fix/sudari-ai-03]
+    paths:
+      - '.github/workflows/sudari-ai-03-native-qa.yml'
+      - 'electron-p0/main/**'
+      - 'electron-p0/preload/low-writer-preload.cts'
+      - 'scripts/qa/sudari-ai-03/**'
+      - 'src-tauri/src/chatgpt/**'
+      - 'tools/chatgpt-auth-cli/**'
+      - 'package*.json'
   workflow_dispatch:
 
 permissions:
@@ -60,14 +68,17 @@ jobs:
         shell: pwsh
         run: |
           $exe = (Resolve-Path node_modules/electron/dist/electron.exe).Path
-          New-NetFirewallRule -DisplayName "SUDARI QA outbound block $env:GITHUB_RUN_ID" -Direction Outbound -Action Block -Program $exe | Out-Null
+          $ErrorActionPreference = 'Stop'
+          $rule = "SUDARI QA outbound block $env:GITHUB_RUN_ID"
+          New-NetFirewallRule -DisplayName $rule -Direction Outbound -Action Block -Program $exe | Out-Null
+          New-NetFirewallRule -DisplayName $rule -Direction Outbound -Action Block -Program "$env:SUDARI_QA_ROOT/chatgpt-auth-cli.exe" | Out-Null
           try {
             $result = Start-Process -FilePath $exe -ArgumentList ('"' + "$env:SUDARI_QA_ROOT/host.mjs" + '"') -Wait -PassThru -RedirectStandardError "$env:SUDARI_QA_ROOT/evidence/stderr.log"
             if ($result.ExitCode -ne 0) { Get-Content "$env:SUDARI_QA_ROOT/evidence/stderr.log"; exit $result.ExitCode }
             if (!(Test-Path "$env:SUDARI_QA_ROOT/evidence/RESULTS.json")) { throw 'Missing QA receipt' }
             Get-Content "$env:SUDARI_QA_ROOT/evidence/RESULTS.json"
           } finally {
-            Remove-NetFirewallRule -DisplayName "SUDARI QA outbound block $env:GITHUB_RUN_ID"
+            Remove-NetFirewallRule -DisplayName $rule
           }
       - name: Preserve synthetic evidence
         if: always() && env.SUDARI_QA_ROOT != ''

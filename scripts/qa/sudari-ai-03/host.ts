@@ -33,20 +33,22 @@ async function run() {
   assert.equal(realBinding.isSynthetic(),false);
   assert.equal('seedSynthetic' in realBinding,false);
   assert.equal('syntheticDispatchCount' in realBinding,false);
-  assert.equal(loadChatGptNative(join(root,'missing'),credentialRoot),null);
+  const productionBytes=await readFile(join(root,'production.node'));
+  const digest=(data:Buffer|string)=>createHash('sha256').update(data).digest('hex');
+  assert.equal(loadChatGptNative(join(root,'missing'),credentialRoot,digest(productionBytes)),null);
   if(process.platform==='win32'){
     const fixtureResources=join(root,'resources');
     const addonDir=join(fixtureResources,'chatgpt-main');
     await mkdir(addonDir,{recursive:true});
     const addon=join(addonDir,'chatgpt_main.node');
     await writeFile(addon,'invalid addon');
-    assert.equal(loadChatGptNative(fixtureResources,credentialRoot),null);
+    assert.equal(loadChatGptNative(fixtureResources,credentialRoot,digest('invalid addon')),null);
     await writeFile(addon,await readFile(join(root,'synthetic.node')));
-    assert.equal(loadChatGptNative(fixtureResources,credentialRoot),null);
+    assert.equal(loadChatGptNative(fixtureResources,credentialRoot,digest(productionBytes)),null);
     const realResources=join(root,'production-resource');
     await mkdir(join(realResources,'chatgpt-main'),{recursive:true});
     await writeFile(join(realResources,'chatgpt-main/chatgpt_main.node'),await readFile(join(root,'production.node')));
-    assert.ok(loadChatGptNative(realResources,credentialRoot));
+    assert.ok(loadChatGptNative(realResources,credentialRoot,digest(productionBytes)));
   }
   const accountId=binding.seedSynthetic(credentialRoot,'synthetic-account');
   const state={connection:{status:'connected',planUsageEnabled:true,showPlanUsageNotice:false},accountId};
@@ -66,11 +68,14 @@ async function run() {
     return state;
   },dispose(){},async flush(){}};
   let approved:SudariPlanApproval|undefined;
+  let holdLate:Promise<void>|undefined;
   const native=bindChatGptNative(binding,credentialRoot);
   const chat=new ChatGptService(runner,async()=>{throw Error('Unexpected legacy review');},{
-    generate(approval,generation,model,signal){
+    async generate(approval,generation,model,signal){
       approved=approval;
-      return native.generate(approval,generation,model,signal);
+      const text=await native.generate(approval,generation,model,signal);
+      await holdLate;
+      return text;
     },
   });
   let apiCalls=0;
@@ -126,15 +131,37 @@ async function run() {
   await assert.rejects(native.generate(mutate(),original.generation,original.model,cancelled.signal),/cancelled/);
   assert.equal(binding.syntheticDispatchCount(),1);
   assert.equal(apiCalls,0);
+  // A native request already counted at the transport must not return after cancel.
+  const running=mutate();
+  const dispatched=invoke(running);
+  const cancellation=assert.rejects(dispatched,/cancelled/);
+  for(let n=0;n<120&&binding.syntheticDispatchCount()!==2;n++)await delay(10);
+  assert.equal(binding.syntheticDispatchCount(),2);
+  binding.cancelApproved(running.requestId);
+  await cancellation;
+
+  // Independently simulate delivery of a completed response after the UI has canceled.
+  let releaseLate!:()=>void;
+  holdLate=new Promise(resolve=>releaseLate=resolve);
+  await evaluate(`(()=>{document.getElementById('next').click();const input=document.getElementById('brief');input.value='두 번째 합성 문구';input.dispatchEvent(new Event('input'));document.getElementById('generate').click();})()`);
+  for(let n=0;n<120&&binding.syntheticDispatchCount()!==3;n++)await delay(10);
+  assert.equal(binding.syntheticDispatchCount(),3);
+  await delay(550);
+  await evaluate("document.getElementById('cancel').click()");
+  await wait("document.getElementById('notice').textContent.includes('취소')");
+  releaseLate();
+  await delay(80);
+  assert.equal(await evaluate("document.getElementById('result-screen').hidden"),true);
+  assert.equal(apiCalls,0);
   parent.destroy();
   await lifetime;
   chat.dispose();
   ai.dispose();
   await writeFile(join(out,'RESULTS.json'),JSON.stringify({
     status:'PASS',source:process.env.GITHUB_SHA??null,platform:process.platform,electron:process.versions.electron,
-    actualLowWriter:true,syntheticDispatches:1,externalInference:0,apiFallbacks:apiCalls,
+    actualLowWriter:true,normalRequestDispatches:1,syntheticDispatches:3,externalInference:0,apiFallbacks:apiCalls,
     dpapiCliFormat:process.platform==='win32'?'PASS':'NOT RUN',
-    replayExpiryPayloadModelGenerationAndAccountRejection:'PASS',preDispatchCancel:'PASS',
+    replayExpiryPayloadModelGenerationAndAccountRejection:'PASS',preDispatchCancel:'PASS',inFlightCancel:'PASS',lateResponseDiscard:'PASS',
   },null,2));
 }
 
