@@ -143,7 +143,7 @@ async function seed(desk){
 }
 const closeDialog=dialog=>dialog.getByRole('button',{name:/ 닫기$/}).first().click();
 function stage(mode) {
-  const run=spawnSync('powershell.exe',['-NoProfile','-File',resolve('scripts/qa/web-asset-hero-windows/stage.ps1'),'-Mode',mode],{encoding:'utf8',timeout:25000});
+  const run=spawnSync('pwsh',['-NoProfile','-File',resolve('scripts/qa/web-asset-hero-windows/stage.ps1'),'-Mode',mode],{encoding:'utf8',timeout:25000});
   if(run.status!==0)throw Error(run.stderr.slice(0,350)||'Windows desktop preflight failed');
   result.observed[mode]=JSON.parse(run.stdout.trim());
 }
@@ -181,7 +181,7 @@ try {
     await image('PRODUCT-HERO-WINDOWS','homepage / hero','격리 Windows 설치본, 합성 업무. 시각 검수 전 후보',null,'native-desktop');
   });
 } catch(error) {
-  result.checks.run={status:'BLOCKED',reason:String(error.message).split('\n')[0].slice(0,350)};
+  result.checks.run={status:'BLOCKED',reason:String(error.message).split('\n').slice(0,4).join(' ').slice(0,350)};
 } finally {
   if(child?.exitCode===null)spawnSync('taskkill.exe',['/PID',String(child.pid),'/T','/F'],{stdio:'ignore',timeout:10000});
   result.status='REVIEW_REQUIRED';
