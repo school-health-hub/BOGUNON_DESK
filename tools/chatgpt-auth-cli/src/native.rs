@@ -10,6 +10,7 @@ use std::{
 };
 use tokio::sync::watch;
 
+mod storage_root;
 mod chatgpt {
     include!(concat!(env!("OUT_DIR"), "/chatgpt/mod.rs"));
 }
@@ -84,6 +85,7 @@ pub fn generate_approved<'env>(
         uses.insert(approval.request_id.clone(), Use { expiry: approval.expires_at_ms, cancel });
     }
     env.spawn_future(async move {
+        storage_root::validate_root(&root).map_err(Error::from_reason)?;
         let storage = ChatGptStorage::new(&root, Protector);
         let state = ChatGptCredentialMutationState::default();
         #[cfg(feature = "synthetic-qa")]

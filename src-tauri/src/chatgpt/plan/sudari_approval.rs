@@ -118,7 +118,15 @@ pub(crate) async fn generate<S: ChatGptCredentialStorage, T: PlanTransport>(
         return Err(error.dto());
     }
     let output = parse_response_stream(&response.body).map_err(|error| error.dto())?;
-    if output.contains(token.expose()) || output.len() > 65_536 { return Err(invalid()); }
+    let contains_secret = [
+        Some(&token),
+        credential.refresh_token.as_ref(),
+        Some(&credential.id_token),
+    ]
+    .into_iter()
+    .flatten()
+    .any(|secret| output.contains(secret.expose()));
+    if contains_secret || output.len() > 65_536 { return Err(invalid()); }
     Ok(output)
 }
 

@@ -6,6 +6,8 @@ use std::{
     path::PathBuf,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
+mod storage_root;
+use storage_root::validate_root;
 mod chatgpt {
     include!(concat!(env!("OUT_DIR"), "/chatgpt/mod.rs"));
 }
@@ -182,27 +184,6 @@ async fn run() -> Result<Value, String> {
     Ok(data)
 }
 
-fn validate_root(root: &std::path::Path) -> Result<(), String> {
-    for path in root.ancestors() {
-        if let Ok(meta) = std::fs::symlink_metadata(path) {
-            if meta.file_type().is_symlink() || !meta.is_dir() {
-                return Err("storage".into());
-            }
-        }
-    }
-    for name in [
-        "chatgpt-host.json",
-        "chatgpt-registration.bin",
-        "chatgpt-auth.bin",
-    ] {
-        if let Ok(meta) = std::fs::symlink_metadata(root.join(name)) {
-            if !meta.is_file() || meta.file_type().is_symlink() || meta.len() > 65536 {
-                return Err("storage".into());
-            }
-        }
-    }
-    Ok(())
-}
 #[cfg(test)]
 mod adapter_tests {
     use super::*;

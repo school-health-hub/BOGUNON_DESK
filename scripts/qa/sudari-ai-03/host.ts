@@ -128,6 +128,10 @@ async function run() {
   await assert.rejects(invoke(mutate()));
   await rename(credentialRoot,replacement);
   await rename(join(profile,'previous'),credentialRoot);
+  const protectedFile=join(credentialRoot,'chatgpt-auth.bin');
+  const saved=await readFile(protectedFile);
+  await writeFile(protectedFile,Buffer.alloc(65_537));
+  try{await assert.rejects(invoke(mutate()),/storage/);}finally{await writeFile(protectedFile,saved);}
   const cancelled=new AbortController();
   cancelled.abort();
   await assert.rejects(native.generate(mutate(),original.generation,original.model,cancelled.signal),/cancelled/);
@@ -162,7 +166,7 @@ async function run() {
   await writeFile(join(out,'RESULTS.json'),JSON.stringify({
     status:'PASS',source:process.env.GITHUB_SHA??null,platform:process.platform,electron:process.versions.electron,
     actualLowWriter:true,normalRequestDispatches:1,syntheticDispatches:3,externalInference:0,apiFallbacks:apiCalls,
-    dpapiCliFormat:process.platform==='win32'?'PASS':'NOT RUN',
+    unsafeCredentialFileRejected:'PASS',dpapiCliFormat:process.platform==='win32'?'PASS':'NOT RUN',
     replayExpiryPayloadModelGenerationAndAccountRejection:'PASS',preDispatchCancel:'PASS',inFlightCancel:'PASS',lateResponseDiscard:'PASS',
   },null,2));
 }
