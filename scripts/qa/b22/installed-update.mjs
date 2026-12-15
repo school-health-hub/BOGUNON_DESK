@@ -86,7 +86,8 @@ try{
     ok(await work.memo.write({version:1,text:'합성 업데이트 메모'}));
     await window.electronP0.writeSettings(await window.electronP0.readSettings());
   });
-  await palette.evaluate(()=>window.electronSudari.save({enabled:true,hidden:false,height:144,position:{x:.3,y:.7},pausedUntil:0}));
+  const useLegacyUpdateCard=B22_BASE_VERSION==='2.0.0-beta.22';
+  await palette.evaluate(enabled=>window.electronSudari.save({enabled,hidden:false,height:144,position:{x:.3,y:.7},pausedUntil:0}),!useLegacyUpdateCard);
   await main.evaluate(()=>window.electronP0.desktopSurface.setWorkspaceWidth('wide'));
   const dpapi=await app.evaluate(({safeStorage})=>safeStorage.encryptString('B22 synthetic storage').toString('base64'));
   await writeFile(join(profile,'synthetic-dpapi.bin'),Buffer.from(dpapi,'base64'));
@@ -96,11 +97,15 @@ try{
 
   channel.mode('signature');
   const invalid=await main.evaluate(()=>window.electronP0.updates.check());
+  evidence.steps.invalidManifest={phase:invalid.phase,message:invalid.message,requests:channel.calls.manifest};
   assert.equal(invalid.phase,'failed');
+  assert.match(invalid.message??'', /서명을 확인하지 못했습니다/);
   assert.equal(channel.calls.download,0);
   evidence.steps.badSignature='PASS';
   channel.mode('good');
-  assert.equal((await main.evaluate(()=>window.electronP0.updates.check())).phase,'available');
+  const valid=await main.evaluate(()=>window.electronP0.updates.check());
+  evidence.steps.validManifest={phase:valid.phase,message:valid.message,requests:channel.calls.manifest};
+  assert.equal(valid.phase,'available',valid.message);
   await expect.poll(()=>app.windows().some(win=>win.url().includes('/update/index.html')),{timeout:20000}).toBe(true);
   const update=app.windows().find(win=>win.url().includes('/update/index.html'));
   await expect(update.getByRole('heading',{name:'새 업데이트가 있어요'})).toBeVisible();

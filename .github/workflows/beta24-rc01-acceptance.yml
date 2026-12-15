@@ -1,0 +1,25 @@
+name: beta.24 isolated Windows acceptance
+on:
+  push:
+    branches: [release/beta24-rc01]
+    paths: [.github/workflows/beta24-rc01-acceptance.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  package-ready:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 125
+    steps:
+      - name: Wait for exact sealed candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run watch 49541993014 --exit-status --interval 30
+  acceptance:
+    needs: package-ready
+    uses: ./.github/workflows/beta24-rc01-native.yml
+    with:
+      source: e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6
+      package-run: '49541993014'
+    secrets: inherit
