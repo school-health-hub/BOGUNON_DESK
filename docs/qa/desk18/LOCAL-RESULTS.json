@@ -19,7 +19,7 @@
     "electron_renderer_build": "PASS",
     "web_tests": {
       "status": "PASS",
-      "tests": 41
+      "tests": 42
     },
     "web_lint": {
       "status": "PASS",
@@ -36,6 +36,20 @@
   },
   "windows_installer_and_packaging": "NOT RUN",
   "real_school_data": "NOT RUN",
-  "github_actions": "NOT RUN until branch workflows finish",
-  "overall": "Independent candidate; operating changes HOLD"
+  "github_actions": {
+    "desk": {
+      "status": "PASS",
+      "tests": 79,
+      "source": "3ebeea841a259eba525e182bc1b0fa38a584c7ed",
+      "url": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49527465808"
+    },
+    "web": {
+      "status": "PASS",
+      "tests": 42,
+      "source": "763e1c528ac9e088fa8fc807927c73619be96417",
+      "url": "https://github.com/sungandi86-max/bogunon/actions/runs/49527916350"
+    }
+  },
+  "overall": "PASS independent development verification; operating changes HOLD",
+  "operating_schema_install_package": "PARTIAL: isolated candidate complete; operating CLOSED package and manifest review remain"
 }

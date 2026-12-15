@@ -6,7 +6,7 @@
 ## 기준과 재사용
 
 - DESK: `bb1a9cc373c1ed1be5f80d8396653d15173f0586`, 원격 `integration/beta23-sudari`와 일치. main `b44c6c6`은 해당 기능이 없는 별도 계열이므로 섞지 않았다.
-- WEB: `sungandi86-max/bogunon`의 `6dec9aaa65f2decb157fc64fb2c0985a6905e5e8`. `BOGUNON_DESK_WEB`에 해당 커밋은 없다. 관련 최신 `feature/desktop-shared-health-api`의 추가 커밋은 배포 인계 문서다. WEB main `de8c947` 및 DESK17 후속 통합과의 병합·운영 적용은 별도 검토 대상이다.
+- WEB: `sungandi86-max/bogunon`의 `6dec9aaa65f2decb157fc64fb2c0985a6905e5e8`. `BOGUNON_DESK_WEB`에 해당 커밋은 없다. 관련 최신 `feature/desktop-shared-health-api`의 `48bae26` 배포 인계 문서 커밋까지 후보의 기준에 포함했다. WEB main `de8c947` 및 DESK17 후속 통합과의 병합·운영 적용은 별도 검토 대상이다.
 - 기존 SCHOOL07 공동 원장, 카테고리·입출고·유효기간·권한·학교 선택·거래 이력·요청 영수증을 재사용했다.
 - 별도 의약품 원장이나 재고 복제·동기화는 추가하지 않았다. 로컬 JSON과 백업은 수정·이전·삭제하지 않았다.
 - 기존 개인 의약품의 명시적 가져오기/읽기 전용 원본 보관함은 통합 메뉴에서도 유지한다.
@@ -33,10 +33,10 @@ WEB vendor/SDK는 같은 SCHOOL07 소스를 반영한다. 원래 donor 원본 ha
 - **PASS (로컬)**: DESK renderer typecheck, DESK 기본 build, 실제 Electron renderer Vite build.
 - **PASS (로컬)**: 집중/기존 회귀 79건. 초기 재고 XLSX/XLS/CSV 실제 bytes, 수량/날짜/중복/기존 재고 보호, 알림·늦은 응답·학교 격리·설정 팝업, 기존 Purchase 도메인/정산/CSV/세션 검수 포함.
 - **PASS (로컬)**: 격리 PostgreSQL의 초기 등록·재시도·원자적 롤백·학교/강사 권한·구매 예정 시 재고 불변·실수량 입고·동시 중복 입고·기존 강사 사용·취소 보호.
-- **PASS (로컬)**: WEB 집중 41건, SDK build/typecheck, 전체 typecheck, lint(선행 unused import 경고 2개, 오류 0), Next build.
+- **PASS (로컬)**: WEB 집중 42건, SDK build/typecheck, 전체 typecheck, lint(선행 unused import 경고 2개, 오류 0), Next build.
 - **PASS (기존 회귀 보완)**: `workspace-desktop-ui.test.tsx` 4건의 선행 화면 기대가 오래되어 초기 실행에 실패했다. 현재 홈에서 명시적으로 공유 일정/공동 업무/통합 재고/강사 화면으로 이동하도록 검수 절차를 갱신하고, 로그아웃 시 자료 제거 및 연결 불가 상태의 로컬 경계를 유지해 4건 모두 PASS했다.
 - **NOT RUN**: 운영 DB 검수/실제 계정/실학교 데이터/Production 배포/Windows 설치·패키징. DESK에 별도 lint 스크립트가 없어 `noUnused`를 포함한 renderer typecheck와 diff-check를 수행한다.
-- GitHub Actions의 1차 DESK 검수(75건+격리 DB+typecheck+두 빌드)는 [49526807391](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49526807391)에서 PASS했다. 선행 회귀 4건을 포함한 최종 79건의 Actions 결과와 WEB 결과는 ACTIONS-RESULTS.md에 기록한다. 로컬 결과를 Actions PASS로 대신 표시하지 않는다.
+- GitHub Actions의 1차 DESK 검수(75건+격리 DB+typecheck+두 빌드)는 [49526807391](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49526807391)에서 PASS했다. 선행 회귀 4건을 포함한 최종 79건의 Actions 결과와 WEB 결과는 docs/qa/desk18/ACTIONS-RESULTS.md에 기록했다. 로컬 결과를 Actions PASS로 대신 표시하지 않는다.
 
 ## 경계와 운영 전 필요 사항
 
