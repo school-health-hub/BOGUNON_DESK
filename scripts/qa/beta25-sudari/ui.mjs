@@ -48,7 +48,7 @@ try{
  await expect(assistant.locator('#brief')).toBeVisible()
  await expect(assistant.locator('#generate')).toBeVisible()
  await expect(assistant.locator('#suggestions button').first()).toBeVisible()
- await shot(assistant,'left');await assistant.locator('#close').click()
+ await shot(assistant,'left');await (await app.browserWindow(assistant)).evaluate(w=>w.close())
  pass('left click')
  for(const i of [0,2]){
   await action(i);await expect.poll(visible).toBe(true)
