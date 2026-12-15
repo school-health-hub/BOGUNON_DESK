@@ -18,6 +18,7 @@ const pass=(what,data={})=>{console.log('PASS',what,JSON.stringify(data));record
 const app=await _electron.launch({executablePath:exe,env,args:['--proxy-server=http://127.0.0.1:9'],chromiumSandbox:true,timeout:60000})
 const watchdog=setTimeout(()=>{console.error('Menu QA stalled');process.exit(2)},120000)
 watchdog.unref()
+const shot=async(w,name)=>w.screenshot({path:join(out,name+'.png')})
 let p,page,quit=false
 try{
  await expect.poll(()=>app.windows().some(w=>w.url().includes('/palette/index.html')),{timeout:30000}).toBe(true)
@@ -30,9 +31,14 @@ try{
  const visible=()=>host.evaluate(w=>w.isVisible())
  const char=p.locator('.sudari-character'),menu=p.locator('.sudari-context-menu')
  const button=(w,name)=>w.getByRole('button',{name,exact:true})
- const shot=async(w,name)=>w.screenshot({path:join(out,name+'.png')})
+
  const open=async()=>{await char.click({button:'right'});await expect(menu).toBeVisible()}
  const action=async i=>{console.log('Checking',names[i]);if(!await menu.isVisible())await open();await button(menu,names[i]).click();await expect(menu).toHaveCount(0)}
+ await button(p,'수다리 설정').click()
+ await p.getByRole('checkbox',{name:'수다리 사용'}).check()
+ await expect.poll(()=>p.evaluate(async()=>(await window.electronSudari.read()).enabled)).toBe(true)
+ await expect(char).toBeVisible()
+ if(await button(p,'수다리 환경설정 닫기').isVisible())await button(p,'수다리 환경설정 닫기').click()
  await open()
  await expect(menu.locator('button')).toHaveText(names)
  expect(await menu.locator('hr').evaluateAll(a=>a.map(e=>[...e.parentElement.children].filter(c=>c.tagName==='BUTTON'&&(c.compareDocumentPosition(e)&4)).length))).toEqual([4,8])
