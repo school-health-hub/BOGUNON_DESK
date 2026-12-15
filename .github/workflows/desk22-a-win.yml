@@ -56,6 +56,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: ./scripts/qa/desk22-a-win.ps1 -EvidenceDirectory evidence
 
+      - name: Publish evidence summary in the run log
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path evidence/SUMMARY.md) {
+            Get-Content -Raw evidence/SUMMARY.md | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          }
+          foreach ($name in @('sizes.json', 'results.json')) {
+            if (Test-Path "evidence/$name") {
+              Write-Host "===== $name ====="
+              Get-Content -Raw "evidence/$name" | Write-Host
+            }
+          }
+
       - name: Upload evidence only
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
