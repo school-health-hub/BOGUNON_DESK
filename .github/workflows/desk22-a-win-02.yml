@@ -1,0 +1,79 @@
+name: DESK22-A-WIN-02 Electron runtime compatibility
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_qa_sha:
+        description: Exact reviewed QA branch SHA (40 lowercase hexadecimal characters)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desk22-a-win-02
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.sha == inputs.expected_qa_sha
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      BOGUNON_TAG: v2.0.0-beta.24
+      BOGUNON_SOURCE_SHA: e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6
+      BOGUNON_PORTABLE: BOGUNON-DESK-2.0.0-beta.24-win-x64.exe
+      BOGUNON_PORTABLE_SHA256: b944e9cf40e176c146bffff0cfa7006fb1873b28368255388e83998cd600e12b
+      IEUM_REPOSITORY: pblsketch/ieumoffice
+      IEUM_TAG: v0.14.2
+      IEUM_SOURCE_SHA: bf5ebf92a6cfe792afffcadab7fd41c8ffb44c91
+      IEUM_INSTALLER: IeumOffice-Setup-0.14.2.exe
+      IEUM_INSTALLER_SHA256: f5a19210d58f76b46543219b8f9fdc2943957b79ecd4998a829a297fd6e5a487
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.expected_qa_sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify immutable QA and release inputs
+        shell: pwsh
+        env:
+          EXPECTED_QA_SHA: ${{ inputs.expected_qa_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ($env:EXPECTED_QA_SHA -notmatch '^[a-f0-9]{40}$' -or (git rev-parse HEAD) -ne $env:EXPECTED_QA_SHA -or $env:GITHUB_SHA -ne $env:EXPECTED_QA_SHA) { throw 'QA SHA mismatch' }
+          if (git status --porcelain) { throw 'Dirty QA checkout' }
+          $bogunon = gh api "repos/school-health-hub/BOGUNON_DESK/releases/tags/$env:BOGUNON_TAG" | ConvertFrom-Json
+          $ieum = gh api "repos/$env:IEUM_REPOSITORY/releases/tags/$env:IEUM_TAG" | ConvertFrom-Json
+          if ($bogunon.target_commitish -ne $env:BOGUNON_SOURCE_SHA) { throw 'beta.24 source mismatch' }
+          $bogunonAsset = @($bogunon.assets | Where-Object name -eq $env:BOGUNON_PORTABLE)
+          $ieumAsset = @($ieum.assets | Where-Object name -eq $env:IEUM_INSTALLER)
+          if ($bogunonAsset.Count -ne 1 -or $bogunonAsset[0].digest -ne "sha256:$env:BOGUNON_PORTABLE_SHA256") { throw 'beta.24 asset mismatch' }
+          if ($ieumAsset.Count -ne 1 -or $ieumAsset[0].digest -ne "sha256:$env:IEUM_INSTALLER_SHA256") { throw 'IeumOffice asset mismatch' }
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          $bogunon | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 evidence/bogunon-release.json
+          $ieum | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 evidence/ieum-release.json
+
+      - name: Test beta.24 Electron runtime with minimal HWP resources
+        shell: pwsh
+        run: ./scripts/qa/desk22-a-win-02.ps1 -EvidenceDirectory evidence
+
+      - name: Publish evidence summary in the run log
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path evidence/SUMMARY.md) { Get-Content -Raw evidence/SUMMARY.md | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append }
+          foreach ($name in @('runtime.json', 'sizes.json', 'results.json')) {
+            if (Test-Path "evidence/$name") { Write-Host "===== $name ====="; Get-Content -Raw "evidence/$name" | Write-Host }
+          }
+
+      - name: Upload evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DESK22-A-WIN-02-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
