@@ -76,6 +76,8 @@ enum RequestBody {
     None,
     Form(Vec<(String, String)>),
     Json(serde_json::Value),
+    #[cfg(test)]
+    ApprovedJson(String),
 }
 
 #[derive(Clone, Eq, PartialEq)]
@@ -130,6 +132,10 @@ impl PlanTransport for ReqwestPlanTransport {
             RequestBody::None => builder,
             RequestBody::Form(form) => builder.form(&form),
             RequestBody::Json(value) => builder.json(&value),
+            #[cfg(test)]
+            RequestBody::ApprovedJson(body) => builder
+                .header(reqwest::header::CONTENT_TYPE, "application/json")
+                .body(body),
         };
         let mut response = builder.send().await.map_err(|_| InternalError::TRANSPORT)?;
         let status = response.status().as_u16();
@@ -620,3 +626,7 @@ fn terminal_refresh_error(code: Option<&str>) -> bool {
 #[cfg(test)]
 #[path = "plan/tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "plan/sudari_approval.rs"]
+mod sudari_approval;
