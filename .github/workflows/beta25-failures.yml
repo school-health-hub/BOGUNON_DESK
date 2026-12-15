@@ -1,0 +1,32 @@
+name: Beta25 native recovery
+on:
+  push:
+    branches: [fix/beta25-update-ux]
+    paths: [.github/workflows/beta25-failures.yml, scripts/qa/beta25/failures.ps1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: windows-2025
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          if(((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 2.5){throw 'Guardian RAM'}
+          node scripts/electron-p0/build-update-helper.mjs --release
+          if($LASTEXITCODE){throw 'Native build failed'}
+          ./scripts/qa/beta25/failures.ps1
+  prior:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49674576498
+          name: beta25-update-host-overlay-contracts-49674576498-1
+      - run: |
+          node -e "const r=require('./UPDATE-CONTRACTS.json'); console.log(r.numPassedTests,r.numFailedTests);for(const t of r.testResults)console.log(t.name.split(/[\\\\/]/).pop(),t.status,t.assertionResults.filter(x=>x.status==='failed').map(x=>x.title));if(!r.success)process.exitCode=1"
