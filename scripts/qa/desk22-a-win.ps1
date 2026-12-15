@@ -59,7 +59,7 @@ function Invoke-Cli([string[]]$Arguments, [int]$TimeoutSeconds = 90, [hashtable]
     GENOFFICE_AUDIT_LOG = (Join-Path $evidence 'cli-audit.jsonl')
   }
   foreach ($entry in $ExtraEnvironment.GetEnumerator()) { $runtime[$entry.Key] = $entry.Value }
-  Invoke-HiddenProcess -File $script:appExe -Arguments @($script:cliBundle) + $Arguments -Environment $runtime -TimeoutSeconds $TimeoutSeconds
+  Invoke-HiddenProcess -File $script:appExe -Arguments (@($script:cliBundle) + @($Arguments)) -Environment $runtime -TimeoutSeconds $TimeoutSeconds
 }
 
 try {
