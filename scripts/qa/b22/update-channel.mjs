@@ -50,6 +50,9 @@ export async function startChannel({root,installer,version,expectedHash,openssl=
       let first=true;
       data.on('data',bytes=>{if(first){first=false;bytes[0]^=1;}});
       data.pipe(res);
+    }else if(process.env.B25_OBSERVE){
+      data.on('data',chunk=>{data.pause();res.write(chunk);setTimeout(()=>data.resume(),2);});
+      data.on('end',()=>res.end());
     }else data.pipe(res);
   });
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(443,'127.0.0.1',resolve);});

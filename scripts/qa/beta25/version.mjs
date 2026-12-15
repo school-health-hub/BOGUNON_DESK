@@ -1,0 +1,14 @@
+import * as asar from '@electron/asar';
+import {mkdir,writeFile,rename} from 'node:fs/promises';
+import {join} from 'node:path';
+const root=process.env.RC_PRIVATE;
+const file=join(root,'private-app/resources/app.asar');
+const pkg=JSON.parse(asar.extractFile(file,'package.json'));
+if(pkg.version!=='2.0.0-beta.25'||process.env.RUNNER_ENVIRONMENT!=='github-hosted')throw Error('Unexpected host');
+pkg.version=process.env.B22_TARGET_VERSION;
+const stage=join(root,'stage');
+asar.extractAll(file,stage);
+await mkdir('build/electron-p0-app',{recursive:true});
+for(const dir of [stage,'build/electron-p0-app'])await writeFile(join(dir,'package.json'),JSON.stringify(pkg));
+await asar.createPackage(stage,join(root,'next.asar'));
+await rename(join(root,'next.asar'),file);
