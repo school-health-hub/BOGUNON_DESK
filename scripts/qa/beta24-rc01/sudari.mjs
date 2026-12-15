@@ -19,7 +19,7 @@ Object.assign(env, {
 });
 for (const path of [profile, env.APPDATA, env.LOCALAPPDATA, env.TEMP]) await mkdir(path, {recursive:true});
 const scenario='sudari-and-update';
-const result={scenario,source:process.env.RC_PRODUCT_SHA,packageRun:Number(process.env.RC_PACKAGE_RUN??process.env.GITHUB_RUN_ID),checks:{},rendererErrors:[],observed:{}};
+const result={scenario,source:process.env.RC_PRODUCT_SHA,packageRun:Number(process.env.RC_PACKAGE_RUN??process.env.GITHUB_RUN_ID),checks:{},rendererErrors:[],observed:{},stage:'launch'};
 const save = () => writeFile(join(out,'NATIVE.json'),JSON.stringify(result,null,2));
 const shot = (page, name) => page.screenshot({path:join(out,name+'.png'), timeout:10000});
 const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
@@ -30,7 +30,7 @@ async function poll(action, timeout=30000) {
     if(value)return value;
     await wait(200);
   }
-  throw Error('Timed out waiting for application state');
+  throw Error('Timed out waiting for application state: '+result.stage);
 }
 async function check(name, layer, task) {
   try { await task(); result.checks[name]={layer,status:'PASS'}; }
@@ -89,7 +89,9 @@ const width=(desk,preset)=>desk.evaluate(p=>window.electronP0.desktopSurface.set
 const layouts=state=>Object.fromEntries(Object.entries(state.profiles).map(([key,p])=>[key,p.layout]));
 const widget=(page,type)=>page.locator('[data-widget-type="'+type+'"]');
 async function boot(){
+  result.stage='CDP startup';
   await launch();
+  result.stage='desktop renderer';
   const desk=await desktop();
   await desk.waitForFunction(()=>window.electronP0);
   const info=await desk.evaluate(()=>window.electronP0.info());
@@ -100,6 +102,7 @@ async function boot(){
     await expect(desk.getByRole('dialog',{name:'BOGUNON DESK 시작 안내'})).toBeVisible({timeout:20000});
     await button(desk,'건너뛰고 바탕화면에서 시작').click();
   }
+  result.stage='Palette startup';
   const pal=await palette();
   await expect(pal.locator('main.desktop-palette')).toBeVisible({timeout:30000});
   return {desk,pal};
@@ -109,6 +112,7 @@ const settings=join(userData,'poc-settings'),cache=join(userData,'update-downloa
 await mkdir(settings,{recursive:true});
 await mkdir(cache,{recursive:true});
 await writeFile(join(settings,'onboarding.json'),JSON.stringify({version:1,completed:true}));
+await writeFile(join(settings,'desktop-surface.json'),JSON.stringify({version:2,mode:'window',profiles:{},dockProfileKey:null,boardPlacement:{preset:'shared',target:null,iconSpace:25}}));
 await writeFile(join(settings,'sudari.json'),JSON.stringify({preferences:{enabled:true,hidden:false,height:100,position:null,pausedUntil:0},seen:[]}));
 await writeFile(join(cache,'last-install-result.txt'),'installed:2.0.0-beta.24');
 try{
