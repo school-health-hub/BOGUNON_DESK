@@ -83,7 +83,7 @@ export function placeSudariMenu(view:{width:number;height:number},character:Rect
  const dock=occupied.filter(r=>r.y+r.height>=view.height-20&&r.height<=110);
  const height=Math.min(380,view.height-2*inset,...dock.map(r=>r.y-2*inset));
  if(width<200||height<96)return placeSudariPanel(view,character,occupied);
- const area={width:view.width-2*inset,height:view.height-2*inset};
+ const area={width:view.width-2*inset,height:Math.min(view.height-2*inset,...dock.map(r=>r.y-2*inset))};
  const anchor={x:character.x-inset-width-10,y:character.y-inset+character.height-height};
  for(const avoid of [[...occupied,character],[...dock,character],dock]){
    const rects=avoid.map(r=>({x:r.x-inset,y:r.y-inset,width:r.width,height:r.height}));
