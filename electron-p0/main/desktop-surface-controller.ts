@@ -104,7 +104,8 @@ export class DesktopSurfaceController{
     try {
       await this.reconcile();
       await this.waitUntilReady();
-      if (!this.ports.quitting()) this.ports.workspace.hide();
+      // A Dock click may already own this window when the last palette becomes ready.
+      if (!this.ports.quitting() && !this.toolHandoff && !this.settingsHandoff) this.ports.workspace.hide();
     } catch (error) {
       for (const entry of this.entries.values()) {
         if (!entry.ready) entry.lifecycle.beginQuit();
