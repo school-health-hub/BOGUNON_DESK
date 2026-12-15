@@ -43,6 +43,8 @@ foreach($cli in @('my-finance-cli','purchase-excel-cli','official-document-cli',
 }
 $pin=Get-Content "$root/addon/chatgpt-native-integrity.json" -Raw | ConvertFrom-Json
 if($pin.sourceSha -cne $nativeSource -or $pin.sha256 -cne $approvedAddon -or (Get-FileHash "$root/addon/chatgpt_main.node").Hash -ine $approvedAddon){throw 'AI-04 addon provenance mismatch'}
+# The frozen source predates the generated addon's local ignore rule.
+'/build/chatgpt-main/' | Add-Content .git/info/exclude
 New-Item -ItemType Directory 'build/chatgpt-main','build/chatgpt-auth-cli','build/electron-p0-app/main' -Force | Out-Null
 Copy-Item "$root/addon/chatgpt_main.node" 'build/chatgpt-main/'
 @{format=1;sourceSha=$env:PRODUCT_SOURCE_SHA;sha256=$approvedAddon} | ConvertTo-Json -Compress | Set-Content 'build/electron-p0-app/main/chatgpt-native-integrity.json'
@@ -55,3 +57,6 @@ if($LASTEXITCODE){throw 'Auth CLI build failed'}
 Copy-Item "$env:CARGO_TARGET_DIR/release/chatgpt-auth-cli.exe" 'build/chatgpt-auth-cli/'
 node --input-type=module -e "import {coreHashes,adapterHashes,sha,verifyChatGptPackage} from './scripts/electron-p0/chatgpt-package.mjs'; import {readFile,writeFile} from 'node:fs/promises'; const executable='chatgpt-auth-cli.exe',root='build/chatgpt-auth-cli'; await writeFile(root+'/manifest.json',JSON.stringify({format:1,dirty:false,sourceSha:process.env.PRODUCT_SOURCE_SHA,executable,executableSha256:sha(await readFile(root+'/'+executable)),coreSha256:await coreHashes(),adapterSha256:await adapterHashes(),tauriDependency:false,credentialProtection:'Windows DPAPI user-scope'}));await verifyChatGptPackage();"
 if($LASTEXITCODE){throw 'Auth CLI provenance failed'}
+
+$dirty=git status --porcelain
+if($LASTEXITCODE -or $dirty){throw "Source checkout differs after native staging: $dirty"}
