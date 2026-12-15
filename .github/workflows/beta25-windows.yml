@@ -1,0 +1,33 @@
+name: Inventory installed Windows host
+on:
+  push:
+    branches: [fix/beta25-inventory-entry]
+    paths: ['scripts/qa/beta25-inventory/**', '.github/workflows/beta25-windows.yml', 'electron-p0/renderer/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  installed:
+    runs-on: windows-2025
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/run-with-build-env.mjs --task=frontend -- node node_modules/vite/bin/vite.js build --config electron-p0/vite.config.ts
+      - run: ./scripts/qa/beta25-inventory/run.ps1
+        env:
+          RC_PRIVATE: ${{ runner.temp }}\inventory25
+          RC_EVIDENCE: ${{ runner.temp }}\inventory-evidence
+          FINAL02_PROBE_MODE: seed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inventory-window-evidence
+          path: ${{ runner.temp }}/inventory-evidence/
+          retention-days: 30
