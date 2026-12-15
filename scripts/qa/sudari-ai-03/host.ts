@@ -80,7 +80,7 @@ async function run() {
   });
   let apiCalls=0;
   const ai=new AiService({
-    vault:{exists:async()=>false,read:async()=>null,write:async()=>{},clear:async()=>{}},
+    vault:{available:false,exists:async()=>false,read:async()=>null,write:async()=>{},clear:async()=>{}},
     fetch:async()=>{apiCalls++;throw Error('Unexpected API fallback');},
     readClipboard:async()=>'',clearClipboard:async()=>{},reviewKey:async()=>false,reviewSend:async()=>false,
   });
@@ -107,6 +107,8 @@ async function run() {
   assert.equal(binding.syntheticDispatchCount(),1);
   assert.equal(apiCalls,0);
   assert.ok(approved);
+  await evaluate('document.fonts.ready.then(()=>true)');
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.sudari-avatar')).backgroundImage.startsWith('url(')"),true);
   await writeFile(join(out,'assistant-result.png'),(await win.webContents.capturePage()).toPNG());
   const original=approved;
   const mutate=(changes:Partial<SudariPlanApproval>={})=>({...original,requestId:randomUUID(),expiresAtMs:Date.now()+10_000,...changes});

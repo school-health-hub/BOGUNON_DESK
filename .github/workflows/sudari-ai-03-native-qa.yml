@@ -71,23 +71,28 @@ jobs:
         run: |
           npx --no-install tsc -p electron-p0/tsconfig.json --noEmit
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx --no-install tsc --ignoreConfig --target es2022 --module nodenext --moduleResolution nodenext --strict --skipLibCheck --noEmit scripts/qa/sudari-ai-03/host.ts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node scripts/qa/sudari-ai-03/build.mjs
           exit $LASTEXITCODE
       - name: Exercise the Main-to-native path on Windows
         shell: pwsh
         run: |
-          $exe = $env:SUDARI_ELECTRON_EXE
+          $exe = (Resolve-Path -LiteralPath $env:SUDARI_ELECTRON_EXE).ProviderPath
           $ErrorActionPreference = 'Stop'
           $rule = "SUDARI QA outbound block $env:GITHUB_RUN_ID"
-          New-NetFirewallRule -DisplayName $rule -Direction Outbound -Action Block -Program $exe | Out-Null
-          New-NetFirewallRule -DisplayName $rule -Direction Outbound -Action Block -Program "$env:SUDARI_QA_ROOT/chatgpt-auth-cli.exe" | Out-Null
+          $auth = (Resolve-Path -LiteralPath (Join-Path $env:SUDARI_QA_ROOT 'chatgpt-auth-cli.exe')).ProviderPath
+          $rules = @()
           try {
+            foreach ($program in @($exe, $auth)) {
+              $rules += New-NetFirewallRule -DisplayName $rule -Direction Outbound -Action Block -Program $program
+            }
             $result = Start-Process -FilePath $exe -ArgumentList ('"' + "$env:SUDARI_QA_ROOT/host.mjs" + '"') -Wait -PassThru -RedirectStandardError "$env:SUDARI_QA_ROOT/evidence/stderr.log"
             if ($result.ExitCode -ne 0) { Get-Content "$env:SUDARI_QA_ROOT/evidence/stderr.log"; exit $result.ExitCode }
             if (!(Test-Path "$env:SUDARI_QA_ROOT/evidence/RESULTS.json")) { throw 'Missing QA receipt' }
             Get-Content "$env:SUDARI_QA_ROOT/evidence/RESULTS.json"
           } finally {
-            Remove-NetFirewallRule -DisplayName $rule
+            if ($rules.Count) { $rules | Remove-NetFirewallRule }
           }
       - name: Preserve synthetic evidence
         if: always() && env.SUDARI_QA_ROOT != ''
