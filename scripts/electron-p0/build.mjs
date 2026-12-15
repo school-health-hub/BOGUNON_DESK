@@ -64,3 +64,10 @@ await copyFile('school-workspace/instructors/SHEETJS-LICENSE.txt','build/electro
 
 // Explicit separate Desktop deployment gate; never reuses the legacy direct-RPC configuration.
 await copyFile('config/workspace-desktop.json','build/electron-p0-app/workspace-desktop.json');
+
+const sudariAssetRoot='build/electron-p0-app/main/sudari-assets';
+await mkdir(sudariAssetRoot,{recursive:true});
+for(const file of ['PretendardVariable.woff2','OFL-1.1.txt']){
+  await copyFile('src/newsletter/rendering/fonts/'+file,sudariAssetRoot+'/'+file);
+}
+await copyFile('electron-p0/renderer/palette/sudari/assets/greeting.png',sudariAssetRoot+'/greeting.png');

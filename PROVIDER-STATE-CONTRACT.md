@@ -37,7 +37,7 @@ type SudariProviderState = Readonly<{
 
 수다리의 기존 execute 객체에 `provider: SudariProviderId`를 명시한다. `brief/month/schoolType`과 나머지 기존 IPC 검증은 유지한다. Main은 수다리에 대해 누락·미지의 Provider를 거부하고, 기존 owner/frame·LOW generation·앱 상태 검증 후 실제 선택과 현재 실행 경로의 일치를 확인한다. OpenAI와 Gemini는 활성 API credential의 제공자가 요청과 같은 경우에만 기존 `AiService.lowExecute`에 전달한다. ChatGPT 선택은 AI-02A 및 UX-03에서 해당 경로의 `LEGACY_BLOCKED`를 반환한다. ChatGPT를 고른 요청이 활성 API Key 경로로 흘러가는 경우는 허용하지 않는다.
 
-설정은 기존 `navigate('settings')`, 업무는 `navigate('tasks')`를 사용한다. 수다리 Preload에는 임의 IPC·OAuth·credential 편집·모델 강제 선택 권한을 추가하지 않는다. MITM 성격의 토큰 재사용 및 비공식 전송 우회도 제공하지 않는다.
+설정은 기존 `navigate('settings')`, 업무는 `navigate('tasks')`를 사용한다. 수다리 Preload에는 임의 IPC·OAuth·credential 편집·모델 강제 선택 권한을 추가하지 않는다. 비공식 토큰 재사용 및 비공식 전송 우회도 제공하지 않는다.
 
 ## 3. 선택 및 변경
 

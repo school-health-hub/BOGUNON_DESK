@@ -549,6 +549,7 @@ else {
   const assistantLauncher=new SudariAssistantLauncher(skillEngine,(owner,created,ready)=>{
    const parentOwner=owner as Electron.WebContents;
    return openLowWriter(window,aiService,join(app.getAppPath(),'preload','low-writer-preload.cjs'),{kind:'text'},{exit:quitConsent,onCreated:created,onReady:ready,available:()=>!quitting&&!installingRequest&&!quitConsent.id&&!updateConsent.id&&!window.isDestroyed(),assistant:{
+    chatState:()=>chatgptService.status().catch(()=>chatgptService.snapshot()),
     allowed:async()=>(await skillEngine.state()).skills.some(s=>s.id==='sudari.write'&&s.enabled&&s.supported),
     notice:async()=>{const preferences=await sudari.preferences();if(!preferences.enabled||preferences.hidden||preferences.pausedUntil>Date.now()||!mayShowSudari())return {text:'',count:0};const [loaded,events]=await Promise.all([taskStore.load(),eventStore.load()]);if(loaded.recovered||events.recovered)return {text:'',count:0};const {assistantNotice}=createRequire(import.meta.url)('./sudari-projection.cjs') as {assistantNotice:(tasks:import('../local-tasks.js').LocalTaskDocument,events:import('../local-events.js').EventDocument,now:Date,version?:string)=>{text:string;count:number}};return assistantNotice(loaded.document,events.document,new Date());},
     navigate:target=>desktopSurface.openAssistantTarget({sender:parentOwner,senderFrame:parentOwner.mainFrame} as Parameters<typeof assertSender>[0],target)
