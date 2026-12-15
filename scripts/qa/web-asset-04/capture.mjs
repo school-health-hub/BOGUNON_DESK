@@ -98,8 +98,10 @@ async function boot(){
   expect(resolve(info.userData).toLowerCase()).toBe(join(profile,'test-runs',runId,'user-data').toLowerCase());
   if(!info.onboardingComplete){
     await expect(desk.getByRole('dialog',{name:'BOGUNON DESK 시작 안내'})).toBeVisible({timeout:20000});
-    await image('DESK-FIRST-RUN','guide / 시작','격리 프로필 최초 실행',desk.getByRole('dialog',{name:'BOGUNON DESK 시작 안내'}));
-    result.checks['DESK-FIRST-RUN']={status:'PASS'};
+    if(process.env.WEB_ASSET_CAPTURE_GROUP!=='desktop-tools'){
+      await image('DESK-FIRST-RUN','guide / 시작','격리 프로필 최초 실행',desk.getByRole('dialog',{name:'BOGUNON DESK 시작 안내'}));
+      result.checks['DESK-FIRST-RUN']={status:'PASS'};
+    }
     await button(desk,'건너뛰고 바탕화면에서 시작').click();
   }
   const pal=await palette();
@@ -152,9 +154,34 @@ async function surface(selector) {
     }
   },22000);
 }
+async function captureDesktopTools(desk,pal) {
+  await clickPalette(pal,button(pal,'홈'));
+  for(const [id,name,key] of [
+    ['TOOL-FINANCE','MY FINANCE','finance'],
+    ['TOOL-SCHOOL-ADMIN','학교 행정 도우미','school-admin']
+  ]) await check(id,'installed Desktop workspace, offline',async()=>{
+    const toolbox=desk.getByRole('searchbox',{name:'업무 도구 검색'});
+    if(!await toolbox.isVisible())await desk.getByRole('button',{name:'업무 도구',exact:true}).last().click();
+    await expect(toolbox).toBeVisible({timeout:12000});
+    await toolbox.fill(name);
+    await desk.getByRole('button',{name:new RegExp(name,'i')}).first().click();
+    const {target}=await surface(`[data-workspace="${key}"]`);
+    await image(id,'homepage + guide / 업무 도구',name+' 실행 화면 · 외부 전송 없음',target);
+    if(key==='school-admin'){
+      await image('TOOL-SCHOOL-DRAFT','guide / 복무 신청 초안','제출하지 않은 로컬 복무 초안 입력란',target.locator('[aria-labelledby="admin-leave"]'));
+      await image('TOOL-SCHOOL-EXCEL','guide / Excel 업무 입력 보조','파일 선택 전 Excel 업무 입력 보조',target.locator('[aria-labelledby="admin-excel"]'));
+    }
+    const close=target.getByRole('button',{name:/닫기|돌아가기/}).first();
+    if(await close.isVisible())await close.click();
+    else await desk.keyboard.press('Escape');
+  });
+}
 try {
-  await check('ivory-wallpaper','Windows desktop',()=>scene(join(process.env.RC_PRIVATE,'ivory.bmp'),true));
+  const desktopTools=process.env.WEB_ASSET_CAPTURE_GROUP==='desktop-tools';
+  if(!desktopTools)await check('ivory-wallpaper','Windows desktop',()=>scene(join(process.env.RC_PRIVATE,'ivory.bmp'),true));
   const {desk,pal}=await boot();
+  if(desktopTools)await captureDesktopTools(desk,pal);
+  else {
   await seed(desk);
   await width(desk,'wide');
   await check('PRODUCT-HERO','native desktop',async()=>{
@@ -210,6 +237,7 @@ try {
       else await page.keyboard.press('Escape');
     }
   });
+  }
 } catch(error) {
   result.checks.run={status:'BLOCKED',reason:String(error.message).split('\n')[0].slice(0,320)};
 } finally {
