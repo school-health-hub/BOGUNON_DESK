@@ -1,0 +1,20 @@
+{
+  "status": "PARTIAL",
+  "branch": "fix/sudari-ai-02b-safety-05",
+  "revision": "62d3d5ce2916f91156b84bf9d5cd77ff95ebc10e",
+  "providerContract": "4b3a924a16a68cb1d1b13eb70d662c43a2382246",
+  "base": "108fbb7be141e88fb053a64afafa94d059e36806",
+  "tests": {
+    "mainTypeScript": "PASS",
+    "focusedTypeScript": 117,
+    "rustWithMainFixture": 2,
+    "baselineChatGptServiceFailures": 4,
+    "baselineUnhandledRejections": 1
+  },
+  "ownership": {
+    "productionEligibility": "UNKNOWN",
+    "productionGeneration": "LEGACY_BLOCKED",
+    "authenticatedMainCliHandoff": "HOLD",
+    "realAiCalls": 0
+  }
+}
