@@ -1,0 +1,92 @@
+name: WEB-ASSET-HERO Windows product photography
+on:
+  push:
+    branches: [qa/web-asset-hero-windows]
+    paths:
+      - .github/workflows/web-asset-hero-windows.yml
+      - scripts/qa/web-asset-hero-windows/**
+permissions:
+  actions: read
+  contents: read
+jobs:
+  capture:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      RC_PRODUCT_SHA: bb1a9cc373c1ed1be5f80d8396653d15173f0586
+      RC_PACKAGE_RUN: 49470348060
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Guardian preflight
+        run: |
+          if($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 4){throw 'Disposable runner with 4GiB required'}
+          $disk=Get-PSDrive -Name ([IO.Path]::GetPathRoot($env:RUNNER_TEMP).Substring(0,1))
+          if($disk.Free -lt 10GB){throw 'Insufficient disk'}
+          npm ci --ignore-scripts --no-audit --no-fund
+          if($LASTEXITCODE){throw 'Locked QA dependencies unavailable'}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.RC_PACKAGE_RUN }}
+          name: beta23-rc01-encrypted-${{ env.RC_PACKAGE_RUN }}
+          path: envelope
+      - name: Authenticate encrypted candidates and install on disposable profile
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $root=Join-Path $env:RUNNER_TEMP "verified-install-$env:GITHUB_RUN_ID"
+          if(Test-Path $root){throw 'Owned directory exists'}
+          New-Item -ItemType Directory $root,"$root/evidence","$root/public"|Out-Null
+          $sha=((Get-Content envelope/ENCRYPTED-SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
+          if($sha -ine '2c18ddc39964826880c3883811de6a8d20cec566a0f79503c3310ed62f1512c4'){throw 'Frozen envelope digest mismatch'}
+          node scripts/qa/google-oauth-stream-decrypt-01.mjs envelope/candidates.zip.bogc "$root/files.zip" "--expected-sha256=$sha"
+          if($LASTEXITCODE){throw 'Authentication failed'}
+          Expand-Archive "$root/files.zip" "$root/files"
+          $entries=@(Get-Content envelope/CANDIDATES.json -Raw|ConvertFrom-Json)
+          if($entries.Count -ne 2){throw 'Expected two final candidates'}
+          $report='envelope'
+          $package=Get-Content "$report/BETA23-PACKAGE.json" -Raw|ConvertFrom-Json
+          if($package.status -ne 'PASS' -or $package.sourceSha -cne $env:RC_PRODUCT_SHA){throw 'Candidate inspection did not pass'}
+          foreach($entry in $entries){
+            if($entry.sourceSha -cne $env:RC_PRODUCT_SHA -or $entry.file -notin @('BOGUNON-DESK-Setup-2.0.0-beta.23-x64.exe','BOGUNON-DESK-2.0.0-beta.23-win-x64.exe')){throw 'Wrong final candidate receipt'}
+            if((Get-FileHash (Join-Path "$root/files" $entry.file)).Hash -ine $entry.sha256){throw 'Candidate hash mismatch'}
+          }
+          $portable=Join-Path "$root/files" 'BOGUNON-DESK-2.0.0-beta.23-win-x64.exe'
+          New-NetFirewallRule -DisplayName 'B21 Portable offline' -Direction Outbound -Program $portable -Action Block|Out-Null
+          $setup=Join-Path "$root/files" 'BOGUNON-DESK-Setup-2.0.0-beta.23-x64.exe'
+          "B22_TARGET_NSIS=$setup" >> $env:GITHUB_ENV
+          "B22_TARGET_HASH=$((Get-FileHash -LiteralPath $setup).Hash)" >> $env:GITHUB_ENV
+          "B22_TARGET_VERSION=2.0.0-beta.23" >> $env:GITHUB_ENV
+          "FINAL02_PORTABLE=$portable" >> $env:GITHUB_ENV
+          "RC_PRIVATE=$root" >> $env:GITHUB_ENV
+          "RC_EVIDENCE=$root/evidence" >> $env:GITHUB_ENV
+          foreach($entry in $entries){Write-Output "::notice title=Beta23 SHA-256::$($entry.file) $($entry.sha256)"}
+          foreach($sig in @(Get-Content "$report/AUTHENTICODE.json" -Raw|ConvertFrom-Json)){Write-Output "::notice title=Authenticode::$($sig.file) $($sig.status)"}
+          Write-Output "::notice title=Encrypted payload SHA-256::$sha"
+      - name: Install frozen beta.23 and capture synthetic Windows scenes
+        run: |
+          $dir=Join-Path $env:RC_PRIVATE 'app'
+          $proc=Start-Process $env:B22_TARGET_NSIS -ArgumentList @('/S',"/D=$dir") -WindowStyle Hidden -PassThru
+          if(!$proc.WaitForExit(120000) -or $proc.ExitCode -ne 0){throw 'Isolated install failed'}
+          $app=Join-Path $dir 'BOGUNON DESK.exe'
+          if(!(Test-Path -LiteralPath $app)){throw 'Installed executable unavailable'}
+          Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
+          New-NetFirewallRule -DisplayName 'WEB-ASSET-HERO offline' -Direction Outbound -Program $app -Action Block|Out-Null
+          $env:FINAL02_INSTALL_EXE=$app
+          node scripts/qa/web-asset-hero-windows/capture.mjs
+          if($LASTEXITCODE){throw 'Capture session failed; see catalog'}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: "!cancelled() && env.RC_PRIVATE != ''"
+        with:
+          name: WEB-ASSET-HERO-beta23-Windows-${{ github.run_id }}
+          path: ${{ env.RC_PRIVATE }}/evidence/
+          if-no-files-found: error
+          retention-days: 30
