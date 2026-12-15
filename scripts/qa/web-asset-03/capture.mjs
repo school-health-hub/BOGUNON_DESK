@@ -3,7 +3,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 
 const root = resolve(process.env.RC_PRIVATE, 'fresh-qa');
 const out = process.env.RC_EVIDENCE;
@@ -44,7 +44,7 @@ async function launch() {
   await new Promise(resolve=>socket.listen(0,'127.0.0.1',resolve));
   const port=socket.address().port;
   await new Promise(resolve=>socket.close(resolve));
-  child=spawn(exe,['--remote-debugging-address=127.0.0.1','--remote-debugging-port='+port,'--proxy-server=http://127.0.0.1:9'],{env,stdio:'ignore'});
+  child=spawn(exe,['--remote-debugging-address=127.0.0.1','--remote-debugging-port='+port,'--proxy-server=http://127.0.0.1:9','--lang=ko-KR'],{env,stdio:'ignore'});
   const url='http://127.0.0.1:'+port;
   await poll(async()=>{
     if(child.exitCode!==null)throw Error('Application exited before CDP readiness: '+child.exitCode);
@@ -120,7 +120,7 @@ async function image(name,placement,caption,locator,kind='installed-renderer'){
   else scene(path);
   const png=await readFile(path);
   if(png.subarray(1,4).toString()!=='PNG'||png.length<2000)throw Error('Invalid or empty PNG');
-  result.images.push({file,placement,caption,kind,width:png.readUInt32BE(16),height:png.readUInt32BE(20)});
+  result.images.push({file,placement,caption,kind,sha256:createHash('sha256').update(png).digest('hex'),width:png.readUInt32BE(16),height:png.readUInt32BE(20)});
   await save();
 }
 async function seed(desk){
@@ -142,7 +142,7 @@ async function seed(desk){
     ok(await work.tasks.save({...document,tasks},document.revision));
   });
 }
-const closeDialog=dialog=>dialog.getByRole('button',{name:'닫기',exact:true}).first().click();
+const closeDialog=dialog=>dialog.getByRole('button',{name:/ 닫기$/}).first().click();
 try{
   await check('ivory-wallpaper','Windows desktop',async()=>scene(join(process.env.RC_PRIVATE,'ivory.bmp'),true));
   const {desk,pal}=await boot();
@@ -185,6 +185,8 @@ try{
     await button(pal,'일정 관리 열기').click();
     const panel=pal.getByRole('dialog',{name:'일정 관리',exact:true});
     await image('05a-schedule-management','manual / 일정','합성 일정이 표시된 일정 관리',panel);
+    await button(panel,'일정 추가').click();
+    await image('05c-schedule-create','manual / 일정 등록','일정 관리의 새 일정 작성 단계',panel);
     await closeDialog(panel);
     await expect(panel).toHaveCount(0,{timeout:6000});
   });
@@ -205,19 +207,24 @@ try{
     await desk.getByRole('button',{name:'AI 연결',exact:true}).click();
     await expect(desk.getByRole('region',{name:'AI 연결 설정'})).toBeVisible({timeout:8000});
     await image('11-ai-provider-settings','manual / 연결 설정','실제 계정 없이 열린 AI 연결 화면',desk);
-    await closeDialog(desk.getByRole('dialog',{name:/설정/}).first());
+    await desk.keyboard.press('Escape');
+    await expect(desk.getByRole('dialog',{name:'설정',exact:true})).toHaveCount(0,{timeout:6000});
   });
   await check('tasks','installed task tool',async()=>{
     await pal.evaluate(()=>window.electronPalette.openTool('local-tasks'));
     const panel=desk.getByRole('dialog',{name:'할 일 관리'});
     await image('05b-task-management','manual / 할 일','합성 업무가 표시된 할 일 관리',panel);
+    await button(panel,'보건실 안내문 확인 수정').click();
+    await image('05d-task-edit','manual / 할 일 수정','합성 업무를 선택한 수정 단계',panel);
     await closeDialog(panel);
   });
   await check('workspace','installed School Health Room',async()=>{
     await pal.evaluate(()=>window.electronPalette.openTool('school-health-room'));
-    await expect(desk.getByText('우리 보건실',{exact:true}).filter({visible:true}).first()).toBeVisible({timeout:10000});
-    await image('08-workspace','homepage + manual / 우리 보건실','앱 내부에서 실행한 우리 보건실 Workspace',desk);
+    await expect(desk.getByRole('heading',{name:'우리 보건실',exact:true})).toBeVisible({timeout:10000});
+    await image('08-workspace','manual / 우리 보건실 시작','계정 미연결 상태의 우리 보건실 Workspace 진입 화면',desk);
+    await button(desk,'보건 업무로').click();
   });
+  await check('guarded-quit','normal installed app termination',()=>quit(pal));
 }catch(error){
   result.checks.run={status:'FAIL',reason:String(error.message).split('\n').slice(0,5).join(' ').slice(0,400)};
 }finally{
@@ -226,4 +233,4 @@ try{
   await save();
   console.log(JSON.stringify(result));
 }
-process.exit(result.images.length?0:1);
+process.exit(result.status==='PASS'?0:1);

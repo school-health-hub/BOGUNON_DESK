@@ -10,9 +10,41 @@ public static class Scene {
   [DllImport("user32.dll", CharSet=CharSet.Unicode)]
   public static extern bool SystemParametersInfo(uint action,uint param,string path,uint flags);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)]
+  public struct DisplayMode {
+    [MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)] public string DeviceName;
+    public ushort SpecVersion,DriverVersion,Size,DriverExtra;
+    public uint Fields;
+    public int X,Y;
+    public uint Orientation,FixedOutput;
+    public short Color,Duplex,YResolution,TTOption,Collate;
+    [MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)] public string FormName;
+    public ushort LogPixels;
+    public uint Bits,Width,Height,Flags,Frequency,ICMMethod,ICMIntent,MediaType,DitherType,Reserved1,Reserved2,PanningWidth,PanningHeight;
+  }
+  [DllImport("user32.dll",CharSet=CharSet.Unicode)]
+  public static extern bool EnumDisplaySettings(string device,int index,ref DisplayMode mode);
+  [DllImport("user32.dll",CharSet=CharSet.Unicode)]
+  public static extern int ChangeDisplaySettings(ref DisplayMode mode,uint flags);
+  public static bool TryFullHD() {
+    DisplayMode mode=new DisplayMode();
+    mode.Size=(ushort)Marshal.SizeOf(typeof(DisplayMode));
+    if (!EnumDisplaySettings(null,-1,ref mode)) return false;
+    if (mode.Width==1920 && mode.Height==1080) return true;
+    for (int index=0;EnumDisplaySettings(null,index,ref mode);index++) {
+      if (mode.Width==1920 && mode.Height==1080 && mode.Bits==32 &&
+          ChangeDisplaySettings(ref mode,2)==0 && ChangeDisplaySettings(ref mode,0)==0) return true;
+    }
+    return false;
+  }
 }
 '@
 [void][Scene]::SetProcessDPIAware()
+if($Prepare){
+  if(![Scene]::TryFullHD()){Write-Warning '1920x1080 is unavailable on this runner. The native display mode is retained.'}
+  $shell=New-Object -ComObject Shell.Application
+  $shell.MinimizeAll()
+}
 $bounds=[Windows.Forms.Screen]::PrimaryScreen.Bounds
 $img=[Drawing.Bitmap]::new($bounds.Width,$bounds.Height)
 $g=[Drawing.Graphics]::FromImage($img)
@@ -22,7 +54,8 @@ try {
     $img.Save($Output,[Drawing.Imaging.ImageFormat]::Bmp)
     if(![Scene]::SystemParametersInfo(20,0,$Output,3)){throw 'Could not apply ivory wallpaper'}
   }else{
-    $g.CopyFromScreen($bounds.Location,[Drawing.Point]::Empty,$bounds.Size)
+    $flags=[Drawing.CopyPixelOperation]([int][Drawing.CopyPixelOperation]::SourceCopy -bor [int][Drawing.CopyPixelOperation]::CaptureBlt)
+    $g.CopyFromScreen($bounds.Location,[Drawing.Point]::Empty,$bounds.Size,$flags)
     $img.Save($Output,[Drawing.Imaging.ImageFormat]::Png)
   }
 }finally{
