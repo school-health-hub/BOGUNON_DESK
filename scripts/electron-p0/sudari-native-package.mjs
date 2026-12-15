@@ -40,7 +40,10 @@ export async function verifySudariNativePackage(root='build', requireAppMeta=tru
     if (error.code !== 'ENOENT') throw error;
     return null;
   });
-  if ((requireAppMeta && !meta) || (meta && JSON.parse(meta).sourceSha !== source)) throw Error('SUDARI app source and addon source differ');
+  const appMeta = meta ? JSON.parse(meta) : null;
+  if ((requireAppMeta && !appMeta) || (appMeta && (appMeta.sourceSha !== source || appMeta.dirty !== false))) {
+    throw Error('SUDARI requires matching clean app and addon sources');
+  }
   const builder = JSON.parse(await readFile('electron-p0/builder.json','utf8'));
   if (!builder.asar || !builder.files.includes('main/**') ||
       !builder.win.extraResources.some(item=>item.from==='build/chatgpt-main' && item.to==='chatgpt-main'

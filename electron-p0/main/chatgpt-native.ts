@@ -44,7 +44,7 @@ export function readChatGptAddonDigest(appRoot: string): string | null {
   try {
     const metadata = JSON.parse(readFileSync(join(appRoot,'build-meta.json'),'utf8'));
     const pin = JSON.parse(readFileSync(join(appRoot,'main','chatgpt-native-integrity.json'),'utf8'));
-    return pin.format === 1 && /^[a-f0-9]{40}$/.test(pin.sourceSha) && pin.sourceSha === metadata.sourceSha
+    return metadata.dirty === false && pin.format === 1 && typeof pin.sourceSha === 'string' && /^[a-f0-9]{40}$/.test(pin.sourceSha) && pin.sourceSha === metadata.sourceSha
       && typeof pin.sha256 === 'string' && /^[a-f0-9]{64}$/.test(pin.sha256) ? pin.sha256 : null;
   } catch {
     return null;

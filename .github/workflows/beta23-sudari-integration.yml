@@ -1,0 +1,65 @@
+name: beta.23 SUDARI source integration
+
+on:
+  push:
+    branches: [integration/beta23-sudari]
+    paths:
+      - '.github/workflows/beta23-sudari-integration.yml'
+      - 'electron-p0/**'
+      - 'scripts/electron-p0/**'
+      - 'scripts/qa/beta23-integration/**'
+      - 'scripts/qa/sudari-ux-03/**'
+      - 'src-tauri/src/chatgpt/**'
+      - 'tools/chatgpt-auth-cli/**'
+      - 'package*.json'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  windows:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/integration/beta23-sudari'
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check the integration Source and available storage
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'Source mismatch' }
+          $drive = Get-PSDrive -Name ([IO.Path]::GetPathRoot($env:RUNNER_TEMP).Substring(0,1))
+          if ($drive.Free -lt 10GB -or (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory * 1KB -lt 1GB) { throw 'Storage Guardian capacity insufficient' }
+          $evidence = Join-Path $env:RUNNER_TEMP 'beta23-addon-evidence'
+          "BETA23_ADDON_EVIDENCE=$evidence" >> $env:GITHUB_ENV
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: sudari-ai04-production-feature-development-module
+          run-id: 49446258964
+          github-token: ${{ github.token }}
+          path: ${{ env.BETA23_ADDON_EVIDENCE }}
+      - name: Install locked test dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Typecheck Main, Renderer, and the complete Tests project
+        run: |
+          npx --no-install tsc -p electron-p0/tsconfig.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx --no-install tsc -p electron-p0/tsconfig.renderer.json --noEmit
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx --no-install tsc -p electron-p0/tsconfig.tests.json --noEmit
+          exit $LASTEXITCODE
+      - name: Run focused no-network regressions
+        run: |
+          npx --no-install vitest run electron-p0/tests/chatgpt-service.test.ts electron-p0/tests/sudari-provider-state.test.ts electron-p0/tests/sudari-chatgpt-approval.test.ts electron-p0/tests/sudari-assistant-ui.test.ts electron-p0/tests/sudari-update.test.tsx electron-p0/tests/update-work-guard.test.tsx --no-file-parallelism --maxWorkers=1
+          exit $LASTEXITCODE
+      - name: Verify native pin and builder selection without generating installers
+        run: node scripts/qa/beta23-integration/package-contract.mjs "$env:BETA23_ADDON_EVIDENCE"

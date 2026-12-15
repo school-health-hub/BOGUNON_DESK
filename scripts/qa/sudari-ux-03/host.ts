@@ -98,7 +98,7 @@ async function runFixture(){
     }
     for(const [name,file] of [['11-pacifico','pacifico-Pacifico-Regular.ttf'],['12-delius-swash-caps','deliusswashcaps-DeliusSwashCaps-Regular.ttf']] as const){
       await assistant(name,sudariProviderStates(noApi,chat),'생성 보류',{tasks:3,height:440,wordmark:await base64('scripts/qa/sudari-ux-03/fonts/'+file)});
-      assert.equal(await evaluate("[...document.fonts].some(font=>font.family==='SudariReview'&&font.status==='loaded')"),true);
+      assert.equal(await evaluate("[...document.fonts].some(font=>font.family==='SudariWordmark'&&font.status==='loaded')"),true);
       assert.match(await evaluate("document.getElementById('notification-text').textContent"),/3건/);
     }
     const css=await readFile('electron-p0/renderer/palette/sudari/sudari.css','utf8');

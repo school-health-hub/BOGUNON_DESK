@@ -6,7 +6,7 @@ import {AiSafetyError} from './ai-safety/privacy.js';
 export type SudariChatState=Pick<ChatGptStatus,'phase'|'accountId'|'planUsageEnabled'|'models'|'model'|'busy'>;
 type ApiConnection=Pick<AiStatus,'connected'|'provider'|'model'|'busy'>;
 
-export function sudariProviderStates(api:ApiConnection,chat:SudariChatState,nativeReady=false):readonly SudariProviderState[]{
+export function sudariProviderStates(api:ApiConnection,chat:SudariChatState,nativeAvailable=false):readonly SudariProviderState[]{
   const signedIn=Boolean(chat.accountId);
   const model=chat.models.some(candidate=>candidate.id===chat.model)?chat.model:null;
   const plan=chat.planUsageEnabled?'granted':signedIn&&chat.phase==='permission-required'?'not-granted':'unknown';
@@ -17,7 +17,10 @@ export function sudariProviderStates(api:ApiConnection,chat:SudariChatState,nati
   if(chat.phase==='usage-limit')reason='USAGE_LIMIT';
   if(chat.phase==='temporary-error'){auth='error';reason='CONNECTION_ERROR';}
   if(chat.busy&&auth==='authenticated'&&reason==='LEGACY_BLOCKED')reason='BUSY';
-  if(nativeReady&&auth==='authenticated'&&chat.phase==='ready'&&plan==='granted'&&model&&!chat.busy)reason=null;
+  if(nativeAvailable&&auth==='authenticated'&&!chat.busy){
+    if(chat.phase==='permission-required')reason='PLAN_REQUIRED';
+    if(chat.phase==='ready'&&plan==='granted')reason=model?null:'MODEL_REQUIRED';
+  }
   const account:SudariProviderState={id:'chatgpt',auth,plan,model,execution:reason===null?'ready':reason==='LEGACY_BLOCKED'?'blocked':'unavailable',reason};
   const apiStates=(['openai','gemini'] as const).map((id):SudariProviderState=>{
     const connected=api.connected&&api.provider===id;

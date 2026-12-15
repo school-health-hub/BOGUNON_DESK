@@ -59,6 +59,7 @@ export class ChatGptService{
  async selectModel(input:unknown){if(!object(input)||Object.keys(input).join(',')!=='model'||typeof input.model!=='string'||this.controller||!this.state.models.some(m=>m.id===input.model))throw Error('조회한 ChatGPT 모델을 선택해 주세요.');this.state={...this.state,model:input.model,textCallVerified:false};return this.snapshot();}
  async acknowledge(){return this.run(async(s,e)=>{this.accept(await this.invoke('acknowledge',s,e));}).then(()=>this.snapshot());}
  async disconnect(){return this.run(async(s,e)=>{this.imageVersion++;this.accept(await this.invoke('disconnect',s,e));}).then(()=>this.snapshot());}
+ hasSudariNative(){return this.nativeSudari!==null;}
  sudariReady(){const {accountId,model,models,planUsageEnabled,phase}=this.state;return Boolean(this.nativeSudari&&accountId&&model&&models.some(m=>m.id===model)&&planUsageEnabled&&phase==='ready');}
  async generateSudari(work:(current:()=>{provider:'chatgpt';accountId:string;accountScope:number;model:string}, signal:AbortSignal,
   send:(approval:SudariPlanApproval,signal:AbortSignal)=>Promise<string>)=>Promise<string>){

@@ -558,9 +558,7 @@ else {
    }});
   });
   const chatgptCredentialRoot=join(userData,'work-data','chatgpt');
-  // Distribution and account eligibility require a separate release decision.
-  const chatgptPlanExecutionApproved=false;
-  const chatgptAddonDigest=chatgptPlanExecutionApproved&&app.isPackaged?readChatGptAddonDigest(app.getAppPath()):null;
+  const chatgptAddonDigest=app.isPackaged?readChatGptAddonDigest(app.getAppPath()):null;
   const chatgptNative=chatgptAddonDigest?loadChatGptNative(process.resourcesPath,chatgptCredentialRoot,chatgptAddonDigest):null;
   const chatgptProcess=new ChatGptProcess(app.isPackaged?join(process.resourcesPath,'chatgpt-auth-cli','chatgpt-auth-cli.exe'):join(app.getAppPath(),'../../tools/chatgpt-auth-cli/target/debug/chatgpt-auth-cli.exe'),chatgptCredentialRoot,target=>shell.openExternal(target));
   const chatgptService=new ChatGptService(chatgptProcess,async(request,model)=>(await showRoseConfirmation(window,{title:`ChatGPT 요금제 · ${model}에 이 내용을 전송할까요?`,message:`${request.tool} · ChatGPT plan/credits 한도가 적용됩니다. API Key로 자동 전환하지 않습니다. 개인정보를 넣지 마세요.\n\n${request.prompt}`,action:'확인 후 외부 전송'})),chatgptNative);

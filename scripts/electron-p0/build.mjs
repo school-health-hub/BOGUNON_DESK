@@ -71,3 +71,7 @@ for(const file of ['PretendardVariable.woff2','OFL-1.1.txt']){
   await copyFile('src/newsletter/rendering/fonts/'+file,sudariAssetRoot+'/'+file);
 }
 await copyFile('electron-p0/renderer/palette/sudari/assets/greeting.png',sudariAssetRoot+'/greeting.png');
+
+for(const file of ['pacifico-Pacifico-Regular.ttf','pacifico-OFL.txt']){
+  await copyFile('scripts/qa/sudari-ux-03/fonts/'+file,sudariAssetRoot+'/'+file);
+}

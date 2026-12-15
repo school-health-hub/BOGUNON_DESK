@@ -26,3 +26,10 @@ it('rejects absent, mismatched and held choices before the existing AI execution
   expect(()=>assertSudariProvider('chatgpt',api)).toThrow(expect.objectContaining({reason:'LEGACY_BLOCKED'}));
   expect(()=>assertSudariProvider('openai',api)).not.toThrow();
 });
+
+it('enables only the packaged ChatGPT path with a grant and selected account model',()=>{
+  expect(sudariProviderStates(api,chat,true)[0]).toMatchObject({auth:'authenticated',plan:'granted',execution:'ready',reason:null});
+  expect(sudariProviderStates(api,{...chat,models:[]},true)[0]).toMatchObject({execution:'unavailable',reason:'MODEL_REQUIRED'});
+  expect(sudariProviderStates(api,{...chat,planUsageEnabled:false,phase:'permission-required'},true)[0]).toMatchObject({execution:'unavailable',reason:'PLAN_REQUIRED'});
+  expect(sudariProviderStates(api,{...chat,phase:'reauthentication-required'},true)[0]).toMatchObject({execution:'unavailable',reason:'AUTH_EXPIRED'});
+});
