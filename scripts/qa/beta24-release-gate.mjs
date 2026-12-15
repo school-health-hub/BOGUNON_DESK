@@ -65,7 +65,13 @@ if(mode==='stage'){
   }
   const homepage=new URL(process.argv[3]);
   assert.equal(homepage.protocol,'https:');
-  const html=await(await get(homepage)).text();
+  console.log('::notice::Anonymous catalog, Ed25519 and both full installer checksums PASS');
+  let html=await(await get(homepage)).text();
+  const limit=Date.now()+17*60*1000;
+  while(html.includes('2.0.0-beta.23') && !html.includes(base+nsis) && Date.now()<limit){
+    await new Promise(resolve=>setTimeout(resolve,30000));
+    html=await(await get(homepage)).text();
+  }
   assert.ok(html.includes(tag.slice(1))&&html.includes(base+nsis)&&html.includes(base+portable),'Homepage links/version are not synchronized');
   console.log('Anonymous catalog, signature, installer and Portable SHA-256, and homepage links PASS');
 }else{
