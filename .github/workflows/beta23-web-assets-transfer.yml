@@ -1,0 +1,44 @@
+name: beta.23 existing screenshots private draft transfer
+on:
+  push:
+    branches: [prep/beta23-release-02]
+    paths: [.github/workflows/beta23-web-assets-transfer.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  transfer:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49494194698
+          name: WEB-ASSET-03-beta23-Windows-49494194698
+          path: original
+      - name: Verify and stage the approved PNGs in a separate unpublished transfer draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,zipfile
+          from pathlib import Path
+          catalog=json.loads(Path('docs/qa/beta23-release-02/WEB-ASSET-03-SOURCE.json').read_text())
+          with zipfile.ZipFile('WEB-ASSET-03-APPROVED.zip','x',zipfile.ZIP_DEFLATED) as archive:
+              for item in catalog['images']:
+                  name=item['file']
+                  assert Path(name).name == name and name.endswith('.png')
+                  content=(Path('original')/name).read_bytes()
+                  assert hashlib.sha256(content).hexdigest()==item['sha256']
+                  archive.writestr(name,content)
+          PY
+          gh release create qa-transfer-beta23-web-asset-03 --draft --prerelease \
+            --target bb1a9cc373c1ed1be5f80d8396653d15173f0586 \
+            --title 'Internal transfer only · approved beta.23 screenshots · do not publish' \
+            --notes 'Existing WEB-ASSET-03 synthetic screenshots for private website preparation. Leave this transfer draft unpublished.' \
+            WEB-ASSET-03-APPROVED.zip
