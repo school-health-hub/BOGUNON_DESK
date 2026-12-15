@@ -1,0 +1,9 @@
+BOGUNON DESK 2.0.0-beta.23 · Windows x64 공개 베타
+
+- 수다리에서 ChatGPT 계정, OpenAI API, Gemini API 연결 방식을 선택할 수 있습니다.
+- 지원되는 ChatGPT 계정과 권한으로 수다리 작성을 사용할 수 있습니다.
+- 수다리 제목은 Sniglet 워드마크를 사용합니다.
+- 기존 바탕화면, 일정, 업무, 위젯 배치와 앱 내 업데이트를 유지합니다.
+
+처음 설치할 때는 NSIS 설치형을 선택하세요. Portable은 별도 실행형입니다.
+두 EXE는 Authenticode 게시자 서명이 없습니다. SmartScreen 또는 기관 보안 정책의 영향을 받을 수 있습니다. 보안 정책을 준수하고 SHA256SUMS.txt의 값과 다운로드 파일을 대조하세요.

@@ -1,0 +1,69 @@
+name: beta.23 stage unpublished release
+on:
+  push:
+    branches: [prep/beta23-release-01]
+    paths: [.github/workflows/beta23-release-01.yml, scripts/qa/beta23-release-gate.mjs]
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: beta23-release-draft
+  cancel-in-progress: false
+jobs:
+  draft:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK'
+    runs-on: ubuntu-latest
+    environment: beta18-update-signing
+    timeout-minutes: 15
+    env:
+      ROOT: ${{ runner.temp }}/beta23-release
+      TAG: v2.0.0-beta.23
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Storage Guardian
+        run: |
+          node -e "if(require('node:os').freemem()<1.5*1024**3)throw Error('Guardian RAM hold')"
+          test "$(df -Pk "$RUNNER_TEMP" | awk 'NR==2{print $4}')" -ge 10485760
+          mkdir "$ROOT"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49470348060
+          name: beta23-rc01-encrypted-49470348060
+          path: ${{ runner.temp }}/beta23-release/envelope
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49064676122
+          name: beta18-signing-recovery-49064676122
+          path: ${{ runner.temp }}/beta23-release/key
+      - name: Authenticate RC envelope
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          node scripts/qa/google-oauth-stream-decrypt-01.mjs "$ROOT/envelope/candidates.zip.bogc" "$ROOT/files.zip" --expected-sha256=2c18ddc39964826880c3883811de6a8d20cec566a0f79503c3310ed62f1512c4
+          unzip -q "$ROOT/files.zip" -d "$ROOT/assets"
+          cp docs/qa/beta23-release-01/RELEASE-NOTES.txt "$ROOT/assets/"
+      - name: Sign manifest with the existing approved key and verify it
+        env:
+          BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE: ${{ secrets.BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE }}
+        run: node --experimental-strip-types scripts/qa/beta23-release-gate.mjs stage "$ROOT/assets" "$ROOT/key/ed25519-recovery.enc.json" "$ROOT/assets/RELEASE-NOTES.txt"
+      - name: Upload only to an unpublished GitHub prerelease draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          target=bb1a9cc373c1ed1be5f80d8396653d15173f0586
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo 'A release already exists. Refusing to overwrite it.' >&2
+            exit 1
+          fi
+          gh release create "$TAG" --draft --prerelease --target "$target" --title 'BOGUNON DESK 2.0.0-beta.23' --notes-file "$ROOT/assets/RELEASE-NOTES.txt" \
+            "$ROOT/assets/BOGUNON-DESK-Setup-2.0.0-beta.23-x64.exe" "$ROOT/assets/BOGUNON-DESK-2.0.0-beta.23-win-x64.exe" \
+            "$ROOT/assets/bogunon-update.json" "$ROOT/assets/SHA256SUMS.txt" "$ROOT/assets/RELEASE-NOTES.txt"
+          gh release view "$TAG" --json isDraft,isPrerelease,targetCommitish,assets,url > "$ROOT/draft.json"
+          node --input-type=module -e 'import fs from "node:fs";import assert from "node:assert/strict";const r=JSON.parse(fs.readFileSync(process.argv[1]));assert.ok(r.isDraft&&r.isPrerelease);assert.equal(r.targetCommitish,process.argv[2]);assert.equal(r.assets.length,5);for(const asset of r.assets){const hash=asset.digest;if(hash&&asset.name.endsWith(".exe"))assert.ok(fs.readFileSync(process.argv[3],"utf8").includes(hash.slice(7)+"  "+asset.name));}console.log(JSON.stringify({draft:r.isDraft,url:r.url,assets:r.assets.map(a=>a.name)}))' "$ROOT/draft.json" "$target" "$ROOT/assets/SHA256SUMS.txt"
