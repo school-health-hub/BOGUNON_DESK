@@ -10,6 +10,10 @@ public static class Scene {
   [DllImport("user32.dll", CharSet=CharSet.Unicode)]
   public static extern bool SystemParametersInfo(uint action,uint param,string path,uint flags);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern IntPtr GetDC(IntPtr window);
+  [DllImport("user32.dll")] public static extern int ReleaseDC(IntPtr window,IntPtr dc);
+  [DllImport("gdi32.dll",SetLastError=true)]
+  public static extern bool BitBlt(IntPtr target,int x,int y,int width,int height,IntPtr source,int srcX,int srcY,uint rasterOp);
   [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)]
   public struct DisplayMode {
     [MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)] public string DeviceName;
@@ -54,8 +58,16 @@ try {
     $img.Save($Output,[Drawing.Imaging.ImageFormat]::Bmp)
     if(![Scene]::SystemParametersInfo(20,0,$Output,3)){throw 'Could not apply ivory wallpaper'}
   }else{
-    $flags=[Drawing.CopyPixelOperation]([int][Drawing.CopyPixelOperation]::SourceCopy -bor [int][Drawing.CopyPixelOperation]::CaptureBlt)
-    $g.CopyFromScreen($bounds.Location,[Drawing.Point]::Empty,$bounds.Size,$flags)
+    $screen=[Scene]::GetDC([IntPtr]::Zero)
+    if($screen -eq [IntPtr]::Zero){throw 'Windows desktop is unavailable'}
+    try{
+      $target=$g.GetHdc()
+      try{
+        if(![Scene]::BitBlt($target,0,0,$bounds.Width,$bounds.Height,$screen,$bounds.X,$bounds.Y,0x40CC0020)){
+          throw 'Windows desktop pixel copy failed'
+        }
+      }finally{$g.ReleaseHdc($target)}
+    }finally{[void][Scene]::ReleaseDC([IntPtr]::Zero,$screen)}
     $img.Save($Output,[Drawing.Imaging.ImageFormat]::Png)
   }
 }finally{

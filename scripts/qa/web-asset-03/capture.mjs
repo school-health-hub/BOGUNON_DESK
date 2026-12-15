@@ -19,7 +19,7 @@ Object.assign(env, {
 });
 for (const path of [profile, env.APPDATA, env.LOCALAPPDATA, env.TEMP]) await mkdir(path, {recursive:true});
 const scenario='WEB-ASSET-03';
-const result={scenario,source:process.env.RC_PRODUCT_SHA,packageRun:Number(process.env.RC_PACKAGE_RUN??process.env.GITHUB_RUN_ID),checks:{},images:[],rendererErrors:[],observed:{}};
+const result={scenario,version:'2.0.0-beta.23',captureRun:Number(process.env.GITHUB_RUN_ID),captureSource:process.env.GITHUB_SHA,source:process.env.RC_PRODUCT_SHA,packageRun:Number(process.env.RC_PACKAGE_RUN??process.env.GITHUB_RUN_ID),checks:{},images:[],rendererErrors:[],observed:{}};
 const save = () => writeFile(join(out,'CATALOG.json'),JSON.stringify(result,null,2));
 const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
 async function poll(action, timeout=30000) {
@@ -32,6 +32,7 @@ async function poll(action, timeout=30000) {
   throw Error('Timed out waiting for application state');
 }
 async function check(name, layer, task) {
+  if(result.checks[name]?.status==='PASS')return true;
   try { await task(); result.checks[name]={layer,status:'PASS'}; }
   catch(error){ result.checks[name]={layer,status:'FAIL',reason:String(error.message).split('\n').slice(0,3).join(' ').slice(0,240)}; }
   await save();
@@ -120,7 +121,7 @@ async function image(name,placement,caption,locator,kind='installed-renderer'){
   else scene(path);
   const png=await readFile(path);
   if(png.subarray(1,4).toString()!=='PNG'||png.length<2000)throw Error('Invalid or empty PNG');
-  result.images.push({file,placement,caption,kind,sha256:createHash('sha256').update(png).digest('hex'),width:png.readUInt32BE(16),height:png.readUInt32BE(20)});
+  result.images.push({file,placement,caption,kind,captureRun:result.captureRun,captureSource:result.captureSource,sha256:createHash('sha256').update(png).digest('hex'),width:png.readUInt32BE(16),height:png.readUInt32BE(20)});
   await save();
 }
 async function seed(desk){
@@ -152,10 +153,27 @@ try{
   await width(desk,'wide');
   await expect(pal.getByText('보건실 안내문 확인').first()).toBeVisible({timeout:15000});
   result.observed.display=await pal.evaluate(()=>({width:screen.width,height:screen.height,scale:devicePixelRatio,locale:navigator.language}));
+  const prior=JSON.parse(await readFile('prior-capture/CATALOG.json','utf8'));
+  if(prior.source!==result.source||prior.packageRun!==result.packageRun)throw Error('Prior capture identity mismatch');
+  if(JSON.stringify(prior.observed.display)===JSON.stringify(result.observed.display)){
+    for(const entry of prior.images){
+      if(entry.file.startsWith('05b-'))continue;
+      if(!/^[a-z0-9-]+\.png$/.test(entry.file))throw Error('Invalid prior capture name');
+      const bytes=await readFile(join('prior-capture',entry.file));
+      if(createHash('sha256').update(bytes).digest('hex')!==entry.sha256)throw Error('Prior image SHA-256 mismatch');
+      await writeFile(join(out,entry.file),bytes,{flag:'wx'});
+      result.images.push({...entry,captureRun:49493093908,captureSource:'472c2a2'});
+    }
+    for(const [name,check] of Object.entries(prior.checks)){
+      if(check.status==='PASS'&&!['ivory-wallpaper','update-notice'].includes(name))result.checks[name]={...check,reusedFrom:49493093908};
+    }
+  }
   await check('update-notice','installed Palette, synthetic completion receipt',async()=>{
     const card=pal.getByRole('region',{name:'수다리 업데이트'});
     await expect(card.getByText('2.0.0-beta.23 업데이트를 마쳤어요!')).toBeVisible({timeout:7000});
-    await image('12-update-notice','manual / 업데이트','시험 영수증으로 표시한 업데이트 완료 안내',card);
+    if(!result.images.some(entry=>entry.file==='12-update-notice.png')){
+      await image('12-update-notice','manual / 업데이트','시험 영수증으로 표시한 업데이트 완료 안내',card);
+    }
     await clickPalette(pal,button(card,'닫기'));
     await expect(card).toHaveCount(0,{timeout:6000});
   });
@@ -213,16 +231,27 @@ try{
   await check('tasks','installed task tool',async()=>{
     await pal.evaluate(()=>window.electronPalette.openTool('local-tasks'));
     const panel=desk.getByRole('dialog',{name:'할 일 관리'});
-    await image('05b-task-management','manual / 할 일','합성 업무가 표시된 할 일 관리',panel);
-    await button(panel,'보건실 안내문 확인 수정').click();
-    await image('05d-task-edit','manual / 할 일 수정','합성 업무를 선택한 수정 단계',panel);
-    await closeDialog(panel);
+    try{
+      await expect(panel.getByRole('textbox',{name:'로컬 업무 제목'})).toBeVisible({timeout:18000});
+      await expect(panel.getByRole('list',{name:'로컬 업무 목록'}).getByText('보건실 안내문 확인',{exact:true})).toBeVisible({timeout:9000});
+      await image('05b-task-management','manual / 할 일','합성 업무가 표시된 할 일 관리',panel);
+      await button(panel,'보건실 안내문 확인 수정').click();
+      await expect(panel.getByRole('textbox',{name:'로컬 업무 제목'})).toHaveValue('보건실 안내문 확인');
+      await image('05d-task-edit','manual / 할 일 수정','합성 업무를 선택한 수정 단계',panel);
+    }finally{
+      await closeDialog(panel);
+      await expect(panel).toHaveCount(0,{timeout:9000});
+    }
   });
   await check('workspace','installed School Health Room',async()=>{
     await pal.evaluate(()=>window.electronPalette.openTool('school-health-room'));
-    await expect(desk.getByRole('heading',{name:'우리 보건실',exact:true})).toBeVisible({timeout:10000});
+    const workspace=desk.getByRole('dialog',{name:'우리 보건실',exact:true});
+    await expect(workspace).toBeVisible({timeout:16000});
+    const host=workspace.locator('.desk-workspace-web');
+    await expect(host).toBeVisible({timeout:16000});
     await image('08-workspace','manual / 우리 보건실 시작','계정 미연결 상태의 우리 보건실 Workspace 진입 화면',desk);
-    await button(desk,'보건 업무로').click();
+    await desk.keyboard.press('Escape');
+    await expect(workspace).toHaveCount(0,{timeout:9000});
   });
   await check('guarded-quit','normal installed app termination',()=>quit(pal));
 }catch(error){

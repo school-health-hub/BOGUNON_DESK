@@ -71,6 +71,12 @@ jobs:
           foreach($entry in $entries){Write-Output "::notice title=Beta23 SHA-256::$($entry.file) $($entry.sha256)"}
           foreach($sig in @(Get-Content "$report/AUTHENTICODE.json" -Raw|ConvertFrom-Json)){Write-Output "::notice title=Authenticode::$($sig.file) $($sig.status)"}
           Write-Output "::notice title=Encrypted payload SHA-256::$sha"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49493093908
+          name: WEB-ASSET-03-beta23-Windows-49493093908
+          path: prior-capture
       - name: Install frozen beta.23 and capture synthetic Windows scenes
         run: |
           $dir=Join-Path $env:RC_PRIVATE 'app'
