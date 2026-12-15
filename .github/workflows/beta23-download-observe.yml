@@ -8,8 +8,14 @@ permissions:
 jobs:
   observe:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 10
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
       - name: Compare anonymous catalog with the download UI
         run: |
           node --input-type=module <<'JS'
@@ -20,10 +26,37 @@ jobs:
             if(name==='catalog'){
               const json=await r.json();
               const release=Array.isArray(json)?json.find(x=>x.tag_name==='v2.0.0-beta.23'):null;
-              console.log(JSON.stringify({name,status:r.status,immutable:release?.immutable,draft:release?.draft,assets:release?.assets?.map(x=>({name:x.name,hasDigest:!!x.digest}))}));
+              console.log(JSON.stringify({name,status:r.status,rateRemaining:r.headers.get('x-ratelimit-remaining'),rateReset:r.headers.get('x-ratelimit-reset'),message:json.message,immutable:release?.immutable,draft:release?.draft,assets:release?.assets?.map(x=>({name:x.name,hasDigest:!!x.digest}))}));
             }else{
               const html=await r.text();
               console.log(JSON.stringify({name,status:r.status,cdn:r.headers.get('x-vercel-cache'),age:r.headers.get('age'),pending:html.includes('공식 다운로드 준비 중'),installer:html.includes('BOGUNON-DESK-Setup-2.0.0-beta.23-x64.exe'),portable:html.includes('BOGUNON-DESK-2.0.0-beta.23-win-x64.exe')}));
             }
           }
+          JS
+      - name: Verify public EXE downloads and update signature directly
+        run: |
+          node --experimental-strip-types --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {readFile} from 'node:fs/promises';
+          import {verifyUpdateManifest} from './electron-p0/main/update-contract.ts';
+          const base='https://github.com/school-health-hub/BOGUNON_DESK/releases/download/v2.0.0-beta.23/';
+          const get=async file=>{
+            const r=await fetch(base+file,{signal:AbortSignal.timeout(240000)});
+            assert.ok(r.ok&&r.body,file+' HTTP '+r.status);
+            return r;
+          };
+          const prod=JSON.parse(await readFile('config/production-electron-update.json'));
+          const issued=verifyUpdateManifest(await(await get('bogunon-update.json')).json(),prod,'2.0.0-beta.22');
+          assert.equal(issued.sha256,'2f1861e1adaa928ed8d7156e5319376b40f2a603e465cb8e70eba5157ef3b06e');
+          for(const [file,digest,size] of [
+            ['BOGUNON-DESK-Setup-2.0.0-beta.23-x64.exe',issued.sha256,227807439],
+            ['BOGUNON-DESK-2.0.0-beta.23-win-x64.exe','59aba1addda4c56328565ee60e7facb316cdcfe3e7ca6f4fb0c06233e5e01976',204926458],
+          ]){
+            const hash=createHash('sha256');let total=0;
+            for await(const part of (await get(file)).body){hash.update(part);total+=part.length;}
+            assert.equal(total,size);assert.equal(hash.digest('hex'),digest);
+            console.log(JSON.stringify({file,bytes:total,digest,anonymous:'PASS'}));
+          }
+          console.log(JSON.stringify({manifest:'PASS',expiresAt:issued.expiresAt}));
           JS
