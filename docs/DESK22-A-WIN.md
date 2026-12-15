@@ -8,7 +8,7 @@
 
 DESK22-A-WIN-02 승인에 따라 현재 제품 기준선은 공개 `v2.0.0-beta.24`, source `e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6`이다. 실제 제품은 `electron-p0/`이고 `electron-p0/builder.json`으로 Electron Portable·NSIS x64를 패키징한다. 저장소 루트의 구형 Tauri `package.json`과 `src-tauri/`는 현재 공개 제품 아키텍처의 근거로 사용하지 않는다.
 
-아래의 이전 “BOGUNON DESK는 Tauri이므로 Electron 재사용 불가” 판단과 Rust/Tauri adapter 계획은 철회한다. 정정 검증 증거는 [GitHub Actions run 49677834073](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49677834073)이다. 실행 SHA `a09cb761ce00e71c4dbc5ddca1388d6e851382b7`, artifact ID `16942919732`, artifact SHA-256 `b3bf3adf2bf04ad586c6a310f64a876145bd6cbae9437eb9d7076c779cb2e42f`다.
+아래의 이전 “BOGUNON DESK는 Tauri이므로 Electron 재사용 불가” 판단과 Rust/Tauri adapter 계획은 철회한다. 최종 정정 검증 증거는 [GitHub Actions run 49678449460](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49678449460)이다. 실행 SHA `4fade101cdf8d1534d703afb6a746f8e33d44c8b`, artifact ID `16945360258`, artifact SHA-256 `72c72cd76c8a18bbe653a37d368f85e5ad21529f4c58947a8ebfcb5803231483`다.
 
 ## 고정 입력
 
@@ -93,7 +93,7 @@ Authenticode가 유효하지 않아도 사실을 보존하기 위해 전체 하�
 
 - beta.24 Portable 전체 SHA-256과 source commit을 고정하고 내부 앱을 추출해 시험했다.
 - beta.24 실제 `BOGUNON DESK.exe`를 `ELECTRON_RUN_AS_NODE=1`로 실행해 `ieumoffice 0.14.2`를 확인했다.
-- HWPX 생성·읽기·사본 편집·원본 SHA-256 보존이 모두 PASS했다.
+- HWP·HWPX 읽기와 HWPX 생성·사본 편집·원본 SHA-256 보존이 모두 PASS했다.
 - 제품 실행 파일 outbound 차단 상태에서도 로컬 HWPX 읽기가 PASS했고 `GENOFFICE_ALLOWED_ROOTS`를 유지했다.
 - 콘솔은 `CreateNoWindow=true`, hidden window style로 실행했다.
 - Portable 원본은 195.55 MiB, unpacked 제품은 566.32 MiB였다. subset 추가 후 642.81 MiB, 실제 증분은 76.50 MiB다.
