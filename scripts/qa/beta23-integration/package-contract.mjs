@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdir,mkdtemp,readFile,writeFile,stat,rm,cp} from 'node:fs/promises';
-import {dirname,join,resolve} from 'node:path';
+import {dirname,join,normalize,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createPackage,listPackage,extractFile} from '@electron/asar';
 import {getMainFileMatchers} from 'app-builder-lib/out/fileMatcher.js';
@@ -70,10 +70,10 @@ try{
   const names=listPackage(archive).map(name=>name.replaceAll('\\','/').replace(/^\//,''));
   for(const name of ['main/chatgpt-native-integrity.json','main/sudari-assets/pacifico-Pacifico-Regular.ttf','main/sudari-assets/pacifico-OFL.txt']){
     assert(names.includes(name),name);
-    assert(Buffer.from(extractFile(archive,name)).equals(Buffer.from(files[name])),name);
+    assert(Buffer.from(extractFile(archive,normalize(name))).equals(Buffer.from(files[name])),name);
   }
   assert(!names.some(name=>/sudari-live|synthetic-transport|\.node$/.test(name)));
-  const main=extractFile(archive,'main/main.mjs').toString('utf8');
+  const main=extractFile(archive,normalize('main/main.mjs')).toString('utf8');
   assert.match(main,/app\.isPackaged\s*\?\s*readChatGptAddonDigest\(app\.getAppPath\(\)\)/);
   assert.doesNotMatch(main,/BOGUNON-SUDARI-LIVE-01|request-used\.json|보건실 운영시간 안내 문구를 한 문장으로 써 주세요\./);
   console.log(JSON.stringify({status:'PASS',source:head,nativeReusedFrom:approvedSource,addonSha256:approvedHash,
