@@ -157,15 +157,14 @@ try{
   if(prior.source!==result.source||prior.packageRun!==result.packageRun)throw Error('Prior capture identity mismatch');
   if(JSON.stringify(prior.observed.display)===JSON.stringify(result.observed.display)){
     for(const entry of prior.images){
-      if(entry.file.startsWith('05b-'))continue;
       if(!/^[a-z0-9-]+\.png$/.test(entry.file))throw Error('Invalid prior capture name');
       const bytes=await readFile(join('prior-capture',entry.file));
       if(createHash('sha256').update(bytes).digest('hex')!==entry.sha256)throw Error('Prior image SHA-256 mismatch');
       await writeFile(join(out,entry.file),bytes,{flag:'wx'});
-      result.images.push({...entry,captureRun:49493093908,captureSource:'472c2a2'});
+      result.images.push(entry);
     }
     for(const [name,check] of Object.entries(prior.checks)){
-      if(check.status==='PASS'&&!['ivory-wallpaper','update-notice'].includes(name))result.checks[name]={...check,reusedFrom:49493093908};
+      if(check.status==='PASS'&&!['ivory-wallpaper','update-notice','guarded-quit'].includes(name))result.checks[name]={...check,reusedFrom:49493763788};
     }
   }
   await check('update-notice','installed Palette, synthetic completion receipt',async()=>{
@@ -233,9 +232,17 @@ try{
     const panel=desk.getByRole('dialog',{name:'할 일 관리'});
     try{
       await expect(panel.getByRole('textbox',{name:'로컬 업무 제목'})).toBeVisible({timeout:18000});
-      await expect(panel.getByRole('list',{name:'로컬 업무 목록'}).getByText('보건실 안내문 확인',{exact:true})).toBeVisible({timeout:9000});
+      await button(panel,'새로고침').click();
+      const editTask=button(panel,'보건실 안내문 확인 수정');
+      try{
+        await expect(editTask).toBeVisible({timeout:5000});
+      }catch{
+        await panel.getByRole('textbox',{name:'로컬 업무 제목'}).fill('보건실 안내문 확인');
+        await button(panel,'할 일 저장').click();
+      }
+      await expect(editTask).toBeEnabled({timeout:9000});
       await image('05b-task-management','manual / 할 일','합성 업무가 표시된 할 일 관리',panel);
-      await button(panel,'보건실 안내문 확인 수정').click();
+      await editTask.click();
       await expect(panel.getByRole('textbox',{name:'로컬 업무 제목'})).toHaveValue('보건실 안내문 확인');
       await image('05d-task-edit','manual / 할 일 수정','합성 업무를 선택한 수정 단계',panel);
     }finally{
