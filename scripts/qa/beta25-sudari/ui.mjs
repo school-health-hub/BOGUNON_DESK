@@ -35,7 +35,7 @@ try{
  const open=async()=>{await char.click({button:'right'});await expect(menu).toBeVisible()}
  const action=async i=>{console.log('Checking',names[i]);if(!await menu.isVisible())await open();await button(menu,names[i]).click();await expect(menu).toHaveCount(0)}
  await button(p,'수다리 설정').click()
- await p.getByRole('checkbox',{name:'수다리 사용'}).check()
+ await p.getByRole('checkbox',{name:'수다리 사용'}).click()
  await expect.poll(()=>p.evaluate(async()=>(await window.electronSudari.read()).enabled)).toBe(true)
  await expect(char).toBeVisible()
  if(await button(p,'수다리 환경설정 닫기').isVisible())await button(p,'수다리 환경설정 닫기').click()
