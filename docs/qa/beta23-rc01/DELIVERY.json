@@ -1,0 +1,38 @@
+{
+  "version": "2.0.0-beta.23",
+  "branch": "release/beta23-rc01",
+  "productSource": "bb1a9cc373c1ed1be5f80d8396653d15173f0586",
+  "packagingSource": "d7479f912340c3a4981f614cf4075b579a99195a",
+  "artifact": {
+    "runId": 49470348060,
+    "id": 16846648200,
+    "expiresAt": "2027-01-14T05:32:57Z",
+    "archiveSha256": "cb02f1088d3b4229fa1504ec5def3bd7da0bde2bd3fd9df200177315cd230cca",
+    "ciphertextSha256": "2c18ddc39964826880c3883811de6a8d20cec566a0f79503c3310ed62f1512c4",
+    "candidates": [
+      {
+        "file": "BOGUNON-DESK-Setup-2.0.0-beta.23-x64.exe",
+        "sha256": "2f1861e1adaa928ed8d7156e5319376b40f2a603e465cb8e70eba5157ef3b06e",
+        "authenticode": "NotSigned"
+      },
+      {
+        "file": "BOGUNON-DESK-2.0.0-beta.23-win-x64.exe",
+        "sha256": "59aba1addda4c56328565ee60e7facb316cdcfe3e7ca6f4fb0c06233e5e01976",
+        "authenticode": "NotSigned"
+      }
+    ]
+  },
+  "windowsEvidence": {
+    "nsis": 16846593547,
+    "portable": 16846728343,
+    "inPlaceUpgrade": 16847307921,
+    "isolatedAutomaticUpdate": {
+      "status": "PASS",
+      "runId": 49472869378,
+      "artifactId": 16848585583,
+      "installerExitCode": 0,
+      "installerElapsedSeconds": 215
+    }
+  },
+  "productionUpdate": "NOT RUN"
+}
