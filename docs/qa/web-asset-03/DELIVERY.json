@@ -1,0 +1,276 @@
+{
+  "scenario": "WEB-ASSET-03",
+  "version": "2.0.0-beta.23",
+  "captureRun": 49494194698,
+  "captureSource": "c5363fdb381713a132f79b510d6f0cf32f0b3897",
+  "source": "bb1a9cc373c1ed1be5f80d8396653d15173f0586",
+  "packageRun": 49470348060,
+  "checks": {
+    "ivory-wallpaper": {
+      "layer": "Windows desktop",
+      "status": "PASS"
+    },
+    "02-clock": {
+      "layer": "installed Palette",
+      "status": "PASS",
+      "reusedFrom": 49493763788
+    },
+    "03-monthly-calendar": {
+      "layer": "installed Palette",
+      "status": "PASS",
+      "reusedFrom": 49493763788
+    },
+    "04-today-tasks": {
+      "layer": "installed Palette",
+      "status": "PASS",
+      "reusedFrom": 49493763788
+    },
+    "palette": {
+      "layer": "installed Palette",
+      "status": "PASS",
+      "reusedFrom": 49493763788
+    },
+    "character": {
+      "layer": "installed Palette",
+      "status": "PASS",
+      "reusedFrom": 49493763788
+    },
+    "assistant": {
+      "layer": "installed Assistant, disconnected provider",
+      "status": "PASS",
+      "reusedFrom": 49493763788
+    },
+    "calendar": {
+      "layer": "installed Palette calendar",
+      "status": "PASS",
+      "reusedFrom": 49493763788
+    },
+    "edit": {
+      "layer": "installed Palette editor",
+      "status": "PASS",
+      "reusedFrom": 49493763788
+    },
+    "settings": {
+      "layer": "installed Settings Center",
+      "status": "PASS",
+      "reusedFrom": 49493763788
+    },
+    "desktop": {
+      "layer": "Windows desktop",
+      "status": "PASS",
+      "reusedFrom": 49493763788
+    },
+    "workspace": {
+      "layer": "installed School Health Room",
+      "status": "PASS",
+      "reusedFrom": 49493763788
+    },
+    "update-notice": {
+      "layer": "installed Palette, synthetic completion receipt",
+      "status": "PASS"
+    },
+    "tasks": {
+      "layer": "installed task tool",
+      "status": "PASS"
+    },
+    "guarded-quit": {
+      "layer": "normal installed app termination",
+      "status": "PASS"
+    }
+  },
+  "images": [
+    {
+      "file": "12-update-notice.png",
+      "placement": "manual / 업데이트",
+      "caption": "시험 영수증으로 표시한 업데이트 완료 안내",
+      "kind": "installed-renderer",
+      "sha256": "55c5b176272a3c5ab384a2582c6e305e544a8bd25c856cef481805460e5e1c13",
+      "width": 260,
+      "height": 132,
+      "captureRun": 49493093908,
+      "captureSource": "472c2a2"
+    },
+    {
+      "file": "02-clock.png",
+      "placement": "homepage / 기능 소개",
+      "caption": "시계 위젯",
+      "kind": "installed-renderer",
+      "sha256": "6ba41d8d59c2213556c8b8333102c3652a4e396e69b4d8d6a0157bf84421e6f6",
+      "width": 332,
+      "height": 158,
+      "captureRun": 49493093908,
+      "captureSource": "472c2a2"
+    },
+    {
+      "file": "03-monthly-calendar.png",
+      "placement": "homepage / 기능 소개",
+      "caption": "월간 달력 위젯",
+      "kind": "installed-renderer",
+      "sha256": "cd9dd0a781c5b6222242cc525887ad21b3de6e8dedda439112636896b8a46031",
+      "width": 564,
+      "height": 448,
+      "captureRun": 49493093908,
+      "captureSource": "472c2a2"
+    },
+    {
+      "file": "04-today-tasks.png",
+      "placement": "homepage / 기능 소개",
+      "caption": "오늘의 업무 위젯",
+      "kind": "installed-renderer",
+      "sha256": "6a58380367dba03b41c8486e8ab0dffdc282b7af9aecc6a2801b6b24075cf386",
+      "width": 448,
+      "height": 332,
+      "captureRun": 49493093908,
+      "captureSource": "472c2a2"
+    },
+    {
+      "file": "06-desktop-palette.png",
+      "placement": "homepage / Desktop Palette",
+      "caption": "Desktop Palette 위젯 배치와 Dock",
+      "kind": "installed-renderer",
+      "sha256": "1b11edef8a0f757f268456d3671cab4e916eeaf9a99ce1f76ddc016a9becc999",
+      "width": 1440,
+      "height": 1032,
+      "captureRun": 49493093908,
+      "captureSource": "472c2a2"
+    },
+    {
+      "file": "09-sudari-character.png",
+      "placement": "homepage / 수다리",
+      "caption": "바탕화면의 수다리 캐릭터",
+      "kind": "installed-renderer",
+      "sha256": "41575fb785f545136b8febefe42d041179c06ce090523a0d8f71eae34612391d",
+      "width": 94,
+      "height": 100,
+      "captureRun": 49493093908,
+      "captureSource": "472c2a2"
+    },
+    {
+      "file": "10-sudari-assistant.png",
+      "placement": "homepage + manual / 수다리",
+      "caption": "Sniglet 워드마크와 ChatGPT 미연결 상태의 Compact Assistant",
+      "kind": "installed-renderer",
+      "sha256": "b7293a7aae93fd88693af1f0a168441cfa0e9672ba7b0707f8082e839d4c1d72",
+      "width": 360,
+      "height": 440,
+      "captureRun": 49493093908,
+      "captureSource": "472c2a2"
+    },
+    {
+      "file": "05a-schedule-management.png",
+      "placement": "manual / 일정",
+      "caption": "합성 일정이 표시된 일정 관리",
+      "kind": "installed-renderer",
+      "sha256": "28b2c408713f400102236ad19afce449fac735ebb43304077433e34df9f679a9",
+      "width": 1120,
+      "height": 984,
+      "captureRun": 49493093908,
+      "captureSource": "472c2a2"
+    },
+    {
+      "file": "05c-schedule-create.png",
+      "placement": "manual / 일정 등록",
+      "caption": "일정 관리의 새 일정 작성 단계",
+      "kind": "installed-renderer",
+      "sha256": "e4ce216dd19eb5e9e614dd52dfb2fd49770aa993d3f2b2ba702600d63238d2d3",
+      "width": 1120,
+      "height": 984,
+      "captureRun": 49493093908,
+      "captureSource": "472c2a2"
+    },
+    {
+      "file": "07a-widget-edit.png",
+      "placement": "manual / 위젯 편집",
+      "caption": "위젯 선택창과 편집 중인 배치",
+      "kind": "installed-renderer",
+      "sha256": "7fdfb08dd22861055f218edef6379077e7f5f3227b61fd182d7a18e8c2ad93f6",
+      "width": 1440,
+      "height": 1032,
+      "captureRun": 49493093908,
+      "captureSource": "472c2a2"
+    },
+    {
+      "file": "07b-widget-settings.png",
+      "placement": "manual / 위젯 설정",
+      "caption": "설정 센터의 위젯 화면",
+      "kind": "installed-renderer",
+      "sha256": "f5d7d02d5cda802a55db8371122c5ad475706ccbe778382fadff60203f6c9326",
+      "width": 844,
+      "height": 721,
+      "captureRun": 49493093908,
+      "captureSource": "472c2a2"
+    },
+    {
+      "file": "11-ai-provider-settings.png",
+      "placement": "manual / 연결 설정",
+      "caption": "실제 계정 없이 열린 AI 연결 화면",
+      "kind": "installed-renderer",
+      "sha256": "deab871d95a733cd9d85cf618410b9ddb063f14b7a7c6db4979003f7f392ca0a",
+      "width": 844,
+      "height": 721,
+      "captureRun": 49493093908,
+      "captureSource": "472c2a2"
+    },
+    {
+      "file": "01-windows-desktop.png",
+      "placement": "homepage / hero",
+      "caption": "기본 위젯과 Dock이 배치된 Windows 바탕화면",
+      "kind": "native-desktop",
+      "captureRun": 49493763788,
+      "captureSource": "fd397ea07f97f80ad53a06963898521545b0a709",
+      "sha256": "930ed15e794688b9f6f89d73c88149ebd4c2b37bdafff657314937b3229a2943",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "08-workspace.png",
+      "placement": "manual / 우리 보건실 시작",
+      "caption": "계정 미연결 상태의 우리 보건실 Workspace 진입 화면",
+      "kind": "installed-renderer",
+      "captureRun": 49493763788,
+      "captureSource": "fd397ea07f97f80ad53a06963898521545b0a709",
+      "sha256": "166d546c847d1edc8d6cc017d2949f99c85803bec963f79881607c54541f1134",
+      "width": 1104,
+      "height": 761
+    },
+    {
+      "file": "05b-task-management.png",
+      "placement": "manual / 할 일",
+      "caption": "합성 업무가 표시된 할 일 관리",
+      "kind": "installed-renderer",
+      "captureRun": 49494194698,
+      "captureSource": "c5363fdb381713a132f79b510d6f0cf32f0b3897",
+      "sha256": "01da9c34149d7d11977f2fd3dfd08f3c0ae12d2c2e5080240e5bddd49330cc78",
+      "width": 800,
+      "height": 713
+    },
+    {
+      "file": "05d-task-edit.png",
+      "placement": "manual / 할 일 수정",
+      "caption": "합성 업무를 선택한 수정 단계",
+      "kind": "installed-renderer",
+      "captureRun": 49494194698,
+      "captureSource": "c5363fdb381713a132f79b510d6f0cf32f0b3897",
+      "sha256": "20087197bf52fbc8a1c66c95af7ab6ec61927cce611227f7de0c7cdbcad950d1",
+      "width": 800,
+      "height": 713
+    }
+  ],
+  "rendererErrors": [],
+  "observed": {
+    "display": {
+      "width": 1920,
+      "height": 1080,
+      "scale": 1,
+      "locale": "ko"
+    }
+  },
+  "status": "PASS",
+  "artifact": {
+    "digest": "sha256:ace76012afbcd8f31cce66baa2ad09b383673a1552eefa9c2f32eb0b60e4cfd8",
+    "expires_at": "2027-01-14T08:08:54Z",
+    "id": 16856757320,
+    "name": "WEB-ASSET-03-beta23-Windows-49494194698",
+    "size_in_bytes": 1725667
+  }
+}
