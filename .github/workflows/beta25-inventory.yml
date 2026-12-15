@@ -1,0 +1,34 @@
+name: BETA25 inventory route
+on:
+  push:
+    branches: [fix/beta25-inventory-entry]
+    paths: ["electron-p0/**", ".github/workflows/beta25-inventory.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: beta25-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  isolated-verification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Typecheck actual DESK renderer
+        run: node scripts/run-with-build-env.mjs --task=check -- node node_modules/typescript/bin/tsc -p electron-p0/tsconfig.renderer.json --noEmit
+      - name: Focused integration and existing Purchase Helper regression
+        run: node scripts/run-with-build-env.mjs --task=unit -- node node_modules/vitest/vitest.mjs run electron-p0/tests/desk18-initial-stock.test.ts electron-p0/tests/desk18-inventory-checks.test.ts electron-p0/tests/desk18-inventory-provider.test.tsx electron-p0/tests/desk18-school-setup.test.tsx electron-p0/tests/desk18-send-purchase.test.tsx electron-p0/tests/desk18-receive-purchase.test.tsx electron-p0/tests/workspace-mint.test.tsx electron-p0/tests/workspace-desktop-ui.test.tsx school-workspace/school07/tests/client.test.ts electron-p0/tests/workspace-health.test.tsx electron-p0/tests/purchase-session.test.tsx electron-p0/tests/purchaseDomain.test.ts electron-p0/tests/purchaseReview.test.ts electron-p0/tests/purchaseSettlement.test.ts electron-p0/tests/purchase-csv.test.ts --maxWorkers=1
+      - name: Synthetic isolated PostgreSQL (no operating credentials)
+        run: python3 school-workspace/desk18/tests/db.py
+      - name: Build existing application
+        run: npm run build
+      - name: Build actual Electron renderer (no packaging or publication)
+        run: node scripts/run-with-build-env.mjs --task=frontend -- node node_modules/vite/bin/vite.js build --config electron-p0/vite.config.ts
