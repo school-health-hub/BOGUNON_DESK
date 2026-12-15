@@ -1,0 +1,29 @@
+name: beta.23 read-only download propagation observation
+on:
+  push:
+    branches: [prep/beta23-release-02]
+    paths: [.github/workflows/beta23-download-observe.yml]
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Compare anonymous catalog with the download UI
+        run: |
+          node --input-type=module <<'JS'
+          const repo='school-health-hub/BOGUNON_DESK';
+          const urls={catalog:`https://api.github.com/repos/${repo}/releases?per_page=100`,site:'https://bogunon-desk-web.vercel.app/download'};
+          for(const [name,url] of Object.entries(urls)){
+            const r=await fetch(url,{signal:AbortSignal.timeout(15000)});
+            if(name==='catalog'){
+              const json=await r.json();
+              const release=Array.isArray(json)?json.find(x=>x.tag_name==='v2.0.0-beta.23'):null;
+              console.log(JSON.stringify({name,status:r.status,immutable:release?.immutable,draft:release?.draft,assets:release?.assets?.map(x=>({name:x.name,hasDigest:!!x.digest}))}));
+            }else{
+              const html=await r.text();
+              console.log(JSON.stringify({name,status:r.status,cdn:r.headers.get('x-vercel-cache'),age:r.headers.get('age'),pending:html.includes('공식 다운로드 준비 중'),installer:html.includes('BOGUNON-DESK-Setup-2.0.0-beta.23-x64.exe'),portable:html.includes('BOGUNON-DESK-2.0.0-beta.23-win-x64.exe')}));
+            }
+          }
+          JS
