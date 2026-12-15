@@ -23,6 +23,9 @@ const resuming=mode==='resume'
 if(!resuming)await writeFile(file,seed)
 const original=await readFile(file,'utf8')
 expect(original).toBe(seed)
+console.log('Launching',mode)
+const watchdog=setTimeout(()=>{console.error('QA driver did not finish',mode);process.exit(2)},120000)
+watchdog.unref()
 const app=await _electron.launch({executablePath:exe,env,args:['--proxy-server=http://127.0.0.1:9'],chromiumSandbox:true,timeout:60000})
 let page,surface
 const trace=[]
@@ -32,11 +35,13 @@ try{
  surface=app.windows().find(w=>w.url().includes('/palette/index.html'))
  page=app.windows().find(w=>w.url().endsWith('/renderer/index.html'))
  if(!page)throw Error('Workspace missing '+app.windows().map(w=>w.url().split('/').slice(-2).join('/')))
+ page.setDefaultTimeout(8000);surface.setDefaultTimeout(8000)
  const paths=await app.evaluate(({app})=>['userData','appData','sessionData','temp'].map(k=>app.getPath(k)))
  for(const p of paths){const rel=relative(root,p);if(rel.startsWith('..')||isAbsolute(rel))throw Error('profile escape')}
  const win=await app.browserWindow(page)
+ pass('profile isolated '+mode)
  const visible=()=>win.evaluate(w=>w.isVisible()&&!w.isMinimized())
- const shot=async name=>{await page.waitForTimeout(450);expect(await visible()).toBe(true);await page.screenshot({path:join(out,name+'.png')});pass(name)}
+ const shot=async name=>{console.log('Checking',name);await page.waitForTimeout(450);expect(await visible()).toBe(true);await page.screenshot({path:join(out,name+'.png')});pass(name)}
  const scenario=mode=>app.evaluate(({ipcMain,BrowserWindow},mode)=>{
   const host=BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('/renderer/index.html'))
   const stub=(name,call)=>{
@@ -69,6 +74,7 @@ try{
  const excel=page.getByText('엑셀·CSV 초기 재고 가져오기',{exact:true})
  const stock=page.getByText('현재 재고 엑셀 내보내기',{exact:true})
  if(resuming){
+  console.log('Checking school menu')
   await scenario('admin')
   await button(surface,'업무 도구').click({timeout:12000})
   await button(surface,'우리 보건실 열기').click({timeout:6000})
@@ -119,7 +125,9 @@ try{
  for(const [key,w] of Object.entries({surface,page}))if(w){console.log(key,(await w.locator('body').innerText()).slice(-450));await w.screenshot({path:join(out,key+'.png'),timeout:3000}).catch(()=>{})}
  throw e
 } finally{
+ console.log('Closing host',mode)
  await app.close()
+ pass('host closed '+mode)
  expect(await readFile(file,'utf8')).toBe(original)
  await writeFile(join(out,mode+'-steps.json'),JSON.stringify(trace))
 }

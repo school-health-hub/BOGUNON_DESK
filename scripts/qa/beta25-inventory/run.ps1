@@ -13,11 +13,13 @@ if($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted
 if((Get-PSDrive C).Free -lt 10GB -or (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory -lt 1572864){throw 'Storage Guardian'}
 New-Item -Type Directory $root,$env:RC_EVIDENCE | Out-Null
 $file="$root\setup.exe"
-curl.exe -qfsSL https://github.com/school-health-hub/BOGUNON_DESK/releases/download/v2.0.0-beta.24/BOGUNON-DESK-Setup-2.0.0-beta.24-x64.exe -o $file
+curl.exe --max-time 120 -qfsSL https://github.com/school-health-hub/BOGUNON_DESK/releases/download/v2.0.0-beta.24/BOGUNON-DESK-Setup-2.0.0-beta.24-x64.exe -o $file
 if((Get-FileHash $file).Hash -ne 'aabf36193bcf1623dee58054fd842391377c3336b9e2a10d1e7eb6f193891bef'){throw 'Installer mismatch'}
+Write-Host 'Verified beta.24 NSIS'
 $env:FINAL02_INSTALL_EXE=Install-IsolatedNsis $file
 New-NetFirewallRule -DisplayName 'Inventory QA offline' -Direction Outbound -Program $env:FINAL02_INSTALL_EXE -Action Block | Out-Null
 $resources="$dir\resources"
+Write-Host 'Installed, network isolated'
 node --input-type=module -e "import {extractAll} from '@electron/asar';import {join} from 'node:path';const r=join(process.env.RC_PRIVATE,'in-place','resources');extractAll(join(r,'app.asar'),join(r,'app'))"
 if($LASTEXITCODE){throw 'extract'}
 if((Get-Content "$resources\app\build-meta.json" -Raw | ConvertFrom-Json).sourceSha -ne 'e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6'){throw 'base mismatch'}
