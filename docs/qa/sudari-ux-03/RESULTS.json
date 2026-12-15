@@ -1,0 +1,98 @@
+{
+  "status": "PASS",
+  "electron": "45.2.1",
+  "platform": "linux",
+  "outbound": 0,
+  "requests": 1,
+  "implicitFallbacks": 0,
+  "results": {
+    "01-disconnected": {
+      "width": 360,
+      "height": 392,
+      "scroll": 392,
+      "footer": 380,
+      "font": true,
+      "image": true
+    },
+    "02-chatgpt-hold": {
+      "width": 360,
+      "height": 392,
+      "scroll": 392,
+      "footer": 380,
+      "font": true,
+      "image": true
+    },
+    "03-chatgpt-ready-fixture": {
+      "width": 360,
+      "height": 392,
+      "scroll": 392,
+      "footer": 380,
+      "font": true,
+      "image": true
+    },
+    "04-openai": {
+      "width": 360,
+      "height": 392,
+      "scroll": 392,
+      "footer": 380,
+      "font": true,
+      "image": true
+    },
+    "05-gemini": {
+      "width": 360,
+      "height": 392,
+      "scroll": 392,
+      "footer": 380,
+      "font": true,
+      "image": true
+    },
+    "06-multiple": {
+      "width": 360,
+      "height": 392,
+      "scroll": 392,
+      "footer": 380,
+      "font": true,
+      "image": true
+    },
+    "08-expired": {
+      "width": 360,
+      "height": 392,
+      "scroll": 392,
+      "footer": 380,
+      "font": true,
+      "image": true
+    },
+    "09-limit": {
+      "width": 360,
+      "height": 392,
+      "scroll": 392,
+      "footer": 380,
+      "font": true,
+      "image": true
+    },
+    "10-error": {
+      "width": 360,
+      "height": 392,
+      "scroll": 392,
+      "footer": 380,
+      "font": true,
+      "image": true
+    },
+    "11-pacifico": {
+      "width": 360,
+      "height": 440,
+      "scroll": 440,
+      "footer": 428,
+      "font": true,
+      "image": true
+    },
+    "12-delius-swash-caps": {
+      "width": 360,
+      "height": 440,
+      "scroll": 440,
+      "footer": 428,
+      "font": true,
+      "image": true
+    }
+  }
+}

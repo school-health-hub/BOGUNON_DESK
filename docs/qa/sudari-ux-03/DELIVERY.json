@@ -1,0 +1,25 @@
+{
+  "branch": "fix/sudari-provider-brand",
+  "base": "fce5267497bb34a2a4c71d40db613a39365550a4",
+  "contract": "4b3a924a16a68cb1d1b13eb70d662c43a2382246",
+  "productSource": "d94e1c30e0db022474c02c625deca653e9064b3a",
+  "implementation": "PASS",
+  "designApproval": "HOLD",
+  "productionChatGptExecution": "LEGACY_BLOCKED",
+  "validation": {
+    "focusedTests": 17,
+    "mainTypeScript": "PASS",
+    "rendererTypeScript": "PASS",
+    "allTestsTypeScript": "BLOCKED_MISSING_EXISTING_DEV_DEPENDENCIES",
+    "electron": "45.2.1 Linux synthetic",
+    "actualAIRequests": 0,
+    "unexpectedFallbacks": 0,
+    "windowsPackaging": "NOT_RUN"
+  },
+  "handoff": "INTEGRATION-HANDOFF.md",
+  "results": "RESULTS.json",
+  "wordmarkScreens": [
+    "screens/11-pacifico.png",
+    "screens/12-delius-swash-caps.png"
+  ]
+}
