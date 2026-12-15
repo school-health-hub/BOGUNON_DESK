@@ -215,13 +215,34 @@ async function retryIndependently(desk,pal) {
     await image(id,'homepage + guide / 업무 도구',caption+' 실제 설치본 · 외부 호출 없음',target);
   });
 }
+async function captureToolViewports() {
+  for(const [id,tool,selector,caption] of [
+    ['TOOL-PURCHASE','purchase-helper','.purchase-helper-panel','Purchase Helper'],
+    ['TOOL-NEWSLETTER','newsletter','[data-workspace="newsletter"]','보건소식지 제작소'],
+    ['TOOL-FINDER','education-video','[data-workspace="finder"]','교육영상 Finder'],
+    ['TOOL-INVENTORY','inventory-local','[data-workspace="inventory"]','물품관리 Inventory']
+  ]) await check(id,'installed tool viewport, offline',async()=>{
+    await stopOwnedApp();
+    const {desk,pal}=await boot();
+    const later=button(desk,'나중에 설정');
+    if(await later.isVisible({timeout:4000}))await later.click();
+    await pal.evaluate(tool=>window.electronPalette.openTool(tool),tool);
+    const {page}=await surface(selector);
+    const skip=button(page,'나중에 설정');
+    if(await skip.isVisible())await skip.click();
+    await expect(page.getByRole('dialog',{name:'학교 초기 설정'})).toHaveCount(0,{timeout:5000});
+    await image(id,'homepage + guide / 업무 도구',caption+' 실행 화면 · 외부 전송 없음',page);
+  });
+}
 try {
   const desktopTools=process.env.WEB_ASSET_CAPTURE_GROUP==='desktop-tools';
   const retry=process.env.WEB_ASSET_CAPTURE_GROUP==='retry-isolated';
-  if(!desktopTools&&!retry)await check('ivory-wallpaper','Windows desktop',()=>scene(join(process.env.RC_PRIVATE,'ivory.bmp'),true));
+  const viewport=process.env.WEB_ASSET_CAPTURE_GROUP==='tool-viewport';
+  if(!desktopTools&&!retry&&!viewport)await check('ivory-wallpaper','Windows desktop',()=>scene(join(process.env.RC_PRIVATE,'ivory.bmp'),true));
   const {desk,pal}=await boot();
   if(desktopTools)await captureDesktopTools(desk,pal);
   else if(retry)await retryIndependently(desk,pal);
+  else if(viewport)await captureToolViewports();
   else {
   await seed(desk);
   await width(desk,'wide');
