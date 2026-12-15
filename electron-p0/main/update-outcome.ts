@@ -4,6 +4,7 @@ const recovery = new Set([
   'launch-failed','parent-timeout','parent-wait-failed','installer-open-failed',
   'installer-start-failed','installer-exit-failed','installer-observation-failed',
   'version-verification-failed','rejected-hash','restart-failed',
+  'installer-timeout','duplicate-update',
 ]);
 const pending = new Set(['armed','parent-wait','installer-open','installer-start','installer-running','version-verification']);
 

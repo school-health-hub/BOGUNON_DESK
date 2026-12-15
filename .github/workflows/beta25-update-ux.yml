@@ -1,0 +1,88 @@
+name: Beta25 update UX Windows QA
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/beta25-update-ux]
+    paths:
+      - '.github/workflows/beta25-update-ux.yml'
+      - 'electron-p0/main/update-*.ts'
+      - 'electron-p0/renderer/update/**'
+      - 'electron-p0/tests/update-*.ts*'
+      - 'electron-p0/builder.json'
+      - 'electron-p0/package.json'
+      - 'tools/update-helper/**'
+      - 'scripts/electron-p0/build-update-helper.mjs'
+permissions:
+  contents: read
+
+jobs:
+  source-contracts:
+    name: Source and beta.24 host-overlay contracts
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: { node-version: '24', cache: npm }
+      - name: Disposable runner and source identity
+        run: |
+          if($env:RUNNER_ENVIRONMENT -ne 'github-hosted'){throw 'GitHub-hosted runner required'}
+          if((git merge-base HEAD v2.0.0-beta.24) -ne (git rev-parse v2.0.0-beta.24)){throw 'Branch is not based on beta.24'}
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build native GUI update helper
+        run: node scripts/electron-p0/build-update-helper.mjs --release
+      - name: Prove GUI subsystem and package contract
+        run: |
+          $helper='build/update-helper/bogunon-update-helper.exe'
+          if(!(Test-Path $helper)){throw 'Missing helper'}
+          $bytes=[IO.File]::ReadAllBytes((Resolve-Path $helper))
+          $offset=[BitConverter]::ToInt32($bytes,0x3c)
+          $subsystem=[BitConverter]::ToUInt16($bytes,$offset+24+68)
+          if($subsystem -ne 2){throw "Helper is not Windows GUI subsystem: $subsystem"}
+          if(Select-String electron-p0/main/update-installer.ts -Pattern 'cmd\.exe|powershell|EncodedCommand' -CaseSensitive:$false){throw 'Shell handoff returned'}
+          $config=Get-Content electron-p0/builder.json -Raw|ConvertFrom-Json
+          if(-not ($config.win.extraResources.from -contains 'build/update-helper')){throw 'Helper is not packaged'}
+      - name: Focused update regression
+        run: |
+          $env:UPDATE_QA_TEMP=Join-Path $env:RUNNER_TEMP 'beta25-update-contracts'
+          New-Item -ItemType Directory $env:UPDATE_QA_TEMP|Out-Null
+          node node_modules/vitest/vitest.mjs run electron-p0/tests/update-installer.test.ts electron-p0/tests/update-service.test.ts electron-p0/tests/update-window.test.tsx electron-p0/tests/update-ui.test.tsx electron-p0/tests/update-work-guard.test.tsx electron-p0/tests/update-notice.test.ts --no-file-parallelism --maxWorkers=1 --reporter=json --outputFile=UPDATE-CONTRACTS.json
+          node node_modules/typescript/bin/tsc --noEmit -p electron-p0/tsconfig.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: beta25-update-host-overlay-contracts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: UPDATE-CONTRACTS.json
+          retention-days: 30
+
+  candidate-package:
+    name: Beta.25 candidate package (no publication)
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: { node-version: '24', cache: npm }
+      - name: Guardian and dependencies
+        run: |
+          if(((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 4){throw '4 GiB available RAM required'}
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build candidate without publishing
+        run: npm run electron:p0:package:win:internal -- --win nsis --x64 --publish never
+      - name: Inspect candidate and bundled helper
+        run: |
+          $setup=@(Get-ChildItem release-electron-p0 -Filter 'BOGUNON-DESK-Setup-2.0.0-beta.25-x64.exe')
+          if($setup.Count -ne 1){throw 'Expected one beta.25 NSIS candidate'}
+          $unpacked='release-electron-p0/win-unpacked/resources/update-helper/bogunon-update-helper.exe'
+          if(!(Test-Path $unpacked)){throw 'Packaged helper missing'}
+          @{scope='BETA25_CANDIDATE_PACKAGE';sourceSha=$env:GITHUB_SHA;installer=$setup[0].Name;sha256=(Get-FileHash $setup[0]).Hash;helperSha256=(Get-FileHash $unpacked).Hash;published=$false}|ConvertTo-Json|Set-Content BETA25-CANDIDATE.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: beta25-update-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            BETA25-CANDIDATE.json
+            release-electron-p0/BOGUNON-DESK-Setup-2.0.0-beta.25-x64.exe
+          retention-days: 14

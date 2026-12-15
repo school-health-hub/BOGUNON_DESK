@@ -5,7 +5,16 @@ import {copyFile,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {join,resolve,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {ModuleKind,ScriptTarget,transpileModule} from 'typescript';
-import {startVerifiedUpdateInstaller} from '../main/update-installer.js';
+import {startVerifiedUpdateInstaller,updateHelperPath} from '../main/update-installer.js';
+
+describe('native Windows update handoff contract',()=>{
+  it('uses a bundled GUI helper instead of a command shell or PowerShell',async()=>{
+    expect(updateHelperPath('/resources')).toBe(resolve('/resources/update-helper/bogunon-update-helper.exe'));
+    const source=await readFile(new URL('../main/update-installer.ts',import.meta.url),'utf8');
+    expect(source).not.toMatch(/cmd\.exe|powershell(?:\.exe)?|EncodedCommand/i);
+    expect(source).toContain("spawn(helper,[]");
+  });
+});
 
 describe.skipIf(process.platform!=='win32')('isolated Windows update handoff',()=>{
   let root:string|undefined;
