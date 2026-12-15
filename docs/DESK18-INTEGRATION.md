@@ -31,12 +31,12 @@ WEB vendor/SDK는 같은 SCHOOL07 소스를 반영한다. 원래 donor 원본 ha
 ## 검수
 
 - **PASS (로컬)**: DESK renderer typecheck, DESK 기본 build, 실제 Electron renderer Vite build.
-- **PASS (로컬)**: 집중/기존 회귀 73건 + 입고 UI 2건. 초기 재고 XLSX/XLS/CSV 실제 bytes, 수량/날짜/중복/기존 재고 보호, 알림·늦은 응답·학교 격리·설정 팝업, 기존 Purchase 도메인/정산/CSV/세션 검수 포함.
+- **PASS (로컬)**: 집중/기존 회귀 79건. 초기 재고 XLSX/XLS/CSV 실제 bytes, 수량/날짜/중복/기존 재고 보호, 알림·늦은 응답·학교 격리·설정 팝업, 기존 Purchase 도메인/정산/CSV/세션 검수 포함.
 - **PASS (로컬)**: 격리 PostgreSQL의 초기 등록·재시도·원자적 롤백·학교/강사 권한·구매 예정 시 재고 불변·실수량 입고·동시 중복 입고·기존 강사 사용·취소 보호.
 - **PASS (로컬)**: WEB 집중 41건, SDK build/typecheck, 전체 typecheck, lint(선행 unused import 경고 2개, 오류 0), Next build.
-- **FAIL (선행 회귀)**: 기존 `workspace-desktop-ui.test.tsx` 4건은 기준 화면이 아직 '홈=Activity'와 이전 연결 문구를 기대해 실패했다. 이번 변경으로 기대를 삭제해 PASS로 바꾸지 않았다. 현재 홈을 검수하는 `workspace-mint.test.tsx`는 PASS다.
+- **PASS (기존 회귀 보완)**: `workspace-desktop-ui.test.tsx` 4건의 선행 화면 기대가 오래되어 초기 실행에 실패했다. 현재 홈에서 명시적으로 공유 일정/공동 업무/통합 재고/강사 화면으로 이동하도록 검수 절차를 갱신하고, 로그아웃 시 자료 제거 및 연결 불가 상태의 로컬 경계를 유지해 4건 모두 PASS했다.
 - **NOT RUN**: 운영 DB 검수/실제 계정/실학교 데이터/Production 배포/Windows 설치·패키징. DESK에 별도 lint 스크립트가 없어 `noUnused`를 포함한 renderer typecheck와 diff-check를 수행한다.
-- GitHub Actions 공식 결과와 링크는 후속 검수 기록에 실제 실행 결과로 추가한다. 로컬 결과를 Actions PASS로 대신 표시하지 않는다.
+- GitHub Actions의 1차 DESK 검수(75건+격리 DB+typecheck+두 빌드)는 [49526807391](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49526807391)에서 PASS했다. 선행 회귀 4건을 포함한 최종 79건의 Actions 결과와 WEB 결과는 ACTIONS-RESULTS.md에 기록한다. 로컬 결과를 Actions PASS로 대신 표시하지 않는다.
 
 ## 경계와 운영 전 필요 사항
 

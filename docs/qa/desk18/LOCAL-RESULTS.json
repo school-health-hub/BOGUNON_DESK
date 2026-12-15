@@ -7,7 +7,7 @@
   "local": {
     "focused_tests": {
       "status": "PASS",
-      "tests": 75
+      "tests": 79
     },
     "isolated_postgresql": {
       "status": "PASS",
@@ -29,13 +29,13 @@
     "web_typecheck": "PASS",
     "web_build": "PASS",
     "existing_legacy_desktop_ui": {
-      "status": "FAIL",
+      "status": "PASS",
       "tests": 4,
-      "reason": "Old expectations for Activity-based home and previous connection copy; independent current-home tests pass"
+      "reason": "Updated stale screen expectations while retaining navigation, WEB handoff, logout data clearing and CLOSED local boundaries"
     }
   },
   "windows_installer_and_packaging": "NOT RUN",
   "real_school_data": "NOT RUN",
   "github_actions": "NOT RUN until branch workflows finish",
-  "overall": "PARTIAL until official CI and operating schema review"
+  "overall": "Independent candidate; operating changes HOLD"
 }
