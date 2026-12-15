@@ -1,3 +1,4 @@
+import type {ChatGptService} from './chatgpt-service.js';
 import {join} from 'node:path';
 import {readSudariArtwork,sudariArtworkCss} from './sudari-assistant-assets.js';
 import {sudariProviderStates,assertSudariProvider, type SudariChatState} from './sudari-provider-state.js';
@@ -14,7 +15,7 @@ import {aiFailureStage} from '../ai-failure.js';
 import {AiError} from './ai-network.js';
 type Image=Awaited<ReturnType<AiService['generateNewsletterImageCandidate']>>;
 export type WriterControl={cancel:()=>Promise<boolean>;show?:()=>void};
-type WriterPorts={assistant?:{chatState?:()=>Promise<SudariChatState>;allowed:()=>Promise<boolean>;notice:()=>Promise<{text:string;count:number}>;navigate:(action:'settings'|'tasks')=>void};onReady?:()=>Promise<void>;exit?:import('./work-exit.js').WorkExitCoordinator;onCreated?:(control:WriterControl)=>void;available:()=>boolean;image?:(value:Image,options:WriterOptions)=>Promise<WriterResult>};
+type WriterPorts={assistant?:{chat?:ChatGptService;chatState?:()=>Promise<SudariChatState>;allowed:()=>Promise<boolean>;notice:()=>Promise<{text:string;count:number}>;navigate:(action:'settings'|'tasks')=>void};onReady?:()=>Promise<void>;exit?:import('./work-exit.js').WorkExitCoordinator;onCreated?:(control:WriterControl)=>void;available:()=>boolean;image?:(value:Image,options:WriterOptions)=>Promise<WriterResult>};
 const records=new Map<number,{window:BrowserWindow;service:AiService;url:string;options:WriterOptions;revoke:()=>void;result:unknown;dirty:boolean;ports:WriterPorts;resolve:(value:WriterResult|null)=>void;controller:AbortController;epoch:number;running:boolean}>();
 let installed=false;
 function install(){if(installed)return;installed=true;
@@ -32,7 +33,7 @@ function install(){if(installed)return;installed=true;
    const expected=name==='execute'||name==='dirty'||name==='navigate'?1:0;if(args.length!==expected)throw new AiSafetyError('UNINSPECTABLE');
    const owner={contents:event.sender,frame:event.senderFrame};
    switch(name){
-    case 'status':{const s=await e.service.status();const notice=e.ports.assistant?await e.ports.assistant.notice().catch(()=>({text:'',count:0})):undefined;if(notice&&!e.window.isDestroyed()){const b=e.window.getBounds(),area=screen.getDisplayMatching(b).workArea,zoom=e.window.webContents.getZoomFactor(),height=Math.min(Math.round((notice.count?440:392)*zoom),area.height-16),width=Math.min(Math.round(360*zoom),area.width-16);if(b.height!==height||b.width!==width)e.window.setBounds({...b,width,height,x:Math.max(area.x+8,Math.min(b.x,area.x+area.width-width-8)),y:Math.max(area.y+8,Math.min(b.y,area.y+area.height-height-8))});}return {ok:true,data:{connected:s.connected,provider:s.provider,model:s.model,imageModel:s.imageModel,...(notice?{assistantNotice:notice}:{} ),...(e.ports.assistant?.chatState?{providers:sudariProviderStates(s,await e.ports.assistant.chatState())}:{})}};}
+    case 'status':{const s=await e.service.status();const notice=e.ports.assistant?await e.ports.assistant.notice().catch(()=>({text:'',count:0})):undefined;if(notice&&!e.window.isDestroyed()){const b=e.window.getBounds(),area=screen.getDisplayMatching(b).workArea,zoom=e.window.webContents.getZoomFactor(),height=Math.min(Math.round((notice.count?440:392)*zoom),area.height-16),width=Math.min(Math.round(360*zoom),area.width-16);if(b.height!==height||b.width!==width)e.window.setBounds({...b,width,height,x:Math.max(area.x+8,Math.min(b.x,area.x+area.width-width-8)),y:Math.max(area.y+8,Math.min(b.y,area.y+area.height-height-8))});}return {ok:true,data:{connected:s.connected,provider:s.provider,model:s.model,imageModel:s.imageModel,...(notice?{assistantNotice:notice}:{} ),...(e.ports.assistant?.chatState?{providers:sudariProviderStates(s,await e.ports.assistant.chatState(),e.ports.assistant.chat?.sudariReady())}:{})}};}
     case 'navigate':{if(!e.ports.assistant||args[0]!=='settings'&&args[0]!=='tasks')throw new AiSafetyError('UNINSPECTABLE');e.ports.assistant.navigate(args[0]);e.window.hide();if(args[0]==='settings'&&!e.dirty)e.window.destroy();return {ok:true,data:null};}
     case 'dirty':if(args[0]===true)e.result=undefined;if(typeof args[0]!=='boolean')throw new AiSafetyError('UNINSPECTABLE');e.dirty=args[0];return {ok:true,data:null};
     case 'execute':{
@@ -47,8 +48,10 @@ function install(){if(installed)return;installed=true;
      const s=await e.service.status(),id=randomUUID(),baseline=e.options.baseline??{projectId:'general-writer',projectRevision:0,projectHash:'0'.repeat(64),designRevision:0,designHash:'0'.repeat(64)};
      const input=e.options.kind==='text'?{prompt:x.brief}:e.options.kind==='newsletter-text'?{baseline,requestId:id,month:x.month,schoolType:x.schoolType,brief:x.brief}:{baseline,requestId:id,topicId:e.options.topicId??'general-image',target:{kind:'topic',topicId:e.options.topicId??'general-image'},prompt:x.brief,provider:s.provider,model:s.imageModel,referenceTokens:[]};
      if(ticket!==e.epoch||!e.ports.available())throw new AiSafetyError('CANCELLED');
-     if(e.ports.assistant?.chatState)assertSudariProvider(x.provider,s);
-     const result=await e.service.lowExecute(owner,e.options.kind,input);if(ticket!==e.epoch||e.controller.signal.aborted||records.get(event.sender.id)!==e)throw new AiSafetyError('CANCELLED');e.result=result;e.dirty=true;return {ok:true,data:result};}catch(error){if(ticket===e.epoch)e.result=old;throw error;}finally{if(ticket===e.epoch)e.running=false;}
+     const chat=e.ports.assistant?.chat;
+     const useChat=x.provider==='chatgpt'&&e.options.kind==='text'&&chat?.sudariReady()?chat:null;
+     if(e.ports.assistant?.chatState&&!useChat)assertSudariProvider(x.provider,s);
+     const result=useChat?await e.service.lowExecuteChatGpt(owner,x.brief,useChat):await e.service.lowExecute(owner,e.options.kind,input);if(ticket!==e.epoch||e.controller.signal.aborted||records.get(event.sender.id)!==e)throw new AiSafetyError('CANCELLED');e.result=result;e.dirty=true;return {ok:true,data:result};}catch(error){if(ticket===e.epoch)e.result=old;throw error;}finally{if(ticket===e.epoch)e.running=false;}
     }
     case 'cancel':e.epoch++;e.running=false;e.result=undefined;e.service.cancelSafe(owner);return {ok:true,data:null};
     case 'deliver':{

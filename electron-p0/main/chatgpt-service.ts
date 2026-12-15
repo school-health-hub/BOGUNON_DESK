@@ -1,3 +1,5 @@
+import type {ChatGptNativePort} from './chatgpt-native.js';
+import type {SudariPlanApproval} from './sudari-chatgpt-approval.js';
 import {AiSafetyError} from './ai-safety/privacy.js';
 import {randomUUID} from 'node:crypto';
 import {aiFailureStage,type AiFailureCode} from '../ai-failure.js';
@@ -20,7 +22,7 @@ export class ChatGptService{
  private controller:AbortController|null=null;
  private epoch=0;
  private imageVersion=0;
- constructor(private readonly runner:ChatGptRunner,private readonly review:(request:ChatGptRequest,model:string)=>Promise<boolean>){this.state=initial(runner.available);}
+ constructor(private readonly runner:ChatGptRunner,private readonly review:(request:ChatGptRequest,model:string)=>Promise<boolean>,private readonly nativeSudari:ChatGptNativePort|null=null){this.state=initial(runner.available);}
  private accept(value:unknown){
   if(!object(value)||!object(value.connection))throw new ChatGptError('invalidResponse');const c=value.connection;
   if(!['connected','disconnected','busy'].includes(String(c.status))||typeof c.planUsageEnabled!=='boolean'||typeof c.showPlanUsageNotice!=='boolean'||!(value.accountId===null||typeof value.accountId==='string'&&/^[a-f0-9]{64}$/.test(value.accountId)))throw new ChatGptError('invalidResponse');
@@ -32,6 +34,7 @@ export class ChatGptService{
  private async run<T>(work:(signal:AbortSignal,epoch:number)=>Promise<T>):Promise<T>{
   if(this.controller)throw new ChatGptError('busy');const controller=new AbortController(),epoch=++this.epoch;this.controller=controller;
   try{return await work(controller.signal,epoch);}catch(e){
+   if(e instanceof AiSafetyError)throw e;
    const code=e instanceof ChatGptError?e.code:'connection';
    if(code==='reauthenticationRequired'||code==='accountChanged'){this.state={...this.state,phase:'reauthentication-required',models:[],model:null,textCallVerified:false,planUsageEnabled:false};}
    else if(code==='permissionDenied')this.state={...this.state,phase:'permission-required',planUsageEnabled:false};
@@ -56,6 +59,28 @@ export class ChatGptService{
  async selectModel(input:unknown){if(!object(input)||Object.keys(input).join(',')!=='model'||typeof input.model!=='string'||this.controller||!this.state.models.some(m=>m.id===input.model))throw Error('조회한 ChatGPT 모델을 선택해 주세요.');this.state={...this.state,model:input.model,textCallVerified:false};return this.snapshot();}
  async acknowledge(){return this.run(async(s,e)=>{this.accept(await this.invoke('acknowledge',s,e));}).then(()=>this.snapshot());}
  async disconnect(){return this.run(async(s,e)=>{this.imageVersion++;this.accept(await this.invoke('disconnect',s,e));}).then(()=>this.snapshot());}
+ sudariReady(){const {accountId,model,models,planUsageEnabled,phase}=this.state;return Boolean(this.nativeSudari&&accountId&&model&&models.some(m=>m.id===model)&&planUsageEnabled&&phase==='ready');}
+ async generateSudari(work:(current:()=>{provider:'chatgpt';accountId:string;accountScope:number;model:string}, signal:AbortSignal,
+  send:(approval:SudariPlanApproval,signal:AbortSignal)=>Promise<string>)=>Promise<string>){
+  const native=this.nativeSudari;
+  if(!native)throw new AiSafetyError('CHANGED','LEGACY_BLOCKED');
+  return this.run(async(signal,epoch)=>{
+   const current=()=>{
+    this.check(signal,epoch);
+    const {accountId,model}=this.state;
+    if(!this.sudariReady()||!accountId||!model)throw new ChatGptError('notConfigured');
+    return {provider:'chatgpt' as const,accountId,accountScope:epoch,model};
+   };
+   const text=await work(current,signal,(approval,execution)=>{
+    const connection=current();
+    return native.generate(approval,connection.accountScope,connection.model,execution);
+   });
+   current();
+   if(typeof text!=='string'||!text.trim()||Buffer.byteLength(text)>65536||/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(text))throw new ChatGptError('invalidResponse');
+   this.state={...this.state,textCallVerified:true};
+   return {text};
+  });
+ }
  async generate(input:unknown){this.blockSharedGeneration();
   if(!object(input)||Object.keys(input).sort().join(',')!=='prompt,tool')throw Error('AI 요청 내용을 확인해 주세요.');
   validateAiRequest({tool:input.tool==='connection-test'?'finder':input.tool,prompt:input.prompt});const request=input as ChatGptRequest;

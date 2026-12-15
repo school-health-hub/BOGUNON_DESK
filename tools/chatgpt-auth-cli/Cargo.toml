@@ -5,7 +5,22 @@ edition = "2021"
 license = "Apache-2.0"
 build = "build.rs"
 
+[lib]
+name = "chatgpt_main"
+crate-type = ["cdylib"]
+path = "src/native.rs"
+required-features = ["native-main"]
+
+[features]
+native-main = ["dep:napi", "dep:napi-derive"]
+synthetic-qa = ["native-main"]
+
+[build-dependencies]
+napi-build = "2"
+
 [dependencies]
+napi = { version = "3", optional = true, features = ["async"] }
+napi-derive = { version = "3", optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }

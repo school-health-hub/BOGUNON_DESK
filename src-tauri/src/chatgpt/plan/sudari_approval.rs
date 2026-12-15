@@ -1,21 +1,19 @@
-// Synthetic integration boundary. Keep it out of the shipping CLI until the
-// provider's eligibility and authenticated private handoff are approved.
 use super::*;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-struct Approval {
-    request_id: String,
+pub(crate) struct Approval {
+    pub(crate) request_id: String,
     account_id: String,
-    generation: u64,
-    model: String,
+    pub(crate) generation: u64,
+    pub(crate) model: String,
     method: String,
     url: String,
     body: String,
     body_sha256: String,
-    expires_at_ms: u64,
+    pub(crate) expires_at_ms: u64,
 }
 
 struct Current<'a> {
@@ -27,12 +25,7 @@ struct Current<'a> {
     cancelled: bool,
 }
 
-async fn dispatch<T: PlanTransport>(
-    approval: &mut Option<Approval>,
-    current: Current<'_>,
-    transport: &T,
-) -> Result<ApiResponse, &'static str> {
-    let approval = approval.take().ok_or("already consumed")?;
+fn validate(approval: &Approval, current: &Current<'_>) -> Result<(), &'static str> {
     if current.cancelled
         || approval.expires_at_ms <= current.now_ms
         || approval.expires_at_ms - current.now_ms > 120_000
@@ -59,13 +52,83 @@ async fn dispatch<T: PlanTransport>(
         return Err("bad body");
     }
 
-    // Pass the checked bytes through; never let a JSON serializer rewrite them.
-    transport.send(ApiRequest {
+    Ok(())
+}
+
+fn request(approval: Approval, current: Current<'_>) -> Result<ApiRequest, &'static str> {
+    validate(&approval, &current)?;
+    Ok(ApiRequest {
         method: ApiMethod::Post,
         url: approval.url,
         bearer: Some(current.token.to_owned()),
         body: RequestBody::ApprovedJson(approval.body),
-    }).await.map_err(|_| "transport failure")
+    })
+}
+
+pub(crate) fn now_ms() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+        .map_or(u64::MAX, |d| d.as_millis() as u64)
+}
+
+pub(crate) async fn generate<S: ChatGptCredentialStorage, T: PlanTransport>(
+    storage: &S,
+    transport: &T,
+    state: &ChatGptCredentialMutationState,
+    approval: Approval,
+    generation: u64,
+    model: &str,
+    cancelled: impl Fn() -> bool,
+) -> Result<String, ChatGptPlanErrorDto> {
+    let invalid = || InternalError::INVALID_RESPONSE.dto();
+    let account = || storage.load_registration().map_err(|_| ChatGptPlanErrorDto::storage())?
+        .map(|r| r.account_id()).ok_or_else(|| InternalError::bare(InternalErrorKind::NotConnected).dto());
+    if account()? != approval.account_id || cancelled() || approval.expires_at_ms <= now_ms() {
+        return Err(invalid());
+    }
+    // Validate the approved request before credential refresh can make any network request.
+    let preflight = Current { account_id: &approval.account_id, generation, model,
+        token: "preflight", now_ms: now_ms(), cancelled: cancelled() };
+    validate(&approval, &preflight).map_err(|_| invalid())?;
+    let credential = storage.load_credential().map_err(|_| ChatGptPlanErrorDto::storage())?
+        .ok_or_else(|| InternalError::bare(InternalErrorKind::NotConnected).dto())?;
+    let may_invoke = |record:&CredentialRecord| record.plan_usage_enabled()
+        && record.granted_scopes.iter().any(|scope| scope == "resource.invoke");
+    if !may_invoke(&credential) {
+        return Err(InternalError::bare(InternalErrorKind::Permission).dto());
+    }
+    let token = valid_access_token(storage, transport, state, now_ms() / 1000)
+        .await.map_err(|error| error.dto())?;
+    let id = account()?;
+    let credential = storage.load_credential().map_err(|_| ChatGptPlanErrorDto::storage())?
+        .ok_or_else(invalid)?;
+    if !may_invoke(&credential) || credential.access_token.expose() != token.expose() {
+        return Err(invalid());
+    }
+    let current = Current { account_id: &id, generation, model, token: token.expose(),
+        now_ms: now_ms(), cancelled: cancelled() };
+    let response = transport.send(request(approval, current).map_err(|_| invalid())?)
+        .await.map_err(|error| error.dto())?;
+    if cancelled() || account()? != id {
+        return Err(invalid());
+    }
+    if let Err(error) = ensure_success(&response) {
+        if error.kind == InternalErrorKind::Reauth {
+            invalidate_if_current(storage, state, &token).await.map_err(|error| error.dto())?;
+        }
+        return Err(error.dto());
+    }
+    let output = parse_response_stream(&response.body).map_err(|error| error.dto())?;
+    if output.contains(token.expose()) || output.len() > 65_536 { return Err(invalid()); }
+    Ok(output)
+}
+
+#[cfg(test)]
+mod tests {
+use super::*;
+
+async fn dispatch<T: PlanTransport>(approval: &mut Option<Approval>, current: Current<'_>, transport: &T) -> Result<ApiResponse, &'static str> {
+    transport.send(request(approval.take().ok_or("already consumed")?, current)?)
+        .await.map_err(|_| "transport failure")
 }
 
 #[derive(Default)]
@@ -136,4 +199,6 @@ async fn rejects_changes_expiry_cancellation_and_extra_fields_without_sending() 
     let mut value: serde_json::Value = serde_json::from_str(&fixture().0).unwrap();
     value["token"] = json!("unexpected");
     assert!(serde_json::from_value::<Approval>(value).is_err());
+}
+
 }

@@ -1,3 +1,5 @@
+import {withSudariChatGptApproval} from './sudari-chatgpt-approval.js';
+import type {ChatGptService} from './chatgpt-service.js';
 import {parseOfficialImageAnalysis} from './ai-safety/official-analysis.js';
 import {absoluteDate} from './ai-safety/privacy.js';
 import {inspectWorkText,type OperationId} from './ai-safety/operations.js';
@@ -65,6 +67,17 @@ export class AiService{
   if(kind==='newsletter-text')return this.proposeNewsletterText(value,{owner});
   if(kind==='education-image')return this.generateNewsletterImageCandidate(value as NewsletterAiImageRequest,[],{owner});
   throw new AiSafetyError('UNINSPECTABLE');
+ }
+ async lowExecuteChatGpt(owner:SafetyOwner,prompt:string,chat:ChatGptService){
+  this.assertLow(owner);
+  if(this.lowContexts.get(owner.contents)?.kind!=='text')throw new AiSafetyError('UNINSPECTABLE');
+  const request=validateAiRequest({tool:'finder',prompt});
+  return this.runOperation('assist.text',request.prompt,{owner},async(signal,_epoch,network)=>{
+   const result=await network(()=>chat.generateSudari((current,chatSignal,send)=>withSudariChatGptApproval(
+    this.safety,owner,current,request.prompt,AbortSignal.any([signal,chatSignal]),send)));
+   this.assertLow(owner);
+   return result;
+  },request);
  }
  private async safeFetch(raw:AiFetch,url:string,init:RequestInit):Promise<Response>{
   if(init.method!=='POST'){if(init.body||!url.includes('/models'))throw new AiSafetyError('UNINSPECTABLE');return raw(url,init);}

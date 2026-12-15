@@ -1,0 +1,79 @@
+name: SUDARI AI-03 native Windows QA
+
+on:
+  push:
+    branches: [fix/sudari-ai-03]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/fix/sudari-ai-03'
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check isolated runner capacity and pinned source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'Source mismatch' }
+          $root = Join-Path $env:RUNNER_TEMP "sudari-ai03-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          $drive = Get-PSDrive -Name ([IO.Path]::GetPathRoot($root).Substring(0,1))
+          $freeRam = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory * 1KB
+          if ($drive.Free -lt 10GB -or $freeRam -lt 2.5GB) { throw 'Storage Guardian capacity check failed' }
+          New-Item -ItemType Directory -Path "$root/evidence" -Force | Out-Null
+          "SUDARI_QA_ROOT=$root" >> $env:GITHUB_ENV
+          "CARGO_TARGET_DIR=$root/cargo" >> $env:GITHUB_ENV
+      - name: Build native development addons and authentication CLI
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:CARGO_BUILD_JOBS = '2'
+          $manifest = 'tools/chatgpt-auth-cli/Cargo.toml'
+          cargo build --locked --manifest-path $manifest --lib --features synthetic-qa
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item "$env:CARGO_TARGET_DIR/debug/chatgpt_main.dll" "$env:SUDARI_QA_ROOT/synthetic.node"
+          cargo build --locked --manifest-path $manifest --lib --features native-main
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item "$env:CARGO_TARGET_DIR/debug/chatgpt_main.dll" "$env:SUDARI_QA_ROOT/production.node"
+          cargo build --locked --manifest-path $manifest --bin chatgpt-auth-cli
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item "$env:CARGO_TARGET_DIR/debug/chatgpt-auth-cli.exe" "$env:SUDARI_QA_ROOT/chatgpt-auth-cli.exe"
+      - name: Install locked Electron build tools
+        run: npm ci
+      - name: Typecheck and build the isolated Electron QA host
+        shell: pwsh
+        run: |
+          npx --no-install tsc -p electron-p0/tsconfig.json --noEmit
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/qa/sudari-ai-03/build.mjs
+          exit $LASTEXITCODE
+      - name: Exercise the Main-to-native path on Windows
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path node_modules/electron/dist/electron.exe).Path
+          New-NetFirewallRule -DisplayName "SUDARI QA outbound block $env:GITHUB_RUN_ID" -Direction Outbound -Action Block -Program $exe | Out-Null
+          try {
+            $result = Start-Process -FilePath $exe -ArgumentList ('"' + "$env:SUDARI_QA_ROOT/host.mjs" + '"') -Wait -PassThru -RedirectStandardError "$env:SUDARI_QA_ROOT/evidence/stderr.log"
+            if ($result.ExitCode -ne 0) { Get-Content "$env:SUDARI_QA_ROOT/evidence/stderr.log"; exit $result.ExitCode }
+            if (!(Test-Path "$env:SUDARI_QA_ROOT/evidence/RESULTS.json")) { throw 'Missing QA receipt' }
+            Get-Content "$env:SUDARI_QA_ROOT/evidence/RESULTS.json"
+          } finally {
+            Remove-NetFirewallRule -DisplayName "SUDARI QA outbound block $env:GITHUB_RUN_ID"
+          }
+      - name: Preserve synthetic evidence
+        if: always() && env.SUDARI_QA_ROOT != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sudari-ai03-windows-evidence
+          path: ${{ env.SUDARI_QA_ROOT }}/evidence/
+          retention-days: 7
+          if-no-files-found: ignore

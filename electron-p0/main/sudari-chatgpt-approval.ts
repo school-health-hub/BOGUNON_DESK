@@ -16,7 +16,7 @@ export type SudariPlanApproval=Readonly<{
   expiresAtMs:number;
 }>;
 
-/** Main-only seam. The beta.22-derived runtime has no caller while LEGACY_BLOCKED is active. */
+/** Binds the Main-only LOW writer approval to the bytes accepted by PlanTransport. */
 export async function withSudariChatGptApproval<T>(
   authority:AiSafetyAuthority, owner:SafetyOwner, current:()=>ChatConnection,
   prompt:string, signal:AbortSignal,

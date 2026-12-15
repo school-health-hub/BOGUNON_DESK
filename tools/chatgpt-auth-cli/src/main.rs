@@ -59,22 +59,8 @@ fn timestamp() -> Result<u64, &'static str> {
         .map_err(|_| "clock")
 }
 fn identity(storage: &DefaultChatGptStorage) -> Result<Option<String>, String> {
-    use sha2::{Digest, Sha256};
-    storage
-        .load_registration()
-        .map(|r| {
-            r.map(|r| {
-                format!(
-                    "{:x}",
-                    Sha256::digest(format!(
-                        "{}\0{}\0{}",
-                        r.issuer,
-                        r.issued_client_id.as_str(),
-                        r.subject
-                    ))
-                )
-            })
-        })
+    storage.load_registration()
+        .map(|registration| registration.map(|value| value.account_id()))
         .map_err(|_| "storage".into())
 }
 fn state(storage: &DefaultChatGptStorage) -> Result<Value, String> {

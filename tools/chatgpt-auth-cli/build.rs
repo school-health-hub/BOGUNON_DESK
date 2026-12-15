@@ -37,6 +37,9 @@ fn copy(source: &Path, target: &Path) {
         if text.contains("tauri::async_runtime::block_on") {
             text = text.replace("tauri::async_runtime::block_on", "crate::test_block_on");
         }
+        if name == "sudari_approval.rs" && env::var_os("CARGO_FEATURE_SYNTHETIC_QA").is_some() {
+            text.push_str(include_str!("src/synthetic-transport.rs"));
+        }
         if name == "plan.rs" {
             text.push_str(
                 "\ninclude!(concat!(env!(\"CARGO_MANIFEST_DIR\"), \"/src/images.rs\"));\n",
@@ -46,6 +49,9 @@ fn copy(source: &Path, target: &Path) {
     }
 }
 fn main() {
+    if env::var_os("CARGO_FEATURE_NATIVE_MAIN").is_some() {
+        napi_build::setup();
+    }
     println!("cargo:rerun-if-changed=src/images.rs");
     println!("cargo:rerun-if-changed=../../electron-p0/ai-image-capabilities.json");
     copy(

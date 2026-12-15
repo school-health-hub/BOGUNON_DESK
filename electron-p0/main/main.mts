@@ -56,6 +56,7 @@ import {allowedAdminProbeUrl,inspectAdminConnection,createAdminProbeClient} from
 import {redactBitmap} from './purchase-ai-images.js';
 import {PurchaseAiService,createPurchaseAiHandlers} from './purchase-ai-service.js';
 import {ChatGptProcess} from './chatgpt-process.js';
+import {loadChatGptNative} from './chatgpt-native.js';
 import {ChatGptService,createChatGptHandlers} from './chatgpt-service.js';
 import {perceptualHash} from './purchase-image-preview.js';
 import {createImageImportHandlers} from './purchase-image-ipc.js';
@@ -549,14 +550,19 @@ else {
   const assistantLauncher=new SudariAssistantLauncher(skillEngine,(owner,created,ready)=>{
    const parentOwner=owner as Electron.WebContents;
    return openLowWriter(window,aiService,join(app.getAppPath(),'preload','low-writer-preload.cjs'),{kind:'text'},{exit:quitConsent,onCreated:created,onReady:ready,available:()=>!quitting&&!installingRequest&&!quitConsent.id&&!updateConsent.id&&!window.isDestroyed(),assistant:{
+    chat:chatgptService,
     chatState:()=>chatgptService.status().catch(()=>chatgptService.snapshot()),
     allowed:async()=>(await skillEngine.state()).skills.some(s=>s.id==='sudari.write'&&s.enabled&&s.supported),
     notice:async()=>{const preferences=await sudari.preferences();if(!preferences.enabled||preferences.hidden||preferences.pausedUntil>Date.now()||!mayShowSudari())return {text:'',count:0};const [loaded,events]=await Promise.all([taskStore.load(),eventStore.load()]);if(loaded.recovered||events.recovered)return {text:'',count:0};const {assistantNotice}=createRequire(import.meta.url)('./sudari-projection.cjs') as {assistantNotice:(tasks:import('../local-tasks.js').LocalTaskDocument,events:import('../local-events.js').EventDocument,now:Date,version?:string)=>{text:string;count:number}};return assistantNotice(loaded.document,events.document,new Date());},
     navigate:target=>desktopSurface.openAssistantTarget({sender:parentOwner,senderFrame:parentOwner.mainFrame} as Parameters<typeof assertSender>[0],target)
    }});
   });
-  const chatgptProcess=new ChatGptProcess(app.isPackaged?join(process.resourcesPath,'chatgpt-auth-cli','chatgpt-auth-cli.exe'):join(app.getAppPath(),'../../tools/chatgpt-auth-cli/target/debug/chatgpt-auth-cli.exe'),join(userData,'work-data','chatgpt'),target=>shell.openExternal(target));
-  const chatgptService=new ChatGptService(chatgptProcess,async(request,model)=>(await showRoseConfirmation(window,{title:`ChatGPT 요금제 · ${model}에 이 내용을 전송할까요?`,message:`${request.tool} · ChatGPT plan/credits 한도가 적용됩니다. API Key로 자동 전환하지 않습니다. 개인정보를 넣지 마세요.\n\n${request.prompt}`,action:'확인 후 외부 전송'})));
+  const chatgptCredentialRoot=join(userData,'work-data','chatgpt');
+  // Distribution and account eligibility require a separate release decision.
+  const chatgptPlanExecutionApproved=():boolean=>false;
+  const chatgptNative=chatgptPlanExecutionApproved()?loadChatGptNative(process.resourcesPath,chatgptCredentialRoot):null;
+  const chatgptProcess=new ChatGptProcess(app.isPackaged?join(process.resourcesPath,'chatgpt-auth-cli','chatgpt-auth-cli.exe'):join(app.getAppPath(),'../../tools/chatgpt-auth-cli/target/debug/chatgpt-auth-cli.exe'),chatgptCredentialRoot,target=>shell.openExternal(target));
+  const chatgptService=new ChatGptService(chatgptProcess,async(request,model)=>(await showRoseConfirmation(window,{title:`ChatGPT 요금제 · ${model}에 이 내용을 전송할까요?`,message:`${request.tool} · ChatGPT plan/credits 한도가 적용됩니다. API Key로 자동 전환하지 않습니다. 개인정보를 넣지 마세요.\n\n${request.prompt}`,action:'확인 후 외부 전송'})),chatgptNative);
   for(const [action,handler] of Object.entries(createChatGptHandlers(window.webContents,url,chatgptService)))ipcMain.handle(`p2:chatgpt:${action}`,handler);
   const dropSelections=new DropSelections();
   const recordProcess=new RecordHelperProcess(app.isPackaged?join(process.resourcesPath,'record-helper-cli',process.platform==='win32'?'record-helper-cli.exe':'record-helper-cli'):join(app.getAppPath(),'../../build/record-helper-cli',process.platform==='win32'?'record-helper-cli.exe':'record-helper-cli'));

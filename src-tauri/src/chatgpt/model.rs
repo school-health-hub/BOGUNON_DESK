@@ -58,6 +58,14 @@ pub(crate) struct RegistrationRecord {
     pub(crate) plan_usage_notice_acknowledged: bool,
 }
 
+impl RegistrationRecord {
+    pub(crate) fn account_id(&self) -> String {
+        use sha2::{Digest, Sha256};
+        format!("{:x}", Sha256::digest(format!("{}\0{}\0{}", self.issuer,
+            self.issued_client_id.as_str(), self.subject)))
+    }
+}
+
 pub(crate) struct TokenKind;
 pub(crate) struct AuthorizationCodeKind;
 pub(crate) struct OAuthStateKind;
