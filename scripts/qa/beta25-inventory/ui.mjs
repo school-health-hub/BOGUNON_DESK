@@ -57,6 +57,8 @@ try{
   const state=()=>({self:{memberships:(mode==='multi'?['qa','qa2']:['qa']).map(school_id=>({school_id,school_name:'검수학교'+school_id,role,status:'active'}))},selected:school,workspace:{phase:school?'approved':'none',context:school?{role,school_id:school,permissions:['inventory.read']}:undefined}})
   stub('status',()=>{if(mode==='error')throw Error('offline');return {configured:true,connected:mode!=='offline',accountStatus:mode==='offline'?'signedOut':'signedIn'}})
   stub('school:state',state)
+  stub('activity:selectSchool',()=>({school_id:school,phase:'ready',context:{membership_id:'qa',epoch:1},events:[],tasks:[],notes:[]}))
+  stub('instructor:read',()=>({phase:'ready',board:{school,schedule:[]}}))
   stub('school:selectSchool',i=>{school=i.school;return state()})
   stub('inventory:selectSchool',i=>{
    if(!school||i.school!==school)throw Error('scope')
@@ -78,7 +80,8 @@ try{
   await scenario('admin')
   await button(surface,'업무 도구').click({timeout:12000})
   await button(surface,'우리 보건실 열기').click({timeout:6000})
-  await button(page,'물품·의약품 관리').click({timeout:10000})
+  await expect.poll(visible).toBe(true)
+  await page.locator('nav.mint-nav button').filter({hasText:'물품·의약품 관리'}).click({timeout:10000})
   await expect(excel).toBeVisible()
   await shot('relaunch-school-menu')
   await button(page,'개인 물품관리 열기').click()
@@ -122,7 +125,9 @@ try{
  await scenario('admin');await open();await expect(excel).toBeVisible();await close();pass('reopened')
  }
 } catch(e){
+ console.error(String(e).slice(0,1200))
  for(const [key,w] of Object.entries({surface,page}))if(w){console.log(key,(await w.locator('body').innerText()).slice(-450));await w.screenshot({path:join(out,key+'.png'),timeout:3000}).catch(()=>{})}
+ if(page)await page.getByText('보건 업무로',{exact:true}).first().click({timeout:1500}).catch(()=>{})
  throw e
 } finally{
  console.log('Closing host',mode)
