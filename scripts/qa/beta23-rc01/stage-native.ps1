@@ -58,5 +58,8 @@ Copy-Item "$env:CARGO_TARGET_DIR/release/chatgpt-auth-cli.exe" 'build/chatgpt-au
 node --input-type=module -e "import {coreHashes,adapterHashes,sha,verifyChatGptPackage} from './scripts/electron-p0/chatgpt-package.mjs'; import {readFile,writeFile} from 'node:fs/promises'; const executable='chatgpt-auth-cli.exe',root='build/chatgpt-auth-cli'; await writeFile(root+'/manifest.json',JSON.stringify({format:1,dirty:false,sourceSha:process.env.PRODUCT_SOURCE_SHA,executable,executableSha256:sha(await readFile(root+'/'+executable)),coreSha256:await coreHashes(),adapterSha256:await adapterHashes(),tauriDependency:false,credentialProtection:'Windows DPAPI user-scope'}));await verifyChatGptPackage();"
 if($LASTEXITCODE){throw 'Auth CLI provenance failed'}
 
+$env:RC_EVIDENCE=Join-Path $env:GOOGLE_PRODUCT_ROOT 'export'
+node scripts/release/beta16-general-native-checkout.mjs
+if($LASTEXITCODE){throw 'Approved helper provenance does not match the checkout'}
 $dirty=git status --porcelain
 if($LASTEXITCODE -or $dirty){throw "Source checkout differs after native staging: $dirty"}
