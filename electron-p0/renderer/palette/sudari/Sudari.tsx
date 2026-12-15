@@ -188,8 +188,8 @@ function ActiveSudari({ api, preferences, blocked, view, position, occupied, men
   const button = useRef<HTMLButtonElement>(null), panel = useRef<HTMLElement>(null);
   const skipClick = useRef(false);
   const character = {...point,width:w,height:h};
-  const panelPlacement = menu ? placeSudariMenu(view,character,occupied)
-    : placeSudariPanel(view,character,occupied,300);
+  const panelPlacement = menu && !showUpdate ? placeSudariMenu(view,character,occupied)
+    : placeSudariPanel(view,character,occupied,settings ? 300 : 365);
   const menuWidth = Math.min(260, view.width - 16);
   const bubblePosition = placeSudari(view, { width: menuWidth, height: 78 },
     { x: point.x + w / 2 - menuWidth / 2, y: point.y - 86 }, obstacles);
