@@ -13,6 +13,7 @@ export function connectionPresentation(status?:DesktopConnectionStatus,busy=fals
  if(status?.connected)return {kind:'success',label:'계정 연결됨',detail:'소속 학교와 업무 자료를 확인할 수 있습니다.'};
  if(status?.accountStatus==='signingIn')return {kind:'pending',label:'계정 연결 중',detail:'열린 브라우저에서 연결을 완료해 주세요.'};
  if(status?.accountStatus==='signingOut')return {kind:'pending',label:'연결 해제 중',detail:'계정 연결 상태를 확인하고 있습니다.'};
+ if(!busy&&!status&&message)return {kind:'error',label:'계정 연결을 확인하지 못했습니다',detail:message};
  if(!status||busy)return {kind:'checking',label:'연결 상태 확인 중',detail:'저장된 계정 연결 상태를 확인하고 있습니다.'};
  if(status.accountStatus==='expired')return {kind:'expired',label:'세션이 만료되었습니다',detail:'다시 연결해 주세요. 이 PC의 개인 자료는 유지됩니다.'};
  if(status.accountStatus==='signedIn')return {kind:'attention',label:'계정 연결됨 · 학교 연결 확인 필요',detail:'로그인은 완료됐습니다. 연결 다시 확인으로 학교 서비스 상태를 확인해 주세요.'};

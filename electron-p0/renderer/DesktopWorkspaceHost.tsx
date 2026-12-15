@@ -23,20 +23,20 @@ const icons={home:House,events:CalendarDays,tasks:ListTodo,notes:NotebookPen,inv
 type Tab=keyof typeof labels;
 function Tasks({api,school}:{api:DesktopWorkspaceApi;school:string}){const[store]=useState(()=>new TaskClientStore(productBridges(api).tasks));return <TaskBoard store={store} school={school}/>;}
 function Activity({api,school,tab,onTasks}:{api:DesktopWorkspaceApi;school:string;tab:'home'|'events'|'notes';onTasks:()=>void}){const[store]=useState(()=>new ActivityStore(productBridges(api).activity));return <ActivityWorkspace store={store} school={school} tab={tab} onTasks={onTasks}/>;}
-export function DesktopWorkspaceHost({api,web,onClose,initialInventory=false}:{initialInventory?:boolean;api:DesktopWorkspaceApi;web?:WorkspaceWebApi;onClose:()=>void}){
+export function DesktopWorkspaceHost({api,web,onOpenPersonal,onClose,initialInventory=false}:{onOpenPersonal?:()=>void;initialInventory?:boolean;api:DesktopWorkspaceApi;web?:WorkspaceWebApi;onClose:()=>void}){
  const[revision,setRevision]=useState(0);
  useEffect(()=>api.onChanged(()=>setRevision(v=>v+1)),[api]);
- return <Connected initialInventory={initialInventory} key={revision} api={api} web={web} onClose={onClose}/>;
+ return <Connected onOpenPersonal={onOpenPersonal} initialInventory={initialInventory} key={revision} api={api} web={web} onClose={onClose}/>;
 }
-function Connected({api,web,onClose,initialInventory=false}:{initialInventory?:boolean;api:DesktopWorkspaceApi;web?:WorkspaceWebApi;onClose:()=>void}){
+function Connected({api,web,onOpenPersonal,onClose,initialInventory=false}:{onOpenPersonal?:()=>void;initialInventory?:boolean;api:DesktopWorkspaceApi;web?:WorkspaceWebApi;onClose:()=>void}){
  const[bridges]=useState(()=>productBridges(api)),[store]=useState(()=>new SchoolClientStore(bridges.school));
  const state=useSyncExternalStore(store.subscribe,store.snapshot,store.snapshot);
  const[status,setStatus]=useState<DesktopConnectionStatus>(),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[tab,setTab]=useState<Tab>(initialInventory?'inventory':'home');
  const pending=useRef(false),live=useRef(false);
  const refresh=useCallback(async()=>{
-  if(pending.current)return;pending.current=true;if(live.current)setBusy(true);
-  try{const s=await api.status();if(!live.current)return;setStatus(s);if(s.connected)await store.command('state');}
-  catch{if(live.current)setMessage('학교 서버 연결을 확인하지 못했습니다. 개인 자료는 유지됩니다.');}
+  if(pending.current)return;pending.current=true;if(live.current)setBusy(true);setMessage('');
+  try{const s=await api.status();if(!live.current)return;setStatus(s);if(s.connected&&!await store.command('state')&&live.current&&!store.snapshot().selected)setMessage('소속 학교를 확인하지 못했습니다.');}
+  catch{if(live.current){setStatus(undefined);setMessage('학교 서버 연결을 확인하지 못했습니다. 개인 자료는 유지됩니다.');}}
   finally{pending.current=false;if(live.current)setBusy(false);}
  },[api,store]);
  useEffect(()=>{live.current=true;void refresh();const focus=()=>{if(document.visibilityState==='visible')void refresh();};window.addEventListener('focus',focus);return()=>{live.current=false;window.removeEventListener('focus',focus);};},[refresh]);
@@ -46,7 +46,7 @@ function Connected({api,web,onClose,initialInventory=false}:{initialInventory?:b
  const account=()=>void act(async()=>{if(!web)throw Error();const r=await web.open('account');if(!r.opened)throw Error();});
  const attempted=useRef<string|undefined>(undefined);
  const selectionKey=preferenceKey(status?.connected?status.userId:undefined);
- const chooseSchool=async(school:string)=>{setTab('home');await store.command('select',{school});if(selectionKey&&store.snapshot().selected===school&&store.snapshot().workspace.phase==='approved'){try{localStorage.setItem(selectionKey,school);}catch{/* A preference failure must not block server-authorized school access. */}}};
+ const chooseSchool=async(school:string)=>{setTab(tab==='inventory'?'inventory':'home');await store.command('select',{school});if(selectionKey&&store.snapshot().selected===school&&store.snapshot().workspace.phase==='approved'){try{localStorage.setItem(selectionKey,school);}catch{/* A preference failure must not block server-authorized school access. */}}};
  useEffect(()=>{
   if(!status?.connected||busy)return;
   let remembered:string|null=null;try{if(selectionKey)remembered=localStorage.getItem(selectionKey);}catch{}
@@ -67,7 +67,12 @@ function Connected({api,web,onClose,initialInventory=false}:{initialInventory?:b
  {status?.connected&&<div className="mint-schoolbar"><School size={22} aria-hidden="true"/><label>소속 학교{state.self.memberships.length===1&&current?<strong className="mint-single-school">{current.school_name}</strong>:<select aria-label="소속 학교" disabled={busy} value={selected??''} onChange={e=>{attempted.current=undefined;void act(()=>chooseSchool(e.target.value));}}><option value="">학교 선택</option>{state.self.memberships.map(m=><option key={m.school_id} value={m.school_id} disabled={m.status!=='active'}>{m.school_name}{m.status!=='active'?' · 이용 상태 확인':''}</option>)}</select>}</label>{approved&&<span className="mint-role">{roleLabel(role)}</span>}<span className="mint-connection"><CheckCircle2 size={14}/>계정 연결됨</span><div className="mint-school-actions"><button type="button" aria-label="학교 새로고침" disabled={busy} onClick={()=>void act(()=>store.command('refresh'))}><RefreshCw size={16}/><span>새로고침</span></button><button type="button" aria-label="BOGUNON 로그아웃" disabled={busy} onClick={()=>void act(()=>store.command('logout'))}><LogOut size={16}/><span>로그아웃</span></button></div></div>}
  {approved&&<nav aria-label="학교 공동 업무 메뉴" className="mint-nav">{(Object.keys(labels) as Tab[]).filter(id=>id!=='medicine'&&allowed(id)).map(id=>{const Icon=icons[id];return <button type="button" key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}><Icon size={19}/><span>{labels[id]}</span></button>;})}</nav>}
  <div className="desk-workspace-web-body mint-content">
- {status?.connected&&message&&<p role="alert" className="mint-notice">{message}</p>}
+ {tab==='inventory'&&onOpenPersonal&&<div className="mint-schoolbar">
+   <span>학교 공동 재고와 이 PC의 개인 재고는 따로 저장됩니다.</span>
+   <button type="button" className="school-secondary" onClick={onOpenPersonal}>개인 물품관리 열기</button>
+ </div>}
+ {approved&&tab==='inventory'&&!allowed(tab)&&<p role="alert">이 학교의 공동 재고를 조회할 권한이 없습니다.</p>}
+ {status?.connected&&message&&<p role="alert" className="mint-notice">{message} <button type="button" disabled={busy} onClick={()=>void refresh()}>다시 확인</button></p>}
  {!status?.connected?<WorkspaceConnectionCard status={status} busy={busy} message={message} onConnect={()=>void act(()=>api.school.signIn({}))} onRefresh={()=>void refresh()} onAccount={account} canOpenWeb={!!web}/>:
  <>{state.notice&&<p role="alert" className="mint-notice">{state.notice}</p>}{!approved?<section className="mint-connect"><h2>이용할 학교를 선택해 주세요</h2><p>학교 가입·초대와 이용 권한은 학교·계정 관리에서 확인할 수 있습니다.</p></section>:
  <div key={key} className="mint-tool">{allowed(tab)&&(tab==='home'?<WorkspaceHome api={api} school={selected!} allowed={allowed} onOpen={setTab}/>:tab==='tasks'?<Tasks api={api} school={selected!}/>:(tab==='inventory'||tab==='medicine'||tab==='eventHealth'||tab==='aed')?<SchoolHealthTools school={selected!} schoolName={current?.school_name??'선택 학교'} kind={tab==='medicine'?'medicine':tab==='eventHealth'?'event':tab==='aed'?'aed':'inventory'} inventory={bridges.inventory} request={healthRequest} onArchive={archive}/>:tab==='instructor'?<DesktopInstructorWorkspace api={api} bridge={bridges.instructor} school={selected!} role={role}/>:<Activity api={api} school={selected!} tab={tab} onTasks={()=>setTab('tasks')}/>)}</div>}</>}
