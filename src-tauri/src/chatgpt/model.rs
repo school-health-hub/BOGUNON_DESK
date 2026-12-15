@@ -167,6 +167,11 @@ impl CredentialRecord {
             .any(|scope| scope == DIRECT_PLAN_SCOPE)
     }
 
+    pub(crate) fn sudari_inference_granted(&self) -> bool {
+        self.plan_usage_enabled()
+            && self.granted_scopes.iter().any(|scope| scope == "resource.invoke")
+    }
+
     pub(crate) fn to_storage_json(&self) -> Result<Vec<u8>, ChatGptModelError> {
         serde_json::to_vec(&CredentialStorageEnvelope::from(self))
             .map_err(|_| ChatGptModelError::CredentialEncoding)

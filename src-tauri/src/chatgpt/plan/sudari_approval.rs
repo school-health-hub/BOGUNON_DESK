@@ -91,9 +91,7 @@ pub(crate) async fn generate<S: ChatGptCredentialStorage, T: PlanTransport>(
     validate(&approval, &preflight).map_err(|_| invalid())?;
     let credential = storage.load_credential().map_err(|_| ChatGptPlanErrorDto::storage())?
         .ok_or_else(|| InternalError::bare(InternalErrorKind::NotConnected).dto())?;
-    let may_invoke = |record:&CredentialRecord| record.plan_usage_enabled()
-        && record.granted_scopes.iter().any(|scope| scope == "resource.invoke");
-    if !may_invoke(&credential) {
+    if !credential.sudari_inference_granted() {
         return Err(InternalError::bare(InternalErrorKind::Permission).dto());
     }
     let token = valid_access_token(storage, transport, state, now_ms() / 1000)
@@ -101,7 +99,7 @@ pub(crate) async fn generate<S: ChatGptCredentialStorage, T: PlanTransport>(
     let id = account()?;
     let credential = storage.load_credential().map_err(|_| ChatGptPlanErrorDto::storage())?
         .ok_or_else(invalid)?;
-    if !may_invoke(&credential) || credential.access_token.expose() != token.expose() {
+    if !credential.sudari_inference_granted() || credential.access_token.expose() != token.expose() {
         return Err(invalid());
     }
     let current = Current { account_id: &id, generation, model, token: token.expose(),

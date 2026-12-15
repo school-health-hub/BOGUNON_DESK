@@ -131,3 +131,23 @@ fn missing_direct_plan_scope_disables_plan_usage() {
     // Then
     assert!(!enabled);
 }
+
+#[test]
+fn sudari_requires_both_model_execution_grants() {
+    let mut credential = CredentialRecord {
+        access_token: SecretToken::new("synthetic-access"),
+        refresh_token: None,
+        id_token: SecretToken::new("synthetic-id"),
+        token_type: "Bearer".into(),
+        expires_in: 3600,
+        earliest_refresh_at: None,
+        granted_scopes: vec![DIRECT_PLAN_SCOPE.to_owned()],
+        saved_at: 10,
+    };
+    assert!(credential.plan_usage_enabled());
+    assert!(!credential.sudari_inference_granted());
+    credential.granted_scopes.push("resource.invoke".into());
+    assert!(credential.sudari_inference_granted());
+    credential.granted_scopes.remove(0);
+    assert!(!credential.sudari_inference_granted());
+}

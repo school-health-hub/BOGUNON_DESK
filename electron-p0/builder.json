@@ -75,6 +75,11 @@
     "signExecutable": false,
     "extraResources": [
       {
+        "from": "build/chatgpt-main",
+        "to": "chatgpt-main",
+        "filter": ["chatgpt_main.node"]
+      },
+      {
         "from": "build/my-finance-cli",
         "to": "my-finance-cli",
         "filter": [
