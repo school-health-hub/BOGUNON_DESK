@@ -111,7 +111,14 @@ try {
   Add-Result 'package-size' 'PASS' 'Measured installer, installed tree, CLI payload, shared WASM and Electron executable separately.' $sizes
 
   $fileManifest = $allFiles | ForEach-Object {
-    [ordered]@{ path = $_.FullName.Substring($installRoot.Length + 1); bytes = $_.Length; sha256 = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLowerInvariant() }
+    $relativePath = $_.FullName.Substring($installRoot.Length + 1)
+    try {
+      $hashResult = Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName -ErrorAction Stop
+      $hashValue = if ($hashResult -and $hashResult.Hash) { $hashResult.Hash.ToLowerInvariant() } else { $null }
+      [ordered]@{ path = $relativePath; bytes = $_.Length; sha256 = $hashValue; hash_error = if ($hashValue) { $null } else { 'Get-FileHash returned no hash' } }
+    } catch {
+      [ordered]@{ path = $relativePath; bytes = $_.Length; sha256 = $null; hash_error = $_.Exception.Message }
+    }
   }
   $fileManifest | ConvertTo-Json -Depth 3 | Set-Content -Encoding utf8 (Join-Path $evidence 'installed-files-sha256.json')
 
