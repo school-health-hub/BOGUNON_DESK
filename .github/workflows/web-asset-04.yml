@@ -18,7 +18,7 @@ jobs:
     env:
       RC_PRODUCT_SHA: bb1a9cc373c1ed1be5f80d8396653d15173f0586
       RC_PACKAGE_RUN: 49470348060
-      WEB_ASSET_CAPTURE_GROUP: desktop-tools
+      WEB_ASSET_CAPTURE_GROUP: retry-isolated
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:

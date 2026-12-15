@@ -98,7 +98,7 @@ async function boot(){
   expect(resolve(info.userData).toLowerCase()).toBe(join(profile,'test-runs',runId,'user-data').toLowerCase());
   if(!info.onboardingComplete){
     await expect(desk.getByRole('dialog',{name:'BOGUNON DESK 시작 안내'})).toBeVisible({timeout:20000});
-    if(process.env.WEB_ASSET_CAPTURE_GROUP!=='desktop-tools'){
+    if(!process.env.WEB_ASSET_CAPTURE_GROUP){
       await image('DESK-FIRST-RUN','guide / 시작','격리 프로필 최초 실행',desk.getByRole('dialog',{name:'BOGUNON DESK 시작 안내'}));
       result.checks['DESK-FIRST-RUN']={status:'PASS'};
     }
@@ -176,11 +176,46 @@ async function captureDesktopTools(desk,pal) {
     else await desk.keyboard.press('Escape');
   });
 }
+async function stopOwnedApp() {
+  if(child?.exitCode===null){
+    spawnSync('taskkill.exe',['/PID',String(child.pid),'/T','/F'],{stdio:'ignore',timeout:10000});
+    await poll(()=>child.exitCode!==null,12000);
+  }
+}
+async function retryIndependently(desk,pal) {
+  await check('DESK-EVENT-DETAIL','installed calendar',async()=>{
+    await seed(desk);
+    await pal.getByRole('button',{name:'업무 도구',exact:true}).last().click();
+    await button(pal,'일정 관리 열기').click();
+    const panel=pal.getByRole('dialog',{name:'일정 관리',exact:true});
+    await panel.locator('.lc-entry').filter({hasText:'보건실 운영 안내'}).first().click();
+    await expect(button(panel,'일정 수정')).toBeVisible();
+    await image('DESK-EVENT-DETAIL','guide / 일정 상세','기존 합성 일정 상세',panel);
+    await button(panel,'일정 수정').click();
+    await expect(button(panel,'일정 저장')).toBeVisible();
+    await image('DESK-EVENT-EDIT','guide / 일정 수정','기존 합성 일정 수정',panel);
+  });
+  for(const [id,tool,shell,caption] of [
+    ['TOOL-PURCHASE','purchase-helper','purchase','Purchase Helper'],
+    ['TOOL-NEWSLETTER','newsletter','newsletter','보건소식지 제작소'],
+    ['TOOL-FINDER','education-video','finder','교육영상 Finder'],
+    ['TOOL-INVENTORY','inventory-local','inventory','물품관리 Inventory']
+  ]) await check(id,'installed tool in separate launch',async()=>{
+    await stopOwnedApp();
+    const {pal:fresh}=await boot();
+    await fresh.evaluate(id=>window.electronPalette.openTool(id),tool);
+    const {target}=await surface(`[data-workspace="${shell}"]`);
+    if(shell==='purchase')await expect(target.getByText(/품의|구매/).first()).toBeVisible();
+    await image(id,'homepage + guide / 업무 도구',caption+' 실제 설치본 · 외부 호출 없음',target);
+  });
+}
 try {
   const desktopTools=process.env.WEB_ASSET_CAPTURE_GROUP==='desktop-tools';
-  if(!desktopTools)await check('ivory-wallpaper','Windows desktop',()=>scene(join(process.env.RC_PRIVATE,'ivory.bmp'),true));
+  const retry=process.env.WEB_ASSET_CAPTURE_GROUP==='retry-isolated';
+  if(!desktopTools&&!retry)await check('ivory-wallpaper','Windows desktop',()=>scene(join(process.env.RC_PRIVATE,'ivory.bmp'),true));
   const {desk,pal}=await boot();
   if(desktopTools)await captureDesktopTools(desk,pal);
+  else if(retry)await retryIndependently(desk,pal);
   else {
   await seed(desk);
   await width(desk,'wide');
