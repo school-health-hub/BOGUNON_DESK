@@ -40,8 +40,8 @@ checks.systemShown = copy.includes("업무포털");
 checks.schoolFallbackShown = copy.includes("연결된 학교 정보 없음");
 checks.securityGuidanceShown = copy.includes("자동 로그인·업무 처리") && copy.includes("공식 출처를 검증하지 않았습니다");
 const bounds = await dialog.boundingBox();
-const viewport = page.viewportSize();
-checks.inBounds = bounds !== null && viewport !== null && bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width && bounds.y + bounds.height <= viewport.height;
+const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+checks.inBounds = bounds !== null && bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width && bounds.y + bounds.height <= viewport.height;
 await page.screenshot({ path: `${outputDirectory}/windows-product-dialog-light.png` });
 await page.keyboard.press("Escape");
 checks.escapeClosed = await dialog.count() === 0;
@@ -57,5 +57,6 @@ checks.confirmClosed = true;
 checks.widgetUsable = await page.getByRole("button", { name: /MY FINANCE 개인 수입 관리/ }).isEnabled();
 
 await writeFile(`${outputDirectory}/windows-product-report.json`, JSON.stringify(checks, null, 2));
+console.log(JSON.stringify(checks));
 await browser.close();
 if (Object.entries(checks).some(([key, value]) => typeof value === "boolean" && key !== "installed" && !value)) process.exitCode = 1;
