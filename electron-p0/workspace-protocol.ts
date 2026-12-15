@@ -1,6 +1,6 @@
 /** Purpose-only product IPC. No arbitrary RPC/SQL/HTTP capability. */
 export const WORKSPACE_METHODS = {
- inventory: {selectSchool:'select',refresh:'refresh',getItem:'detail',createItem:'create',editItem:'edit',saveLocation:'location',receive:'receive',use:'use',adjust:'adjust',dispose:'dispose',setLotState:'state'},
+ inventory: {selectSchool:'select',refresh:'refresh',getItem:'detail',createItem:'create',editItem:'edit',saveLocation:'location',receive:'receive',use:'use',adjust:'adjust',dispose:'dispose',setLotState:'state',importStock:'initial_import',sendPurchase:'plan',receivePurchase:'receive_plan',cancelPurchase:'cancel_plan'},
  school: {state:'state',signIn:'login',signOut:'logout',findSchool:'search',selectSchool:'select',refresh:'refresh',requestJoin:'join',requestSpace:'space',withdraw:'withdraw',decideJoin:'decide',setRole:'role',setMembership:'membership',setExpiry:'expiry',leave:'leave',proposeAdmin:'propose',acceptAdmin:'accept',verifyAdminMfa:'mfaVerify',cancelAdminMfa:'mfaCancel'},
  instructor: {read:'read',settings:'settings',save:'save',remove:'delete',import:'import',replace:'replace',settlement:'settlement',budget:'budget',link:'link',history:'history'},
  tasks: {selectSchool:'select',refresh:'refresh',getTask:'detail',createTask:'create',editTask:'edit',assignTask:'assign',changeStatus:'status',closeTask:'close',history:'history'},

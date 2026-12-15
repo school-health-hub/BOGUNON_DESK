@@ -1,5 +1,6 @@
 // Exact D0 public54 argument names plus a separate CLOSED Instructor addon2.
 export const rpcArgs={
+  "ws_v1_inventory_flow": ["p_school_id","p_payload","p_expected_version","p_request_id"],
   "ws_c_membership_status": [
     "p_school_id"
   ],

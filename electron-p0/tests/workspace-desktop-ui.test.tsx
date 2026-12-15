@@ -17,20 +17,21 @@ function fixture(){
 }
 describe('DESK internal collaborative navigation',()=>{
  it('renders existing internal tools instead of opening a browser',async()=>{
-  const f=fixture();render(<DesktopWorkspaceHost api={f.api} web={f.web} onClose={()=>{}}/>);await screen.findByText('직접 일정·인수인계 화면');
+  const f=fixture();render(<DesktopWorkspaceHost api={f.api} web={f.web} onClose={()=>{}}/>);await screen.findByRole('heading',{name:'오늘의 우리 보건실'});
+  fireEvent.click(screen.getByRole('button',{name:'공유 일정'}));expect(screen.getByText('직접 일정·인수인계 화면')).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:'공동 업무'}));expect(screen.getByText('직접 공동 업무 화면')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button',{name:'공동 물품관리'}));expect(screen.getByText('직접 공동 재고 화면')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:'물품·의약품 관리'}));expect(screen.getByText('직접 공동 재고 화면')).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:'보건지원강사 관리'}));expect(screen.getByText('직접 강사 관리 화면')).toBeTruthy();expect(f.web.open).not.toHaveBeenCalled();
  });
  it('hands off only account administration to the existing WEB endpoint',async()=>{
-  const f=fixture();render(<DesktopWorkspaceHost api={f.api} web={f.web} onClose={()=>{}}/>);await screen.findByText('직접 일정·인수인계 화면');fireEvent.click(screen.getByRole('button',{name:'학교·계정 관리 WEB'}));await waitFor(()=>expect(f.web.open).toHaveBeenCalledWith('account'));
+  const f=fixture();render(<DesktopWorkspaceHost api={f.api} web={f.web} onClose={()=>{}}/>);await screen.findByRole('heading',{name:'오늘의 우리 보건실'});fireEvent.click(screen.getByRole('button',{name:'학교·계정 관리'}));await waitFor(()=>expect(f.web.open).toHaveBeenCalledWith('account'));
  });
  it('remounts and drops old shared data immediately on account invalidation',async()=>{
-  const f=fixture();render(<DesktopWorkspaceHost api={f.api} web={f.web} onClose={()=>{}}/>);await screen.findByText('직접 일정·인수인계 화면');vi.mocked(f.api.status).mockResolvedValue({transport:'desktop-api',configured:true,accountStatus:'signedOut',connected:false,mode:'production',generation:1,message:'다시 로그인'});
-  f.changed();await screen.findByText('다시 로그인');expect(screen.queryByText('직접 일정·인수인계 화면')).toBeNull();
+  const f=fixture();render(<DesktopWorkspaceHost api={f.api} web={f.web} onClose={()=>{}}/>);await screen.findByRole('heading',{name:'오늘의 우리 보건실'});fireEvent.click(screen.getByRole('button',{name:'공유 일정'}));expect(screen.getByText('직접 일정·인수인계 화면')).toBeTruthy();vi.mocked(f.api.status).mockResolvedValue({transport:'desktop-api',configured:true,accountStatus:'signedOut',connected:false,mode:'production',generation:1,message:'다시 로그인'});
+  f.changed();await screen.findByRole('heading',{name:'BOGUNON 계정 연결이 필요합니다'});expect(screen.queryByText('직접 일정·인수인계 화면')).toBeNull();
  });
  it('keeps ordinary deployment CLOSED and local data boundaries explicit',async()=>{
   const f=fixture();vi.mocked(f.api.status).mockResolvedValue({transport:'desktop-api',configured:false,accountStatus:'signedIn',connected:false,mode:'disabled',generation:0,message:'운영 API 준비 중'});
-  render(<DesktopWorkspaceHost api={f.api} web={f.web} onClose={()=>{}}/>);await screen.findByText('운영 API 준비 중');expect((screen.getByRole('button',{name:'BOGUNON 계정 연결됨'}) as HTMLButtonElement).disabled).toBe(true);expect(screen.getByText(/개인 일정·메모·Inventory·MY FINANCE/)).toBeTruthy();expect(f.web.open).not.toHaveBeenCalled();
+  render(<DesktopWorkspaceHost api={f.api} web={f.web} onClose={()=>{}}/>);await screen.findByText('계정 연결됨 · 학교 연결 확인 필요');expect((screen.getByRole('button',{name:'BOGUNON 계정 연결'}) as HTMLButtonElement).disabled).toBe(true);expect(screen.getByText(/개인 일정·메모·물품·MY FINANCE/)).toBeTruthy();expect(f.web.open).not.toHaveBeenCalled();
  });
 });
