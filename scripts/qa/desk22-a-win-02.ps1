@@ -106,9 +106,12 @@ try {
 | 문의 | 보건실 |
 '@ | Set-Content -Encoding utf8 $markdown
   $hwpx = Join-Path $docs '생성 문서.hwpx'
+  $hwp = Join-Path $docs '읽기 검증 문서.hwp'
   $created = Invoke-ProductCli @('convert', $markdown, '--to', 'hwpx', '--out', $hwpx, '--json') 120
+  $createdHwp = Invoke-ProductCli @('convert', $markdown, '--to', 'hwp', '--out', $hwp, '--json') 120
   $read = Invoke-ProductCli @('hwp', 'read', $hwpx, '--full', '--json')
-  if ($created.exit_code -ne 0 -or $read.exit_code -ne 0 -or $read.stdout -notmatch '보건실') { throw 'HWPX create/read failed under beta.24 runtime' }
+  $readHwp = Invoke-ProductCli @('hwp', 'read', $hwp, '--full', '--json')
+  if ($created.exit_code -ne 0 -or $createdHwp.exit_code -ne 0 -or $read.exit_code -ne 0 -or $readHwp.exit_code -ne 0 -or $read.stdout -notmatch '보건실' -or $readHwp.stdout -notmatch '보건실') { throw 'HWP/HWPX read or HWPX create failed under beta.24 runtime' }
 
   $originalHash = (Get-FileHash -Algorithm SHA256 $hwpx).Hash.ToLowerInvariant()
   $ops = Join-Path $docs 'ops.json'; '[{"op":"replace_text","find":"보건실","replace":"학교 보건실"}]' | Set-Content -Encoding utf8 $ops
@@ -116,7 +119,7 @@ try {
   $applied = Invoke-ProductCli @('hwp', 'apply', $hwpx, '--ops', $ops, '--out', $edited, '--json') 120
   $editedRead = Invoke-ProductCli @('hwp', 'read', $edited, '--full', '--json')
   if ($applied.exit_code -ne 0 -or $editedRead.stdout -notmatch '학교 보건실' -or (Get-FileHash -Algorithm SHA256 $hwpx).Hash.ToLowerInvariant() -ne $originalHash) { throw 'HWPX copy edit or original integrity failed' }
-  Add-Result 'minimal-hwpx-scope' 'PASS' 'beta.24 runtime completed HWPX create, read, copy edit and original SHA-256 preservation.' @{ original_sha256 = $originalHash; edited_sha256 = (Get-FileHash -Algorithm SHA256 $edited).Hash.ToLowerInvariant() }
+  Add-Result 'minimal-hwp-scope' 'PASS' 'beta.24 runtime completed HWP/HWPX read, HWPX create, copy edit and original SHA-256 preservation.' @{ original_sha256 = $originalHash; edited_sha256 = (Get-FileHash -Algorithm SHA256 $edited).Hash.ToLowerInvariant() }
 
   $rule = "DESK22-A-WIN-02-$PID"
   try {
