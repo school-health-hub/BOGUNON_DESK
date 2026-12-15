@@ -35,7 +35,7 @@ function Connected({api,web,onOpenPersonal,onClose,initialInventory=false}:{onOp
  const pending=useRef(false),live=useRef(false);
  const refresh=useCallback(async()=>{
   if(pending.current)return;pending.current=true;if(live.current)setBusy(true);setMessage('');
-  try{const s=await api.status();if(!live.current)return;setStatus(s);if(s.connected&&!await store.command('state')&&live.current&&!store.snapshot().selected)setMessage('소속 학교를 확인하지 못했습니다.');}
+  try{const s=await api.status();if(!live.current)return;setStatus(s);if(s.connected)await store.command('state');}
   catch{if(live.current){setStatus(undefined);setMessage('학교 서버 연결을 확인하지 못했습니다. 개인 자료는 유지됩니다.');}}
   finally{pending.current=false;if(live.current)setBusy(false);}
  },[api,store]);
@@ -74,7 +74,7 @@ function Connected({api,web,onOpenPersonal,onClose,initialInventory=false}:{onOp
  {approved&&tab==='inventory'&&!allowed(tab)&&<p role="alert">이 학교의 공동 재고를 조회할 권한이 없습니다.</p>}
  {status?.connected&&message&&<p role="alert" className="mint-notice">{message} <button type="button" disabled={busy} onClick={()=>void refresh()}>다시 확인</button></p>}
  {!status?.connected?<WorkspaceConnectionCard status={status} busy={busy} message={message} onConnect={()=>void act(()=>api.school.signIn({}))} onRefresh={()=>void refresh()} onAccount={account} canOpenWeb={!!web}/>:
- <>{state.notice&&<p role="alert" className="mint-notice">{state.notice}</p>}{!approved?<section className="mint-connect"><h2>이용할 학교를 선택해 주세요</h2><p>학교 가입·초대와 이용 권한은 학교·계정 관리에서 확인할 수 있습니다.</p></section>:
+ <>{state.notice&&<p role="alert" className="mint-notice">{state.notice} {!approved&&<button type="button" disabled={busy} onClick={()=>void refresh()}>다시 확인</button>}</p>}{!approved?<section className="mint-connect"><h2>이용할 학교를 선택해 주세요</h2><p>학교 가입·초대와 이용 권한은 학교·계정 관리에서 확인할 수 있습니다.</p></section>:
  <div key={key} className="mint-tool">{allowed(tab)&&(tab==='home'?<WorkspaceHome api={api} school={selected!} allowed={allowed} onOpen={setTab}/>:tab==='tasks'?<Tasks api={api} school={selected!}/>:(tab==='inventory'||tab==='medicine'||tab==='eventHealth'||tab==='aed')?<SchoolHealthTools school={selected!} schoolName={current?.school_name??'선택 학교'} kind={tab==='medicine'?'medicine':tab==='eventHealth'?'event':tab==='aed'?'aed':'inventory'} inventory={bridges.inventory} request={healthRequest} onArchive={archive}/>:tab==='instructor'?<DesktopInstructorWorkspace api={api} bridge={bridges.instructor} school={selected!} role={role}/>:<Activity api={api} school={selected!} tab={tab} onTasks={()=>setTab('tasks')}/>)}</div>}</>}
  {status?.connected&&<footer className="mint-footer"><span>개인 일정·메모·물품·MY FINANCE는 공유되지 않습니다.</span><button type="button" disabled={busy} onClick={account}>학교 초대·구성원·관리자 인수인계 <ExternalLink size={13}/></button></footer>}
  </div></section></WorkspaceShell>;
