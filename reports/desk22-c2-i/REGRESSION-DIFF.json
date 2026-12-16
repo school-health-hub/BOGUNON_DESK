@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "baselineSha": "e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6",
+  "candidateSha": "eee028f65dbcc7aca95ecde909b18b0f8a26afd4",
+  "baseline": {"passed": 1890, "failed": 77, "pending": 5},
+  "candidate": {"passed": 1890, "failed": 77, "pending": 5},
+  "classification": {"BASELINE_EXISTING": 77, "DESK22_NEW_REGRESSION": 0, "RESOLVED": 0},
+  "decision": "PASS_NO_NEW_REGRESSION",
+  "sourceOfTruth": "GitHub Actions run 49736412020 artifact REGRESSION-DIFF.json"
+}

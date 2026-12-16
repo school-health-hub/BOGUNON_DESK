@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "decision": "PASS_INDEPENDENT_CANDIDATE",
+  "integration": "HOLD",
+  "baseline": "830c31976ff62da84b5c461d423d38552efb38e9",
+  "beta24": "e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6",
+  "branch": "feature/desk22-c2-official-document",
+  "productCheckpoints": [
+    "d3c3c1ff8fb79317a54f4fb252824c3aeacbb381",
+    "9baaca56da0f5b0653371aab2fa4f22dbd368b03"
+  ],
+  "qaCheckpoint": "eee028f65dbcc7aca95ecde909b18b0f8a26afd4",
+  "engine": {
+    "version": "0.14.2",
+    "assetSha256": "f5a19210d58f76b46543219b8f9fdc2943957b79ecd4998a829a297fd6e5a487",
+    "manifestSha256": "db52036a209876bc375fe2b3319f52fcabb9e470f5dbcd933d24c41e03c8f8c5",
+    "bytes": 83108165,
+    "additionalBytes": 0
+  },
+  "verification": {
+    "focusedTests": {"status": "PASS", "tests": 33},
+    "mainAndTestTypecheck": "PASS",
+    "electronProductionBuild": "PASS",
+    "actualWindowsOfficialDocumentUi": "PASS",
+    "offlineFirewallRunner": "PASS",
+    "residualElectronProcesses": 0,
+    "regression": {"baselineExisting": 77, "new": 0, "resolved": 0, "pending": 5}
+  },
+  "githubActions": {
+    "runId": 49736412020,
+    "artifactId": 16971356554,
+    "artifactSha256": "896ae1805f061137a3c9327356fcbc9b9d437d56db6b645ac9224c841f075e60",
+    "artifactBytes": 272755,
+    "expiresAt": "2027-01-15T06:56:02Z"
+  },
+  "releaseOrOperationalChanges": false
+}
