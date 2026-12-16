@@ -7,8 +7,8 @@ const sha=async(path:string)=>createHash('sha256').update(await readFile(path)).
 const close=async(app:ElectronApplication)=>{await app.evaluate(({app})=>app.exit(0)).catch(()=>{});};
 
 test('DESK22-C6-I Sudari explicitly saves only the reviewed snapshot through its create-only consumer',async()=>{
- test.setTimeout(600_000);const qa=process.env.ELECTRON_P0_QA_ROOT;if(!qa)throw Error('ELECTRON_P0_QA_ROOT is required');const root=join(resolve(qa),randomUUID()),output=join(root,'한글 수다리 검토 원고.hwpx'),existing=join(root,'기존 파일.hwpx');await mkdir(root,{recursive:true});await writeFile(existing,'preserve');const existingSha=await sha(existing);
- const app=await electron.launch({chromiumSandbox:true,args:[resolve('build/electron-p0-app')],env:{...process.env,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:root,ELECTRON_P0_TEST_RUN:randomUUID(),ELECTRON_P0_DEV_URL:'',DESK22_C1_DOCUMENT_ENGINE:'c1-local-qa'}});
+ test.setTimeout(600_000);const qa=process.env.ELECTRON_P0_QA_ROOT;if(!qa)throw Error('ELECTRON_P0_QA_ROOT is required');const root=join(resolve(qa),randomUUID()),runId=randomUUID(),output=join(root,'한글 수다리 검토 원고.hwpx'),existing=join(root,'기존 파일.hwpx'),settings=join(root,'test-runs',runId,'user-data','poc-settings');await mkdir(settings,{recursive:true});await writeFile(join(settings,'onboarding.json'),JSON.stringify({version:1,completed:true}));await writeFile(existing,'preserve');const existingSha=await sha(existing);
+ const app=await electron.launch({chromiumSandbox:true,args:[resolve('build/electron-p0-app')],env:{...process.env,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:root,ELECTRON_P0_TEST_RUN:runId,ELECTRON_P0_DEV_URL:'',DESK22_C1_DOCUMENT_ENGINE:'c1-local-qa'}});
  try{
   await app.firstWindow();let palette:Page|undefined;await expect.poll(async()=>{for(const page of app.windows())if(await page.locator('.palette-dock-region').count()&&await page.locator('.palette-dock-region').isVisible()){palette=page;return true;}return false;},{timeout:30_000}).toBe(true);if(!palette)throw Error('Sudari palette unavailable');
   await palette.evaluate(()=>window.dispatchEvent(new CustomEvent('sudari-skill-open',{detail:'sudari.write'})));
