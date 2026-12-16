@@ -1,0 +1,45 @@
+name: BETA25 newsletter dedicated consent
+on:
+  push:
+    branches: [fix/beta25-newsletter-consent]
+    paths:
+      - electron-p0/main/ai-service.ts
+      - electron-p0/tests/newsletter-ai-consent-integration.test.ts
+      - .github/workflows/beta25-newsletter-consent.yml
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 41d2ff34168402371922f5ac6233524d49324f9c
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.14.0'
+      - name: Record source and install locked dependencies
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne '41d2ff34168402371922f5ac6233524d49324f9c') { throw 'Unexpected product source' }
+          New-Item -ItemType Directory evidence | Out-Null
+          git rev-parse HEAD > evidence/source.txt
+          node --version >> evidence/source.txt
+          npm ci --cache (Join-Path $env:RUNNER_TEMP 'newsletter-consent-npm')
+          exit $LASTEXITCODE
+      - name: Verify synthetic consent and existing edit save export contracts
+        shell: pwsh
+        run: |
+          node node_modules/vitest/vitest.mjs run electron-p0/tests/newsletter-ai-consent-integration.test.ts electron-p0/tests/newsletter-ai-consent.test.ts electron-p0/tests/newsletter-b-integration.test.ts electron-p0/tests/newsletter-project-controls.test.tsx electron-p0/tests/newsletter-export.test.ts electron-p0/tests/newsletter-output-lock.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile.json=evidence/vitest.json 2>&1 | Tee-Object evidence/vitest.log
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: beta25-newsletter-consent-verification
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
