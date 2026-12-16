@@ -2,7 +2,7 @@ import {adminNetworkGuide,type AdminConnectionCheck} from '../admin-connection.j
 import {schoolAddressPreview,validateSchoolAddressApply,withSchoolAddresses,SCHOOL_SYSTEMS} from '../school-launcher.js';
 import {basename,extname,isAbsolute,relative,sep} from 'node:path';
 import {assertSender} from './policy.js';import {AdminStore,AdminConflict} from './admin-store.js';
-import {ADMIN_SYSTEMS,ADMIN_ENVIRONMENTS,adminEnvironment,adminAddresses,safeAdminLaunchUrl,validateAdminDocument,validateLeaveDraft,type AdminSystem,type AdminTable,type AdminReview} from '../admin-protocol.js';
+import {ADMIN_SYSTEMS,ADMIN_ENVIRONMENTS,adminEnvironment,adminAddresses,safeAdminLaunchUrl,validateAdminDocument,validateLeaveDraft,type AdminSystem,type AdminTable,type AdminReview,type AdminDialogReview} from '../admin-protocol.js';
 import type {IpcResult} from '../protocol.js';
 import {csvRows,decodeCsv} from './purchase-csv.js';import {readSelectedPurchaseFile} from './purchase-import.js';import {writeSelectedExport,ExportConflict} from './purchase-export-storage.js';
 import {mapAdminTable,selectAdminRows,validateAdminRows} from './admin-table.js';
@@ -12,7 +12,7 @@ import type {SmartLauncherStore} from './smart-launcher-store.js';
 import {shortcutState,withVerifiedShortcutDefaults,type SchoolSystem} from '../school-launcher.js';
 import {validateShortcutVisibility} from '../admin-protocol.js';
 class AdminActionError extends Error{}
-export type AdminPorts={store:AdminStore;smartLauncher?:SmartLauncherStore;excel:Pick<ExcelService,'table'|'review'>;protectedRoot:string;pick:()=>Promise<string|undefined>;save:()=>Promise<string|undefined>;openExternal:(url:string)=>Promise<void>;copy:(text:string)=>Promise<void>;review:(message:string,text:string,event?:Parameters<typeof assertSender>[0])=>Promise<boolean>;inspect?:(url:string,signal:AbortSignal)=>Promise<AdminConnectionCheck>;school?:()=>Promise<import('../school-protocol.js').SchoolInfo|null>;schoolProfile?:()=>Promise<import('../school-protocol.js').SchoolLoad>;write?:typeof writeSelectedExport;read?:typeof readSelectedPurchaseFile};
+export type AdminPorts={store:AdminStore;smartLauncher?:SmartLauncherStore;excel:Pick<ExcelService,'table'|'review'>;protectedRoot:string;pick:()=>Promise<string|undefined>;save:()=>Promise<string|undefined>;openExternal:(url:string)=>Promise<void>;copy:(text:string)=>Promise<void>;review:(message:string,text:string,event?:Parameters<typeof assertSender>[0],presentation?:Omit<AdminDialogReview,'id'|'title'|'detail'|'action'>)=>Promise<boolean>;inspect?:(url:string,signal:AbortSignal)=>Promise<AdminConnectionCheck>;school?:()=>Promise<import('../school-protocol.js').SchoolInfo|null>;schoolProfile?:()=>Promise<import('../school-protocol.js').SchoolLoad>;write?:typeof writeSelectedExport;read?:typeof readSelectedPurchaseFile};
 export function createAdminHandlers(contents:Parameters<typeof assertSender>[1],url:string,ports:AdminPorts,assertPalette?:(event:Parameters<typeof assertSender>[0])=>void,notifyShortcuts?:()=>void){
  let generation=0,busy=false,table:AdminTable|undefined,review:AdminReview|undefined,controller:AbortController|undefined;
  const assertShortcutSender=(event:Parameters<typeof assertSender>[0])=>{try{assertSender(event,contents,url);}catch(error){if(!assertPalette)throw error;assertPalette(event);}};
@@ -24,7 +24,7 @@ export function createAdminHandlers(contents:Parameters<typeof assertSender>[1],
   try{return {ok:true,data:await operation(args,event,token)};}catch(error){if(token!==generation)return {ok:false,error:{code:'INTERNAL_ERROR',message:'처리를 취소했습니다. 이미 완료된 저장·복사는 되돌리지 않습니다. 기존 초안·표는 유지합니다.',retryable:false}};if(error instanceof AdminActionError)return {ok:false,error:{code:'INTERNAL_ERROR',message:error.message,retryable:true}};return failure(error instanceof AdminConflict||error instanceof ExportConflict?'CONFLICT':'STORAGE_ERROR');}finally{if(exclusive){busy=false;controller=undefined;}}
  };
  const reset=()=>{generation++;controller?.abort();};
- const confirm=async(event:Parameters<typeof assertSender>[0],token:number,message:string,text:string)=>{const approved=await ports.review(message,text,event);fresh(event,token);return approved;};
+ const confirm=async(event:Parameters<typeof assertSender>[0],token:number,message:string,text:string,presentation?:Omit<AdminDialogReview,'id'|'title'|'detail'|'action'>)=>{const approved=await ports.review(message,text,event,presentation);fresh(event,token);return approved;};
  const schoolIdentity=async()=>{const school=await ports.school?.();return school?`${school.officeCode} / ${school.schoolCode} · ${school.schoolName}`:'학교 프로필 미선택';};
  const schoolState=async()=>ports.schoolProfile?ports.schoolProfile():{document:{school:await ports.school?.()??null},recovered:false};
  const inspectLaunch=async(event:Parameters<typeof assertSender>[0],token:number,target:string):Promise<AdminConnectionCheck|undefined>=>{
@@ -40,7 +40,7 @@ export function createAdminHandlers(contents:Parameters<typeof assertSender>[1],
   if(revision!==undefined&&(current.recovered||current.document.revision!==revision))throw new AdminConflict();
   if(!address)return {status:'needs-configuration' as const,system,environment};
   const target=safeAdminLaunchUrl(address),school=await schoolIdentity();fresh(event,token);
-  if(!await confirm(event,token,`${ADMIN_ENVIRONMENTS[environment]} · ${ADMIN_SYSTEMS[system]} 공식 주소를 기본 브라우저로 열까요?`,target+'\n'+school+'\n'+adminNetworkGuide(environment)+'\n사용자 등록 주소입니다. 도메인 형식 검사만으로 공식 출처를 보증하지 않습니다. 비로그인 HEAD 확인 후 기본 브라우저 실행을 요청합니다. 인증서·비밀번호는 저장하지 않습니다.'))return {status:'canceled' as const};
+  if(!await confirm(event,token,system==='portal'?'학교 업무 시스템 열기':`${ADMIN_ENVIRONMENTS[environment]} · ${ADMIN_SYSTEMS[system]} 공식 주소를 기본 브라우저로 열까요?`,target+'\n'+school+'\n'+adminNetworkGuide(environment)+'\n사용자 등록 주소입니다. 도메인 형식 검사만으로 공식 출처를 보증하지 않습니다. 비로그인 HEAD 확인 후 기본 브라우저 실행을 요청합니다. 인증서·비밀번호는 저장하지 않습니다.',system==='portal'?{kind:'portal',portal:{system:ADMIN_SYSTEMS[system],environment:ADMIN_ENVIRONMENTS[environment],school,schoolRegistered:school!=='학교 프로필 미선택',url:target}}:undefined))return {status:'canceled' as const};
   const connection=await inspectLaunch(event,token,target);if(!await consentForCheck(event,token,connection))return {status:connection&&['redirect-blocked','redirect-limit'].includes(connection.state)?'blocked' as const:'canceled' as const,...(connection?{connection}:{})};
   if(await schoolIdentity()!==school)throw new AdminActionError('학교 프로필이 변경되었습니다. 현재 학교와 주소를 다시 확인해 주세요.');const latest=(await ports.store.load()).document;fresh(event,token);
   if(revision!==undefined&&latest.revision!==revision)throw new AdminConflict();

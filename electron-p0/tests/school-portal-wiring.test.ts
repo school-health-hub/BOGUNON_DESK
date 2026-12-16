@@ -30,6 +30,12 @@ it('limits Palette to sanitized shortcut operations and reuses the checked exter
  expect(h.openExternal).toHaveBeenCalledExactlyOnceWith('https://custom-remote.eduptl.kr/');
  expect((await h.store.load()).document.drafts).toEqual([draft]);
 });
+it('projects the current school, environment and exact stored portal URL to the custom review and does nothing on cancel',async()=>{
+ const h=await setup();h.review.mockResolvedValueOnce(false);
+ expect(await h.handlers.openSystem(h.event,'portal')).toMatchObject({ok:true,data:{status:'canceled'}});
+ expect(h.review).toHaveBeenCalledWith('학교 업무 시스템 열기',expect.stringContaining('https://custom.eduptl.kr/'),h.event,{kind:'portal',portal:{system:'업무포털',environment:'학교망',school:expect.stringContaining('합성학교'),schoolRegistered:true,url:'https://custom.eduptl.kr/'}});
+ expect(h.inspect).not.toHaveBeenCalled();expect(h.openExternal).not.toHaveBeenCalled();h.handlers.dispose();
+});
 it('keeps all 17 explicit office mappings verbatim and distinguishes missing/Gangwon K-Edufine and unverified sources',()=>{
  const expected=[['B10','sen'],['C10','pen'],['D10','dge'],['E10','ice'],['F10','gen'],['G10','dje'],['H10','use'],['I10','sje'],['J10','goe'],['K10','kwe'],['M10','cbe'],['N10','cne'],['P10','jbe'],['Q10','jne'],['R10','gbe'],['S10','gne'],['T10','jje']];
  expect(Object.keys(EDUCATION_OFFICES)).toEqual(expected.map(([code])=>code));const all=new Set<string>();

@@ -169,6 +169,10 @@ contextBridge.exposeInMainWorld('electronSchoolShortcuts',Object.freeze({
  load:()=>projectCall('p2:admin:shortcutState'),
  save:(visibility:import('../admin-protocol.js').ShortcutVisibility,revision:number)=>projectCall('p2:admin:shortcutSave',visibility,revision),
 } satisfies import('../school-launcher.js').ShortcutBridge));
+contextBridge.exposeInMainWorld('electronAdminReview',Object.freeze({
+ onRequest:(listener:(review:import('../admin-protocol.js').AdminDialogReview)=>void)=>{const callback=(_event:IpcRendererEvent,review:import('../admin-protocol.js').AdminDialogReview)=>listener(review);ipcRenderer.on('p2:admin:review',callback);return()=>ipcRenderer.removeListener('p2:admin:review',callback);},
+ answer:(answer:Readonly<{id:string;accepted:boolean}>)=>ipcRenderer.send('p2:admin:review-response',answer)
+} satisfies import('../admin-protocol.js').AdminReviewBridge));
 
 // Fixed, ownership-checked graceful-exit channels; no generic IPC access.
 contextBridge.exposeInMainWorld('electronWorkExit',Object.freeze({

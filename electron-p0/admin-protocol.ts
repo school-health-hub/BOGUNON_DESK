@@ -8,6 +8,18 @@ export type AdminAddresses=Readonly<Record<AdminSystem,string>>;
 export type AdminLauncher=Readonly<{environment:AdminEnvironment;evpn:AdminAddresses;entryUrl?:string}>;
 export type LeaveDraft=Readonly<{id:string;system:AdminSystem;kind:typeof LEAVE_KINDS[number];startDate:string;endDate:string;startTime:string;endTime:string;reason:string;text:string}>;
 export type ShortcutVisibility=Readonly<Record<AdminSystem|'evpn',boolean>>;
+export type AdminDialogReview=Readonly<{
+ id:string;
+ title:string;
+ detail:string;
+ action:string;
+ kind:'confirm'|'portal';
+ portal?:Readonly<{system:string;environment:string;school:string;schoolRegistered:boolean;url:string}>;
+}>;
+export type AdminReviewBridge=Readonly<{
+ onRequest(listener:(review:AdminDialogReview)=>void):()=>void;
+ answer(answer:Readonly<{id:string;accepted:boolean}>):void;
+}>;
 export type AdminDocument=Readonly<{version:1;revision:number;systems:AdminAddresses;launcher?:AdminLauncher;shortcuts?:ShortcutVisibility;templates:Readonly<Record<AdminSystem,string>>;drafts:readonly LeaveDraft[]}>;
 const DEFAULT_TEMPLATE='[{{유형}} 신청 검토용 초안]\n기간: {{시작일}} {{시작시간}} ~ {{종료일}} {{종료시간}}\n사유: {{사유}}\n\n기관 양식과 복무 규정을 확인한 뒤 직접 입력해 주세요.';
 export const emptyAdmin=():AdminDocument=>({version:1,revision:0,systems:{portal:'',neis:'',edufine:''},templates:{portal:DEFAULT_TEMPLATE,neis:DEFAULT_TEMPLATE,edufine:DEFAULT_TEMPLATE},drafts:[]});
