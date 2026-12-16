@@ -1,4 +1,3 @@
-import { expect, test, _electron as electron } from '@playwright/test';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -29,7 +28,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
   });
   const app = await launch();
   try {
-    const workspace = await app.firstWindow();
+    await app.firstWindow();
     const findDockPalette = async () => {
       for (const page of app.windows()) {
         const toolbox=page.locator('.palette-dock-region [data-dock-item="toolbox"]');
@@ -42,6 +41,9 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     if (!palette) throw Error('Expected Palette window');
     await palette.locator('.palette-dock-region [data-dock-item="toolbox"]').evaluate(button => (button as HTMLElement).click());
     await palette.getByRole('button', { name: '보건소식지 제작소 열기' }).evaluate(button => (button as HTMLElement).click());
+    let workspace: import('@playwright/test').Page|undefined;
+    await expect.poll(async()=>{for(const candidate of app.windows()){const studio=candidate.getByRole('region',{name:'보건소식지 제작소'});if(await studio.count()&&await studio.isVisible()){workspace=candidate;return true;}}return false;}).toBe(true);
+    if(!workspace)throw Error('Expected newsletter workspace');
     await expect(workspace.getByRole('region', { name: '보건소식지 제작소' })).toBeVisible();
     const contentSize=await app.evaluate(({BrowserWindow},url)=>{const owner=BrowserWindow.getAllWindows().find(window=>window.webContents.getURL()===url);owner?.setContentSize(900,680);return owner?.getContentSize();},workspace.url());
     expect(contentSize).toEqual([900,680]);
