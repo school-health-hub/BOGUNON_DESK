@@ -1,0 +1,8 @@
+Filtered excerpt | original SHA256 cf53981af5d12fd6f7a300394a7d8a80abaff6e80049ea53a7bb9c8776c0b6df
+ RUN  v5.0.1 <QA>/BOGUNON_DESK
+   × separates the task checkbox, task detail and hidden-completed filtering on the actual calendar 199ms
+ FAIL  electron-p0/tests/official-task-calendar.test.tsx > separates the task checkbox, task detail and hidden-completed filtering on the actual calendar
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 104 passed (105)
+   Start at  10:25:24
+   Duration  42.90s (environment 39%, tests 35%, import 19%, transform 7%)

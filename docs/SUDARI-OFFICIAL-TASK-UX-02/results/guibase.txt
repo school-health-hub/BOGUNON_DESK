@@ -1,0 +1,13 @@
+Filtered excerpt | original SHA256 3f0d7005bfd02509be37f82004f203a05f89a8cc888e41259ec09ac68b2ea0d8
+  ok 1 scripts\qa\electron-host\host.spec.mjs:130:1 › Official AI real IPC errors are separated from synthetic provider and input survives (4.9s)
+  x  2 scripts\qa\electron-host\host.spec.mjs:204:1 › Official image actual IPC preview/redaction and synthetic OCR exposes response-parser boundary (5.5s)
+  x  3 scripts\qa\electron-host\host.spec.mjs:464:1 › C01 primary official/purchase/inventory/finance/finished newsletter guard connectivity (52.2s)
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: true
+    Received: false
+    > 229 |   expect(calls.some(c=>c.channel==='p2:ai:generate'&&c.ok===true)).toBe(true);
+    TimeoutError: locator.click: Timeout 30000ms exceeded.
+      - waiting for getByRole('button', { name: '수입 등록', exact: true })
+    > 472 |    if(module==='finance')await h.page.getByRole('button',{name:'수입 등록',exact:true}).click();
+  2 failed
+  1 passed (1.1m)

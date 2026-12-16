@@ -1,0 +1,9 @@
+Filtered excerpt | original SHA256 0796404e7181593e92d4929f46ef37c7e092cead16660e7267e08b4f24c9b348
+ RUN  v5.0.1 <QA>/BOGUNON_DESK
+   × creates/edits/completes/deletes through the shared provider, updates original widgets and restores from disk after remount 4229ms
+ FAIL  electron-p0/tests/local-tasks-ui.test.tsx > creates/edits/completes/deletes through the shared provider, updates original widgets and restores from disk after remount
+TestingLibraryElementError: Unable to find an element with the text: 업무를 삭제했습니다.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 133 passed (134)
+   Start at  10:27:38
+   Duration  73.64s (tests 39%, environment 29%, import 16%, transform 15%)

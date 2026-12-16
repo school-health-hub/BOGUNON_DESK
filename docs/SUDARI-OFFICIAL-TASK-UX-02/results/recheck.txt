@@ -1,0 +1,5 @@
+Filtered excerpt | original SHA256 f25aa99cf866f6ddbf3e634a8b96d9c234e12ef2b3b9388960bcba98c0ee661e
+  ok 1 scripts\qa\electron-host\host.spec.mjs:253:1 › D01 clean/save/edit/cancel and confirmed discard use real product guard (3.8s)
+  ok 2 scripts\qa\electron-host\host.spec.mjs:329:1 › D02 image evidence/format failures preserve input; valid analysis registers once through existing Task store (4.4s)
+  ok 3 scripts\qa\electron-host\host.spec.mjs:483:1 › Official UX 02 local review and persistence (6.0s)
+  3 passed (15.7s)

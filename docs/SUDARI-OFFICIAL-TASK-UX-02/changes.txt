@@ -1,0 +1,12 @@
+electron-p0/renderer/local-calendar/LocalCalendarPanel.tsx
+electron-p0/renderer/local-tasks/selectors.ts
+electron-p0/renderer/official-document/OfficialAiWorkflow.tsx
+electron-p0/renderer/official-document/SummaryTaskReview.tsx
+electron-p0/renderer/official-document/imageAnalysis.ts
+electron-p0/renderer/official-document/summaryTasks.ts
+electron-p0/tests/local-tasks-selectors.test.ts
+electron-p0/tests/official-calendar-handoff.test.tsx
+electron-p0/tests/official-summary-tasks.test.tsx
+scripts/qa/electron-host/host.spec.mjs
+src/official-document/dateReview.test.ts
+src/official-document/dateReview.ts

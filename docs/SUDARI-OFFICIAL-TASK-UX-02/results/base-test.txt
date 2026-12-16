@@ -1,0 +1,18 @@
+Filtered excerpt | original SHA256 334c2896215e575bdad5d0a57f3241f781c5cffb76c045f56b8239e7311dae3b
+ RUN  v5.0.1 <QA>/baseline
+   × does not mark an unrelated calendar save as completion of the document handoff 1414ms
+   × preserves review/current data on cancel or write failure and retries with the same ID 1108ms
+   × does not duplicate an already committed task when its acknowledgement was lost 1071ms
+   × keeps backup-recovered storage read-only and never silently overwrites a conflicting existing ID 1139ms
+ FAIL  electron-p0/tests/official-calendar-handoff.test.tsx > does not mark an unrelated calendar save as completion of the document handoff
+TestingLibraryElementError: Unable to find an element with the text: /독립 로컬 일정을 저장했습니다/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ FAIL  electron-p0/tests/official-summary-tasks.test.tsx > preserves review/current data on cancel or write failure and retries with the same ID
+TestingLibraryElementError: Unable to find an element with the text: /저장하지 못했거나 기존 업무와 충돌/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ FAIL  electron-p0/tests/official-summary-tasks.test.tsx > does not duplicate an already committed task when its acknowledgement was lost
+TestingLibraryElementError: Unable to find an element with the text: /저장하지 못했거나 기존 업무와 충돌/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ FAIL  electron-p0/tests/official-summary-tasks.test.tsx > keeps backup-recovered storage read-only and never silently overwrites a conflicting existing ID
+TestingLibraryElementError: Unable to find an element with the text: /저장하지 못했거나 기존 업무와 충돌/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ Test Files  2 failed | 1 passed (3)
+      Tests  4 failed | 19 passed (23)
+   Start at  10:18:22
+   Duration  17.92s (tests 47%, environment 22%, transform 20%, import 11%)

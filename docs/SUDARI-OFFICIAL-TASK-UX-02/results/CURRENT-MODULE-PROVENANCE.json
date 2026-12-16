@@ -1,0 +1,117 @@
+{
+  "source": "54879518ede5c4e9c91d5e9df1db125ca016da5d",
+  "mode": "fresh TypeScript Main + current React Renderer; NOT baseline ASAR JS",
+  "legacyArtifactUsage": "native CLI resource bytes only; old Main runtime replaced",
+  "sources": [
+    {
+      "path": "electron-p0/main/work-exit.ts",
+      "sha256": "75eccb712edda064baa129e1e776018a90b040923bbc5bc6d48ba83892f0e6b9"
+    },
+    {
+      "path": "electron-p0/main/main.mts",
+      "sha256": "c2ffe277ce5242597e42ee8469e539096048f46e47fbb993062377311df7761d"
+    },
+    {
+      "path": "electron-p0/main/desktop-surface-controller.ts",
+      "sha256": "42907f1dfc441861759d17e4c716b5ac061df27908526807de0bb91b681bd2d9"
+    },
+    {
+      "path": "electron-p0/preload/preload.cts",
+      "sha256": "e469b60a8e536df3436bb37fa290bf4d4fc00a30d0badc1587a24fa6e1d1fac3"
+    },
+    {
+      "path": "electron-p0/preload/palette-preload.cts",
+      "sha256": "22f833500e5ee66427554aaaab58b3a69e9fad068d1e31c229362b322e0e52de"
+    },
+    {
+      "path": "electron-p0/renderer/bridge.d.ts",
+      "sha256": "a37bc5d3f30ea8c374d0264515bb43a888e2b96c84e3d2812ace5c55db5fc36f"
+    },
+    {
+      "path": "electron-p0/renderer/P0App.tsx",
+      "sha256": "ae0d9ee3ccbcda4f2d90e9f3fb6b5dcce35094d3eb7629144b6c49f69dc9bcd5"
+    },
+    {
+      "path": "electron-p0/renderer/palette/PaletteApp.tsx",
+      "sha256": "c4b0374c972e41e34eb7774e44550ef81d1300543f416062820d40ef83f66a17"
+    },
+    {
+      "path": "electron-p0/renderer/local-tasks/LocalTaskComposer.tsx",
+      "sha256": "6c740c116ba76da5eebcbb9c9507e2a9693b0e48b2113a106c9502fe578dbe05"
+    },
+    {
+      "path": "electron-p0/renderer/local-calendar/LocalCalendarPanel.tsx",
+      "sha256": "58462b1fe414cd33d30c43cbf68ce349a00086087677ce7ff510bf436de6ab0c"
+    },
+    {
+      "path": "electron-p0/renderer/adapters/PersistentMemo.tsx",
+      "sha256": "0f4d48ebd064026f213f74e4575c26920782d5e2cf17801e5f7f1fc903e0387d"
+    },
+    {
+      "path": "electron-p0/renderer/purchase/PurchaseSession.tsx",
+      "sha256": "8c27ba459ac657a3bcbc6a8d0d29155b3d65042b9bd1712ddc208e7d3980c6bd"
+    },
+    {
+      "path": "electron-p0/renderer/purchase/PurchaseImportControls.tsx",
+      "sha256": "18eb145b42b8ec23e6c12fb90e4768be21103474175d9be6976706a2970de02f"
+    },
+    {
+      "path": "electron-p0/renderer/purchase/PurchaseImageImport.tsx",
+      "sha256": "4c13aefebf0ba1f271017de294bdb37fe62a41826b0d3c11ab88cdf46807a3f3"
+    },
+    {
+      "path": "electron-p0/renderer/purchase/components/desktop/PurchaseHelperPanel.tsx",
+      "sha256": "a224a9ad22f9ac09b3c6d585954543fbbf52e62ef36f5df464905589a4aede89"
+    },
+    {
+      "path": "src/components/workspace/UpdateWorkGuard.ts",
+      "sha256": "c537fe80550736faef054629bb00340affe591c0df02490a1ec5e5cabafd97db"
+    },
+    {
+      "path": "src/components/workspace/RendererExitGuard.ts",
+      "sha256": "fc22b4bcf20312c60b4593df4eb26e8792e9a2da5e83a867fe5e11814b4340ef"
+    },
+    {
+      "path": "src/newsletter/NewsletterStudio.tsx",
+      "sha256": "30c23bcdcefd7ec5f2fa30284c7419d146e81adbf2dec9f3f94e0149e64c9c23"
+    },
+    {
+      "path": "src/my-finance/FinanceScreen.tsx",
+      "sha256": "285ef2da4582c18e32aa135e5d65c585a0decdd2c621832310b10a2e0b862dca"
+    }
+  ],
+  "emitted": [
+    {
+      "path": "main/work-exit.js",
+      "sha256": "4e8eef4c09991fc9cb4255cde109334909a3aa76b568089e41cb0529b0338359"
+    },
+    {
+      "path": "preload/palette-preload.cjs",
+      "sha256": "9e8dc77aa117ef5e12f3292d6864300b56c9eb0da219d1e7831eaf83b3a32a60"
+    },
+    {
+      "path": "protocol.js",
+      "sha256": "0b643ab0f39787ae77412ca2d117095b9196e61447cd14df1cef978bb9991c26"
+    },
+    {
+      "path": "ai-failure.js",
+      "sha256": "2c1fef628d01504945ab7ffa400b6e5116ca1f3bfbabe8e3730250098d6e5547"
+    },
+    {
+      "path": "main/ai-network.js",
+      "sha256": "58fa4daed142516a7b37bb5b412a89951b1622b1e4d8cf7e0827f48c74c31168"
+    },
+    {
+      "path": "main/ai-service.js",
+      "sha256": "6921205fc2e36f88b2a7ad8441aff72703b1c78d85d8c689e44588f33f190324"
+    },
+    {
+      "path": "main/chatgpt-service.js",
+      "sha256": "e4e8926e247072569573209dbcc5f3248a0da4e46728b7deb0ebe1e67538301b"
+    },
+    {
+      "path": "preload/preload.cjs",
+      "sha256": "f3652bb954f09a9361f991e66b956dc406bcb2cab61c1a161b5f8b775c763569"
+    }
+  ]
+}

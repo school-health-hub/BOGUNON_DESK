@@ -1,0 +1,19 @@
+{
+  "id": "SUDARI-OFFICIAL-TASK-UX-02",
+  "repository": "https://github.com/school-health-hub/BOGUNON_DESK",
+  "branch": "feature/sudari-official-task-ux",
+  "base": "e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6",
+  "source": "54879518ede5c4e9c91d5e9df1db125ca016da5d",
+  "qa": "a2c8365a6f21174cff463112d1cca33ddd92eed6",
+  "verdict": "PARTIAL",
+  "ocrCause": "UNKNOWN",
+  "finalHeadVerification": "git ls-remote origin refs/heads/feature/sudari-official-task-ux",
+  "files": [
+    "https://github.com/school-health-hub/BOGUNON_DESK/blob/feature/sudari-official-task-ux/docs/SUDARI-OFFICIAL-TASK-UX-02/SUDARI-OFFICIAL-TASK-UX-02-REPORT.md",
+    "https://github.com/school-health-hub/BOGUNON_DESK/blob/feature/sudari-official-task-ux/docs/SUDARI-OFFICIAL-TASK-UX-02/INTEGRATION-HANDOFF.md",
+    "https://github.com/school-health-hub/BOGUNON_DESK/blob/feature/sudari-official-task-ux/docs/SUDARI-OFFICIAL-TASK-UX-02/DELIVERY.json",
+    "https://github.com/school-health-hub/BOGUNON_DESK/blob/feature/sudari-official-task-ux/docs/SUDARI-OFFICIAL-TASK-UX-02/gallery.html",
+    "https://github.com/school-health-hub/BOGUNON_DESK/blob/feature/sudari-official-task-ux/docs/SUDARI-OFFICIAL-TASK-UX-02/SUDARI-OFFICIAL-TASK-UX-02-evidence.zip"
+  ],
+  "screens": "https://github.com/school-health-hub/BOGUNON_DESK/tree/feature/sudari-official-task-ux/docs/SUDARI-OFFICIAL-TASK-UX-02/screens"
+}

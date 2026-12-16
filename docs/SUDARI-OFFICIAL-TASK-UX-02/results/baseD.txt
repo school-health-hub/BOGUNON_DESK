@@ -1,0 +1,6 @@
+Filtered excerpt | original SHA256 6f7bf94961c73225cf08efed65669984dd7f5976f8d057b5fdc700242f7c47ca
+  x  1 scripts\qa\electron-host\host.spec.mjs:284:1 › D01 active storage write cannot approve quit before result (9.1s)
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: true
+    Received: false
+  1 failed

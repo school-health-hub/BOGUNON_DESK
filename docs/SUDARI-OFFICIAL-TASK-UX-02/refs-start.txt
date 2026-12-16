@@ -1,0 +1,8 @@
+fcfd9d1568ccffa57ecf12aee97979f0c30cbb90	refs/heads/feature/desk22-document-engine
+0f53da39cef870da8c9a48569ea8b7806b5a96bc	refs/heads/fix/beta25-dialog-electron
+d957ddee238a5220b242914b35379af85b8f7679	refs/heads/fix/beta25-dialog-ux
+d025ff04f8d1caa1d5d748855fd10919bb491c72	refs/heads/fix/beta25-inventory-entry
+6eae715d3e5fc915d3d32371c5f5b6adcff861fd	refs/heads/fix/beta25-sudari-menu
+e9d5b6d6fc352103cd247a4df90dcf94c5e30a9a	refs/heads/fix/beta25-update-ux
+9b557fb10bef32ff986dddcba3abf8fad01d2d06	refs/heads/main
+fcc644f7707ee7383bc018b0db53aaff1358f08e	refs/heads/qa/desk22-b-win-01

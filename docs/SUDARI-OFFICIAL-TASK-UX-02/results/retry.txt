@@ -1,0 +1,6 @@
+Filtered excerpt | original SHA256 8b3f6c059dbceec0024f5e9654d1cc0c02dd420b5c96f45fd0f405220fbdf725
+ RUN  v5.0.1 <QA>/BOGUNON_DESK
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  10:29:16
+   Duration  5.95s (tests 33%, environment 31%, transform 18%, import 17%, worker 1%)

@@ -1,0 +1,8 @@
+Filtered excerpt | original SHA256 76c543b056045819e751a7ca5ea54999d7b5ec8357db2f2e89a21dfcf930e225
+ RUN  v5.0.1 <QA>/BOGUNON_DESK
+ FAIL  src/official-document/dateReview.test.ts [ src/official-document/dateReview.test.ts ]
+Error: Cannot find module './dateReview' imported from <QA>/BOGUNON_DESK/src/official-document/dateReview.test.ts
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  10:14:14
+   Duration  732ms (worker 98%, environment 2%)

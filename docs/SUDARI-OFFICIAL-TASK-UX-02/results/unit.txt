@@ -1,0 +1,9 @@
+Filtered excerpt | original SHA256 4dc28301e5d1f888cfa53aa5c8cc81139c8056f33d34c0c3c661ad47ffeae1ab
+ RUN  v5.0.1 <QA>/BOGUNON_DESK
+   × does not mark an unrelated calendar save as completion of the document handoff 1251ms
+ FAIL  electron-p0/tests/official-calendar-handoff.test.tsx > does not mark an unrelated calendar save as completion of the document handoff
+TestingLibraryElementError: Unable to find an element with the text: /독립 로컬 일정을 저장했습니다/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ Test Files  1 failed | 9 passed (10)
+      Tests  1 failed | 69 passed (70)
+   Start at  10:20:00
+   Duration  22.03s (tests 44%, environment 31%, import 14%, transform 11%)

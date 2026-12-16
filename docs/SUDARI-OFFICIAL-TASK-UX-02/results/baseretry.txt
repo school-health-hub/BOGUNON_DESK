@@ -1,0 +1,6 @@
+Filtered excerpt | original SHA256 1e207a852074221e5f628811cca5ad6e07b1b8f4137558ab672849ca84cea83d
+ RUN  v5.0.1 <QA>/baseline
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  10:29:09
+   Duration  5.52s (tests 36%, environment 27%, transform 21%, import 16%)

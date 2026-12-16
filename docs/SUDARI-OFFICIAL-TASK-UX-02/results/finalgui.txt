@@ -1,0 +1,21 @@
+Filtered excerpt | original SHA256 e8fd0aaa81f6afdadd30aced6086d5d1d54ac56aea681fd0c487e13d6b525f76
+  x  1 scripts\qa\electron-host\host.spec.mjs:253:1 › D01 clean/save/edit/cancel and confirmed discard use real product guard (5.2s)
+  ok 2 scripts\qa\electron-host\host.spec.mjs:270:1 › D01 storage failure preserves input and stored task; successful retry releases guard (3.9s)
+  x  3 scripts\qa\electron-host\host.spec.mjs:284:1 › D01 active storage write cannot approve quit before result (8.6s)
+  ok 4 scripts\qa\electron-host\host.spec.mjs:295:1 › D02 current Main/Preload classifies missing setup/auth/limit/network/timeout/format without content (5.0s)
+  ok 5 scripts\qa\electron-host\host.spec.mjs:311:1 › D02 UI uses actionable categories and retains original text with approval before each send (7.1s)
+  x  6 scripts\qa\electron-host\host.spec.mjs:329:1 › D02 image evidence/format failures preserve input; valid analysis registers once through existing Task store (35.0s)
+  ok 7 scripts\qa\electron-host\host.spec.mjs:405:1 › C01 real three-window approval reserves every Renderer and cancel restores every window (7.3s)
+  ok 8 scripts\qa\electron-host\host.spec.mjs:440:1 › C01 another window writing/failing keeps inputs and blocks global exit until save succeeds (6.0s)
+  x  9 scripts\qa\electron-host\host.spec.mjs:481:1 › Official UX 02 local review and persistence (9.2s)
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: undefined
+    Received: "54879518ede5c4e9c91d5e9df1db125ca016da5d"
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: true
+    Received: false
+    TimeoutError: locator.click: Timeout 30000ms exceeded.
+      - waiting for getByRole('dialog').last().getByRole('button', { name: '등록', exact: true })
+    TimeoutError: locator.evaluate: Timeout 5000ms exceeded.
+  4 failed
+  5 passed (1.5m)
