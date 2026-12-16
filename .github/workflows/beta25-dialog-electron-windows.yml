@@ -26,7 +26,7 @@ jobs:
         run: |
           subst F: $env:RUNNER_TEMP
           New-Item -ItemType Directory F:\beta25-dialog-electron\npm,F:\beta25-dialog-electron\cargo,F:\beta25-dialog-electron\target,F:\beta25-dialog-electron\evidence -Force | Out-Null
-          .\scripts\build-storage-guardian.ps1 -Task deps -Stage pre
+          .\scripts\build-storage-guardian.ps1 -Task Dependencies -Stage pre
       - name: Install exact dependencies in isolated cache
         shell: pwsh
         run: |
@@ -63,12 +63,14 @@ jobs:
         run: |
           $sha=(git rev-parse HEAD).Trim()
           @{sourceSha=$sha;baseline='e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6';runner=$env:RUNNER_OS;dpi='Chromium forced 150%; physical monitor NOT RUN';multiMonitor='NOT RUN';darkMode='NOT RUN (product support not established)';release=$false;deployment=$false} | ConvertTo-Json | Set-Content F:\beta25-dialog-electron\evidence\qa-result.json
+          New-Item -ItemType Directory artifacts\dialog-electron -Force | Out-Null
+          Copy-Item F:\beta25-dialog-electron\evidence\* artifacts\dialog-electron\ -Recurse -Force
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: BETA25-DIALOG-EL-01-${{ github.sha }}
           path: |
-            F:\beta25-dialog-electron\evidence\
+            artifacts\dialog-electron\
             artifacts\electron-p0-e2e\
           retention-days: 14
           if-no-files-found: error
