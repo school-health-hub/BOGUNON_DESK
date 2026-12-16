@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "decision": "PASS_INDEPENDENT_CANDIDATE",
+  "integration": "HOLD",
+  "baseline": "66c685086f74a0587381ed43c60a66ca835d6006",
+  "beta24": "e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6",
+  "branch": "feature/desk22-c1-product-adapter",
+  "productCheckpoint": "2e063df",
+  "qaCheckpoint": "773fe3f6552bba88e5d58ee8b5cd512a7b06fa91",
+  "engine": {
+    "version": "0.14.2",
+    "assetSha256": "f5a19210d58f76b46543219b8f9fdc2943957b79ecd4998a829a297fd6e5a487",
+    "manifestSha256": "db52036a209876bc375fe2b3319f52fcabb9e470f5dbcd933d24c41e03c8f8c5",
+    "files": 1500,
+    "bytes": 83108165
+  },
+  "verification": {
+    "focusedTests": {"status": "PASS", "tests": 27},
+    "mainAndTestTypecheck": "PASS",
+    "electronProductionBuild": "PASS",
+    "actualWindowsMainPreloadIpc": "PASS",
+    "offlineFirewallRunner": "PASS",
+    "regression": {"baselineExisting": 77, "new": 0, "resolved": 0}
+  },
+  "githubActions": {
+    "runId": 49726273997,
+    "artifactId": 16966613516,
+    "artifactSha256": "de221f39421f80ca83071b09b09c640ddc4475823b6c0ade339da7da56a1f470",
+    "artifactBytes": 271170,
+    "expiresAt": "2026-12-30T05:37:15Z"
+  },
+  "releaseOrOperationalChanges": false
+}
