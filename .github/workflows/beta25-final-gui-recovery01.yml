@@ -1,0 +1,70 @@
+name: BETA25 GUI recovery01 frozen launch confirmation composite
+on:
+  push:
+    branches: [codex/beta25-final-gui-recovery01-20261217]
+    paths: [.github/workflows/beta25-final-gui-recovery01.yml, 'scripts/qa/beta25-final-gui-recovery01/**']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - kind: candidate
+            source: d231581a0072cc047e156544912ccbca40f967e2
+    env:
+      FINAL_QA_KIND: '${{ matrix.kind }}'
+      FINAL_QA_SOURCE: '${{ matrix.source }}'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: qa-harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '${{ matrix.source }}'
+          path: product
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Internal GUI runtime prerequisites only; no full technical regression
+        id: technical
+        shell: pwsh
+        working-directory: product
+        run: |
+          $env:npm_execpath=Join-Path (Split-Path (Get-Command node).Source) 'node_modules/npm/bin/npm-cli.js'
+          node ../qa-harness/scripts/qa/beta25-final-gui-recovery01/run-gui-build.cjs
+          if($LASTEXITCODE -ne 0){throw 'Raw technical failure retained for identity comparison'}
+      - name: Launch path and native confirmation prerequisites
+        id: preflight
+        working-directory: product
+        shell: pwsh
+        run: node ../qa-harness/scripts/qa/beta25-final-gui-recovery01/preflight.cjs
+      - name: Candidate actual PNG PDF save normal exit and same-profile restart
+        if: steps.preflight.outcome == 'success'
+        timeout-minutes: 7
+        working-directory: product
+        shell: pwsh
+        run: node ../qa-harness/scripts/qa/beta25-final-gui-recovery01/run-gui.cjs
+      - name: Windows and final process inventory
+        if: always()
+        working-directory: product
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence/final-regression | Out-Null
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,BuildNumber,OSArchitecture,FreePhysicalMemory | ConvertTo-Json | Set-Content evidence/final-regression/windows.json
+          $remaining=@(Get-CimInstance Win32_Process -Filter "Name='electron.exe'" | Select-Object ProcessId,ParentProcessId,Name)
+          @{count=$remaining.Count;processes=$remaining} | ConvertTo-Json -Depth 4 | Set-Content evidence/final-regression/processes-after.json
+          git rev-parse HEAD | Set-Content evidence/final-regression/final-source.txt
+          git status --short | Set-Content evidence/final-regression/final-git-status.txt
+      - name: Recover synthetic evidence through logs without artifacts or cache
+        if: always()
+        shell: pwsh
+        working-directory: product
+        run: |
+          node -e "const f=require('fs'),p=require('path'),c=require('crypto'),r='evidence/final-regression';function walk(d){if(!f.existsSync(d))return;for(const x of f.readdirSync(d,{withFileTypes:true})){const name=p.join(d,x.name);if(x.isDirectory()){walk(name);continue;}const b=f.readFileSync(name);if(b.length>16000000){console.log('FINAL02_EVIDENCE_LIMIT '+p.relative(r,name));continue;}const data=b.toString('base64'),count=Math.max(1,Math.ceil(data.length/12000)),sha256=c.createHash('sha256').update(b).digest('hex');for(let index=0;index<count;index++)console.log('FINAL02_EVIDENCE '+JSON.stringify({kind:process.env.FINAL_QA_KIND,name:p.relative(r,name).replaceAll('\\','/'),sha256,index,count,base64:data.slice(index*12000,(index+1)*12000)}));}}walk(r);"
