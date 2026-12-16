@@ -1,0 +1,87 @@
+name: DESK22-B-WIN-01 Windows service and baseline QA
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_qa_sha:
+        description: Exact reviewed QA branch SHA
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desk22-b-win-01
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.sha == inputs.expected_qa_sha
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      IEUM_REPOSITORY: pblsketch/ieumoffice
+      IEUM_TAG: v0.14.2
+      IEUM_INSTALLER_SHA256: f5a19210d58f76b46543219b8f9fdc2943957b79ecd4998a829a297fd6e5a487
+      ELECTRON_VERSION: 45.2.1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.expected_qa_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
+        with:
+          toolchain: 1.100.1
+      - name: Verify immutable QA and official asset
+        shell: pwsh
+        env:
+          EXPECTED_QA_SHA: ${{ inputs.expected_qa_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if($env:EXPECTED_QA_SHA -notmatch '^[a-f0-9]{40}$' -or (git rev-parse HEAD) -ne $env:EXPECTED_QA_SHA){throw 'QA SHA mismatch'}
+          $release=gh api "repos/$env:IEUM_REPOSITORY/releases/tags/$env:IEUM_TAG"|ConvertFrom-Json;$asset=@($release.assets|Where-Object name -eq 'IeumOffice-Setup-0.14.2.exe')
+          if($asset.Count -ne 1 -or $asset[0].digest -ne "sha256:$env:IEUM_INSTALLER_SHA256"){throw 'asset metadata mismatch'}
+          New-Item -ItemType Directory -Force evidence | Out-Null;$release|ConvertTo-Json -Depth 10|Set-Content -Encoding utf8 evidence/release.json
+      - name: Compare beta.24 and B1 regressions
+        shell: pwsh
+        run: ./scripts/desk22/windows-baseline-comparison.ps1 -EvidenceDirectory evidence/comparison
+      - name: Install B1 dependencies and stage official engine
+        shell: pwsh
+        run: |
+          npm ci --no-audit --no-fund
+          ./scripts/desk22/stage-document-engine.ps1
+          if((Get-FileHash -Algorithm SHA256 electron-p0/resources/document-engine/manifest.json).Hash.ToLowerInvariant() -ne 'db52036a209876bc375fe2b3319f52fcabb9e470f5dbcd933d24c41e03c8f8c5'){throw 'manifest digest mismatch'}
+      - name: Create verified QA-only HWP fixture
+        shell: pwsh
+        run: |
+          $fixture=Join-Path $env:RUNNER_TEMP 'desk22 verified fixture';New-Item -ItemType Directory -Force $fixture|Out-Null
+          "# 감염병 예방 안내`n`n| 항목 | 내용 |`n|---|---|`n| 문의 | 보건실 |"|Set-Content -Encoding utf8 (Join-Path $fixture '합성 원본.md')
+          $env:ELECTRON_RUN_AS_NODE='1';$env:GENOFFICE_AUDIT_LOG='off';$env:GENOFFICE_RHWP_WASM="$pwd/electron-p0/resources/document-engine/wasm/rhwp_bg.wasm";$env:GENOFFICE_HWP5_WASM_PATH="$pwd/electron-p0/resources/document-engine/wasm/hwp5_bg.wasm"
+          & "$pwd/node_modules/electron/dist/electron.exe" "$pwd/electron-p0/resources/document-engine/cli/genoffice.cjs" convert (Join-Path $fixture '합성 원본.md') --to hwp --out (Join-Path $fixture '검증 합성.hwp') --json
+          if($LASTEXITCODE -ne 0){throw 'QA-only HWP fixture creation failed'}
+          "HWP_FIXTURE=$(Join-Path $fixture '검증 합성.hwp')"|Out-File -Append $env:GITHUB_ENV
+      - name: Run actual Electron Main and restricted IPC offline
+        shell: pwsh
+        run: |
+          $electron="$pwd/node_modules/electron/dist/electron.exe";$rule="DESK22-B-WIN-01-$PID"
+          try{New-NetFirewallRule -DisplayName $rule -Direction Outbound -Program $electron -Action Block|Out-Null;./scripts/desk22/windows-document-engine-qa.ps1 -HwpFixture $env:HWP_FIXTURE}
+          finally{Remove-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue}
+      - name: Collect QA evidence
+        if: always()
+        shell: pwsh
+        run: |
+          @{os=(Get-CimInstance Win32_OperatingSystem|Select-Object Caption,Version,BuildNumber);runner=$env:ImageVersion;node=(node --version);rust=(rustc --version);qaSha=(git rev-parse HEAD)}|ConvertTo-Json -Depth 5|Set-Content -Encoding utf8 evidence/environment.json
+          Get-ChildItem evidence -Recurse -File|Select-Object FullName,Length|ConvertTo-Json|Set-Content -Encoding utf8 evidence/files.json
+      - name: Upload evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DESK22-B-WIN-01-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14

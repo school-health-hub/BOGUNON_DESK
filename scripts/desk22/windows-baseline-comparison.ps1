@@ -1,0 +1,18 @@
+param([Parameter(Mandatory=$true)][string]$EvidenceDirectory)
+$ErrorActionPreference='Stop';$Repo=(git rev-parse --show-toplevel).Trim();$Evidence=[IO.Path]::GetFullPath($EvidenceDirectory);New-Item -ItemType Directory -Force $Evidence | Out-Null
+$env:CARGO_TARGET_DIR=Join-Path $env:RUNNER_TEMP 'desk22-shared-cargo-target';$summaries=@()
+function Invoke-Source([string]$Label,[string]$Sha){
+  $Path=Join-Path $env:RUNNER_TEMP "desk22-$Label";$Log=Join-Path $Evidence "$Label.log";$Json=Join-Path $Evidence "$Label.vitest.json";$Update=Join-Path $env:RUNNER_TEMP "desk22-update-$Label";New-Item -ItemType Directory -Force $Update | Out-Null
+  git -C $Repo worktree add --detach $Path $Sha | Out-File -Append $Log
+  try { Push-Location $Path;$env:UPDATE_QA_TEMP=$Update
+    npm ci --no-audit --no-fund *>> $Log;if($LASTEXITCODE -ne 0){throw "$Label npm ci failed"}
+    $versions=@{label=$Label;sha=(git rev-parse HEAD).Trim();node=(node --version);npm=(npm --version);rust=(rustc --version);cargo=(cargo --version);electron=(node -p "require('./node_modules/electron/package.json').version")};$versions|ConvertTo-Json|Set-Content -Encoding utf8 (Join-Path $Evidence "$Label.versions.json")
+    node scripts/electron-p0/prepare-tests.mjs *>> $Log;$prepare=$LASTEXITCODE
+    if($prepare -eq 0){npx vitest run electron-p0/tests src/dashboard src/dock --no-file-parallelism --maxWorkers=1 --reporter=json --outputFile $Json *>> $Log;$test=$LASTEXITCODE}else{$test=-1}
+    $script:summaries+=@{label=$Label;sha=$Sha;prepareExit=$prepare;testExit=$test;json=(Test-Path $Json)}
+  } finally {Pop-Location;git -C $Repo worktree remove --force $Path;Remove-Item -LiteralPath $Update -Recurse -Force -ErrorAction SilentlyContinue}
+}
+Invoke-Source 'baseline' 'e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6';Invoke-Source 'b1' 'd07b123b02d2248ca6586160b1cb293969426bfb'
+$summaries|ConvertTo-Json -Depth 5|Set-Content -Encoding utf8 (Join-Path $Evidence 'comparison-execution.json')
+if(-not(Test-Path (Join-Path $Evidence 'baseline.vitest.json')) -or -not(Test-Path (Join-Path $Evidence 'b1.vitest.json'))){throw 'comparison JSON missing'}
+node scripts/desk22/classify-regression.mjs (Join-Path $Evidence 'baseline.vitest.json') (Join-Path $Evidence 'b1.vitest.json') (Join-Path $Evidence 'REGRESSION-DIFF.raw.json') | Tee-Object (Join-Path $Evidence 'comparison-summary.json')

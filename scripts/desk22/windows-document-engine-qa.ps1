@@ -15,8 +15,12 @@ $Before = @(Get-CimInstance Win32_Process -Filter "Name = 'electron.exe'" | Sele
 $env:ELECTRON_RUN_AS_NODE = '1'
 $HarnessArgs = @($Harness,'--resources',$Resources,'--evidence',$Evidence)
 if ($HwpFixture) { $HarnessArgs += @('--hwp-fixture',(Resolve-Path $HwpFixture).Path) }
-& $Electron @HarnessArgs | Tee-Object (Join-Path $Evidence 'electron-main-harness.stdout.jsonl')
-if ($LASTEXITCODE -ne 0) { throw "Electron Main/IPC harness failed: $LASTEXITCODE" }
+$psi=[Diagnostics.ProcessStartInfo]::new();$psi.FileName=$Electron;$psi.UseShellExecute=$false;$psi.CreateNoWindow=$true;$psi.RedirectStandardOutput=$true;$psi.RedirectStandardError=$true;$psi.Environment['ELECTRON_RUN_AS_NODE']='1';foreach($argument in $HarnessArgs){[void]$psi.ArgumentList.Add($argument)}
+$process=[Diagnostics.Process]::Start($psi);$observed=@{};$peak=0L;$visible=@()
+while(-not $process.HasExited){foreach($item in @(Get-Process electron -ErrorAction SilentlyContinue|Where-Object Path -eq $Electron)){if($item.Id -notin $Before.ProcessId){$observed[$item.Id]=$true;$peak=[Math]::Max($peak,$item.WorkingSet64);if($item.MainWindowHandle -ne 0){$visible+=@{pid=$item.Id;handle=$item.MainWindowHandle;title=$item.MainWindowTitle}}};};Start-Sleep -Milliseconds 100}
+$stdout=$process.StandardOutput.ReadToEnd();$stderr=$process.StandardError.ReadToEnd();$stdout|Set-Content -Encoding utf8 (Join-Path $Evidence 'electron-main-harness.stdout.jsonl');$stderr|Set-Content -Encoding utf8 (Join-Path $Evidence 'electron-main-harness.stderr.log')
+@{createNoWindow=$psi.CreateNoWindow;observedProcessIds=@($observed.Keys);peakWorkingSetBytes=$peak;visibleWindows=$visible;exitCode=$process.ExitCode}|ConvertTo-Json -Depth 5|Set-Content -Encoding utf8 (Join-Path $Evidence 'process-observation.json')
+if ($process.ExitCode -ne 0 -or $visible.Count -ne 0) { throw "Electron Main/IPC harness failed or displayed a window: $($process.ExitCode)" }
 Start-Sleep -Seconds 2
 $After = @(Get-CimInstance Win32_Process -Filter "Name = 'electron.exe'" | Select-Object ProcessId,ParentProcessId,ExecutablePath)
 $Residual = @($After | Where-Object { $_.ProcessId -notin $Before.ProcessId })
