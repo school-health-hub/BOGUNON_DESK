@@ -2,7 +2,7 @@ name: beta.25 Windows RC-01 sealed package
 on:
   push:
     branches: [fix/beta25-update-ux]
-    paths: [.github/workflows/beta25-update-ux.yml, 'scripts/qa/beta25/**']
+    paths: [.github/workflows/beta25-update-ux.yml, 'scripts/qa/beta25/**', 'tools/update-helper/**']
 permissions:
   contents: read
   actions: read
@@ -134,6 +134,10 @@ jobs:
         run: |
           node -e "const a=require('@electron/asar'),m=JSON.parse(a.extractFile('release-electron-p0/win-unpacked/resources/app.asar','build-meta.json')),p=JSON.parse(a.extractFile('release-electron-p0/win-unpacked/resources/app.asar','package.json'));if(m.sourceSha!==process.env.PRODUCT_SOURCE_SHA||m.dirty||p.version!=='2.0.0-beta.25')throw Error('ASAR source mismatch')"
           if($LASTEXITCODE){throw 'Basic candidate source failed'}
+          $env:QA_PACKAGED_EXE=(Resolve-Path 'release-electron-p0/win-unpacked/BOGUNON DESK.exe').Path
+          $env:QA_PACKAGED_VERSION='2.0.0-beta.25'
+          cargo test --locked --manifest-path tools/update-helper/Cargo.toml -- --ignored --nocapture
+          if($LASTEXITCODE){throw 'Packaged FileVersion regression'}
           $files=@(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe')
           if($files.Count -ne 2){throw 'Expected one NSIS and one Portable'}
           $records=@($files|ForEach-Object{@{file=$_.Name;bytes=$_.Length;sha256=(Get-FileHash $_.FullName).Hash;authenticode=(Get-AuthenticodeSignature $_.FullName).Status.ToString();sourceSha=$env:PRODUCT_SOURCE_SHA;controllerSha=$env:GITHUB_SHA;actualWindowsGUI='NOT RUN'}})
