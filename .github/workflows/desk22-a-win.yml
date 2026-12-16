@@ -76,12 +76,16 @@ jobs:
         shell: pwsh
         run: |
           @{os=(Get-CimInstance Win32_OperatingSystem|Select-Object Caption,Version,BuildNumber);runner=$env:ImageVersion;node=(node --version);rust=(rustc --version);qaSha=(git rev-parse HEAD)}|ConvertTo-Json -Depth 5|Set-Content -Encoding utf8 evidence/environment.json
-          Get-ChildItem evidence -Recurse -File|Select-Object FullName,Length|ConvertTo-Json|Set-Content -Encoding utf8 evidence/files.json
+          $serviceEvidence='reports/desk22-b/evidence/windows'
+          $inventory=@(Get-ChildItem evidence,$serviceEvidence -Recurse -File -ErrorAction SilentlyContinue|Select-Object FullName,Length)
+          $inventory|ConvertTo-Json|Set-Content -Encoding utf8 evidence/files.json
       - name: Upload evidence only
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: DESK22-B-WIN-01-${{ github.sha }}
-          path: evidence/
+          path: |
+            evidence/
+            reports/desk22-b/evidence/windows/
           if-no-files-found: error
           retention-days: 14
