@@ -89,6 +89,7 @@ $report=Get-Content "$env:RC_EVIDENCE/HWND.json" -Raw|ConvertFrom-Json
 $report|ConvertTo-Json -Depth 6
 if(!$report.samples -or !(Test-Path "$env:RC_EVIDENCE/installer-running.png")){throw 'No installation evidence'}
 if($env:TRANSITION -eq 'next'){
+  if(!$report.installSamples -or $report.withoutHelper){throw 'Missing helper during installation'}
   if($report.added -match 'Console|CASCADIA'){throw 'Console visible'}
   if(!($report.frames.'installer-running' -match 'BogunonUpdateHelperWindow')){throw 'No progress window'}
 }

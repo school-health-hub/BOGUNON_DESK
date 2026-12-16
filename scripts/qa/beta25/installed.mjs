@@ -102,15 +102,21 @@ try{
   evidence.steps.validManifest={phase:valid.phase,message:valid.message,requests:channel.calls.manifest};
   assert.equal(valid.phase,'available',valid.message);
   const update=palette;
+  const capture=async key=>{
+    await update.screenshot({path:join(RC_EVIDENCE,key+'.png')});
+    await writeFile(join(RC_EVIDENCE,'capture.txt'),key);
+    await expect.poll(()=>readFile(join(RC_EVIDENCE,'captured.txt'),'utf8').catch(()=>'' )).toBe(key);
+  };
   evidence.palette=await palette.evaluate(async()=>({hidden:document.hidden,buttons:Array.from(document.querySelectorAll('button'),b=>b.getAttribute('aria-label')||b.textContent).slice(-10),suppressed:(await window.electronSudari.update.status()).suppressed}));
   await expect(update.getByRole('button',{name:'지금 업데이트'})).toBeVisible({timeout:20000});
-  await update.screenshot({path:join(RC_EVIDENCE,'b22-update-offer.png')});
+  await capture('b22-update-offer');
   evidence.steps.detectionAndNotice='PASS'; await record();
 
   for(const [mode,key] of [['disconnect','interruptedTransfer'],['tampered','tamperedInstaller']]){
     channel.mode(mode);
     await update.getByRole('button',{name:'지금 업데이트'}).click();
     await expect(update.getByRole('button',{name:'다시 확인'})).toBeVisible({timeout:90000});
+    if(mode==='tampered')await expect(update.getByText('다운로드 파일의 무결성을 확인하지 못했습니다.')).toBeVisible();
     assert.equal(await readFile(receipt,'utf8').catch(()=>null),null);
     assert.equal(getVersion(),B22_BASE_VERSION);
     evidence.steps[key]='PASS'; await record();
@@ -122,14 +128,18 @@ try{
   await update.getByRole('button',{name:'지금 업데이트'}).click();
   const progress=update.getByRole('progressbar',{name:'다운로드 진행률'});
   await expect.poll(async()=>Number(await progress.getAttribute('value'))).toBeGreaterThan(0);
-  await update.screenshot({path:join(RC_EVIDENCE,'download.png')});
+  const transfer=(await update.evaluate(()=>window.electronSudari.update.status())).state;
+  assert.equal(transfer.progress,Math.floor(100*transfer.receivedBytes/transfer.totalBytes));
+  assert.ok(transfer.progress>0&&transfer.progress<100);
+  evidence.transfer={progress:transfer.progress,received:transfer.receivedBytes,total:transfer.totalBytes};
+  await capture('download');
   await expect(update.getByRole('button',{name:'설치 및 다시 열기'})).toBeVisible({timeout:90000});
   evidence.steps.signedDownloadAndProgress='PASS'; await record();
-  await update.screenshot({path:join(RC_EVIDENCE,'b22-update-ready.png')});
+  await capture('b22-update-ready');
   await update.getByRole('button',{name:'설치 및 다시 열기'}).click();
   const confirmation=update.getByRole('alertdialog');
   await expect(confirmation).toBeVisible();
-  await update.screenshot({path:join(RC_EVIDENCE,'b22-update-consent.png')});
+  await capture('b22-update-consent');
   evidence.steps.installConsent='PASS'; await record();
   await record();
   const oldExit=new Promise(resolve=>app.process().once('exit',resolve));
@@ -162,6 +172,7 @@ try{
   evidence.snapshot=before;
   await pause(4500);
   assert.ok(appProcess());
+  assert.deepEqual(await snapshot(),before);
   evidence.status='PASS';
 }catch(error){
   evidence.reason=String(error.message).split('\n').slice(0,7).join(' ').slice(0,550);

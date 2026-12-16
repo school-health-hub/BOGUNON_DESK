@@ -14,7 +14,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh run watch 49678773211 --exit-status --interval 20
+        run: gh run watch 49684795753 --exit-status --interval 20
   installed:
     needs: ready
     strategy:
@@ -28,8 +28,8 @@ jobs:
         shell: pwsh
     env:
       TRANSITION: ${{ matrix.kind }}
-      RC_PRODUCT_SHA: 9c7a15b8ee055d4548a589e8056a8c8edd5f60d1
-      RC_PACKAGE_RUN: '49678773211'
+      RC_PRODUCT_SHA: 65e071aec1c6383492529718e97b51871aa91404
+      RC_PACKAGE_RUN: '49684795753'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -87,7 +87,7 @@ jobs:
           foreach($sig in @(Get-Content "$report/AUTHENTICODE.json" -Raw|ConvertFrom-Json)){Write-Output "::notice title=Authenticode::$($sig.file) $($sig.status)"}
           Write-Output "::notice title=Encrypted payload SHA-256::$sha"
       - name: Installed Sudari HTTPS transition
-        timeout-minutes: 10
+        timeout-minutes: 15
         run: ./scripts/qa/beta25/run.ps1
       - name: Seal only synthetic QA outputs
         if: "!cancelled() && env.RC_EVIDENCE != ''"
