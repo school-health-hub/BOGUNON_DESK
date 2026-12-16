@@ -1,0 +1,52 @@
+name: BETA25 Regression02 selector correction only
+on:
+  push:
+    branches: [codex/beta25-regression02-qa-20261217]
+    paths: [.github/workflows/beta25-regression02-selector-retry.yml]
+permissions:
+  contents: read
+jobs:
+  retry:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [updater-retry, ai-red-retry]
+    env:
+      REG02_SCOPE: '${{ matrix.scope }}'
+      REG02_RETRY_IDENTITIES: '[{"id":"R07","track":"C","file":"electron-p0/tests/ai-risk-recovery.test.ts","identity":"risk operation policy and restored normal natural language newsletter LOW uses existing structured parser without native review","leafTitle":"newsletter LOW uses existing structured parser without native review","ancestors":["risk operation policy and restored normal natural language"]},{"id":"R08","track":"B","file":"electron-p0/tests/update-installer.test.ts","identity":"isolated Windows update handoff reports a live installer as pending and observes its real exit without killing it","leafTitle":"reports a live installer as pending and observes its real exit without killing it","ancestors":["isolated Windows update handoff"]},{"id":"R09","track":"B","file":"electron-p0/tests/update-installer.test.ts","identity":"isolated Windows update handoff rejects changed installer bytes before executing them","leafTitle":"rejects changed installer bytes before executing them","ancestors":["isolated Windows update handoff"]},{"id":"R10","track":"B","file":"electron-p0/tests/update-installer.test.ts","identity":"isolated Windows update handoff reports installer access failure without exposing local paths","leafTitle":"reports installer access failure without exposing local paths","ancestors":["isolated Windows update handoff"]},{"id":"R11","track":"B","file":"electron-p0/tests/update-installer.test.ts","identity":"isolated Windows update handoff continues installation after the launching process exits","leafTitle":"continues installation after the launching process exits","ancestors":["isolated Windows update handoff"]}]'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Verify immutable product and install original lock
+        shell: pwsh
+        run: |
+          foreach($p in @('electron-p0/main/ai-service.ts','electron-p0/main/account-service.ts','electron-p0/main/update-installer.ts','electron-p0/tests/account.test.ts','electron-p0/tests/update-installer.test.ts','tools/update-helper/src/main.rs')){
+            if((git rev-parse "HEAD:$p") -ne (git rev-parse "978fad7a51ea661763278f2f89921a471b4484be:$p")){throw 'Product/original test changed'}
+          }
+          npm ci --no-audit --no-fund
+          if($LASTEXITCODE -ne 0){throw 'Locked install failed'}
+      - name: Same-source synthetic helper
+        if: matrix.scope == 'updater-retry'
+        shell: pwsh
+        run: |
+          node scripts/electron-p0/build-update-helper.mjs
+          if($LASTEXITCODE -ne 0){throw 'Helper build failed'}
+      - name: Require one original identity per corrected leaf selector
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory evidence/reg02 -Force | Out-Null
+          node -e "require('fs').writeFileSync('evidence/reg02/selector-retry.mjs',Buffer.from('aW1wb3J0IGZzIGZyb20gJ25vZGU6ZnMnO2ltcG9ydCBwYXRoIGZyb20gJ25vZGU6cGF0aCc7aW1wb3J0IHtzcGF3blN5bmMsZXhlY0ZpbGVTeW5jfSBmcm9tICdub2RlOmNoaWxkX3Byb2Nlc3MnO2ltcG9ydCB7cGF0aFRvRmlsZVVSTH0gZnJvbSAnbm9kZTp1cmwnOwpjb25zdCBzY29wZT1wcm9jZXNzLmFyZ3ZbMl0scm9vdD1wcm9jZXNzLmN3ZCgpLG91dD1wYXRoLmpvaW4ocm9vdCwnZXZpZGVuY2UvcmVnMDInLHNjb3BlKSxyb3dzPUpTT04ucGFyc2UocHJvY2Vzcy5lbnYuUkVHMDJfUkVUUllfSURFTlRJVElFUykscmVzdWx0cz1bXTtmcy5ta2RpclN5bmMob3V0LHtyZWN1cnNpdmU6dHJ1ZX0pOwpmdW5jdGlvbiBydW4ocm93LGxhYmVsLG9yaWdpbmFsPWZhbHNlKXtjb25zdCBkaXI9cGF0aC5qb2luKG91dCxsYWJlbCk7ZnMubWtkaXJTeW5jKGRpcix7cmVjdXJzaXZlOnRydWV9KTtjb25zdCBmaXh0dXJlPXBhdGguam9pbihyb290LCcucmVnMDItdXBkYXRlLWZpeHR1cmVzJyxsYWJlbCk7ZnMubWtkaXJTeW5jKGZpeHR1cmUse3JlY3Vyc2l2ZTp0cnVlfSk7Y29uc3QgZW52PXsuLi5wcm9jZXNzLmVudixVUERBVEVfUUFfVEVNUDpmaXh0dXJlLFJFRzAyX1RSQUNFX0RJUjpwYXRoLmpvaW4oZGlyLCd0cmFjZScpfTtpZihzY29wZT09PSd1cGRhdGVyLXJldHJ5Jyl7ZW52LlJFRzAyX05BVElWRV9ST09UPWZpeHR1cmU7ZW52Lk5PREVfT1BUSU9OUz1bZW52Lk5PREVfT1BUSU9OUz8/JycsYC0taW1wb3J0PSR7cGF0aFRvRmlsZVVSTChwYXRoLmpvaW4ocm9vdCwnc2NyaXB0cy9xYS9iZXRhMjUtcmVncmVzc2lvbjAyL25hdGl2ZS1wcmVsb2FkLm1qcycpKS5ocmVmfWBdLmZpbHRlcihCb29sZWFuKS5qb2luKCcgJyk7fWNvbnN0IGpzb249cGF0aC5qb2luKGRpciwncmVzdWx0Lmpzb24nKTtjb25zdCByPXNwYXduU3luYyhwcm9jZXNzLmV4ZWNQYXRoLFsnbm9kZV9tb2R1bGVzL3ZpdGVzdC92aXRlc3QubWpzJywncnVuJyxyb3cuZmlsZSwnLS1uby1maWxlLXBhcmFsbGVsaXNtJywnLS1tYXhXb3JrZXJzPTEnLCctLXJlcG9ydGVyPWRlZmF1bHQnLCctLXJlcG9ydGVyPWpzb24nLGAtLW91dHB1dEZpbGUuanNvbj0ke2pzb259YCwnLXQnLHJvdy5sZWFmVGl0bGVdLHtlbmNvZGluZzondXRmOCcsZW52LHdpbmRvd3NIaWRlOnRydWUsbWF4QnVmZmVyOjMyKjEwMjQqMTAyNH0pO2ZzLndyaXRlRmlsZVN5bmMocGF0aC5qb2luKGRpciwnc3Rkb3V0LmxvZycpLHIuc3Rkb3V0Pz8nJyk7ZnMud3JpdGVGaWxlU3luYyhwYXRoLmpvaW4oZGlyLCdzdGRlcnIubG9nJyksci5zdGRlcnI/PycnKTtsZXQgajt0cnl7aj1KU09OLnBhcnNlKGZzLnJlYWRGaWxlU3luYyhqc29uLCd1dGY4JykpfWNhdGNoe31jb25zdCBzZWxlY3RlZD1qPy50ZXN0UmVzdWx0cy5mbGF0TWFwKGY9PmYuYXNzZXJ0aW9uUmVzdWx0cykuZmlsdGVyKHQ9PnQuc3RhdHVzPT09J3Bhc3NlZCd8fHQuc3RhdHVzPT09J2ZhaWxlZCcpPz9bXTtjb25zdCB0YXJnZXQ9c2VsZWN0ZWQuZmluZCh0PT50LnRpdGxlPT09cm93LmxlYWZUaXRsZSk7Y29uc3Qgc2VsZWN0aW9uUGFzcz1zZWxlY3RlZC5sZW5ndGg9PT0xJiYhIXRhcmdldDtjb25zdCB4PXtpZDpyb3cuaWQsbGFiZWwsbGVhZlRpdGxlOnJvdy5sZWFmVGl0bGUsb3JpZ2luYWwsZXhpdENvZGU6ci5zdGF0dXMsc2lnbmFsOnIuc2lnbmFsLHNlbGVjdGVkOnNlbGVjdGVkLmxlbmd0aCxzZWxlY3Rpb25QYXNzLHN0YXR1czp0YXJnZXQ/LnN0YXR1cz8/J05PVCBSVU4nLGVycm9yOnRhcmdldD8uZmFpbHVyZU1lc3NhZ2VzPy5bMF0/LnNwbGl0KCdcbicpWzBdPz9udWxsfTtyZXN1bHRzLnB1c2goeCk7Y29uc29sZS5sb2coSlNPTi5zdHJpbmdpZnkoeCkpO30KaWYoc2NvcGU9PT0ndXBkYXRlci1yZXRyeScpe2Zvcihjb25zdCByb3cgb2Ygcm93cy5maWx0ZXIoeD0+eC50cmFjaz09PSdCJykpcnVuKHJvdyxyb3cuaWQpO31lbHNle2NvbnN0IHJvdz1yb3dzLmZpbmQoeD0+eC5pZD09PSdSMDcnKSxzYXZlZD1mcy5yZWFkRmlsZVN5bmMocm93LmZpbGUpO3RyeXtmcy53cml0ZUZpbGVTeW5jKHJvdy5maWxlLGV4ZWNGaWxlU3luYygnZ2l0JyxbJ3Nob3cnLGA5NzhmYWQ3YTUxZWE2NjE3NjMyNzhmMmY4OTkyMWE0NzFiNDQ4NGJlOiR7cm93LmZpbGV9YF0pKTtydW4ocm93LCdSMDctb3JpZ2luYWwtcmVkJyx0cnVlKTt9ZmluYWxseXtmcy53cml0ZUZpbGVTeW5jKHJvdy5maWxlLHNhdmVkKTt9cnVuKHJvdywnUjA3LWFsaWduZWQtc3RyaWN0Jyk7cnVuKHtpZDonUjA3LWRlY2xpbmUnLGZpbGU6cm93LmZpbGUsbGVhZlRpdGxlOiduZXdzbGV0dGVyIExPVyBkZWNsaW5lZCBkZWRpY2F0ZWQgY29uc2VudCBuZXZlciBzZW5kcyd9LCdSMDctZGVjbGluZWQtc3RyaWN0Jyk7fQpmcy53cml0ZUZpbGVTeW5jKHBhdGguam9pbihvdXQsJ2V4ZWN1dGlvbi1zdW1tYXJ5Lmpzb24nKSxKU09OLnN0cmluZ2lmeShyZXN1bHRzLG51bGwsMikpO3Byb2Nlc3MuZXhpdENvZGU9cmVzdWx0cy5zb21lKHg9PiF4LnNlbGVjdGlvblBhc3N8fCgheC5vcmlnaW5hbCYmeC5zdGF0dXMhPT0ncGFzc2VkJykpPzE6MDsNCg==','base64'))"
+          node evidence/reg02/selector-retry.mjs $env:REG02_SCOPE
+          if($LASTEXITCODE -ne 0){throw 'Targeted tests contain actual FAIL or selector error'}
+      - name: Recover synthetic evidence through logs only
+        if: always()
+        shell: pwsh
+        run: |
+          node -e "const fs=require('fs'),p=require('path'),c=require('crypto');const r='evidence/reg02';function walk(d){if(!fs.existsSync(d))return;for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=p.join(d,e.name);if(e.isDirectory())walk(f);else if(/\.(json|ndjson|txt|log)$/.test(e.name)){const b=fs.readFileSync(f),data=b.toString('base64'),count=Math.max(1,Math.ceil(data.length/12000)),sha256=c.createHash('sha256').update(b).digest('hex');for(let index=0;index<count;index++)console.log('REG02_EVIDENCE '+JSON.stringify({scope:process.env.REG02_SCOPE,name:p.relative(r,f).replaceAll('\\','/'),sha256,index,count,base64:data.slice(index*12000,(index+1)*12000)}));}}}walk(r);"
