@@ -13,8 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - kind: baseline
-            source: e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6
           - kind: candidate
             source: 0e71b176f59f31851f813c8ce1b29eef5ce4071f
     env:
@@ -34,6 +32,7 @@ jobs:
         with:
           node-version: 24.22.1
       - name: Internal executable only - no packaging or installation
+        id: build
         working-directory: product
         shell: pwsh
         run: |
@@ -47,13 +46,13 @@ jobs:
           }
           npm run electron:p0:build:internal
           if($LASTEXITCODE -ne 0){throw 'Internal build failed'}
-      - name: Actual GUI startup settings quit and same-profile restart
+      - name: Isolated remaining Inventory updater mock and native consent GUI
         timeout-minutes: 8
         working-directory: product
         shell: pwsh
-        run: node ../qa-harness/scripts/qa/beta25-final-windows-gui01/smoke.cjs
+        run: node ../qa-harness/scripts/qa/beta25-final-windows-gui01/run-features.cjs
       - name: Approved R5 actual GUI consumers and newsletter PNG PDF
-        if: success() && matrix.kind == 'candidate'
+        if: always() && matrix.kind == 'candidate' && steps.build.outcome == 'success'
         working-directory: product
         shell: pwsh
         run: node ../qa-harness/scripts/qa/beta25-final-windows-gui01/run-broad.cjs
