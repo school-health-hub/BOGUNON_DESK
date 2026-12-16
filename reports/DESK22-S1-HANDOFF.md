@@ -19,6 +19,6 @@
 | C5 | 16989615519 | 2027-01-15 10:49:37 |
 | C6 | 16999860979 | 2027-01-15 12:40:55 |
 
-인증된 GitHub 커넥터로 B2/C1 ZIP을 확보했고 두 ZIP의 무결성 검사가 통과했다. C1의 로컬 SHA-256 `de221f39421f80ca83071b09b09c640ddc4475823b6c0ade339da7da56a1f470`은 GitHub 메타데이터와 일치한다. B2의 로컬 SHA-256은 `b38d685fb50a54a46056d74fe6f50eb0552ac89553d4763d9e262622a50fc328`이며 원격 digest 대조는 미확인이다. 두 ZIP은 Cloud 임시 작업공간에 보관 중이다.
+인증된 GitHub 커넥터로 B2/C1 ZIP을 확보했고 두 ZIP의 무결성 검사가 통과했다. C1의 로컬 SHA-256 `de221f39421f80ca83071b09b09c640ddc4475823b6c0ade339da7da56a1f470`은 GitHub 메타데이터와 일치한다. B2의 로컬 SHA-256은 `b38d685fb50a54a46056d74fe6f50eb0552ac89553d4763d9e262622a50fc328`이며 GitHub Run 49709902671의 Artifact digest와 일치한다. 두 ZIP은 Cloud 임시 작업공간에 보관 중이다.
 
 B2/C1을 우선 확보한다. 인증된 GitHub 다운로드 또는 권한이 승인된 runner에서 원본 ZIP을 받아 REST digest와 대조한다. 합성 fixture, 로그, JSON의 개인정보·인증정보를 확인한 후 승인된 비공개 저장소의 보존 정책을 적용한다. 장기 저장소가 확인되기 전까지 원격 인계 문서에 run, artifact, SHA와 만료를 기록한다. 재배포 승인, Win32 경계 구현 및 제품 패키징은 별도 Gate다.
