@@ -28,6 +28,8 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     env: { ...process.env, RUNNER_TEMP: tmpdir(), ELECTRON_P0_QA_PROFILE: '1', ELECTRON_P0_QA_ROOT: root, ELECTRON_P0_TEST_RUN: runId, ELECTRON_P0_DEV_URL: '' },
   });
   const app = await launch();
+  const phase = (name: string) => console.log(JSON.stringify({ phase: name, elapsedMs: Math.round(performance.now() - clock) }));
+  const clock = performance.now();
   try {
     await expect.poll(() => app.windows().some(page => page.url().includes('/palette/'))).toBe(true);
     const findDockPalette = async () => {
@@ -45,6 +47,10 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     let workspace:import('@playwright/test').Page|undefined;
     await expect.poll(async()=>{for(const candidate of app.windows()){const studio=candidate.getByRole('region',{name:'보건소식지 제작소'});if(await studio.count()&&await studio.isVisible()){workspace=candidate;return true;}}return false;},{timeout:30_000}).toBe(true);
     if(!workspace)throw Error('Expected Newsletter workspace');
+    phase('studio-ready');
+    workspace.on('console', message => {
+      if (/^DESK22_R2:[a-z-]+$/.test(message.text())) phase(message.text().slice(10));
+    });
     const contentSize=await app.evaluate(({BrowserWindow},url)=>{const owner=BrowserWindow.getAllWindows().find(window=>window.webContents.getURL()===url);owner?.setContentSize(900,680);return owner?.getContentSize();},workspace.url());
     expect(contentSize).toEqual([900,680]);
 
@@ -102,20 +108,26 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await expect.poll(async()=>app.windows().some(page=>page.url().startsWith('data:text/html'))).toBe(false);
     expect(await stat(canceledDestination).then(()=>true,()=>false)).toBe(false);
     for (const selection of ['a4-png', 'a4-pdf'] as const) {
+      if (process.env.DESK22_R2_FORMAT && selection !== process.env.DESK22_R2_FORMAT) continue;
       const started=Date.now();renderTimings[selection]={rendererReadyMs:started,requestStartedMs:started};
       const destination = join(evidence, selection === 'a4-png' ? `newsletter-output-${runId}.png` : `newsletter-output-${runId}.pdf`);
       await app.evaluate(({ dialog }, path) => {
         dialog.showSaveDialog = async () => ({ canceled: false, filePath: path });
       }, destination);
       await workspace.getByLabel('출력 형식').selectOption(selection);
+      phase('request-start');
       await exportButton.click();
       const review=await confirmation();
+      phase('confirmation-ready');
       renderTimings[selection].confirmationReadyMs=Date.now();
       await review.getByRole('button',{name:'저장하기'}).focus();
       await review.keyboard.press('Enter').catch(error=>{if(!review.isClosed())throw error;});
+      phase('confirmation-dispatched');
       await expect(workspace.locator('[data-export-status]')).toContainText('출력물을 저장했습니다.', { timeout: 120000 });
       renderTimings[selection].completionResponseMs=Date.now();
+      phase('completion-response');
       const bytes = await readFile(destination);
+      phase('file-readable');
       renderTimings[selection].fileReadyMs=Date.now();renderTimings[selection].bytes=bytes.length;
       if (selection === 'a4-png') {
         expect(bytes.subarray(0,8)).toEqual(Buffer.from([137,80,78,71,13,10,26,10]));
