@@ -1,5 +1,18 @@
 # DESK22-R3 Windows 저장 확인창 검증
 
+Run 49820399329의 8개 focus JSONL에는 모달을 열기 전 ownerVisible=false, ownerMinimized=false, focus=none이 기록됐다. 숨겨진 owner에 대한 focus 요청은 native 포커스를 획득하지 못했다. 8개 작업 모두 실제 파일 생성 증거와 QA Electron 루트 종료, 임시 프로필 제거 이벤트를 남겼다. QA에서만 owner를 표시하고 foreground를 획득한 것을 확인한 뒤 동일한 Escape 복귀 계약을 재검증한다. QA SHA `9b9f2296114497e448b38d5d006881609090d723`. [Run 49821127494](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49821127494)
+
+Run 49820399329 Artifact
+
+- c4-online-a4-pdf · 17012330071 · `sha256:d9976083a5b6540c30c0896bb8d1eba44db9563f298dbf03ac83dcb635658495`
+- c5-online-a4-png · 17011750701 · `sha256:3e539786e8efd7351977396ff97747f5cc30bcc5a8e2b5fd4ca3ce857b4e7ec6`
+- beta24-online-a4-png · 17011610821 · `sha256:f1f4ded245b151b2d5c84899f1996822d1865dded1a7ba71b923e18a504beaf3`
+- c5-offline-a4-png · 17011001360 · `sha256:af706643169fffc67566c222ca3fe2a6342bfd88734ecc1c8ac42cd725714bb3`
+- beta24-online-a4-pdf · 17010926126 · `sha256:1f94cc76f8314f208ca1c429f5b6b5a1ed2341fdffda77b76b7ed9e28bc3889f`
+- c4-online-a4-png · 17010572756 · `sha256:bd8d786c383c06a7d35a565540e006658e8e443485860529952f6d0d8928583f`
+- c5-online-a4-pdf · 17010433085 · `sha256:6a8dbd9cfb0f1bc2a82419571a66e10679cd231b1dedc3eaa3b34a51a1a3531b`
+- c5-offline-a4-pdf · 17010143328 · `sha256:8a75db0efbeb4d59c519aa946bd3e78f30adfc05c82be54acc93e8014aaba520`
+
 종합 PARTIAL. Run [49819721272](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49819721272)에서 실제 출력 8/8, 모달 초기 포커스 및 양방향 탭 순환 8/8을 확인했다. Escape로 모달을 닫은 뒤 native 창 포커스 복귀에서 실패했다. 동일 조건에서 beta.24, C4, C5 모두 재현됐다.
 
 제품 Source는 beta.24 `e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6`, C4 `88ab4dfa91cbd8ce0366df84e101a2fefdd9c911`, C5 `d83999903829551a8d77b3d75e5f2f1378372df3`이다. 최초 QA Source `489b987de5dede05b4b6ef9be91a97e37650c84a`. 제품 코드 변경은 없다.
