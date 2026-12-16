@@ -62,6 +62,7 @@ try{
   await mkdir(settings,{recursive:true});
   await writeFile(join(settings,'onboarding.json'),JSON.stringify({version:1,completed:true}));
   await writeFile(join(settings,'desktop-surface.json'),JSON.stringify({version:2,mode:'window',profiles:{},dockProfileKey:null,boardPlacement:{preset:'shared',target:null,iconSpace:25}}));
+  await writeFile(join(settings,'sudari.json'),JSON.stringify({preferences:{enabled:true,hidden:false,height:100,position:null,pausedUntil:0},seen:[]}));
   const env={};
   for(const key of ['PATH','SystemRoot','WINDIR','COMSPEC','PATHEXT','USERPROFILE','HOMEDRIVE','HOMEPATH','PROCESSOR_ARCHITECTURE','NUMBER_OF_PROCESSORS','APPDATA','LOCALAPPDATA','TEMP','TMP','SystemDrive','ProgramFiles','ProgramFiles(x86)'])if(process.env[key])env[key]=process.env[key];
   app=await _electron.launch({executablePath:B22_INSTALLED_EXE,env,chromiumSandbox:true,timeout:60000});
@@ -82,8 +83,6 @@ try{
     ok(await work.memo.write({version:1,text:'합성 업데이트 메모'}));
     await window.electronP0.writeSettings(await window.electronP0.readSettings());
   });
-  await palette.evaluate(enabled=>window.electronSudari.save({enabled,hidden:false,height:144,position:{x:.3,y:.7},pausedUntil:0}),true);
-  await main.evaluate(()=>window.electronP0.desktopSurface.setWorkspaceWidth('wide'));
   const dpapi=await app.evaluate(({safeStorage})=>safeStorage.encryptString('B22 synthetic storage').toString('base64'));
   await writeFile(join(profile,'synthetic-dpapi.bin'),Buffer.from(dpapi,'base64'));
   const before=await snapshot();
@@ -102,6 +101,7 @@ try{
   evidence.steps.validManifest={phase:valid.phase,message:valid.message,requests:channel.calls.manifest};
   assert.equal(valid.phase,'available',valid.message);
   const update=palette;
+  evidence.palette=await palette.evaluate(async()=>({hidden:document.hidden,buttons:Array.from(document.querySelectorAll('button'),b=>b.getAttribute('aria-label')||b.textContent).slice(-10),suppressed:(await window.electronSudari.update.status()).suppressed}));
   await expect(update.getByRole('button',{name:'지금 업데이트'})).toBeVisible({timeout:20000});
   await update.screenshot({path:join(RC_EVIDENCE,'b22-update-offer.png')});
   evidence.steps.detectionAndNotice='PASS';
@@ -162,7 +162,7 @@ try{
   assert.ok(appProcess());
   evidence.status='PASS';
 }catch(error){
-  evidence.reason=String(error.message).split('\n')[0].slice(0,240);
+  evidence.reason=String(error.message).split('\n').slice(0,7).join(' ').slice(0,550);
   process.exitCode=1;
 }finally{
   if(app&&!handoff)await app.close().catch(()=>{});
