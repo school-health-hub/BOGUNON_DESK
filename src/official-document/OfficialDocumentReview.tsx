@@ -1,7 +1,7 @@
 import {useMemo} from 'react';
 import {reviewOfficialDocumentText} from './documentReview';
 
-const Cell=({value}:{readonly value:string})=><>{value?<span className="od-review-cell-text">{value}</span>:<span className="od-empty-cell" aria-label="빈 셀">빈 셀</span>}</>;
+const Cell=({value}:{readonly value:string|null})=><>{value===null?<span className="od-empty-cell">엔진 미제공</span>:value?<span className="od-review-cell-text">{value}</span>:<span className="od-empty-cell" aria-label="빈 셀">빈 셀</span>}</>;
 
 export function OfficialDocumentReview({text}:{readonly text:string}){
  const review=useMemo(()=>reviewOfficialDocumentText(text),[text]);
