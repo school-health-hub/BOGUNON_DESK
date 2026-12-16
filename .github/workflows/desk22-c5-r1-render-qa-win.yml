@@ -1,8 +1,8 @@
-name: DESK22-R2 Windows newsletter render QA
+name: DESK22-R3 Windows newsletter focus QA
 
 on:
   push:
-    branches: [feature/desk22-r2-render-diagnostics]
+    branches: [feature/desk22-r3-focus-qa]
     paths:
       - '.github/workflows/desk22-c5-r1-render-qa-win.yml'
       - 'electron-p0/e2e/ux-cleanup-03-output.e2e.ts'
@@ -88,7 +88,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: DESK22-C5-R1-${{ matrix.baseline.label }}-${{ matrix.format }}-${{ env.QA_SHA }}
+          name: DESK22-R3-${{ matrix.baseline.label }}-${{ matrix.format }}-${{ env.QA_SHA }}
           path: |
             evidence/r1/${{ matrix.baseline.label }}-${{ matrix.format }}/
             artifacts/electron-p0-e2e/

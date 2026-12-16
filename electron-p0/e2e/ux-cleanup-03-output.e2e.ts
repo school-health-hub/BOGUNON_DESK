@@ -142,14 +142,36 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await exportButton.click();
     const canceled=await confirmation();
     phase('cancel-review-ready');
+    const focusSample = async (stage: string) => {
+      const state = await canceled.evaluate(() => ({
+        activeId: document.activeElement?.id,
+        activeTag: document.activeElement?.tagName,
+        hasFocus: document.hasFocus(),
+        order: Array.from(document.querySelectorAll('button, [tabindex="0"]'), element => element.id),
+      }));
+      appendFileSync(join(evidence, 'focus.jsonl'), JSON.stringify({ stage, ...state }) + '\n');
+    };
+    await focusSample('dialog-visible');
+    await canceled.evaluate(async () => {
+      await Promise.allSettled(document.getAnimations().map(animation => animation.finished));
+      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    });
+    await focusSample('after-animation-and-paint');
     await canceled.screenshot({path:join(evidence,'newsletter-confirmation-before-save.png')});
     await expect(canceled.getByRole('button',{name:'취소'})).toBeFocused();
+    await focusSample('stable-initial');
+    const description = canceled.locator('#description[tabindex="0"]');
+    await canceled.keyboard.press('Shift+Tab');
+    await focusSample('first-reverse-tab');
+    await expect(description).toBeFocused();
     await canceled.keyboard.press('Shift+Tab');
     await expect(canceled.getByRole('button',{name:'닫기'})).toBeFocused();
     await canceled.keyboard.press('Shift+Tab');
     await expect(canceled.getByRole('button',{name:'저장하기'})).toBeFocused();
     await canceled.keyboard.press('Tab');
     await expect(canceled.getByRole('button',{name:'닫기'})).toBeFocused();
+    await canceled.keyboard.press('Tab');
+    await expect(description).toBeFocused();
     await canceled.keyboard.press('Tab');
     await expect(canceled.getByRole('button',{name:'취소'})).toBeFocused();
     await canceled.keyboard.press('Escape').catch(error=>{if(!canceled.isClosed())throw error;});
