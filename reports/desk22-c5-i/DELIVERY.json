@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "decision": "PARTIAL_INDEPENDENT_CANDIDATE",
+  "hwpxCandidate": "PASS",
+  "integration": "HOLD",
+  "baseline": "88ab4dfa91cbd8ce0366df84e101a2fefdd9c911",
+  "beta24": "e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6",
+  "branch": "feature/desk22-c5-newsletter-hwpx",
+  "productCheckpoint": "3c2ff2753d3b59de7784c4b39d32511fe0ead83f",
+  "qaCheckpoint": "49d166ccd670063edf68d446fedc2fc5cc359cfe",
+  "engine": {
+    "version": "0.14.2",
+    "assetSha256": "f5a19210d58f76b46543219b8f9fdc2943957b79ecd4998a829a297fd6e5a487",
+    "manifestSha256": "db52036a209876bc375fe2b3319f52fcabb9e470f5dbcd933d24c41e03c8f8c5",
+    "bytes": 83108165,
+    "additionalBytes": 0
+  },
+  "verification": {
+    "focusedTests": {"status": "PASS", "inherited": 48, "newOrStrengthened": 9, "total": 57},
+    "odtContract": {"status": "PASS", "tests": 2},
+    "axeAutomatic": "PASS",
+    "screenReader": "NOT_RUN",
+    "mainTestRendererTypecheck": "PASS",
+    "electronProductionBuild": "PASS",
+    "actualWindowsUi": "PASS",
+    "actualWindowsUiTests": 4,
+    "newsletterHwpx": "PASS",
+    "existingPngPdfUiAndComponent": "PASS",
+    "existingPngPdfWindowsRenderCompletion": "BLOCKED_RUNNER_RENDER_TIMEOUT",
+    "residualElectronProcesses": 0,
+    "regression": {"baselineExisting": 77, "candidateExisting": 77, "new": 0, "resolved": 0, "pending": 5}
+  },
+  "githubActions": {
+    "runId": 49774409457,
+    "conclusion": "SUCCESS",
+    "artifactId": 16989615519,
+    "artifactSha256": "8d5ac692607db75f86f0dbaa02380c766bf2c872814d7d9cd0c71b81f9470042",
+    "artifactBytes": 277696,
+    "expiresAt": "2027-01-15T10:49:37Z"
+  },
+  "releaseOrOperationalChanges": false
+}

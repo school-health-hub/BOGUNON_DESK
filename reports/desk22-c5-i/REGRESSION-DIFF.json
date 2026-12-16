@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "baseline": "e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6",
+  "candidate": "49d166ccd670063edf68d446fedc2fc5cc359cfe",
+  "baselineExisting": 77,
+  "candidateExisting": 77,
+  "pending": 5,
+  "newRegressions": 0,
+  "resolved": 0,
+  "nativeNewsletterOutput": {
+    "hwpx": "PASS",
+    "pngPdfUiContract": "PASS",
+    "pngPdfRenderCompletion": "BLOCKED_RUNNER_RENDER_TIMEOUT"
+  }
+}
