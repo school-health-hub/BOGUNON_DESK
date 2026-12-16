@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "baseline": "e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6",
+  "candidate": "91e3b34c3ce480025f6191b7c8d553dce80510c4",
+  "baselineExistingFailures": 77,
+  "candidateExistingFailures": 77,
+  "pendingEach": 5,
+  "newRegressions": 0,
+  "classification": "NO_NEW_REGRESSION"
+}
