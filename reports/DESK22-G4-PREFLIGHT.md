@@ -1,6 +1,6 @@
 # DESK22-G4 통합 사전 검사
 
-**PARTIAL.** 공개 태그는 beta.24 `e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6`까지 확인했다. GitHub 원격은 beta.25 기능별 후보와 별도 baseline QA를 제공한다. 승인된 단일 SHA를 증명하는 기록은 확인하지 못했다. 공식 통합 Windows QA, 통합 Artifact와 실제 통합 회귀는 NOT RUN.
+**PARTIAL.** 공개 태그는 beta.24 `e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6`까지 확인했다. GitHub 원격은 beta.25 기능별 후보와 별도 baseline QA를 제공한다. GitHub Release API에서도 beta.24가 최신 공개 항목이며 beta.25 공개 태그는 보이지 않았다. 저장소의 beta.25 이슈 검색에서도 승인된 단일 SHA를 증명하는 기록은 확인하지 못했다. 내부 승인 기록의 위치는 통합 담당자가 제공해야 한다. 공식 통합 Windows QA, 통합 Artifact와 실제 통합 회귀는 NOT RUN.
 
 ## 선택 이식 증거
 
