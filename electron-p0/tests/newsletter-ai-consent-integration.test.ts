@@ -25,7 +25,7 @@ describe('AiService Newsletter consent integration',()=>{
         ?response({error:{message:'provider diagnostics must not escape'}},status)
         :response({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify({topics})}]}]})
     })
-    const reviewNewsletter=vi.fn(async()=> 'approved' as const)
+    const reviewNewsletter=vi.fn(async (_manifest:import('../main/newsletter-ai-consent').NewsletterAiPreparedConsent)=> 'approved' as const)
     const ids=['consent-one','consent-two'][Symbol.iterator]()
     const service=new AiService({
       vault,fetch:fetcher,readClipboard:async()=> 'synthetic-api-key',clearClipboard:async()=>{},
@@ -42,9 +42,11 @@ describe('AiService Newsletter consent integration',()=>{
     expect(outboundAttempts).toBe(1)
     expect(reviewNewsletter).toHaveBeenCalledTimes(1)
     expect(reviewNewsletter).toHaveBeenLastCalledWith(expect.objectContaining({
-      requestId:'consent-one',operation:'generate-text',files:[],totalByteSize:0,
+      requestId:expect.any(String),operation:'generate-text',files:[],totalByteSize:0,
       provider:'openai',model:'gpt-5',cost:{status:'unknown'},noRecallAfterTransmission:true,
     }))
+
+    const firstConsentId=reviewNewsletter.mock.calls[0][0].requestId
 
     // When: the user explicitly requests generation again
     const proposal=await service.proposeNewsletterText({...request,requestId:'proposal-two'})
@@ -53,7 +55,7 @@ describe('AiService Newsletter consent integration',()=>{
     expect(proposal).toMatchObject({topics})
     expect(outboundAttempts).toBe(2)
     expect(reviewNewsletter).toHaveBeenCalledTimes(2)
-    expect(reviewNewsletter).toHaveBeenLastCalledWith(expect.objectContaining({requestId:'consent-two'}))
+    expect(reviewNewsletter.mock.calls[1][0].requestId).not.toBe(firstConsentId)
   })
 
   it('fails closed when the exact Newsletter consent review port is unavailable',async()=>{
@@ -61,11 +63,33 @@ describe('AiService Newsletter consent integration',()=>{
     let stored:AiCredential|null=null
     const vault:AiVault={available:true,exists:async()=>stored!==null,read:async()=>stored,write:async value=>{stored=value},clear:async()=>{stored=null}}
     const fetcher=vi.fn<AiFetch>(async(_url,init)=>init.method==='GET'?response({data:[{id:'gpt-5'}]}):response({}))
-    const service=new AiService({vault,fetch:fetcher,readClipboard:async()=> 'synthetic-api-key',clearClipboard:async()=>{},reviewKey:async()=>true,reviewSend:async()=>true})
+    const reviewSend=vi.fn(async()=>true)
+    const service=new AiService({vault,fetch:fetcher,readClipboard:async()=> 'synthetic-api-key',clearClipboard:async()=>{},reviewKey:async()=>true,reviewSend})
     await service.connectFromClipboard({provider:'openai',remember:false})
 
     // When / Then
     await expect(service.proposeNewsletterText(request)).rejects.toThrow(/검토/)
     expect(fetcher).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the request intact on decline and sends once after a new explicit approval',async()=>{
+    const vault:AiVault={available:true,exists:async()=>false,read:async()=>null,write:async()=>{},clear:async()=>{}}
+    const fetcher=vi.fn<AiFetch>(async(_url,init)=>init.method==='GET'
+      ?response({data:[{id:'gpt-5'}]})
+      :response({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify({topics})}]}]}))
+    const reviewSend=vi.fn(async()=>true)
+    const reviewNewsletter=vi.fn(async():Promise<'approved'|'declined'>=>'approved').mockResolvedValueOnce('declined')
+    const service=new AiService({vault,fetch:fetcher,readClipboard:async()=> 'synthetic-api-key',clearClipboard:async()=>{},reviewKey:async()=>true,reviewSend,reviewNewsletter})
+    await service.connectFromClipboard({provider:'openai',remember:false})
+
+    const draft=structuredClone(request)
+    await expect(service.proposeNewsletterText(draft)).resolves.toBeNull()
+    expect(draft).toEqual(request)
+    expect(fetcher.mock.calls.filter(([,init])=>init.method==='POST')).toHaveLength(0)
+
+    await expect(service.proposeNewsletterText(draft)).resolves.toMatchObject({topics})
+    expect(reviewNewsletter).toHaveBeenCalledTimes(2)
+    expect(reviewSend).not.toHaveBeenCalled()
+    expect(fetcher.mock.calls.filter(([,init])=>init.method==='POST')).toHaveLength(1)
   })
 })
