@@ -75,6 +75,11 @@
     "signExecutable": false,
     "extraResources": [
       {
+        "from": "build/update-helper",
+        "to": "update-helper",
+        "filter": ["bogunon-update-helper.exe"]
+      },
+      {
         "from": "build/chatgpt-main",
         "to": "chatgpt-main",
         "filter": ["chatgpt_main.node"]
