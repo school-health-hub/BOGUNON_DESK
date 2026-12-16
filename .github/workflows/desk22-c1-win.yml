@@ -1,6 +1,16 @@
 name: DESK22-C1 isolated Windows product adapter QA
 
 on:
+  push:
+    branches: [feature/desk22-c1-product-adapter]
+    paths:
+      - '.github/workflows/desk22-c1-win.yml'
+      - 'electron-p0/main/document-engine/**'
+      - 'electron-p0/main/main.mts'
+      - 'electron-p0/preload/preload.cts'
+      - 'electron-p0/product-document-protocol.ts'
+      - 'electron-p0/e2e/document-engine-c1.e2e.ts'
+      - 'scripts/desk22/**'
   workflow_dispatch:
     inputs:
       expected_source_sha:
@@ -17,7 +27,7 @@ concurrency:
 
 jobs:
   validate:
-    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.sha == inputs.expected_source_sha
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && (github.event_name == 'push' || github.sha == inputs.expected_source_sha)
     runs-on: windows-latest
     timeout-minutes: 120
     env:
@@ -26,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ inputs.expected_source_sha }}
+          ref: ${{ github.event_name == 'push' && github.sha || inputs.expected_source_sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -35,7 +45,7 @@ jobs:
       - name: Verify immutable C1 source
         shell: pwsh
         env:
-          EXPECTED_SOURCE_SHA: ${{ inputs.expected_source_sha }}
+          EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && github.sha || inputs.expected_source_sha }}
         run: |
           if($env:EXPECTED_SOURCE_SHA -notmatch '^[a-f0-9]{40}$' -or (git rev-parse HEAD) -ne $env:EXPECTED_SOURCE_SHA){throw 'Source SHA mismatch'}
           git merge-base --is-ancestor 66c685086f74a0587381ed43c60a66ca835d6006 HEAD
@@ -71,7 +81,7 @@ jobs:
           Start-Sleep -Seconds 2;$after=@(Get-CimInstance Win32_Process -Filter "Name = 'electron.exe'"|Select-Object ProcessId,ParentProcessId,ExecutablePath);$residual=@($after|Where-Object {$_.ProcessId -notin $before.ProcessId});@{before=$before;after=$after;residual=$residual}|ConvertTo-Json -Depth 6|Set-Content -Encoding utf8 evidence/c1/process-cleanup.json;if($residual.Count){throw "Residual Electron processes: $($residual.ProcessId -join ',')"}
       - name: Compare beta.24 and C1 regressions
         shell: pwsh
-        run: ./scripts/desk22/windows-c1-comparison.ps1 -EvidenceDirectory evidence/c1/comparison -CandidateSha '${{ inputs.expected_source_sha }}'
+        run: ./scripts/desk22/windows-c1-comparison.ps1 -EvidenceDirectory evidence/c1/comparison -CandidateSha '${{ github.event_name == 'push' && github.sha || inputs.expected_source_sha }}'
       - name: Collect immutable evidence
         if: always()
         shell: pwsh
