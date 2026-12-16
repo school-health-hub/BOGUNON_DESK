@@ -67,8 +67,8 @@ jobs:
           $expectedBase='e01254529e0c3353ac3167f1aee78ff579e8b968'
           $expectedProduct='7ac4c42aad340a97aaa39146f93d4b2baf349102'
           if ((git rev-parse "HEAD:$controller") -ne $expectedBase) { throw 'Unexpected controller baseline' }
-          $candidateBlob=git -C _r1-harness rev-parse "${expectedProduct}:$controller"
-          if ($LASTEXITCODE -ne 0 -or (git hash-object "_r1-harness/$controller") -ne $candidateBlob) { throw 'Unexpected product candidate controller' }
+          $candidateBlob='11dc780fca6953ab46ef965e3d76293258b721d1'
+          if ((git hash-object "_r1-harness/$controller") -ne $candidateBlob) { throw 'Unexpected product candidate controller' }
           Copy-Item "_r1-harness/$controller" $controller -Force
           New-Item -ItemType Directory -Force $env:UX_CLEANUP_EVIDENCE | Out-Null
           @{label='${{ matrix.baseline.label }}-${{ matrix.format }}';productSource='${{ matrix.baseline.source }}';productOverlay=$expectedProduct;controllerBlob=$candidateBlob;qaSource=$env:QA_SHA;firewall='${{ matrix.baseline.firewall }}'} | ConvertTo-Json | Set-Content -Encoding utf8 "$env:UX_CLEANUP_EVIDENCE/source.json"
