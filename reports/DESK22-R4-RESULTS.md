@@ -1,5 +1,33 @@
 # DESK22-R4 네이티브 창 닫기 증거
 
+## 제품 후보와 검증 기준
+
+제품 수정 SHA `7ac4c42aad340a97aaa39146f93d4b2baf349102`. Windows trace `17013491593`는 renderer의 `returnToPalette=true`, Main의 `show-called → shown → hide-called → hidden`, ready 거부 없음과 일반 창 제목으로 복귀를 기록했다. Palette startup readiness가 끝날 때 진행 중인 tool/settings handoff의 창을 숨기지 않도록 조건을 추가했다. beta.24·C4·C5의 원본 controller blob은 모두 `e01254529e0c3353ac3167f1aee78ff579e8b968`이다. Windows는 각 고정 제품 checkout에 확인된 후보 controller blob만 격리 적용한다.
+
+기존 정상 진입 사례에서 dirty native close 경고와 계속 편집 후 원고 보존을 확인했다. 일부 확인에서는 Escape 직후 닫히는 다른 창의 webContents를 QA가 조회해 예외가 났다. 해당 조회에서 파괴된 객체를 제외한다. 저장 후 정상 in-app 나가기는 창 숨김이 물리 포인터 응답을 끊어, 제품 버튼을 DOM에서 활성화하고 동일한 숨김/경고 단언을 검증한다. 하네스 종료용 `app.exit`는 실제 quit 승인과 구분한다. Main의 완전 종료는 quit coordinator에서 별도로 newsletter pending을 소비하며, tool-presented clean close의 정상 동작은 Palette로 복귀하는 것이다.
+
+최종 UI QA `83be8f2189fa1a98d3dd8c196006233a6e5c33e8` [Run 49828019447](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49828019447). 독립 전체 비교 QA `62457fb628b93c022302c6a298c8f28677042aa1` [Run 49827224835](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49827224835). 로컬 workspace 정책 테스트 3/3 PASS.
+
+Handoff 관측 Run 49825785687 Artifact
+
+- beta24-online-a4-pdf · 17015555015 · `sha256:ddc95c57967b98bc8871536af466ff09a2082d9c3d96176744c8197ea8e9f2ee`
+- c5-online-a4-pdf · 17015515034 · `sha256:5335b0172b7ae2c99a12907c5409d7a07e6605b26ea5ebc6b3bd5f7b2feccb74`
+- c4-online-a4-pdf · 17014776048 · `sha256:966d4441822565ab39e115d18d0e90e11d5524cbc840622e6e7b42fd6f1b0eda`
+- c4-online-a4-png · 17013516877 · `sha256:1cdadb30acc189d8baee63391eb042f0adafe799222f7b40851bc3346fee2fcd`
+- beta24-online-a4-png · 17013137055 · `sha256:64da217b3505c68121a7e44bb6213450bf24efdd84a2d4e076c8324754f7beac`
+- c5-offline-a4-pdf · 17013093005 · `sha256:9e2e67752226ed6f70829ad7ce29a5f24eba6ca89e36cec8d88c13e1eb50ab01`
+- c5-online-a4-png · 17012707672 · `sha256:a3f6b6d0ec0440e7caa633cefeff72b5d5ff2fcc282021f92e840c621fda93b0`
+- c5-offline-a4-png · 17012388834 · `sha256:9ab5771afec890102faa5936293e09b21386949ad87b2da014c1f4f8a2e16afc`
+
+네이티브 show/hide 관측 Run 49826334770 Artifact (기록 시점)
+
+- c4-online-a4-png · 17015755164 · `sha256:b4d4d1f15c0d857d5741a9f7c43dfb9a8bb65bb60ad1a0f750fee30a88832296`
+- beta24-online-a4-pdf · 17013875995 · `sha256:c9095cf66a903540a2f78c29d250f3b30904e455755ab9c8ee2a7fd777960e6b`
+- beta24-online-a4-png · 17013712043 · `sha256:819839eed062b9deff2c1c4543deed9151ad17c681cf4bbc93f31a7ea771b19a`
+- c5-online-a4-png · 17013491593 · `sha256:dae078da8812979e6eee2c7619eb6cacf6c4a637a4b59f831ebae689257d08f9`
+- c5-online-a4-pdf · 17013453764 · `sha256:82149b81d3320e616a97351d40041304dabf1a8230ab4756a56ba03ddbc561a8`
+- c4-online-a4-pdf · 17013229491 · `sha256:7e9f6f8a8f51b728d99c51a13b6809a27651cd17f324640b60f5ad58ee78ffce`
+
 종합 PARTIAL. 기준 제품은 beta.24 `e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6`, C4 `88ab4dfa91cbd8ce0366df84e101a2fefdd9c911`, C5 `d83999903829551a8d77b3d75e5f2f1378372df3`이다.
 
 Main native close는 settings-presented이면 settings 이벤트, tool-presented이면 `p0:tool:close-requested`, 일반 Palette mode에서는 창 숨김 및 상태 저장, 나머지는 tray 또는 quit 정책을 적용한다. NewsletterStudio의 in-app 나가기는 편집 모델에서 unapplied, 저장 원고 차이와 저장 중 상태를 검사한다. 종료 트랜잭션은 Main app quit 요청 경로와 별개로 취급한다. QA가 renderer의 Main Dock만 열거나 Main 창을 강제로 표시해도 controller의 tool handoff 객체가 생기지 않는다. R3의 해당 단언은 목적과 선행 조건이 맞지 않았다.
