@@ -27,6 +27,10 @@ contextBridge.exposeInMainWorld('electronSchoolShortcuts',Object.freeze({
  environment:(mode:import('../admin-protocol.js').AdminEnvironment,revision:number)=>call('p2:admin:shortcutEnvironment',mode,revision),
  open:(system:import('../school-launcher.js').SchoolSystem,revision:number)=>call('p2:admin:shortcutOpen',system,revision),
 } satisfies import('../school-launcher.js').ShortcutBridge));
+contextBridge.exposeInMainWorld('electronAdminReview',Object.freeze({
+ onRequest:(listener:(review:import('../admin-protocol.js').AdminDialogReview)=>void)=>{const callback=(_event:IpcRendererEvent,review:import('../admin-protocol.js').AdminDialogReview)=>listener(review);ipcRenderer.on('p2:admin:review',callback);return()=>ipcRenderer.removeListener('p2:admin:review',callback);},
+ answer:(answer:Readonly<{id:string;accepted:boolean}>)=>ipcRenderer.send('p2:admin:review-response',answer)
+} satisfies import('../admin-protocol.js').AdminReviewBridge));
 
 if(GOOGLE_CALENDAR_ENABLED){
 const googleCalendar = Object.freeze({

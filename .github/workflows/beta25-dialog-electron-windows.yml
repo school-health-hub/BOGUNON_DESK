@@ -1,0 +1,74 @@
+name: BETA25 Dialog Electron Windows QA
+on:
+  push:
+    branches: [fix/beta25-dialog-electron]
+    paths:
+      - electron-p0/**
+      - .github/workflows/beta25-dialog-electron-windows.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-qa:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/fix/beta25-dialog-electron'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Storage guard and isolated F drive
+        shell: pwsh
+        run: |
+          subst F: $env:RUNNER_TEMP
+          New-Item -ItemType Directory F:\beta25-dialog-electron\npm,F:\beta25-dialog-electron\cargo,F:\beta25-dialog-electron\target,F:\beta25-dialog-electron\evidence -Force | Out-Null
+          .\scripts\build-storage-guardian.ps1 -Task deps -Stage pre
+      - name: Install exact dependencies in isolated cache
+        shell: pwsh
+        run: |
+          npm ci --cache F:\beta25-dialog-electron\npm
+          foreach($tool in @('purchase-excel-cli','official-document-cli','record-helper-cli')) {
+            $target="tools/$tool/target"
+            $isolated="F:\beta25-dialog-electron\target\$tool"
+            New-Item -ItemType Directory $isolated -Force | Out-Null
+            if(Test-Path $target){throw "Unexpected existing target: $target"}
+            New-Item -ItemType Junction -Path $target -Target $isolated | Out-Null
+          }
+      - name: Rust and Electron regression
+        shell: pwsh
+        env:
+          CARGO_HOME: F:\beta25-dialog-electron\cargo
+          UPDATE_QA_TEMP: F:\beta25-dialog-electron\update-tests
+        run: |
+          New-Item -ItemType Directory $env:UPDATE_QA_TEMP -Force | Out-Null
+          npm run electron:p0:test
+      - name: Production build
+        shell: pwsh
+        env:
+          CARGO_HOME: F:\beta25-dialog-electron\cargo
+        run: npm run electron:p0:build
+      - name: Real Windows Electron dialog at 150 percent scale
+        shell: pwsh
+        env:
+          DIALOG_EL_EVIDENCE: F:\beta25-dialog-electron\evidence
+          ELECTRON_P0_QA_ROOT: F:\beta25-dialog-electron\qa-profile
+        run: npx playwright test --config electron-p0/playwright.config.ts dialog-electron-qa.e2e.ts --reporter=list,github
+      - name: Preserve source and QA result
+        if: always()
+        shell: pwsh
+        run: |
+          $sha=(git rev-parse HEAD).Trim()
+          @{sourceSha=$sha;baseline='e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6';runner=$env:RUNNER_OS;dpi='Chromium forced 150%; physical monitor NOT RUN';multiMonitor='NOT RUN';darkMode='NOT RUN (product support not established)';release=$false;deployment=$false} | ConvertTo-Json | Set-Content F:\beta25-dialog-electron\evidence\qa-result.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: BETA25-DIALOG-EL-01-${{ github.sha }}
+          path: |
+            F:\beta25-dialog-electron\evidence\
+            artifacts\electron-p0-e2e\
+          retention-days: 14
+          if-no-files-found: error

@@ -663,13 +663,29 @@ else {
   app.on('select-client-certificate',adminProbe.denyCertificate);
   const releaseAdminProbe=()=>app.removeListener('select-client-certificate',adminProbe.denyCertificate);
   window.on('closed',releaseAdminProbe);app.on('will-quit',releaseAdminProbe);
+  let adminReviewPending=false;
+  const reviewAdmin=async(message:string,detail:string,event?:Parameters<typeof assertSender>[0],presentation?:Omit<import('../admin-protocol.js').AdminDialogReview,'id'|'title'|'detail'|'action'>):Promise<boolean>=>{
+   const target=event?.sender as Electron.WebContents|undefined;
+   if(adminReviewPending||!target||target.isDestroyed())return false;
+   const targetUrl=target.getURL();
+   try{assertSender(event!,target,targetUrl);}catch{return false;}
+   adminReviewPending=true;
+   const id=randomUUID(),review:import('../admin-protocol.js').AdminDialogReview={id,title:message,detail,action:presentation?.kind==='portal'?'브라우저에서 열기':'확인 후 진행',kind:presentation?.kind??'confirm',...(presentation?.portal?{portal:presentation.portal}:{})};
+   return new Promise<boolean>(resolve=>{
+    let finished=false;
+    const finish=(accepted:boolean)=>{if(finished)return;finished=true;clearTimeout(timer);ipcMain.removeListener('p2:admin:review-response',answer);target.removeListener('destroyed',destroyed);adminReviewPending=false;resolve(accepted);};
+    const answer=(answerEvent:IpcMainEvent,input:unknown)=>{try{assertSender(answerEvent,target,targetUrl);}catch{return;}if(!input||typeof input!=='object'||Array.isArray(input))return;const value=input as Record<string,unknown>;if(value.id!==id||typeof value.accepted!=='boolean')return;finish(value.accepted);};
+    const destroyed=()=>finish(false),timer=setTimeout(()=>finish(false),120_000);
+    ipcMain.on('p2:admin:review-response',answer);target.once('destroyed',destroyed);target.send('p2:admin:review',review);
+   });
+  };
   const adminHandlers=createAdminHandlers(window.webContents,url,{store:adminStore,smartLauncher:smartLauncherStore,excel:excelService,protectedRoot:userData,
    school:async()=>(await schoolStore.load()).document.school,schoolProfile:()=>schoolStore.load(),
    inspect:(target,signal)=>inspectAdminConnection(adminProbe.fetch,target,signal),
    pick:async()=>{const r=await dialog.showOpenDialog(window,{title:'학교 행정 검토용 CSV/XLSX 선택',properties:['openFile','dontAddToRecent'],filters:[{name:'검토용 표',extensions:['csv','xlsx']}]});return r.canceled?undefined:r.filePaths[0];},
    save:async()=>{const r=await dialog.showSaveDialog(window,{title:'학교 행정 검토용 CSV 저장',defaultPath:'학교행정_검토용.csv',properties:['dontAddToRecent'],filters:[{name:'검토용 CSV',extensions:['csv']}]});return r.canceled?undefined:r.filePath;},
    openExternal:target=>shell.openExternal(target,{activate:true}),copy:text=>clipboard.writeText(text),
-   review:async(message,text,event)=>(await dialog.showMessageBox((event&&BrowserWindow.fromWebContents(event.sender as Electron.WebContents))??window,{type:'question',message,detail:'인증정보와 개인정보가 없는지 검토하세요. 로그인 자동화·실제 신청·상신은 하지 않습니다.\n\n'+text,buttons:['취소','확인 후 진행'],defaultId:0,cancelId:0})).response===1},event=>desktopSurface.assertPaletteSender(event),()=>desktopSurface.notifySettingsChanged());
+   review:reviewAdmin},event=>desktopSurface.assertPaletteSender(event),()=>desktopSurface.notifySettingsChanged());
   for(const [action,handler] of Object.entries(adminHandlers))if(action!=='dispose'&&action!=='flush')ipcMain.handle(`p2:admin:${action}`,handler);
   window.on('closed',adminHandlers.dispose);window.webContents.on('will-navigate',adminHandlers.dispose);window.webContents.on('render-process-gone',adminHandlers.dispose);
   const ocrRuntime=app.isPackaged?join(process.resourcesPath,'purchase-ocr'):join(app.getAppPath(),'../purchase-ocr');
