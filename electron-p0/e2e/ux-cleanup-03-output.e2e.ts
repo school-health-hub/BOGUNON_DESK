@@ -65,26 +65,55 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       if (!palette) throw Error('Desktop Palette dock unavailable');
       const probe = '__desk22R4ToolHandoff';
       const readHandoff = () => page.evaluate(key => Reflect.get(window, key), probe);
+      const nativeCallsKey = '__desk22R4NativeCalls';
+      await instance.evaluate(({BrowserWindow}, {url, key}) => {
+        const owner = BrowserWindow.getAllWindows().find(window => window.webContents.getURL() === url);
+        if (!owner) throw Error('Newsletter owner unavailable');
+        if (Reflect.has(owner, key)) return;
+        const calls: string[] = [];
+        Reflect.set(owner, key, calls);
+        const show = owner.show.bind(owner);
+        const hide = owner.hide.bind(owner);
+        owner.show = () => { calls.push('show-called'); return show(); };
+        owner.hide = () => { calls.push('hide-called'); return hide(); };
+        owner.on('show', () => calls.push('shown'));
+        owner.on('hide', () => calls.push('hidden'));
+      }, {url: page.url(), key: nativeCallsKey});
       await page.evaluate(key => {
-        Reflect.set(window, key, null);
+        const probe = {handoff: null as boolean | null, errors: [] as string[]};
+        Reflect.set(window, key, probe);
+        window.addEventListener('unhandledrejection', event => {
+          const message = String(event.reason);
+          probe.errors.push(message.includes('p0:tool:ready') ? 'tool-ready-rejected' : 'other-rejection');
+        });
         const unsubscribe = window.electronP0.onOpenTool((tool, returnToPalette) => {
           if (tool !== 'newsletter') return;
-          Reflect.set(window, key, returnToPalette);
+          probe.handoff = returnToPalette;
           unsubscribe();
         });
       }, probe);
       await dock(palette).click();
       await palette.getByRole('button', { name: '보건소식지 제작소 열기', exact: true }).click();
       await expect(page.locator('[data-workspace="newsletter"]')).toBeVisible();
-      const handoff = await readHandoff();
+      const probeResult = await readHandoff();
       const state = await nativeState(instance, page);
       appendFileSync(join(evidence, 'native-close.jsonl'), JSON.stringify({
-        stage: 'tool-entry', returnToPalette: handoff, ...state,
+        stage: 'tool-entry', ...probeResult, ...state,
       }) + '\n');
-      expect(handoff).toBe(true);
-      await expect.poll(() => nativeState(instance, page)).toEqual({
-        visible: true, title: 'BOGUNON DESK · 보건소식지 제작소',
-      });
+      expect(probeResult.handoff).toBe(true);
+      try {
+        await expect.poll(() => nativeState(instance, page)).toEqual({
+          visible: true, title: 'BOGUNON DESK · 보건소식지 제작소',
+        });
+      } finally {
+        const calls = await instance.evaluate(({BrowserWindow}, {url, key}) => {
+          const owner = BrowserWindow.getAllWindows().find(window => window.webContents.getURL() === url);
+          return owner ? Reflect.get(owner, key) : [];
+        }, {url: page.url(), key: nativeCallsKey});
+        appendFileSync(join(evidence, 'native-close.jsonl'), JSON.stringify({
+          stage: 'native-presentation', ...(await readHandoff()), calls, ...(await nativeState(instance, page)),
+        }) + '\n');
+      }
       phase('newsletter-tool-presented');
     };
     await openNewsletter(app, workspace);
