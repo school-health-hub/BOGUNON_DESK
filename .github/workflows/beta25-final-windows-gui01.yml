@@ -48,6 +48,7 @@ jobs:
           npm run electron:p0:build:internal
           if($LASTEXITCODE -ne 0){throw 'Internal build failed'}
       - name: Actual GUI startup settings quit and same-profile restart
+        timeout-minutes: 8
         working-directory: product
         shell: pwsh
         run: node ../qa-harness/scripts/qa/beta25-final-windows-gui01/smoke.cjs
@@ -63,7 +64,8 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force evidence/final-gui | Out-Null
           Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,BuildNumber,OSArchitecture | ConvertTo-Json | Set-Content evidence/final-gui/windows.json
-          Get-CimInstance Win32_Process -Filter "Name='electron.exe'" | Select-Object ProcessId,ParentProcessId,Name | ConvertTo-Json -AsArray | Set-Content evidence/final-gui/processes-after.json
+          $remaining=@(Get-CimInstance Win32_Process -Filter "Name='electron.exe'" | Select-Object ProcessId,ParentProcessId,Name)
+          @{count=$remaining.Count;processes=$remaining} | ConvertTo-Json -Depth 4 | Set-Content evidence/final-gui/processes-after.json
           try {
             Add-Type -AssemblyName System.Windows.Forms,System.Drawing
             $r=[System.Windows.Forms.SystemInformation]::VirtualScreen
