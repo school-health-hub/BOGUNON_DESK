@@ -90,3 +90,5 @@ jobs:
             artifacts/electron-p0-e2e/
           if-no-files-found: error
           retention-days: 30
+
+# R1 QA changes are immutable and source-pinned.
