@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/desk22-c2-official-document-win.yml'
       - 'src/official-document/**'
+      - 'electron-p0/main/document-engine/**'
       - 'electron-p0/e2e/official-document-c2.e2e.ts'
       - 'electron-p0/tests/official-document-hwpx*.ts*'
       - 'scripts/desk22/**'
