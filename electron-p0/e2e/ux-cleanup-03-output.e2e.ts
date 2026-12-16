@@ -29,6 +29,18 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     env: { ...process.env, RUNNER_TEMP: tmpdir(), ELECTRON_P0_QA_PROFILE: '1', ELECTRON_P0_QA_ROOT: root, ELECTRON_P0_TEST_RUN: runId, ELECTRON_P0_DEV_URL: '' },
   });
   const app = await launch();
+  const stopElectron = async (instance: typeof app) => {
+    const child = instance.process();
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    const stopped = new Promise<void>(resolve => child.once('exit', () => resolve()));
+    const forceExit = setTimeout(() => child.kill(), 5_000);
+    void instance.evaluate(({app}) => app.exit(0)).catch(() => {});
+    try {
+      await stopped;
+    } finally {
+      clearTimeout(forceExit);
+    }
+  };
   const clock = performance.now();
   const phase = (name: string) => {
     const event = { phase: name, elapsedMs: Math.round(performance.now() - clock) };
@@ -315,7 +327,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await saveAndLeave.click();
     await expect(studio).toBeHidden({ timeout: 30_000 });
     expect(await readFile(savedPath, 'utf8')).toContain(edited);
-    await app.close();
+    await stopElectron(app);
     const restarted = await launch();
     try {
       const first = await restarted.firstWindow();
@@ -324,7 +336,9 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       await reopenedWorkspace.getByRole('button', { name: '템플릿에서 직접 편집' }).click();
       await reopenedWorkspace.getByLabel('원고·디자인 작업 파일 열기').setInputFiles(savedPath);
       await expect(reopenedWorkspace.getByLabel('원고 제목', { exact: true }).first()).toHaveValue(edited);
-      await reopenedWorkspace.getByRole('button', { name: '보건 업무로' }).click();
+      // Clean leave hides the native window before a pointer acknowledgement can return.
+      await reopenedWorkspace.getByRole('button', { name: '보건 업무로' })
+        .evaluate(button => (button as HTMLButtonElement).click());
       await expect(reopenedWorkspace.locator('[data-workspace="newsletter"]')).toBeHidden();
       await expect(reopenedWorkspace.getByRole('dialog', { name: '저장하지 않은 원고' })).toHaveCount(0);
       await openNewsletter(restarted, reopenedWorkspace);
@@ -335,20 +349,10 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       await expect(reopenedWorkspace.getByRole('dialog', {name: '저장하지 않은 원고'})).toHaveCount(0);
       phase('clean-native-close-returned-to-palette');
     } finally {
-      await restarted.close();
+      await stopElectron(restarted);
     }
   } finally {
-    const child = app.process();
-    if (child.exitCode === null && child.signalCode === null) {
-      const stopped = new Promise<void>(resolve => child.once('exit', () => resolve()));
-      const forceExit = setTimeout(() => child.kill(), 5_000);
-      void app.evaluate(({ app }) => app.exit(0)).catch(() => {});
-      try {
-        await stopped;
-      } finally {
-        clearTimeout(forceExit);
-      }
-    }
+    await stopElectron(app);
     phase('electron-exited');
     await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     await expect.poll(() => stat(root).then(() => true, error => {
