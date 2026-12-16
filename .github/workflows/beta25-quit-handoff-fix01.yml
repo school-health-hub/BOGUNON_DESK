@@ -1,0 +1,71 @@
+name: BETA25 quit handoff fix and bounded diagnostics
+on:
+  push:
+    branches: [codex/beta25-quit-handoff-fix01-20261217]
+    paths: [.github/workflows/beta25-quit-handoff-fix01.yml, 'scripts/qa/beta25-quit-handoff-fix01/**']
+permissions:
+  contents: read
+jobs:
+  gui:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - kind: original
+            source: 0e71b176f59f31851f813c8ce1b29eef5ce4071f
+          - kind: candidate
+            source: d231581a0072cc047e156544912ccbca40f967e2
+    env:
+      GUI_KIND: '${{ matrix.kind }}'
+      GUI_SOURCE: '${{ matrix.source }}'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: qa-harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '${{ matrix.source }}'
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Internal Electron build only
+        id: build
+        working-directory: product
+        shell: pwsh
+        run: |
+          npm ci --no-audit --no-fund
+          if($LASTEXITCODE -ne 0){throw 'Dependency preparation failed'}
+          npm run electron:p0:build:internal
+          if($LASTEXITCODE -ne 0){throw 'Internal build failed'}
+      - name: Focused RED GREEN and affected types only
+        if: steps.build.outcome == 'success'
+        working-directory: product
+        shell: pwsh
+        run: node ../qa-harness/scripts/qa/beta25-quit-handoff-fix01/focused.cjs
+      - name: Actual product quit and bounded restart diagnostics
+        if: always() && steps.build.outcome == 'success'
+        timeout-minutes: 12
+        working-directory: product
+        shell: pwsh
+        run: node ../qa-harness/scripts/qa/beta25-quit-handoff-fix01/gui.cjs
+      - name: Actual Windows and process inventory
+        if: always()
+        working-directory: product
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence/quit-handoff | Out-Null
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,BuildNumber,OSArchitecture,FreePhysicalMemory | ConvertTo-Json | Set-Content evidence/quit-handoff/windows.json
+          $remaining=@(Get-CimInstance Win32_Process -Filter "Name='electron.exe'" | Select-Object ProcessId,ParentProcessId,Name)
+          @{count=$remaining.Count;processes=$remaining} | ConvertTo-Json -Depth 4 | Set-Content evidence/quit-handoff/processes-after.json
+          git status --short | Set-Content evidence/quit-handoff/git-after.txt
+      - name: Recover synthetic evidence through logs only
+        if: always()
+        working-directory: product
+        shell: pwsh
+        run: |
+          node -e "const f=require('fs'),p=require('path'),c=require('crypto'),r='evidence/quit-handoff';for(const name of f.readdirSync(r)){const b=f.readFileSync(p.join(r,name));if(b.length>14000000){console.log('QA_EVIDENCE_LIMIT '+name);continue;}const d=b.toString('base64'),count=Math.max(1,Math.ceil(d.length/12000)),sha256=c.createHash('sha256').update(b).digest('hex');for(let index=0;index<count;index++)console.log('QUIT_EVIDENCE '+JSON.stringify({kind:process.env.GUI_KIND,name,sha256,index,count,base64:d.slice(index*12000,(index+1)*12000)}));}"
