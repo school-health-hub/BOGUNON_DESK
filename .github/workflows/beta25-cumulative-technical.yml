@@ -1,0 +1,81 @@
+name: BETA25 cumulative technical evidence, no packaging
+on:
+  push:
+    branches: [codex/beta25-integration-01-20261217]
+    paths: [.github/workflows/beta25-cumulative-technical.yml]
+permissions:
+  contents: read
+jobs:
+  collect:
+    name: '${{ matrix.kind }} technical evidence'
+    runs-on: windows-2025
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - kind: baseline
+            source: e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6
+          - kind: candidate
+            source: 978fad7a51ea661763278f2f89921a471b4484be
+    env:
+      QA_KIND: '${{ matrix.kind }}'
+      QA_SOURCE: '${{ matrix.source }}'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '${{ matrix.source }}'
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Record fixed source and prepare isolated synthetic roots
+        shell: pwsh
+        run: |
+          if((git rev-parse HEAD) -ne $env:QA_SOURCE){throw 'Source mismatch'}
+          New-Item -ItemType Directory evidence/cumulative,.cumulative-update-fixtures -Force | Out-Null
+          "UPDATE_QA_TEMP=$((Resolve-Path .cumulative-update-fixtures).Path)" >> $env:GITHUB_ENV
+          node -e "const fs=require('fs'),os=require('os');fs.writeFileSync('evidence/cumulative/environment.json',JSON.stringify({kind:process.env.QA_KIND,source:process.env.QA_SOURCE,windows:os.release(),arch:os.arch(),node:process.version,documentFlag:process.env.DESK22_C1_DOCUMENT_ENGINE??null}));"
+          cargo --version
+      - name: Locked dependencies and same-source native test fixtures
+        shell: pwsh
+        run: |
+          npm ci --no-audit --no-fund
+          if($LASTEXITCODE -ne 0){throw 'npm ci failed'}
+          node scripts/electron-p0/prepare-tests.mjs
+          if($LASTEXITCODE -ne 0){throw 'Original native fixture preparation failed'}
+          if($env:QA_KIND -eq 'candidate'){
+            node scripts/electron-p0/build-update-helper.mjs
+            if($LASTEXITCODE -ne 0){throw 'Approved helper preparation failed'}
+            ./scripts/desk22/stage-document-engine.ps1
+            if($LASTEXITCODE -ne 0){throw 'Pinned engine preparation failed'}
+          }
+      - name: Main Renderer Test types
+        shell: pwsh
+        run: |
+          foreach($config in @('electron-p0/tsconfig.json','electron-p0/tsconfig.renderer.json','electron-p0/tsconfig.tests.json')){
+            node node_modules/typescript/bin/tsc -p $config --noEmit
+            if($LASTEXITCODE -ne 0){throw "Typecheck failed: $config"}
+          }
+      - name: Root and Electron production builds only, no installers
+        shell: pwsh
+        run: |
+          npm run build
+          if($LASTEXITCODE -ne 0){throw 'Root build failed'}
+          npm run electron:p0:build:internal
+          if($LASTEXITCODE -ne 0){throw 'Electron production build failed'}
+          git diff --check
+          if($LASTEXITCODE -ne 0){throw 'Diff check failed'}
+      - name: Full unchanged Electron test scope, preserve actual failures
+        shell: pwsh
+        run: |
+          node node_modules/vitest/vitest.mjs run electron-p0/tests src/dashboard src/dock --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=evidence/cumulative/full.json
+          $code=$LASTEXITCODE
+          node -e "const fs=require('fs');const r=JSON.parse(fs.readFileSync('evidence/cumulative/full.json','utf8'));console.log(JSON.stringify({kind:process.env.QA_KIND,source:process.env.QA_SOURCE,passed:r.numPassedTests,failed:r.numFailedTests,pending:r.numPendingTests}));"
+          if($code -ne 0){throw "Full regression contains failures; compare identities, never relabel PASS. Exit $code"}
+      - name: Recoverable synthetic JSON in run logs, no artifact or cache charges
+        if: always()
+        shell: pwsh
+        run: |
+          node -e "const fs=require('fs'),p=require('path'),c=require('crypto');const r='evidence/cumulative';if(fs.existsSync(r))for(const name of fs.readdirSync(r).filter(n=>n.endsWith('.json'))){const b=fs.readFileSync(p.join(r,name)),data=b.toString('base64'),count=Math.ceil(data.length/12000),sha256=c.createHash('sha256').update(b).digest('hex');for(let index=0;index<count;index++)console.log('CUMULATIVE_EVIDENCE '+JSON.stringify({kind:process.env.QA_KIND,name,sha256,index,count,base64:data.slice(index*12000,(index+1)*12000)}));}"
