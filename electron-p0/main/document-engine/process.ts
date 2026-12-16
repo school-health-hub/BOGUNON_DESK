@@ -26,7 +26,7 @@ export function runDocumentEngine(options:EngineProcessOptions,launch:EngineLaun
   const timer=setTimeout(()=>stop('TIMEOUT'),options.timeoutMs);timer.unref?.();
   child.stdout?.on('data',(chunk:Buffer)=>{stdoutBytes+=chunk.length;if(stdoutBytes>options.maxStdoutBytes)stop('RESOURCE_LIMIT');else if(!failed)stdout+=decoder.write(chunk);});
   child.stderr?.on('data',(chunk:Buffer)=>{stderrBytes+=chunk.length;if(stderrBytes>options.maxStderrBytes)stop('RESOURCE_LIMIT');});
-  child.once('error',()=>{failed||='ENGINE_UNAVAILABLE';});
+  child.once('error',()=>stop('ENGINE_UNAVAILABLE'));
   child.once('close',code=>{stdout+=decoder.end();if(failed||code!==0){finish(Error(failed||'ENGINE_UNAVAILABLE'));return;}finish(undefined,{code:code??0,stdout});});
  });
 }
