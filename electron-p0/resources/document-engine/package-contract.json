@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "source": "electron-p0/resources/document-engine",
+  "destination": "document-engine",
+  "targets": ["portable", "nsis"],
+  "electronBuilderContract": {
+    "from": "resources/document-engine",
+    "to": "document-engine",
+    "filter": ["**/*"]
+  },
+  "activation": "HOLD: add this extraResources contract only after DESK22-D approval"
+}

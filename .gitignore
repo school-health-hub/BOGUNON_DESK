@@ -76,3 +76,8 @@ google-calendar-product-oauth.json
 # Versioned synthetic DESK15-04 execution evidence (no runtime/customer logs).
 !/school-workspace/production/production04/evidence/logs/
 !/school-workspace/production/production04/evidence/logs/**
+
+# DESK22-B reproducible local staging (large binaries are never committed)
+/electron-p0/resources/document-engine/cli/
+/electron-p0/resources/document-engine/wasm/
+/electron-p0/resources/document-engine/licenses/
