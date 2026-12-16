@@ -16,6 +16,15 @@
     "offlineSameAsOnline": true,
     "newRegression": 0
   },
-  "githubActions": {"runId": 49787759297, "conclusion": "FAILURE_EXPECTED_BLOCKED"},
+  "githubActions": {
+    "runId": 49787759297,
+    "conclusion": "FAILURE_EXPECTED_BLOCKED",
+    "artifacts": [
+      {"condition": "beta24-online", "id": 16994424144, "sha256": "1c7fab50537e3513d2034a63fd24f9f89718022f5c161bd1d1953f1bb56b74e5"},
+      {"condition": "c4-online", "id": 16995616439, "sha256": "583b309a8220df028ef022ab0a8dfc1809ee7e159304815298a722d30e2ff1f1"},
+      {"condition": "c5-online", "id": 16993662643, "sha256": "8cda395511238ad0288a0d3578faecdfae1f54b42bb46f8a9d8266130e638bfc"},
+      {"condition": "c5-offline", "id": 16995646266, "sha256": "585d56e764abaee006159952b4b7fe1a64b5b2bb7aa2db2a02e0251493388422"}
+    ]
+  },
   "releaseOrOperationalChanges": false
 }
