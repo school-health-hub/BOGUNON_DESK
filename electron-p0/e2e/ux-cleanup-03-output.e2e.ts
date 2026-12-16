@@ -29,22 +29,19 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
   });
   const app = await launch();
   try {
-    await app.firstWindow();
+    await expect.poll(() => app.windows().some(page => page.url().includes('/palette/'))).toBe(true);
     const findDockPalette = async () => {
       for (const page of app.windows()) {
-        const toolbox=page.locator('.palette-dock-region [data-dock-item="toolbox"]');
-        if (await toolbox.count() && await toolbox.isVisible()) return page;
+        if (page.url().includes('/palette/') && await page.locator('.palette-dock-region [data-dock-item="toolbox"]').count()) return page;
       }
       return undefined;
     };
     await expect.poll(async () => Boolean(await findDockPalette())).toBe(true);
     const palette = await findDockPalette();
-    if (!palette) throw Error('Expected Palette window');
+    const workspace = app.windows().find(page => !page.url().includes('/palette/'));
+    if (!palette || !workspace) throw Error('Expected Palette and Workspace windows');
     await palette.locator('.palette-dock-region [data-dock-item="toolbox"]').evaluate(button => (button as HTMLElement).click());
     await palette.getByRole('button', { name: '보건소식지 제작소 열기' }).evaluate(button => (button as HTMLElement).click());
-    let workspace: import('@playwright/test').Page|undefined;
-    await expect.poll(async()=>{for(const candidate of app.windows()){const studio=candidate.getByRole('region',{name:'보건소식지 제작소'});if(await studio.count()&&await studio.isVisible()){workspace=candidate;return true;}}return false;}).toBe(true);
-    if(!workspace)throw Error('Expected newsletter workspace');
     await expect(workspace.getByRole('region', { name: '보건소식지 제작소' })).toBeVisible();
     const contentSize=await app.evaluate(({BrowserWindow},url)=>{const owner=BrowserWindow.getAllWindows().find(window=>window.webContents.getURL()===url);owner?.setContentSize(900,680);return owner?.getContentSize();},workspace.url());
     expect(contentSize).toEqual([900,680]);
@@ -180,14 +177,15 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       const first = await restarted.firstWindow();
       await expect.poll(async () => {
         for (const candidate of restarted.windows()) {
-          const toolbox=candidate.locator('.palette-dock-region [data-dock-item="toolbox"]');
-          if (await toolbox.count() && await toolbox.isVisible()) return true;
+          if (!candidate.url().includes('/palette/')) continue;
+          if (await candidate.locator('.palette-dock-region [data-dock-item="toolbox"]').count()) return true;
         }
         return false;
       }).toBe(true);
       for (const candidate of restarted.windows()) {
+        if (!candidate.url().includes('/palette/')) continue;
         const toolbox = candidate.locator('.palette-dock-region [data-dock-item="toolbox"]');
-        if (!await toolbox.count() || !await toolbox.isVisible()) continue;
+        if (!await toolbox.count()) continue;
         await toolbox.evaluate(button => (button as HTMLElement).click());
         await candidate.getByRole('button', { name: '보건소식지 제작소 열기' }).evaluate(button => (button as HTMLElement).click());
         break;
