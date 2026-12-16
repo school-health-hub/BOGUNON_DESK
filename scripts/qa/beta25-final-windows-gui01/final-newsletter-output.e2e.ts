@@ -46,8 +46,8 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     if (!palette || !workspace) throw Error('Expected Palette and Workspace windows');
     await palette.locator('.palette-dock-region [data-dock-item="toolbox"]').evaluate(button => (button as HTMLElement).click());
     await palette.getByRole('button', { name: '보건소식지 제작소 열기' }).evaluate(button => (button as HTMLElement).click());
-    await expect(workspace.getByRole('region', { name: '보건소식지 제작소' })).toBeVisible();
     await workspace.getByRole('button',{name:'템플릿에서 직접 편집',exact:true}).click();
+    await expect(workspace.getByRole('region', { name: '보건소식지 제작소' })).toBeVisible();
     await progress('template-open');await workspace.screenshot({path:join(evidence,'output-template.png')});
     const contentSize=await app.evaluate(({BrowserWindow},url)=>{const owner=BrowserWindow.getAllWindows().find(window=>window.webContents.getURL()===url);owner?.setContentSize(900,680);return owner?.getContentSize();},workspace.url());
     expect(contentSize).toEqual([900,680]);
@@ -197,12 +197,12 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       await restarted.close();
     }
   } catch(error) {
-    await progress('failure-captured');
+    await progress('failure-captured');await writeFile(join(evidence,'output-original-error.txt'),String(error instanceof Error?error.stack:error));
     for(const [index,view]of app.windows().entries())try{await view.screenshot({path:join(evidence,'output-failure-'+index+'.png'),timeout:6000});await writeFile(join(evidence,'output-failure-'+index+'.txt'),await view.locator('body').innerText({timeout:6000}));}catch{}
     throw error;
   } finally {
     // Only synthetic fixture cleanup, as in the approved R5 harness. Not normal-quit evidence.
     await app.evaluate(({app})=>app.exit(0)).catch(()=>{});
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true, maxRetries:20, retryDelay:100 });
   }
 });
