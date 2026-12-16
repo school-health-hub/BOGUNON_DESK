@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "decision": "PARTIAL",
+  "baseline": "e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6",
+  "branch": "feature/desk22-document-engine",
+  "productCheckpoint": "bc0ebc3",
+  "engine": {
+    "version": "0.14.2",
+    "sourceSha": "bf5ebf92a6cfe792afffcadab7fd41c8ffb44c91",
+    "assetSha256": "f5a1929768f154cc4ce263719a5196d3ce6f58abf7a7135a6543353593e5a487",
+    "manifestSha256": "b5ebd0fd1dbc42bc1146604e7c2afa35b2dbc80a82f07a5f07878660b3b60f3a",
+    "files": 1500,
+    "bytes": 83108165,
+    "nativeAddons": 0,
+    "bundledRuntimes": 0
+  },
+  "verification": {
+    "documentEngineTests": {"status": "PASS", "tests": 11},
+    "mainTypecheck": "PASS",
+    "electronBuild": "PASS",
+    "fullElectronRegression": "BLOCKED_CARGO_UNAVAILABLE",
+    "windowsRuntime": "NOT_RUN",
+    "packaging": "HOLD"
+  },
+  "integration": "HOLD",
+  "releaseOrOperationalChanges": false
+}
