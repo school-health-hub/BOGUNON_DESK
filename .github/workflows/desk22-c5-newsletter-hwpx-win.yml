@@ -77,7 +77,7 @@ jobs:
           if($LASTEXITCODE -ne 0){throw 'Test typecheck failed'}
           npx tsc -p electron-p0/tsconfig.renderer.json --noEmit
           if($LASTEXITCODE -ne 0){throw 'Renderer typecheck failed'}
-          npx vitest run electron-p0/main/document-engine/product-adapter.test.ts electron-p0/main/document-engine/document-engine.test.ts electron-p0/main/document-engine/staging.test.ts electron-p0/tests/official-document-hwpx.test.ts electron-p0/tests/official-document-hwpx-ui.test.tsx electron-p0/tests/official-document-c3-review.test.tsx electron-p0/tests/general-writer-hwpx.test.ts src/newsletter/newsletterHwpx.test.ts electron-p0/tests/newsletter-hwpx-ui.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=json --outputFile=evidence/c5/focused.vitest.json
+          npx vitest run electron-p0/main/document-engine/product-adapter.test.ts electron-p0/main/document-engine/document-engine.test.ts electron-p0/main/document-engine/staging.test.ts electron-p0/tests/official-document-hwpx.test.ts electron-p0/tests/official-document-hwpx-ui.test.tsx electron-p0/tests/official-document-c3-review.test.tsx electron-p0/tests/general-writer-hwpx.test.ts src/newsletter/newsletterHwpx.test.ts electron-p0/tests/newsletter-hwpx-ui.test.tsx electron-p0/tests/newsletter-output-lock.test.tsx src/newsletter/rendering/NewsletterOutputControls.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=json --outputFile=evidence/c5/focused.vitest.json
           if($LASTEXITCODE -ne 0){throw 'C5 focused tests failed'}
           npx vitest run src/official-document/localDocumentFlow.test.ts --no-file-parallelism --maxWorkers=1 --reporter=json --outputFile=evidence/c5/odt-contract.vitest.json
           if($LASTEXITCODE -ne 0){throw 'ODT contract failed'}
