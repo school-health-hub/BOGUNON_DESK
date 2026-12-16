@@ -1,8 +1,8 @@
-name: DESK22-R3 Windows newsletter focus QA
+name: DESK22-R4 Windows newsletter native close QA
 
 on:
   push:
-    branches: [feature/desk22-r3-focus-qa]
+    branches: [feature/desk22-r4-native-close]
     paths:
       - '.github/workflows/desk22-c5-r1-render-qa-win.yml'
       - 'electron-p0/e2e/ux-cleanup-03-output.e2e.ts'
@@ -104,7 +104,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: DESK22-R3-${{ matrix.baseline.label }}-${{ matrix.format }}-${{ env.QA_SHA }}
+          name: DESK22-R4-${{ matrix.baseline.label }}-${{ matrix.format }}-${{ env.QA_SHA }}
           path: |
             evidence/r1/${{ matrix.baseline.label }}-${{ matrix.format }}/
             artifacts/electron-p0-e2e/

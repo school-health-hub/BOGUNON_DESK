@@ -37,24 +37,41 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
   phase('electron-launched');
   try {
     const workspace = await app.firstWindow();
-    const dock = workspace.getByRole('navigation', { name: '주요 기능' });
-    const openNewsletter = async (page: typeof workspace) => {
+    const nativeState = (instance: typeof app, page: typeof workspace) =>
+      instance.evaluate(({BrowserWindow}, url) => {
+        const window = BrowserWindow.getAllWindows().find(candidate => candidate.webContents.getURL() === url);
+        return { visible: window?.isVisible() ?? false, title: window?.getTitle() ?? '' };
+      }, page.url());
+    const openNewsletter = async (instance: typeof app, page: typeof workspace) => {
       const setup = page.getByRole('dialog', { name: '학교 초기 설정' });
       if (await setup.isVisible()) {
         await setup.getByRole('button', { name: '나중에 설정' }).click();
         await expect(setup).toBeHidden();
         phase('school-setup-dismissed');
       }
-      const navigation = page.getByRole('navigation', { name: '주요 기능' });
-      await expect(navigation).toBeVisible({ timeout: 15_000 });
-      await navigation.getByRole('button', { name: '업무 도구', exact: true }).click();
-      await page.getByRole('dialog', { name: '업무 도구', exact: true })
-        .getByRole('button', { name: /보건소식지 제작소/ }).click();
+      await expect.poll(async () => (await nativeState(instance, page)).visible).toBe(false);
+      const dock = (palette: typeof workspace) => palette.locator('.palette-dock-region')
+        .getByRole('button', { name: '업무 도구', exact: true });
+      let palette: typeof workspace | undefined;
+      await expect.poll(async () => {
+        for (const candidate of instance.windows()) {
+          if (candidate.url().includes('/palette/') && await dock(candidate).isVisible()) {
+            palette = candidate;
+            return true;
+          }
+        }
+        return false;
+      }).toBe(true);
+      if (!palette) throw Error('Desktop Palette dock unavailable');
+      await dock(palette).click();
+      await palette.getByRole('button', { name: '보건소식지 제작소 열기', exact: true }).click();
       await expect(page.locator('[data-workspace="newsletter"]')).toBeVisible();
+      await expect.poll(() => nativeState(instance, page)).toEqual({
+        visible: true, title: 'BOGUNON DESK · 보건소식지 제작소',
+      });
+      phase('newsletter-tool-presented');
     };
-    await expect(dock).toBeVisible();
-    phase('main-dock-ready');
-    await openNewsletter(workspace);
+    await openNewsletter(app, workspace);
     await workspace.getByRole('button', { name: '템플릿에서 직접 편집' }).click();
     phase('studio-ready');
     const observePhases = (page: typeof workspace) => page.on('console', message => {
@@ -213,7 +230,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     const guard = workspace.getByRole('dialog', { name: '저장하지 않은 원고', exact: true });
     const studio = workspace.locator('[data-workspace="newsletter"]');
     const reopen = async () => {
-      await openNewsletter(workspace);
+      await openNewsletter(app, workspace);
       await expect(studio).toBeVisible();
     };
     await title.fill(edited);
@@ -223,6 +240,15 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await guard.getByRole('button', { name: '계속 편집' }).click();
     await expect(title).toHaveValue(edited);
     await app.evaluate(({ BrowserWindow }, url) => {
+      BrowserWindow.getAllWindows().find(candidate => candidate.webContents.getURL() === url)?.close();
+    }, workspace.url());
+    await expect(guard).toBeVisible();
+    phase('dirty-native-close-guard');
+    await guard.getByRole('button', { name: '계속 편집' }).click();
+    await expect(guard).toBeHidden();
+    await expect(title).toHaveValue(edited);
+    phase('dirty-native-close-cancel-preserved');
+    await app.evaluate(({BrowserWindow}, url) => {
       BrowserWindow.getAllWindows().find(candidate => candidate.webContents.getURL() === url)?.close();
     }, workspace.url());
     await expect(guard).toBeVisible();
@@ -251,13 +277,20 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     try {
       const first = await restarted.firstWindow();
       const reopenedWorkspace = first;
-      await openNewsletter(reopenedWorkspace);
+      await openNewsletter(restarted, reopenedWorkspace);
       await reopenedWorkspace.getByRole('button', { name: '템플릿에서 직접 편집' }).click();
       await reopenedWorkspace.getByLabel('원고·디자인 작업 파일 열기').setInputFiles(savedPath);
       await expect(reopenedWorkspace.getByLabel('원고 제목', { exact: true }).first()).toHaveValue(edited);
       await reopenedWorkspace.getByRole('button', { name: '보건 업무로' }).click();
       await expect(reopenedWorkspace.locator('[data-workspace="newsletter"]')).toBeHidden();
       await expect(reopenedWorkspace.getByRole('dialog', { name: '저장하지 않은 원고' })).toHaveCount(0);
+      await openNewsletter(restarted, reopenedWorkspace);
+      await restarted.evaluate(({BrowserWindow}, url) => {
+        BrowserWindow.getAllWindows().find(candidate => candidate.webContents.getURL() === url)?.close();
+      }, reopenedWorkspace.url());
+      await expect.poll(async () => (await nativeState(restarted, reopenedWorkspace)).visible).toBe(false);
+      await expect(reopenedWorkspace.getByRole('dialog', {name: '저장하지 않은 원고'})).toHaveCount(0);
+      phase('clean-native-close-returned-to-palette');
     } finally {
       await restarted.close();
     }
