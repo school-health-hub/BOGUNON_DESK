@@ -1,5 +1,18 @@
 # DESK22-R4 네이티브 창 닫기 증거
 
+최종 UI QA `d0ef5616536906b82ee11a15703037178f6b1411` 첫 실행의 결과는 실제 저장 8/8, dirty native close 경고 및 취소 보존 8/8, 전체 7/8이다. C5 온라인 PNG는 재시작한 clean in-app leave 후 Playwright 숨김 단언에서 전체 timeout이 발생해 동일 SHA의 실패 job만 재실행했다. 통과한 UI 작업은 clean native close, 제품 정상 종료와 임시 프로필 정리까지 확인했다. PNG 해시 및 Poppler PDF 렌더 픽셀 해시는 R3와 동일함을 확인했다. 로컬 회귀는 기존 정책 3개와 Palette startup 경합 4개를 합쳐 7/7 PASS다.
+
+Run 49828642615 최초 시도 증거
+
+- beta24-online-a4-png · 17016020170 · `sha256:862de56c5b9afe8f35a4790fb411d7105f91ed6b9c9003a24ab16e7b54673764`
+- c4-online-a4-pdf · 17015462352 · `sha256:088cbf8a6a050c6cc9743b5a9062159cb967e80c77752527d2cb18a3c00e5f67`
+- c5-online-a4-pdf · 17015322395 · `sha256:14f7155edc9a0fa2eafe4543158668d0e01bcbf44a0ec2bed93fb00fe587ee88`
+- c5-offline-a4-png · 17015011313 · `sha256:a14f020bc0aab45f730dbc16179663266d9813ea5aad414b5bae0e34eaa41437`
+- beta24-online-a4-pdf · 17014763393 · `sha256:49cb4f36842a36dc722dfea9d730a5859f0497d8fea292fca28a9d8c7ea2bd00`
+- c5-online-a4-png · 17014494802 · `sha256:cfc2096c2c1bd44fc48f5d1cdeb6658b6d3e26f5d1490925d62a6983d8533860`
+- c5-offline-a4-pdf · 17014493756 · `sha256:0cc5e9bece5791ef0e787673fce622760ddea1607b2dff1ccf8813f00dc20555`
+- c4-online-a4-png · 17013967714 · `sha256:1a90cb6c843e94bbbfc97fe57ff85d24fced819a8cf7f8273ae8844cb66b8440`
+
 ## 제품 후보와 검증 기준
 
 제품 수정 SHA `7ac4c42aad340a97aaa39146f93d4b2baf349102`. Windows trace `17013491593`는 renderer의 `returnToPalette=true`, Main의 `show-called → shown → hide-called → hidden`, ready 거부 없음과 일반 창 제목으로 복귀를 기록했다. Palette startup readiness가 끝날 때 진행 중인 tool/settings handoff의 창을 숨기지 않도록 조건을 추가했다. beta.24·C4·C5의 원본 controller blob은 모두 `e01254529e0c3353ac3167f1aee78ff579e8b968`이다. Windows는 각 고정 제품 checkout에 확인된 후보 controller blob만 격리 적용한다.
