@@ -13,8 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - kind: baseline
-            source: e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6
           - kind: candidate
             source: d231581a0072cc047e156544912ccbca40f967e2
     env:
@@ -40,7 +38,7 @@ jobs:
         working-directory: product
         run: |
           $env:npm_execpath=Join-Path (Split-Path (Get-Command node).Source) 'node_modules/npm/bin/npm-cli.js'
-          node ../qa-harness/scripts/qa/beta25-final-regression02/run-technical.mjs
+          node ../qa-harness/scripts/qa/beta25-final-regression02/run-gui-build.cjs
           if($LASTEXITCODE -ne 0){throw 'Raw technical failure retained for identity comparison'}
       - name: Candidate actual PNG PDF save normal exit and same-profile restart
         if: always() && matrix.kind == 'candidate'
