@@ -11,8 +11,7 @@ test('DESK22-C6-I Sudari explicitly saves only the reviewed snapshot through its
  const app=await electron.launch({chromiumSandbox:true,args:[resolve('build/electron-p0-app')],env:{...process.env,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:root,ELECTRON_P0_TEST_RUN:runId,ELECTRON_P0_DEV_URL:'',DESK22_C1_DOCUMENT_ENGINE:'c1-local-qa'}});
  try{
   await app.firstWindow();let palette:Page|undefined;await expect.poll(async()=>{for(const page of app.windows())if(await page.locator('.palette-dock-region').count()&&await page.locator('.palette-dock-region').isVisible()){palette=page;return true;}return false;},{timeout:30_000}).toBe(true);if(!palette)throw Error('Sudari palette unavailable');
-  await palette.evaluate(()=>window.dispatchEvent(new CustomEvent('sudari-skill-open',{detail:'sudari.write'})));
-  const dialog=palette.getByRole('dialog',{name:'수다리 업무 도움'});await expect(dialog).toBeVisible();await expect(dialog.getByRole('checkbox',{name:'글쓰기 도와줘 활성화'})).toBeChecked();
+  await palette.getByRole('button',{name:'수다리 열기'}).click();
   let sudari:Page|undefined;await expect.poll(async()=>{for(const page of app.windows())if(await page.title()==='수다리'){sudari=page;return true;}return false;},{timeout:30_000}).toBe(true);if(!sudari)throw Error('Sudari window unavailable');
   await expect(sudari.getByRole('button',{name:'검토 원고 HWPX 저장'})).toBeVisible();expect(await readFile(existing,'utf8')).toBe('preserve');expect(await readFile(output).then(()=>true,()=>false)).toBe(false);
   await sudari.evaluate(()=>{const result=document.getElementById('result')!;result.textContent='사용자가 검토한 합성 원고\n\n- 한글 목록\n- 숫자 123\n\n| 항목 | 값 |\n|---|---|\n| 합성 | 확인 |';document.getElementById('result-screen')!.hidden=false;document.getElementById('compose')!.hidden=true;});
