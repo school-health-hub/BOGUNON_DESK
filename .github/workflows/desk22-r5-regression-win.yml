@@ -32,7 +32,7 @@ jobs:
       - name: Compare pinned product sources
         shell: pwsh
         run: ./scripts/desk22/windows-c1-comparison.ps1 -EvidenceDirectory evidence/r5-regression -BaselineSha '${{ matrix.sha }}' -CandidateSha '42e5a0c1e033a9ccc4daa4fd13dc3218f60042be'
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4486f43607fa02
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: DESK22-R5-regression-${{ matrix.name }}
