@@ -45,7 +45,7 @@ while($timer.Elapsed.TotalMinutes -lt 9){
   $windows=[Probe]::Scan()
   $count++
   foreach($w in $windows){$seen[$w]=$true}
-  if($count -eq 1){Set-Content "$dir/ready.txt" 'ready'}
+  if($count -eq 1){$baseline=@($windows);Set-Content "$dir/ready.txt" 'ready'}
   if([IO.File]::Exists($receipt)){
     try{$stage=[IO.File]::ReadAllText($receipt)}catch{continue}
     if($stage -in @('parent-wait','installer-running','version-verification') -and !$frames[$stage]){
@@ -55,7 +55,7 @@ while($timer.Elapsed.TotalMinutes -lt 9){
   }
   if([IO.File]::Exists("$dir/done.txt")){
     Save-DesktopFrame 'restart'
-    @{samples=$count;windows=@($seen.Keys);frames=$frames}|ConvertTo-Json -Depth 5|Set-Content "$dir/HWND.json"
+    @{samples=$count;baseline=$baseline;added=@($seen.Keys|Where-Object {$_ -notin $baseline});windows=@($seen.Keys);frames=$frames}|ConvertTo-Json -Depth 5|Set-Content "$dir/HWND.json"
     exit 0
   }
   Start-Sleep -Milliseconds 20

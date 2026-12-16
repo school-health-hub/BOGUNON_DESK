@@ -69,6 +69,7 @@ try{
   assert.equal(await app.evaluate(({app})=>app.getVersion()),B22_BASE_VERSION);
   assert.equal(resolve(await app.evaluate(({app})=>app.getPath('userData'))).toLowerCase(),profile.toLowerCase());
   const main=await app.firstWindow();
+  main.context().setDefaultTimeout(20000);
   await main.waitForFunction(()=>!!window.electronWork&&!!window.electronP0);
   await expect.poll(()=>app.windows().some(win=>win.url().includes('/palette/index.html')),{timeout:20000}).toBe(true);
   const palette=app.windows().find(win=>win.url().includes('/palette/index.html'));
@@ -87,7 +88,7 @@ try{
   await writeFile(join(profile,'synthetic-dpapi.bin'),Buffer.from(dpapi,'base64'));
   const before=await snapshot();
   const previousPid=app.process().pid;
-  evidence.steps.syntheticProfile='PASS';
+  evidence.steps.syntheticProfile='PASS'; await record();
 
   channel.mode('signature');
   const invalid=await main.evaluate(()=>window.electronP0.updates.check());
@@ -95,7 +96,7 @@ try{
   assert.equal(invalid.phase,'failed');
   assert.match(invalid.message??'', /서명을 확인하지 못했습니다/);
   assert.equal(channel.calls.download,0);
-  evidence.steps.badSignature='PASS';
+  evidence.steps.badSignature='PASS'; await record();
   channel.mode('good');
   const valid=await main.evaluate(()=>window.electronP0.updates.check());
   evidence.steps.validManifest={phase:valid.phase,message:valid.message,requests:channel.calls.manifest};
@@ -104,7 +105,7 @@ try{
   evidence.palette=await palette.evaluate(async()=>({hidden:document.hidden,buttons:Array.from(document.querySelectorAll('button'),b=>b.getAttribute('aria-label')||b.textContent).slice(-10),suppressed:(await window.electronSudari.update.status()).suppressed}));
   await expect(update.getByRole('button',{name:'지금 업데이트'})).toBeVisible({timeout:20000});
   await update.screenshot({path:join(RC_EVIDENCE,'b22-update-offer.png')});
-  evidence.steps.detectionAndNotice='PASS';
+  evidence.steps.detectionAndNotice='PASS'; await record();
 
   for(const [mode,key] of [['disconnect','interruptedTransfer'],['tampered','tamperedInstaller']]){
     channel.mode(mode);
@@ -112,7 +113,7 @@ try{
     await expect(update.getByRole('button',{name:'다시 확인'})).toBeVisible({timeout:90000});
     assert.equal(await readFile(receipt,'utf8').catch(()=>null),null);
     assert.equal(getVersion(),B22_BASE_VERSION);
-    evidence.steps[key]='PASS';
+    evidence.steps[key]='PASS'; await record();
     channel.mode('good');
     await update.getByRole('button',{name:'다시 확인'}).click();
     await expect(update.getByRole('button',{name:'지금 업데이트'})).toBeVisible();
@@ -123,13 +124,13 @@ try{
   await expect.poll(async()=>Number(await progress.getAttribute('value'))).toBeGreaterThan(0);
   await update.screenshot({path:join(RC_EVIDENCE,'download.png')});
   await expect(update.getByRole('button',{name:'설치 및 다시 열기'})).toBeVisible({timeout:90000});
-  evidence.steps.signedDownloadAndProgress='PASS';
+  evidence.steps.signedDownloadAndProgress='PASS'; await record();
   await update.screenshot({path:join(RC_EVIDENCE,'b22-update-ready.png')});
   await update.getByRole('button',{name:'설치 및 다시 열기'}).click();
   const confirmation=update.getByRole('alertdialog');
   await expect(confirmation).toBeVisible();
   await update.screenshot({path:join(RC_EVIDENCE,'b22-update-consent.png')});
-  evidence.steps.installConsent='PASS';
+  evidence.steps.installConsent='PASS'; await record();
   await record();
   const oldExit=new Promise(resolve=>app.process().once('exit',resolve));
   handoff=true;
@@ -137,26 +138,27 @@ try{
     if(!/Target.*closed/.test(String(error)))throw error;
   });
   await Promise.race([oldExit,pause(20000).then(()=>{if(app.process().exitCode===null)throw Error('Previous product did not exit');})]);
-  evidence.steps.previousProcessExit='PASS';
+  evidence.steps.previousProcessExit='PASS'; await record();
   const deadline=Date.now()+240000;
   let state='',diagnostic='';
   do {
     state=await readFile(receipt,'utf8').catch(()=>'');
     diagnostic=await readFile(receipt+'.diagnostics.txt','utf8').catch(()=>'');
+    if(state!==evidence.handoff?.state){evidence.handoff={state,diagnostic};await record();}
     if(state.startsWith('installed:')&&diagnostic.includes('restart=started'))break;
     if(/failed$|timeout$|rejected-hash/.test(state))break;
     await pause(1000);
   }while(Date.now()<deadline);
-  evidence.handoff={state,diagnostic};
+  evidence.handoff={state,diagnostic,actualVersion:getVersion()};
   assert.equal(state,'installed:'+B22_TARGET_VERSION);
   assert.match(diagnostic,/installerExitCode=0\b/);
   assert.match(diagnostic,/restart=started\b/);
-  evidence.steps.installerVerifiedExit='PASS';
+  evidence.steps.installerVerifiedExit='PASS'; await record();
   await expect.poll(()=>appProcess().split(',').some(pid=>pid&&Number(pid)!==previousPid),{timeout:20000}).toBe(true);
   assert.equal(getVersion(),B22_TARGET_VERSION);
-  evidence.steps.automaticRestartAndVersion='PASS';
+  evidence.steps.automaticRestartAndVersion='PASS'; await record();
   assert.deepEqual(await snapshot(),before);
-  evidence.steps.syntheticFilesUnchanged='PASS';
+  evidence.steps.syntheticFilesUnchanged='PASS'; await record();
   evidence.snapshot=before;
   await pause(4500);
   assert.ok(appProcess());
@@ -165,7 +167,9 @@ try{
   evidence.reason=String(error.message).split('\n').slice(0,7).join(' ').slice(0,550);
   process.exitCode=1;
 }finally{
-  if(app&&!handoff)await app.close().catch(()=>{});
+  await record();
+  if(app&&!handoff)await Promise.race([app.close().catch(()=>{}),pause(8000)]);
   await channel.close();
+  if(handoff||process.exitCode)process.exit(process.exitCode||0);
   await record();
 }

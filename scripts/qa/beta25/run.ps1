@@ -52,15 +52,43 @@ for($i=0;$i -lt 150 -and !(Test-Path "$env:RC_EVIDENCE/ready.txt");$i++){Start-S
 if(!(Test-Path "$env:RC_EVIDENCE/ready.txt")){throw 'No observer'}
 try{
   node scripts/qa/beta25/installed.mjs
-  if($LASTEXITCODE){Get-Content "$env:RC_EVIDENCE/NATIVE-UPDATE-E2E.json";throw 'Update failed'}
+  if($LASTEXITCODE){
+    Get-ChildItem $root,$env:LOCALAPPDATA/Programs -Recurse -Filter 'BOGUNON DESK.exe' -ErrorAction SilentlyContinue | ForEach-Object {Write-Host "Found EXE $($_.FullName) version [$($_.VersionInfo.FileVersion)]"}
+    Get-Content "$env:RC_EVIDENCE/NATIVE-UPDATE-E2E.json";throw 'Update failed'}
+  Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+  $expected="$env:B22_TARGET_VERSION 업데이트를 마쳤어요!"
+  $until=[DateTime]::UtcNow.AddSeconds(25)
+  $confirmed=$false
+  do {
+    $processes=@(Get-Process -Name 'BOGUNON DESK' | Where-Object Path -EQ $oldApp)
+    $desktop=[Windows.Automation.AutomationElement]::RootElement
+    $tops=$desktop.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.Condition]::TrueCondition)
+    foreach($top in $tops){
+      try{
+        if($top.Current.ProcessId -notin $processes.Id -or $top.Current.IsOffscreen){continue}
+        $items=$top.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
+        foreach($item in $items){
+          if($item.Current.Name -like "*$expected*" -and !$item.Current.IsOffscreen -and $item.Current.BoundingRectangle.Width -gt 0){
+            $confirmed=$true
+            Write-Host "Visible completion $expected HWND $($top.Current.NativeWindowHandle)"
+            break
+          }
+        }
+      }catch [Windows.Automation.ElementNotAvailableException]{continue}
+      if($confirmed){break}
+    }
+    if(!$confirmed){Start-Sleep -Milliseconds 500}
+  }until($confirmed -or [DateTime]::UtcNow -gt $until)
+  if(!$confirmed){throw 'Visible Sudari completion not observed via UI Automation'}
 }finally{
   Set-Content "$env:RC_EVIDENCE/done.txt" 'done'
   if(!$watch.WaitForExit(15000) -or $watch.ExitCode){throw 'Observer failed'}
+  Get-Content "$env:RC_EVIDENCE/HWND.json"
 }
 $report=Get-Content "$env:RC_EVIDENCE/HWND.json" -Raw|ConvertFrom-Json
 $report|ConvertTo-Json -Depth 6
 if(!$report.samples -or !(Test-Path "$env:RC_EVIDENCE/installer-running.png")){throw 'No installation evidence'}
 if($env:TRANSITION -eq 'next'){
-  if($report.windows -match 'Console|CASCADIA'){throw 'Console visible'}
+  if($report.added -match 'Console|CASCADIA'){throw 'Console visible'}
   if(!($report.frames.'installer-running' -match 'BogunonUpdateHelperWindow')){throw 'No progress window'}
 }
