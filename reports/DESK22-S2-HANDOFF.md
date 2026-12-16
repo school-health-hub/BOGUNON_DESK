@@ -10,55 +10,55 @@ manifest SHA-256 db52036a209876bc375fe2b3319f52fcabb9e470f5dbcd933d24c41e03c8f8c
 
 | SPDX | 패키지 | 선언 / 결론 | staged 개별 고지 후보 |
 |---|---|---|---|
-| IeumOffice | IeumOffice CLI subset@0.14.2 | Apache-2.0 / Apache-2.0 | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 1 | @acemir/cssom@0.9.31 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 2 | @asamuzakjp/css-color@5.1.11 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 3 | lru-cache@11.5.2 | BlueOak-1.0.0 / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 4 | @asamuzakjp/dom-selector@6.8.1 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 5 | @asamuzakjp/generational-cache@1.0.1 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 6 | @asamuzakjp/nwsapi@2.3.9 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 7 | @bramus/specificity@2.4.2 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 8 | @csstools/color-helpers@6.1.0 | MIT-0 / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 9 | @csstools/css-calc@3.2.1 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 10 | @csstools/css-color-parser@4.1.9 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 11 | @csstools/css-parser-algorithms@4.0.0 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 12 | @csstools/css-syntax-patches-for-csstree@1.1.6 | MIT-0 / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 13 | @csstools/css-tokenizer@4.0.0 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 14 | @exodus/bytes@1.15.1 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 15 | agent-base@7.1.4 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 16 | bidi-js@1.0.3 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 17 | css-tree@3.2.1 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 18 | lru-cache@11.5.2 | BlueOak-1.0.0 / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 19 | cssstyle@6.2.0 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 20 | data-urls@7.0.0 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 21 | debug@4.4.3 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 22 | decimal.js@10.6.0 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 23 | entities@8.0.0 | BSD-2-Clause / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 24 | html-encoding-sniffer@6.0.0 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 25 | http-proxy-agent@7.0.2 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 26 | https-proxy-agent@7.0.6 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 27 | is-potential-custom-element-name@1.0.1 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 28 | undici@7.30.0 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 29 | jsdom@28.1.0 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 30 | mdn-data@2.27.1 | CC0-1.0 / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 31 | ms@2.1.3 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 32 | parse5@8.0.1 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 33 | punycode@2.3.1 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 34 | require-from-string@2.0.2 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 35 | saxes@6.0.0 | ISC / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 36 | source-map-js@1.2.2 | BSD-3-Clause / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 37 | symbol-tree@3.2.4 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 38 | tldts-core@7.4.9 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 39 | tldts@7.4.9 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 40 | tough-cookie@6.0.2 | BSD-3-Clause / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 41 | tr46@6.0.0 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 42 | w3c-xmlserializer@5.0.0 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 43 | webidl-conversions@8.0.1 | BSD-2-Clause / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 44 | whatwg-mimetype@5.0.0 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 45 | whatwg-url@16.0.1 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 46 | xml-name-validator@5.0.0 | Apache-2.0 / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 47 | xmlchars@2.2.0 | MIT / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
-| 48 | @genoffice/cli@0.10.0 | Apache-2.0 / NOASSERTION | 상위 licenses/ 고지 또는 번들 원문 추적 필요 |
+| IeumOffice | IeumOffice CLI subset@0.14.2 | Apache-2.0 / Apache-2.0 | licenses/LICENSE.txt · licenses/NOTICE.txt |
+| 1 | @acemir/cssom@0.9.31 | MIT / NOASSERTION | @acemir/cssom/LICENSE.txt · 공통 고지 412행 |
+| 2 | @asamuzakjp/css-color@5.1.11 | MIT / NOASSERTION | @asamuzakjp/css-color/LICENSE · 공통 고지 461행 |
+| 3 | lru-cache@11.5.2 | BlueOak-1.0.0 / NOASSERTION | @asamuzakjp/dom-selector/node_modules/lru-cache/LICENSE.md · cssstyle/node_modules/lru-cache/LICENSE.md |
+| 4 | @asamuzakjp/dom-selector@6.8.1 | MIT / NOASSERTION | @asamuzakjp/dom-selector/LICENSE · 공통 고지 486행 |
+| 5 | @asamuzakjp/generational-cache@1.0.1 | MIT / NOASSERTION | @asamuzakjp/generational-cache/LICENSE · 공통 고지 511행 |
+| 6 | @asamuzakjp/nwsapi@2.3.9 | MIT / NOASSERTION | @asamuzakjp/nwsapi/LICENSE · 공통 고지 536행 |
+| 7 | @bramus/specificity@2.4.2 | MIT / NOASSERTION | @bramus/specificity/LICENSE · 공통 고지 613행 |
+| 8 | @csstools/color-helpers@6.1.0 | MIT-0 / NOASSERTION | @csstools/color-helpers/LICENSE.md · 공통 고지 1116행 |
+| 9 | @csstools/css-calc@3.2.1 | MIT / NOASSERTION | @csstools/css-calc/LICENSE.md · 공통 고지 1138행 |
+| 10 | @csstools/css-color-parser@4.1.9 | MIT / NOASSERTION | @csstools/css-color-parser/LICENSE.md · 공통 고지 1162행 |
+| 11 | @csstools/css-parser-algorithms@4.0.0 | MIT / NOASSERTION | @csstools/css-parser-algorithms/LICENSE.md · 공통 고지 1186행 |
+| 12 | @csstools/css-syntax-patches-for-csstree@1.1.6 | MIT-0 / NOASSERTION | @csstools/css-syntax-patches-for-csstree/LICENSE.md · 공통 고지 1210행 |
+| 13 | @csstools/css-tokenizer@4.0.0 | MIT / NOASSERTION | @csstools/css-tokenizer/LICENSE.md · 공통 고지 1232행 |
+| 14 | @exodus/bytes@1.15.1 | MIT / NOASSERTION | @exodus/bytes/LICENSE · 공통 고지 1689행 |
+| 15 | agent-base@7.1.4 | MIT / NOASSERTION | agent-base/LICENSE · 공통 고지 15013행 |
+| 16 | bidi-js@1.0.3 | MIT / NOASSERTION | bidi-js/LICENSE.txt · 공통 고지 15448행 |
+| 17 | css-tree@3.2.1 | MIT / NOASSERTION | css-tree/LICENSE · 공통 고지 16763행 |
+| 18 | lru-cache@11.5.2 | BlueOak-1.0.0 / NOASSERTION | @asamuzakjp/dom-selector/node_modules/lru-cache/LICENSE.md · cssstyle/node_modules/lru-cache/LICENSE.md |
+| 19 | cssstyle@6.2.0 | MIT / NOASSERTION | cssstyle/LICENSE · 공통 고지 16786행 |
+| 20 | data-urls@7.0.0 | MIT / NOASSERTION | data-urls/LICENSE.txt · 공통 고지 17539행 |
+| 21 | debug@4.4.3 | MIT / NOASSERTION | debug/LICENSE · 공통 고지 17575행 |
+| 22 | decimal.js@10.6.0 | MIT / NOASSERTION | decimal.js/LICENCE.md · 공통 고지 17598행 |
+| 23 | entities@8.0.0 | BSD-2-Clause / NOASSERTION | entities/LICENSE · 공통 고지 18479행 |
+| 24 | html-encoding-sniffer@6.0.0 | MIT / NOASSERTION | html-encoding-sniffer/LICENSE.txt · 공통 고지 19683행 |
+| 25 | http-proxy-agent@7.0.2 | MIT / NOASSERTION | http-proxy-agent/LICENSE · 공통 고지 19720행 |
+| 26 | https-proxy-agent@7.0.6 | MIT / NOASSERTION | https-proxy-agent/LICENSE · 공통 고지 19746행 |
+| 27 | is-potential-custom-element-name@1.0.1 | MIT / NOASSERTION | is-potential-custom-element-name/LICENSE-MIT.txt · 공통 고지 19993행 |
+| 28 | undici@7.30.0 | MIT / NOASSERTION | jsdom/node_modules/undici/LICENSE |
+| 29 | jsdom@28.1.0 | MIT / NOASSERTION | jsdom/LICENSE.txt · 공통 고지 20230행 |
+| 30 | mdn-data@2.27.1 | CC0-1.0 / NOASSERTION | mdn-data/LICENSE · 공통 고지 21982행 |
+| 31 | ms@2.1.3 | MIT / NOASSERTION | ms/license.md · 공통 고지 22264행 |
+| 32 | parse5@8.0.1 | MIT / NOASSERTION | parse5/LICENSE · 공통 고지 22979행 |
+| 33 | punycode@2.3.1 | MIT / NOASSERTION | punycode/LICENSE-MIT.txt · 공통 고지 24685행 |
+| 34 | require-from-string@2.0.2 | MIT / NOASSERTION | require-from-string/license · 공통 고지 25156행 |
+| 35 | saxes@6.0.0 | ISC / NOASSERTION | cli/node_modules/saxes/package.json (개별 고지 없음) · 공통 고지 26360행 |
+| 36 | source-map-js@1.2.2 | BSD-3-Clause / NOASSERTION | source-map-js/LICENSE · 공통 고지 26658행 |
+| 37 | symbol-tree@3.2.4 | MIT / NOASSERTION | symbol-tree/LICENSE · 공통 고지 27082행 |
+| 38 | tldts-core@7.4.9 | MIT / NOASSERTION | tldts-core/LICENSE · 공통 고지 27224행 |
+| 39 | tldts@7.4.9 | MIT / NOASSERTION | tldts/LICENSE · 공통 고지 27207행 |
+| 40 | tough-cookie@6.0.2 | BSD-3-Clause / NOASSERTION | tough-cookie/LICENSE · 공통 고지 27266행 |
+| 41 | tr46@6.0.0 | MIT / NOASSERTION | tr46/LICENSE.md · 공통 고지 27282행 |
+| 42 | w3c-xmlserializer@5.0.0 | MIT / NOASSERTION | w3c-xmlserializer/LICENSE.md · 공통 고지 30137행 |
+| 43 | webidl-conversions@8.0.1 | BSD-2-Clause / NOASSERTION | webidl-conversions/LICENSE.md · 공통 고지 30191행 |
+| 44 | whatwg-mimetype@5.0.0 | MIT / NOASSERTION | whatwg-mimetype/LICENSE.txt · 공통 고지 30207행 |
+| 45 | whatwg-url@16.0.1 | MIT / NOASSERTION | whatwg-url/LICENSE.txt · 공통 고지 30218행 |
+| 46 | xml-name-validator@5.0.0 | Apache-2.0 / NOASSERTION | xml-name-validator/LICENSE.txt · 공통 고지 30370행 |
+| 47 | xmlchars@2.2.0 | MIT / NOASSERTION | xmlchars/LICENSE · 공통 고지 30623행 |
+| 48 | @genoffice/cli@0.10.0 | Apache-2.0 / NOASSERTION | cli/package.json (개별 고지 없음) |
 
 WASM은 hwp5_bg, rhwp_bg, pdfium 세 바이너리다. 빌드 구성, vendor 소스와 패치, ABI와 라이선스 고지 연결을 바이너리 digest별로 확보해야 한다. PDFium이 manifest에 있더라도 Windows PDF 출력 검증과 WASM 재배포 근거는 별개다. staged manifest에는 별도 폰트 파일이 확인되지 않는다. Electron 앱 자체 폰트와 OS 폰트 사용, 이미지 출력에 포함되는 글리프와 폰트 파일 재배포를 구분해 검토한다.
 
