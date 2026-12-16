@@ -104,7 +104,10 @@ export class DesktopSurfaceController{
     try {
       await this.reconcile();
       await this.waitUntilReady();
-      if (!this.ports.quitting()) this.ports.workspace.hide();
+      // The Palette can accept a tool click before its startup readiness wait settles.
+      if (!this.ports.quitting() && !this.toolHandoff && !this.settingsHandoff) {
+        this.ports.workspace.hide();
+      }
     } catch (error) {
       for (const entry of this.entries.values()) {
         if (!entry.ready) entry.lifecycle.beginQuit();
