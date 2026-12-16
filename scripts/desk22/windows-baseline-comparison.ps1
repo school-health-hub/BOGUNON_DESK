@@ -1,6 +1,6 @@
 param([Parameter(Mandatory=$true)][string]$EvidenceDirectory)
 $ErrorActionPreference='Stop';$Repo=(git rev-parse --show-toplevel).Trim();$Evidence=[IO.Path]::GetFullPath($EvidenceDirectory);New-Item -ItemType Directory -Force $Evidence | Out-Null
-$env:CARGO_TARGET_DIR=Join-Path $env:RUNNER_TEMP 'desk22-shared-cargo-target';$summaries=@()
+$summaries=@()
 function Invoke-Source([string]$Label,[string]$Sha){
   $Path=Join-Path $env:RUNNER_TEMP "desk22-$Label";$Log=Join-Path $Evidence "$Label.log";$Json=Join-Path $Evidence "$Label.vitest.json";$Update=Join-Path $env:RUNNER_TEMP "desk22-update-$Label";New-Item -ItemType Directory -Force $Update | Out-Null
   git -C $Repo worktree add --detach $Path $Sha | Out-File -Append $Log
@@ -8,7 +8,7 @@ function Invoke-Source([string]$Label,[string]$Sha){
     npm ci --no-audit --no-fund *>> $Log;if($LASTEXITCODE -ne 0){throw "$Label npm ci failed"}
     $versions=@{label=$Label;sha=(git rev-parse HEAD).Trim();node=(node --version);npm=(npm --version);rust=(rustc --version);cargo=(cargo --version);electron=(node -p "require('./node_modules/electron/package.json').version")};$versions|ConvertTo-Json|Set-Content -Encoding utf8 (Join-Path $Evidence "$Label.versions.json")
     node scripts/electron-p0/prepare-tests.mjs *>> $Log;$prepare=$LASTEXITCODE
-    if($prepare -eq 0){npx vitest run electron-p0/tests src/dashboard src/dock --no-file-parallelism --maxWorkers=1 --reporter=json 2>> $Log | Set-Content -Encoding utf8 $Json;$test=$LASTEXITCODE}else{$test=-1;@{numTotalTests=0;numPassedTests=0;numFailedTests=0;numPendingTests=0;testResults=@(@{name="$Label preparation";status='failed';message="prepare-tests exit $prepare"})}|ConvertTo-Json -Depth 6|Set-Content -Encoding utf8 $Json}
+    if($prepare -eq 0){npx vitest run electron-p0/tests src/dashboard src/dock --no-file-parallelism --maxWorkers=1 --reporter=json 2>> $Log | Set-Content -Encoding utf8 $Json;$test=$LASTEXITCODE}else{$test=-1;@{numTotalTests=0;numPassedTests=0;numFailedTests=0;numPendingTests=0;testResults=@(@{name='prepare-tests';status='failed';message="$Label prepare-tests exit $prepare"})}|ConvertTo-Json -Depth 6|Set-Content -Encoding utf8 $Json;Get-Content $Log -Tail 120|Write-Host}
     $script:summaries+=@{label=$Label;sha=$Sha;prepareExit=$prepare;testExit=$test;json=(Test-Path $Json)}
   } finally {Pop-Location;git -C $Repo worktree remove --force $Path;Remove-Item -LiteralPath $Update -Recurse -Force -ErrorAction SilentlyContinue}
 }

@@ -54,6 +54,9 @@ jobs:
         shell: pwsh
         run: |
           npm ci --no-audit --no-fund
+          node node_modules/electron/install.js
+          & "$pwd/node_modules/electron/dist/electron.exe" --version
+          if($LASTEXITCODE -ne 0){throw 'pinned Electron runtime preparation failed'}
           ./scripts/desk22/stage-document-engine.ps1
           if((Get-FileHash -Algorithm SHA256 electron-p0/resources/document-engine/manifest.json).Hash.ToLowerInvariant() -ne 'db52036a209876bc375fe2b3319f52fcabb9e470f5dbcd933d24c41e03c8f8c5'){throw 'manifest digest mismatch'}
       - name: Create verified QA-only HWP fixture
