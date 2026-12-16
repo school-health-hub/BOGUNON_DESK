@@ -19,14 +19,8 @@ jobs:
           if(((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 2.5){throw 'Guardian RAM'}
           node scripts/electron-p0/build-update-helper.mjs --release
           if($LASTEXITCODE){throw 'Native build failed'}
-          ./scripts/qa/beta25/failures.ps1
-  prior:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          github-token: ${{ github.token }}
-          run-id: 49674576498
-          name: beta25-update-host-overlay-contracts-49674576498-1
-      - run: |
-          node -e "const r=require('./UPDATE-CONTRACTS.json'); console.log(r.numPassedTests,r.numFailedTests);for(const t of r.testResults)console.log(t.name.split(/[\\\\/]/).pop(),t.status,t.assertionResults.filter(x=>x.status==='failed').map(x=>x.title));if(!r.success)process.exitCode=1"
+          $env:UPDATE_QA_TEMP=$env:RUNNER_TEMP
+          npm ci --ignore-scripts --no-audit --no-fund
+          if($LASTEXITCODE){throw 'Dependencies failed'}
+          node node_modules/vitest/vitest.mjs run electron-p0/tests/update-installer.test.ts --maxWorkers=1
+          if($LASTEXITCODE){throw 'Installer tests failed'}
