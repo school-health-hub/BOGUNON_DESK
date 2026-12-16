@@ -1,12 +1,11 @@
 import {observeStartup} from './startup-diagnostics';
-import {test,expect,_electron as electron,type Page} from '@playwright/test';
+import {test,expect,_electron as electron} from '@playwright/test';
 import {PDFDocument} from 'pdf-lib';
 import {createHash} from 'node:crypto';
 import {randomUUID} from 'node:crypto';import {join} from 'node:path';import {mkdir,readFile} from 'node:fs/promises';
 import {createNewsletterProject} from '../../src/newsletter/project';
 import {createNewsletterDesignState} from '../../src/newsletter/rendering/designSchema';
 import {upgradeNewsletterDesignStateV2} from '../../src/newsletter/rendering/designState';
-const openNewsletter=async(page:Page)=>{const guide=page.getByRole('dialog',{name:'BOGUNON DESK 시작 안내'});if(await guide.waitFor({state:'visible',timeout:10_000}).then(()=>true,()=>false))await guide.getByRole('button',{name:'건너뛰고 바탕화면에서 시작'}).click();const setup=page.getByRole('dialog',{name:'학교 초기 설정'});if(await setup.isVisible())await setup.getByRole('button',{name:'나중에 설정'}).click();const dock=page.getByRole('navigation',{name:'주요 기능'});await expect(dock).toBeVisible({timeout:15_000});await dock.getByRole('button',{name:'업무 도구',exact:true}).click();await page.getByRole('dialog',{name:'업무 도구',exact:true}).getByRole('button',{name:/보건소식지 제작소/}).click();await expect(page.locator('[data-workspace="newsletter"]')).toBeVisible();};
 test('newsletter: original editor/scene, image reconnect, dialog-scoped JSON save and reopen',async()=>{
  test.setTimeout(300000);
  const now='2026-10-30T00:00:00.000Z';
@@ -16,7 +15,7 @@ test('newsletter: original editor/scene, image reconnect, dialog-scoped JSON sav
  const launch=()=>electron.launch({chromiumSandbox:true,...(process.env.ELECTRON_P0_EXECUTABLE?{executablePath:process.env.ELECTRON_P0_EXECUTABLE}:{}),args:[join(process.cwd(),'build/electron-p0-app')],env:{...process.env,ELECTRON_P0_TEST_RUN:profileId,ELECTRON_P0_DEV_URL:''}});
  let app=await launch();
  try{
-  let page=await app.firstWindow();const diagnose=observeStartup(page);await openNewsletter(page).catch(async e=>{console.log('P2D2_DIAGNOSTIC '+JSON.stringify(await diagnose(app)));throw e;});
+  let page=await app.firstWindow();await page.getByRole('button',{name:'나중에 설정',exact:true}).click();const diagnose=observeStartup(page);await page.getByRole('button',{name:'설정',exact:true}).click().catch(async e=>{console.log('P2D2_DIAGNOSTIC '+JSON.stringify(await diagnose(app)));throw e;});await page.getByRole('button',{name:'앱 정보',exact:true}).click();await page.getByRole('button',{name:'보건소식지 제작소',exact:true}).click();
   await page.getByLabel('원고·디자인 JSON 열기',{exact:true}).setInputFiles({name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({project,design}))});
   await expect(page.getByRole('img',{name:'A4 보건소식지 미리보기',exact:true})).toBeVisible();
   await page.getByLabel('원고 제목',{exact:true}).fill('합성 편집 제목');await page.getByRole('button',{name:'원고 반영',exact:true}).click();
@@ -58,7 +57,7 @@ test('newsletter: original editor/scene, image reconnect, dialog-scoped JSON sav
   await page.getByRole('button',{name:'미리 본 revision 복구',exact:true}).click();await expect(page.locator('[data-project-status]')).toContainText('프로젝트 복구됨 · revision 3');
   const restored=await page.evaluate(projectId=>window.electronWork.newsletter.projects.load({projectId}),project.projectId);if(!restored.ok)throw Error('Missing restored project');expect(JSON.parse(restored.data.document).design.assetManifest[0].exportApproval).toBe('pending');
   const projectFile=await readFile(join(info.userData,'work-data','newsletter-projects',project.projectId+'.json'),'utf8');expect(JSON.parse(projectFile).rows).toHaveLength(3);expect(projectFile).not.toContain('data:image');
-  await app.close();app=await launch();page=await app.firstWindow();await openNewsletter(page);
+  await app.close();app=await launch();page=await app.firstWindow();await page.getByRole('button',{name:'나중에 설정',exact:true}).click();await page.getByRole('button',{name:'설정',exact:true}).click();await page.getByRole('button',{name:'앱 정보',exact:true}).click();await page.getByRole('button',{name:'보건소식지 제작소',exact:true}).click();
   await page.locator('.newsletter-native-project > summary').click();await page.getByLabel('저장된 프로젝트',{exact:true}).selectOption(project.projectId);await page.getByRole('button',{name:'프로젝트 불러오기',exact:true}).click();
   await expect(page.locator('[data-project-status]')).toContainText('프로젝트 불러옴 · revision 3');await expect(page.getByLabel('원고 제목',{exact:true})).toHaveValue('합성 편집 제목');
 

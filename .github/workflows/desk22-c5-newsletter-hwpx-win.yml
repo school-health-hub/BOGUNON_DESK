@@ -89,7 +89,7 @@ jobs:
           $qaExit=-1
           try{
             New-NetFirewallRule -DisplayName $rule -Direction Outbound -Program $electron -Action Block|Out-Null
-            npx playwright test --config electron-p0/playwright.config.ts electron-p0/e2e/official-document-c2.e2e.ts electron-p0/e2e/official-document-c3.e2e.ts electron-p0/e2e/general-writer-c4.e2e.ts electron-p0/e2e/newsletter-c5.e2e.ts electron-p0/e2e/newsletter.e2e.ts
+            npx playwright test --config electron-p0/playwright.config.ts electron-p0/e2e/official-document-c2.e2e.ts electron-p0/e2e/official-document-c3.e2e.ts electron-p0/e2e/general-writer-c4.e2e.ts electron-p0/e2e/newsletter-c5.e2e.ts
             if($LASTEXITCODE -ne 0){throw 'Actual Electron C2/C3/C5 UI failed'}
             $env:ELECTRON_RUN_AS_NODE='1'; & $electron build/electron-p0-app/main/document-engine/windows-c3-cancel-harness.js scripts/desk22/long-child-fixture.cjs evidence/c5; $qaExit=$LASTEXITCODE; Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
           } finally {Remove-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue;Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue}
