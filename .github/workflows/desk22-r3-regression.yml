@@ -1,0 +1,39 @@
+name: DESK22-R3 Windows regression comparison
+on:
+  push:
+    branches: [feature/desk22-r3-focus-qa]
+    paths: ['.github/workflows/desk22-r3-regression.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: c4
+            sha: 88ab4dfa91cbd8ce0366df84e101a2fefdd9c911
+          - label: c5
+            sha: d83999903829551a8d77b3d75e5f2f1378372df3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Compare pinned beta.24 and candidate
+        shell: pwsh
+        run: ./scripts/desk22/windows-c1-comparison.ps1 -EvidenceDirectory evidence/r3-comparison -CandidateSha '${{ matrix.sha }}'
+      - name: Upload regression evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DESK22-R3-regression-${{ matrix.label }}
+          path: evidence/r3-comparison/
+          if-no-files-found: error
+          retention-days: 30
