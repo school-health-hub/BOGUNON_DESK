@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "comparisonRunId": 49699559339,
+  "baseline": {"sha":"e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6","total":1972,"passed":1890,"failed":77,"pending":5},
+  "b1": {"sha":"d07b123b02d2248ca6586160b1cb293969426bfb","total":1972,"passed":1890,"failed":77,"pending":5},
+  "classification": {"BASELINE_EXISTING":75,"ENVIRONMENT":0,"DESK22_NEW_REGRESSION":0,"FLAKY":0,"UNRESOLVED":2},
+  "notes": [
+    "UNRESOLVED 2 is the Vitest aggregate-failure minus named assertion classification delta.",
+    "The complete per-test comparison is retained as comparison/REGRESSION-DIFF.raw.json in the GitHub artifact."
+  ]
+}

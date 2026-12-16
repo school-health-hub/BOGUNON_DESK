@@ -11,7 +11,7 @@
 
 ## DESK22-D 전 조건 (HOLD)
 
-- Windows Electron 45.2.1/ABI 150에서 후속 QA PASS
+- Windows Electron 45.2.1/ABI 150 focused test 4건의 B2 수정·재검증 PASS
 - Windows file handle/reparse point 및 process Job Object 보강 판단
 - `package-contract.json`을 검토한 뒤에만 `builder.json` extraResources 활성화
 - Portable와 NSIS 각각 설치/실행/제거 및 console 비노출 실측
@@ -22,14 +22,15 @@
 
 - 지원 후보(본 단계 검증): HWP 읽기, HWPX 읽기·생성·사본 편집
 - 명시적 미지원: HWP 직접 생성/편집, PDF, DOCX/XLSX/PPTX, AI/MCP/network/open/media/image
-- 미검증: Windows 실제 Electron child, NSIS/Portable, 한컴오피스 교차 호환
+- Windows 실제 Electron child: PASS(단 focused tests 4 FAIL)
+- 미검증: NSIS/Portable 설치물, 한컴오피스 교차 호환
 
 ## 미해결 위험
 
 1. 공식 Windows installer Authenticode 미서명.
 2. 전체 Node dependency 재배포 라이선스의 수동 법무 검토 미완료.
-3. Windows reparse-point TOCTOU와 OS-level memory/job 제한 미실측.
-4. 전체 Electron 회귀는 cargo 복구 후 실행했으나 기존 updater/UI/AI 테스트 75건과 suite 1건 FAIL.
+3. symlink/junction 차단은 PASS했으나 기타 reparse tag, TOCTOU와 OS-level Job Object memory cap은 미실측.
+4. 동일 Windows 비교에서 beta.24/B1 모두 77 FAIL로 신규 회귀 0건이었지만, B1 focused tests는 13 PASS/4 FAIL.
 5. 79.26 MiB 증가가 경량 통합 목표에 여전히 크다.
 
 DESK22-C/D, beta.25 반영, 제품 패키징·출시는 계속 HOLD한다.

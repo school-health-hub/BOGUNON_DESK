@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "decision": "PARTIAL",
   "baseline": "e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6",
-  "branch": "feature/desk22-document-engine",
+  "branch": "qa/desk22-b-win-01",
   "productCheckpoint": "bc0ebc3",
   "b1SourceCheckpoint": "d07b123b02d2248ca6586160b1cb293969426bfb",
   "engine": {
@@ -17,12 +17,16 @@
     "bundledRuntimes": 0
   },
   "verification": {
-    "documentEngineTests": {"status": "PASS", "tests": 17},
+    "documentEngineTests": {"status": "FAIL", "tests": 17, "passed": 13, "failed": 4},
     "mainTypecheck": "PASS",
     "electronBuild": "PASS",
-    "fullElectronRegression": "FAIL_75_TESTS_AND_1_SUITE",
-    "windowsRuntime": "NOT_RUN",
-    "networkNamespace": "BLOCKED_BY_CLOUD_PERMISSION",
+    "fullElectronRegression": {"status":"PARTIAL","baselineFailed":77,"b1Failed":77,"newRegressions":0,"namedBaselineExisting":75,"unresolvedAggregateDelta":2},
+    "windowsRuntime": "PASS_WITH_FOCUSED_TEST_FAILURES",
+    "windowsRuntimeRun": 49703206907,
+    "comparisonRun": 49699559339,
+    "windowsArtifact": {"id":16955493648,"digest":"sha256:6a1d38dd2fa87f1db6db0e82bf54f14025e409f2ff71f616dd796188fcc2b350"},
+    "offlineRunner": "PASS",
+    "productNetworkBlockGuarantee": "NOT_PROVEN",
     "packaging": "HOLD"
   },
   "integration": "HOLD",
