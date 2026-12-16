@@ -1,12 +1,12 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {lstat,readFile,realpath,stat} from 'node:fs/promises';
 import {basename,dirname,extname,isAbsolute,resolve,win32} from 'node:path';
-import type {ProductDocumentGrantInfo,ProductDocumentInputOperation,ProductDocumentOutputOperation} from '../../product-document-protocol.js';
+import type {ProductDocumentConsumer,ProductDocumentGrantInfo,ProductDocumentInputOperation,ProductDocumentOutputOperation} from '../../product-document-protocol.js';
 
 export type DocumentOwner=object;
 type FileIdentity=Readonly<{dev:bigint;ino:bigint;size:bigint;mtimeNs:bigint;sha256:string}>;
 type DirectoryIdentity=Readonly<{dev:bigint;ino:bigint}>;
-type Grant=Readonly<{id:string;owner:DocumentOwner;operation:ProductDocumentInputOperation|ProductDocumentOutputOperation;path:string;name:string;format:'hwp'|'hwpx';expiresAt:number;input?:FileIdentity;parent?:DirectoryIdentity}>;
+type Grant=Readonly<{id:string;owner:DocumentOwner;consumer:ProductDocumentConsumer;operation:ProductDocumentInputOperation|ProductDocumentOutputOperation;path:string;name:string;format:'hwp'|'hwpx';expiresAt:number;input?:FileIdentity;parent?:DirectoryIdentity}>;
 const sha=(bytes:Buffer)=>createHash('sha256').update(bytes).digest('hex');
 const MAX_INPUT_BYTES=25*1024*1024;
 const windowsForbidden=(path:string)=>/^\\\\/.test(path)||/^\\\\[?.]\\/.test(path)||/^[A-Za-z]:[^\\/]/.test(path)||path.split(/[\\/]/).some((part,index)=>index>0&&part.includes(':'));
@@ -30,20 +30,20 @@ export class DocumentGrantStore{
  constructor(private readonly ttlMs=60_000,private readonly now=()=>Date.now()){}
  private prune(){const now=this.now();for(const [id,grant] of this.grants)if(grant.expiresAt<=now)this.grants.delete(id);}
  private info(grant:Grant):ProductDocumentGrantInfo{return {grantId:grant.id,name:grant.name,format:grant.format,operation:grant.operation,expiresAt:grant.expiresAt};}
- async issueInput(owner:DocumentOwner,path:string,operation:ProductDocumentInputOperation){
+ async issueInput(owner:DocumentOwner,path:string,consumer:ProductDocumentConsumer,operation:ProductDocumentInputOperation){
   if(this.disposed)throw Error('ENGINE_UNAVAILABLE');this.prune();const actual=await canonical(path),extension=extname(actual).toLowerCase();
   if(operation==='read-document'?!['.hwp','.hwpx'].includes(extension):extension!=='.hwpx')throw Error('INPUT_INVALID');
-  const id=randomUUID(),grant:Grant={id,owner,operation,path:actual,name:basename(actual),format:extension==='.hwp'?'hwp':'hwpx',expiresAt:this.now()+this.ttlMs,input:await fileIdentity(actual)};this.grants.set(id,grant);return this.info(grant);
+  const id=randomUUID(),grant:Grant={id,owner,consumer,operation,path:actual,name:basename(actual),format:extension==='.hwp'?'hwp':'hwpx',expiresAt:this.now()+this.ttlMs,input:await fileIdentity(actual)};this.grants.set(id,grant);return this.info(grant);
  }
- async issueOutput(owner:DocumentOwner,path:string,operation:ProductDocumentOutputOperation){
+ async issueOutput(owner:DocumentOwner,path:string,consumer:ProductDocumentConsumer,operation:ProductDocumentOutputOperation){
   if(this.disposed)throw Error('ENGINE_UNAVAILABLE');this.prune();if(extname(path).toLowerCase()!=='.hwpx')throw Error('INPUT_INVALID');
   const parent=await canonical(dirname(path)),target=resolve(parent,basename(path));if(key(target)!==key(resolve(path)))throw Error('PATH_FORBIDDEN');
   await lstat(target).then(()=>{throw Error('OUTPUT_EXISTS');},error=>{if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;});
-  const info=await stat(parent,{bigint:true});if(!info.isDirectory())throw Error('PATH_FORBIDDEN');const id=randomUUID(),grant:Grant={id,owner,operation,path:target,name:basename(target),format:'hwpx',expiresAt:this.now()+this.ttlMs,parent:{dev:info.dev,ino:info.ino}};this.grants.set(id,grant);return this.info(grant);
+  const info=await stat(parent,{bigint:true});if(!info.isDirectory())throw Error('PATH_FORBIDDEN');const id=randomUUID(),grant:Grant={id,owner,consumer,operation,path:target,name:basename(target),format:'hwpx',expiresAt:this.now()+this.ttlMs,parent:{dev:info.dev,ino:info.ino}};this.grants.set(id,grant);return this.info(grant);
  }
- async consume(owner:DocumentOwner,id:string,operation:ProductDocumentInputOperation|ProductDocumentOutputOperation){
+ async consume(owner:DocumentOwner,id:string,consumer:ProductDocumentConsumer,operation:ProductDocumentInputOperation|ProductDocumentOutputOperation){
   this.prune();const grant=this.grants.get(id);if(!grant)throw Error('GRANT_NOT_FOUND');this.grants.delete(id);
-  if(grant.owner!==owner||grant.operation!==operation||grant.expiresAt<=this.now())throw Error('GRANT_FORBIDDEN');
+  if(grant.owner!==owner||grant.consumer!==consumer||grant.operation!==operation||grant.expiresAt<=this.now())throw Error('GRANT_FORBIDDEN');
   if(grant.input){const actual=await canonical(grant.path),current=await fileIdentity(actual);if(!sameFile(grant.input,current))throw Error('GRANT_CHANGED');}
   else{const parent=await canonical(dirname(grant.path)),info=await stat(parent,{bigint:true});if(!grant.parent||!sameDirectory(grant.parent,{dev:info.dev,ino:info.ino}))throw Error('GRANT_CHANGED');await lstat(grant.path).then(()=>{throw Error('OUTPUT_EXISTS');},error=>{if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;});}
   return {path:grant.path,name:grant.name,format:grant.format};

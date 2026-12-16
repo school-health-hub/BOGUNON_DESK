@@ -12,9 +12,9 @@ export type ProductDocumentReadOutput=Readonly<{text:string;file:ProductDocument
 
 export type ProductDocumentSelectInput=Readonly<{consumer:ProductDocumentConsumer;operation:ProductDocumentInputOperation}>;
 export type ProductDocumentSelectOutput=Readonly<{consumer:ProductDocumentConsumer;operation:ProductDocumentOutputOperation}>;
-export type ProductDocumentRead=Readonly<{grantId:string}>;
-export type ProductDocumentCreateHwpx=Readonly<{markdown:string;outputGrantId:string}>;
-export type ProductDocumentEditHwpx=Readonly<{inputGrantId:string;outputGrantId:string;operations:readonly DocumentEditOperation[]}>;
+export type ProductDocumentRead=Readonly<{consumer:ProductDocumentConsumer;grantId:string}>;
+export type ProductDocumentCreateHwpx=Readonly<{consumer:ProductDocumentConsumer;markdown:string;outputGrantId:string}>;
+export type ProductDocumentEditHwpx=Readonly<{consumer:ProductDocumentConsumer;inputGrantId:string;outputGrantId:string;operations:readonly DocumentEditOperation[]}>;
 export type ProductDocumentJob=Readonly<{jobId:string}>;
 
 export interface ProductDocumentBridge{

@@ -4,7 +4,7 @@ import {WorkExitCoordinator,registerWorkExitHandlers} from './work-exit.js';
 import {SkillEngine} from './skills/engine.js';
 import {createSkillHandlers} from './skills/ipc.js';
 import {SkillOperationRouter,createSkillOperationHandlers} from './skills/operation-bridge.js';
-import {openLowWriter} from './low-writer.js';
+import {assertGeneralWriterDocumentSender,openLowWriter} from './low-writer.js';
 import {parseWorkSyncConfig,workSyncRequested,allowedWorkItemsRequest,WorkItemsHttp} from './work-items-http.js';
 import {WorkItemsService} from './work-items-service.js';
 import {registerWorkItems} from './work-items-ipc.js';
@@ -659,13 +659,13 @@ else {
   ipcMain.handle('p2:official-document:pick',officialFiles.pick);ipcMain.handle('p2:official-document:save',officialFiles.save);ipcMain.handle('p2:official-document:cancel',officialFiles.cancel);
   window.on('closed',officialFiles.dispose);app.on('will-quit',officialFiles.dispose);
   const documentEngineEnabled=documentEngineC1Enabled({packaged:app.isPackaged,qaProfile:qaPaths.qa,optIn:process.env.DESK22_C1_DOCUMENT_ENGINE});
-  const productDocuments=createProductDocumentHandlers({enabled:documentEngineEnabled,authorize:event=>assertSender(event,window.webContents,url),factory:()=>{
+  const productDocuments=createProductDocumentHandlers({enabled:documentEngineEnabled,authorize:event=>{try{assertSender(event as Electron.IpcMainInvokeEvent,window.webContents,url);}catch{assertGeneralWriterDocumentSender(event as Electron.IpcMainInvokeEvent);}},factory:()=>{
    const root=qaPaths.root??userData;
    const resourcesRoot=qaPaths.qa&&process.env.DESK22_C1_DOCUMENT_ENGINE_ROOT?process.env.DESK22_C1_DOCUMENT_ENGINE_ROOT:join(app.getAppPath(),'../../electron-p0/resources/document-engine');
    const service=new DocumentProcessingService({runtimePath:process.execPath,resourcesRoot,allowedRoots:[root],tempRoot:join(userData,'work-data','document-engine-tmp')});
    return new ProductDocumentAdapter(service,new DocumentGrantStore(),{
-    pickInput:async operation=>{const result=await dialog.showOpenDialog(window,{title:operation==='read-document'?'HWP·HWPX 문서 읽기':'편집할 HWPX 사본 원본 선택',properties:['openFile','dontAddToRecent'],filters:[{name:operation==='read-document'?'한글 문서 HWP/HWPX':'HWPX 문서',extensions:operation==='read-document'?['hwp','hwpx']:['hwpx']}]});return result.canceled?undefined:result.filePaths[0];},
-    pickOutput:async operation=>{const result=await dialog.showSaveDialog(window,{title:operation==='create-hwpx'?'검토한 공문을 새 HWPX로 저장':'편집 결과를 새 HWPX 사본으로 저장',defaultPath:join(root,operation==='create-hwpx'?'공문_초안.hwpx':'공문_편집본.hwpx'),properties:['dontAddToRecent'],filters:[{name:'HWPX 문서',extensions:['hwpx']}]});return result.canceled?undefined:result.filePath;},
+    pickInput:async (_consumer,operation)=>{const result=await dialog.showOpenDialog(window,{title:operation==='read-document'?'HWP·HWPX 문서 읽기':'편집할 HWPX 사본 원본 선택',properties:['openFile','dontAddToRecent'],filters:[{name:operation==='read-document'?'한글 문서 HWP/HWPX':'HWPX 문서',extensions:operation==='read-document'?['hwp','hwpx']:['hwpx']}]});return result.canceled?undefined:result.filePaths[0];},
+    pickOutput:async (consumer,operation)=>{const general=consumer==='general-writer';const result=await dialog.showSaveDialog(window,{title:general?'검토한 일반 문서를 새 HWPX로 저장':operation==='create-hwpx'?'검토한 공문을 새 HWPX로 저장':'편집 결과를 새 HWPX 사본으로 저장',defaultPath:join(root,general?'일반_문서.hwpx':operation==='create-hwpx'?'공문_초안.hwpx':'공문_편집본.hwpx'),properties:['dontAddToRecent'],filters:[{name:'HWPX 문서',extensions:['hwpx']}]});return result.canceled?undefined:result.filePath;},
    });
   }});
   ipcMain.handle('p2:document-engine:capabilities',productDocuments.capabilities);
