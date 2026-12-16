@@ -20,6 +20,8 @@
 
 ## Windows 보안과 배포 Gate
 
+앱 폰트 검토 결과 소식지 rasterizer는 추적 파일 `src/newsletter/rendering/fonts/PretendardVariable.woff2`를 URL과 인라인 데이터로 참조한다. 파일 SHA-256은 `9599f12fd42fc0bce1cd50b47a0c022e108d7aa64dd0d1bb0ed44f3282d900b4`이다. 같은 디렉터리의 OFL-1.1.txt와 상위 THIRD_PARTY_NOTICES.md에서 SIL OFL 1.1 근거를 확인했다. lockfile에는 @fontsource/pretendard 5.3.0도 별도로 있다. 실제 배포 산출물에서 두 경로가 만드는 폰트 바이트·고지 포함 여부를 확인한다. scripts/qa/sudari-ux-03/fonts의 세 TTF는 QA 자산으로 분류하며 패키징 포함 여부는 승인된 빌드에서 확인한다.
+
 Job Object는 시작 정지 상태에서 exec child를 먼저 할당하고 끝난 뒤 job을 닫는 방식이 우선 후보이다. 브로커 서명, 부모 Job 중첩 실패, breakaway 미허용, 메모리 초과, Main 비정상 종료, 취소 동시성의 fail-closed 결과가 필요하다. 직접 native 경계와 별도 서명 브로커의 권한·업데이트 표면을 따로 검토한다. 파일은 승인 디렉터리의 handle과 volume/file ID를 결속하고 reparse tag 및 최종 경로를 검사한다. 입력은 해당 handle에서 staging으로 복사, 출력은 검증된 디렉터리 안에서 배타 생성과 커밋을 수행한다. 경로 문자열 재검증만으로는 교체 경합을 판정할 수 없다.
 
 제품 네트워크 격리는 네트워크 capability를 주지 않는 AppContainer와 엄격한 staging ACL을 시험한다. WASM/Node 구동·파일 핸들·IPC·loopback 차단과 정상 취소가 검증 항목이다. Job Object와 QA firewall은 제품 자체 outbound 권한의 대체 증거가 아니다. 배포 게이트는 Authenticode 서명 체인과 RFC 3161 타임스탬프, 폐기 확인, 서명 후 파일 해시, 업데이트 대상과 해시 결속, 다운로드 중단·교체 실패·이전 버전 롤백이다. 83,108,165 bytes staging 리소스의 압축 크기, 설치 피크 공간, 업데이트 전후 이중 점유를 별도로 실측해야 한다.
