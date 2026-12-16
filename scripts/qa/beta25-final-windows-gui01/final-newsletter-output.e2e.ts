@@ -91,11 +91,15 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await canceled.screenshot({path:join(evidence,'newsletter-confirmation-before-save.png')});
     await expect(canceled.getByRole('button',{name:'취소'})).toBeFocused();
     await canceled.keyboard.press('Shift+Tab');
+    await expect(canceled.locator('#description')).toBeFocused();
+    await canceled.keyboard.press('Shift+Tab');
     await expect(canceled.getByRole('button',{name:'닫기'})).toBeFocused();
     await canceled.keyboard.press('Shift+Tab');
     await expect(canceled.getByRole('button',{name:'저장하기'})).toBeFocused();
     await canceled.keyboard.press('Tab');
     await expect(canceled.getByRole('button',{name:'닫기'})).toBeFocused();
+    await canceled.keyboard.press('Tab');
+    await expect(canceled.locator('#description')).toBeFocused();
     await canceled.keyboard.press('Tab');
     await expect(canceled.getByRole('button',{name:'취소'})).toBeFocused();
     await canceled.keyboard.press('Escape').catch(error=>{if(!canceled.isClosed())throw error;});
@@ -168,6 +172,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await saveAndLeave.click();
     await expect(studio).toBeHidden({ timeout: 30_000 });
     expect(await readFile(savedPath, 'utf8')).toContain(edited);
+    await expect(palette.locator('.palette-dock-region')).toBeVisible();
     await app.close();
     const restarted = await launch();
     try {
@@ -193,6 +198,8 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       await reopenedWorkspace.getByRole('button', { name: '보건 업무로' }).click();
       await expect(reopenedWorkspace.getByRole('region', { name: '보건소식지 제작소' })).toBeHidden();
       await expect(reopenedWorkspace.getByRole('dialog', { name: '저장하지 않은 원고' })).toHaveCount(0);
+      const restoredPalette=restarted.windows().find(page=>page.url().includes('/palette/'));
+      await expect(restoredPalette!.locator('.palette-dock-region')).toBeVisible();
     } finally {
       await restarted.close();
     }

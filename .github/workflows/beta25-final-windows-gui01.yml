@@ -16,6 +16,7 @@ jobs:
           - kind: candidate
             source: 0e71b176f59f31851f813c8ce1b29eef5ce4071f
     env:
+      GUI_ONLY: consent
       GUI_KIND: '${{ matrix.kind }}'
       GUI_SOURCE: '${{ matrix.source }}'
     steps:
@@ -45,7 +46,7 @@ jobs:
         working-directory: product
         shell: pwsh
         run: node ../qa-harness/scripts/qa/beta25-final-windows-gui01/run-features.cjs
-      - name: Remaining A4 PNG PDF only - five R5 PASS results reused
+      - name: Remaining consent and A4 output - prior green GUI results reused
         if: always() && matrix.kind == 'candidate' && steps.build.outcome == 'success'
         working-directory: product
         shell: pwsh
