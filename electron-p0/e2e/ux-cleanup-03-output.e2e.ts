@@ -25,20 +25,20 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     } : {}),
     chromiumSandbox: true,
     args: [join(process.cwd(), 'build/electron-p0-app')],
-    env: { ...process.env, ELECTRON_P0_QA_PROFILE: '1', ELECTRON_P0_QA_ROOT: root, ELECTRON_P0_TEST_RUN: runId, ELECTRON_P0_DEV_URL: '' },
+    env: { ...process.env, RUNNER_TEMP: tmpdir(), ELECTRON_P0_QA_PROFILE: '1', ELECTRON_P0_QA_ROOT: root, ELECTRON_P0_TEST_RUN: runId, ELECTRON_P0_DEV_URL: '' },
   });
   const app = await launch();
   try {
-    await expect.poll(() => app.windows().some(page => page.url().includes('/palette/'))).toBe(true);
     const findDockPalette = async () => {
       for (const page of app.windows()) {
-        if (page.url().includes('/palette/') && await page.locator('.palette-dock-region [data-dock-item="toolbox"]').count()) return page;
+        const toolbox=page.locator('.palette-dock-region [data-dock-item="toolbox"]');
+        if (await toolbox.count() && await toolbox.isVisible()) return page;
       }
       return undefined;
     };
     await expect.poll(async () => Boolean(await findDockPalette())).toBe(true);
     const palette = await findDockPalette();
-    const workspace = app.windows().find(page => !page.url().includes('/palette/'));
+    const workspace = app.windows().find(page => page !== palette);
     if (!palette || !workspace) throw Error('Expected Palette and Workspace windows');
     await palette.locator('.palette-dock-region [data-dock-item="toolbox"]').evaluate(button => (button as HTMLElement).click());
     await palette.getByRole('button', { name: '보건소식지 제작소 열기' }).evaluate(button => (button as HTMLElement).click());
@@ -177,15 +177,14 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       const first = await restarted.firstWindow();
       await expect.poll(async () => {
         for (const candidate of restarted.windows()) {
-          if (!candidate.url().includes('/palette/')) continue;
-          if (await candidate.locator('.palette-dock-region [data-dock-item="toolbox"]').count()) return true;
+          const toolbox=candidate.locator('.palette-dock-region [data-dock-item="toolbox"]');
+          if (await toolbox.count() && await toolbox.isVisible()) return true;
         }
         return false;
       }).toBe(true);
       for (const candidate of restarted.windows()) {
-        if (!candidate.url().includes('/palette/')) continue;
         const toolbox = candidate.locator('.palette-dock-region [data-dock-item="toolbox"]');
-        if (!await toolbox.count()) continue;
+        if (!await toolbox.count() || !await toolbox.isVisible()) continue;
         await toolbox.evaluate(button => (button as HTMLElement).click());
         await candidate.getByRole('button', { name: '보건소식지 제작소 열기' }).evaluate(button => (button as HTMLElement).click());
         break;
