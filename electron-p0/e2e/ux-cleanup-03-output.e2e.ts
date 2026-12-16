@@ -49,7 +49,9 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     if (!palette) throw Error('Expected Palette window');
     phase('palette-ready');
     await palette.locator('.palette-dock-region [data-dock-item="toolbox"]').click();
-    await palette.getByRole('button', { name: '보건소식지 제작소 열기' }).click();
+    const openStudio = palette.getByRole('button', { name: '보건소식지 제작소 열기' });
+    await expect(openStudio).toBeVisible();
+    await openStudio.evaluate(button => (button as HTMLElement).click());
     phase('studio-open-dispatched');
     let workspace:import('@playwright/test').Page|undefined;
     await expect.poll(async()=>{for(const candidate of app.windows()){const studio=candidate.getByRole('region',{name:'보건소식지 제작소'});if(await studio.count()&&await studio.isVisible()){workspace=candidate;return true;}}return false;},{timeout:30_000}).toBe(true);
@@ -223,7 +225,18 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       await restarted.close();
     }
   } finally {
-    await app.close();
-    await rm(root, { recursive: true, force: true });
+    const child = app.process();
+    if (child.exitCode === null && child.signalCode === null) {
+      const stopped = new Promise<void>(resolve => child.once('exit', () => resolve()));
+      const forceExit = setTimeout(() => child.kill(), 5_000);
+      void app.evaluate(({ app }) => app.exit(0)).catch(() => {});
+      try {
+        await stopped;
+      } finally {
+        clearTimeout(forceExit);
+      }
+    }
+    phase('electron-exited');
+    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
 });
