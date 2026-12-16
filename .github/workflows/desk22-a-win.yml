@@ -7,9 +7,14 @@ on:
         description: Exact reviewed QA branch SHA
         required: true
         type: string
+      comparison_run_id:
+        description: Optional successful matched-comparison evidence run to reuse
+        required: false
+        type: string
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: desk22-b-win-01
@@ -48,8 +53,23 @@ jobs:
           if($asset.Count -ne 1 -or $asset[0].digest -ne "sha256:$env:IEUM_INSTALLER_SHA256"){throw 'asset metadata mismatch'}
           New-Item -ItemType Directory -Force evidence | Out-Null;$release|ConvertTo-Json -Depth 10|Set-Content -Encoding utf8 evidence/release.json
       - name: Compare beta.24 and B1 regressions
+        if: inputs.comparison_run_id == ''
         shell: pwsh
         run: ./scripts/desk22/windows-baseline-comparison.ps1 -EvidenceDirectory evidence/comparison
+      - name: Reuse matched baseline comparison evidence
+        if: inputs.comparison_run_id != ''
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPARISON_RUN_ID: ${{ inputs.comparison_run_id }}
+        run: |
+          if($env:COMPARISON_RUN_ID -notmatch '^\d+$'){throw 'invalid comparison run ID'}
+          gh run download $env:COMPARISON_RUN_ID --dir prior-comparison
+          $matches=@(Get-ChildItem prior-comparison -Recurse -File -Filter 'REGRESSION-DIFF.raw.json')
+          if($matches.Count -ne 1){throw "expected one comparison report, found $($matches.Count)"}
+          New-Item -ItemType Directory -Force evidence/comparison|Out-Null
+          Copy-Item -Path (Join-Path $matches[0].DirectoryName '*') -Destination evidence/comparison -Recurse -Force
+          @{reusedFromRun=$env:COMPARISON_RUN_ID;source=$matches[0].FullName}|ConvertTo-Json|Set-Content -Encoding utf8 evidence/comparison/reuse.json
       - name: Install B1 dependencies and stage official engine
         shell: pwsh
         run: |
