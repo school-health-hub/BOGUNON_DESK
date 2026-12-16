@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "decision": "PASS_INDEPENDENT_CANDIDATE",
+  "integration": "HOLD",
+  "baseline": "fe2ea077fea15f3f42f4c0a76d2c1eaac0a9c634",
+  "beta24": "e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6",
+  "branch": "feature/desk22-c4-general-writer",
+  "productCheckpoint": "2253e095e90fc2006d7fe0fa8ed4be242b8b985b",
+  "qaCheckpoint": "c317947142a1ffaa19dc86e452c1ead59df71347",
+  "engine": {
+    "version": "0.14.2",
+    "assetSha256": "f5a19210d58f76b46543219b8f9fdc2943957b79ecd4998a829a297fd6e5a487",
+    "manifestSha256": "db52036a209876bc375fe2b3319f52fcabb9e470f5dbcd933d24c41e03c8f8c5",
+    "bytes": 83108165,
+    "additionalBytes": 0
+  },
+  "verification": {
+    "focusedTests": {"status": "PASS", "inherited": 41, "new": 7, "total": 48},
+    "odtContract": {"status": "PASS", "tests": 2},
+    "axeAutomatic": "PASS",
+    "screenReader": "NOT_RUN",
+    "mainAndTestTypecheck": "PASS",
+    "electronProductionBuild": "PASS",
+    "actualWindowsUi": "PASS",
+    "actualWindowsUiTests": 3,
+    "residualElectronProcesses": 0,
+    "regression": {"baselineExisting": 77, "new": 0, "resolved": 0, "pending": 5}
+  },
+  "githubActions": {
+    "runId": 49754259041,
+    "artifactId": 16979922328,
+    "artifactSha256": "3719fb129b029a318ea4a5c49f4448a106aedbf1e91faf841335caa91a36581a",
+    "artifactBytes": 276309,
+    "expiresAt": "2027-01-15T08:52:52Z"
+  },
+  "releaseOrOperationalChanges": false
+}
