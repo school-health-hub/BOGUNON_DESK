@@ -22,7 +22,7 @@ const created:string[]=[];
 afterAll(async()=>{for(const path of created)await rm(path,{recursive:true,force:true});});
 const temporary=async()=>{const value=await mkdtemp(join(tmpdir(),'desk22-b-'));created.push(value);return value;};
 const sha=async(path:string)=>createHash('sha256').update(await readFile(path)).digest('hex');
-const completed=async(service:DocumentProcessingService,jobId:string)=>{for(let i=0;i<600;i++){const state=service.getJobStatus({jobId});if(state.status!=='running'&&state.status!=='queued')return state;await new Promise(resolve=>setTimeout(resolve,25));}throw Error(`job did not finish: ${jobId}`);};
+const completed=async(service:DocumentProcessingService,jobId:string,owner?:object)=>{for(let i=0;i<600;i++){const state=owner?service.getJobStatus({jobId},owner):service.getJobStatus({jobId});if(state.status!=='running'&&state.status!=='queued')return state;await new Promise(resolve=>setTimeout(resolve,25));}throw Error(`job did not finish: ${jobId}`);};
 
 describe('DESK22-B input and IPC contract',()=>{
  it('accepts only the approved operations and exact object shapes',()=>{
@@ -45,6 +45,15 @@ describe('DESK22-B input and IPC contract',()=>{
   const handlers=createDocumentProcessingHandlers({getCapabilities:async()=>({})} as never,()=>{throw Error('forbidden');});
   expect(await handlers.capabilities({sender:{},senderFrame:{}})).toMatchObject({ok:false,error:{code:'FORBIDDEN'}});
  });
+ it('binds jobs to one sender and revokes them on renderer lifecycle events',async()=>{
+  const ownerA={},ownerB={},root=await temporary(),service=new DocumentProcessingService({runtimePath:process.execPath,resourcesRoot:resources,allowedRoots:[root],tempRoot:join(root,'temp')});
+  const failed=await service.readDocument({path:join(root,'missing.hwp')},ownerA);await completed(service,failed.jobId,ownerA);
+  expect(service.getJobStatus({jobId:failed.jobId},ownerB)).toMatchObject({errorCode:'JOB_FORBIDDEN'});
+  expect(service.cancelJob({jobId:failed.jobId},ownerA)).toMatchObject({errorCode:'JOB_COMPLETED'});
+  const sender=Object.assign(new EventEmitter(),{once:EventEmitter.prototype.once,on:EventEmitter.prototype.on}),revoked:object[]=[];
+  const mock={getCapabilities:async()=>({}),readDocument:async()=>({}),createHwpx:async()=>({}),editHwpxCopy:async()=>({}),cancelJob:()=>({}),getJobStatus:()=>({}),cancelJobsForOwner:(value:object)=>revoked.push(value)} as never;
+  const handlers=createDocumentProcessingHandlers(mock,()=>{});await handlers.capabilities({sender,senderFrame:{}});sender.emit('will-navigate');expect(revoked).toEqual([sender]);await service.dispose();
+ });
 });
 
 describe('DESK22-B path and engine integrity contract',()=>{
@@ -62,6 +71,11 @@ describe('DESK22-B path and engine integrity contract',()=>{
   expect(manifest.files.some((x:{path:string})=>x.path.endsWith('.node'))).toBe(false);
   expect(manifest.runtime).toMatchObject({bundledRuntime:false,nativeAddons:false});
  });
+ it('detects resource mutation after a successful probe and leaves unrelated files unchanged',async()=>{
+  const root=await temporary(),unrelated=join(root,'desk-state.json'),license=join(resources,'licenses/LICENSE-UNICODE.txt'),original=await readFile(license);await writeFile(unrelated,'preserve');
+  const service=new DocumentProcessingService({runtimePath:process.execPath,resourcesRoot:resources,allowedRoots:[root],tempRoot:join(root,'temp')});expect((await service.getCapabilities()).success).toBe(true);
+  try{await writeFile(license,Buffer.concat([original,Buffer.from('x')]));expect(await service.getCapabilities()).toMatchObject({status:'unavailable',errorCode:'ENGINE_CORRUPT'});expect(await readFile(unrelated,'utf8')).toBe('preserve');}finally{await writeFile(license,original);await service.dispose();}
+ });
 });
 
 describe('DESK22-B child process isolation',()=>{
@@ -74,7 +88,13 @@ describe('DESK22-B child process isolation',()=>{
   delete process.env.DESK22_SECRET_SHOULD_NOT_LEAK;
   expect(captured).toMatchObject({file:'/fixed/electron.exe',shell:false,windowsHide:true,stdio:['ignore','pipe','pipe']});
   const env=captured?.env as NodeJS.ProcessEnv;expect(env.ELECTRON_RUN_AS_NODE).toBe('1');expect(env.GENOFFICE_AUDIT_LOG).toBe('off');expect(env.DESK22_SECRET_SHOULD_NOT_LEAK).toBeUndefined();
+  expect(env.TEMP).toBe('/allowed');expect(env.GENOFFICE_USER_DATA).toBe('/allowed/user-data');expect(env.HTTPS_PROXY).toBe('http://127.0.0.1:9');
  });
+ it('preserves split UTF-8 stdout and fails boundedly when termination is not confirmed',async()=>{
+  const child=Object.assign(new EventEmitter(),{stdout:new PassThrough(),stderr:new PassThrough(),killed:false,exitCode:null,kill:()=>true}) as unknown as ChildProcess;
+  const pending=runDocumentEngine({runtime:'fixed',args:[],allowedRoots:['/safe'],timeoutMs:1000,maxStdoutBytes:100,maxStderrBytes:20,signal:new AbortController().signal,resourcesRoot:'/resources'},(()=>{setImmediate(()=>{child.stdout?.emit('data',Buffer.from([0xed,0x95]));child.stdout?.emit('data',Buffer.from([0x9c,0xea,0xb8,0x80]));child.emit('close',0);});return child;}) as never);expect((await pending).stdout).toBe('한글');
+  const stuck=Object.assign(new EventEmitter(),{stdout:new PassThrough(),stderr:new PassThrough(),killed:false,exitCode:null,kill:()=>true}) as unknown as ChildProcess;await expect(runDocumentEngine({runtime:'fixed',args:[],allowedRoots:['/safe'],timeoutMs:1,maxStdoutBytes:20,maxStderrBytes:20,signal:new AbortController().signal,resourcesRoot:'/resources'},(()=>stuck) as never,()=>{})).rejects.toThrow('TERMINATION_FAILED');
+ },5_000);
  it('terminates on timeout and cancellation with sanitized error codes',async()=>{
   const hanging=()=>Object.assign(new EventEmitter(),{stdout:new PassThrough(),stderr:new PassThrough(),killed:false,exitCode:null,kill:()=>true}) as unknown as ChildProcess;
   const timeoutChild=hanging();
@@ -96,6 +116,7 @@ describe('DESK22-B actual IeumOffice engine through DocumentProcessingService',(
   const copy=join(root,'편집 사본.hwpx'),edited=await completed(service,(await service.editHwpxCopy({inputPath:original,outputPath:copy,operations:[{op:'replace_text',find:'가상초등학교',replace:'샘플초등학교'}]})).jobId);
   expect(edited).toMatchObject({success:true,originalSha256:before,output:{format:'hwpx'}});expect(await sha(original)).toBe(before);
   const reopened=await completed(service,(await service.readDocument({path:copy})).jobId);expect(JSON.stringify(reopened.output)).toContain('샘플초등학교');
+  expect(service.getJobStatus({jobId:reopened.jobId}).output).toBeUndefined();
   await service.dispose();
  },30_000);
  it('reads an actual HWP generated by the pinned local engine',async()=>{
@@ -111,6 +132,10 @@ describe('DESK22-B actual IeumOffice engine through DocumentProcessingService',(
   expect(await completed(service,(await service.createHwpx({markdown:'# test',outputPath:existing})).jobId)).toMatchObject({success:false,errorCode:'OUTPUT_EXISTS'});
   expect(await readFile(existing,'utf8')).toBe('keep');
   expect((await completed(service,(await service.readDocument({path:corrupt})).jobId)).success).toBe(false);await service.dispose();
+ });
+ it('refuses an already-cancelled final publish and leaves no destination',async()=>{
+  const root=await temporary(),source=join(root,'source.hwpx'),destination=join(root,'result.hwpx'),bytes=Buffer.from('synthetic');await writeFile(source,bytes);const service=new DocumentProcessingService({runtimePath:process.execPath,resourcesRoot:resources,allowedRoots:[root],tempRoot:join(root,'temp')}),controller=new AbortController();controller.abort();
+  await expect((service as unknown as {publish:(source:string,destination:string,expected:string,signal:AbortSignal)=>Promise<void>}).publish(source,destination,createHash('sha256').update(bytes).digest('hex'),controller.signal)).rejects.toThrow('CANCELLED');await expect(readFile(destination)).rejects.toMatchObject({code:'ENOENT'});await service.dispose();
  });
  it('enforces one active job and exposes cancellation through status polling',async()=>{
   const root=await temporary(),temp=join(root,'temp');await mkdir(temp);const service=new DocumentProcessingService({runtimePath:process.execPath,resourcesRoot:resources,allowedRoots:[root],tempRoot:temp});

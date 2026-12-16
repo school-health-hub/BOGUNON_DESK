@@ -4,8 +4,12 @@
   "version": "0.14.2",
   "sourceSha": "bf5ebf92a6cfe792afffcadab7fd41c8ffb44c91",
   "asset": {
+    "id": 879654545,
     "name": "IeumOffice-Setup-0.14.2.exe",
-    "sha256": "f5a1929768f154cc4ce263719a5196d3ce6f58abf7a7135a6543353593e5a487"
+    "size": 292485126,
+    "createdAt": "2026-12-14T12:48:05Z",
+    "updatedAt": "2026-12-14T12:48:17Z",
+    "sha256": "f5a19210d58f76b46543219b8f9fdc2943957b79ecd4998a829a297fd6e5a487"
   },
   "runtime": {
     "strategy": "process.execPath + ELECTRON_RUN_AS_NODE=1",

@@ -1,52 +1,30 @@
-import {createHash} from 'node:crypto';
-import {cp,mkdir,readFile,readdir,rm,stat,writeFile} from 'node:fs/promises';
+import {createHash,randomUUID} from 'node:crypto';
+import {cp,lstat,mkdir,readFile,readdir,realpath,rename,rm,stat,writeFile} from 'node:fs/promises';
 import {basename,dirname,join,relative,resolve,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
 
-const ENGINE_VERSION='0.14.2';
-const SOURCE_SHA='bf5ebf92a6cfe792afffcadab7fd41c8ffb44c91';
-const WASM=['pdfium.wasm','rhwp_bg.wasm','hwp5_bg.wasm'];
-const LICENSES=['LICENSE.txt','NOTICE.txt','LICENSE-UNICODE.txt','THIRD-PARTY-NOTICES.txt'];
-const args=new Map();
-for(let i=2;i<process.argv.length;i+=2)args.set(process.argv[i],process.argv[i+1]);
-const source=resolve(args.get('--source')??'');
-const target=resolve(args.get('--target')??'electron-p0/resources/document-engine');
-if(!args.get('--source'))throw Error('usage: --source <extracted resources> [--target <path>]');
+const ENGINE_VERSION='0.14.2',SOURCE_SHA='bf5ebf92a6cfe792afffcadab7fd41c8ffb44c91',ASSET_SHA='f5a19210d58f76b46543219b8f9fdc2943957b79ecd4998a829a297fd6e5a487';
+const WASM=['pdfium.wasm','rhwp_bg.wasm','hwp5_bg.wasm'],LICENSES=['LICENSE.txt','NOTICE.txt','LICENSE-UNICODE.txt','THIRD-PARTY-NOTICES.txt'];
+const scriptDir=dirname(fileURLToPath(import.meta.url)),repo=resolve(scriptDir,'../..'),expectedTarget=join(repo,'electron-p0/resources/document-engine');
+const args=new Map();for(let i=2;i<process.argv.length;i+=2)args.set(process.argv[i],process.argv[i+1]);if(!args.get('--source'))throw Error('usage: --source <extracted resources> [--target <repository document-engine path>]');
+const source=resolve(args.get('--source')),target=resolve(args.get('--target')??expectedTarget);if(target!==expectedTarget)throw Error(`unsafe target rejected: expected ${expectedTarget}`);if(source===target||source.startsWith(`${target}${sep}`))throw Error('source must be outside the target');
+const sha256=async path=>createHash('sha256').update(await readFile(path)).digest('hex'),exists=async path=>stat(path).then(()=>true,()=>false);
+const walk=async root=>{const result=[];for(const entry of await readdir(root,{withFileTypes:true})){const path=join(root,entry.name);if(entry.isSymbolicLink())throw Error(`symbolic link rejected: ${path}`);if(entry.isDirectory())result.push(...await walk(path));else if(entry.isFile())result.push(path);else throw Error(`special file rejected: ${path}`);}return result;};
+const rejectLinkedAncestors=async path=>{let current=await realpath(path);while(true){const info=await lstat(current);if(info.isSymbolicLink())throw Error(`linked source rejected: ${current}`);const parent=dirname(current);if(parent===current)return;current=parent;}};
+await rejectLinkedAncestors(source);for(const path of [join(source,'cli','genoffice.cjs'),...WASM.map(x=>join(source,'wasm',x)),...LICENSES.map(x=>join(source,x))])if(!await exists(path))throw Error(`required source missing: ${path}`);
 
-const sha256=async path=>createHash('sha256').update(await readFile(path)).digest('hex');
-const walk=async root=>{
- const result=[];
- for(const entry of await readdir(root,{withFileTypes:true})){
-  const path=join(root,entry.name);
-  if(entry.isSymbolicLink())throw Error(`symbolic link rejected: ${path}`);
-  if(entry.isDirectory())result.push(...await walk(path));
-  else if(entry.isFile())result.push(path);
- }
- return result;
-};
-const exists=async path=>stat(path).then(()=>true,()=>false);
-for(const path of [join(source,'cli','genoffice.cjs'),...WASM.map(x=>join(source,'wasm',x)),...LICENSES.map(x=>join(source,x))])if(!await exists(path))throw Error(`required source missing: ${path}`);
-for(const name of ['cli','wasm','licenses'])await rm(join(target,name),{recursive:true,force:true});
-await mkdir(target,{recursive:true});
-await cp(join(source,'cli'),join(target,'cli'),{recursive:true,errorOnExist:true,force:false});
-await mkdir(join(target,'wasm'),{recursive:true});
-await mkdir(join(target,'licenses'),{recursive:true});
-for(const name of WASM)await cp(join(source,'wasm',name),join(target,'wasm',name),{errorOnExist:true,force:false});
-for(const name of LICENSES)await cp(join(source,name),join(target,'licenses',name),{errorOnExist:true,force:false});
-
-const files=(await walk(target)).filter(path=>basename(path)!=='manifest.json'&&basename(path)!=='package-contract.json');
-const forbidden=files.filter(path=>path.endsWith('.node')||['electron.exe','node.exe','electron','node'].includes(basename(path).toLowerCase()));
-if(forbidden.length)throw Error(`forbidden native/runtime files: ${forbidden.join(', ')}`);
-const entries=[];
-for(const path of files.sort()){
- const info=await stat(path);entries.push({path:relative(target,path).split(sep).join('/'),bytes:info.size,sha256:await sha256(path)});
-}
-const manifest={schema:1,engine:'ieumoffice-document-engine',version:ENGINE_VERSION,sourceSha:SOURCE_SHA,asset:{name:`IeumOffice-Setup-${ENGINE_VERSION}.exe`,sha256:'f5a1929768f154cc4ce263719a5196d3ce6f58abf7a7135a6543353593e5a487'},runtime:{strategy:'process.execPath + ELECTRON_RUN_AS_NODE=1',bundledRuntime:false,nativeAddons:false},features:{readHwp:true,readHwpx:true,createHwpx:true,editHwpxCopy:true,pdf:false,docx:false,xlsx:false,pptx:false},files:entries,totalBytes:entries.reduce((n,x)=>n+x.bytes,0),fileCount:entries.length};
-await writeFile(join(target,'manifest.json'),`${JSON.stringify(manifest,null,2)}\n`,{flag:'wx'});
-
-const packages=[];
-for(const path of files.filter(path=>basename(path)==='package.json')){
- try{const value=JSON.parse(await readFile(path,'utf8'));if(value.name&&value.version)packages.push({SPDXID:`SPDXRef-Package-${packages.length+1}`,name:value.name,versionInfo:String(value.version),licenseConcluded:'NOASSERTION',licenseDeclared:typeof value.license==='string'?value.license:'NOASSERTION',downloadLocation:'NOASSERTION',filesAnalyzed:false});}catch{}
-}
-const sbom={spdxVersion:'SPDX-2.3',dataLicense:'CC0-1.0',SPDXID:'SPDXRef-DOCUMENT',name:'BOGUNON-DESK-document-engine-subset',documentNamespace:`https://school-health-hub.github.io/spdx/document-engine/${SOURCE_SHA}`,creationInfo:{created:'2026-12-16T00:00:00Z',creators:['Tool: scripts/desk22/stage-document-engine.mjs']},packages:[{SPDXID:'SPDXRef-Package-IeumOffice',name:'IeumOffice CLI subset',versionInfo:ENGINE_VERSION,licenseConcluded:'Apache-2.0',licenseDeclared:'Apache-2.0',downloadLocation:`git+https://github.com/pblsketch/ieumoffice@${SOURCE_SHA}`,filesAnalyzed:true},...packages]};
-const report=resolve(target,'../../../reports/desk22-b/SBOM.spdx.json');await mkdir(dirname(report),{recursive:true});await writeFile(report,`${JSON.stringify(sbom,null,2)}\n`);
-console.log(JSON.stringify({target,fileCount:manifest.fileCount,totalBytes:manifest.totalBytes,sha256:await sha256(join(target,'manifest.json')),sbomPackages:packages.length+1}));
+const token=`${process.pid}-${randomUUID()}`,parent=dirname(target),stage=join(parent,`.document-engine.stage-${token}`),backup=join(parent,`.document-engine.backup-${token}`),report=join(repo,'reports/desk22-b/SBOM.spdx.json'),reportTemp=`${report}.${token}.tmp`;
+let movedOld=false,movedNew=false;
+try{
+ await mkdir(stage,{recursive:false});const contract=join(target,'package-contract.json');if(await exists(contract))await cp(contract,join(stage,'package-contract.json'),{errorOnExist:true,force:false});
+ await cp(join(source,'cli'),join(stage,'cli'),{recursive:true,errorOnExist:true,force:false});await mkdir(join(stage,'wasm'));await mkdir(join(stage,'licenses'));
+ for(const name of WASM)await cp(join(source,'wasm',name),join(stage,'wasm',name),{errorOnExist:true,force:false});for(const name of LICENSES)await cp(join(source,name),join(stage,'licenses',name),{errorOnExist:true,force:false});
+ const files=(await walk(stage)).filter(path=>!['manifest.json','package-contract.json'].includes(basename(path))),forbidden=files.filter(path=>path.endsWith('.node')||['electron.exe','node.exe','electron','node'].includes(basename(path).toLowerCase()));if(forbidden.length)throw Error(`forbidden native/runtime files: ${forbidden.join(', ')}`);
+ const entries=[];for(const path of files.sort()){const info=await stat(path);entries.push({path:relative(stage,path).split(sep).join('/'),bytes:info.size,sha256:await sha256(path)});}
+ const manifest={schema:1,engine:'ieumoffice-document-engine',version:ENGINE_VERSION,sourceSha:SOURCE_SHA,asset:{id:879654545,name:`IeumOffice-Setup-${ENGINE_VERSION}.exe`,size:292485126,createdAt:'2026-12-14T12:48:05Z',updatedAt:'2026-12-14T12:48:17Z',sha256:ASSET_SHA},runtime:{strategy:'process.execPath + ELECTRON_RUN_AS_NODE=1',bundledRuntime:false,nativeAddons:false},features:{readHwp:true,readHwpx:true,createHwpx:true,editHwpxCopy:true,pdf:false,docx:false,xlsx:false,pptx:false},files:entries,totalBytes:entries.reduce((n,x)=>n+x.bytes,0),fileCount:entries.length};await writeFile(join(stage,'manifest.json'),`${JSON.stringify(manifest,null,2)}\n`,{flag:'wx'});
+ for(const entry of entries)if(await sha256(join(stage,...entry.path.split('/')))!==entry.sha256)throw Error(`candidate verification failed: ${entry.path}`);
+ const packages=[];for(const path of files.filter(path=>basename(path)==='package.json')){try{const value=JSON.parse(await readFile(path,'utf8'));if(value.name&&value.version)packages.push({SPDXID:`SPDXRef-Package-${packages.length+1}`,name:value.name,versionInfo:String(value.version),licenseConcluded:'NOASSERTION',licenseDeclared:typeof value.license==='string'?value.license:'NOASSERTION',downloadLocation:'NOASSERTION',filesAnalyzed:false});}catch{}}
+ const sbom={spdxVersion:'SPDX-2.3',dataLicense:'CC0-1.0',SPDXID:'SPDXRef-DOCUMENT',name:'BOGUNON-DESK-document-engine-subset',documentNamespace:`https://school-health-hub.github.io/spdx/document-engine/${SOURCE_SHA}`,creationInfo:{created:'2026-12-16T00:00:00Z',creators:['Tool: scripts/desk22/stage-document-engine.mjs']},packages:[{SPDXID:'SPDXRef-Package-IeumOffice',name:'IeumOffice CLI subset',versionInfo:ENGINE_VERSION,licenseConcluded:'Apache-2.0',licenseDeclared:'Apache-2.0',downloadLocation:`git+https://github.com/pblsketch/ieumoffice@${SOURCE_SHA}`,filesAnalyzed:true},...packages]};await mkdir(dirname(report),{recursive:true});await writeFile(reportTemp,`${JSON.stringify(sbom,null,2)}\n`,{flag:'wx'});
+ const previous=await readFile(join(target,'manifest.json'),'utf8').catch(()=>null),candidate=await readFile(join(stage,'manifest.json'),'utf8');if(await exists(target)){await rename(target,backup);movedOld=true;}await rename(stage,target);movedNew=true;await rename(reportTemp,report);if(movedOld)await rm(backup,{recursive:true,force:true});
+ console.log(JSON.stringify({target,fileCount:manifest.fileCount,totalBytes:manifest.totalBytes,manifestSha256:await sha256(join(target,'manifest.json')),previousManifest:previous===null?'missing':previous===candidate?'identical':'changed',sbomPackages:packages.length+1}));
+}catch(error){if(movedNew)await rm(target,{recursive:true,force:true}).catch(()=>{});if(movedOld)await rename(backup,target).catch(()=>{});throw error;}finally{await rm(stage,{recursive:true,force:true}).catch(()=>{});await rm(backup,{recursive:true,force:true}).catch(()=>{});await rm(reportTemp,{force:true}).catch(()=>{});}

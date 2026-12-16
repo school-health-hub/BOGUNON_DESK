@@ -4,7 +4,7 @@ export const DOCUMENT_ENGINE_ACTIONS=['capabilities','read','createHwpx','editHw
 export type DocumentEngineAction=typeof DOCUMENT_ENGINE_ACTIONS[number];
 export type DocumentOperation='capabilities'|'read-document'|'create-hwpx'|'edit-hwpx-copy';
 export type DocumentJobStatus='queued'|'running'|'succeeded'|'failed'|'cancelled'|'unavailable';
-export type DocumentErrorCode='BUSY'|'CANCELLED'|'CORRUPT_DOCUMENT'|'ENGINE_CORRUPT'|'ENGINE_MISSING'|'ENGINE_UNAVAILABLE'|'FILE_TOO_LARGE'|'INPUT_INVALID'|'OUTPUT_EXISTS'|'OUTPUT_INVALID'|'PATH_FORBIDDEN'|'RESOURCE_LIMIT'|'TIMEOUT';
+export type DocumentErrorCode='BUSY'|'CANCELLED'|'CORRUPT_DOCUMENT'|'ENGINE_CORRUPT'|'ENGINE_MISSING'|'ENGINE_UNAVAILABLE'|'FILE_TOO_LARGE'|'INPUT_INVALID'|'JOB_COMPLETED'|'JOB_FORBIDDEN'|'JOB_NOT_FOUND'|'OUTPUT_EXISTS'|'OUTPUT_INVALID'|'PATH_FORBIDDEN'|'RESOURCE_LIMIT'|'TERMINATION_FAILED'|'TIMEOUT';
 
 export type DocumentFileInfo=Readonly<{path:string;name:string;bytes:number;sha256:string;format:'hwp'|'hwpx'|'markdown'}>;
 export type DocumentCapabilities=Readonly<{

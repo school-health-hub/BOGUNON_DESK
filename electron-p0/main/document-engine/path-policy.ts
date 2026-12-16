@@ -9,7 +9,7 @@ async function rejectLinks(path:string,stop:string,allowMissingLeaf:boolean){
  let current=path,first=true;
  while(true){
   try{const info=await lstat(current);if(info.isSymbolicLink())throw new DocumentPathError('linked path');}
-  catch(error){if(!(allowMissingLeaf&&first&&(error as NodeJS.ErrnoException).code==='ENOENT'))throw error;}
+  catch(error){if(allowMissingLeaf&&first&&(error as NodeJS.ErrnoException).code==='ENOENT'){}else if((error as NodeJS.ErrnoException).code==='ENOENT')throw new DocumentPathError('missing path');else throw error;}
   if(current===stop)break;const parent=dirname(current);if(parent===current)throw new DocumentPathError('root mismatch');current=parent;first=false;
  }
 }
@@ -25,8 +25,9 @@ export class DocumentPathPolicy{
  private async rootFor(path:string,output:boolean){
   if(!this.roots.length)throw new DocumentPathError('not ready');
   if(typeof path!=='string'||!path||path.includes('\0')||!isAbsolute(path)||forbiddenWindowsPath(path)||win32.basename(path).includes(':'))throw new DocumentPathError('invalid path');
-  const absolute=resolve(path),candidate=output?dirname(absolute):absolute;
+  const absolute=resolve(path),candidate=output?dirname(absolute):absolute;await rejectLinks(candidate,parse(candidate).root,false);
   const canonical=await realpath(candidate).catch(()=>{throw new DocumentPathError('missing path');});
+  const comparable=(value:string)=>process.platform==='win32'?value.toLowerCase():value;if(comparable(canonical)!==comparable(resolve(candidate)))throw new DocumentPathError('linked path');
   const root=this.roots.find(value=>inside(value,canonical));if(!root)throw new DocumentPathError('outside root');
   await rejectLinks(output?absolute:canonical,root,output);return {absolute,root,canonical};
  }
