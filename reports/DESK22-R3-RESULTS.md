@@ -2,6 +2,17 @@
 
 ## 포커스 복귀 완료 및 남은 회귀
 
+정리 확인 Run 49822111062의 Artifact 8개에서 ZIP SHA-256을 GitHub digest와 대조했다. Windows CIM의 잔여 electron.exe는 전 조건 0개였다. Electron 루트 프로세스 종료와 QA 임시 프로필 삭제도 기록했다. 비 Electron 자손과 실제 사용자 PC는 이 측정의 범위 밖이다.
+
+- beta24-online-a4-png · 17012156617 · `sha256:8ba1b36f967d255b08c80b5086d44fa52c91e6f66a278fe25eed3be77fbf9068`
+- c5-online-a4-png · 17012136493 · `sha256:80ec2fd6a4e9bb114e509099718d525827f2e5dd7e69c98fbe1c8931fe05b15c`
+- beta24-online-a4-pdf · 17012111512 · `sha256:6b4c972cb159cb03917f3da701cf96c26803bb58064a2f3993b9a87ab23b382c`
+- c5-online-a4-pdf · 17011712029 · `sha256:e2517a4dadd3a61dc00a0a558c2820e848fe6cda7e3bbaa066743e22e09b885b`
+- c5-offline-a4-png · 17011322651 · `sha256:6d6a749c95495158249f7d04cad8a5c5b34e3c7243dfe2ae29902f1100b300b7`
+- c4-online-a4-png · 17011242698 · `sha256:071748329831fa99566833aafe2d975f548993d12ccd1a184b1bef35a9f4d14a`
+- c5-offline-a4-pdf · 17010624537 · `sha256:fd6d3c5149226a5770a9b79ad0d530de6f8a29ab9e941009c6bcb5e8061e8c2b`
+- c4-online-a4-pdf · 17010584891 · `sha256:03ba8804dee48259b63d4856d35b70623979af0f0be5cfa751758894d35706cd`
+
 Run 49821127494, QA `9b9f2296114497e448b38d5d006881609090d723`에서 QA가 숨겨진 owner를 표시한 뒤 사전 native 포커스를 확인했다. 8/8에서 실제 PNG/PDF 파일 저장, 모달 초기 포커스, 양방향 탭 순환, Escape와 닫기 버튼 취소, Escape 후 owner focus 복귀, 루트 Electron 종료와 임시 프로필 제거가 통과했다. 4개 PNG SHA와 4개 PDF의 Poppler 렌더 픽셀 SHA는 R2와 일치한다. 화면 낭독기 동작은 미실행이다.
 
 전체 job은 8/8 실패다. 위 검증 이후 inherited 미저장 원고에서 Main 창을 직접 close할 때 guard 표시 단언(228행)이 실패했다. in-app 나가기의 미저장 guard와 편집값 유지 단언은 통과했다. Main close 정책은 실제 tool-presented 상태에서만 close-requested를 보내므로 하네스 경로와 제품 창 상태를 별도 재현해야 한다. 해당 회귀 단언은 그대로 보존했다.
