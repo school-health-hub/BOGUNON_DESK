@@ -29,8 +29,8 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     env: { ...process.env, RUNNER_TEMP: tmpdir(), ELECTRON_P0_QA_PROFILE: '1', ELECTRON_P0_QA_ROOT: root, ELECTRON_P0_TEST_RUN: runId, ELECTRON_P0_DEV_URL: '' },
   });
   const app = await launch();
-  const stopElectron = async (instance: typeof app) => {
-    const child = instance.process();
+  const appChild = app.process();
+  const stopElectron = async (instance: typeof app, child: typeof appChild) => {
     if (child.exitCode !== null || child.signalCode !== null) return;
     const stopped = new Promise<void>(resolve => child.once('exit', () => resolve()));
     const forceExit = setTimeout(() => child.kill(), 5_000);
@@ -327,8 +327,9 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await saveAndLeave.click();
     await expect(studio).toBeHidden({ timeout: 30_000 });
     expect(await readFile(savedPath, 'utf8')).toContain(edited);
-    await stopElectron(app);
+    await stopElectron(app, appChild);
     const restarted = await launch();
+    const restartedChild = restarted.process();
     try {
       const first = await restarted.firstWindow();
       const reopenedWorkspace = first;
@@ -348,11 +349,24 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       await expect.poll(async () => (await nativeState(restarted, reopenedWorkspace)).visible).toBe(false);
       await expect(reopenedWorkspace.getByRole('dialog', {name: '저장하지 않은 원고'})).toHaveCount(0);
       phase('clean-native-close-returned-to-palette');
+      // Exercise the application's normal quit policy after the clean tool has returned.
+      const quitRequested = restarted.evaluate(({Menu}) => {
+        const quit = Menu.getApplicationMenu()?.items
+          .flatMap(item => item.submenu?.items ?? [])
+          .find(item => item.label === '완전 종료');
+        if (!quit) throw Error('Product quit menu unavailable');
+        quit.click();
+      }).catch(error => {
+        if (restartedChild.exitCode === null) throw error;
+      });
+      await quitRequested;
+      await expect.poll(() => restartedChild.exitCode, {timeout: 20_000}).toBe(0);
+      phase('clean-product-quit-completed');
     } finally {
-      await stopElectron(restarted);
+      await stopElectron(restarted, restartedChild);
     }
   } finally {
-    await stopElectron(app);
+    await stopElectron(app, appChild);
     phase('electron-exited');
     await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     await expect.poll(() => stat(root).then(() => true, error => {
