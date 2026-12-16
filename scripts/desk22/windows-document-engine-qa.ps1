@@ -21,6 +21,9 @@ while(-not $process.HasExited){foreach($item in @(Get-Process electron -ErrorAct
 $stdout=$process.StandardOutput.ReadToEnd();$stderr=$process.StandardError.ReadToEnd();$stdout|Set-Content -Encoding utf8 (Join-Path $Evidence 'electron-main-harness.stdout.jsonl');$stderr|Set-Content -Encoding utf8 (Join-Path $Evidence 'electron-main-harness.stderr.log')
 @{createNoWindow=$psi.CreateNoWindow;observedProcessIds=@($observed.Keys);peakWorkingSetBytes=$peak;visibleWindows=$visible;exitCode=$process.ExitCode}|ConvertTo-Json -Depth 5|Set-Content -Encoding utf8 (Join-Path $Evidence 'process-observation.json')
 if ($process.ExitCode -ne 0 -or $visible.Count -ne 0) { throw "Electron Main/IPC harness failed or displayed a window: $($process.ExitCode)" }
+Write-Host 'DESK22_RUNTIME_HARNESS_BEGIN'
+Write-Host $stdout
+Write-Host 'DESK22_RUNTIME_HARNESS_END'
 Start-Sleep -Seconds 2
 $After = @(Get-CimInstance Win32_Process -Filter "Name = 'electron.exe'" | Select-Object ProcessId,ParentProcessId,ExecutablePath)
 $Residual = @($After | Where-Object { $_.ProcessId -notin $Before.ProcessId })
