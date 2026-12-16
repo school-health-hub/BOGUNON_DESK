@@ -91,7 +91,10 @@ export class AiService{
    if(this.networkTimer)clearTimeout(this.networkTimer);
    if(view.approvalSource==='native-review')await this.safety.approve(op.owner,view.requestId,c,async(v,signal)=>{
     this.reviewState={view:v,signal};
-    try{return op.newsletter&&this.deps.reviewNewsletter?await this.deps.reviewNewsletter(op.newsletter)==='approved':await this.deps.reviewSend(op.request??{tool:'newsletter',prompt:op.content},{provider:c.provider,model:c.model});}finally{this.reviewState=null;}
+    try{
+     if(op.newsletter)return (await this.deps.reviewNewsletter?.(op.newsletter))==='approved';
+     return await this.deps.reviewSend(op.request??{tool:'newsletter',prompt:op.content},{provider:c.provider,model:c.model});
+    }finally{this.reviewState=null;}
    });
    this.check(this.controller.signal,op.epoch);if(op.low)this.assertLow(op.owner);
    this.safety.consume(op.owner,view.requestId,{...this.safeConnection(),model:op.model??this.connection!.model},envelope);
@@ -141,6 +144,7 @@ export class AiService{
  }
  private check(signal:AbortSignal,epoch:number){if(signal.aborted||epoch!==this.epoch)throw new AiError(AI_ERROR.cancelled);}
  private async executeNewsletterConsent<T>(execution:NewsletterConsentExecution<T>):Promise<{status:'completed';value:T}|{status:'declined'}|{status:'cancelled'}>{
+  if(!this.deps.reviewNewsletter)throw new AiError('보건소식지 전용 전송 검토를 열 수 없습니다. 다시 시도해 주세요.');
   if(this.operation)this.operation.newsletter={requestId:randomUUID(),operation:execution.request.operation,provider:execution.request.provider,model:execution.request.model,mock:execution.request.mock,files:execution.request.files,totalByteSize:execution.request.files.reduce((n,f)=>n+f.byteSize,0),externalDataCategories:execution.request.externalDataCategories,cost:execution.request.cost,noRecallAfterTransmission:true,preparedAt:new Date().toISOString()};
   try{return {status:'completed' as const,value:await execution.send(execution.signal)};}catch(error){if(error instanceof AiSafetyError&&error.reason==='APPROVAL_DECLINED')return {status:'declined'};throw error;}
  }
