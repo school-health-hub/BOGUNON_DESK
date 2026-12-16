@@ -80,5 +80,3 @@ jobs:
         shell: pwsh
         run: |
           node -e "const fs=require('fs'),p=require('path'),c=require('crypto');const r='evidence/stage07';if(fs.existsSync(r))for(const n of fs.readdirSync(r).filter(n=>n.endsWith('.json'))){const b=fs.readFileSync(p.join(r,n));const data=b.toString('base64'),count=Math.ceil(data.length/12000),sha256=c.createHash('sha256').update(b).digest('hex');for(let i=0;i<count;i++)console.log('STAGE07_EVIDENCE '+JSON.stringify({name:n,sha256,index:i,count,base64:data.slice(i*12000,(i+1)*12000)}));}"
-
-
