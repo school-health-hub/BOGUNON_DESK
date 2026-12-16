@@ -1,0 +1,98 @@
+{
+  "product": "d231581a0072cc047e156544912ccbca40f967e2",
+  "original": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+  "trackA": "P1_CORE_GUI_PASS",
+  "overall": "CONDITIONAL",
+  "items": [
+    {
+      "id": 1,
+      "scenario": "도구 없는 완전 종료",
+      "status": "PASS",
+      "evidence": "run1 clean-session-full-quit; actual menu exit0",
+      "source": "d231581a0072cc047e156544912ccbca40f967e2"
+    },
+    {
+      "id": 2,
+      "scenario": "저장 완료 소식지 열린 상태 종료",
+      "status": "PASS",
+      "evidence": "run1 same-profile-reopen-saved-tool-full-quit; source d231; exit0",
+      "source": "d231581a0072cc047e156544912ccbca40f967e2"
+    },
+    {
+      "id": 3,
+      "scenario": "미저장 소식지 경고",
+      "status": "PASS",
+      "evidence": "run1 dirty-warning-owner-cancel-and-delayed-save-exit; actual Main owner focus",
+      "source": "d231581a0072cc047e156544912ccbca40f967e2"
+    },
+    {
+      "id": 4,
+      "scenario": "계속 편집 및 입력값 보존",
+      "status": "PASS",
+      "evidence": "run1 exact synthetic topic title retained after explicit cancel",
+      "source": "d231581a0072cc047e156544912ccbca40f967e2"
+    },
+    {
+      "id": 5,
+      "scenario": "저장 후 정상 종료",
+      "status": "PASS",
+      "evidence": "run1 save dialog held pending; process stays alive; release/save then exit0",
+      "source": "d231581a0072cc047e156544912ccbca40f967e2"
+    },
+    {
+      "id": 6,
+      "scenario": "명시적 폐기 계약",
+      "status": "PASS",
+      "evidence": "run1 explicit discard; pre-existing synthetic saved file SHA256 unchanged",
+      "source": "d231581a0072cc047e156544912ccbca40f967e2"
+    },
+    {
+      "id": 7,
+      "scenario": "설정 창 열린 상태 종료",
+      "status": "PASS",
+      "evidence": "run1 settings-open-full-quit; exit0",
+      "source": "d231581a0072cc047e156544912ccbca40f967e2"
+    },
+    {
+      "id": 8,
+      "scenario": "Inventory 및 Palette 인계",
+      "status": "PASS",
+      "evidence": "run1 Inventory visible through normal handoff; exit0; R4 focused tests retained",
+      "source": "d231581a0072cc047e156544912ccbca40f967e2"
+    },
+    {
+      "id": 9,
+      "scenario": "위젯 편집·저장 중 종료 보호",
+      "status": "PASS",
+      "evidence": "run1 actual edit veto; run4 actual Palette save-in-flight with one-shot Main store response gate, quit veto until original write delegated/completed, then normal exit0; focused guard also PASS",
+      "source": "d231581a0072cc047e156544912ccbca40f967e2"
+    },
+    {
+      "id": 10,
+      "scenario": "Updater 종료 보호",
+      "status": "PASS",
+      "evidence": "run2 actual unpackaged update window + genuine widget quit veto, close window/save/normal quit; no update download/install",
+      "source": "d231581a0072cc047e156544912ccbca40f967e2"
+    },
+    {
+      "id": 11,
+      "scenario": "정상 종료 후 process 정리",
+      "status": "PASS",
+      "evidence": "run1 seven normal menu exits have electron count0; run2 observed cmd launcher + Electron descendant PIDs all absent after normal exit; failed diagnostic teardown not counted",
+      "source": "d231581a0072cc047e156544912ccbca40f967e2"
+    },
+    {
+      "id": 12,
+      "scenario": "동일 프로필 재실행·원고 재열기",
+      "status": "PASS",
+      "evidence": "run1 same profile and exact saved synthetic title restored; original source also passes isolated leave/close/restart boundary",
+      "source": "d231581a0072cc047e156544912ccbca40f967e2"
+    }
+  ],
+  "focused": {
+    "pass": 34,
+    "fail": 0,
+    "pending": 0
+  },
+  "fullRegression": "NOT RUN - separate approval required"
+}

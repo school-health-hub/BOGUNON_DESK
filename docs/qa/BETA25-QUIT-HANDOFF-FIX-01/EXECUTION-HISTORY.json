@@ -1,0 +1,32 @@
+{
+  "product": "d231581a0072cc047e156544912ccbca40f967e2",
+  "originalProduct": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+  "runs": [
+    {
+      "id": 49914361633,
+      "qa": "c87a038ba6f01bbdec83831d04c0538890045c22",
+      "result": "failure",
+      "detail": "Original expected RED reproduced. Candidate34focused/type checks and7TrackA GUI cases PASS. Later Page-native lifecycle diagnostic failed."
+    },
+    {
+      "id": 49915529137,
+      "qa": "72ad9d073583e2643f947252b3f42b60d57dc60c",
+      "result": "failure",
+      "detail": "Updater-window genuine widget veto/normal quit/descendants0 PASS. Page-native diagnostic still failed; source unchanged."
+    },
+    {
+      "id": 49916894078,
+      "qa": "bbe02f7f39802b9a81bdff8f35f8a94f537ca890",
+      "result": "success",
+      "detail": "Native dialog creation/load/decision/closed correlated,4cycles count stable; actual candidate store1->0; normal quit and isolated restart boundary PASS."
+    },
+    {
+      "id": 49917914276,
+      "qa": "7a89715017ab4d44c4c005a65df7d8a1bb49dd2a",
+      "result": "success",
+      "detail": "Only remaining native widget actual save-in-flight quit-veto and post-save normal exit/descendants0 PASS."
+    }
+  ],
+  "noRepeatedFullRegression": true,
+  "noProductChangeAfterFirstFix": true
+}

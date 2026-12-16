@@ -1,0 +1,8 @@
+{
+  "scannedTextFiles": 109,
+  "findings": [],
+  "method": "Best-effort pattern and manual review; gitleaks/trufflehog unavailable. Trace ZIP entry scan/CRC recorded separately.",
+  "syntheticOnly": true,
+  "publicUploadScope": "QA code, synthetic fixture and sanitized reports/metadata only; no profiles, real records, tokens or raw evidence ZIP uploads",
+  "residualRisk": "No scanner can establish absence of all sensitive information; pattern/manual checks do not claim exhaustive secret detection. Inspector retains QA store reference; byte zeroization/GC not verified."
+}

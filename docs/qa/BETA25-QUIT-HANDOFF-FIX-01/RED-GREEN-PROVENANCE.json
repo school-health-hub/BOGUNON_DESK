@@ -1,0 +1,13 @@
+{
+  "original": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+  "product": "d231581a0072cc047e156544912ccbca40f967e2",
+  "qaRun1": "c87a038ba6f01bbdec83831d04c0538890045c22",
+  "runId": 49914361633,
+  "redFocused": "recovered-run1/original/focused-red.json",
+  "redGui": "recovered-run1/original/gui.json",
+  "greenFocused": "recovered-run1/candidate/focused-green.json",
+  "greenGui": "recovered-run1/candidate/gui.json",
+  "redMeaning": "clean-tool,true expectation receives false; actual dirty warning absent and saved tool exit blocked. Original job success means expected RED reproduced, not product PASS.",
+  "greenMeaning": "same clean-handoff assertion true; widget editing and delayed saving remain false; actual dirty/save/cancel/restart GUI succeeds",
+  "productChange": "PaletteApp useUpdateWorkGuard editing||settingsActive||saving -> editing||saving; no global guard/startup guard/tool owner removal"
+}
