@@ -66,6 +66,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await workspace.getByLabel('이미지 원본 연결').setInputFiles({ name: 'synthetic-approved.png', mimeType: 'image/png', buffer: png });
     const exportButton = workspace.getByRole('button', { name: '출력 위치 선택·저장' });
     await expect(exportButton).toBeEnabled();
+    const renderTimings:Record<string,Record<string,number|string|boolean>>={};
     const canceledDestination=join(evidence,`newsletter-canceled-${runId}.png`);
     await app.evaluate(({dialog},path)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:path});},canceledDestination);
     const confirmation = async () => {
@@ -99,6 +100,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await expect.poll(async()=>app.windows().some(page=>page.url().startsWith('data:text/html'))).toBe(false);
     expect(await stat(canceledDestination).then(()=>true,()=>false)).toBe(false);
     for (const selection of ['a4-png', 'a4-pdf'] as const) {
+      const started=Date.now();renderTimings[selection]={rendererReadyMs:started,requestStartedMs:started};
       const destination = join(evidence, selection === 'a4-png' ? `newsletter-output-${runId}.png` : `newsletter-output-${runId}.pdf`);
       await app.evaluate(({ dialog }, path) => {
         dialog.showSaveDialog = async () => ({ canceled: false, filePath: path });
@@ -106,19 +108,29 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       await workspace.getByLabel('출력 형식').selectOption(selection);
       await exportButton.click();
       const review=await confirmation();
+      renderTimings[selection].confirmationReadyMs=Date.now();
       await review.getByRole('button',{name:'저장하기'}).focus();
       await review.keyboard.press('Enter').catch(error=>{if(!review.isClosed())throw error;});
       await expect(workspace.locator('[data-export-status]')).toContainText('출력물을 저장했습니다.', { timeout: 120000 });
+      renderTimings[selection].completionResponseMs=Date.now();
       const bytes = await readFile(destination);
+      renderTimings[selection].fileReadyMs=Date.now();renderTimings[selection].bytes=bytes.length;
       if (selection === 'a4-png') {
+        expect(bytes.subarray(0,8)).toEqual(Buffer.from([137,80,78,71,13,10,26,10]));
         expect(bytes.readUInt32BE(16)).toBe(2480);
         expect(bytes.readUInt32BE(20)).toBe(3508);
+        const pixels=await app.evaluate(({nativeImage},base64)=>{const image=nativeImage.createFromBuffer(Buffer.from(base64,'base64')),bitmap=image.resize({width:64,height:64,quality:'good'}).toBitmap();let nonWhite=0,min=255,max=0;for(let i=0;i<bitmap.length;i+=4){const light=(bitmap[i]+bitmap[i+1]+bitmap[i+2])/3;if(light<248)nonWhite++;min=Math.min(min,light);max=Math.max(max,light);}return {empty:image.isEmpty(),nonWhite,min,max};},bytes.toString('base64'));
+        expect(pixels.empty).toBe(false);expect(pixels.nonWhite).toBeGreaterThan(128);expect(pixels.max-pixels.min).toBeGreaterThan(20);Object.assign(renderTimings[selection],pixels);
       } else {
+        expect(bytes.subarray(0,8).toString('ascii')).toMatch(/^%PDF-1\./);expect(bytes.subarray(-1024).toString('ascii')).toContain('%%EOF');
         const pdf = await PDFDocument.load(bytes);
         expect(pdf.getPageCount()).toBe(1);
+        const page=pdf.getPage(0),contents=page.node.Contents();expect(contents).toBeDefined();renderTimings[selection].pages=pdf.getPageCount();renderTimings[selection].contentStreamPresent=Boolean(contents);
       }
+      renderTimings[selection].durationMs=Date.now()-started;
       await writeFile(join(evidence, `${selection}-sha256.txt`), `${selection} ${bytes.length} ${createHash('sha256').update(bytes).digest('hex')}\n`);
     }
+    await writeFile(join(evidence,'newsletter-render-timings.json'),`${JSON.stringify(renderTimings,null,2)}\n`);
     const title = workspace.getByLabel('원고 제목', { exact: true }).first();
     const edited = '미저장 보호 검증용 원고';
     const leave = workspace.getByRole('button', { name: '보건 업무로' });

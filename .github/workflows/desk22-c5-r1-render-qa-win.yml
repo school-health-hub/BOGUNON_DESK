@@ -1,0 +1,86 @@
+name: DESK22-C5-R1 Windows newsletter render QA
+
+on:
+  push:
+    branches: [feature/desk22-c5-r1-render-qa]
+    paths:
+      - '.github/workflows/desk22-c5-r1-render-qa-win.yml'
+      - 'electron-p0/e2e/ux-cleanup-03-output.e2e.ts'
+  workflow_dispatch:
+    inputs:
+      expected_source_sha:
+        description: Exact reviewed R1 QA SHA
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: beta24-online
+            source: e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6
+            firewall: false
+          - label: c4-online
+            source: 88ab4dfa91cbd8ce0366df84e101a2fefdd9c911
+            firewall: false
+          - label: c5-online
+            source: d83999903829551a8d77b3d75e5f2f1378372df3
+            firewall: false
+          - label: c5-offline
+            source: d83999903829551a8d77b3d75e5f2f1378372df3
+            firewall: true
+    env:
+      QA_SHA: ${{ github.event_name == 'push' && github.sha || inputs.expected_source_sha }}
+      UX_CLEANUP_EVIDENCE: ${{ github.workspace }}/evidence/r1/${{ matrix.label }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.source }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Verify sources and overlay immutable R1 harness
+        shell: pwsh
+        run: |
+          if($env:QA_SHA -notmatch '^[a-f0-9]{40}$' -or (git cat-file -t $env:QA_SHA) -ne 'commit'){throw 'R1 QA source unavailable'}
+          if((git rev-parse HEAD) -ne '${{ matrix.source }}'){throw 'Comparison source mismatch'}
+          git show "$($env:QA_SHA):electron-p0/e2e/ux-cleanup-03-output.e2e.ts" | Set-Content -Encoding utf8 electron-p0/e2e/ux-cleanup-03-output.e2e.ts
+          New-Item -ItemType Directory -Force $env:UX_CLEANUP_EVIDENCE | Out-Null
+          @{label='${{ matrix.label }}';productSource='${{ matrix.source }}';qaSource=$env:QA_SHA;firewall=${{ matrix.firewall }}} | ConvertTo-Json | Set-Content -Encoding utf8 "$env:UX_CLEANUP_EVIDENCE/source.json"
+      - name: Install and build identical Electron product
+        shell: pwsh
+        run: |
+          npm ci --no-audit --no-fund
+          node node_modules/electron/install.js
+          if((node -p "require('./node_modules/electron/package.json').version") -ne '45.2.1'){throw 'Electron version mismatch'}
+          npm run electron:p0:build:internal
+      - name: Generate and inspect actual PNG and PDF
+        shell: pwsh
+        run: |
+          $electron=(Resolve-Path node_modules/electron/dist/electron.exe).Path;$rule="DESK22-C5-R1-$PID";$started=Get-Date
+          try {
+            if('${{ matrix.firewall }}' -eq 'true'){New-NetFirewallRule -DisplayName $rule -Direction Outbound -Program $electron -Action Block | Out-Null}
+            npx playwright test --config electron-p0/playwright.config.ts electron-p0/e2e/ux-cleanup-03-output.e2e.ts
+            if($LASTEXITCODE -ne 0){throw 'Actual newsletter render failed'}
+          } finally {Remove-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue}
+          @{completedAt=(Get-Date).ToUniversalTime().ToString('o');durationMs=[int]((Get-Date)-$started).TotalMilliseconds;electronPath=$electron;electronSha256=(Get-FileHash -Algorithm SHA256 $electron).Hash.ToLowerInvariant();residual=@(Get-CimInstance Win32_Process -Filter "Name = 'electron.exe'").Count} | ConvertTo-Json | Set-Content -Encoding utf8 "$env:UX_CLEANUP_EVIDENCE/runtime.json"
+          if((Get-Content "$env:UX_CLEANUP_EVIDENCE/runtime.json" | ConvertFrom-Json).residual -ne 0){throw 'Residual Electron process'}
+      - name: Upload synthetic render evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DESK22-C5-R1-${{ matrix.label }}-${{ env.QA_SHA }}
+          path: |
+            evidence/r1/${{ matrix.label }}/
+            artifacts/electron-p0-e2e/
+          if-no-files-found: error
+          retention-days: 30
