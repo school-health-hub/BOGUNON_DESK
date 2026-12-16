@@ -29,6 +29,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
   });
   const app = await launch();
   try {
+    const workspace = await app.firstWindow();
     const findDockPalette = async () => {
       for (const page of app.windows()) {
         const toolbox=page.locator('.palette-dock-region [data-dock-item="toolbox"]');
@@ -38,8 +39,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     };
     await expect.poll(async () => Boolean(await findDockPalette())).toBe(true);
     const palette = await findDockPalette();
-    const workspace = app.windows().find(page => page !== palette);
-    if (!palette || !workspace) throw Error('Expected Palette and Workspace windows');
+    if (!palette) throw Error('Expected Palette window');
     await palette.locator('.palette-dock-region [data-dock-item="toolbox"]').evaluate(button => (button as HTMLElement).click());
     await palette.getByRole('button', { name: '보건소식지 제작소 열기' }).evaluate(button => (button as HTMLElement).click());
     await expect(workspace.getByRole('region', { name: '보건소식지 제작소' })).toBeVisible();
