@@ -6,7 +6,7 @@ import type {OfficialImageAnalysis} from '../../main/ai-safety/official-analysis
 export function imageTaskCandidates(analysis:OfficialImageAnalysis,date:string,ids:readonly string[]):SummaryTaskCandidate[]{
  return analysis.tasks.map((task,index)=>({id:ids[index]!,selected:false,title:task.title,date:task.scheduled&&task.evidence.includes(task.scheduled)?parseExplicitOfficialDocumentDate(task.scheduled)??date:date,
   due:task.deadline&&task.evidence.includes(task.deadline)?parseExplicitOfficialDocumentDate(task.deadline)??'':'',
-  category:'보고',priority:task.urgent&&/긴급|즉시|지체\s*없이|조속/.test(task.urgent)&&task.evidence.includes(task.urgent)?'high':'normal',destination:task.destination,method:task.method,materials:task.materials??'',content:task.content??'',urgent:!!task.urgent&&task.evidence.includes(task.urgent),evidence:task.evidence,deadlineText:task.deadline,
+  category:'보고',priority:task.urgent&&/긴급|즉시|지체\s*없이|조속/.test(task.urgent)&&task.evidence.includes(task.urgent)?'high':'normal',destination:task.destination,method:task.method,materials:task.materials??'',content:task.content??'',urgent:!!task.urgent&&task.evidence.includes(task.urgent),evidence:task.evidence,scheduledText:task.scheduled,deadlineText:task.deadline,
   details:[task.destination&&'제출처: '+task.destination,task.method&&'제출방법: '+task.method].filter(Boolean).join(' · '),
   uncertain:[task.uncertain,task.scheduled&&(!task.evidence.includes(task.scheduled)||!parseExplicitOfficialDocumentDate(task.scheduled))?'수행일 확인 필요':''].filter(Boolean).join(' · ')||(!task.deadline||!parseExplicitOfficialDocumentDate(task.deadline)?'마감일을 원문에서 확인해 주세요.':'')}));
 }

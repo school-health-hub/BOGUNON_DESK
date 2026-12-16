@@ -17,7 +17,6 @@ import type {ChatGptStatus} from '../../chatgpt-protocol';
 import {SurfaceDialog} from '../SurfaceDialog';
 import {SummaryTaskReview} from './SummaryTaskReview';
 import {summaryTaskCandidates,type SummaryTaskCandidate} from './summaryTasks';
-import {OfficialCalendarHandoff} from './OfficialCalendarHandoff';
 import './workflow.css';
 type Result={mode:OfficialDocumentMode;text:string;title:string;version:string;id:string;stale:boolean;image?:OfficialImageAnalysis;safety?:SafetyResult};
 type Review={text:string;version:string;mode:OfficialDocumentMode;providerLabel:string;imageSource?:string};
@@ -107,17 +106,16 @@ export function OfficialAiWorkflow({context,onSettings,quick=false}:{context:Off
   {failure&&<details className="od-help" aria-label="공문 AI 오류 확인 정보"><summary>오류 확인 정보</summary><p>오류 코드: {failure.code} · 실패 단계: {failure.stage} · 요청 ID: {failure.requestId}</p></details>}
   {result&&<section aria-label="공문 AI 제안" className="od-ai-result"><h3>{result.mode==='summary'?'요약 결과 · 교사 검토용':'AI 제안 · 현재 원고와 별개'}</h3>{result.stale&&<p role="alert">원문·원고·작업 상태가 변경됐습니다. 이전 결과는 복사만 가능하며 적용·업무 전달은 차단됩니다. 다시 요청해 주세요.</p>}
    {result.mode!=='summary'&&<label>제안 제목<input maxLength={500} disabled={busy||context.busy} value={result.title} onChange={e=>setResult({...result,title:e.target.value})}/></label>}
-   <label>{result.safety?'안전 텍스트 분석 결과 · 업무는 아래에서 수정':result.image?'공문 이미지 분석 결과 · 업무는 아래에서 수정':'검토·수정할 제안'}<textarea data-od-ai-result aria-label={result.safety?'안전 텍스트 분석 결과':result.image?'공문 이미지 분석 결과':'검토·수정할 제안'} rows={quick?5:10} maxLength={60000} disabled={busy||context.busy||!!candidates} value={result.text} readOnly={!!result.image} onChange={e=>setResult({...result,text:e.target.value})}/></label>
+   <label>{result.safety?'안전 텍스트 분석 결과 · 업무는 아래에서 수정':result.image?'공문 이미지 분석 결과 · 업무는 아래에서 수정':'검토·수정할 제안'}<textarea data-od-ai-result aria-label={result.safety?'안전 텍스트 분석 결과':result.image?'공문 이미지 분석 결과':'검토·수정할 제안'} rows={quick?5:10} maxLength={60000} disabled={busy||context.busy||!!candidates} value={result.text} readOnly={!!result.image} onChange={e=>setResult({...result,id:crypto.randomUUID(),text:e.target.value})}/></label>
    <p>원문에 없는 사실·날짜를 확정하지 마세요. AI 출력의 제목·요약·체크리스트를 그대로 본문으로 저장하지 말고 필요한 내용을 직접 정리하세요.</p>
    {result.safety&&<section aria-label="안전 응답 분류"><p>AI 요약 · 미검증: {result.safety.analysis.summary}</p><p>AI 제안 · 원문 확인 필요: {result.safety.analysis.checks||'없음'}</p><p>근거 범위: 사용자 검토 후 전송한 최소 텍스트. 원문 전체 의미를 검증한 결과가 아닙니다.</p>{result.safety.dates.map((d,i)=><p key={i}>날짜: {d.value||'없음'} · {d.state==='source-explicit'?'원문 명시':d.state==='needs-confirmation'?'사용자 확인 필요 · AI 제안':'미확인'}</p>)}</section>}
    {result.image&&<p>구조화 분석의 개별 제목·수행일·마감일은 아래 업무 후보 검토에서 수정하세요. 대상·기관·제출처도 원문과 직접 대조하세요.</p>}
-   {result.mode==='summary'&&!result.image&&<OfficialCalendarHandoff key={result.id} text={result.text} titleHint={context.input.workName||context.draft?.title||''} disabled={busy||context.busy||result.stale||!!candidates} onBusyChange={context.onBusyChange}/>}
    <div className="od-ai-actions"><button onClick={()=>void copy(result.text)}>제안 복사</button>
-    {result.mode!=='summary'?<><button disabled={busy||context.busy||result.stale||!result.text.trim()} onClick={()=>apply(false)}>검토한 제목·본문 적용</button><button disabled={busy||context.busy||result.stale} onClick={()=>apply(true)}>선택 부분을 본문 끝에 추가</button></>:<button disabled={busy||context.busy||result.stale||!result.text.trim()} onClick={()=>taskReview(result.text,result.id)}>{quick?'업무 확인':'요약 업무 후보 검토'}</button>}
+    {result.mode!=='summary'?<><button disabled={busy||context.busy||result.stale||!result.text.trim()} onClick={()=>apply(false)}>검토한 제목·본문 적용</button><button disabled={busy||context.busy||result.stale} onClick={()=>apply(true)}>선택 부분을 본문 끝에 추가</button></>:<button disabled={busy||context.busy||result.stale||!result.text.trim()} onClick={()=>taskReview(result.text,result.id)}>{quick?'업무 확인':result.image?'요약 업무 후보 검토':'할 일로 등록'}</button>}
     <button disabled={busy||context.busy} onClick={async ()=>{if(!(await confirmWork({title:"공문 작업실",message:'AI 제안과 미저장 업무 후보를 버릴까요? 원고와 저장한 업무는 유지됩니다.',action:"변경 내용 버리기",danger:true})))return;setResult(null);setCandidates(null);}}>제안 취소</button>
    </div>
   </section>}
-  {candidates&&<SummaryTaskReview key={result?.id} initial={candidates} onClose={()=>setCandidates(null)} onBusyChange={context.onBusyChange}/>}
+  {candidates&&<SummaryTaskReview key={result?.id} today={formatWorkspaceDate(now)} initial={candidates} onClose={()=>setCandidates(null)} onBusyChange={context.onBusyChange}/>}
   {review&&<SurfaceDialog title="공문 AI 전송 확인" onClose={()=>setReview(null)}><OfficialDocumentAiConfirmation embedded documentReview={review.imageSource?{text:review.imageSource,build:officialImagePrompt}:undefined} confirmation={{outboundText:review.text,providerLabel:review.providerLabel}} onCancel={()=>setReview(null)} onConfirm={value=>void send(value.outboundText,value.documentText)}/></SurfaceDialog>}
  </section>;
 }

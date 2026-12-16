@@ -1,3 +1,6 @@
+import {useOptionalLocalWorkspace} from '../local-tasks/LocalWorkspaceProvider';
+import {taskDates,taskGroup} from '../local-tasks/selectors';
+import {useOptionalDesktopPanels} from '../../../src/components/desktop/DesktopPanelContext';
 import {useUpdateWorkGuard} from '../../../src/components/workspace/UpdateWorkGuard';
 import {useNativeWorkspaceClose} from '../../../src/components/workspace/NativeWorkspaceContext';
 import {WorkItemsPanel} from '../bogunon-calendar/WorkItemsPanel';
@@ -32,6 +35,8 @@ type Editor={draft:LocalEventDraft;original:string;expected:string|null};
 const draftOf=({createdAt:_created,updatedAt:_updated,...draft}:LocalEvent)=>draft;
 export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,compact=false,initialSettings=false,anchor,navigationGuard,initialDraft,onSaved,startNew=false}:{initialDraft?:CalendarPrefill;startNew?:boolean;onSaved?:()=>void;date?:string;initialEventKey?:string;onClose:()=>void;palette?:boolean;compact?:boolean;initialSettings?:boolean;anchor?:DOMRect;navigationGuard?:RefObject<(()=>Promise<boolean>)|null>}){
  const confirmWork=useWorkConfirmation();
+ const local=useOptionalLocalWorkspace(),panels=useOptionalDesktopPanels();
+ const tasks=local?.document?.tasks??[];
  const data=useLocalCalendar(),{now}=useWidgetSession(),today=kstDate(now),initial=date&&validTaskDate(date)?date:today;
  const [calendarSettings,setCalendarSettings]=useState(GOOGLE_CALENDAR_ENABLED&&initialSettings);
  const [calendarView,setCalendarView]=useState<'month'|'week'>('month');
@@ -273,6 +278,7 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
         else void selectDate(date);
        }}>
        <strong>{Number(date.slice(-2))}</strong>
+       {tasks.some(t=>!t.completed&&t.dueDate===date)&&<span className="lc-chip">업무 마감</span>}
        {palette?entries.slice(0,2).map(event=><span className={`lc-chip${event.source==='GOOGLE_CALENDAR'?' lc-google':''}`} key={eventKey(event)}>
         <i className="lc-dot" style={{backgroundColor:event.color&&/^#[0-9a-f]{6}$/i.test(event.color)?event.color:undefined}}/>{event.title}
        </span>):<small>{entries.length||''}</small>}
@@ -297,6 +303,11 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
      :compact&&google.retained&&<p role="status">{google.failed?'지난 조회 결과 · 새로고침 실패':'지난 조회 결과 · 새로고침 중'}</p>}
     <section className="lc-card lc-agenda-card">
      <div className="lc-card-header"><h2>{compact?(selectedDate===today?'오늘 일정':'선택한 날 일정'):palette?dateLabel(selectedDate):`${selectedDate} 일정`}</h2>{palette&&<small>{monthUnknown?(loading?'조회 중':'확인 불가'):`${dayEvents.length}건`}</small>}</div>
+     {local&&(local.error||local.recovered||!local.document)&&<p role="status">업무 조회 상태를 확인하세요.</p>}
+     {tasks.filter(t=>taskDates(t).includes(selectedDate)).map(t=>
+      <button key={'local:'+t.id} disabled={!panels||pending||!!editor} onClick={()=>void panels?.openBogunonTask(t.id,selectedDate)}>
+       {t.completed?'완료':t.dueDate===selectedDate?'마감':'수행'} · {t.title}
+      </button>)}
      {dayEvents.length?<ul>{dayEvents.map(event=><li key={eventKey(event)}>{!palette&&event.source==='DESK_LOCAL'&&<small>DESK 로컬</small>}{renderEntry(event)}</li>)}</ul>
       :loading?<p role="status">일정을 불러오는 중입니다.</p>
       :failed?<p role="alert">Google 일정을 불러오지 못했습니다.</p>
@@ -305,6 +316,8 @@ export function LocalCalendarPanel({date,initialEventKey,onClose,palette=false,c
 
     </section>
     <section className="lc-card lc-agenda-card" hidden={compact}><div className="lc-card-header"><h3>다가오는 일정</h3></div>
+     {tasks.filter(t=>taskGroup(t,today)==='upcoming').map(t=>
+      <button key={'up:'+t.id} disabled={!panels||pending||!!editor} onClick={()=>void panels?.openBogunonTask(t.id,t.dueDate)}>{t.dueDate} 마감 · {t.title}</button>)}
      {upcoming.length?<ul>{upcoming.map(event=><li key={eventKey(event)}>{!palette&&event.source==='DESK_LOCAL'&&<small>DESK 로컬</small>}{renderEntry(event,true)}</li>)}</ul>
       :<p>{todayLoading?'다가오는 일정을 불러오는 중입니다.':todayFailed?'다가오는 온라인 일정을 불러오지 못했습니다.':'다가오는 일정이 없습니다.'}</p>}
     </section>
