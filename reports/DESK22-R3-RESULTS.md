@@ -1,5 +1,14 @@
 # DESK22-R3 Windows 저장 확인창 검증
 
+## Windows 회귀 비교 완료
+
+[Run 49820197156](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49820197156) SUCCESS. 두 비교 모두 고정 beta.24 1,890 PASS, 77 FAIL, 5 Pending을 재현했다. 기존 Vitest 범위는 electron-p0/tests, src/dashboard, src/dock이며 별도 실제 Electron UI 결과는 아래와 같다. 두 Artifact ZIP digest를 로컬에서 GitHub 값과 대조했다.
+
+| 후보 | PASS | 기존 FAIL | Pending | 신규 | Artifact | Digest |
+|---|---:|---:|---:|---:|---:|---|
+| c5 | 1910 | 77 | 5 | 0 | 17010958236 | `sha256:906de9a313751dbc96ba137b3b690dccf5e5f957edc5b9e294460055708fd6d6` |
+| c4 | 1908 | 77 | 5 | 0 | 17010914040 | `sha256:b8fd8b15ee52999b06704c32fcfdc11729280fccace9dd0e5d45f35419b44caa` |
+
 ## 포커스 복귀 완료 및 남은 회귀
 
 정리 확인 Run 49822111062의 Artifact 8개에서 ZIP SHA-256을 GitHub digest와 대조했다. Windows CIM의 잔여 electron.exe는 전 조건 0개였다. Electron 루트 프로세스 종료와 QA 임시 프로필 삭제도 기록했다. 비 Electron 자손과 실제 사용자 PC는 이 측정의 범위 밖이다.
