@@ -1,0 +1,21 @@
+{
+  "product": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+  "actualFiles": "recovered-run8/candidate",
+  "status": "PASS",
+  "files": [
+    {
+      "name": "newsletter-output-34df675b-2959-479c-a504-00eb66b0a545.png",
+      "bytes": 488129,
+      "sha256": "9dbf0abf06ba2caf6d877d9009754b7c3161c95cdcb6e93f0ab24efe92efe939",
+      "width": 2480,
+      "height": 3508
+    },
+    {
+      "name": "newsletter-output-34df675b-2959-479c-a504-00eb66b0a545.pdf",
+      "bytes": 243208,
+      "sha256": "cfbea8f79621e5b0f953800bbba72fa3a360ccfc3f487487f460aeef013bb69c",
+      "pages": 1
+    }
+  ],
+  "compositeScenario": "BLOCKED - timed out; output PASS is bounded and separate"
+}

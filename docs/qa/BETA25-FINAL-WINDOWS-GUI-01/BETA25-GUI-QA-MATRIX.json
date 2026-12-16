@@ -1,0 +1,256 @@
+{
+  "product": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+  "baseline": "e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6",
+  "overall": "FAIL",
+  "packaging": "HOLD",
+  "rows": [
+    {
+      "id": "BLACK-01-bounded-start-restart",
+      "status": "PASS",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Actual baseline/candidate startup, onboarding, Main/Palette render, same-profile restart; no page errors",
+      "evidence": [
+        "recovered/candidate/smoke.json",
+        "recovered/baseline/smoke.json"
+      ],
+      "limit": "Historical exact trigger unavailable; not universal black-screen clearance"
+    },
+    {
+      "id": "full-quit-clean-session",
+      "status": "PASS",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Actual full-quit MenuItem callbacks exit 0 before and after restart",
+      "evidence": [
+        "recovered/candidate/smoke.json",
+        "recovered/baseline/smoke.json"
+      ],
+      "limit": ""
+    },
+    {
+      "id": "B25-GUI-QUIT-001",
+      "status": "FAIL",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Dirty and explicitly saved Newsletter tool open: full quit blocked and warning invisible on both sources",
+      "evidence": [
+        "recovered-run3/candidate/dirty-quit-observed.json",
+        "recovered-run3/candidate/smoke.json",
+        "recovered-run3/baseline/smoke.json",
+        "recovered-run3/candidate/dirty-quit-observed-os-desktop.png"
+      ],
+      "limit": "BASELINE_EXISTING, P1; separate repair approval required"
+    },
+    {
+      "id": "tool-local-dirty-cancel",
+      "status": "PASS",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Existing tool-local guard visible; continue editing keeps exact synthetic title",
+      "evidence": [
+        "recovered-run3/candidate/smoke.json"
+      ],
+      "limit": ""
+    },
+    {
+      "id": "common-settings-Escape-focus",
+      "status": "PASS",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Actual settings pointer entry, Escape and Palette restoration; focused R5 keyboard/focus guards",
+      "evidence": [
+        "recovered/candidate/smoke.json",
+        "recovered-run4/candidate/c3-official-document-c3.json"
+      ],
+      "limit": ""
+    },
+    {
+      "id": "application-zoom-smoke",
+      "status": "PASS",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Application zoom factors 1/1.5/2 set and captured",
+      "evidence": [
+        "recovered-run3/candidate/smoke.json"
+      ],
+      "limit": "Native high-zoom usability NOT VERIFIED: capture pixel size changes; do not infer a clipping defect"
+    },
+    {
+      "id": "physical-DPI-150-200",
+      "status": "NOT RUN",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Physical Windows display scale changes",
+      "evidence": [],
+      "limit": "Single CI display scaleFactor=1"
+    },
+    {
+      "id": "dual-monitor-window-return",
+      "status": "NOT RUN",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Physical dual-monitor placement and recovery",
+      "evidence": [],
+      "limit": "Only one 1024x768 virtual display"
+    },
+    {
+      "id": "DESK22-C2-I",
+      "status": "PASS",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Actual HWP/HWPX read, explicit apply, new HWPX copy, originals/no-clobber, default-off/missing engine boundary",
+      "evidence": [
+        "recovered-run4/candidate/c2-official-document-c2.json",
+        "recovered-run4/candidate/broad-commands.json"
+      ],
+      "limit": "Native OS file-dialog responses injected; R5 app.exit teardown is not normal-quit proof; HWPX bytes cleaned by original harness"
+    },
+    {
+      "id": "DESK22-C3-I",
+      "status": "PASS",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Actual table review, limitations, keyboard/focus, copy save and running cancellation preserve editor/originals",
+      "evidence": [
+        "recovered-run4/candidate/c3-official-document-c3.json",
+        "recovered-run4/candidate/broad-commands.json"
+      ],
+      "limit": "Native OS file-dialog responses injected; R5 app.exit teardown is not normal-quit proof; HWPX bytes cleaned by original harness"
+    },
+    {
+      "id": "DESK22-C4-I",
+      "status": "PASS",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Actual general writer Korean/table HWPX save and readback, no-clobber",
+      "evidence": [
+        "recovered-run4/candidate/c4-general-writer-c4.json",
+        "recovered-run4/candidate/broad-commands.json"
+      ],
+      "limit": "Native OS file-dialog responses injected; R5 app.exit teardown is not normal-quit proof; HWPX bytes cleaned by original harness"
+    },
+    {
+      "id": "DESK22-C5-I",
+      "status": "PASS",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Actual accepted newsletter publication snapshot HWPX save/readback, no-clobber/save cancel",
+      "evidence": [
+        "recovered-run4/candidate/c5-newsletter-c5.json",
+        "recovered-run4/candidate/broad-commands.json"
+      ],
+      "limit": "Native OS file-dialog responses injected; R5 app.exit teardown is not normal-quit proof; HWPX bytes cleaned by original harness"
+    },
+    {
+      "id": "DESK22-C6-I",
+      "status": "PASS",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Synthetic assistant response HWPX save/readback; character/menu, hide/reopen/settings handoff",
+      "evidence": [
+        "recovered-run4/candidate/c6-sudari-c6.json",
+        "recovered-run4/candidate/broad-commands.json"
+      ],
+      "limit": "Native OS file-dialog responses injected; R5 app.exit teardown is not normal-quit proof; HWPX bytes cleaned by original harness"
+    },
+    {
+      "id": "Inventory-entry-save-handoff",
+      "status": "PASS",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Actual UI creates synthetic local item after explicit confirmation; tool visible until close and Palette restored",
+      "evidence": [
+        "recovered-run7/candidate/features.json",
+        "recovered-run7/candidate/inventory-saved.png"
+      ],
+      "limit": "Exact startup race and item restart persistence not directly exercised"
+    },
+    {
+      "id": "Updater-actual-renderer-Main-mock",
+      "status": "PASS",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Native updater window shows available/progress35/cancel/failure; Escape closes; mock download/cancel once",
+      "evidence": [
+        "recovered-run7/candidate/features.json",
+        "recovered-run7/candidate/update-progress-mock.png"
+      ],
+      "limit": "QA-only Main IPC handlers; no feed, real download, installation or operational update"
+    },
+    {
+      "id": "Sudari-update-notification-link",
+      "status": "NOT RUN",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Assistant notification linkage to updater",
+      "evidence": [],
+      "limit": "Updater window tested separately"
+    },
+    {
+      "id": "ODT-actual-output",
+      "status": "NOT RUN",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Actual ODT file generation",
+      "evidence": [],
+      "limit": "Existing ODT UI enabled assertion only; native helper not staged"
+    },
+    {
+      "id": "native-OS-open-save-dialogs",
+      "status": "NOT RUN",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Actual OS dialog display/keyboard interaction",
+      "evidence": [],
+      "limit": "Dialog API responses injected; actual file writing/readback separately verified"
+    },
+    {
+      "id": "newsletter-cardnews-seven-pages",
+      "status": "NOT RUN",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Seven-card actual output",
+      "evidence": [],
+      "limit": "Not exercised by bounded A4 output harness"
+    },
+    {
+      "id": "full-registered-newsletter-UI-IPC-AI-chain",
+      "status": "NOT RUN",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "End-to-end registered UI request to dedicated AI consent",
+      "evidence": [],
+      "limit": "Component native modal integration with mock ports is reported separately"
+    },
+    {
+      "id": "candidate-byte-disposal-on-quit",
+      "status": "UNRESOLVED",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Existing technical before-quit assertion versus actual will-quit listener",
+      "evidence": [],
+      "limit": "No per-store byte disposal instrumentation; common failure retained"
+    },
+    {
+      "id": "newsletter-native-consent-component",
+      "status": "PASS",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": {
+        "calls": 1,
+        "review": 2,
+        "results": [
+          "declined",
+          "completed"
+        ],
+        "scope": "Frozen AiService + real Main Rose modal, mock dependency ports; no live provider or operational account; not full registered product UI chain"
+      },
+      "evidence": [
+        "recovered-run8/candidate/features.json"
+      ],
+      "limit": "Frozen AiService and actual Main Rose modal with injected mock ports; not full registered UI chain"
+    },
+    {
+      "id": "newsletter-A4-actual-files",
+      "status": "PASS",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Actual PNG 2480x3508 and PDF one page created, parsed in runner and recovered with matching SHA256",
+      "evidence": [
+        "recovered-run8/candidate/a4-png-sha256.txt",
+        "recovered-run8/candidate/a4-pdf-sha256.txt"
+      ],
+      "limit": "Separate composite save/restart scenario timed out; not an overall test PASS"
+    },
+    {
+      "id": "newsletter-composite-save-restart",
+      "status": "BLOCKED",
+      "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+      "scope": "Composite scenario timed out at 240 seconds and worker teardown at 60 seconds after actual outputs and synthetic work JSON existed",
+      "evidence": [
+        "recovered-run8/candidate/final-newsletter-output.json",
+        "recovered-run8/candidate/final-newsletter-output.log",
+        "recovered-run8/candidate/output-progress.log"
+      ],
+      "limit": "UNRESOLVED: exact stop point not captured; trace ZIP unavailable. Do not assign to product or harness without further evidence"
+    }
+  ]
+}

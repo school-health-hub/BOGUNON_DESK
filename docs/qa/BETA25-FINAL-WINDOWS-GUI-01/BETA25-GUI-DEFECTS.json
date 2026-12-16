@@ -1,0 +1,75 @@
+{
+  "product": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+  "baseline": "e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6",
+  "defects": [
+    {
+      "id": "B25-GUI-QUIT-001",
+      "priority": "P1",
+      "classification": "BASELINE_EXISTING",
+      "status": "CONFIRMED_UNFIXED",
+      "observedOn": [
+        "e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6",
+        "0e71b176f59f31851f813c8ce1b29eef5ce4071f"
+      ],
+      "dataLost": false,
+      "impact": "Full quit blocked with open tool even after explicit save; actual warning hidden; Palette brought above tool",
+      "source": [
+        "electron-p0/main/desktop-surface-controller.ts:187",
+        "electron-p0/renderer/palette/PaletteApp.tsx:62",
+        "src/components/workspace/RendererExitGuard.ts:18",
+        "electron-p0/main/work-exit.ts"
+      ],
+      "cause": "Tool handoff settingsActive registered as dirty Palette work; Palette participant veto precedes tool preparation and its warning is suppressed while handoff active",
+      "proposedTask": "BETA25-QUIT-HANDOFF-FIX-01",
+      "proposal": "Separate handoff visibility from actual dirty-work registration, preserve editing/saving and all owner-specific fail-closed exit guards, focus true dirty owner; no product edits authorized here",
+      "qa": [
+        "saved-tool full exit",
+        "dirty cancel/save/discard",
+        "settings and Inventory handoff",
+        "widget pending work",
+        "updater exit guard",
+        "child process cleanup"
+      ]
+    }
+  ],
+  "newIntegrationRegressionConfirmed": 0,
+  "unverified": "Incomplete GUI scopes are not evidence of absence of defects",
+  "unresolvedDiagnostics": [
+    {
+      "id": "B25-GUI-OUTPUT-RESTART-002",
+      "classification": "UNRESOLVED",
+      "status": "BLOCKED",
+      "evidence": [
+        "recovered-run8/candidate/final-newsletter-output.json",
+        "recovered-run8/candidate/final-newsletter-output.log",
+        "recovered-run8/candidate/output-main-stderr.log",
+        "ACTUAL-OUTPUT-VERIFICATION.json"
+      ],
+      "observed": "Actual A4 files and work JSON were produced; composite scenario timed out240s and worker teardown60s. No exact failing operation/trace recovered.",
+      "notProven": [
+        "Product output failure",
+        "Product restart failure",
+        "Harness-only cause",
+        "Relationship to B25-GUI-QUIT-001"
+      ],
+      "nextTask": "BETA25-GUI-OUTPUT-RESTART-DIAG-01",
+      "minimalPlan": "With separate approval, reuse existing successful outputs; add QA-only before/after markers around leave, owner-state settle, actual full-quit menu and restart, retain Playwright trace/error-context through approved log recovery, compare same conditions on baseline. No product change or complete regression rerun."
+    },
+    {
+      "id": "B25-GUI-LISTENER-003",
+      "classification": "UNRESOLVED",
+      "priority": "investigate",
+      "observed": "Main stderr reports MaxListenersExceededWarning for closed, will-navigate, render-process-gone and will-quit after repeated export/save review windows",
+      "impact": "No demonstrated data loss or proven leak from warning alone; lifecycle/listener cleanup needs inspection",
+      "evidence": [
+        "recovered-run8/candidate/output-main-stderr.log"
+      ],
+      "notProven": [
+        "Root cause",
+        "Baseline equivalence",
+        "Persistent memory growth",
+        "Relationship to output scenario timeout"
+      ]
+    }
+  ]
+}
