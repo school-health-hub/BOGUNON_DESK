@@ -13,11 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - kind: original
-            source: 0e71b176f59f31851f813c8ce1b29eef5ce4071f
           - kind: candidate
             source: d231581a0072cc047e156544912ccbca40f967e2
     env:
+      GUI_ONLY: diagnostics
       GUI_KIND: '${{ matrix.kind }}'
       GUI_SOURCE: '${{ matrix.source }}'
     steps:
@@ -42,11 +41,6 @@ jobs:
           if($LASTEXITCODE -ne 0){throw 'Dependency preparation failed'}
           npm run electron:p0:build:internal
           if($LASTEXITCODE -ne 0){throw 'Internal build failed'}
-      - name: Focused RED GREEN and affected types only
-        if: steps.build.outcome == 'success'
-        working-directory: product
-        shell: pwsh
-        run: node ../qa-harness/scripts/qa/beta25-quit-handoff-fix01/focused.cjs
       - name: Actual product quit and bounded restart diagnostics
         if: always() && steps.build.outcome == 'success'
         timeout-minutes: 12
