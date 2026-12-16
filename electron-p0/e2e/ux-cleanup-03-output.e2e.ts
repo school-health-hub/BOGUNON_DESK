@@ -340,14 +340,29 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       // Clean leave hides the native window before a pointer acknowledgement can return.
       await reopenedWorkspace.getByRole('button', { name: '보건 업무로' })
         .evaluate(button => (button as HTMLButtonElement).click());
-      await expect(reopenedWorkspace.locator('[data-workspace="newsletter"]')).toBeHidden();
-      await expect(reopenedWorkspace.getByRole('dialog', { name: '저장하지 않은 원고' })).toHaveCount(0);
+      // The surface stops painting after hide. Keep DOM and native assertions,
+      // and read the hidden renderer synchronously instead of polling via RAF.
+      await expect.poll(async () => (await nativeState(restarted, reopenedWorkspace)).visible).toBe(false);
+      const hiddenState = async () => reopenedWorkspace.evaluate(() => {
+        const studio = document.querySelector('[data-workspace="newsletter"]');
+        const visible = studio !== null
+          && getComputedStyle(studio).visibility !== 'hidden' && studio.getClientRects().length > 0;
+        const dirtyDialog = [...document.querySelectorAll('[role="dialog"], dialog')].some(dialog => {
+          const label = dialog.getAttribute('aria-label') ?? '';
+          const labelledBy = dialog.getAttribute('aria-labelledby') ?? '';
+          const title = document.getElementById(labelledBy)?.textContent ?? '';
+          return label === '저장하지 않은 원고' || title.trim() === '저장하지 않은 원고';
+        });
+        return { visible, dirtyDialog };
+      });
+      await expect.poll(hiddenState).toEqual({ visible: false, dirtyDialog: false });
+      phase('clean-in-app-leave-returned-to-palette');
       await openNewsletter(restarted, reopenedWorkspace);
       await restarted.evaluate(({BrowserWindow}, url) => {
         BrowserWindow.getAllWindows().find(candidate => !candidate.isDestroyed() && !candidate.webContents.isDestroyed() && candidate.webContents.getURL() === url)?.close();
       }, reopenedWorkspace.url());
       await expect.poll(async () => (await nativeState(restarted, reopenedWorkspace)).visible).toBe(false);
-      await expect(reopenedWorkspace.getByRole('dialog', {name: '저장하지 않은 원고'})).toHaveCount(0);
+      await expect.poll(hiddenState).toEqual({ visible: false, dirtyDialog: false });
       phase('clean-native-close-returned-to-palette');
       // Exercise the application's normal quit policy after the clean tool has returned.
       const quitRequested = restarted.evaluate(({Menu}) => {

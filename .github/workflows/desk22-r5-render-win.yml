@@ -4,6 +4,7 @@ on:
     branches: [feature/desk22-r5-cumulative-candidate]
     paths:
       - '.github/workflows/desk22-r5-render-win.yml'
+      - 'electron-p0/e2e/ux-cleanup-03-output.e2e.ts'
 
 permissions:
   contents: read
