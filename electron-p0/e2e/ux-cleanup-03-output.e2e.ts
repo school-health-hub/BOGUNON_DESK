@@ -39,6 +39,12 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     const workspace = await app.firstWindow();
     const dock = workspace.getByRole('navigation', { name: '주요 기능' });
     const openNewsletter = async (page: typeof workspace) => {
+      const setup = page.getByRole('dialog', { name: '학교 초기 설정' });
+      if (await setup.isVisible()) {
+        await setup.getByRole('button', { name: '나중에 설정' }).click();
+        await expect(setup).toBeHidden();
+        phase('school-setup-dismissed');
+      }
       const navigation = page.getByRole('navigation', { name: '주요 기능' });
       await expect(navigation).toBeVisible({ timeout: 15_000 });
       await navigation.getByRole('button', { name: '업무 도구', exact: true }).click();
