@@ -12,6 +12,7 @@ on:
       - 'electron-p0/main/main.mts'
       - 'electron-p0/preload/low-writer-preload.cts'
       - 'electron-p0/product-document-protocol.ts'
+      - 'electron-p0/renderer/adapters/NewsletterOutputControls.tsx'
       - 'electron-p0/e2e/general-writer-c4.e2e.ts'
       - 'electron-p0/e2e/newsletter-c5.e2e.ts'
       - 'electron-p0/tests/general-writer-hwpx.test.ts'
