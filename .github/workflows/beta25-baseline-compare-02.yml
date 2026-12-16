@@ -1,0 +1,59 @@
+name: BETA25 frozen baseline comparison
+on:
+  push:
+    branches: [qa/beta25-baseline-compare-02]
+    paths: [.github/workflows/beta25-baseline-compare-02.yml]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - label: baseline
+            sha: e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6
+          - label: dialog
+            sha: fec76f6dfaa843430bf439bfbb3deae930a1eb83
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.14.0'
+      - name: Record environment and install locked dependencies
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory evidence | Out-Null
+          git rev-parse HEAD | Set-Content evidence/environment.txt
+          if ((git rev-parse HEAD) -ne '${{ matrix.sha }}') { throw 'Unexpected source' }
+          node --version >> evidence/environment.txt
+          npm --version >> evidence/environment.txt
+          rustc --version >> evidence/environment.txt
+          cargo --version >> evidence/environment.txt
+          "ImageVersion=$env:ImageVersion" >> evidence/environment.txt
+          (Get-FileHash package-lock.json).Hash >> evidence/environment.txt
+          npm ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Generate native fixtures
+        shell: pwsh
+        run: |
+          node scripts/electron-p0/prepare-tests.mjs 2>&1 | Tee-Object evidence/fixtures.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run original regression contract and preserve structured results
+        shell: pwsh
+        run: |
+          node node_modules/vitest/vitest.mjs run electron-p0/tests src/dashboard src/dock --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile.json=evidence/vitest.json 2>&1 | Tee-Object evidence/regression.log
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: beta25-${{ matrix.label }}-${{ matrix.sha }}
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
