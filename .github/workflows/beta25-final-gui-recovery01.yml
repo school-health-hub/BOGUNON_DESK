@@ -42,6 +42,7 @@ jobs:
           if($LASTEXITCODE -ne 0){throw 'Raw technical failure retained for identity comparison'}
       - name: Launch path and native confirmation prerequisites
         id: preflight
+        timeout-minutes: 5
         working-directory: product
         shell: pwsh
         run: node ../qa-harness/scripts/qa/beta25-final-gui-recovery01/preflight.cjs
