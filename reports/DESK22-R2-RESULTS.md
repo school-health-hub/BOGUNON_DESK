@@ -1,5 +1,22 @@
 # DESK22-R2 Windows 출력 진단
 
+## 최종 출력 검증
+
+R2 종합 PARTIAL, 실제 PNG/PDF 출력 PASS. [Run 49818254690](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49818254690)에서 beta.24·C4·C5 온라인과 C5 오프라인의 두 포맷을 모두 독립 실행했다. Windows 검사에서 PNG signature, decode, 2480×3508, 비어 있지 않은 픽셀과 PDF signature, 파싱, 1페이지를 확인했다. 네 PNG 파일의 SHA-256이 일치했다. Poppler로 네 PDF를 열어 동일한 픽셀 결과를 확인했고 합성 제목과 본문이 표시됐다. 출력 완료 이후 종전 ‘닫기’ 초기 포커스 단언 실패가 남아 전체 job은 실패다. 제품 렌더러 변경 없이 기준선 공통으로 재현된 포커스 실패이며, 전체 신규 회귀 비교는 NOT RUN이다.
+
+C5 온라인 PDF의 요청부터 파일 읽기까지 약 8.6초였다. JSONL에는 worker 폰트·이미지 decode·Canvas 인코딩·PDF compose·확인창·완료 응답·파일 읽기·Electron 종료 시점이 있다. Main의 개별 파일 쓰기만 따로 계측한 결과와 전체 process tree 잔여 수는 미검증이다.
+
+최종 QA SHA `11bc344f5bd3cd03394514621610aedf7e21177b`. Artifact ID와 원격 digest
+
+- c5-online-a4-pdf · 17010510530 · `sha256:d330c52523c37e5c770a1d81d6388e159ad27076142049c181a55ccc029616b7`
+- beta24-online-a4-pdf · 17010296027 · `sha256:58d90bcf7fe82f0d7109cfebefebfc3eb30c03520ce08485c46660a4603dce4e`
+- c5-online-a4-png · 17009932107 · `sha256:13c17afdf9ad41cb73813f5496ae1006f322a5a1c4e46936234646d20b2df964`
+- beta24-online-a4-png · 17009139086 · `sha256:5c60e5be7ef1d90989317643b152c3f883ef1ff8a4274b196e66c5614e2a3b1d`
+- c4-online-a4-png · 17008563504 · `sha256:7c00a1eaba0c9bf7cd5fa0334d712c814a5ddc14f2976ad217bb735789eae6ee`
+- c5-offline-a4-pdf · 17008354453 · `sha256:f1dddac62dbf25593bb4f48ae0787ef809524fbcd3554afebdf4ae3c025b30ee`
+- c5-offline-a4-png · 17007819252 · `sha256:765d4f243b500a4f8161ae5135626de3638ff5be9f483aa7bdf2861893eabf73`
+- c4-online-a4-pdf · 17007619465 · `sha256:6592e158e5fca6d880e8e432edb61196e8a6fa5e6bf61976ccec50e9ed519c17`
+
 Run 49817685459에서 학교 설정을 닫은 후 8개 작업 모두 Main 저장 확인창에 도달했다. `electron-p0/main/newsletter-export.ts`의 실행 순서상 이 시점에는 worker 생성과 Main 파일 구조 검사가 끝났다. 파일 저장 전 QA의 ‘닫기’ 초기 포커스 단언이 세 기준선에서 공통으로 실패했다. 이를 기존 출력 renderer timeout으로 분류할 근거가 없다. 실제 저장 검사를 포커스 회귀 확인 앞으로 옮기고 숨은 worker 이벤트도 수집한다. QA SHA `11bc344f5bd3cd03394514621610aedf7e21177b`. [후속 Run 49818254690](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49818254690)
 
 Run 49817685459 Artifact
