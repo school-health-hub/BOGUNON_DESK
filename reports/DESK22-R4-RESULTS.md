@@ -2,6 +2,8 @@
 
 ## 최종 UI와 회귀 게이트
 
+C4 Windows 전체 비교 PASS. beta.24 1,890 PASS / 77 FAIL / 5 pending, C4 overlay 1,908 PASS / 77 FAIL / 5 pending, 신규 0. Artifact `17016390748`, `sha256:979b7fdc60edeb3d1d0b518ff59c3fe416d0f2c2a81c2d56cf89a15c698263ef`. C5 계정 집중 비교는 원본/overlay 각각 3회 PASS (각 실행 21개). Artifact `17016600530`, `sha256:12ed4dc463aa08339a0832e90ef302fda1cc94b06ec0bd25b2e00e08c90d032c`. Local Linux 계정·정책·경합 28/28 PASS. 첫 전체 회귀에서 관측된 C5 계정 실패의 원인 미확정으로 기존 전체 실행의 실패 기록은 유지한다. [전체 비교 동일 SHA 재시도](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49827224835/attempts/2)
+
 **Windows UI 8/8 PASS**. Run 49828642615의 동일 SHA 재시도에서 C5 온라인 PNG도 PASS였다. beta.24·C4·C5에서 네이티브 dirty 경고, 취소 후 원고 보존, clean 도구 닫기 후 Palette 복귀, clean 제품 메뉴 종료 코드 0, in-app 나가기, 모달 키보드 및 포커스 복귀, 실제 PNG/PDF 검증과 임시 프로필 제거를 통과했다. Windows CIM 잔여 Electron은 0개다. 최초 C5 PNG 타임아웃 증거는 별도 보존했다. PNG 바이트 해시와 PDF의 Poppler 렌더 픽셀 해시는 R3 합성 결과와 일치했다.
 
 - c5-online-a4-png · 17016405549 · `sha256:045712921b8e6b62613db5d69e841dc50c84dc738fd240fd07f559d237f0764e`
