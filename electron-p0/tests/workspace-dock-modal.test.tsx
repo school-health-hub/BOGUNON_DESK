@@ -4,6 +4,8 @@ import {cleanup,render,screen,fireEvent,waitFor} from '@testing-library/react';
 import {useState} from 'react';
 import {SurfaceDialog} from '../renderer/SurfaceDialog';
 import {readFileSync} from 'node:fs';
+import {DesktopSurfaceController} from '../main/desktop-surface-controller';
+vi.mock('electron',()=>({}));
 afterEach(()=>{cleanup();vi.restoreAllMocks();for(const el of document.body.children)(el as HTMLElement).inert=false;});
 it('keeps modal content interactive while the background remains inert and restores its prior state',()=>{
  const root=document.createElement('div');document.body.append(root);
@@ -27,7 +29,7 @@ it('does not steal focus from another modal control when lazy content arrives',a
  view.rerender(<SurfaceDialog title="우리 보건실" initialFocus="[data-workspace] button" onClose={()=>{}}><input aria-label="기존 입력"/><div data-workspace><button>보건 업무로</button></div></SurfaceDialog>);
  await new Promise(r=>setTimeout(r,0));expect(document.activeElement).toBe(screen.getByLabelText('기존 입력'));
 });
-it('wires the single native shortcut end-to-end and prevents the initial-setup shadow modal',()=>{
+it('wires the single native shortcut end-to-end and prevents the initial-setup shadow modal',async()=>{
  const read=(p:string)=>readFileSync(p,'utf8');
  expect(read('electron-p0/palette-protocol.ts')).toContain("PaletteToolId='school-health-room'|");
  expect(read('electron-p0/main/desktop-surface-controller.ts')).toContain("paletteTools:readonly PaletteToolId[]=['school-health-room',");
@@ -35,7 +37,46 @@ it('wires the single native shortcut end-to-end and prevents the initial-setup s
  const palette=read('electron-p0/renderer/palette/PaletteApp.tsx');expect(palette).toContain("openTool('school-health-room')");expect(palette.indexOf('우리 보건실 열기')).toBeLessThan(palette.indexOf('일정 관리 열기'));
  const source=read('electron-p0/renderer/P0App.tsx');
  expect(source).toContain("suspended={workspaceOpen||");expect(source).not.toContain('<div inert={workspaceOpen}');
- expect(source).toContain("paletteTool==='school-health-room'?workspaceOpen:");
+ // Evaluate the actual renderer predicate, rather than freezing its old spelling.
+ const expression=source.match(/\bconst paletteToolOpen=([^;\r\n]+);/);
+ expect(expression,'actual renderer readiness predicate must remain discoverable').not.toBeNull();
+ const names=['paletteTool','officialCaptureOpen','workspaceOpen','inventoryOpen','newsletterOpen','officialDocumentOpen','purchaseOpen','recordOpen','taskRequest','active'];
+ const evaluate=new Function(...names,`return (${expression![1]});`) as (...values:unknown[])=>boolean;
+ const open=(tool:string,state:Record<string,unknown>={})=>{
+  const defaults:Record<string,unknown>={paletteTool:tool,officialCaptureOpen:false,workspaceOpen:false,inventoryOpen:false,newsletterOpen:false,officialDocumentOpen:false,purchaseOpen:false,recordOpen:false,taskRequest:null,active:''};
+  const values={...defaults,...state};return evaluate(...names.map(name=>values[name]));
+ };
+ for(const tool of ['school-health-room','inventory-local']){
+  expect(open(tool)).toBe(false);
+  expect(open(tool,{workspaceOpen:true})).toBe(true);
+  expect(open(tool,{inventoryOpen:true})).toBe(true);
+  expect(open(tool,{newsletterOpen:true})).toBe(false);
+  // Closing both surfaces must release readiness; switching between them must not.
+  expect(open(tool,{workspaceOpen:false,inventoryOpen:true})).toBe(true);
+  expect(open(tool,{workspaceOpen:false,inventoryOpen:false})).toBe(false);
+ }
+ for(const [tool,flag] of [['official-capture','officialCaptureOpen'],['newsletter','newsletterOpen'],['official-document','officialDocumentOpen'],['purchase-helper','purchaseOpen'],['record-helper','recordOpen']]){
+  expect(open(tool)).toBe(false);expect(open(tool,{[flag]:true})).toBe(true);
+  expect(open(tool,{workspaceOpen:true,inventoryOpen:true})).toBe(false);
+ }
+ expect(open('local-tasks',{taskRequest:{}})).toBe(true);
+ expect(open('work-folder',{active:'work-folder'})).toBe(true);
+ // Exercise the actual Main startup guard while readiness is pending and resolves.
+ for(const disposition of ['school-health-room','inventory-local','settings','other-tool','quitting','idle']){
+  const hide=vi.fn();let ready!:()=>void;let quitting=false;
+  const barrier=new Promise<void>(resolve=>{ready=resolve;});
+  const controller=Object.assign(Object.create(DesktopSurfaceController.prototype),{
+   ports:{quitting:()=>quitting,workspace:{hide}},reconcile:async()=>{},
+   waitUntilReady:()=>barrier,toolHandoff:null,settingsHandoff:null,
+  });
+  const activation=controller.activatePalette();await Promise.resolve();
+  expect(hide,'workspace must remain visible before readiness').not.toHaveBeenCalled();
+  if(disposition==='settings')controller.settingsHandoff={};
+  else if(disposition==='quitting')quitting=true;
+  else if(disposition!=='idle')controller.toolHandoff={tool:disposition==='other-tool'?'official-document':disposition};
+  ready();await activation;
+  expect(hide).toHaveBeenCalledTimes(disposition==='idle'?1:0);
+ }
  expect(source).toContain('overlayClassName="school-workspace-surface"');
  expect(source).not.toContain('<div className="s05-overlay"');
 });

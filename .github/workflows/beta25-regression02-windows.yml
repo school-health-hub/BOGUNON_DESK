@@ -1,0 +1,72 @@
+name: BETA25 Regression02 limited synthetic Windows QA
+on:
+  push:
+    branches: [codex/beta25-regression02-qa-20261217]
+    paths: [.github/workflows/beta25-regression02-windows.yml, 'scripts/qa/beta25-regression02/**', electron-p0/tests/ai-risk-recovery.test.ts, electron-p0/tests/workspace-dock-modal.test.tsx]
+permissions:
+  contents: read
+jobs:
+  limited:
+    name: '${{ matrix.scope }} limited diagnostics'
+    runs-on: windows-2025
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [alignment, account, updater]
+    env:
+      REG02_SCOPE: '${{ matrix.scope }}'
+      REG02_PRODUCT_SOURCE: 978fad7a51ea661763278f2f89921a471b4484be
+      REG02_QA_BASE: 672946f32afbf285177b21c1a1ce81e7f86544a9
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Verify immutable product and only approved two test changes
+        shell: pwsh
+        run: |
+          git merge-base --is-ancestor $env:REG02_QA_BASE HEAD
+          if($LASTEXITCODE -ne 0){throw 'QA base mismatch'}
+          $allowed=@('electron-p0/tests/ai-risk-recovery.test.ts','electron-p0/tests/workspace-dock-modal.test.tsx')
+          $paths=@(git diff --name-only $env:REG02_PRODUCT_SOURCE HEAD)
+          foreach($p in $paths){if($p -notin $allowed -and !$p.StartsWith('.github/workflows/') -and !$p.StartsWith('scripts/qa/beta25-regression02/')){throw "Unauthorized product/test delta: $p"}}
+          foreach($p in @('electron-p0/tests/account.test.ts','electron-p0/tests/update-installer.test.ts','electron-p0/main/ai-service.ts','electron-p0/main/account-service.ts','electron-p0/main/update-installer.ts','electron-p0/renderer/P0App.tsx','tools/update-helper/src/main.rs')){
+            if((git rev-parse "HEAD:$p") -ne (git rev-parse "$($env:REG02_PRODUCT_SOURCE):$p")){throw "Frozen product/original test mismatch: $p"}
+          }
+          New-Item -ItemType Directory evidence/reg02 -Force | Out-Null
+          node -e "const fs=require('fs'),os=require('os');fs.writeFileSync('evidence/reg02/environment.json',JSON.stringify({source:process.env.REG02_PRODUCT_SOURCE,qa:process.env.GITHUB_SHA,scope:process.env.REG02_SCOPE,node:process.version,windows:os.release(),arch:os.arch(),nativeUpdater:'synthetic fixture tests only; no operational update'}));"
+      - name: Locked dependencies only, no product packaging
+        shell: pwsh
+        run: |
+          npm ci --no-audit --no-fund
+          if($LASTEXITCODE -ne 0){throw 'Locked installation failed'}
+          if((node -p "require('./node_modules/electron/package.json').version") -ne '45.2.1'){throw 'Electron version mismatch'}
+      - name: Prepare same-source synthetic updater helper only
+        if: matrix.scope == 'updater'
+        shell: pwsh
+        run: |
+          cargo --version
+          node scripts/electron-p0/build-update-helper.mjs
+          if($LASTEXITCODE -ne 0){throw 'Synthetic helper preparation failed'}
+      - name: Limited original identities and observed groups, preserve every failure
+        shell: pwsh
+        run: |
+          node scripts/qa/beta25-regression02/run-limited.mjs $env:REG02_SCOPE
+          if($LASTEXITCODE -ne 0){throw 'Limited QA has FAIL/BLOCKED evidence; do not relabel PASS'}
+      - name: Typecheck approved alignment without changing product
+        if: always() && matrix.scope == 'alignment'
+        shell: pwsh
+        run: |
+          foreach($config in @('electron-p0/tsconfig.json','electron-p0/tsconfig.renderer.json','electron-p0/tsconfig.tests.json')){
+            node node_modules/typescript/bin/tsc -p $config --noEmit
+            if($LASTEXITCODE -ne 0){throw "Typecheck failed: $config"}
+          }
+      - name: Recover synthetic evidence through free logs, no cache or artifact upload
+        if: always()
+        shell: pwsh
+        run: |
+          node -e "const fs=require('fs'),p=require('path'),c=require('crypto');const r='evidence/reg02';function walk(d){if(!fs.existsSync(d))return;for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=p.join(d,e.name);if(e.isDirectory())walk(f);else if(/\.(json|ndjson|txt|log)$/.test(e.name)){const b=fs.readFileSync(f);if(b.length>12000000){console.error('QA_EVIDENCE_TOO_LARGE '+p.relative(r,f));continue;}const data=b.toString('base64'),count=Math.max(1,Math.ceil(data.length/12000)),sha256=c.createHash('sha256').update(b).digest('hex');for(let index=0;index<count;index++)console.log('REG02_EVIDENCE '+JSON.stringify({scope:process.env.REG02_SCOPE,name:p.relative(r,f).replaceAll('\\','/'),sha256,index,count,base64:data.slice(index*12000,(index+1)*12000)}));}}}walk(r);"

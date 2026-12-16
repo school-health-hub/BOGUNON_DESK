@@ -1,0 +1,74 @@
+[
+  {
+    "id": "R01",
+    "track": "A",
+    "file": "electron-p0/tests/account.test.ts",
+    "identity": "uses real SDK PKCE, verifies the user, exposes only DTOs, encrypts and restores a fresh Electron session without touching Tauri data"
+  },
+  {
+    "id": "R02",
+    "track": "A",
+    "file": "electron-p0/tests/account.test.ts",
+    "identity": "clears previous account server state on switch/logout, preserves local school, and blocks stale school snapshots"
+  },
+  {
+    "id": "R03",
+    "track": "A",
+    "file": "electron-p0/tests/account.test.ts",
+    "identity": "settles logout when Supabase revocation never returns and reports the unverified server session"
+  },
+  {
+    "id": "R04",
+    "track": "A",
+    "file": "electron-p0/tests/account.test.ts",
+    "identity": "settles logout when secure storage does not return and keeps the result honest"
+  },
+  {
+    "id": "R05",
+    "track": "A",
+    "file": "electron-p0/tests/account.test.ts",
+    "identity": "keeps account login distinct from a failed school lookup and never returns provider diagnostics"
+  },
+  {
+    "id": "R06",
+    "track": "A",
+    "file": "electron-p0/tests/account.test.ts",
+    "identity": "renews through the existing SDK and clears accessible account/school state on expiry errors"
+  },
+  {
+    "id": "R07",
+    "track": "C",
+    "file": "electron-p0/tests/ai-risk-recovery.test.ts",
+    "identity": "risk operation policy and restored normal natural language newsletter LOW uses existing structured parser without native review"
+  },
+  {
+    "id": "R08",
+    "track": "B",
+    "file": "electron-p0/tests/update-installer.test.ts",
+    "identity": "isolated Windows update handoff reports a live installer as pending and observes its real exit without killing it"
+  },
+  {
+    "id": "R09",
+    "track": "B",
+    "file": "electron-p0/tests/update-installer.test.ts",
+    "identity": "isolated Windows update handoff rejects changed installer bytes before executing them"
+  },
+  {
+    "id": "R10",
+    "track": "B",
+    "file": "electron-p0/tests/update-installer.test.ts",
+    "identity": "isolated Windows update handoff reports installer access failure without exposing local paths"
+  },
+  {
+    "id": "R11",
+    "track": "B",
+    "file": "electron-p0/tests/update-installer.test.ts",
+    "identity": "isolated Windows update handoff continues installation after the launching process exits"
+  },
+  {
+    "id": "R12",
+    "track": "C",
+    "file": "electron-p0/tests/workspace-dock-modal.test.tsx",
+    "identity": "wires the single native shortcut end-to-end and prevents the initial-setup shadow modal"
+  }
+]
