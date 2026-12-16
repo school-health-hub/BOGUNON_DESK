@@ -4,6 +4,8 @@
 
 ## 실행 절차
 
+beta.24 임시 index 재현본을 C6 제품 트리와 비교했다. C3 대응 테스트·잠금파일, C5 단위 테스트, NSIS staging 추출 보정을 포함한 최종 목록은 명시적으로 제외한 QA·보고서 경로 이외 차이가 0이다. 적용 성공 판정은 이 재현 결과를 포함한다.
+
 1. 승인 SHA를 확인한 뒤 `bash scripts/desk22/g3-port-preflight.sh FULL_SHA`를 실행한다. 임시 Git index에 B/B1/B2 → C1 → C2/C3 → C4 → C5 → C6 순으로 제품 및 대응 테스트 차이를 3-way 재현한다. 기존 index, 브랜치와 worktree는 보존된다. 보고서, workflow, E2E와 Windows QA 스크립트는 [G2 커밋 원장](DESK22-G2-COMMIT-LEDGER.md)에서 별도 선택한다.
 2. 이번 정적 재현에서 beta.24, dialog-electron `99d2d924`, newsletter-consent `76f22a06`, sudari-menu `6eae715d`는 적용됐다. dialog-ux `d957ddee`는 최초 B 커밋의 `.gitignore` 충돌로 중단됐다. ignore에서 생성된 엔진 자산 보호 규칙과 dialog 후보 규칙을 모두 보존한 뒤 재실행한다. 개별 후보의 결과이며 병합 후보 전체의 충돌 여부는 승인 SHA에서 판정한다.
 3. 승인 SHA에서 Main 등록/채널, preload의 좁은 namespace, renderer bridge, dialog owner와 종료를 함께 검토한다. dialog-electron의 겹치는 Main/preload/bridge는 텍스트 적용이 가능해도 sender, 창 소유권, 취소 및 focus 반환을 실행 확인해야 한다. Newsletter consent는 AI 승인과 로컬 HWPX 생성의 책임 경계를 확인한다. Sudari 메뉴는 진입과 기존 AI 동의 후 검토, 로컬 저장 handoff를 함께 실행한다.
