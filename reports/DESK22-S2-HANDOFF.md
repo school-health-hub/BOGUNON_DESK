@@ -60,7 +60,7 @@ manifest SHA-256 db52036a209876bc375fe2b3319f52fcabb9e470f5dbcd933d24c41e03c8f8c
 | 47 | xmlchars@2.2.0 | MIT / NOASSERTION | xmlchars/LICENSE · 공통 고지 30623행 |
 | 48 | @genoffice/cli@0.10.0 | Apache-2.0 / NOASSERTION | cli/package.json (개별 고지 없음) |
 
-WASM은 hwp5_bg, rhwp_bg, pdfium 세 바이너리다. 빌드 구성, vendor 소스와 패치, ABI와 라이선스 고지 연결을 바이너리 digest별로 확보해야 한다. PDFium이 manifest에 있더라도 Windows PDF 출력 검증과 WASM 재배포 근거는 별개다. staged manifest에는 별도 폰트 파일이 확인되지 않는다. Electron 앱 자체 폰트와 OS 폰트 사용, 이미지 출력에 포함되는 글리프와 폰트 파일 재배포를 구분해 검토한다.
+공통 THIRD-PARTY-NOTICES에는 pdfium.wasm 1508행, rhwp_bg.wasm 43114행, hwp5_bg.wasm 74288행에 vendor 섹션이 있다. 배포 전에는 각 바이너리 digest를 빌드 원본·패치 및 실제 포함된 vendor 목록과 대응시켜야 한다. 일치하는 패키지 manifest는 48개, 공통 고지에서 이름·버전 헤더가 정확히 일치한 SPDX 항목은 44개다. @genoffice/cli의 개별 고지 및 정확한 공통 고지 헤더를 찾지 못해 상위 Apache 고지의 적용 범위를 확인해야 한다. staged manifest에는 별도 TTF/OTF/WOFF/TTC 파일이 없다. Electron 앱 자체 폰트, OS 폰트 사용, 픽셀 출력에 포함되는 글리프 및 폰트 파일 재배포를 구분해 검토한다.
 
 ## Win32 경계와 승인 Gate
 
