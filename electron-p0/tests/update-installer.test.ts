@@ -107,7 +107,11 @@ describe.skipIf(process.platform!=='win32')('isolated Windows update handoff',()
     const parent=spawn(process.execPath,['-e','setInterval(()=>{}, 1000)'],{stdio:'ignore',windowsHide:true});
     try {
       await new Promise<void>((resolve,reject)=>{parent.once('spawn',resolve);parent.once('error',reject);});
-      await startVerifiedUpdateInstaller({installerPath:installer,applicationPath:application,resultPath:result,parentPid:parent.pid!,currentVersion:'0.0.1',nextVersion:'0.0.2',size:1,sha256:'0'.repeat(64)});
+      await startVerifiedUpdateInstaller({installerPath:installer,applicationPath:application,resultPath:result,parentPid:parent.pid!,currentVersion:'0.0.1',nextVersion:'0.0.2',size:1,sha256:'0'.repeat(64)}).catch(error=>{
+        if(error.message!=='Windows update helper could not prepare the installation')throw error;
+      });
+      expect(await outcome(result)).toBe('installer-open-failed');
+      expect(parent.exitCode).toBeNull();
     } finally { parent.kill(); }
     expect(await outcome(result)).toBe('installer-open-failed');
   });

@@ -19,6 +19,7 @@ jobs:
           if(((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 2.5){throw 'Guardian RAM'}
           node scripts/electron-p0/build-update-helper.mjs --release
           if($LASTEXITCODE){throw 'Native build failed'}
+          ./scripts/qa/beta25/failures.ps1
           $env:UPDATE_QA_TEMP=$env:RUNNER_TEMP
           npm ci --ignore-scripts --no-audit --no-fund
           if($LASTEXITCODE){throw 'Dependencies failed'}
