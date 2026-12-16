@@ -8,4 +8,12 @@ Artifact에는 실행파일 경로, Electron/Node/ABI, runtime/CLI/manifest SHA-
 
 비밀·문서 본문·사용자 경로는 Artifact에 넣지 않는다. Portable/NSIS 패키징은 DESK22-D 승인 전 수행하지 않는다.
 
-현재 판정: **NOT RUN**.
+## DESK22-B2 실행 결과
+
+- Run `49705962218`: 전체 beta.24/B2 비교와 실제 서비스 SUCCESS
+- Run `49709902671`: 77개 회귀 identity 최종 재분류와 실제 서비스 SUCCESS
+- focused tests 17/17 PASS
+- 실제 descendant process timeout/cancel 후 잔여 0 PASS
+- 콘솔 비노출, Electron 잔여 process 0, outbound deny 로컬 처리 PASS
+
+현재 판정: **PASS (독립 Windows QA 범위)**. 패키징과 제품 통합은 HOLD다.

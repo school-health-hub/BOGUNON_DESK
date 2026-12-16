@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "sourceRun": 49705962218,
+  "finalClassificationRun": 49709902671,
+  "baseline": {"sha":"e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6","total":1972,"passed":1890,"failed":77,"pending":5},
+  "b2": {"sha":"f4d3853c2f912a1114a03c50f2240025d3a1baae","total":1972,"passed":1890,"failed":77,"pending":5},
+  "classification": {"BASELINE_EXISTING":77,"ENVIRONMENT":0,"DESK22_NEW_REGRESSION":0,"FLAKY":0,"UNRESOLVED":0},
+  "reporterResolution": {
+    "aggregateFailedTests": 77,
+    "failedAssertions": 77,
+    "aggregateDelta": 0,
+    "causeOfPrevious75Count": "Classifier v1 keyed only by fullName. One identical display name appeared in three files, collapsing three assertions to one and losing two identities.",
+    "duplicateDisplayName": "accepts only existing image extensions for Purchase and defers decoder/OCR until module input",
+    "duplicateCount": 3,
+    "fix": "Use repository-relative file path plus fullName plus occurrence index."
+  },
+  "rawEvidence": "Artifact 16959216535/evidence/comparison/REGRESSION-DIFF.raw.json"
+}

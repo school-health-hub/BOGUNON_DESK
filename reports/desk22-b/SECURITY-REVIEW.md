@@ -26,3 +26,20 @@ Cloud warm/cold 3회 전체 검증은 `877.6 ms`, `448.0 ms`, `606.9 ms`, RSS `8
 - Windows `taskkill /T /F`, console 비노출, 잔여 process 0개는 Windows QA 전까지 NOT RUN이다.
 
 따라서 보안 판정은 PARTIAL이며 DESK22-C/D는 HOLD다.
+
+## DESK22-B2 Windows 최종 검증
+
+- 실제 부모가 실제 descendant process를 생성한 상태에서 timeout과 cancel을 각각 실행했다. `taskkill /T /F` 후 두 경우 모두 `residualDescendants: 0`으로 PASS했다.
+- 실제 Main/IPC 종료 후 신규 Electron process 0, 표시 창 0, temp 항목 0을 확인했다.
+- symlink, junction, UNC, ADS 및 root 외부 경로는 모두 `PATH_FORBIDDEN`으로 거부했다.
+- 손상 HWPX는 `CORRUPT_DOCUMENT`, manifest 변조는 `ENGINE_CORRUPT`로 거부했다.
+- Firewall outbound deny 상태에서 HWP/HWPX 로컬 처리가 PASS했다. 이는 격리 runner의 OS 차단 결과이며 제품 자체의 강제 네트워크 차단 보장은 아니다.
+- token/key/proxy 미상속과 `GENOFFICE_NETWORK_DISABLED=1`, proxy sink는 유지한다.
+
+### 잔여 위험
+
+- OS Job Object memory hard cap은 Node 표준 API만으로 구현할 수 없고 native addon 도입은 승인 구조에 어긋나므로 NOT IMPLEMENTED다. 입력/출력 25 MiB, text 2 MiB, ZIP expanded 100 MiB/ratio 200, timeout 30초 제한을 유지한다.
+- 일반 symlink/junction은 실측 PASS했으나 모든 reparse tag를 handle 기반으로 분류하는 기능은 native 경계 없이 보장할 수 없어 NOT RUN이다.
+- 제품 자체가 악성 엔진의 임의 socket을 OS 수준에서 봉쇄한다는 보장은 NOT PROVEN이다. 패키징/운영 단계에서 별도 sandbox 또는 Job Object·network 정책 설계 승인이 필요하다.
+
+B2 안전 계약 판정은 **PASS with documented residual risks**다. 통합·배포 승인을 의미하지 않는다.
