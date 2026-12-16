@@ -51,7 +51,13 @@ while($timer.Elapsed.TotalMinutes -lt 14){
   if($count -eq 1){$baseline=@($windows);Set-Content "$dir/ready.txt" 'ready'}
   if([IO.File]::Exists("$dir/capture.txt")){
     try{$key=[IO.File]::ReadAllText("$dir/capture.txt")}catch{continue}
-    if($key -match '^[a-z0-9-]+
+    if($key -match '^[a-z0-9-]+$' -and $key -ne $last){
+      Save-DesktopFrame "desktop-$key"
+      $last=$key
+      [IO.File]::WriteAllText("$dir/captured.txt",$key)
+    }
+  }
+  if([IO.File]::Exists($receipt)){
     try{$stage=[IO.File]::ReadAllText($receipt)}catch{continue}
     if($stage -eq 'installer-running'){
       $observed++
@@ -65,26 +71,6 @@ while($timer.Elapsed.TotalMinutes -lt 14){
   if([IO.File]::Exists("$dir/done.txt")){
     Save-DesktopFrame 'restart'
     @{samples=$count;installSamples=$observed;withoutHelper=$gaps;baseline=$baseline;added=@($seen.Keys|Where-Object {$_ -notin $baseline});windows=@($seen.Keys);frames=$frames}|ConvertTo-Json -Depth 5|Set-Content "$dir/HWND.json"
-    exit 0
-  }
-  Start-Sleep -Milliseconds 20
-}
-throw 'Observer timeout' -and $key -ne $last){
-      Save-DesktopFrame "desktop-$key"
-      $last=$key
-      [IO.File]::WriteAllText("$dir/captured.txt",$key)
-    }
-  }
-  if([IO.File]::Exists($receipt)){
-    try{$stage=[IO.File]::ReadAllText($receipt)}catch{continue}
-    if($stage -in @('parent-wait','installer-running','version-verification') -and !$frames[$stage]){
-      $frames[$stage]=@($windows)
-      Save-DesktopFrame $stage
-    }
-  }
-  if([IO.File]::Exists("$dir/done.txt")){
-    Save-DesktopFrame 'restart'
-    @{samples=$count;baseline=$baseline;added=@($seen.Keys|Where-Object {$_ -notin $baseline});windows=@($seen.Keys);frames=$frames}|ConvertTo-Json -Depth 5|Set-Content "$dir/HWND.json"
     exit 0
   }
   Start-Sleep -Milliseconds 20
