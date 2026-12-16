@@ -15,7 +15,7 @@
     "additionalBytes": 0
   },
   "verification": {
-    "focusedTests": {"status": "PASS", "inherited": 33, "new": 7, "total": 40},
+    "focusedTests": {"status": "PASS", "inherited": 33, "new": 8, "total": 41},
     "odtContract": {"status": "PASS", "tests": 2},
     "axeAutomatic": "PASS",
     "mainAndTestTypecheck": "PASS",

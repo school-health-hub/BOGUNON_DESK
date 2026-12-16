@@ -43,7 +43,7 @@
 
 | 항목 | 결과 |
 |---|---:|
-| C2 상속 focused 33 + C3 신규 7 | PASS, 40/40 |
+| C2 상속 focused 33 + C3 신규 8 | PASS, 41/41 |
 | ODT 핵심 저장 계약 | PASS, 2/2 |
 | Main/Test TypeScript | PASS |
 | Electron production build | PASS |
