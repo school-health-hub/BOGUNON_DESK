@@ -343,7 +343,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       // The surface stops painting after hide. Keep DOM and native assertions,
       // and read the hidden renderer synchronously instead of polling via RAF.
       await expect.poll(async () => (await nativeState(restarted, reopenedWorkspace)).visible).toBe(false);
-      const hiddenState = async () => reopenedWorkspace.evaluate(() => {
+      const readHiddenState = () => {
         const studio = document.querySelector('[data-workspace="newsletter"]');
         const visible = studio !== null
           && getComputedStyle(studio).visibility !== 'hidden' && studio.getClientRects().length > 0;
@@ -354,7 +354,21 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
           return label === '저장하지 않은 원고' || title.trim() === '저장하지 않은 원고';
         });
         return { visible, dirtyDialog };
-      });
+      };
+      const hiddenState = () => restarted.evaluate(async ({ BrowserWindow }, { url, script }) => {
+        const window = BrowserWindow.getAllWindows().find(candidate =>
+          !candidate.isDestroyed() && !candidate.webContents.isDestroyed() && candidate.webContents.getURL() === url);
+        if (!window) throw Error('Newsletter owner window no longer exists');
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        try {
+          return await Promise.race([
+            window.webContents.executeJavaScript(script),
+            new Promise(resolve => { timer = setTimeout(() => resolve({ settled: false }), 1000); }),
+          ]);
+        } finally {
+          clearTimeout(timer);
+        }
+      }, { url: reopenedWorkspace.url(), script: `(${readHiddenState.toString()})()` });
       await expect.poll(hiddenState).toEqual({ visible: false, dirtyDialog: false });
       phase('clean-in-app-leave-returned-to-palette');
       await openNewsletter(restarted, reopenedWorkspace);
