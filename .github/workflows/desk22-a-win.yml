@@ -71,7 +71,7 @@ jobs:
       - name: Run actual Electron Main and restricted IPC offline
         shell: pwsh
         run: |
-          $electron="$pwd/node_modules/electron/dist/electron.exe";$rule="DESK22-B-WIN-01-$PID"
+          $electron=(Resolve-Path (Join-Path $pwd 'node_modules/electron/dist/electron.exe')).Path;$rule="DESK22-B-WIN-01-$PID"
           try{New-NetFirewallRule -DisplayName $rule -Direction Outbound -Program $electron -Action Block|Out-Null;./scripts/desk22/windows-document-engine-qa.ps1 -HwpFixture $env:HWP_FIXTURE}
           finally{Remove-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue}
       - name: Collect QA evidence
