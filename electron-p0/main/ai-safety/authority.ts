@@ -36,15 +36,17 @@ export class AiSafetyAuthority{
   this.ready();this.cancel(owner);if(this.entries.size>=16)throw new AiSafetyError('UNINSPECTABLE');
   if(c.provider==='chatgpt'&&(id!=='assist.text'||!lowContext||!c.accountId))throw new AiSafetyError('CHANGED','LEGACY_BLOCKED');
   const policy=decideOperation(id,content,lowContext);inspectEnvelopeBody(envelope.body);
+  // Content risk and Newsletter external-send consent are independent grants.
+  const requiresReview=id==='newsletter.text'||id==='newsletter.image'||policy.reviewMode==='native-review';
   const u=new URL(envelope.url);if(c.provider==='chatgpt'?envelope.url!=='https://api.openai.com/v1/responses':c.provider==='openai'?(u.origin!=='https://api.openai.com'||!['/v1/responses','/v1/images/generations'].includes(u.pathname)):(u.origin!=='https://generativelanguage.googleapis.com'||u.pathname!==`/v1beta/models/${c.model}:generateContent`))throw new AiSafetyError('CHANGED','URL_CHANGED');
   const body=JSON.parse(envelope.body);if(c.provider!=='gemini'&&body.model!==c.model)throw new AiSafetyError('CHANGED','MODEL_CHANGED');
   if(c.provider==='chatgpt'&&envelope.body!==JSON.stringify({model:c.model,input:[{role:'user',content}],store:false,stream:true}))throw new AiSafetyError('CHANGED','PAYLOAD_CHANGED');
   if(body.tools&&!(id==='newsletter.image'&&Array.isArray(body.tools)&&body.tools.length===1&&Object.keys(body.tools[0]).join(',')==='type'&&body.tools[0].type==='image_generation'))throw new AiSafetyError('UNINSPECTABLE');
   if(u.search||u.hash||u.username||u.password)throw new AiSafetyError('CHANGED','URL_CHANGED');
   const requestId=randomUUID(),expiresAt=this.now()+SAFETY_TTL_MS;
-  const view:AuthorityView={requestId,operation:id,purpose:policy.purpose,provider:c.provider,model:c.model,candidate:content,masked:content,checks:{originalFindings:0,reinspection:'passed',candidateVerification:policy.version},preview:JSON.stringify(envelope,null,2),payloadHash:hash(envelope),attachments:[],maskedFields:0,privacy:policy.version,expiresAt,risk:policy.risk,approvalSource:policy.reviewMode};
+  const view:AuthorityView={requestId,operation:id,purpose:policy.purpose,provider:c.provider,model:c.model,candidate:content,masked:content,checks:{originalFindings:0,reinspection:'passed',candidateVerification:policy.version},preview:JSON.stringify(envelope,null,2),payloadHash:hash(envelope),attachments:[],maskedFields:0,privacy:policy.version,expiresAt,risk:policy.risk,approvalSource:requiresReview?'native-review':'policy-user-request'};
   const timer=setTimeout(()=>this.drop(requestId,'APPROVAL_EXPIRED'),SAFETY_TTL_MS);timer.unref?.();
-  this.entries.set(requestId,{owner:{...owner},connection:{...c},view,prompt:content,envelope:Object.freeze({...envelope}),deadline:this.monotonic()+SAFETY_TTL_MS,controller:new AbortController(),timer,state:policy.reviewMode==='policy-user-request'?'approved':'prepared',...(policy.reviewMode==='policy-user-request'?{approvedAt:this.now()}:{}),policy});
+  this.entries.set(requestId,{owner:{...owner},connection:{...c},view,prompt:content,envelope:Object.freeze({...envelope}),deadline:this.monotonic()+SAFETY_TTL_MS,controller:new AbortController(),timer,state:requiresReview?'prepared':'approved',...(!requiresReview?{approvedAt:this.now()}:{}),policy});
   return structuredClone(view);
  }
  private drop(id:string,reason:AiSafetyReason='CANCELLED'){

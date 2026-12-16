@@ -86,6 +86,7 @@ export class AiService{
   this.check(this.controller.signal,op.epoch);if(op.low)this.assertLow(op.owner);
   const c={...this.safeConnection(),model:op.model??this.connection!.model};
   const envelope=Object.freeze({url,body:String(init.body)});
+   if((op.id==='newsletter.text'||op.id==='newsletter.image')&&(!op.newsletter||!this.deps.reviewNewsletter))throw new AiSafetyError('NOT_APPROVED');
   const view=this.safety.prepareOperation(op.owner,c,op.id,op.content,envelope,op.low);this.lastPolicyValue={requestId:view.requestId,version:view.privacy,operation:view.operation,risk:view.risk!,approvalSource:view.approvalSource!};
   try{
    if(this.networkTimer)clearTimeout(this.networkTimer);
