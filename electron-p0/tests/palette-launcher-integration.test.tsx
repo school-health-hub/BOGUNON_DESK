@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {act,cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {afterEach,expect,it,vi} from 'vitest';
 import type {ReactNode} from 'react';
 import type {DashboardLayout} from '../../src/dashboard/types';
@@ -67,4 +67,21 @@ it('the actual C Palette renders an unsaved launcher above its widget group with
  const expected=launcherGeometry(modernRoseLauncherPosition(layout,{width:1440,height:900},true)!,{width:1440,height:900});
  expect(parseFloat(root.style.left)).toBeCloseTo(expected.left);expect(parseFloat(root.style.top)).toBeCloseTo(expected.top);
  expect(writeLayout).not.toHaveBeenCalled();
+});
+
+it('does not let a clean tool handoff veto the actual tool exit guard, while retaining widget editing and saving protection',async()=>{
+ const layout=createDefaultDashboardLayout(),surface={profileKey:'quit-qa',layout,ownedWidgetIds:[],dockVisible:false,profiles:[]};
+ let handoff:(value:boolean)=>void=()=>{},request:(id:string)=>void=()=>{};const answer=vi.fn(async()=>{});let complete:()=>void=()=>{};
+ vi.stubGlobal('electronWorkExit',{ready:async()=>{},answer,onRequest:(listener:(id:string)=>void)=>{request=listener;return()=>{};},onRelease:()=>()=>{}});
+ vi.stubGlobal('electronPalette',{readSettings:async()=>({version:1,dashboard:layout,dock:createDefaultDockLayout()}),readSurface:async()=>surface,readOnlineHealthRoom:async()=>({enabled:false,url:''}),onSurfaceChanged:()=>()=>{},onSettingsActive:(listener:(v:boolean)=>void)=>{handoff=listener;return()=>{};},setHitRegions:async()=>{},ready:async()=>{},setInteractive:async()=>{},beginEdit:async()=>{},finishEdit:()=>new Promise(resolve=>{complete=()=>resolve(surface);})});
+ vi.stubGlobal('ResizeObserver',class {observe(){}disconnect(){}});vi.stubGlobal('requestAnimationFrame',(callback:FrameRequestCallback)=>setTimeout(()=>callback(0),0));Object.defineProperty(document,'fonts',{configurable:true,value:{ready:Promise.resolve()}});
+ render(<PaletteApp/>);await screen.findByRole('button',{name:'위젯 편집'});
+ await act(async()=>{handoff(true);});await act(async()=>{request('clean-tool');});await waitFor(()=>expect(answer).toHaveBeenCalledWith('clean-tool',true));
+ // Complete the approved lease before exercising a different editing session.
+ cleanup();answer.mockClear();render(<PaletteApp/>);fireEvent.click(await screen.findByRole('button',{name:'위젯 편집'}));await screen.findByRole('button',{name:'완료'});
+ await act(async()=>{request('dirty-widget');});await waitFor(()=>expect(answer).toHaveBeenCalledWith('dirty-widget',false));
+ expect(screen.getByRole('alert').textContent).toContain('저장하지 않았거나 처리 중인 작업');
+ // A fresh mounted session starts a delayed save; completion must not be assumed.
+ cleanup();answer.mockClear();render(<PaletteApp/>);fireEvent.click(await screen.findByRole('button',{name:'위젯 편집'}));fireEvent.click(await screen.findByRole('button',{name:'완료'}));await screen.findByText('저장 중…');
+ await act(async()=>{request('saving-widget');});await waitFor(()=>expect(answer).toHaveBeenCalledWith('saving-widget',false));await act(async()=>complete());
 });

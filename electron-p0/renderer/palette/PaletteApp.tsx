@@ -59,7 +59,8 @@ export function PaletteApp(){
  const {notice:exitNotice,dismiss:dismissExitNotice}=useRendererExitGuard(window.electronWorkExit);
  const interactive=useRef(false),settingsTrigger=useRef<HTMLButtonElement|null>(null),menuRef=useRef<HTMLElement|null>(null),controlsRef=useRef<HTMLDivElement|null>(null);
  const [layout,setLayout]=useState<DashboardLayout|null>(null),[dock,setDock]=useState<DockLayout|null>(null),[surface,setSurface]=useState<PaletteSurface|null>(null),[error,setError]=useState(false),[editing,setEditing]=useState(false),[settingsActive,setSettingsActive]=useState(false),[saving,setSaving]=useState(false),[libraryOpen,setLibraryOpen]=useState(false),[toolboxOpen,setToolboxOpen]=useState(false),[selected,setSelected]=useState<string|null>(null),[settingsWidgetId,setSettingsWidgetId]=useState<string|null>(null);
- useUpdateWorkGuard('바탕화면 편집',editing||settingsActive||saving);
+ // Handoff controls visibility; each tool retains its own dirty-work exit guard.
+ useUpdateWorkGuard('바탕화면 편집',editing||saving);
  const [sudariControls,setSudariControls]=useState<HTMLDivElement|null>(null);
  const [onlineHealthRoom,setOnlineHealthRoom]=useState<import('../../online-health-room-protocol.js').OnlineHealthRoomSettings>({enabled:false,url:''});
  const [viewport,setViewport]=useState(()=>({width:window.innerWidth,height:window.innerHeight}));
