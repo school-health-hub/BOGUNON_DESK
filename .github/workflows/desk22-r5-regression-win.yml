@@ -1,0 +1,41 @@
+name: DESK22-R5 cumulative Windows regression
+on:
+  push:
+    branches: [feature/desk22-r5-cumulative-candidate]
+    paths:
+      - '.github/workflows/desk22-r5-regression-win.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: beta24
+            sha: e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6
+          - name: c6
+            sha: a2c2c62143c2cb752a1f322fcb4edf233ac163f2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Compare pinned product sources
+        shell: pwsh
+        run: ./scripts/desk22/windows-c1-comparison.ps1 -EvidenceDirectory evidence/r5-regression -BaselineSha '${{ matrix.sha }}' -CandidateSha '42e5a0c1e033a9ccc4daa4fd13dc3218f60042be'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4486f43607fa02
+        if: always()
+        with:
+          name: DESK22-R5-regression-${{ matrix.name }}
+          path: evidence/r5-regression/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,92 @@
+name: DESK22-R5 cumulative newsletter output Windows QA
+on:
+  push:
+    branches: [feature/desk22-r5-cumulative-candidate]
+    paths:
+      - '.github/workflows/desk22-r5-render-win.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        format: [a4-png, a4-pdf]
+    env:
+      DESK22_R2_FORMAT: ${{ matrix.format }}
+      QA_SHA: ${{ github.sha }}
+      UX_CLEANUP_EVIDENCE: ${{ github.workspace }}/evidence/r1/r5-${{ matrix.format }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 42e5a0c1e033a9ccc4daa4fd13dc3218f60042be
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Checkout immutable R1 QA harness
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: _r1-harness
+          persist-credentials: false
+      - name: Verify product and QA commits
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne '42e5a0c1e033a9ccc4daa4fd13dc3218f60042be') {throw 'Product SHA mismatch'}
+          if ((git -C _r1-harness rev-parse HEAD) -ne $env:QA_SHA) {throw 'QA SHA mismatch'}
+          Copy-Item _r1-harness/electron-p0/e2e/ux-cleanup-03-output.e2e.ts electron-p0/e2e/ux-cleanup-03-output.e2e.ts -Force
+          New-Item -ItemType Directory -Force $env:UX_CLEANUP_EVIDENCE | Out-Null
+          @{productSource=(git rev-parse HEAD);qaSource=$env:QA_SHA} | ConvertTo-Json | Set-Content -Encoding utf8 "$env:UX_CLEANUP_EVIDENCE/source.json"
+      - name: Install and build identical Electron product
+        shell: pwsh
+        run: |
+          node _r1-harness/scripts/desk22/r2-render-phases.mjs
+          npm ci --no-audit --no-fund
+          node node_modules/electron/install.js
+          if((node -p "require('./node_modules/electron/package.json').version") -ne '45.2.1'){throw 'Electron version mismatch'}
+          npm run electron:p0:build:internal
+      - name: Generate and inspect actual PNG and PDF
+        shell: pwsh
+        run: |
+          $electron=(Resolve-Path node_modules/electron/dist/electron.exe).Path;$rule="DESK22-C5-R1-$PID";$started=Get-Date
+          try {
+            if('true' -eq 'true'){New-NetFirewallRule -DisplayName $rule -Direction Outbound -Program $electron -Action Block | Out-Null}
+            npx playwright test --config electron-p0/playwright.config.ts electron-p0/e2e/ux-cleanup-03-output.e2e.ts
+            if($LASTEXITCODE -ne 0){throw 'Actual newsletter render failed'}
+          } finally {Remove-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue}
+          @{completedAt=(Get-Date).ToUniversalTime().ToString('o');durationMs=[int]((Get-Date)-$started).TotalMilliseconds;electronPath=$electron;electronSha256=(Get-FileHash -Algorithm SHA256 $electron).Hash.ToLowerInvariant();residual=@(Get-CimInstance Win32_Process -Filter "Name = 'electron.exe'").Count} | ConvertTo-Json | Set-Content -Encoding utf8 "$env:UX_CLEANUP_EVIDENCE/runtime.json"
+          if((Get-Content "$env:UX_CLEANUP_EVIDENCE/runtime.json" | ConvertFrom-Json).residual -ne 0){throw 'Residual Electron process'}
+      - name: Check residual Electron processes even after assertion failure
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force $env:UX_CLEANUP_EVIDENCE | Out-Null
+          $deadline = [DateTime]::UtcNow.AddSeconds(10)
+          do {
+            $residual = @(Get-CimInstance Win32_Process -Filter "Name = 'electron.exe'")
+            if ($residual.Count -eq 0) { break }
+            Start-Sleep -Milliseconds 250
+          } while ([DateTime]::UtcNow -lt $deadline)
+          @{
+            residualElectron = $residual.Count
+            processes = @($residual | Select-Object ProcessId,ParentProcessId)
+          } | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 "$env:UX_CLEANUP_EVIDENCE/residual-processes.json"
+          if ($residual.Count -ne 0) { throw 'Residual Electron processes' }
+      - name: Upload synthetic render evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DESK22-R5-r5-${{ matrix.format }}-${{ env.QA_SHA }}
+          path: |
+            evidence/r1/r5-${{ matrix.format }}/
+            artifacts/electron-p0-e2e/
+          if-no-files-found: error
+          retention-days: 30
+
+# R1 QA changes are immutable and source-pinned.

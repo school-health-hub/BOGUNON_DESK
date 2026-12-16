@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$EvidenceDirectory,[Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{40}$')][string]$CandidateSha)
+param([Parameter(Mandatory=$true)][string]$EvidenceDirectory,[Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{40}$')][string]$CandidateSha,[ValidatePattern('^[a-f0-9]{40}$')][string]$BaselineSha='e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6')
 $ErrorActionPreference='Stop';$Repo=(git rev-parse --show-toplevel).Trim();$Evidence=[IO.Path]::GetFullPath($EvidenceDirectory);New-Item -ItemType Directory -Force $Evidence|Out-Null
 function Invoke-Source([string]$Label,[string]$Sha){
  $Path=Join-Path $env:RUNNER_TEMP "desk22-c1-$Label";$Log=Join-Path $Evidence "$Label.log";$Json=Join-Path $Evidence "$Label.vitest.json";$Update=Join-Path $env:RUNNER_TEMP "desk22-c1-update-$Label";New-Item -ItemType Directory -Force $Update|Out-Null
@@ -11,6 +11,6 @@ function Invoke-Source([string]$Label,[string]$Sha){
   @{label=$Label;sha=(git rev-parse HEAD).Trim();prepareExit=$prepare;testExit=$test;node=(node --version);electron=(node -p "require('./node_modules/electron/package.json').version")}|ConvertTo-Json|Set-Content -Encoding utf8 (Join-Path $Evidence "$Label.versions.json")
  }finally{Pop-Location;git -C $Repo worktree remove --force $Path;Remove-Item $Update -Recurse -Force -ErrorAction SilentlyContinue}
 }
-Invoke-Source 'baseline' 'e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6';Invoke-Source 'candidate' $CandidateSha
-node scripts/desk22/classify-c1-regression.mjs (Join-Path $Evidence 'baseline.vitest.json') (Join-Path $Evidence 'candidate.vitest.json') (Join-Path $Evidence 'REGRESSION-DIFF.json') $CandidateSha
+Invoke-Source 'baseline' $BaselineSha;Invoke-Source 'candidate' $CandidateSha
+node scripts/desk22/classify-c1-regression.mjs (Join-Path $Evidence 'baseline.vitest.json') (Join-Path $Evidence 'candidate.vitest.json') (Join-Path $Evidence 'REGRESSION-DIFF.json') $CandidateSha $BaselineSha
 if($LASTEXITCODE -ne 0){throw 'C1 introduced a regression'}
