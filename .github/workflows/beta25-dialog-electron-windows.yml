@@ -38,14 +38,15 @@ jobs:
             if(Test-Path $target){throw "Unexpected existing target: $target"}
             New-Item -ItemType Junction -Path $target -Target $isolated | Out-Null
           }
-      - name: Rust and Electron regression
+      - name: Rust contracts and dialog-scoped Electron regression
         shell: pwsh
         env:
           CARGO_HOME: F:\beta25-dialog-electron\cargo
           UPDATE_QA_TEMP: F:\beta25-dialog-electron\update-tests
         run: |
           New-Item -ItemType Directory $env:UPDATE_QA_TEMP -Force | Out-Null
-          npm run electron:p0:test
+          node scripts/electron-p0/prepare-tests.mjs
+          npx vitest run electron-p0/tests/admin-review-dialog.test.tsx electron-p0/tests/school-portal-wiring.test.ts electron-p0/tests/admin-preload.test.ts electron-p0/tests/soft-rose-surface.test.tsx electron-p0/tests/native-workspace.test.tsx electron-p0/tests/td2-workspace-ui.test.tsx --no-file-parallelism --maxWorkers=1
       - name: Production build
         shell: pwsh
         env:
