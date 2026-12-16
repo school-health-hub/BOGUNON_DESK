@@ -1,0 +1,51 @@
+name: DESK22-R4 Windows account regression triage
+on:
+  push:
+    branches: [feature/desk22-r4-native-close]
+    paths: ['.github/workflows/desk22-r4-account-triage.yml']
+permissions:
+  contents: read
+jobs:
+  triage:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d83999903829551a8d77b3d75e5f2f1378372df3
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - run: npm ci --no-audit --no-fund
+      - name: Repeat unchanged synthetic account tests against both source states
+        shell: pwsh
+        run: |
+          $evidence=Join-Path $PWD 'evidence/r4-account'
+          New-Item -ItemType Directory -Force $evidence | Out-Null
+          $controller='electron-p0/main/desktop-surface-controller.ts'
+          $overlay='7ac4c42aad340a97aaa39146f93d4b2baf349102'
+          $results=@()
+          foreach($label in @('baseline','overlay','baseline','overlay','baseline','overlay')){
+            $sha=if($label -eq 'baseline'){'d83999903829551a8d77b3d75e5f2f1378372df3'}else{$overlay}
+            git restore "--source=$sha" --worktree -- $controller
+            if($LASTEXITCODE -ne 0){throw 'Cannot select controller state'}
+            $index=$results.Count+1
+            $json=Join-Path $evidence "$index-$label.json"
+            & npx vitest run electron-p0/tests/account.test.ts --no-file-parallelism --maxWorkers=1 --reporter=json "--outputFile=$json"
+            if(!(Test-Path $json)){throw 'Missing Vitest results'}
+            $results+=@{iteration=$index;label=$label;controller=(git hash-object $controller);exitCode=$LASTEXITCODE}
+          }
+          $results | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $evidence 'result.json')
+          if($results.Where({$_.exitCode -ne 0})){throw 'Synthetic account test failed in triage'}
+      - name: Upload synthetic test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DESK22-R4-account-triage
+          path: evidence/r4-account/
+          if-no-files-found: error
+          retention-days: 30
