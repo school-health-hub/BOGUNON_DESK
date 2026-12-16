@@ -12,3 +12,14 @@ beta.24 임시 index 재현본을 C6 제품 트리와 비교했다. C3 대응 �
 4. 고정 Windows runner·Node·Electron·잠금파일·합성 원고를 사용한다. 기준/후보 타입 검사와 production build 이후 C1의 flag off·unavailable, 의존성 무결성, Main/preload/IPC sender/frame를 확인한다. 공문 읽기·생성·사본 편집과 일반 작성·보건소식지·수다리 create-only, 교차 job/grant 거부, 60초 단회 grant, 사용자 취소, SHA 보존, no-clobber를 순차 검증한다.
 5. Windows 전체 비교는 원본 JSON을 보존하고 파일 경로와 테스트 identity로 기존 FAIL, Pending, 신규, 해결을 분리한다. 초기화·준비 실패는 환경 판정으로 남긴다. 기존 77 FAIL·5 Pending은 참조치이며 실제 신규 판정을 기준 SHA에서 재계산한다.
 6. 단계를 통과할 때 SHA, QA SHA, 로그 및 Artifact digest를 기록한다. 실패하면 제품 flag 기본 off를 유지하고 다음 단계 적용을 중단한다. 새 격리 후보를 직전 통과 SHA에서 만들거나 공유 후보에는 해당 단계를 역순 revert한다. 실제 통합 브랜치 변경은 승인 후 별도 작업으로 진행한다.
+
+### 실제 비교 위치 및 검증 순서
+
+| 승인 후보 경계 | beta.24 기준 변경 위치 | 통합 시 검사 |
+|---|---|---|
+| dialog-electron | main.mts 665·672, preload.cts 171, bridge.d.ts 4행 부근 | Main 관리자 채널과 C1 document adapter 등록 수, preload namespace 충돌 및 같은 owner에서 dialog 취소·focus 반환 |
+| newsletter-consent | ai-service.ts 94·143행 부근 | 외부 송신 승인 없이 AI 요청 0, 로컬 HWPX만 실행할 때 동일 조건에서 네트워크 호출 0, 폐기된 후보 재사용 거부 |
+| Sudari 메뉴 | palette/sudari/Sudari.tsx·placement.ts·sudari.css 및 skills/SkillPanel.tsx | 메뉴 진입과 포커스 복귀, 별도 writer의 create-only 권한, 취소 후 원고 보존 |
+| dialog-ux | .gitignore 충돌과 모달 CSS·의존성 | 기존 안전 기본 버튼, Escape, 설명 스크롤 포커스와 창 복귀, staging 리소스 비추적 |
+
+고정 Windows에서 먼저 `npm ci`, manifest digest 검증 및 Main/Test/Renderer `tsc --noEmit`, `npm run electron:p0:build:internal`을 실행한다. 다음으로 C6 workflow의 66개 focused 명령과 ODT contract를 실행한 뒤 `official-document-c2.e2e.ts`, `official-document-c3.e2e.ts`, `general-writer-c4.e2e.ts`, `newsletter-c5.e2e.ts`, `sudari-c6.e2e.ts` 순으로 실제 UI를 검증한다. `windows-c1-comparison.ps1`을 승인된 비교 기준 SHA에 맞춰 검토하고 양쪽 원본 JSON을 보존한다. R4 controller 수정은 이 C6 재현 목록 외 별도 제품 후보이므로 승인 시 독립 patch로 검증한다.
