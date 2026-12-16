@@ -7,9 +7,18 @@ on:
         description: Exact reviewed feature branch SHA
         required: true
         type: string
+      comparison_source_run:
+        description: Optional successful B2 run whose raw comparison JSON will be reclassified
+        required: false
+        type: string
+      comparison_candidate_sha:
+        description: Exact candidate SHA represented by the preserved comparison JSON
+        required: false
+        type: string
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: desk22-b2
@@ -48,8 +57,28 @@ jobs:
           if($asset.Count -ne 1 -or $asset[0].digest -ne "sha256:$env:IEUM_INSTALLER_SHA256"){throw 'asset metadata mismatch'}
           New-Item -ItemType Directory -Force evidence | Out-Null;$release|ConvertTo-Json -Depth 10|Set-Content -Encoding utf8 evidence/release.json
       - name: Compare beta.24 and B2 regressions
+        if: inputs.comparison_source_run == ''
         shell: pwsh
         run: ./scripts/desk22/windows-baseline-comparison.ps1 -EvidenceDirectory evidence/comparison -CandidateSha '${{ inputs.expected_source_sha }}'
+      - name: Reclassify preserved beta.24 and B2 JSON
+        if: inputs.comparison_source_run != ''
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.comparison_source_run }}
+          CANDIDATE_SHA: ${{ inputs.comparison_candidate_sha }}
+        run: |
+          if($env:SOURCE_RUN -notmatch '^\d+$'){throw 'invalid comparison source run'}
+          if($env:CANDIDATE_SHA -notmatch '^[a-f0-9]{40}$'){throw 'invalid comparison candidate SHA'}
+          gh run download $env:SOURCE_RUN --dir prior-evidence
+          $baseline=@(Get-ChildItem prior-evidence -Recurse -File -Filter 'baseline.vitest.json')
+          $candidate=@(Get-ChildItem prior-evidence -Recurse -File -Filter 'b2.vitest.json')
+          if($baseline.Count -ne 1 -or $candidate.Count -ne 1){throw 'raw comparison JSON missing or ambiguous'}
+          New-Item -ItemType Directory -Force evidence/comparison|Out-Null
+          Copy-Item $baseline[0].FullName evidence/comparison/baseline.vitest.json
+          Copy-Item $candidate[0].FullName evidence/comparison/b2.vitest.json
+          node scripts/desk22/classify-regression.mjs evidence/comparison/baseline.vitest.json evidence/comparison/b2.vitest.json evidence/comparison/REGRESSION-DIFF.raw.json $env:CANDIDATE_SHA | Tee-Object evidence/comparison/comparison-summary.json
+          @{reclassifiedFromRun=$env:SOURCE_RUN;sourceSha=$env:CANDIDATE_SHA}|ConvertTo-Json|Set-Content -Encoding utf8 evidence/comparison/reclassification.json
       - name: Install B2 dependencies and stage official engine
         shell: pwsh
         run: |
