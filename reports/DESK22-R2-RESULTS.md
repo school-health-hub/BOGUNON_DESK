@@ -1,5 +1,17 @@
 # DESK22-R2 Windows 출력 진단
 
+Main Dock 실행 Run 49817107073에서 Playwright는 첫 실행 학교 초기 설정 모달이 실제 버튼 클릭을 가로막았음을 기록했다. 동일한 사용자 동작인 ‘나중에 설정’으로 이를 닫고 숨김을 검증하도록 QA를 수정했다. 이전 Palette 방식의 studio 미표시 원인과 renderer 내부 원인은 별도 미확정이다. QA SHA `36f30ee3a623044f2fe9aab493554e703e699a9e`. [최신 Windows Run 49817685459](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49817685459)
+
+Run 49817107073 Artifact
+
+- c4-online-a4-png · 17010515160 · `sha256:cec74f490ee99333e28e71490ca5965eefdf5849b42106f03ed374268532fb3e`
+- c4-online-a4-pdf · 17009903304 · `sha256:0b11483d2b68ac134a31b615f45b0aa70b370693ebd705ebf7e570b21d65a26b`
+- beta24-online-a4-png · 17009434657 · `sha256:90cee7f3ca485a6a4cce0c95d491ed4a8d2c29e03987db80d041f04756208df0`
+- beta24-online-a4-pdf · 17008707804 · `sha256:26d0f72a7992d65847b7ee5a31da5b60e45d2db368faf998b4923a725193d5ba`
+- c5-online-a4-png · 17008067883 · `sha256:c6cb741802b6d5dc462a758c8ddf9af51cd2b487eb6a411e8289c66d7782ab84`
+- c5-online-a4-pdf · 17007978740 · `sha256:d2855c7e6d63ae841e8cceea0425a2bdc384be86dd6c17211405032cdd81499a`
+- c5-offline-a4-png · 17007968303 · `sha256:5212e75006ce65064e99d36f045ea6178cc077f34990cd2bf059b57cd3f0c6c6`
+
 Run 49816355294의 8개 작업은 studio 준비 확인에서 동일하게 실패했다. 종료 보강 후에는 30초 스튜디오 실패가 Actions 로그에 직접 나타났다. 후속 QA는 C5 실제 UI 검증에서 사용한 Main Dock 진입, `[data-workspace="newsletter"]` 준비 확인 및 템플릿 직접 편집 단계를 적용했다. QA SHA `08435281435c01553b6e0882369bc407873769aa`. [Windows Run 49817107073](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49817107073)
 
 Run 49816355294 Artifact
