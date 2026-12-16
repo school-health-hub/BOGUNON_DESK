@@ -2,7 +2,13 @@
 
 상태 **PARTIAL — Windows 증거 수집 중**. C6 원격 기준 `a2c2c62143c2cb752a1f322fcb4edf233ac163f2`에 R4 제품 가드와 대응 단위 테스트만 적용했다. 제품 checkpoint `56dc27b00d49bf888ed5d60243fc84433864154b`과 테스트 포함 고정 후보 `42e5a0c1e033a9ccc4daa4fd13dc3218f60042be`를 구분한다. 최초 제품 변경은 `electron-p0/main/desktop-surface-controller.ts`, 대응 테스트는 `electron-p0/tests/desktop-palette-startup-r4.test.ts`다. C6 전체 문서 처리 코드와 안전 계약 위에 Palette startup의 workspace 숨김 조건 1개를 적용했다. R4 보고서의 일괄 이식은 하지 않았다.
 
-## 검증
+## 최종 UI 증거
+
+- 실제 HWPX 5/5 PASS. 보강 QA는 C2–C6의 실제 UI JSON 다섯 개를 포함한다. 수다리의 native close·재열기 및 확정 원고 보존, 설정 handoff, create-only, 200% 확대, forced-colors, 키보드 focus, 기존 출력 보호를 확인했다. 장시간 child 종료 검증 4/4, 잔여 Electron 0. Artifact `17019883553`, `sha256:0341e2d2a2cddcfa9fffb30f01c4ea64591170639814433688865afb0191d3cb`. [Windows Run 49840814796](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49840814796)
+- 실제 PNG/PDF, dirty/clean native close, 기존 편집 및 포커스 보호, 제품 정상 종료, 임시 프로필 제거와 잔류 0 모두 PASS. 최종 출력 QA `a56c7fa5867d23c18a306f84e412026956985cd4`는 숨겨진 renderer를 Main 소유 window의 webContents에서 읽고 native visibility와 각각 단언한다. PNG Artifact `17021036412`, `sha256:a0544183e3ed767e7d928f600493a261fefefe2a312e11b0f8c9bdc32c7cc430`. PDF Artifact `17020263252`, `sha256:7ede0a7ecb9a96a9d7fe8fa47c92d2dc02f0a2ac9c7288de8b2d041a19a7fb8b`. 두 다운로드 ZIP digest, PNG 바이트 및 PDF Poppler 해시를 대조했다. [Windows Run 49842465673](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49842465673)
+- 첫 PNG와 동일 QA SHA의 재시도도 성공했다. Artifact `17018464136`, `sha256:90f8e88868d1b677bc15c83503117bca9540e03a86f1422f191d8cefc02eb309`. 중간 QA `97d313e267e5d6098da34e311a7797e98f19d282`는 PNG PASS `17021181627`, PDF의 실제 출력 후 Playwright evaluate 관측 지연 `17021121810`을 기록했다. 최종 수정에서는 기존 DOM 및 창 기대를 유지한 채 Main 관측으로 전환했다. [중간 Run 49841416122](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49841416122)
+
+## 검증 이력
 
 - Cloud Linux Main·Test·Renderer TypeScript와 Electron production build PASS. 정확한 Electron 45.2.1 Linux 배포 ZIP은 공식 release SHA-256을 대조해 준비했다. 자동 다운로드가 실패한 첫 실행과 staged 자산 미준비 실행은 환경 준비 실패로 보존한다. 준비 후 실패 0, 고유 101/101 PASS. C6 66개, R4 신규 4개, 기존 Palette lifecycle 8개, 계정 21개, ODT 2개가 각각 다른 테스트 identity다.
 - Windows Server 2025 Datacenter 빌드 26100, Node 24.22.1, Electron 45.2.1. 첫 HWPX Run은 C2–C6 실제 UI 5/5, focused 78/78, ODT 2/2, TypeScript 및 production build PASS. 제품 UI 및 제한 IPC 이후 합성 user-cancel, near-complete cancel, timeout, timeout-cancel race 4가지에 parent/descendant 모두 종료되고 전역 비교에 잔여 Electron 0이었다. QA `83739c6f894a26661dd71066b76b61894e05d45c`, Artifact `17020376430`, `sha256:fc65ed06ffdf70659fa5e269c27729d90b7942f88668c0d422f6fa9d7ef9c331`, 다운로드 해시 일치. [Run 49839495511](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49839495511)
