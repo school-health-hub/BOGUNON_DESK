@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "decision": "PASS_INDEPENDENT_C6_PARTIAL_CUMULATIVE",
+  "integration": "HOLD",
+  "baseline": "d83999903829551a8d77b3d75e5f2f1378372df3",
+  "branch": "feature/desk22-c6-sudari-document",
+  "productCheckpoint": "c63aa6545dfe8f63fe76f77d2215f2be75c49bad",
+  "qaCheckpoint": "91e3b34c3ce480025f6191b7c8d553dce80510c4",
+  "verification": {
+    "focusedTests": {"status": "PASS", "inherited": 57, "newOrStrengthened": 9, "total": 66},
+    "typecheck": "PASS",
+    "electronProductionBuild": "PASS",
+    "actualWindowsUi": "PASS",
+    "sudariHwpx": "PASS",
+    "screenReader": "NOT_RUN",
+    "residualElectronProcesses": 0,
+    "regression": {"baselineExisting": 77, "candidateExisting": 77, "new": 0, "pending": 5}
+  },
+  "githubActions": {
+    "runId": 49795715783,
+    "conclusion": "SUCCESS",
+    "artifactId": 16999860979,
+    "artifactDigest": "sha256:76988f31aefd85e2ec3a97b73bea93c7f871f1cc59db832b4b81f0169e091c1b",
+    "artifactExpiresAt": "2027-01-15T12:40:55Z"
+  },
+  "inheritedGate": "C5_R1_PNG_PDF_BLOCKED_BASELINE_EXISTING",
+  "releaseOrOperationalChanges": false
+}
