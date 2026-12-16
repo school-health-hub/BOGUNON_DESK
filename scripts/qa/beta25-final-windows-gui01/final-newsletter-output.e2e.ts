@@ -28,6 +28,10 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     env: { ...process.env, ELECTRON_P0_QA_PROFILE: '1', ELECTRON_P0_QA_ROOT: root, ELECTRON_P0_TEST_RUN: runId, ELECTRON_P0_DEV_URL: '' },
   });
   const app = await launch();
+  app.context().setDefaultTimeout(15000);
+  app.process().stderr?.on("data",bytes=>{void writeFile(join(evidence,"output-main-stderr.log"),bytes,{flag:"a"})});
+  const progress=async(name:string)=>writeFile(join(evidence,"output-progress.log"),name+"\n",{flag:"a"});
+  await progress("launched");
   try {
     await expect.poll(() => app.windows().some(page => page.url().includes('/palette/'))).toBe(true);
     const findDockPalette = async () => {
@@ -44,6 +48,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await palette.getByRole('button', { name: '보건소식지 제작소 열기' }).evaluate(button => (button as HTMLElement).click());
     await expect(workspace.getByRole('region', { name: '보건소식지 제작소' })).toBeVisible();
     await workspace.getByRole('button',{name:'템플릿에서 직접 편집',exact:true}).click();
+    await progress('template-open');await workspace.screenshot({path:join(evidence,'output-template.png')});
     const contentSize=await app.evaluate(({BrowserWindow},url)=>{const owner=BrowserWindow.getAllWindows().find(window=>window.webContents.getURL()===url);owner?.setContentSize(900,680);return owner?.getContentSize();},workspace.url());
     expect(contentSize).toEqual([900,680]);
 
@@ -64,7 +69,9 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     const cardLayouts = design.cardLayouts.map((card, index) => index === 0 ? { ...card, image: { ...card.image, assetId: asset.id } } : card);
     const approved = { ...design, assetManifest: [asset], cardLayouts, revisionHistory: design.revisionHistory.map(entry => entry.revision === design.designRevision ? { ...entry, snapshot: { ...entry.snapshot, assetManifest: [asset], cardLayouts } } : entry) };
     await workspace.getByLabel('원고·디자인 작업 파일 열기').setInputFiles({ name: 'synthetic-approved.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ project, design: approved })) });
+    await progress('synthetic-json-loaded');
     await workspace.getByLabel('이미지 원본 연결').setInputFiles({ name: 'synthetic-approved.png', mimeType: 'image/png', buffer: png });
+    await progress('synthetic-image-linked');await workspace.screenshot({path:join(evidence,'output-fixture-loaded.png')});
     const exportButton = workspace.getByRole('button', { name: '출력 위치 선택·저장' });
     await expect(exportButton).toBeEnabled();
     const canceledDestination=join(evidence,`newsletter-canceled-${runId}.png`);
@@ -79,6 +86,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     };
     await workspace.getByLabel('출력 형식').selectOption('a4-png');
     await exportButton.click();
+    await progress('export-requested');
     const canceled=await confirmation();
     await canceled.screenshot({path:join(evidence,'newsletter-confirmation-before-save.png')});
     await expect(canceled.getByRole('button',{name:'취소'})).toBeFocused();
@@ -188,8 +196,13 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     } finally {
       await restarted.close();
     }
+  } catch(error) {
+    await progress('failure-captured');
+    for(const [index,view]of app.windows().entries())try{await view.screenshot({path:join(evidence,'output-failure-'+index+'.png'),timeout:6000});await writeFile(join(evidence,'output-failure-'+index+'.txt'),await view.locator('body').innerText({timeout:6000}));}catch{}
+    throw error;
   } finally {
-    await app.close();
+    // Only synthetic fixture cleanup, as in the approved R5 harness. Not normal-quit evidence.
+    await app.evaluate(({app})=>app.exit(0)).catch(()=>{});
     await rm(root, { recursive: true, force: true });
   }
 });
