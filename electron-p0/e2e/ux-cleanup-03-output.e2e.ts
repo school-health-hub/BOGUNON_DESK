@@ -1,5 +1,6 @@
 import { expect, test, _electron as electron } from '@playwright/test';
 import { createHash, randomUUID } from 'node:crypto';
+import { appendFileSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
@@ -28,8 +29,12 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     env: { ...process.env, RUNNER_TEMP: tmpdir(), ELECTRON_P0_QA_PROFILE: '1', ELECTRON_P0_QA_ROOT: root, ELECTRON_P0_TEST_RUN: runId, ELECTRON_P0_DEV_URL: '' },
   });
   const app = await launch();
-  const phase = (name: string) => console.log(JSON.stringify({ phase: name, elapsedMs: Math.round(performance.now() - clock) }));
   const clock = performance.now();
+  const phase = (name: string) => {
+    const event = { phase: name, elapsedMs: Math.round(performance.now() - clock) };
+    appendFileSync(join(evidence, 'phases.jsonl'), JSON.stringify(event) + '\n');
+  };
+  phase('electron-launched');
   try {
     await expect.poll(() => app.windows().some(page => page.url().includes('/palette/'))).toBe(true);
     const findDockPalette = async () => {
@@ -42,8 +47,10 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await expect.poll(async () => Boolean(await findDockPalette())).toBe(true);
     const palette = await findDockPalette();
     if (!palette) throw Error('Expected Palette window');
+    phase('palette-ready');
     await palette.locator('.palette-dock-region [data-dock-item="toolbox"]').click();
     await palette.getByRole('button', { name: '보건소식지 제작소 열기' }).click();
+    phase('studio-open-dispatched');
     let workspace:import('@playwright/test').Page|undefined;
     await expect.poll(async()=>{for(const candidate of app.windows()){const studio=candidate.getByRole('region',{name:'보건소식지 제작소'});if(await studio.count()&&await studio.isVisible()){workspace=candidate;return true;}}return false;},{timeout:30_000}).toBe(true);
     if(!workspace)throw Error('Expected Newsletter workspace');
@@ -74,6 +81,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await workspace.getByLabel('이미지 원본 연결').setInputFiles({ name: 'synthetic-approved.png', mimeType: 'image/png', buffer: png });
     const exportButton = workspace.getByRole('button', { name: '출력 위치 선택·저장' });
     await expect(exportButton).toBeEnabled();
+    phase('fixture-ready');
     const renderTimings:Record<string,Record<string,number|string|boolean>>={};
     const canceledDestination=join(evidence,`newsletter-canceled-${runId}.png`);
     await app.evaluate(({dialog},path)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:path});},canceledDestination);
@@ -88,6 +96,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await workspace.getByLabel('출력 형식').selectOption('a4-png');
     await exportButton.click();
     const canceled=await confirmation();
+    phase('cancel-review-ready');
     await canceled.screenshot({path:join(evidence,'newsletter-confirmation-before-save.png')});
     await expect(canceled.getByRole('button',{name:'취소'})).toBeFocused();
     await canceled.keyboard.press('Shift+Tab');
