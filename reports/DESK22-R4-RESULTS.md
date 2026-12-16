@@ -1,5 +1,20 @@
 # DESK22-R4 네이티브 창 닫기 증거
 
+## 최종 UI와 회귀 게이트
+
+**Windows UI 8/8 PASS**. Run 49828642615의 동일 SHA 재시도에서 C5 온라인 PNG도 PASS였다. beta.24·C4·C5에서 네이티브 dirty 경고, 취소 후 원고 보존, clean 도구 닫기 후 Palette 복귀, clean 제품 메뉴 종료 코드 0, in-app 나가기, 모달 키보드 및 포커스 복귀, 실제 PNG/PDF 검증과 임시 프로필 제거를 통과했다. Windows CIM 잔여 Electron은 0개다. 최초 C5 PNG 타임아웃 증거는 별도 보존했다. PNG 바이트 해시와 PDF의 Poppler 렌더 픽셀 해시는 R3 합성 결과와 일치했다.
+
+- c5-online-a4-png · 17016405549 · `sha256:045712921b8e6b62613db5d69e841dc50c84dc738fd240fd07f559d237f0764e`
+- beta24-online-a4-png · 17016020170 · `sha256:862de56c5b9afe8f35a4790fb411d7105f91ed6b9c9003a24ab16e7b54673764`
+- c4-online-a4-pdf · 17015462352 · `sha256:088cbf8a6a050c6cc9743b5a9062159cb967e80c77752527d2cb18a3c00e5f67`
+- c5-online-a4-pdf · 17015322395 · `sha256:14f7155edc9a0fa2eafe4543158668d0e01bcbf44a0ec2bed93fb00fe587ee88`
+- c5-offline-a4-png · 17015011313 · `sha256:a14f020bc0aab45f730dbc16179663266d9813ea5aad414b5bae0e34eaa41437`
+- beta24-online-a4-pdf · 17014763393 · `sha256:49cb4f36842a36dc722dfea9d730a5859f0497d8fea292fca28a9d8c7ea2bd00`
+- c5-offline-a4-pdf · 17014493756 · `sha256:0cc5e9bece5791ef0e787673fce622760ddea1607b2dff1ccf8813f00dc20555`
+- c4-online-a4-png · 17013967714 · `sha256:1a90cb6c843e94bbbfc97fe57ff85d24fced819a8cf7f8273ae8844cb66b8440`
+
+전체 회귀 Run 49827224835의 C5 비교는 기존 77, pending 5, 신규 관측 1이다. `account.test.ts`의 합성 PKCE 로그인 준비 대기가 `schoolStatus=none` 상태에서 완료되지 않았다. controller만 변경했으며 계정 파일에는 제품 변경이 없다. 이 사실만으로 해당 실패를 제외하지 않는다. C5 증거 Artifact 17014323252, `sha256:3bcecb4c536d7ee7e5885ddd15bc58aaff9efad6beb69d79c6d4150d0dfb7d21`. 동일 Windows runner에서 C5 원본/overlay를 번갈아 반복하는 QA `7ab11954fe6c715818f40d9233824de2fbc557de`, [Run 49831127275](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49831127275)로 재현성을 확인한다.
+
 최종 UI QA `d0ef5616536906b82ee11a15703037178f6b1411` 첫 실행의 결과는 실제 저장 8/8, dirty native close 경고 및 취소 보존 8/8, 전체 7/8이다. C5 온라인 PNG는 재시작한 clean in-app leave 후 Playwright 숨김 단언에서 전체 timeout이 발생해 동일 SHA의 실패 job만 재실행했다. 통과한 UI 작업은 clean native close, 제품 정상 종료와 임시 프로필 정리까지 확인했다. PNG 해시 및 Poppler PDF 렌더 픽셀 해시는 R3와 동일함을 확인했다. 로컬 회귀는 기존 정책 3개와 Palette startup 경합 4개를 합쳐 7/7 PASS다.
 
 Run 49828642615 최초 시도 증거
