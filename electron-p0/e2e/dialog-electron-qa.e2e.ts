@@ -17,7 +17,8 @@ test('BETA25-DIALOG-EL-01: real Electron portal review stays visible, cancellabl
  const executablePath=process.env.ELECTRON_P0_EXECUTABLE;
  const app=await electron.launch({chromiumSandbox:true,timeout:90000,...(executablePath?{executablePath}:{}),args:executablePath?['--force-device-scale-factor=1.5']:[join(process.cwd(),'build/electron-p0-app'),'--force-device-scale-factor=1.5'],env:{...process.env,RUNNER_TEMP:tmpdir(),ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:root,ELECTRON_P0_TEST_RUN:runId,ELECTRON_P0_DEV_URL:''}});
  try{
-  const page=await app.firstWindow({timeout:20000});await expect(page.locator('[data-p0-save]')).toHaveText('설정 준비됨');
+  await expect.poll(()=>app.windows().some(candidate=>!candidate.url().includes('/palette/')&&!candidate.url().includes('/update/')),{timeout:20000}).toBe(true);
+  const page=app.windows().find(candidate=>!candidate.url().includes('/palette/')&&!candidate.url().includes('/update/'))!;await expect(page.locator('[data-p0-save]')).toHaveText('설정 준비됨');
   await app.evaluate(({BrowserWindow,screen})=>{const area=screen.getPrimaryDisplay().workArea;BrowserWindow.getAllWindows().find(w=>!w.webContents.getURL().includes('/palette/'))?.setBounds({x:area.x+Math.max(0,area.width-760),y:area.y+Math.max(0,area.height-640),width:740,height:620});});
   const request=page.evaluate(()=>window.electronWork.admin!.openSystem('portal'));
   const dialog=page.getByRole('alertdialog',{name:'학교 업무 시스템 열기'});await expect(dialog).toBeVisible();
