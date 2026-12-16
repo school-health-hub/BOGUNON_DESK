@@ -1,0 +1,9 @@
+{
+  "method": "scoped pattern scan and manual review; no dedicated secret scanner installed",
+  "findings": [],
+  "syntheticOnly": true,
+  "rawProfilesCollected": false,
+  "rawEvidenceGitUpload": false,
+  "operationalAuthentication": false,
+  "limitations": "Not a guarantee; logs/captures remain synthetic CI evidence in Actions and local hash-verified recovery."
+}

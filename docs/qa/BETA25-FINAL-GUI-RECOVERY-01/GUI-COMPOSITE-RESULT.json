@@ -1,0 +1,174 @@
+{
+  "status": "PASS",
+  "source": "d231581a0072cc047e156544912ccbca40f967e2",
+  "profile": "same isolated QA run id",
+  "stages": [
+    {
+      "name": "initial-launch",
+      "time": "2026-12-16T23:41:13.493Z"
+    },
+    {
+      "name": "newsletter-open",
+      "time": "2026-12-16T23:41:17.225Z"
+    },
+    {
+      "name": "manuscript-edited-and-applied",
+      "time": "2026-12-16T23:41:17.758Z"
+    },
+    {
+      "name": "export-cancel-no-file-focus-return",
+      "time": "2026-12-16T23:41:22.976Z"
+    },
+    {
+      "name": "a4-png-review-visible",
+      "time": "2026-12-16T23:41:28.028Z"
+    },
+    {
+      "name": "a4-png-actual-file-verified",
+      "time": "2026-12-16T23:41:28.153Z"
+    },
+    {
+      "name": "a4-pdf-review-visible",
+      "time": "2026-12-16T23:41:33.176Z"
+    },
+    {
+      "name": "a4-pdf-actual-file-verified",
+      "time": "2026-12-16T23:41:33.305Z"
+    },
+    {
+      "name": "manuscript-save-confirmed",
+      "time": "2026-12-16T23:41:34.244Z"
+    },
+    {
+      "name": "first-quit-request",
+      "time": "2026-12-16T23:41:34.610Z",
+      "detail": {
+        "pid": 3852,
+        "descendants": [
+          {
+            "ProcessId": 3852,
+            "ParentProcessId": 4716,
+            "Name": "cmd.exe"
+          },
+          {
+            "ProcessId": 1268,
+            "ParentProcessId": 3852,
+            "Name": "electron.exe"
+          },
+          {
+            "ProcessId": 4632,
+            "ParentProcessId": 1268,
+            "Name": "electron.exe"
+          },
+          {
+            "ProcessId": 1536,
+            "ParentProcessId": 1268,
+            "Name": "electron.exe"
+          },
+          {
+            "ProcessId": 2424,
+            "ParentProcessId": 1268,
+            "Name": "electron.exe"
+          },
+          {
+            "ProcessId": 2824,
+            "ParentProcessId": 1268,
+            "Name": "electron.exe"
+          }
+        ]
+      }
+    },
+    {
+      "name": "first-normal-exit-zero-descendants",
+      "time": "2026-12-16T23:41:35.249Z"
+    },
+    {
+      "name": "same-profile-relaunch-request",
+      "time": "2026-12-16T23:41:35.250Z"
+    },
+    {
+      "name": "same-profile-saved-manuscript-reopened",
+      "time": "2026-12-16T23:41:39.378Z"
+    },
+    {
+      "name": "restart-quit-request",
+      "time": "2026-12-16T23:41:39.722Z",
+      "detail": {
+        "pid": 656,
+        "descendants": [
+          {
+            "ProcessId": 656,
+            "ParentProcessId": 4716,
+            "Name": "cmd.exe"
+          },
+          {
+            "ProcessId": 8220,
+            "ParentProcessId": 656,
+            "Name": "electron.exe"
+          },
+          {
+            "ProcessId": 8116,
+            "ParentProcessId": 8220,
+            "Name": "electron.exe"
+          },
+          {
+            "ProcessId": 4924,
+            "ParentProcessId": 8220,
+            "Name": "electron.exe"
+          },
+          {
+            "ProcessId": 8912,
+            "ParentProcessId": 8220,
+            "Name": "electron.exe"
+          },
+          {
+            "ProcessId": 2008,
+            "ParentProcessId": 8220,
+            "Name": "electron.exe"
+          }
+        ]
+      }
+    },
+    {
+      "name": "restart-normal-exit-zero-descendants",
+      "time": "2026-12-16T23:41:40.869Z"
+    },
+    {
+      "name": "composite-PASS",
+      "time": "2026-12-16T23:41:40.870Z"
+    }
+  ],
+  "outputs": [
+    {
+      "format": "a4-png",
+      "bytes": 509048,
+      "sha256": "8ca0a6981e2841f7a1f6ecada83f389522d90722f181f9e3108913c0ff668d91"
+    },
+    {
+      "format": "a4-pdf",
+      "bytes": 253355,
+      "sha256": "05761437d334056a74a0e0156f6313b597637b2646c3d2a930f59a893da0c83c"
+    }
+  ],
+  "exits": [
+    {
+      "label": "first",
+      "pid": 3852,
+      "exitCode": 0,
+      "signal": null,
+      "descendantsRemaining": 0,
+      "method": "actual product MenuItem; no app.exit, kill or app.close"
+    },
+    {
+      "label": "restart",
+      "pid": 656,
+      "exitCode": 0,
+      "signal": null,
+      "descendantsRemaining": 0,
+      "method": "actual product MenuItem; no app.exit, kill or app.close"
+    }
+  ],
+  "actualAiCalls": 0,
+  "timeoutMs": 240000,
+  "osFileDialogs": "responses injected, actual OS user interaction NOT RUN"
+}

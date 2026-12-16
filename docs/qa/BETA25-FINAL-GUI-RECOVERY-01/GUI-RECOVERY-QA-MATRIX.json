@@ -1,0 +1,41 @@
+{
+  "scope": "GUI recovery only",
+  "product": "d231581a0072cc047e156544912ccbca40f967e2",
+  "inputQa": "75b9d4e353746bbd2edd997dc05759f567c561a8",
+  "step1": "PASS",
+  "step2": "PASS",
+  "step3": "PASS",
+  "contentRoundtrip": {
+    "status": "PASS",
+    "comparison": "entire parsed working-file JSON including canonical manuscript and design",
+    "originalSha256": "847b9ad9aacb628f0f8f1fa9a388f2f5836c7c6c692bca6231b13cc295dd420a",
+    "roundtripSha256": "847b9ad9aacb628f0f8f1fa9a388f2f5836c7c6c692bca6231b13cc295dd420a",
+    "originalPreserved": true
+  },
+  "status": "PASS",
+  "releaseApproval": "HOLD",
+  "retainedTechnical": {
+    "pass": 1965,
+    "fail": 66,
+    "pending": 5,
+    "newFailure": 0,
+    "rerun": false
+  },
+  "environment": {
+    "Caption": "Microsoft Windows Server 2025 Datacenter",
+    "Version": "10.0.26100",
+    "BuildNumber": "26100",
+    "OSArchitecture": "64-bit",
+    "FreePhysicalMemory": 13800000
+  },
+  "finalProcesses": {
+    "processes": [],
+    "count": 0
+  },
+  "historicalStartupCause": "UNRESOLVED; not reproduced by current raw/normalized/default comparisons",
+  "historicalCompositeTimeout": "UNRESOLVED; current composite PASS is separate evidence",
+  "actualAiCalls": 0,
+  "osDialogUserInteraction": "NOT RUN; synthetic save responses injected",
+  "physicalWindows11DpiDual": "NOT RUN",
+  "fullProfileRestore": "NOT CLAIMED"
+}

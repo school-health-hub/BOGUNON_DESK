@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "comparison": "entire parsed working-file JSON including canonical manuscript and design",
+  "originalSha256": "847b9ad9aacb628f0f8f1fa9a388f2f5836c7c6c692bca6231b13cc295dd420a",
+  "roundtripSha256": "847b9ad9aacb628f0f8f1fa9a388f2f5836c7c6c692bca6231b13cc295dd420a",
+  "originalPreserved": true
+}

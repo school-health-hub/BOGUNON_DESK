@@ -1,0 +1,298 @@
+{
+  "source": "d231581a0072cc047e156544912ccbca40f967e2",
+  "step1": "PASS",
+  "step2": "PASS",
+  "launches": [
+    {
+      "label": "explicit",
+      "mode": "explicit-binary",
+      "cwd": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product",
+      "args": [
+        "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\build\\electron-p0-app"
+      ],
+      "status": "PASS",
+      "actual": {
+        "pid": 4112,
+        "execPath": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\node_modules\\electron\\dist\\electron.exe",
+        "cwd": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product",
+        "argv": [
+          "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\node_modules\\electron\\dist\\electron.exe",
+          "--inspect=0",
+          "--remote-debugging-port=0",
+          "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\build\\electron-p0-app"
+        ],
+        "versions": {
+          "node": "24.22.1",
+          "electron": "45.2.1"
+        },
+        "windows": [
+          {
+            "id": 2,
+            "visible": true,
+            "kind": "palette"
+          },
+          {
+            "id": 1,
+            "visible": true,
+            "kind": "main"
+          }
+        ]
+      },
+      "normalQuit": {
+        "exitCode": 0,
+        "remaining": 0,
+        "method": "actual product menu"
+      }
+    },
+    {
+      "label": "normalized",
+      "mode": "explicit-binary",
+      "cwd": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product",
+      "args": [
+        "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\build\\electron-p0-app"
+      ],
+      "status": "PASS",
+      "actual": {
+        "pid": 6740,
+        "execPath": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\node_modules\\electron\\dist\\electron.exe",
+        "cwd": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product",
+        "argv": [
+          "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\node_modules\\electron\\dist\\electron.exe",
+          "--inspect=0",
+          "--remote-debugging-port=0",
+          "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\build\\electron-p0-app"
+        ],
+        "versions": {
+          "node": "24.22.1",
+          "electron": "45.2.1"
+        },
+        "windows": [
+          {
+            "id": 2,
+            "visible": true,
+            "kind": "palette"
+          },
+          {
+            "id": 1,
+            "visible": true,
+            "kind": "main"
+          }
+        ]
+      },
+      "normalQuit": {
+        "exitCode": 0,
+        "remaining": 0,
+        "method": "actual product menu"
+      }
+    },
+    {
+      "label": "default",
+      "mode": "default-resolver-and-loader",
+      "cwd": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product",
+      "args": [
+        "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\build\\electron-p0-app"
+      ],
+      "status": "PASS",
+      "actual": {
+        "pid": 4228,
+        "execPath": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\node_modules\\electron\\dist\\electron.exe",
+        "cwd": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product",
+        "argv": [
+          "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\node_modules\\electron\\dist\\electron.exe",
+          "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\build\\electron-p0-app"
+        ],
+        "versions": {
+          "node": "24.22.1",
+          "electron": "45.2.1"
+        },
+        "windows": [
+          {
+            "id": 2,
+            "visible": true,
+            "kind": "palette"
+          },
+          {
+            "id": 1,
+            "visible": true,
+            "kind": "main"
+          }
+        ]
+      },
+      "normalQuit": {
+        "exitCode": 0,
+        "remaining": 0,
+        "method": "actual product menu"
+      }
+    }
+  ],
+  "dialogs": [
+    {
+      "mode": "mouse",
+      "before": {
+        "id": 3,
+        "parentId": 1,
+        "ownerId": 1,
+        "ownerEnabled": false,
+        "focused": true,
+        "dom": {
+          "focus": true,
+          "active": "cancel"
+        }
+      },
+      "inputFocus": {
+        "native": true,
+        "dom": {
+          "focused": true,
+          "active": "approve"
+        }
+      },
+      "after": {
+        "decision": true,
+        "input": [],
+        "ownerEnabled": true
+      },
+      "status": "PASS"
+    },
+    {
+      "mode": "enter",
+      "before": {
+        "id": 4,
+        "parentId": 1,
+        "ownerId": 1,
+        "ownerEnabled": false,
+        "focused": true,
+        "dom": {
+          "focus": true,
+          "active": "cancel"
+        }
+      },
+      "inputFocus": {
+        "native": true,
+        "dom": {
+          "focused": true,
+          "active": "approve"
+        }
+      },
+      "keyDownUpOnly": {
+        "decision": null,
+        "exists": true,
+        "input": [
+          {
+            "type": "keyDown",
+            "key": "Enter",
+            "code": "Enter"
+          },
+          {
+            "type": "keyUp",
+            "key": "Enter",
+            "code": "Enter"
+          }
+        ],
+        "dom": {
+          "events": [
+            {
+              "type": "keydown",
+              "key": "Enter",
+              "target": "approve"
+            },
+            {
+              "type": "keyup",
+              "key": "Enter",
+              "target": "approve"
+            }
+          ],
+          "active": "approve",
+          "focus": true
+        }
+      },
+      "after": {
+        "decision": true,
+        "input": [
+          {
+            "type": "keyDown",
+            "key": "Enter",
+            "code": "Enter"
+          },
+          {
+            "type": "keyUp",
+            "key": "Enter",
+            "code": "Enter"
+          },
+          {
+            "type": "keyDown",
+            "key": "Enter",
+            "code": "Enter"
+          },
+          {
+            "type": "keyUp",
+            "key": "Enter",
+            "code": "Enter"
+          }
+        ],
+        "ownerEnabled": true
+      },
+      "status": "PASS"
+    }
+  ],
+  "syntheticOnly": true,
+  "actualAiCalls": 0,
+  "preflight": {
+    "cwd": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product",
+    "explicit": {
+      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\node_modules\\electron\\dist/electron.exe",
+      "realpath": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\node_modules\\electron\\dist\\electron.exe",
+      "exists": true,
+      "bytes": 249788928,
+      "sha256": "32e357fc856feadd1e51531f47811d2621483e5a58815eb4999154d7c9baea3b",
+      "header": "MZ"
+    },
+    "default": {
+      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\node_modules\\electron\\dist\\electron.exe",
+      "realpath": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\node_modules\\electron\\dist\\electron.exe",
+      "exists": true,
+      "bytes": 249788928,
+      "sha256": "32e357fc856feadd1e51531f47811d2621483e5a58815eb4999154d7c9baea3b",
+      "header": "MZ"
+    },
+    "appPackage": {
+      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\build\\electron-p0-app\\package.json",
+      "realpath": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\build\\electron-p0-app\\package.json",
+      "exists": true,
+      "bytes": 240,
+      "sha256": "bb776b5ee91695bb794ba2c7d37992a343506b008c9f515261aac301868b885c",
+      "header": "{\r"
+    },
+    "mainEntry": {
+      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\build\\electron-p0-app\\main\\main.mjs",
+      "realpath": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\product\\build\\electron-p0-app\\main\\main.mjs",
+      "exists": true,
+      "bytes": 126896,
+      "sha256": "c692cbf27ef365ec19a0cd913a282390b957979455c84b7182e69ab7dc5e46b7",
+      "header": "im"
+    },
+    "temp": {
+      "TEMPExists": true,
+      "TMPExists": true,
+      "runnerTempExists": true
+    },
+    "environmentFlags": {
+      "ELECTRON_RUN_AS_NODE": {
+        "present": false,
+        "empty": false
+      },
+      "ELECTRON_OVERRIDE_DIST_PATH": {
+        "present": false,
+        "empty": false
+      },
+      "NODE_OPTIONS": {
+        "present": false,
+        "empty": false
+      },
+      "ComSpec": {
+        "present": true,
+        "empty": false,
+        "exists": true
+      }
+    }
+  }
+}

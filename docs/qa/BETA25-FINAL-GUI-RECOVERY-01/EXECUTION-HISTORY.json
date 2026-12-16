@@ -1,0 +1,38 @@
+[
+  {
+    "run": 49929351020,
+    "qa": "c270f5946ccfe71da0844d92ea978c6463678376",
+    "status": "CANCELLED",
+    "reason": "Pre-execution QA Enter character encoding correction; not a product result"
+  },
+  {
+    "run": 49929483622,
+    "qa": "0e29febf86f20ec14f91c285e9d134e3ec95bb36",
+    "status": "FAIL",
+    "reason": "QA dependency resolver used harness directory instead of product checkout; no app launch"
+  },
+  {
+    "run": 49930296280,
+    "qa": "ca8e60f5c98fc6c6f21ac760636f58d8e7497764",
+    "status": "FAIL",
+    "reason": "Optional private Playwright file layout assumption; no app launch"
+  },
+  {
+    "run": 49931550320,
+    "qa": "1de46d03ee758a69a3923dff3bf6dc7d4d702cef",
+    "status": "CANCELLED",
+    "reason": "Actual Electron launch succeeded. QA incorrectly expected Palette Home to show Main; failure path left driver alive, so bounded execution was canceled and evidence recovered. Not a normal product exit PASS."
+  },
+  {
+    "run": 49932815562,
+    "qa": "2376d9e714d8fd09ae85127b24428cdbe311f363",
+    "status": "PASS",
+    "reason": "Three launcher modes, native mouse/Enter and complete output-save-normal-quit-restart/reopen title scenario passed"
+  },
+  {
+    "run": "49933627647",
+    "qa": "2325041e4baea9620c86d3e23882a287c84f3455",
+    "status": "PASS",
+    "reason": "Same current GUI scenario plus entire working-file JSON manuscript/design roundtrip comparison"
+  }
+]
