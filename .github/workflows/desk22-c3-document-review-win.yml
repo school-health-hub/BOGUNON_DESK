@@ -1,0 +1,106 @@
+name: DESK22-C3-I Windows document review QA
+
+on:
+  push:
+    branches: [feature/desk22-c3-document-review]
+    paths:
+      - '.github/workflows/desk22-c3-document-review-win.yml'
+      - 'src/official-document/**'
+      - 'electron-p0/main/document-engine/**'
+      - 'electron-p0/e2e/official-document-c3.e2e.ts'
+      - 'electron-p0/tests/official-document-c3-review.test.tsx'
+      - 'scripts/desk22/**'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+    inputs:
+      expected_source_sha:
+        description: Exact reviewed C3 QA SHA
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desk22-c3-i-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && (github.event_name == 'push' || github.sha == inputs.expected_source_sha)
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      ELECTRON_P0_QA_PROFILE: '1'
+      DESK22_C1_DOCUMENT_ENGINE: c1-local-qa
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || inputs.expected_source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Verify immutable C3 source
+        shell: pwsh
+        env:
+          EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && github.sha || inputs.expected_source_sha }}
+        run: |
+          if($env:EXPECTED_SOURCE_SHA -notmatch '^[a-f0-9]{40}$' -or (git rev-parse HEAD) -ne $env:EXPECTED_SOURCE_SHA){throw 'Source SHA mismatch'}
+          git merge-base --is-ancestor bc2ef754bc4a6708805b3f570a346d55dc232c03 HEAD
+          if($LASTEXITCODE -ne 0){throw 'C2 final checkpoint is not an ancestor'}
+          New-Item -ItemType Directory -Force evidence/c3|Out-Null
+      - name: Install pinned dependencies and stage verified engine
+        shell: pwsh
+        run: |
+          npm ci --no-audit --no-fund
+          node node_modules/electron/install.js
+          if((node -p "require('./node_modules/electron/package.json').version") -ne '45.2.1'){throw 'Electron version mismatch'}
+          ./scripts/desk22/stage-document-engine.ps1
+          if((Get-FileHash -Algorithm SHA256 electron-p0/resources/document-engine/manifest.json).Hash.ToLowerInvariant() -ne 'db52036a209876bc375fe2b3319f52fcabb9e470f5dbcd933d24c41e03c8f8c5'){throw 'manifest digest mismatch'}
+      - name: Run 33 inherited plus 7 C3 focused contracts and production build
+        shell: pwsh
+        run: |
+          npx tsc -p electron-p0/tsconfig.json --noEmit
+          if($LASTEXITCODE -ne 0){throw 'Main typecheck failed'}
+          npx tsc -p electron-p0/tsconfig.tests.json --noEmit
+          if($LASTEXITCODE -ne 0){throw 'Test typecheck failed'}
+          npx vitest run electron-p0/main/document-engine/product-adapter.test.ts electron-p0/main/document-engine/document-engine.test.ts electron-p0/main/document-engine/staging.test.ts electron-p0/tests/official-document-hwpx.test.ts electron-p0/tests/official-document-hwpx-ui.test.tsx electron-p0/tests/official-document-c3-review.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=json --outputFile=evidence/c3/focused.vitest.json
+          if($LASTEXITCODE -ne 0){throw 'C3 focused tests failed'}
+          npx vitest run src/official-document/localDocumentFlow.test.ts --no-file-parallelism --maxWorkers=1 --reporter=json --outputFile=evidence/c3/odt-contract.vitest.json
+          if($LASTEXITCODE -ne 0){throw 'ODT contract failed'}
+          npm run electron:p0:build:internal
+          if($LASTEXITCODE -ne 0){throw 'Electron production build failed'}
+      - name: Run actual Electron UI and descendant cancellation offline
+        shell: pwsh
+        run: |
+          $electron=(Resolve-Path node_modules/electron/dist/electron.exe).Path;$before=@(Get-CimInstance Win32_Process -Filter "Name = 'electron.exe'"|Select-Object ProcessId,ParentProcessId,ExecutablePath);$rule="DESK22-C3-$PID";$qa=Join-Path $env:RUNNER_TEMP 'desk22-c3 profile';New-Item -ItemType Directory -Force $qa|Out-Null;$env:ELECTRON_P0_QA_ROOT=$qa
+          $qaExit=-1
+          try{
+            New-NetFirewallRule -DisplayName $rule -Direction Outbound -Program $electron -Action Block|Out-Null
+            npx playwright test --config electron-p0/playwright.config.ts electron-p0/e2e/official-document-c2.e2e.ts electron-p0/e2e/official-document-c3.e2e.ts
+            if($LASTEXITCODE -ne 0){throw 'Actual Electron C2/C3 UI failed'}
+            $env:ELECTRON_RUN_AS_NODE='1'; & $electron build/electron-p0-app/main/document-engine/windows-c3-cancel-harness.js scripts/desk22/long-child-fixture.cjs evidence/c3; $qaExit=$LASTEXITCODE; Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
+          } finally {Remove-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue;Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue}
+          if($qaExit -ne 0){throw 'Windows descendant cancellation harness failed'}
+          Start-Sleep -Seconds 2;$after=@(Get-CimInstance Win32_Process -Filter "Name = 'electron.exe'"|Select-Object ProcessId,ParentProcessId,ExecutablePath);$residual=@($after|Where-Object {$_.ProcessId -notin $before.ProcessId});@{before=$before;after=$after;residual=$residual}|ConvertTo-Json -Depth 6|Set-Content -Encoding utf8 evidence/c3/process-cleanup.json;if($residual.Count){throw "Residual Electron processes: $($residual.ProcessId -join ',')"}
+      - name: Compare beta.24 and C3 regressions
+        shell: pwsh
+        run: ./scripts/desk22/windows-c1-comparison.ps1 -EvidenceDirectory evidence/c3/comparison -CandidateSha '${{ github.event_name == 'push' && github.sha || inputs.expected_source_sha }}'
+      - name: Collect immutable evidence
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence/c3|Out-Null;$electron=Join-Path $pwd 'node_modules/electron/dist/electron.exe';$manifest='electron-p0/resources/document-engine/manifest.json';$cli='electron-p0/resources/document-engine/cli/genoffice.cjs';$abi=$null;if(Test-Path $electron){$env:ELECTRON_RUN_AS_NODE='1';$abi=(& $electron -p "process.versions.modules");Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue};@{os=(Get-CimInstance Win32_OperatingSystem|Select-Object Caption,Version,BuildNumber);runner=$env:ImageVersion;qaSha=(git rev-parse HEAD);node=(node --version);electron=(node -p "require('./node_modules/electron/package.json').version");abi=$abi;runtimeSha256=$(if(Test-Path $electron){(Get-FileHash -Algorithm SHA256 $electron).Hash.ToLowerInvariant()});manifestSha256=$(if(Test-Path $manifest){(Get-FileHash -Algorithm SHA256 $manifest).Hash.ToLowerInvariant()});cliSha256=$(if(Test-Path $cli){(Get-FileHash -Algorithm SHA256 $cli).Hash.ToLowerInvariant()})}|ConvertTo-Json -Depth 5|Set-Content -Encoding utf8 evidence/c3/environment.json
+      - name: Upload synthetic QA evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DESK22-C3-I-${{ github.sha }}
+          path: |
+            evidence/c3/
+            artifacts/electron-p0-e2e/
+          if-no-files-found: error
+          retention-days: 30

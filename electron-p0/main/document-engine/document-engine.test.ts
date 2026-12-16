@@ -105,6 +105,11 @@ describe('DESK22-B child process isolation',()=>{
   await expect(runDocumentEngine({runtime:'fixed',args:[],allowedRoots:['/safe'],timeoutMs:5,maxStdoutBytes:20,maxStderrBytes:20,signal:new AbortController().signal,resourcesRoot:'/resources'},(()=>timeoutChild) as never,child=>setImmediate(()=>child.emit('close',null)))).rejects.toThrow('TIMEOUT');
   const cancelChild=hanging(),controller=new AbortController(),pending=runDocumentEngine({runtime:'fixed',args:[],allowedRoots:['/safe'],timeoutMs:1000,maxStdoutBytes:20,maxStderrBytes:20,signal:controller.signal,resourcesRoot:'/resources'},(()=>cancelChild) as never,child=>setImmediate(()=>child.emit('close',null)));controller.abort();await expect(pending).rejects.toThrow('CANCELLED');
  });
+ it('does not wait indefinitely after a child launch error',async()=>{
+  const child=Object.assign(new EventEmitter(),{stdout:new PassThrough(),stderr:new PassThrough(),killed:false,exitCode:null,kill:()=>true}) as unknown as ChildProcess;
+  const pending=runDocumentEngine({runtime:'missing',args:[],allowedRoots:['/safe'],timeoutMs:10_000,maxStdoutBytes:20,maxStderrBytes:20,signal:new AbortController().signal,resourcesRoot:'/resources'},(()=>{setImmediate(()=>child.emit('error',Error('spawn failed')));return child;}) as never,value=>setImmediate(()=>value.emit('close',null)));
+  await expect(pending).rejects.toThrow('ENGINE_UNAVAILABLE');
+ });
 });
 
 describe('DESK22-B actual IeumOffice engine through DocumentProcessingService',()=>{
