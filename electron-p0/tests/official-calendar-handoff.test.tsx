@@ -174,7 +174,8 @@ it('does not mark an unrelated calendar save as completion of the document hando
  fireEvent.click(screen.getByRole('button',{name:'일정 추가'}));
  fireEvent.change(await screen.findByLabelText('일정 제목'),{target:{value:'다른 합성 일정'}});
  fireEvent.click(screen.getByRole('button',{name:'일정 저장'}));
- await screen.findByText(/독립 로컬 일정을 저장했습니다/);
+ await screen.findByText(/일정을 저장했습니다. 이 PC의 일정과 위젯에 반영됩니다/);
+ expect((await c.store.load()).document.events).toMatchObject([{title:'다른 합성 일정',startDate:'2026-12-22'}]);
  expect(c.save).toHaveBeenCalledOnce();
  expect(c.save.mock.calls[0]![0]).not.toMatchObject({event:{id}});
  expect(saved).not.toHaveBeenCalled();

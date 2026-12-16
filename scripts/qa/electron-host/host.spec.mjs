@@ -288,7 +288,10 @@ test('D01 active storage write cannot approve quit before result',async()=>{
   await ctl(h.app,{taskSaveHold:true});
   await h.page.getByRole('button',{name:'할 일 저장',exact:true}).click();
   await expect.poll(()=>h.app.evaluate(()=>typeof globalThis.__DESK_QA__.control.releaseTaskSave)).toBe('function');await expectQuit(h,false);
+  const savingTitle=h.page.getByLabel('로컬 업무 제목',{exact:true});
+  await expect(savingTitle).toBeDisabled();
   await h.app.evaluate(()=>{globalThis.__DESK_QA__.control.taskSaveHold=false;globalThis.__DESK_QA__.control.releaseTaskSave();});
+  await expect(savingTitle).toBeEnabled();
   await expect(h.page.getByText('할 일을 저장했습니다. 위젯에도 반영됩니다.',{exact:true})).toBeVisible();await expectQuit(h,true);
  }finally{await h.app.close();}
 });
@@ -343,14 +346,16 @@ test('D02 image evidence/format failures preserve input; valid analysis register
   await h.page.getByRole('button',{name:'요약 업무 후보 검토',exact:true}).click();
   const selected=h.page.getByRole('checkbox',{name:'이 업무를 검토하고 선택',exact:true});await expect(selected).not.toBeChecked();
   expect((await h.page.evaluate(()=>window.electronWork.tasks.load())).data.document.tasks).toHaveLength(0);await selected.check();
+  await h.page.locator('.od-task-row').getByLabel('마감일',{exact:true}).fill('2026-12-18');
+  await h.page.getByLabel(/원문과 경고 확인/).check();
   await ctl(h.app,{taskSaveFail:true});await h.page.getByRole('button',{name:'선택한 업무 등록',exact:true}).click();await h.page.getByRole('dialog').last().getByRole('button',{name:'등록',exact:true}).click();
   await expect(h.page.locator('[data-task-error-code]')).toHaveAttribute('data-task-error-code','TASK_REGISTRATION');
   expect((await h.page.evaluate(()=>window.electronWork.tasks.load())).data.document.tasks).toHaveLength(0);
   await ctl(h.app,{taskSaveFail:false});await h.page.getByRole('button',{name:'선택한 업무 등록',exact:true}).click();await h.page.getByRole('dialog').last().getByRole('button',{name:'등록',exact:true}).click();
-  await expect(h.page.getByText('선택한 업무가 등록되었습니다. 달력과 오늘의 보건업무에 반영했습니다.',{exact:true})).toBeVisible();
+  await expect(h.page.getByText('선택한 업무가 등록되었습니다. 이 PC에만 저장했습니다.',{exact:true})).toBeVisible();
   const tasks=(await h.page.evaluate(()=>window.electronWork.tasks.load())).data.document.tasks;expect(tasks).toHaveLength(1);expect(tasks[0].title).toBe('합성 자료 제출');expect(tasks[0].details).toMatchObject({destination:'합성 부서',method:'합성 시스템'});
-  await h.page.getByRole('button',{name:'선택한 업무 등록',exact:true}).click();await h.page.getByRole('dialog').last().getByRole('button',{name:'등록',exact:true}).click();
-  await expect(h.page.getByText('선택한 업무가 등록되었습니다. 달력과 오늘의 보건업무에 반영했습니다.',{exact:true})).toBeVisible();
+  await h.page.getByRole('button',{name:'선택한 업무 등록',exact:true}).click();
+  await expect(h.page.getByText('선택한 업무가 등록되었습니다. 기존 저장을 확인했습니다.',{exact:true})).toBeVisible();
   expect((await h.page.evaluate(()=>window.electronWork.tasks.load())).data.document.tasks).toHaveLength(1);await shot(h.page,'D02-reviewed-task-saved-once');
   await writeFile(join(evidence,'D02-TASK-FLOW.json'),JSON.stringify({source:(await snapshot(h.app)).moduleSource,provider:'SYNTHETIC',ocr:'SYNTHETIC',storage:'Actual LocalTaskStore and SettingsStore with injected write-failure port',taskCount:1,approvalBeforeSave:true,sourceEvidenceRejected:true,imageInputRetained:true},null,2));
  }finally{await h.app.close();}
@@ -476,4 +481,62 @@ test('C01 primary official/purchase/inventory/finance/finished newsletter guard 
   }finally{await h.app.close();}
  }
  await writeFile(join(evidence,'C01-MODULE-GUARDS.json'),JSON.stringify(rows,null,2));expect(rows).toHaveLength(5);
+});
+
+test('Official UX 02 local review and persistence',async()=>{
+ const {app,page}=await launch();
+ try{
+  page.setDefaultTimeout(5000);
+  const button=name=>page.getByRole('button',{name,exact:true});
+  const before=(await snapshot(app)).blockedNetwork;
+  expect(await app.evaluate(async()=>{try{await fetch('https://example.invalid/probe');return false}catch{return true}})).toBe(true);
+  expect((await snapshot(app)).blockedNetwork).toBe(before+1);
+  await button('공문 핵심정리').click();
+  await page.getByLabel('받은 공문 원문',{exact:true}).fill('합성 점검 결과를 제출하여 주시기 바랍니다.\n제출기한: 2006.12.23.(수)');
+  await page.getByRole('combobox',{name:'공문 AI 작업',exact:true}).selectOption('summary');
+  await page.getByRole('combobox',{name:'분석할 문서',exact:true}).selectOption('source');
+  await button('선택 문서 로컬 핵심정리').click();
+  await button('할 일로 등록').click();
+  const row=page.locator('.od-task-row').first();
+  await row.getByLabel('이 업무를 검토하고 선택').check();
+  const capture=async(stage,locator)=>{
+   for(const [w,h] of [[900,680],[1280,800]]){
+    await app.evaluate(({BrowserWindow},size)=>BrowserWindow.getAllWindows()[0].setContentSize(...size),[w,h]);
+    await page.waitForFunction(([w,h])=>innerWidth===w&&innerHeight===h,[w,h],{timeout:3000});
+    await locator.evaluate(el=>el.scrollIntoView({block:'center'}));
+    await page.waitForTimeout(250);
+    await shot(page,'official-'+stage+'-'+w);
+   }
+  };
+  await expect(row).toContainText('요일 불일치 · 연도 확인');
+  await capture('review',row.getByLabel('마감일',{exact:true}));
+  await button('선택한 업무 등록').click();
+  await capture('error',page.locator('.od-review-result'));
+  const read=()=>page.evaluate(async()=>[(await window.electronWork.tasks.load()).data.document.tasks,(await window.electronWork.events.load()).data.document.events]);
+  expect(await read()).toEqual([[],[]]);
+  await row.getByLabel('마감일',{exact:true}).fill('2026-12-23');
+  await row.getByLabel(/원문과 경고 확인/).check();
+  await button('선택한 업무 등록').click();
+  await button('등록').click();
+  const success=page.getByText(/선택한 업무가 등록되었습니다/);
+  await expect(success).toBeVisible();
+  await capture('saved',success);
+  const [tasks,events]=await read();
+  expect(tasks).toHaveLength(1);
+  expect(tasks[0]).toMatchObject({dueDate:'2026-12-23',details:{content:'마감일 2026-12-23'}});
+  expect(events).toHaveLength(0);
+  await button('업무 전달 닫기').click();
+  await page.locator('[data-od-ai-result]').fill('[내가 해야 할 일]\n- 보고회 참석\n[제출기한]\n2026-12-24');
+  await button('할 일로 등록').click();
+  await expect(row.getByLabel('등록 대상')).toHaveValue('event');
+  await row.getByLabel('이 업무를 검토하고 선택').check();
+  await row.getByLabel(/원문과 경고 확인/).check();
+  await button('선택한 업무 등록').click();
+  await button('등록').click();
+  await expect(success).toBeVisible();
+  const [after,eventRows]=await read();
+  expect(after).toEqual(tasks);
+  expect(eventRows).toMatchObject([{title:'보고회 참석',startDate:'2026-12-24',description:'일정일 2026-12-24'}]);
+  expect((await snapshot(app)).calls.filter(c=>c.channel==='SYNTHETIC_PROVIDER')).toHaveLength(0);
+ }finally{await app.close()}
 });
