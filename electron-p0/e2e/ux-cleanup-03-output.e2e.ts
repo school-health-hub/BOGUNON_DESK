@@ -156,6 +156,8 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await recordForeground('before-owner-activation');
     await app.evaluate(({BrowserWindow}, url) => {
       const owner = BrowserWindow.getAllWindows().find(window => window.webContents.getURL() === url);
+      // Playwright can interact with the primary renderer while its native shell is hidden.
+      if (owner && !owner.isVisible()) owner.show();
       owner?.focus();
     }, workspace.url());
     await expect.poll(async () => (await foreground()).focus).toBe('owner');
