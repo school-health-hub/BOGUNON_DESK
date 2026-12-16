@@ -1,5 +1,24 @@
 # DESK22-R3 Windows 저장 확인창 검증
 
+## 포커스 복귀 완료 및 남은 회귀
+
+Run 49821127494, QA `9b9f2296114497e448b38d5d006881609090d723`에서 QA가 숨겨진 owner를 표시한 뒤 사전 native 포커스를 확인했다. 8/8에서 실제 PNG/PDF 파일 저장, 모달 초기 포커스, 양방향 탭 순환, Escape와 닫기 버튼 취소, Escape 후 owner focus 복귀, 루트 Electron 종료와 임시 프로필 제거가 통과했다. 4개 PNG SHA와 4개 PDF의 Poppler 렌더 픽셀 SHA는 R2와 일치한다. 화면 낭독기 동작은 미실행이다.
+
+전체 job은 8/8 실패다. 위 검증 이후 inherited 미저장 원고에서 Main 창을 직접 close할 때 guard 표시 단언(228행)이 실패했다. in-app 나가기의 미저장 guard와 편집값 유지 단언은 통과했다. Main close 정책은 실제 tool-presented 상태에서만 close-requested를 보내므로 하네스 경로와 제품 창 상태를 별도 재현해야 한다. 해당 회귀 단언은 그대로 보존했다.
+
+Run 49821127494 Artifact
+
+- c5-online-a4-png · 17012115851 · `sha256:3a6f77b84baf1cfb9ea101c587c828193d783b92d78610e1dde42aed751176af`
+- c5-offline-a4-pdf · 17011241800 · `sha256:0f4a3151e31d58a6a84ba56f6ab6f6e6ae3048d6eb46e37e4245d6faa96e32b1`
+- c5-online-a4-pdf · 17010981968 · `sha256:d85150ffeba4eb5d5ac1e57a1ee46225091db293f74d27901eab52488fa1eb15`
+- c4-online-a4-pdf · 17010778318 · `sha256:1064eb2627defb37ad1a60b43d0572d5893d25af89c4a372795187d4a59e492a`
+- beta24-online-a4-pdf · 17010538991 · `sha256:f25c3b7b724457dcb1f5b458a3390f34753a7352c0ed2b6166933dcef309996b`
+- c5-offline-a4-png · 17010498908 · `sha256:42f2aef90c7d4c2102eceea5c751922b6c616ad81595b06793edeca0e2513173`
+- beta24-online-a4-png · 17010143908 · `sha256:defeb6edf47273087bf6d40e3dd47a0ba3d79ca6e0052cd1f8bfe76a4b44c929`
+- c4-online-a4-png · 17009949103 · `sha256:b6d43593d3c581dd79e704db8abc9666986ae4eb2fd4df780aa4117771860455`
+
+실패 후에도 Windows CIM으로 잔여 Electron 프로세스를 확인하는 추가 QA SHA는 `134dc4a228dfbfbd27498677956e1a936f1213d2`이다. [정리 Run 49822111062](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49822111062)
+
 Run 49820399329의 8개 focus JSONL에는 모달을 열기 전 ownerVisible=false, ownerMinimized=false, focus=none이 기록됐다. 숨겨진 owner에 대한 focus 요청은 native 포커스를 획득하지 못했다. 8개 작업 모두 실제 파일 생성 증거와 QA Electron 루트 종료, 임시 프로필 제거 이벤트를 남겼다. QA에서만 owner를 표시하고 foreground를 획득한 것을 확인한 뒤 동일한 Escape 복귀 계약을 재검증한다. QA SHA `9b9f2296114497e448b38d5d006881609090d723`. [Run 49821127494](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49821127494)
 
 Run 49820399329 Artifact
