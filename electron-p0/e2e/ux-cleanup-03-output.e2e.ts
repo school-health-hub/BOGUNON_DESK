@@ -57,9 +57,11 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await openNewsletter(workspace);
     await workspace.getByRole('button', { name: '템플릿에서 직접 편집' }).click();
     phase('studio-ready');
-    workspace.on('console', message => {
+    const observePhases = (page: typeof workspace) => page.on('console', message => {
       if (/^DESK22_R2:[a-z-]+$/.test(message.text())) phase(message.text().slice(10));
     });
+    for (const page of app.windows()) observePhases(page);
+    app.on('window', observePhases);
     const contentSize=await app.evaluate(({BrowserWindow},url)=>{const owner=BrowserWindow.getAllWindows().find(window=>window.webContents.getURL()===url);owner?.setContentSize(900,680);return owner?.getContentSize();},workspace.url());
     expect(contentSize).toEqual([900,680]);
 
@@ -95,29 +97,6 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       await expect(page.locator('body')).not.toContainText(/synthetic-approved|SHA|revision|scene/i);
       return page;
     };
-    await workspace.getByLabel('출력 형식').selectOption('a4-png');
-    await exportButton.click();
-    const canceled=await confirmation();
-    phase('cancel-review-ready');
-    await canceled.screenshot({path:join(evidence,'newsletter-confirmation-before-save.png')});
-    await expect(canceled.getByRole('button',{name:'취소'})).toBeFocused();
-    await canceled.keyboard.press('Shift+Tab');
-    await expect(canceled.getByRole('button',{name:'닫기'})).toBeFocused();
-    await canceled.keyboard.press('Shift+Tab');
-    await expect(canceled.getByRole('button',{name:'저장하기'})).toBeFocused();
-    await canceled.keyboard.press('Tab');
-    await expect(canceled.getByRole('button',{name:'닫기'})).toBeFocused();
-    await canceled.keyboard.press('Tab');
-    await expect(canceled.getByRole('button',{name:'취소'})).toBeFocused();
-    await canceled.keyboard.press('Escape').catch(error=>{if(!canceled.isClosed())throw error;});
-    await expect.poll(async()=>app.windows().some(page=>page.url().startsWith('data:text/html'))).toBe(false);
-    expect(await stat(canceledDestination).then(()=>true,()=>false)).toBe(false);
-    await expect.poll(()=>app.evaluate(({BrowserWindow})=>BrowserWindow.getFocusedWindow()?.webContents.getURL())).toBe(workspace.url());
-    await exportButton.click();
-    const closed=await confirmation();
-    await closed.getByRole('button',{name:'닫기'}).click();
-    await expect.poll(async()=>app.windows().some(page=>page.url().startsWith('data:text/html'))).toBe(false);
-    expect(await stat(canceledDestination).then(()=>true,()=>false)).toBe(false);
     for (const selection of ['a4-png', 'a4-pdf'] as const) {
       if (process.env.DESK22_R2_FORMAT && selection !== process.env.DESK22_R2_FORMAT) continue;
       const started=Date.now();renderTimings[selection]={rendererReadyMs:started,requestStartedMs:started};
@@ -156,6 +135,32 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       await writeFile(join(evidence, `${selection}-sha256.txt`), `${selection} ${bytes.length} ${createHash('sha256').update(bytes).digest('hex')}\n`);
     }
     await writeFile(join(evidence,'newsletter-render-timings.json'),`${JSON.stringify(renderTimings,null,2)}\n`);
+    await app.evaluate(({dialog}, path) => {
+      dialog.showSaveDialog = async () => ({ canceled: false, filePath: path });
+    }, canceledDestination);
+    await workspace.getByLabel('출력 형식').selectOption('a4-png');
+    await exportButton.click();
+    const canceled=await confirmation();
+    phase('cancel-review-ready');
+    await canceled.screenshot({path:join(evidence,'newsletter-confirmation-before-save.png')});
+    await expect(canceled.getByRole('button',{name:'취소'})).toBeFocused();
+    await canceled.keyboard.press('Shift+Tab');
+    await expect(canceled.getByRole('button',{name:'닫기'})).toBeFocused();
+    await canceled.keyboard.press('Shift+Tab');
+    await expect(canceled.getByRole('button',{name:'저장하기'})).toBeFocused();
+    await canceled.keyboard.press('Tab');
+    await expect(canceled.getByRole('button',{name:'닫기'})).toBeFocused();
+    await canceled.keyboard.press('Tab');
+    await expect(canceled.getByRole('button',{name:'취소'})).toBeFocused();
+    await canceled.keyboard.press('Escape').catch(error=>{if(!canceled.isClosed())throw error;});
+    await expect.poll(async()=>app.windows().some(page=>page.url().startsWith('data:text/html'))).toBe(false);
+    expect(await stat(canceledDestination).then(()=>true,()=>false)).toBe(false);
+    await expect.poll(()=>app.evaluate(({BrowserWindow})=>BrowserWindow.getFocusedWindow()?.webContents.getURL())).toBe(workspace.url());
+    await exportButton.click();
+    const closed=await confirmation();
+    await closed.getByRole('button',{name:'닫기'}).click();
+    await expect.poll(async()=>app.windows().some(page=>page.url().startsWith('data:text/html'))).toBe(false);
+    expect(await stat(canceledDestination).then(()=>true,()=>false)).toBe(false);
     const title = workspace.getByLabel('원고 제목', { exact: true }).first();
     const edited = '미저장 보호 검증용 원고';
     const leave = workspace.getByRole('button', { name: '보건 업무로' });
