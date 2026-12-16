@@ -14,7 +14,9 @@
 
 고정 IeumOffice 원본 `bf5ebf92a6cfe792afffcadab7fd41c8ffb44c91`의 GitHub 트리와 staged Git blob을 대조했다. hwp5 바이너리는 upstream `packages/hwp5-wasm/pkg/hwp5_wasm_bg.wasm`의 blob `1e30169403dcdabf66cb08308a12934319b51d08`과 일치한다. pkg manifest의 source SHA-256은 `f53a63d9c9148938f11fe4a9c89ced84f2fd1ea86b06fce39351e6835c2ed129`이다. 원본 Cargo.toml은 Apache-2.0을 선언한다.
 
-rhwp 바이너리는 upstream `vendor/rhwp-core/rhwp_bg.wasm` blob `4c52c6feabae3bebe061cba836001839cd701d13`과 일치한다. 해당 vendor package.json은 MIT, rhwp commit `981ce66b4183b13c1a3b5907e04a8969c8c42034`, 순서가 있는 패치 64개 및 WASM digest를 기록한다. vendor LICENSE와 THIRD_PARTY_LICENSES.md 및 build-rhwp-core.mjs가 대응 근거다. PDFium staged blob `9af0377bd26230ec397c7e418e9a9df38eb43d8f`은 공통 고지의 vendor 섹션과 연결되지만 원본 바이너리·패치와의 byte-level 대응은 미확정이다. 두 WASM blob의 일치는 커밋된 바이너리의 동일성을 확인한 결과이며, 독립 재빌드 결과는 없다.
+rhwp 바이너리는 upstream `vendor/rhwp-core/rhwp_bg.wasm` blob `4c52c6feabae3bebe061cba836001839cd701d13`과 일치한다. 해당 vendor package.json은 MIT, rhwp commit `981ce66b4183b13c1a3b5907e04a8969c8c42034`, 순서가 있는 패치 64개 및 WASM digest를 기록한다. vendor LICENSE와 THIRD_PARTY_LICENSES.md 및 build-rhwp-core.mjs가 대응 근거다. PDFium staged blob `9af0377bd26230ec397c7e418e9a9df38eb43d8f`은 공통 고지 및 아래 npm 원본과 연결된다. Git의 두 WASM blob 일치는 커밋된 바이너리가 동일하다는 증거이며, 독립 재빌드 결과는 없다.
+
+공통 고지의 @embedpdf/pdfium 2.15.1 원본 레지스트리 tarball을 받아 SHA-512 SRI `sha512-qDH4gEkGSQT0iM+07Hpm3LyvoB7PEFbW3Qyk6+LPkEYLJYfHagkHM1OzYlDq2EDOhJRguykTkzdMOT3/w27x5Q==`를 대조했다. `package/dist/pdfium.wasm`과 staged PDFium의 SHA-256은 모두 `5e4cd023c3dad4a895b3571ca573d3fc51bac6de48360d95283134385b954eaa`이다. tarball의 LICENSE(MIT) SHA-256은 `f5031b66adba8ef5ef57666deff980a7f2ccff5c8a8c22a8117e854d2b8dfcd3`, LICENSE.pdfium SHA-256은 `b033ffb8fc19c23ca81f7e98019ab658cc6f4cf14587c7c6a2a67fb0f6ac0f5a`다. 이 기록으로 패키지 배포 바이트 출처는 확인했다. PDFium 내부 vendor와 빌드 패치의 정확한 원본 및 독립 재빌드 여부는 여전히 미확정이다.
 
 @genoffice/cli는 같은 고정 커밋의 packages/cli/package.json blob `593b335a4d93c17a378953c7642536fc7978c06e`가 0.10.0과 Apache-2.0을 확인한다. 상위 고지의 실제 포함 범위와 의존성 의무 검토는 남아 있다.
 
