@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "decision": "BLOCKED_BASELINE_EXISTING_RENDER_TIMEOUT",
+  "c5Overall": "PARTIAL",
+  "branch": "feature/desk22-c5-r1-render-qa",
+  "productChanged": false,
+  "baselines": {
+    "beta24": "e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6",
+    "c4": "88ab4dfa91cbd8ce0366df84e101a2fefdd9c911",
+    "c5": "d83999903829551a8d77b3d75e5f2f1378372df3"
+  },
+  "verification": {
+    "pngActual": "BLOCKED_RENDER_TIMEOUT",
+    "pdfActual": "NOT_RUN_PNG_PRECONDITION",
+    "sameAcrossBaselines": true,
+    "offlineSameAsOnline": true,
+    "newRegression": 0
+  },
+  "githubActions": {"runId": 49787759297, "conclusion": "FAILURE_EXPECTED_BLOCKED"},
+  "releaseOrOperationalChanges": false
+}
