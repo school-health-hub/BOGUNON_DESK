@@ -51,7 +51,9 @@ jobs:
       - name: Verify sources and overlay immutable R1 harness
         shell: pwsh
         run: |
-          if($env:QA_SHA -notmatch '^[a-f0-9]{40}$' -or (git cat-file -t $env:QA_SHA) -ne 'commit'){throw 'R1 QA source unavailable'}
+          if($env:QA_SHA -notmatch '^[a-f0-9]{40}$'){throw 'Invalid R1 QA source'}
+          git fetch --no-tags --depth=1 origin $env:QA_SHA
+          if($LASTEXITCODE -ne 0 -or (git cat-file -t $env:QA_SHA) -ne 'commit'){throw 'R1 QA source unavailable'}
           if((git rev-parse HEAD) -ne '${{ matrix.source }}'){throw 'Comparison source mismatch'}
           git show "$($env:QA_SHA):electron-p0/e2e/ux-cleanup-03-output.e2e.ts" | Set-Content -Encoding utf8 electron-p0/e2e/ux-cleanup-03-output.e2e.ts
           New-Item -ItemType Directory -Force $env:UX_CLEANUP_EVIDENCE | Out-Null
