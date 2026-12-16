@@ -139,6 +139,27 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       dialog.showSaveDialog = async () => ({ canceled: false, filePath: path });
     }, canceledDestination);
     await workspace.getByLabel('출력 형식').selectOption('a4-png');
+    const foreground = () => app.evaluate(({BrowserWindow}, url) => {
+      const owner = BrowserWindow.getAllWindows().find(window => window.webContents.getURL() === url);
+      const focused = BrowserWindow.getFocusedWindow();
+      return {
+        ownerVisible: owner?.isVisible() ?? false,
+        ownerMinimized: owner?.isMinimized() ?? false,
+        focus: focused === owner && owner ? 'owner' : focused ? 'other' : 'none',
+      };
+    }, workspace.url());
+    const recordForeground = async (stage: string) => {
+      const state = await foreground();
+      appendFileSync(join(evidence, 'focus.jsonl'), JSON.stringify({ stage, ...state }) + '\n');
+      return state;
+    };
+    await recordForeground('before-owner-activation');
+    await app.evaluate(({BrowserWindow}, url) => {
+      const owner = BrowserWindow.getAllWindows().find(window => window.webContents.getURL() === url);
+      owner?.focus();
+    }, workspace.url());
+    await expect.poll(async () => (await foreground()).focus).toBe('owner');
+    await recordForeground('before-opening');
     await exportButton.click();
     const canceled=await confirmation();
     phase('cancel-review-ready');
@@ -177,7 +198,8 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await canceled.keyboard.press('Escape').catch(error=>{if(!canceled.isClosed())throw error;});
     await expect.poll(async()=>app.windows().some(page=>page.url().startsWith('data:text/html'))).toBe(false);
     expect(await stat(canceledDestination).then(()=>true,()=>false)).toBe(false);
-    await expect.poll(()=>app.evaluate(({BrowserWindow})=>BrowserWindow.getFocusedWindow()?.webContents.getURL())).toBe(workspace.url());
+    await recordForeground('after-escape');
+    await expect.poll(async () => (await recordForeground('focus-return')).focus).toBe('owner');
     await exportButton.click();
     const closed=await confirmation();
     await closed.getByRole('button',{name:'닫기'}).click();
@@ -251,5 +273,10 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     }
     phase('electron-exited');
     await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await expect.poll(() => stat(root).then(() => true, error => {
+      if (error.code === 'ENOENT') return false;
+      throw error;
+    })).toBe(false);
+    phase('qa-profile-removed');
   }
 });
