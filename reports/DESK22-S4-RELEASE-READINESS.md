@@ -48,4 +48,10 @@ Child 전용 AppContainer에 네트워크 capability와 loopback 예외를 부�
 | B2 | 49709902671 | 16959216535 | `b38d685fb50a54a46056d74fe6f50eb0552ac89553d4763d9e262622a50fc328` | 2026-12-30 03:30:13 |
 | C1 | 49726273997 | 16966613516 | `de221f39421f80ca83071b09b09c640ddc4475823b6c0ade339da7da56a1f470` | 2026-12-30 05:37:15 |
 
-두 Cloud 임시 원본 ZIP의 해시를 현재 GitHub API와 비교했다. 두 ZIP CRC·경로 검사 통과, 일반 자격증명 패턴 검색 0건이며 로그 내 개인정보·환경 정보는 보존처 반출 승인 시 별도 검토한다. 승인된 목적지는 확인되지 않았다. 후보는 조직 소유의 접근 감사 가능한 비공개 문서 저장소 또는 비공개 증거 저장소다. 사용자 또는 저장소 소유자가 목적지, 최소 ACL, 보존 기간 및 삭제 권한을 명시해야 한다. 승인 후 원본 ZIP 업로드 전후 SHA-256을 대조하고, 별도 승인 reader로 내려받아 CRC·복원 테스트 및 접근 기록을 남긴다. 공개 Release나 외부 저장소로 전송하지 않았다.
+두 Cloud 임시 원본 ZIP의 해시를 현재 GitHub API와 비교했다. 두 ZIP CRC·경로 검사 통과, 일반 자격증명 패턴 검색 0건이며 로그 내 개인정보·환경 정보는 보존처 반출 승인 시 별도 검토한다. 연결 계정으로 school-health-hub 조직의 QA·artifact·evidence 저장소를 이름 기준 검색했으나 후보가 반환되지 않았다. 승인된 목적지는 확인되지 않았다. 후보는 조직 소유의 접근 감사 가능한 비공개 문서 저장소 또는 비공개 증거 저장소다. 사용자 또는 저장소 소유자가 목적지, 최소 ACL, 보존 기간 및 삭제 권한을 명시해야 한다. 승인 후 원본 ZIP 업로드 전후 SHA-256을 대조하고, 별도 승인 reader로 내려받아 CRC·복원 테스트 및 접근 기록을 남긴다. 공개 Release나 외부 저장소로 전송하지 않았다.
+
+## 확인 출처
+
+- 원본 ZIP 및 만료 메타데이터. [B2 Actions](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49709902671) · [C1 Actions](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49726273997)
+- PDFium 배포물과 공개 소스 경계. [npm tarball](https://registry.npmjs.org/@embedpdf/pdfium/-/pdfium-2.15.1.tgz) · [upstream 태그](https://github.com/embedpdf/embed-pdf-viewer/tree/176ec6daac51458c9e80733b9c92a66a3bc5e2d1)
+- Windows 구현 및 검증 API. [Job Objects](https://learn.microsoft.com/windows/win32/procthread/job-objects) · [FILE_INFO_BY_HANDLE_CLASS](https://learn.microsoft.com/windows/win32/api/minwinbase/ne-minwinbase-file_info_by_handle_class) · [AppContainer](https://learn.microsoft.com/windows/win32/secauthz/appcontainer-isolation) · [SignTool](https://learn.microsoft.com/windows/win32/seccrypto/signtool)
