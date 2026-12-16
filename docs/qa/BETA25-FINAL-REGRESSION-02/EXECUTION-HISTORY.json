@@ -1,0 +1,21 @@
+[
+  {
+    "run": 49924368549,
+    "qa": "ec34e67d63a57fa5355409f70d19545cc6dfacb4",
+    "scope": "baseline and candidate full technical once; actual composite GUI",
+    "technical": "new failures 0; existing 66 FAIL and 5 Pending",
+    "gui": "FAIL native confirmation closure assertion"
+  },
+  {
+    "run": 49926579653,
+    "qa": "d15886ecc5412a5e4b5ae6c10deae2f2f23607d9",
+    "scope": "GUI only; no full regression",
+    "gui": "BLOCKED launch path-not-found"
+  },
+  {
+    "run": 49927268506,
+    "qa": "ff18d2731e485bf1174e563d7f44faf16a68e8de",
+    "scope": "GUI only with original native fixture preparation; no full regression",
+    "gui": "BLOCKED launch path-not-found; UNRESOLVED"
+  }
+]

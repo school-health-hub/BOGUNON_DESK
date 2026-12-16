@@ -1,0 +1,519 @@
+{
+  "previousCommonFailures": [
+    {
+      "key": "electron-p0/tests/ai-ui.test.tsx::uses Main-only clipboard connection, account models and explicit disconnect without a key field::0",
+      "file": "electron-p0/tests/ai-ui.test.tsx",
+      "identity": "uses Main-only clipboard connection, account models and explicit disconnect without a key field",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/chatgpt-ui.test.tsx::never signs in or calls AI automatically; separates login/models from completed inference::0",
+      "file": "electron-p0/tests/chatgpt-ui.test.tsx",
+      "identity": "never signs in or calls AI automatically; separates login/models from completed inference",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/design-polish-style.test.ts::Soft Rose Cream Bento polish boundary limits every rule to the approved candidate or Palette surface::0",
+      "file": "electron-p0/tests/design-polish-style.test.ts",
+      "identity": "Soft Rose Cream Bento polish boundary limits every rule to the approved candidate or Palette surface",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/desktop-utilities-routing.test.tsx::opens calculator/command/quick-add from the existing Dock toolbox without changing widget IDs or Dock layout::0",
+      "file": "electron-p0/tests/desktop-utilities-routing.test.tsx",
+      "identity": "opens calculator/command/quick-add from the existing Dock toolbox without changing widget IDs or Dock layout",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/desktop-utilities-routing.test.tsx::hands off palette execution after the invoking modal closes and blocks global palette shortcuts while a workspace is open::0",
+      "file": "electron-p0/tests/desktop-utilities-routing.test.tsx",
+      "identity": "hands off palette execution after the invoking modal closes and blocks global palette shortcuts while a workspace is open",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/desktop-utilities-routing.test.tsx::runs only fixed customization commands and transitions from the palette to local Quick Add without stacked modals::0",
+      "file": "electron-p0/tests/desktop-utilities-routing.test.tsx",
+      "identity": "runs only fixed customization commands and transitions from the palette to local Quick Add without stacked modals",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/desktop-utilities-routing.test.tsx::routes the toolbox, Quick Add and command palette to separate events while preserving tasks and Dock geometry::0",
+      "file": "electron-p0/tests/desktop-utilities-routing.test.tsx",
+      "identity": "routes the toolbox, Quick Add and command palette to separate events while preserving tasks and Dock geometry",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/desktop-utilities-routing.test.tsx::opens Newsletter Studio directly from the first toolbox screen without changing Dock geometry::0",
+      "file": "electron-p0/tests/desktop-utilities-routing.test.tsx",
+      "identity": "opens Newsletter Studio directly from the first toolbox screen without changing Dock geometry",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::retains the original route contract and exposes only metadata before explicit confirmation::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "retains the original route contract and exposes only metadata before explicit confirmation",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::snapshots approved files and reuses the existing CSV picker/analyzer without adding purchase items or opening a native dialog::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "snapshots approved files and reuses the existing CSV picker/analyzer without adding purchase items or opening a native dialog",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::routes a synthetic xlsx to the existing Excel analyzer and preserves its output contract::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "routes a synthetic xlsx to the existing Excel analyzer and preserves its output contract",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::routes a synthetic xls to the existing Excel analyzer and preserves its output contract::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "routes a synthetic xls to the existing Excel analyzer and preserves its output contract",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::offers and imports synthetic pdf through the existing Official Document handler::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "offers and imports synthetic pdf through the existing Official Document handler",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::offers and imports synthetic hwpx through the existing Official Document handler::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "offers and imports synthetic hwpx through the existing Official Document handler",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::offers and imports synthetic odt through the existing Official Document handler::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "offers and imports synthetic odt through the existing Official Document handler",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::imports PDF/HWP/HWPX/DOCX through the existing Record handler with per-file separation and zero AI calls::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "imports PDF/HWP/HWPX/DOCX through the existing Record handler with per-file separation and zero AI calls",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::preserves selection order and allows each spreadsheet/text file to be consumed once::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "preserves selection order and allows each spreadsheet/text file to be consumed once",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::does not overwrite an outstanding offer on duplicate or unrelated drop and clears on cancel::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "does not overwrite an outstanding offer on duplicate or unrelated drop and clears on cancel",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::rejects path/target/token tampering, forged callers and post-disposal requests::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "rejects path/target/token tampering, forged callers and post-disposal requests",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::rejects changed/deleted/replaced files after offer and preserves originals after cancellation::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "rejects changed/deleted/replaced files after offer and preserves originals after cancellation",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::holds a stable approved snapshot when the original changes later::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "holds a stable approved snapshot when the original changes later",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::rejects a modified private snapshot before calling an importer::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "rejects a modified private snapshot before calling an importer",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::cancels an in-flight import, ignores its late result and removes only its own snapshots::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "cancels an in-flight import, ignores its late result and removes only its own snapshots",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::blocks malformed or encrypted content in the existing extractor without reporting success::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "blocks malformed or encrypted content in the existing extractor without reporting success",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::refuses symlinked temporary storage and preserves source files on preparation failure::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "refuses symlinked temporary storage and preserves source files on preparation failure",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::expires unapproved offers without running any importer::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "expires unapproved offers without running any importer",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::accepts only existing image extensions for Purchase and defers decoder/OCR until module input::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "accepts only existing image extensions for Purchase and defers decoder/OCR until module input",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::accepts only existing image extensions for Purchase and defers decoder/OCR until module input::1",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "accepts only existing image extensions for Purchase and defers decoder/OCR until module input",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::accepts only existing image extensions for Purchase and defers decoder/OCR until module input::2",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "accepts only existing image extensions for Purchase and defers decoder/OCR until module input",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::routes mixed image/table drops through the existing image picker with no automatic OCR, AI or purchase changes::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "routes mixed image/table drops through the existing image picker with no automatic OCR, AI or purchase changes",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/finance-ipc.test.ts::allows only picker-selected encrypted backups outside protected storage and never overwrites::0",
+      "file": "electron-p0/tests/finance-ipc.test.ts",
+      "identity": "allows only picker-selected encrypted backups outside protected storage and never overwrites",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/finance-provenance.test.ts::uses actual electron-builder extraResources merging to include all Windows engines::0",
+      "file": "electron-p0/tests/finance-provenance.test.ts",
+      "identity": "uses actual electron-builder extraResources merging to include all Windows engines",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/finder-v2-ui.test.tsx::shows reviewed rows/conflicts and calls Main apply only after explicit selection and confirmation::0",
+      "file": "electron-p0/tests/finder-v2-ui.test.tsx",
+      "identity": "shows reviewed rows/conflicts and calls Main apply only after explicit selection and confirmation",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/finder-v2-ui.test.tsx::retains the review after failed apply and never announces success or replaces existing data::0",
+      "file": "electron-p0/tests/finder-v2-ui.test.tsx",
+      "identity": "retains the review after failed apply and never announces success or replaces existing data",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/finder-v2-ui.test.tsx::preserves existing structured AI data and sends only explicit teacher verification on confirmation::0",
+      "file": "electron-p0/tests/finder-v2-ui.test.tsx",
+      "identity": "preserves existing structured AI data and sends only explicit teacher verification on confirmation",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/finder-v2-ui.test.tsx::retains unsaved edits on save error and requires confirmation before discarding them::0",
+      "file": "electron-p0/tests/finder-v2-ui.test.tsx",
+      "identity": "retains unsaved edits on save error and requires confirmation before discarding them",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/finder-v2-ui.test.tsx::uses Main file selection in the real Finder without a renderer file input or changing its current message::0",
+      "file": "electron-p0/tests/finder-v2-ui.test.tsx",
+      "identity": "uses Main file selection in the real Finder without a renderer file input or changing its current message",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/google-calendar-create-fix.test.tsx::keeps DESK local creation as the explicit default and never calls Google for it::0",
+      "file": "electron-p0/tests/google-calendar-create-fix.test.tsx",
+      "identity": "keeps DESK local creation as the explicit default and never calls Google for it",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/google-calendar-dashboard-links.test.tsx::routes dashboard links with the same exact Google and DESK event identities::0",
+      "file": "electron-p0/tests/google-calendar-dashboard-links.test.tsx",
+      "identity": "routes dashboard links with the same exact Google and DESK event identities",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/int-el04-ui.test.tsx::keeps local and preview route values distinct::0",
+      "file": "electron-p0/tests/int-el04-ui.test.tsx",
+      "identity": "keeps local and preview route values distinct",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/inventory-preview-boundary.test.ts::does not import transport/auth or introduce network/storage/IPC into the synthetic view::0",
+      "file": "electron-p0/tests/inventory-preview-boundary.test.ts",
+      "identity": "does not import transport/auth or introduce network/storage/IPC into the synthetic view",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/inventory-preview-isolation.test.tsx::opens the separate menu and exercises synthetic workflows with zero network/IPC and no stock mutation::0",
+      "file": "electron-p0/tests/inventory-preview-isolation.test.tsx",
+      "identity": "opens the separate menu and exercises synthetic workflows with zero network/IPC and no stock mutation",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/inventory-preview-isolation.test.tsx::preserves real isolated JSON bytes through Preview switching and retains local save behavior::0",
+      "file": "electron-p0/tests/inventory-preview-isolation.test.tsx",
+      "identity": "preserves real isolated JSON bytes through Preview switching and retains local save behavior",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/newsletter-ai-preload.test.ts::registers every named channel in Main and disposes candidate bytes with the window::0",
+      "file": "electron-p0/tests/newsletter-ai-preload.test.ts",
+      "identity": "registers every named channel in Main and disposes candidate bytes with the window",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/newsletter-compatibility-ui.test.tsx::keeps the good editor/head after bad external/internal opens, does not autosave, then saves the good project::0",
+      "file": "electron-p0/tests/newsletter-compatibility-ui.test.tsx",
+      "identity": "keeps the good editor/head after bad external/internal opens, does not autosave, then saves the good project",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/official-calendar-handoff.test.tsx::does not mark an unrelated calendar save as completion of the document handoff::0",
+      "file": "electron-p0/tests/official-calendar-handoff.test.tsx",
+      "identity": "does not mark an unrelated calendar save as completion of the document handoff",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/official-document-files-ui.test.tsx::uses the common branded workspace header while preserving clean, confirmed-dirty and busy close ownership::0",
+      "file": "electron-p0/tests/official-document-files-ui.test.tsx",
+      "identity": "uses the common branded workspace header while preserving clean, confirmed-dirty and busy close ownership",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/official-summary-tasks.test.tsx::preserves review/current data on cancel or write failure and retries with the same ID::0",
+      "file": "electron-p0/tests/official-summary-tasks.test.tsx",
+      "identity": "preserves review/current data on cancel or write failure and retries with the same ID",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/official-summary-tasks.test.tsx::does not duplicate an already committed task when its acknowledgement was lost::0",
+      "file": "electron-p0/tests/official-summary-tasks.test.tsx",
+      "identity": "does not duplicate an already committed task when its acknowledgement was lost",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/official-summary-tasks.test.tsx::keeps backup-recovered storage read-only and never silently overwrites a conflicting existing ID::0",
+      "file": "electron-p0/tests/official-summary-tasks.test.tsx",
+      "identity": "keeps backup-recovered storage read-only and never silently overwrites a conflicting existing ID",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/purchase-ai-network.test.ts::API image use keeps keys inside Main, requires the cached authenticated model and preserves text selection::0",
+      "file": "electron-p0/tests/purchase-ai-network.test.ts",
+      "identity": "API image use keeps keys inside Main, requires the cached authenticated model and preserves text selection",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/purchase-ai-network.test.ts::ChatGPT image adapter binds scope/account/catalog and emits a separate native image request::0",
+      "file": "electron-p0/tests/purchase-ai-network.test.ts",
+      "identity": "ChatGPT image adapter binds scope/account/catalog and emits a separate native image request",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/purchase-ai-network.test.ts::runs authenticated API context through Main preparation/consent and common review validation::0",
+      "file": "electron-p0/tests/purchase-ai-network.test.ts",
+      "identity": "runs authenticated API context through Main preparation/consent and common review validation",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/record-helper.test.ts::uses the existing ChatGPT account/model service only after both Renderer approval and Main consent::0",
+      "file": "electron-p0/tests/record-helper.test.ts",
+      "identity": "uses the existing ChatGPT account/model service only after both Renderer approval and Main consent",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/record-helper.test.ts::rejects stale account/model bindings and does not cancel another module request::0",
+      "file": "electron-p0/tests/record-helper.test.ts",
+      "identity": "rejects stale account/model bindings and does not cancel another module request",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/record-helper.test.ts::cancels only the matching student request, rejects late responses and releases the helper::0",
+      "file": "electron-p0/tests/record-helper.test.ts",
+      "identity": "cancels only the matching student request, rejects late responses and releases the helper",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/record-helper.test.ts::times out an owned AI call without retrying or retaining a draft::0",
+      "file": "electron-p0/tests/record-helper.test.ts",
+      "identity": "times out an owned AI call without retrying or retaining a draft",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/school-portal-dashboard.test.tsx::opens the current saved portal via the same Main launcher and follows saved environment changes without hardcoded URLs::0",
+      "file": "electron-p0/tests/school-portal-dashboard.test.tsx",
+      "identity": "opens the current saved portal via the same Main launcher and follows saved environment changes without hardcoded URLs",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/school-portal-dashboard.test.tsx::sends an unconfigured portal to existing school administration, and blocks reentry from a modal::0",
+      "file": "electron-p0/tests/school-portal-dashboard.test.tsx",
+      "identity": "sends an unconfigured portal to existing school administration, and blocks reentry from a modal",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/school-portal-dashboard.test.tsx::does not duplicate pending portal requests and preserves settings after a browser failure::0",
+      "file": "electron-p0/tests/school-portal-dashboard.test.tsx",
+      "identity": "does not duplicate pending portal requests and preserves settings after a browser failure",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/school-profile-ui.test.tsx::shows search failures and allows skip/retry without overwriting any profile::0",
+      "file": "electron-p0/tests/school-profile-ui.test.tsx",
+      "identity": "shows search failures and allows skip/retry without overwriting any profile",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/school-profile-ui.test.tsx::keeps a dismissed initial setup closed while settings temporarily suspend it::0",
+      "file": "electron-p0/tests/school-profile-ui.test.tsx",
+      "identity": "keeps a dismissed initial setup closed while settings temporarily suspend it",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/tray-finder-lifecycle.test.tsx::keeps security-navigation/quit disposal and flush while close handles only the desktop close policy::0",
+      "file": "electron-p0/tests/tray-finder-lifecycle.test.tsx",
+      "identity": "keeps security-navigation/quit disposal and flush while close handles only the desktop close policy",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/workspace-rose-ui.test.tsx::keeps eight previews inert and delegates only explicit existing actions::0",
+      "file": "electron-p0/tests/workspace-rose-ui.test.tsx",
+      "identity": "keeps eight previews inert and delegates only explicit existing actions",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "electron-p0/tests/workspace-web.test.ts::canonical WEB school handoff uses only verified WEB views and one canonical origin, with no identity query::0",
+      "file": "electron-p0/tests/workspace-web.test.ts",
+      "identity": "canonical WEB school handoff uses only verified WEB views and one canonical origin, with no identity query",
+      "status": "failed",
+      "current": "failed"
+    },
+    {
+      "key": "src/dashboard/presets.test.ts::dashboard presets matches the requested desk hierarchy and visibility::0",
+      "file": "src/dashboard/presets.test.ts",
+      "identity": "dashboard presets matches the requested desk hierarchy and visibility",
+      "status": "failed",
+      "current": "failed"
+    }
+  ],
+  "previousPending": [
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::rejects actual permission errors without extraction::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "rejects actual permission errors without extraction",
+      "status": "skipped",
+      "current": "skipped"
+    },
+    {
+      "key": "electron-p0/tests/record-helper.test.ts::terminates only its owned extraction process on timeout/cancel and waits for close::0",
+      "file": "electron-p0/tests/record-helper.test.ts",
+      "identity": "terminates only its owned extraction process on timeout/cancel and waits for close",
+      "status": "skipped",
+      "current": "skipped"
+    },
+    {
+      "key": "electron-p0/tests/sudari-native-hold.test.ts::real Main and compiled CLI reject generation before touching storage::0",
+      "file": "electron-p0/tests/sudari-native-hold.test.ts",
+      "identity": "real Main and compiled CLI reject generation before touching storage",
+      "status": "skipped",
+      "current": "skipped"
+    },
+    {
+      "key": "electron-p0/tests/update-isolated-nsis.test.ts::separate-identity NSIS update updates synthetic A to B after signed download and preserves synthetic data::0",
+      "file": "electron-p0/tests/update-isolated-nsis.test.ts",
+      "identity": "separate-identity NSIS update updates synthetic A to B after signed download and preserves synthetic data",
+      "status": "skipped",
+      "current": "skipped"
+    },
+    {
+      "key": "electron-p0/tests/work-folders.test.ts::reports actual denied directory access without invoking the opener::0",
+      "file": "electron-p0/tests/work-folders.test.ts",
+      "identity": "reports actual denied directory access without invoking the opener",
+      "status": "skipped",
+      "current": "skipped"
+    }
+  ],
+  "quitRegression": [
+    {
+      "key": "electron-p0/tests/palette-launcher-integration.test.tsx::does not let a clean tool handoff veto the actual tool exit guard, while retaining widget editing and saving protection::0",
+      "file": "electron-p0/tests/palette-launcher-integration.test.tsx",
+      "identity": "does not let a clean tool handoff veto the actual tool exit guard, while retaining widget editing and saving protection",
+      "status": "passed"
+    }
+  ],
+  "beforeQuit": [
+    {
+      "key": "electron-p0/tests/newsletter-ai-preload.test.ts::registers every named channel in Main and disposes candidate bytes with the window::0",
+      "file": "electron-p0/tests/newsletter-ai-preload.test.ts",
+      "identity": "registers every named channel in Main and disposes candidate bytes with the window",
+      "status": "failed"
+    }
+  ]
+}

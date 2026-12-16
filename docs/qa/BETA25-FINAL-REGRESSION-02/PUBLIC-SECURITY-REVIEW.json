@@ -1,0 +1,7 @@
+{
+  "method": "best-effort scoped regex plus manual review; no dedicated scanner installed",
+  "findings": [],
+  "syntheticOnly": true,
+  "rawEvidenceUpload": false,
+  "limitations": "Pattern scan is not a guarantee. Raw logs/images/profiles excluded from Git; no credentials or real records collected."
+}

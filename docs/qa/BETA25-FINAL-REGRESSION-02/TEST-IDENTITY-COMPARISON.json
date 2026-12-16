@@ -1,0 +1,1691 @@
+{
+  "baseline": {
+    "passed": 1897,
+    "failed": 70,
+    "pending": 5,
+    "identities": 1972
+  },
+  "candidate": {
+    "passed": 1965,
+    "failed": 66,
+    "pending": 5,
+    "identities": 2036
+  },
+  "commonFailures": [
+    {
+      "key": "electron-p0/tests/ai-ui.test.tsx::uses Main-only clipboard connection, account models and explicit disconnect without a key field::0",
+      "file": "electron-p0/tests/ai-ui.test.tsx",
+      "identity": "uses Main-only clipboard connection, account models and explicit disconnect without a key field",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 50.67360000000008,
+      "firstError": "TestingLibraryElementError: Unable to find an accessible element with the role \"button\" and name \"클립보드 API Key로 연결\""
+    },
+    {
+      "key": "electron-p0/tests/chatgpt-ui.test.tsx::never signs in or calls AI automatically; separates login/models from completed inference::0",
+      "file": "electron-p0/tests/chatgpt-ui.test.tsx",
+      "identity": "never signs in or calls AI automatically; separates login/models from completed inference",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 52.77850000000001,
+      "firstError": "TestingLibraryElementError: Unable to find an element with the text: /실제 텍스트 호출 미확인/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+    },
+    {
+      "key": "electron-p0/tests/design-polish-style.test.ts::Soft Rose Cream Bento polish boundary limits every rule to the approved candidate or Palette surface::0",
+      "file": "electron-p0/tests/design-polish-style.test.ts",
+      "identity": "Soft Rose Cream Bento polish boundary limits every rule to the approved candidate or Palette surface",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 8.623400000000004,
+      "firstError": "AssertionError: expected '.rose-settings-content section[aria-l…' to match /^body\\.(?:electron-soft-rose\\.design-…/"
+    },
+    {
+      "key": "electron-p0/tests/desktop-utilities-routing.test.tsx::opens calculator/command/quick-add from the existing Dock toolbox without changing widget IDs or Dock layout::0",
+      "file": "electron-p0/tests/desktop-utilities-routing.test.tsx",
+      "identity": "opens calculator/command/quick-add from the existing Dock toolbox without changing widget IDs or Dock layout",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1015.4323,
+      "firstError": "Error: Unable to find role=\"button\" and name \"업무 도구\""
+    },
+    {
+      "key": "electron-p0/tests/desktop-utilities-routing.test.tsx::hands off palette execution after the invoking modal closes and blocks global palette shortcuts while a workspace is open::0",
+      "file": "electron-p0/tests/desktop-utilities-routing.test.tsx",
+      "identity": "hands off palette execution after the invoking modal closes and blocks global palette shortcuts while a workspace is open",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1004.8322000000003,
+      "firstError": "Error: Unable to find role=\"button\" and name \"업무 도구\""
+    },
+    {
+      "key": "electron-p0/tests/desktop-utilities-routing.test.tsx::runs only fixed customization commands and transitions from the palette to local Quick Add without stacked modals::0",
+      "file": "electron-p0/tests/desktop-utilities-routing.test.tsx",
+      "identity": "runs only fixed customization commands and transitions from the palette to local Quick Add without stacked modals",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1009.0427,
+      "firstError": "Error: Unable to find role=\"button\" and name \"업무 도구\""
+    },
+    {
+      "key": "electron-p0/tests/desktop-utilities-routing.test.tsx::routes the toolbox, Quick Add and command palette to separate events while preserving tasks and Dock geometry::0",
+      "file": "electron-p0/tests/desktop-utilities-routing.test.tsx",
+      "identity": "routes the toolbox, Quick Add and command palette to separate events while preserving tasks and Dock geometry",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1004.5678000000003,
+      "firstError": "Error: Unable to find role=\"button\" and name \"업무 도구\""
+    },
+    {
+      "key": "electron-p0/tests/desktop-utilities-routing.test.tsx::opens Newsletter Studio directly from the first toolbox screen without changing Dock geometry::0",
+      "file": "electron-p0/tests/desktop-utilities-routing.test.tsx",
+      "identity": "opens Newsletter Studio directly from the first toolbox screen without changing Dock geometry",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1010.9140000000007,
+      "firstError": "Error: Unable to find role=\"button\" and name \"업무 도구\""
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::retains the original route contract and exposes only metadata before explicit confirmation::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "retains the original route contract and exposes only metadata before explicit confirmation",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 12.952499999999986,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::snapshots approved files and reuses the existing CSV picker/analyzer without adding purchase items or opening a native dialog::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "snapshots approved files and reuses the existing CSV picker/analyzer without adding purchase items or opening a native dialog",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 3.481400000000008,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::routes a synthetic xlsx to the existing Excel analyzer and preserves its output contract::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "routes a synthetic xlsx to the existing Excel analyzer and preserves its output contract",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 11.276699999999948,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::routes a synthetic xls to the existing Excel analyzer and preserves its output contract::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "routes a synthetic xls to the existing Excel analyzer and preserves its output contract",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 8.225799999999992,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::offers and imports synthetic pdf through the existing Official Document handler::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "offers and imports synthetic pdf through the existing Official Document handler",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 8.4341,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::offers and imports synthetic hwpx through the existing Official Document handler::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "offers and imports synthetic hwpx through the existing Official Document handler",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 7.9879999999999995,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::offers and imports synthetic odt through the existing Official Document handler::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "offers and imports synthetic odt through the existing Official Document handler",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 43.707899999999995,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::imports PDF/HWP/HWPX/DOCX through the existing Record handler with per-file separation and zero AI calls::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "imports PDF/HWP/HWPX/DOCX through the existing Record handler with per-file separation and zero AI calls",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 29.462499999999977,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::preserves selection order and allows each spreadsheet/text file to be consumed once::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "preserves selection order and allows each spreadsheet/text file to be consumed once",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 3.2497000000000185,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::does not overwrite an outstanding offer on duplicate or unrelated drop and clears on cancel::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "does not overwrite an outstanding offer on duplicate or unrelated drop and clears on cancel",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 2.3635999999999626,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::rejects path/target/token tampering, forged callers and post-disposal requests::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "rejects path/target/token tampering, forged callers and post-disposal requests",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 2.8011000000000195,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::rejects changed/deleted/replaced files after offer and preserves originals after cancellation::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "rejects changed/deleted/replaced files after offer and preserves originals after cancellation",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 2.0878999999999905,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::holds a stable approved snapshot when the original changes later::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "holds a stable approved snapshot when the original changes later",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1.9137000000000057,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::rejects a modified private snapshot before calling an importer::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "rejects a modified private snapshot before calling an importer",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1.8756999999999948,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::cancels an in-flight import, ignores its late result and removes only its own snapshots::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "cancels an in-flight import, ignores its late result and removes only its own snapshots",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1.9025000000000318,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::blocks malformed or encrypted content in the existing extractor without reporting success::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "blocks malformed or encrypted content in the existing extractor without reporting success",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 2.279100000000028,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::refuses symlinked temporary storage and preserves source files on preparation failure::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "refuses symlinked temporary storage and preserves source files on preparation failure",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 2.574799999999982,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::expires unapproved offers without running any importer::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "expires unapproved offers without running any importer",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 2.1223999999999705,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::accepts only existing image extensions for Purchase and defers decoder/OCR until module input::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "accepts only existing image extensions for Purchase and defers decoder/OCR until module input",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 2.6077999999999975,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::accepts only existing image extensions for Purchase and defers decoder/OCR until module input::1",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "accepts only existing image extensions for Purchase and defers decoder/OCR until module input",
+      "occurrence": 1,
+      "status": "failed",
+      "duration": 2.3851000000000226,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::accepts only existing image extensions for Purchase and defers decoder/OCR until module input::2",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "accepts only existing image extensions for Purchase and defers decoder/OCR until module input",
+      "occurrence": 2,
+      "status": "failed",
+      "duration": 2.345199999999977,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::routes mixed image/table drops through the existing image picker with no automatic OCR, AI or purchase changes::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "routes mixed image/table drops through the existing image picker with no automatic OCR, AI or purchase changes",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 3.269399999999962,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/finance-ipc.test.ts::allows only picker-selected encrypted backups outside protected storage and never overwrites::0",
+      "file": "electron-p0/tests/finance-ipc.test.ts",
+      "identity": "allows only picker-selected encrypted backups outside protected storage and never overwrites",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 12.064800000000005,
+      "firstError": "AssertionError: expected last \"vi.fn()\" call to have been called with [ { operation: 'exportBackup', …(3) } ]"
+    },
+    {
+      "key": "electron-p0/tests/finance-provenance.test.ts::uses actual electron-builder extraResources merging to include all Windows engines::0",
+      "file": "electron-p0/tests/finance-provenance.test.ts",
+      "identity": "uses actual electron-builder extraResources merging to include all Windows engines",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 5.110299999999995,
+      "firstError": "AssertionError: expected [ 'chatgpt-auth-cli', …(8) ] to deeply equal [ 'chatgpt-auth-cli', …(6) ]"
+    },
+    {
+      "key": "electron-p0/tests/finder-v2-ui.test.tsx::shows reviewed rows/conflicts and calls Main apply only after explicit selection and confirmation::0",
+      "file": "electron-p0/tests/finder-v2-ui.test.tsx",
+      "identity": "shows reviewed rows/conflicts and calls Main apply only after explicit selection and confirmation",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1194.5713,
+      "firstError": "Error: Unable to find an element with the text: 1개 추가 · 1개 건너뜀. 기존 자료를 유지했습니다.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+    },
+    {
+      "key": "electron-p0/tests/finder-v2-ui.test.tsx::retains the review after failed apply and never announces success or replaces existing data::0",
+      "file": "electron-p0/tests/finder-v2-ui.test.tsx",
+      "identity": "retains the review after failed apply and never announces success or replaces existing data",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1036.9191999999998,
+      "firstError": "Error: Unable to find an element with the text: 합성 쓰기 실패. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+    },
+    {
+      "key": "electron-p0/tests/finder-v2-ui.test.tsx::preserves existing structured AI data and sends only explicit teacher verification on confirmation::0",
+      "file": "electron-p0/tests/finder-v2-ui.test.tsx",
+      "identity": "preserves existing structured AI data and sends only explicit teacher verification on confirmation",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1041.0313999999998,
+      "firstError": "AssertionError: expected \"vi.fn()\" to be called at least once"
+    },
+    {
+      "key": "electron-p0/tests/finder-v2-ui.test.tsx::retains unsaved edits on save error and requires confirmation before discarding them::0",
+      "file": "electron-p0/tests/finder-v2-ui.test.tsx",
+      "identity": "retains unsaved edits on save error and requires confirmation before discarding them",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 65.26180000000022,
+      "firstError": "AssertionError: expected <textarea …(2)></textarea> to be null"
+    },
+    {
+      "key": "electron-p0/tests/finder-v2-ui.test.tsx::uses Main file selection in the real Finder without a renderer file input or changing its current message::0",
+      "file": "electron-p0/tests/finder-v2-ui.test.tsx",
+      "identity": "uses Main file selection in the real Finder without a renderer file input or changing its current message",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1082.2073,
+      "firstError": "Error: Unable to find an element with the text: 1개 추가 · 1개 건너뜀. 기존 자료를 유지했습니다.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+    },
+    {
+      "key": "electron-p0/tests/google-calendar-create-fix.test.tsx::keeps DESK local creation as the explicit default and never calls Google for it::0",
+      "file": "electron-p0/tests/google-calendar-create-fix.test.tsx",
+      "identity": "keeps DESK local creation as the explicit default and never calls Google for it",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1275.4883000000002,
+      "firstError": "Error: Unable to find an element with the text: /독립 로컬 일정을 저장했습니다/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+    },
+    {
+      "key": "electron-p0/tests/google-calendar-dashboard-links.test.tsx::routes dashboard links with the same exact Google and DESK event identities::0",
+      "file": "electron-p0/tests/google-calendar-dashboard-links.test.tsx",
+      "identity": "routes dashboard links with the same exact Google and DESK event identities",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 35.84899999999993,
+      "firstError": "TypeError: Cannot read properties of undefined (reading 'filter')"
+    },
+    {
+      "key": "electron-p0/tests/int-el04-ui.test.tsx::keeps local and preview route values distinct::0",
+      "file": "electron-p0/tests/int-el04-ui.test.tsx",
+      "identity": "keeps local and preview route values distinct",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 30.560300000000097,
+      "firstError": "TestingLibraryElementError: Unable to find an accessible element with the role \"button\" and name \"물품관리 — 로컬 저장\""
+    },
+    {
+      "key": "electron-p0/tests/inventory-preview-boundary.test.ts::does not import transport/auth or introduce network/storage/IPC into the synthetic view::0",
+      "file": "electron-p0/tests/inventory-preview-boundary.test.ts",
+      "identity": "does not import transport/auth or introduce network/storage/IPC into the synthetic view",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 3.6377999999999986,
+      "firstError": "AssertionError: expected 'import type {InventoryPurchaseLine} f…' not to match /\\b(fet…/|process\\.env|import\\.meta\\.env"
+    },
+    {
+      "key": "electron-p0/tests/inventory-preview-isolation.test.tsx::opens the separate menu and exercises synthetic workflows with zero network/IPC and no stock mutation::0",
+      "file": "electron-p0/tests/inventory-preview-isolation.test.tsx",
+      "identity": "opens the separate menu and exercises synthetic workflows with zero network/IPC and no stock mutation",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 111.91019999999992,
+      "firstError": "TestingLibraryElementError: Unable to find an accessible element with the role \"button\" and name \"물품관리 — 미리보기\""
+    },
+    {
+      "key": "electron-p0/tests/inventory-preview-isolation.test.tsx::preserves real isolated JSON bytes through Preview switching and retains local save behavior::0",
+      "file": "electron-p0/tests/inventory-preview-isolation.test.tsx",
+      "identity": "preserves real isolated JSON bytes through Preview switching and retains local save behavior",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 56.6404,
+      "firstError": "TestingLibraryElementError: Unable to find an accessible element with the role \"button\" and name \"물품관리 — 로컬 저장\""
+    },
+    {
+      "key": "electron-p0/tests/newsletter-ai-preload.test.ts::registers every named channel in Main and disposes candidate bytes with the window::0",
+      "file": "electron-p0/tests/newsletter-ai-preload.test.ts",
+      "identity": "registers every named channel in Main and disposes candidate bytes with the window",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 4.02679999999998,
+      "firstError": "Error: Missing cleanup for before-quit"
+    },
+    {
+      "key": "electron-p0/tests/newsletter-compatibility-ui.test.tsx::keeps the good editor/head after bad external/internal opens, does not autosave, then saves the good project::0",
+      "file": "electron-p0/tests/newsletter-compatibility-ui.test.tsx",
+      "identity": "keeps the good editor/head after bad external/internal opens, does not autosave, then saves the good project",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 92.60620000000017,
+      "firstError": "TestingLibraryElementError: Unable to find a label with the text of: 원고·디자인 JSON 열기"
+    },
+    {
+      "key": "electron-p0/tests/official-calendar-handoff.test.tsx::does not mark an unrelated calendar save as completion of the document handoff::0",
+      "file": "electron-p0/tests/official-calendar-handoff.test.tsx",
+      "identity": "does not mark an unrelated calendar save as completion of the document handoff",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1137.0156,
+      "firstError": "Error: Unable to find an element with the text: /독립 로컬 일정을 저장했습니다/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+    },
+    {
+      "key": "electron-p0/tests/official-document-files-ui.test.tsx::uses the common branded workspace header while preserving clean, confirmed-dirty and busy close ownership::0",
+      "file": "electron-p0/tests/official-document-files-ui.test.tsx",
+      "identity": "uses the common branded workspace header while preserving clean, confirmed-dirty and busy close ownership",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 19.626700000000028,
+      "firstError": "TestingLibraryElementError: Unable to find an element with the text: 이 PC에서 작성. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+    },
+    {
+      "key": "electron-p0/tests/official-summary-tasks.test.tsx::preserves review/current data on cancel or write failure and retries with the same ID::0",
+      "file": "electron-p0/tests/official-summary-tasks.test.tsx",
+      "identity": "preserves review/current data on cancel or write failure and retries with the same ID",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1040.4669000000001,
+      "firstError": "Error: Unable to find an element with the text: /저장하지 못했거나 기존 업무와 충돌/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+    },
+    {
+      "key": "electron-p0/tests/official-summary-tasks.test.tsx::does not duplicate an already committed task when its acknowledgement was lost::0",
+      "file": "electron-p0/tests/official-summary-tasks.test.tsx",
+      "identity": "does not duplicate an already committed task when its acknowledgement was lost",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1040.4282000000003,
+      "firstError": "Error: Unable to find an element with the text: /저장하지 못했거나 기존 업무와 충돌/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+    },
+    {
+      "key": "electron-p0/tests/official-summary-tasks.test.tsx::keeps backup-recovered storage read-only and never silently overwrites a conflicting existing ID::0",
+      "file": "electron-p0/tests/official-summary-tasks.test.tsx",
+      "identity": "keeps backup-recovered storage read-only and never silently overwrites a conflicting existing ID",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1051.7479000000003,
+      "firstError": "Error: Unable to find an element with the text: /저장하지 못했거나 기존 업무와 충돌/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+    },
+    {
+      "key": "electron-p0/tests/purchase-ai-network.test.ts::API image use keeps keys inside Main, requires the cached authenticated model and preserves text selection::0",
+      "file": "electron-p0/tests/purchase-ai-network.test.ts",
+      "identity": "API image use keeps keys inside Main, requires the cached authenticated model and preserves text selection",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 6.1936000000000035,
+      "firstError": "TypeError: Cannot read properties of null (reading 'connectionId')"
+    },
+    {
+      "key": "electron-p0/tests/purchase-ai-network.test.ts::ChatGPT image adapter binds scope/account/catalog and emits a separate native image request::0",
+      "file": "electron-p0/tests/purchase-ai-network.test.ts",
+      "identity": "ChatGPT image adapter binds scope/account/catalog and emits a separate native image request",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1.6377000000000237,
+      "firstError": "Error: 공유 창의 자유 AI 전송은 안전한 권한 분리 검증 전 지원 대기입니다. 로컬 편집·등록은 계속 사용할 수 있습니다."
+    },
+    {
+      "key": "electron-p0/tests/purchase-ai-network.test.ts::runs authenticated API context through Main preparation/consent and common review validation::0",
+      "file": "electron-p0/tests/purchase-ai-network.test.ts",
+      "identity": "runs authenticated API context through Main preparation/consent and common review validation",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1.955600000000004,
+      "firstError": "Error: 연결 계정과 공식 이미지 지원이 확인된 모델을 선택해 주세요."
+    },
+    {
+      "key": "electron-p0/tests/record-helper.test.ts::uses the existing ChatGPT account/model service only after both Renderer approval and Main consent::0",
+      "file": "electron-p0/tests/record-helper.test.ts",
+      "identity": "uses the existing ChatGPT account/model service only after both Renderer approval and Main consent",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 5.453700000000026,
+      "firstError": "AssertionError: expected { ok: false, error: { …(3) } } to deeply equal { ok: true, data: null }"
+    },
+    {
+      "key": "electron-p0/tests/record-helper.test.ts::rejects stale account/model bindings and does not cancel another module request::0",
+      "file": "electron-p0/tests/record-helper.test.ts",
+      "identity": "rejects stale account/model bindings and does not cancel another module request",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1003.5308,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/record-helper.test.ts::cancels only the matching student request, rejects late responses and releases the helper::0",
+      "file": "electron-p0/tests/record-helper.test.ts",
+      "identity": "cancels only the matching student request, rejects late responses and releases the helper",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1002.7663000000002,
+      "firstError": "AssertionError: expected false to be true // Object.is equality"
+    },
+    {
+      "key": "electron-p0/tests/record-helper.test.ts::times out an owned AI call without retrying or retaining a draft::0",
+      "file": "electron-p0/tests/record-helper.test.ts",
+      "identity": "times out an owned AI call without retrying or retaining a draft",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1.6214999999997417,
+      "firstError": "AssertionError: expected [] to have a length of 1 but got +0"
+    },
+    {
+      "key": "electron-p0/tests/school-portal-dashboard.test.tsx::opens the current saved portal via the same Main launcher and follows saved environment changes without hardcoded URLs::0",
+      "file": "electron-p0/tests/school-portal-dashboard.test.tsx",
+      "identity": "opens the current saved portal via the same Main launcher and follows saved environment changes without hardcoded URLs",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1030.0596,
+      "firstError": "Error: Unable to find role=\"button\" and name \"업무포털\""
+    },
+    {
+      "key": "electron-p0/tests/school-portal-dashboard.test.tsx::sends an unconfigured portal to existing school administration, and blocks reentry from a modal::0",
+      "file": "electron-p0/tests/school-portal-dashboard.test.tsx",
+      "identity": "sends an unconfigured portal to existing school administration, and blocks reentry from a modal",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1041.3161999999998,
+      "firstError": "Error: Unable to find role=\"button\" and name \"업무포털\""
+    },
+    {
+      "key": "electron-p0/tests/school-portal-dashboard.test.tsx::does not duplicate pending portal requests and preserves settings after a browser failure::0",
+      "file": "electron-p0/tests/school-portal-dashboard.test.tsx",
+      "identity": "does not duplicate pending portal requests and preserves settings after a browser failure",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1012.6086,
+      "firstError": "Error: Unable to find role=\"button\" and name \"업무포털\""
+    },
+    {
+      "key": "electron-p0/tests/school-profile-ui.test.tsx::shows search failures and allows skip/retry without overwriting any profile::0",
+      "file": "electron-p0/tests/school-profile-ui.test.tsx",
+      "identity": "shows search failures and allows skip/retry without overwriting any profile",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1016.1820999999998,
+      "firstError": "Error: Unable to find role=\"dialog\""
+    },
+    {
+      "key": "electron-p0/tests/school-profile-ui.test.tsx::keeps a dismissed initial setup closed while settings temporarily suspend it::0",
+      "file": "electron-p0/tests/school-profile-ui.test.tsx",
+      "identity": "keeps a dismissed initial setup closed while settings temporarily suspend it",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 1012.5619000000002,
+      "firstError": "Error: Unable to find role=\"dialog\" and name \"학교 초기 설정\""
+    },
+    {
+      "key": "electron-p0/tests/tray-finder-lifecycle.test.tsx::keeps security-navigation/quit disposal and flush while close handles only the desktop close policy::0",
+      "file": "electron-p0/tests/tray-finder-lifecycle.test.tsx",
+      "identity": "keeps security-navigation/quit disposal and flush while close handles only the desktop close policy",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 6.827600000000075,
+      "firstError": "AssertionError: expected 'import {createRequire} from \\'node:mo…' to contain 'app.on(\\'before-quit\\',()=>finderSear…'"
+    },
+    {
+      "key": "electron-p0/tests/workspace-rose-ui.test.tsx::keeps eight previews inert and delegates only explicit existing actions::0",
+      "file": "electron-p0/tests/workspace-rose-ui.test.tsx",
+      "identity": "keeps eight previews inert and delegates only explicit existing actions",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 115.01499999999999,
+      "firstError": "AssertionError: expected [ <article>…(2)</article>, …(6) ] to have a length of 8 but got 7"
+    },
+    {
+      "key": "electron-p0/tests/workspace-web.test.ts::canonical WEB school handoff uses only verified WEB views and one canonical origin, with no identity query::0",
+      "file": "electron-p0/tests/workspace-web.test.ts",
+      "identity": "canonical WEB school handoff uses only verified WEB views and one canonical origin, with no identity query",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 5.683300000000003,
+      "firstError": "AssertionError: expected [ '/workspace', …(7) ] to deeply equal [ '/workspace', …(6) ]"
+    },
+    {
+      "key": "src/dashboard/presets.test.ts::dashboard presets matches the requested desk hierarchy and visibility::0",
+      "file": "src/dashboard/presets.test.ts",
+      "identity": "dashboard presets matches the requested desk hierarchy and visibility",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 7.364100000000008,
+      "firstError": "AssertionError: expected [ 'newsletter-shortcut', …(2) ] to deeply equal [ 'notifications' ]"
+    }
+  ],
+  "resolvedFailures": [
+    {
+      "key": "electron-p0/tests/newsletter-ai-consent-integration.test.ts::AiService Newsletter consent integration makes one provider call after consent for HTTP 429 and retries only after renewed consent::0",
+      "file": "electron-p0/tests/newsletter-ai-consent-integration.test.ts",
+      "identity": "AiService Newsletter consent integration makes one provider call after consent for HTTP 429 and retries only after renewed consent",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 61.227599999999995,
+      "firstError": "AssertionError: expected last \"vi.fn()\" call to have been called with [ ObjectContaining{…} ]"
+    },
+    {
+      "key": "electron-p0/tests/newsletter-ai-consent-integration.test.ts::AiService Newsletter consent integration makes one provider call after consent for HTTP 500 and retries only after renewed consent::0",
+      "file": "electron-p0/tests/newsletter-ai-consent-integration.test.ts",
+      "identity": "AiService Newsletter consent integration makes one provider call after consent for HTTP 500 and retries only after renewed consent",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 4.009500000000003,
+      "firstError": "AssertionError: expected last \"vi.fn()\" call to have been called with [ ObjectContaining{…} ]"
+    },
+    {
+      "key": "electron-p0/tests/newsletter-ai-consent-integration.test.ts::AiService Newsletter consent integration fails closed when the exact Newsletter consent review port is unavailable::0",
+      "file": "electron-p0/tests/newsletter-ai-consent-integration.test.ts",
+      "identity": "AiService Newsletter consent integration fails closed when the exact Newsletter consent review port is unavailable",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 3.951599999999985,
+      "firstError": "Error: expected [Function] to throw error matching /검토/ but got 'AI 원고 응답이 보건소식지 계약과 일치하지 않습니다.'"
+    },
+    {
+      "key": "electron-p0/tests/product-identity.test.ts::INT-05B product identity uses the release product name and beta version in packaged metadata::0",
+      "file": "electron-p0/tests/product-identity.test.ts",
+      "identity": "INT-05B product identity uses the release product name and beta version in packaged metadata",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 7.507799999999989,
+      "firstError": "AssertionError: expected { …(7) } to match object { version: '2.0.0-beta.8', …(1) }"
+    }
+  ],
+  "newFailures": [],
+  "addedTests": [
+    {
+      "key": "electron-p0/tests/admin-review-dialog.test.tsx::shows the actual portal context, starts safely on cancel, traps focus and confirms once::0",
+      "file": "electron-p0/tests/admin-review-dialog.test.tsx",
+      "identity": "shows the actual portal context, starts safely on cancel, traps focus and confirms once",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 137.22539999999992,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/admin-review-dialog.test.tsx::cancels on Escape and backdrop, rejects a parallel request, and reports an unregistered school::0",
+      "file": "electron-p0/tests/admin-review-dialog.test.tsx",
+      "identity": "cancels on Escape and backdrop, rejects a parallel request, and reports an unregistered school",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 59.02109999999993,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/ai-risk-recovery.test.ts::risk operation policy and restored normal natural language newsletter LOW without the dedicated consent port never sends::0",
+      "file": "electron-p0/tests/ai-risk-recovery.test.ts",
+      "identity": "risk operation policy and restored normal natural language newsletter LOW without the dedicated consent port never sends",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 5.141699999999986,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/ai-risk-recovery.test.ts::risk operation policy and restored normal natural language newsletter LOW declined dedicated consent never sends::0",
+      "file": "electron-p0/tests/ai-risk-recovery.test.ts",
+      "identity": "risk operation policy and restored normal natural language newsletter LOW declined dedicated consent never sends",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.876800000000003,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/ai-risk-recovery.test.ts::risk operation policy and restored normal natural language an already revoked Newsletter LOW owner never reviews or sends::0",
+      "file": "electron-p0/tests/ai-risk-recovery.test.ts",
+      "identity": "risk operation policy and restored normal natural language an already revoked Newsletter LOW owner never reviews or sends",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.6690000000000111,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/ai-risk-recovery.test.ts::risk operation policy and restored normal natural language revoking the owner while dedicated Newsletter approval is pending never sends::0",
+      "file": "electron-p0/tests/ai-risk-recovery.test.ts",
+      "identity": "risk operation policy and restored normal natural language revoking the owner while dedicated Newsletter approval is pending never sends",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.6454999999999984,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/desktop-palette-startup-r4.test.ts::preserves the correct workspace visibility when Palette startup settles in toolHandoff::0",
+      "file": "electron-p0/tests/desktop-palette-startup-r4.test.ts",
+      "identity": "preserves the correct workspace visibility when Palette startup settles in toolHandoff",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.3447999999999922,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/desktop-palette-startup-r4.test.ts::preserves the correct workspace visibility when Palette startup settles in settingsHandoff::0",
+      "file": "electron-p0/tests/desktop-palette-startup-r4.test.ts",
+      "identity": "preserves the correct workspace visibility when Palette startup settles in settingsHandoff",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.13339999999999463,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/desktop-palette-startup-r4.test.ts::preserves the correct workspace visibility when Palette startup settles in quitting::0",
+      "file": "electron-p0/tests/desktop-palette-startup-r4.test.ts",
+      "identity": "preserves the correct workspace visibility when Palette startup settles in quitting",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.13269999999999982,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/desktop-palette-startup-r4.test.ts::preserves the correct workspace visibility when Palette startup settles in idle::0",
+      "file": "electron-p0/tests/desktop-palette-startup-r4.test.ts",
+      "identity": "preserves the correct workspace visibility when Palette startup settles in idle",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.1576999999999913,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/general-writer-hwpx.test.ts::DESK22-C4 general writer HWPX UX keeps the general draft separate from the AI request and exposes only new-file export::0",
+      "file": "electron-p0/tests/general-writer-hwpx.test.ts",
+      "identity": "DESK22-C4 general writer HWPX UX keeps the general draft separate from the AI request and exposes only new-file export",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.9553999999999405,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/general-writer-hwpx.test.ts::DESK22-C4 general writer HWPX UX states structural limits and protects the reviewed draft on cancel or failure::0",
+      "file": "electron-p0/tests/general-writer-hwpx.test.ts",
+      "identity": "DESK22-C4 general writer HWPX UX states structural limits and protects the reviewed draft on cancel or failure",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.16440000000000055,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/general-writer-hwpx.test.ts::DESK22-C4 general writer HWPX UX supports responsive zoom, forced colors, keyboard focus return and live progress::0",
+      "file": "electron-p0/tests/general-writer-hwpx.test.ts",
+      "identity": "DESK22-C4 general writer HWPX UX supports responsive zoom, forced colors, keyboard focus return and live progress",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.16200000000003456,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/general-writer-hwpx.test.ts::DESK22-C4 general writer HWPX UX has no serious or critical axe-core violations in its initial document UI::0",
+      "file": "electron-p0/tests/general-writer-hwpx.test.ts",
+      "identity": "DESK22-C4 general writer HWPX UX has no serious or critical axe-core violations in its initial document UI",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 281.05449999999996,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/general-writer-hwpx.test.ts::DESK22-C4 general writer HWPX UX does not expose HWPX export to newsletter or image writer kinds::0",
+      "file": "electron-p0/tests/general-writer-hwpx.test.ts",
+      "identity": "DESK22-C4 general writer HWPX UX does not expose HWPX export to newsletter or image writer kinds",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.27060000000005857,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/inventory-handoff.test.ts::respects inventory-local when Palette readiness completes after a Dock click::0",
+      "file": "electron-p0/tests/inventory-handoff.test.ts",
+      "identity": "respects inventory-local when Palette readiness completes after a Dock click",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.383199999999988,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/inventory-handoff.test.ts::respects school-health-room when Palette readiness completes after a Dock click::0",
+      "file": "electron-p0/tests/inventory-handoff.test.ts",
+      "identity": "respects school-health-room when Palette readiness completes after a Dock click",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.1816999999999922,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/inventory-handoff.test.ts::respects settings when Palette readiness completes after a Dock click::0",
+      "file": "electron-p0/tests/inventory-handoff.test.ts",
+      "identity": "respects settings when Palette readiness completes after a Dock click",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.10069999999998913,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/inventory-handoff.test.ts::respects idle when Palette readiness completes after a Dock click::0",
+      "file": "electron-p0/tests/inventory-handoff.test.ts",
+      "identity": "respects idle when Palette readiness completes after a Dock click",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.1600999999999999,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-ai-consent-integration.test.ts::AiService Newsletter consent integration keeps the request intact on decline and sends once after a new explicit approval::0",
+      "file": "electron-p0/tests/newsletter-ai-consent-integration.test.ts",
+      "identity": "AiService Newsletter consent integration keeps the request intact on decline and sends once after a new explicit approval",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 4.148600000000016,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-hwpx-ui.test.tsx::keeps PNG/PDF intact and exposes an accessible, separately labelled HWPX manuscript flow::0",
+      "file": "electron-p0/tests/newsletter-hwpx-ui.test.tsx",
+      "identity": "keeps PNG/PDF intact and exposes an accessible, separately labelled HWPX manuscript flow",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 254.22239999999988,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-hwpx-ui.test.tsx::preserves the project and shows a path-free failure when the engine is unavailable::0",
+      "file": "electron-p0/tests/newsletter-hwpx-ui.test.tsx",
+      "identity": "preserves the project and shows a path-free failure when the engine is unavailable",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 93.28050000000007,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk newsletter.text requires approval and consumes exactly once::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk newsletter.text requires approval and consumes exactly once",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 8.422599999999989,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk newsletter.image requires approval and consumes exactly once::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk newsletter.image requires approval and consumes exactly once",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.7250999999999976,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk ordinary assist LOW keeps policy auto approval::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk ordinary assist LOW keeps policy auto approval",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.44950000000000045,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed contents::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed contents",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.3967000000000098,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed frame::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed frame",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.3358000000000061,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed provider::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed provider",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.38419999999999277,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed model::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed model",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.30160000000000764,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed account::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed account",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.24989999999999668,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed payload::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed payload",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.2890999999999906,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk pending authority approval expires and cannot later send::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk pending authority approval expires and cannot later send",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 4.987200000000001,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries fails closed when dedicated review returns throw::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries fails closed when dedicated review returns throw",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 25.17749999999998,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries fails closed when dedicated review returns unknown::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries fails closed when dedicated review returns unknown",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.2601999999999975,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries rejects sensitive Newsletter text before consent and network::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries rejects sensitive Newsletter text before consent and network",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.2840999999999951,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries LOW image waits for dedicated consent before mock image generation::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries LOW image waits for dedicated consent before mock image generation",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 5.3212999999999795,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries sends only after dedicated approval and rejects concurrent duplicate::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries sends only after dedicated approval and rejects concurrent duplicate",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 3.918700000000001,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries blocks pending approval after cancel change::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries blocks pending approval after cancel change",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.1230999999999938,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries blocks pending approval after owner change::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries blocks pending approval after owner change",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.0897999999999968,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries blocks pending approval after model change::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries blocks pending approval after model change",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.1286000000000058,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries blocks pending approval after account change::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries blocks pending approval after account change",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.0241999999999791,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Main pending Newsletter approval times out with no mock provider call::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Main pending Newsletter approval times out with no mock provider call",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.6029999999999802,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/official-document-c3-review.test.tsx::C3 extracted table review contract parses only explicit Markdown rows while preserving empty cells, line breaks and escaped pipes::0",
+      "file": "electron-p0/tests/official-document-c3-review.test.tsx",
+      "identity": "C3 extracted table review contract parses only explicit Markdown rows while preserving empty cells, line breaks and escaped pipes",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 3.2912000000000035,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/official-document-c3-review.test.tsx::C3 extracted table review contract does not claim that a missing Markdown table proves the source had no table::0",
+      "file": "electron-p0/tests/official-document-c3-review.test.tsx",
+      "identity": "C3 extracted table review contract does not claim that a missing Markdown table proves the source had no table",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.8625000000000682,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/official-document-c3-review.test.tsx::C3 extracted table review contract reviews the pinned engine plain pipe format without inventing cells that the engine omitted::0",
+      "file": "electron-p0/tests/official-document-c3-review.test.tsx",
+      "identity": "C3 extracted table review contract reviews the pinned engine plain pipe format without inventing cells that the engine omitted",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.5063999999999851,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/official-document-c3-review.test.tsx::C3 extracted table review contract bounds a large visual review without dropping text from the original input::0",
+      "file": "electron-p0/tests/official-document-c3-review.test.tsx",
+      "identity": "C3 extracted table review contract bounds a large visual review without dropping text from the original input",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.0971000000000686,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/official-document-c3-review.test.tsx::C3 accessible official-document review separates body and semantic table review, exposes limitations and has no automatic axe violations::0",
+      "file": "electron-p0/tests/official-document-c3-review.test.tsx",
+      "identity": "C3 accessible official-document review separates body and semantic table review, exposes limitations and has no automatic axe violations",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 291.14589999999987,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/official-document-c3-review.test.tsx::C3 accessible official-document review requires an explicit dialog decision and moves focus to the applied draft body::0",
+      "file": "electron-p0/tests/official-document-c3-review.test.tsx",
+      "identity": "C3 accessible official-document review requires an explicit dialog decision and moves focus to the applied draft body",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 97.04469999999992,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/official-document-c3-review.test.tsx::C3 accessible official-document review cancels a running import without replacing the current draft::0",
+      "file": "electron-p0/tests/official-document-c3-review.test.tsx",
+      "identity": "C3 accessible official-document review cancels a running import without replacing the current draft",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 98.37580000000003,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/official-document-hwpx-ui.test.tsx::reviews HWPX before confirmed application and saves a new HWPX copy without changing ODT::0",
+      "file": "electron-p0/tests/official-document-hwpx-ui.test.tsx",
+      "identity": "reviews HWPX before confirmed application and saves a new HWPX copy without changing ODT",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 243.082,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/official-document-hwpx-ui.test.tsx::keeps existing ODT actions usable when the engine is unavailable::0",
+      "file": "electron-p0/tests/official-document-hwpx-ui.test.tsx",
+      "identity": "keeps existing ODT actions usable when the engine is unavailable",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 73.94779999999992,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/official-document-hwpx.test.ts::official document C2 HWP/HWPX adapter keeps unavailable capability isolated without selecting a file::0",
+      "file": "electron-p0/tests/official-document-hwpx.test.ts",
+      "identity": "official document C2 HWP/HWPX adapter keeps unavailable capability isolated without selecting a file",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.9849999999999994,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/official-document-hwpx.test.ts::official document C2 HWP/HWPX adapter imports through one-shot grant and waits for the owned job::0",
+      "file": "electron-p0/tests/official-document-hwpx.test.ts",
+      "identity": "official document C2 HWP/HWPX adapter imports through one-shot grant and waits for the owned job",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.3425000000000011,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/official-document-hwpx.test.ts::official document C2 HWP/HWPX adapter preserves structured draft sections in HWPX markdown and returns only safe file info::0",
+      "file": "electron-p0/tests/official-document-hwpx.test.ts",
+      "identity": "official document C2 HWP/HWPX adapter preserves structured draft sections in HWPX markdown and returns only safe file info",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.5471000000000004,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/official-document-hwpx.test.ts::official document C2 HWP/HWPX adapter does not start a job after either dialog is cancelled and cancels only an active job::0",
+      "file": "electron-p0/tests/official-document-hwpx.test.ts",
+      "identity": "official document C2 HWP/HWPX adapter does not start a job after either dialog is cancelled and cancels only an active job",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.48170000000000357,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/palette-launcher-integration.test.tsx::does not let a clean tool handoff veto the actual tool exit guard, while retaining widget editing and saving protection::0",
+      "file": "electron-p0/tests/palette-launcher-integration.test.tsx",
+      "identity": "does not let a clean tool handoff veto the actual tool exit guard, while retaining widget editing and saving protection",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 151.13030000000003,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/school-portal-wiring.test.ts::projects the current school, environment and exact stored portal URL to the custom review and does nothing on cancel::0",
+      "file": "electron-p0/tests/school-portal-wiring.test.ts",
+      "identity": "projects the current school, environment and exact stored portal URL to the custom review and does nothing on cancel",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 23.912199999999984,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/sudari-assistant-ui.test.ts::creates no file before explicit save and snapshots only the edited visible answer::0",
+      "file": "electron-p0/tests/sudari-assistant-ui.test.ts",
+      "identity": "creates no file before explicit save and snapshots only the edited visible answer",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 168.4085,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/sudari-menu.test.ts::keeps menu within each work area 1920,1080,1::0",
+      "file": "electron-p0/tests/sudari-menu.test.ts",
+      "identity": "keeps menu within each work area 1920,1080,1",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 2.315899999999999,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/sudari-menu.test.ts::keeps menu within each work area 1920,1080,1.5::0",
+      "file": "electron-p0/tests/sudari-menu.test.ts",
+      "identity": "keeps menu within each work area 1920,1080,1.5",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.8174999999999955,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/sudari-menu.test.ts::keeps menu within each work area 1920,1080,2::0",
+      "file": "electron-p0/tests/sudari-menu.test.ts",
+      "identity": "keeps menu within each work area 1920,1080,2",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.8345999999999947,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/sudari-menu.test.ts::keeps menu within each work area 1366,768,1.25::0",
+      "file": "electron-p0/tests/sudari-menu.test.ts",
+      "identity": "keeps menu within each work area 1366,768,1.25",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.5804000000000116,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/sudari-menu.test.ts::keeps menu within each work area 1280,720,1.5::0",
+      "file": "electron-p0/tests/sudari-menu.test.ts",
+      "identity": "keeps menu within each work area 1280,720,1.5",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.5471000000000004,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/update-installer.test.ts::native Windows update handoff contract uses a bundled GUI helper instead of a command shell or PowerShell::0",
+      "file": "electron-p0/tests/update-installer.test.ts",
+      "identity": "native Windows update handoff contract uses a bundled GUI helper instead of a command shell or PowerShell",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 2.4786000000000286,
+      "firstError": null
+    }
+  ],
+  "missingTests": [],
+  "baselinePending": [
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::rejects actual permission errors without extraction::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "rejects actual permission errors without extraction",
+      "occurrence": 0,
+      "status": "skipped",
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/record-helper.test.ts::terminates only its owned extraction process on timeout/cancel and waits for close::0",
+      "file": "electron-p0/tests/record-helper.test.ts",
+      "identity": "terminates only its owned extraction process on timeout/cancel and waits for close",
+      "occurrence": 0,
+      "status": "skipped",
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/sudari-native-hold.test.ts::real Main and compiled CLI reject generation before touching storage::0",
+      "file": "electron-p0/tests/sudari-native-hold.test.ts",
+      "identity": "real Main and compiled CLI reject generation before touching storage",
+      "occurrence": 0,
+      "status": "skipped",
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/update-isolated-nsis.test.ts::separate-identity NSIS update updates synthetic A to B after signed download and preserves synthetic data::0",
+      "file": "electron-p0/tests/update-isolated-nsis.test.ts",
+      "identity": "separate-identity NSIS update updates synthetic A to B after signed download and preserves synthetic data",
+      "occurrence": 0,
+      "status": "skipped",
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/work-folders.test.ts::reports actual denied directory access without invoking the opener::0",
+      "file": "electron-p0/tests/work-folders.test.ts",
+      "identity": "reports actual denied directory access without invoking the opener",
+      "occurrence": 0,
+      "status": "skipped",
+      "firstError": null
+    }
+  ],
+  "candidatePending": [
+    {
+      "key": "electron-p0/tests/file-drop.test.ts::rejects actual permission errors without extraction::0",
+      "file": "electron-p0/tests/file-drop.test.ts",
+      "identity": "rejects actual permission errors without extraction",
+      "occurrence": 0,
+      "status": "skipped",
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/record-helper.test.ts::terminates only its owned extraction process on timeout/cancel and waits for close::0",
+      "file": "electron-p0/tests/record-helper.test.ts",
+      "identity": "terminates only its owned extraction process on timeout/cancel and waits for close",
+      "occurrence": 0,
+      "status": "skipped",
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/sudari-native-hold.test.ts::real Main and compiled CLI reject generation before touching storage::0",
+      "file": "electron-p0/tests/sudari-native-hold.test.ts",
+      "identity": "real Main and compiled CLI reject generation before touching storage",
+      "occurrence": 0,
+      "status": "skipped",
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/update-isolated-nsis.test.ts::separate-identity NSIS update updates synthetic A to B after signed download and preserves synthetic data::0",
+      "file": "electron-p0/tests/update-isolated-nsis.test.ts",
+      "identity": "separate-identity NSIS update updates synthetic A to B after signed download and preserves synthetic data",
+      "occurrence": 0,
+      "status": "skipped",
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/work-folders.test.ts::reports actual denied directory access without invoking the opener::0",
+      "file": "electron-p0/tests/work-folders.test.ts",
+      "identity": "reports actual denied directory access without invoking the opener",
+      "occurrence": 0,
+      "status": "skipped",
+      "firstError": null
+    }
+  ],
+  "newPending": [],
+  "baselineLoadFailures": [],
+  "candidateLoadFailures": [],
+  "newLoadFailures": [],
+  "original12": [
+    {
+      "id": "R01",
+      "file": "electron-p0/tests/account.test.ts",
+      "identity": "uses real SDK PKCE, verifies the user, exposes only DTOs, encrypts and restores a fresh Electron session without touching Tauri data",
+      "baseline": "passed",
+      "candidate": "passed",
+      "error": null,
+      "previousCumulative": "failed",
+      "regression02Limited": "PASS",
+      "priorCause": "UNRESOLVED",
+      "classification": "UNRESOLVED",
+      "basis": "Current cumulative result recorded; no historical cause inferred solely from passing."
+    },
+    {
+      "id": "R02",
+      "file": "electron-p0/tests/account.test.ts",
+      "identity": "clears previous account server state on switch/logout, preserves local school, and blocks stale school snapshots",
+      "baseline": "passed",
+      "candidate": "passed",
+      "error": null,
+      "previousCumulative": "failed",
+      "regression02Limited": "PASS",
+      "priorCause": "UNRESOLVED",
+      "classification": "UNRESOLVED",
+      "basis": "Current cumulative result recorded; no historical cause inferred solely from passing."
+    },
+    {
+      "id": "R03",
+      "file": "electron-p0/tests/account.test.ts",
+      "identity": "settles logout when Supabase revocation never returns and reports the unverified server session",
+      "baseline": "passed",
+      "candidate": "passed",
+      "error": null,
+      "previousCumulative": "failed",
+      "regression02Limited": "PASS",
+      "priorCause": "UNRESOLVED",
+      "classification": "UNRESOLVED",
+      "basis": "Current cumulative result recorded; no historical cause inferred solely from passing."
+    },
+    {
+      "id": "R04",
+      "file": "electron-p0/tests/account.test.ts",
+      "identity": "settles logout when secure storage does not return and keeps the result honest",
+      "baseline": "passed",
+      "candidate": "passed",
+      "error": null,
+      "previousCumulative": "failed",
+      "regression02Limited": "PASS",
+      "priorCause": "UNRESOLVED",
+      "classification": "UNRESOLVED",
+      "basis": "Current cumulative result recorded; no historical cause inferred solely from passing."
+    },
+    {
+      "id": "R05",
+      "file": "electron-p0/tests/account.test.ts",
+      "identity": "keeps account login distinct from a failed school lookup and never returns provider diagnostics",
+      "baseline": "passed",
+      "candidate": "passed",
+      "error": null,
+      "previousCumulative": "failed",
+      "regression02Limited": "PASS",
+      "priorCause": "UNRESOLVED",
+      "classification": "UNRESOLVED",
+      "basis": "Current cumulative result recorded; no historical cause inferred solely from passing."
+    },
+    {
+      "id": "R06",
+      "file": "electron-p0/tests/account.test.ts",
+      "identity": "renews through the existing SDK and clears accessible account/school state on expiry errors",
+      "baseline": "passed",
+      "candidate": "passed",
+      "error": null,
+      "previousCumulative": "failed",
+      "regression02Limited": "PASS",
+      "priorCause": "UNRESOLVED",
+      "classification": "UNRESOLVED",
+      "basis": "Current cumulative result recorded; no historical cause inferred solely from passing."
+    },
+    {
+      "id": "R07",
+      "file": "electron-p0/tests/ai-risk-recovery.test.ts",
+      "identity": "risk operation policy and restored normal natural language newsletter LOW uses existing structured parser without native review",
+      "baseline": "passed",
+      "candidate": "passed",
+      "error": null,
+      "previousCumulative": "failed",
+      "regression02Limited": "FAIL",
+      "priorCause": "TEST_CONTRACT_MISMATCH",
+      "classification": "TEST_CONTRACT_MISMATCH",
+      "basis": "Current cumulative result recorded; no historical cause inferred solely from passing."
+    },
+    {
+      "id": "R08",
+      "file": "electron-p0/tests/update-installer.test.ts",
+      "identity": "isolated Windows update handoff reports a live installer as pending and observes its real exit without killing it",
+      "baseline": "passed",
+      "candidate": "passed",
+      "error": null,
+      "previousCumulative": "failed",
+      "regression02Limited": "PASS",
+      "priorCause": "UNRESOLVED",
+      "classification": "UNRESOLVED",
+      "basis": "Current cumulative result recorded; no historical cause inferred solely from passing."
+    },
+    {
+      "id": "R09",
+      "file": "electron-p0/tests/update-installer.test.ts",
+      "identity": "isolated Windows update handoff rejects changed installer bytes before executing them",
+      "baseline": "passed",
+      "candidate": "passed",
+      "error": null,
+      "previousCumulative": "failed",
+      "regression02Limited": "PASS",
+      "priorCause": "UNRESOLVED",
+      "classification": "UNRESOLVED",
+      "basis": "Current cumulative result recorded; no historical cause inferred solely from passing."
+    },
+    {
+      "id": "R10",
+      "file": "electron-p0/tests/update-installer.test.ts",
+      "identity": "isolated Windows update handoff reports installer access failure without exposing local paths",
+      "baseline": "passed",
+      "candidate": "passed",
+      "error": null,
+      "previousCumulative": "failed",
+      "regression02Limited": "PASS",
+      "priorCause": "UNRESOLVED",
+      "classification": "UNRESOLVED",
+      "basis": "Current cumulative result recorded; no historical cause inferred solely from passing."
+    },
+    {
+      "id": "R11",
+      "file": "electron-p0/tests/update-installer.test.ts",
+      "identity": "isolated Windows update handoff continues installation after the launching process exits",
+      "baseline": "passed",
+      "candidate": "passed",
+      "error": null,
+      "previousCumulative": "failed",
+      "regression02Limited": "PASS",
+      "priorCause": "UNRESOLVED",
+      "classification": "UNRESOLVED",
+      "basis": "Current cumulative result recorded; no historical cause inferred solely from passing."
+    },
+    {
+      "id": "R12",
+      "file": "electron-p0/tests/workspace-dock-modal.test.tsx",
+      "identity": "wires the single native shortcut end-to-end and prevents the initial-setup shadow modal",
+      "baseline": "passed",
+      "candidate": "passed",
+      "error": null,
+      "previousCumulative": "failed",
+      "regression02Limited": "PASS",
+      "priorCause": "TEST_CONTRACT_MISMATCH",
+      "classification": "TEST_CONTRACT_MISMATCH",
+      "basis": "Current cumulative result recorded; no historical cause inferred solely from passing."
+    }
+  ],
+  "newsletterStrict": [
+    {
+      "title": "newsletter LOW uses existing structured parser without native review",
+      "candidate": "passed"
+    },
+    {
+      "title": "newsletter LOW declined dedicated consent never sends",
+      "candidate": "passed"
+    },
+    {
+      "title": "revoking the owner while dedicated Newsletter approval is pending never sends",
+      "candidate": "passed"
+    }
+  ],
+  "newConsentBoundaries": [
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk newsletter.text requires approval and consumes exactly once::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk newsletter.text requires approval and consumes exactly once",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 8.422599999999989,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk newsletter.image requires approval and consumes exactly once::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk newsletter.image requires approval and consumes exactly once",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.7250999999999976,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk ordinary assist LOW keeps policy auto approval::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk ordinary assist LOW keeps policy auto approval",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.44950000000000045,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed contents::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed contents",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.3967000000000098,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed frame::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed frame",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.3358000000000061,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed provider::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed provider",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.38419999999999277,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed model::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed model",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.30160000000000764,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed account::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed account",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.24989999999999668,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed payload::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk approved Newsletter rejects changed payload",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 0.2890999999999906,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter explicit consent is independent of LOW risk pending authority approval expires and cannot later send::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter explicit consent is independent of LOW risk pending authority approval expires and cannot later send",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 4.987200000000001,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries fails closed when dedicated review returns throw::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries fails closed when dedicated review returns throw",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 25.17749999999998,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries fails closed when dedicated review returns unknown::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries fails closed when dedicated review returns unknown",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.2601999999999975,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries rejects sensitive Newsletter text before consent and network::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries rejects sensitive Newsletter text before consent and network",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.2840999999999951,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries LOW image waits for dedicated consent before mock image generation::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries LOW image waits for dedicated consent before mock image generation",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 5.3212999999999795,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries sends only after dedicated approval and rejects concurrent duplicate::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries sends only after dedicated approval and rejects concurrent duplicate",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 3.918700000000001,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries blocks pending approval after cancel change::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries blocks pending approval after cancel change",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.1230999999999938,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries blocks pending approval after owner change::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries blocks pending approval after owner change",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.0897999999999968,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries blocks pending approval after model change::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries blocks pending approval after model change",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.1286000000000058,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Newsletter LOW Main service pending boundaries blocks pending approval after account change::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Newsletter LOW Main service pending boundaries blocks pending approval after account change",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.0241999999999791,
+      "firstError": null
+    },
+    {
+      "key": "electron-p0/tests/newsletter-low-consent-authority.test.ts::Main pending Newsletter approval times out with no mock provider call::0",
+      "file": "electron-p0/tests/newsletter-low-consent-authority.test.ts",
+      "identity": "Main pending Newsletter approval times out with no mock provider call",
+      "occurrence": 0,
+      "status": "passed",
+      "duration": 1.6029999999999802,
+      "firstError": null
+    }
+  ],
+  "beforeQuit": {
+    "baseline": {
+      "key": "electron-p0/tests/newsletter-ai-preload.test.ts::registers every named channel in Main and disposes candidate bytes with the window::0",
+      "file": "electron-p0/tests/newsletter-ai-preload.test.ts",
+      "identity": "registers every named channel in Main and disposes candidate bytes with the window",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 6.36850000000004,
+      "firstError": "Error: Missing cleanup for before-quit"
+    },
+    "candidate": {
+      "key": "electron-p0/tests/newsletter-ai-preload.test.ts::registers every named channel in Main and disposes candidate bytes with the window::0",
+      "file": "electron-p0/tests/newsletter-ai-preload.test.ts",
+      "identity": "registers every named channel in Main and disposes candidate bytes with the window",
+      "occurrence": 0,
+      "status": "failed",
+      "duration": 4.02679999999998,
+      "firstError": "Error: Missing cleanup for before-quit"
+    },
+    "rootCause": "UNRESOLVED; do not infer actual GUI cleanup from source-extraction fixture alone"
+  }
+}
