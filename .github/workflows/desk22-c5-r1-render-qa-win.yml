@@ -84,6 +84,22 @@ jobs:
           } finally {Remove-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue}
           @{completedAt=(Get-Date).ToUniversalTime().ToString('o');durationMs=[int]((Get-Date)-$started).TotalMilliseconds;electronPath=$electron;electronSha256=(Get-FileHash -Algorithm SHA256 $electron).Hash.ToLowerInvariant();residual=@(Get-CimInstance Win32_Process -Filter "Name = 'electron.exe'").Count} | ConvertTo-Json | Set-Content -Encoding utf8 "$env:UX_CLEANUP_EVIDENCE/runtime.json"
           if((Get-Content "$env:UX_CLEANUP_EVIDENCE/runtime.json" | ConvertFrom-Json).residual -ne 0){throw 'Residual Electron process'}
+      - name: Check residual Electron processes even after assertion failure
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force $env:UX_CLEANUP_EVIDENCE | Out-Null
+          $deadline = [DateTime]::UtcNow.AddSeconds(10)
+          do {
+            $residual = @(Get-CimInstance Win32_Process -Filter "Name = 'electron.exe'")
+            if ($residual.Count -eq 0) { break }
+            Start-Sleep -Milliseconds 250
+          } while ([DateTime]::UtcNow -lt $deadline)
+          @{
+            residualElectron = $residual.Count
+            processes = @($residual | Select-Object ProcessId,ParentProcessId)
+          } | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 "$env:UX_CLEANUP_EVIDENCE/residual-processes.json"
+          if ($residual.Count -ne 0) { throw 'Residual Electron processes' }
       - name: Upload synthetic render evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
