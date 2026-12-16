@@ -48,14 +48,18 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24.22.1
+      - name: Checkout immutable R1 QA harness
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || inputs.expected_source_sha }}
+          path: _r1-harness
+          persist-credentials: false
       - name: Verify sources and overlay immutable R1 harness
         shell: pwsh
         run: |
-          if($env:QA_SHA -notmatch '^[a-f0-9]{40}$'){throw 'Invalid R1 QA source'}
-          git fetch --no-tags --depth=1 origin $env:QA_SHA
-          if($LASTEXITCODE -ne 0 -or (git cat-file -t $env:QA_SHA) -ne 'commit'){throw 'R1 QA source unavailable'}
+          if($env:QA_SHA -notmatch '^[a-f0-9]{40}$' -or (git -C _r1-harness rev-parse HEAD) -ne $env:QA_SHA){throw 'R1 QA source unavailable'}
           if((git rev-parse HEAD) -ne '${{ matrix.source }}'){throw 'Comparison source mismatch'}
-          git show "$($env:QA_SHA):electron-p0/e2e/ux-cleanup-03-output.e2e.ts" | Set-Content -Encoding utf8 electron-p0/e2e/ux-cleanup-03-output.e2e.ts
+          Copy-Item _r1-harness/electron-p0/e2e/ux-cleanup-03-output.e2e.ts electron-p0/e2e/ux-cleanup-03-output.e2e.ts -Force
           New-Item -ItemType Directory -Force $env:UX_CLEANUP_EVIDENCE | Out-Null
           @{label='${{ matrix.label }}';productSource='${{ matrix.source }}';qaSource=$env:QA_SHA;firewall=${{ matrix.firewall }}} | ConvertTo-Json | Set-Content -Encoding utf8 "$env:UX_CLEANUP_EVIDENCE/source.json"
       - name: Install and build identical Electron product
