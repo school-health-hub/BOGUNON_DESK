@@ -2,15 +2,15 @@
 
 ## 종합 판정
 
-**PARTIAL**. 독립 Main 서비스와 제한 IPC 구현, Cloud 실제 엔진 검증, 타입 검사 및 제품 빌드는 PASS다. Windows Electron 45.2.1 실제 runtime, NSIS/Portable 배치, 전체 회귀 준비 단계는 현재 환경에서 NOT RUN 또는 BLOCKED다. 제품 통합·패키징 승인을 뜻하지 않는다.
+**PARTIAL**. 독립 Main 서비스와 제한 IPC 구현, Cloud 실제 엔진 검증, 타입 검사 및 제품 빌드는 PASS다. Windows Electron 45.2.1 실제 runtime과 NSIS/Portable 배치는 NOT RUN이다. 전체 회귀는 준비 단계를 포함해 실행했으나 기존 기준선 테스트가 FAIL이다. 제품 통합·패키징 승인을 뜻하지 않는다.
 
 ## 환경
 
 - Linux x64 Cloud, Node 24.22.3
 - 기준 source `e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6`
 - 독립 worktree `/workspace/.worktrees/desk22-document-engine`
-- 실제 공식 설치 자산 SHA-256 `f5a1929768f154cc4ce263719a5196d3ce6f58abf7a7135a6543353593e5a487`
-- manifest SHA-256 `b5ebd0fd1dbc42bc1146604e7c2afa35b2dbc80a82f07a5f07878660b3b60f3a`
+- 실제 공식 설치 자산 SHA-256 `f5a19210d58f76b46543219b8f9fdc2943957b79ecd4998a829a297fd6e5a487`
+- manifest SHA-256 `db52036a209876bc375fe2b3319f52fcabb9e470f5dbcd933d24c41e03c8f8c5`
 
 ## 결과표
 
@@ -29,9 +29,9 @@
 | 콘솔 비노출 계약 | PASS(코드) | `windowsHide:true`; Windows 시각 실측은 NOT RUN |
 | 오프라인 로컬 처리 | PASS(Cloud) | 검증 작업 중 CLI 네트워크 명령·외부 전송 없음 |
 | TypeScript Main 검사 | PASS | `npx tsc -p electron-p0/tsconfig.json --noEmit` |
-| DESK22-B 테스트 | PASS | Vitest 1 file, 11 tests |
+| DESK22-B/B1 테스트 | PASS | Vitest 2 files, 17 tests |
 | Electron 제품 build | PASS | `npm run electron:p0:build:internal` |
-| 기존 전체 Electron 회귀 | BLOCKED | 준비 단계가 `cargo ENOENT`; 준비 없는 실행은 native fixtures 부재로 실패하여 중단 |
+| 기존 전체 Electron 회귀 | FAIL | Rust 준비 59+16 tests PASS 후 Vitest 75 tests 및 1 suite FAIL; 기존 updater/UI/AI 환경·계약 불일치 포함 |
 | Windows Electron runtime/ABI 150 | NOT RUN | 후속 PowerShell QA 제공 |
 | Portable/NSIS 실제 패키징 | NOT RUN | DESK22-D HOLD |
 | Authenticode | PARTIAL | 선행 A-WIN의 공식 설치파일 unsigned 결과 유지; Cloud 재서명 검증 아님 |
@@ -42,4 +42,4 @@ staging 실제 합계는 **83,108,165 bytes (79.26 MiB), 1,500 files**다. 구�
 
 ## 회귀와 변경 경계
 
-`builder.json`, 부팅 경로, preload, Renderer, 기존 AI safety/operation, beta.25, Release/updater workflow를 변경하지 않았다. 새 factory가 등록되지 않았으므로 기존 사용자 기능의 실행 경로에는 도달하지 않는다. build PASS가 정적 회귀 증거이며, native fixture 전체 회귀는 BLOCKED로 남긴다.
+`builder.json`, 부팅 경로, preload, Renderer, 기존 AI safety/operation, beta.25, Release/updater workflow를 변경하지 않았다. 새 factory가 등록되지 않았으므로 기존 사용자 기능의 실행 경로에는 도달하지 않는다. 전체 회귀는 실행 완료했으나 기준선의 updater/UI/AI 테스트 불일치로 FAIL이며, 이를 본 기능의 PASS로 처리하지 않는다.

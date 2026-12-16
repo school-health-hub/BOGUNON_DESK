@@ -1,9 +1,11 @@
-# DESK22-B Windows 후속 QA
+# DESK22-B1 Windows 후속 QA
 
-승인된 격리 Windows runner에서만 실행한다. 먼저 `npm ci`, 공식 설치 자산 staging을 수행한 다음 `scripts/desk22/windows-document-engine-qa.ps1`을 실행한다.
+승인된 격리 Windows runner에서만 실행한다. `npm ci`와 공식 asset staging 후 `./scripts/desk22/windows-document-engine-qa.ps1 -HwpFixture <기존 검증 합성 HWP>`를 실행한다.
 
-필수 판정은 Electron 45.2.1 `process.execPath` + `ELECTRON_RUN_AS_NODE=1`, ABI 150, 실제 서비스/IPC 경계의 HWP/HWPX 시나리오, offline firewall 상태, console 비노출, timeout 후 child tree 0개, reparse point/UNC/ADS, Portable/NSIS resource 위치다. 패키징은 DESK22-D 승인 전에는 수행하지 않고 경로 계약만 검사한다.
+실행기는 제품 build의 `windows-runtime-harness.js`를 Electron 45.2.1 `electron.exe`로 실행한다. Harness는 실제 `DocumentProcessingService`와 제한 IPC handler를 모두 경유하고, 같은 `process.execPath`를 child runtime으로 사용해 HWPX 생성·읽기·사본 편집·원본 보호·취소를 검증한다. HWP는 기존 검증 fixture를 읽기만 한다.
 
-Artifact에는 Vitest JSON, runtime/CLI/manifest SHA-256, runner OS와 Electron/Node 버전, Authenticode JSON을 포함한다. 비밀·문서 본문·사용자 경로는 Artifact에 넣지 않는다. 합성 정보만 사용한다.
+Artifact에는 실행파일 경로, Electron/Node/ABI, runtime/CLI/manifest SHA-256, Main/IPC 경유 여부, 실제 child runtime, 원본/결과 SHA-256, 취소 상태와 실행 후 신규 Electron process 0개를 포함한다. Outbound deny 상태에서도 같은 harness를 실행한다. 콘솔 비노출은 desktop capture 또는 Win32 window enumeration으로 별도 확인한다. Reparse point/UNC/ADS와 `taskkill /T /F`도 Windows에서만 PASS 처리한다.
+
+비밀·문서 본문·사용자 경로는 Artifact에 넣지 않는다. Portable/NSIS 패키징은 DESK22-D 승인 전 수행하지 않는다.
 
 현재 판정: **NOT RUN**.

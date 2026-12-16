@@ -29,7 +29,7 @@
 1. 공식 Windows installer Authenticode 미서명.
 2. 전체 Node dependency 재배포 라이선스의 수동 법무 검토 미완료.
 3. Windows reparse-point TOCTOU와 OS-level memory/job 제한 미실측.
-4. 전체 Electron 회귀가 Cloud의 cargo 부재로 BLOCKED.
+4. 전체 Electron 회귀는 cargo 복구 후 실행했으나 기존 updater/UI/AI 테스트 75건과 suite 1건 FAIL.
 5. 79.26 MiB 증가가 경량 통합 목표에 여전히 크다.
 
 DESK22-C/D, beta.25 반영, 제품 패키징·출시는 계속 HOLD한다.

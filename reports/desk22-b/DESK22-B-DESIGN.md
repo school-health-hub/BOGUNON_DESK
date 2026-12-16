@@ -25,7 +25,7 @@ IPC factory는 `capabilities`, `read`, `createHwpx`, `editHwpxCopy`, `cancel`, `
 - 입력은 메모리로 읽어 해시한 뒤 private snapshot을 사용하며 원본을 다시 해시한다.
 - 출력 기존 파일은 거부하고, 실패·취소 시 job 임시 디렉터리를 제거한다.
 - `shell:false`, `windowsHide:true`; Windows는 `taskkill /T /F`, 그 외 플랫폼은 소유 child를 강제 종료한다.
-- child 환경은 Windows 시스템/temp 변수와 승인된 `GENOFFICE_*`만 전달한다. 토큰, API key, proxy, AI 환경은 상속하지 않는다.
+- child 환경은 Windows 시스템 변수와 승인된 `GENOFFICE_*`만 전달한다. TEMP/TMP/user-data/auth는 job private root로 고정하고 토큰, API key, 기존 proxy, AI 환경은 상속하지 않는다.
 - audit log는 `off`, 네트워크·MCP·AI·image·media·open 명령은 서비스 allowlist에 없다.
 
 ## 리소스와 패키징 계약

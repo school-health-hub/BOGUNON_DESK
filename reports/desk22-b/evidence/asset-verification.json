@@ -1,0 +1,17 @@
+{
+  "releaseId": 481609378,
+  "tag": "v0.14.2",
+  "publishedAt": "2026-12-14T12:29:12Z",
+  "asset": {
+    "id": 879654545,
+    "name": "IeumOffice-Setup-0.14.2.exe",
+    "size": 292485126,
+    "createdAt": "2026-12-14T12:48:05Z",
+    "updatedAt": "2026-12-14T12:48:17Z",
+    "metadataDigest": "sha256:f5a19210d58f76b46543219b8f9fdc2943957b79ecd4998a829a297fd6e5a487",
+    "downloadSha256": "f5a19210d58f76b46543219b8f9fdc2943957b79ecd4998a829a297fd6e5a487"
+  },
+  "aWinRecordedSha256": "f5a19210d58f76b46543219b8f9fdc2943957b79ecd4998a829a297fd6e5a487",
+  "bIncorrectSha256": "f5a1929768f154cc4ce263719a5196d3ce6f58abf7a7135a6543353593e5a487",
+  "cause": "manual transcription error in DESK22-B staging constant"
+}
