@@ -26,7 +26,7 @@ jobs:
         run: |
           subst F: $env:RUNNER_TEMP
           New-Item -ItemType Directory F:\beta25-dialog-electron\npm,F:\beta25-dialog-electron\cargo,F:\beta25-dialog-electron\target,F:\beta25-dialog-electron\evidence -Force | Out-Null
-          .\scripts\build-storage-guardian.ps1 -Task Dependencies -Stage pre
+          .\scripts\build-storage-guardian.ps1 -Task Dependencies
       - name: Install exact dependencies in isolated cache
         shell: pwsh
         run: |
