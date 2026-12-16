@@ -77,6 +77,11 @@ import {InventoryQaService,inventoryQaHandler} from './inventory-qa-service.js';
 import {INVENTORY_QA_ACTIONS} from '../inventory-qa-protocol.js';
 import {createInventoryQaStatusHandler} from './inventory-local-qa.js';
 import {OfficialDocumentService,createOfficialDocumentHandlers} from './official-document-files.js';
+import {DocumentProcessingService} from './document-engine/service.js';
+import {DocumentGrantStore} from './document-engine/grant-store.js';
+import {ProductDocumentAdapter} from './document-engine/product-adapter.js';
+import {createProductDocumentHandlers} from './document-engine/product-ipc.js';
+import {documentEngineC1Enabled} from './document-engine/feature-config.js';
 import {createSpecialPreview} from './purchase-specialized.js';
 import {validateSpecialOutput,specialSummary,specialFileName,type SpecialOutput} from './purchase-specialized-validation.js';
 import { purchaseExportFileName } from './purchase-export-validation.js';
@@ -653,6 +658,21 @@ else {
    review:async()=>(await showRoseConfirmation(window,{title:'미리보기와 개인정보 경고를 확인하고 승인 템플릿으로 저장할까요?',message:'새 파일만 저장합니다. 기존 파일을 선택하면 덮어쓰지 않고 거절합니다. 원본 서식과 표 구조 보존은 지원하지 않습니다.',action:'검토 후 저장'}))});
   ipcMain.handle('p2:official-document:pick',officialFiles.pick);ipcMain.handle('p2:official-document:save',officialFiles.save);ipcMain.handle('p2:official-document:cancel',officialFiles.cancel);
   window.on('closed',officialFiles.dispose);app.on('will-quit',officialFiles.dispose);
+  const documentEngineEnabled=documentEngineC1Enabled({packaged:app.isPackaged,qaProfile:qaPaths.qa,optIn:process.env.DESK22_C1_DOCUMENT_ENGINE});
+  const productDocuments=createProductDocumentHandlers({enabled:documentEngineEnabled,authorize:event=>assertSender(event,window.webContents,url),factory:()=>{
+   const root=qaPaths.root??userData;
+   const resourcesRoot=qaPaths.qa&&process.env.DESK22_C1_DOCUMENT_ENGINE_ROOT?process.env.DESK22_C1_DOCUMENT_ENGINE_ROOT:join(app.getAppPath(),'../../electron-p0/resources/document-engine');
+   const service=new DocumentProcessingService({runtimePath:process.execPath,resourcesRoot,allowedRoots:[root],tempRoot:join(userData,'work-data','document-engine-tmp')});
+   return new ProductDocumentAdapter(service,new DocumentGrantStore(),{
+    pickInput:async operation=>{const result=await dialog.showOpenDialog(window,{title:operation==='read-document'?'HWP·HWPX 문서 읽기':'편집할 HWPX 사본 원본 선택',properties:['openFile','dontAddToRecent'],filters:[{name:operation==='read-document'?'한글 문서 HWP/HWPX':'HWPX 문서',extensions:operation==='read-document'?['hwp','hwpx']:['hwpx']}]});return result.canceled?undefined:result.filePaths[0];},
+    pickOutput:async operation=>{const result=await dialog.showSaveDialog(window,{title:operation==='create-hwpx'?'검토한 공문을 새 HWPX로 저장':'편집 결과를 새 HWPX 사본으로 저장',defaultPath:join(root,operation==='create-hwpx'?'공문_초안.hwpx':'공문_편집본.hwpx'),properties:['dontAddToRecent'],filters:[{name:'HWPX 문서',extensions:['hwpx']}]});return result.canceled?undefined:result.filePath;},
+   });
+  }});
+  ipcMain.handle('p2:document-engine:capabilities',productDocuments.capabilities);
+  ipcMain.handle('p2:document-engine:selectInput',productDocuments.selectInput);ipcMain.handle('p2:document-engine:selectOutput',productDocuments.selectOutput);
+  ipcMain.handle('p2:document-engine:read',productDocuments.read);ipcMain.handle('p2:document-engine:createHwpx',productDocuments.createHwpx);ipcMain.handle('p2:document-engine:editHwpxCopy',productDocuments.editHwpxCopy);
+  ipcMain.handle('p2:document-engine:cancel',productDocuments.cancel);ipcMain.handle('p2:document-engine:status',productDocuments.status);
+  window.on('closed',()=>{void productDocuments.dispose();});window.webContents.on('render-process-gone',()=>{void productDocuments.dispose();});app.on('will-quit',()=>{void productDocuments.dispose();});
   const excelService=new ExcelService(app.isPackaged?join(process.resourcesPath,'purchase-excel-cli','purchase-excel-cli.exe'):join(app.getAppPath(),'../../tools/purchase-excel-cli/target/debug',process.platform==='win32'?'purchase-excel-cli.exe':'purchase-excel-cli'),join(userData,'work-data','purchase-import-tmp'));
   const adminProbeSession=session.fromPartition('admin-launcher-check');
   adminProbeSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));adminProbeSession.setPermissionCheckHandler(()=>false);
