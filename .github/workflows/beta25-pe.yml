@@ -94,6 +94,6 @@ jobs:
               & node_modules/electron-winstaller/vendor/rcedit.exe $env:QA_PACKAGED_EXE --set-version-string FileVersion $v --set-version-string ProductVersion $v
             }
             if((Get-Item $env:QA_PACKAGED_EXE).VersionInfo.FileVersion -ne $v){throw 'Invalid version fixture'}
-            cargo test --locked --manifest-path tools/update-helper/Cargo.toml -- --nocapture
+            cargo test --locked --manifest-path tools/update-helper/Cargo.toml -- --ignored --nocapture
             if($LASTEXITCODE){throw 'Resource version mismatch'}
           }
