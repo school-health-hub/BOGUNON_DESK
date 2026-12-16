@@ -13,9 +13,23 @@ fn version_matches(path:&Path,expected:&str)->bool {
         let mut len=0;
         if VerQueryValueW(data.as_ptr().cast(),wide(r"\VarFileInfo\Translation").as_ptr(),&mut ptr,&mut len)==0 || len<4{return false}
         let trans=std::slice::from_raw_parts(ptr as *const u16,2);
-        let key=wide(format!(r"\StringFileInfo\{:04x}{:04x}\FileVersion",trans[0],trans[1]));
-        VerQueryValueW(data.as_ptr().cast(),key.as_ptr(),&mut ptr,&mut len)!=0 && len>0 &&
-            std::slice::from_raw_parts(ptr as *const u16,len as usize)==wide(expected)
+        #[cfg(test)]
+        println!("declared translation {trans:?}");
+        // As in FileVersionInfo, use US English fallback tables only when
+        // the declared translation does not provide FileVersion.
+        for (lang, page) in [(trans[0],trans[1]),(0x409,1200),(0x409,1252),(0x409,0)] {
+            let key=wide(format!(r"\StringFileInfo\{lang:04x}{page:04x}\FileVersion"));
+            if VerQueryValueW(data.as_ptr().cast(),key.as_ptr(),&mut ptr,&mut len)==0 || len==0 {continue}
+            let units=std::slice::from_raw_parts(ptr as *const u16,len as usize);
+            let value=units.split(|unit| *unit==0).next().unwrap_or_default();
+            #[cfg(test)]
+            println!("table={lang:04x}{page:04x} len={len} value={value:?} raw={units:?}");
+            if !value.is_empty(){
+                return value.iter().copied().eq(expected.encode_utf16()) &&
+                    units[value.len()..].iter().all(|unit| *unit==0)
+            }
+        }
+        false
     }
 }
 use sha2::{Digest, Sha256};
@@ -75,3 +89,13 @@ unsafe extern "system" fn window_proc(window:HWND,message:u32,wparam:WPARAM,lpar
     WM_CLOSE=>{if MAY_CLOSE.load(Ordering::Acquire){DestroyWindow(window);}0},WM_DESTROY=>{PostQuitMessage(0);0},_=>DefWindowProcW(window,message,wparam,lparam)}}
 
 fn main(){let Ok(input)=input() else{return};let mutex_name=wide("Local\\BOGUNON_DESK_UPDATE_HELPER");unsafe{let mutex=CreateMutexW(std::ptr::null(),1,mutex_name.as_ptr());if mutex.is_null(){return}if GetLastError()==ERROR_ALREADY_EXISTS{state(&input,"duplicate-update");CloseHandle(mutex);return}InitCommonControls();let instance=GetModuleHandleW(std::ptr::null());let class=wide("BogunonUpdateHelperWindow");let mut wc:WNDCLASSW=std::mem::zeroed();wc.hCursor=LoadCursorW(std::ptr::null_mut(),IDC_ARROW);wc.hInstance=instance;wc.lpszClassName=class.as_ptr();wc.lpfnWndProc=Some(window_proc);wc.hbrBackground=6usize as _;RegisterClassW(&wc);let title=wide("BOGUNON DESK 업데이트");let window=CreateWindowExW(WS_EX_TOPMOST,class.as_ptr(),title.as_ptr(),WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU,CW_USEDEFAULT,CW_USEDEFAULT,512,210,std::ptr::null_mut(),std::ptr::null_mut(),instance,std::ptr::null());if window.is_null(){CloseHandle(mutex);return}ShowWindow(window,SW_SHOW);ShowWindow(window,SW_SHOW);UpdateWindow(window);if fs::write(&input.result,"parent-wait").is_err(){return}let window_value=window as isize;thread::spawn(move||run(window_value as HWND,input));let mut message:MSG=std::mem::zeroed();while GetMessageW(&mut message,std::ptr::null_mut(),0,0)>0{TranslateMessage(&message);DispatchMessageW(&message);}CloseHandle(mutex);}}
+#[cfg(test)]
+#[test]
+fn exact_packaged_version() {
+    let exe = env::var_os("QA_PACKAGED_EXE").expect("packaged EXE required");
+    let path = Path::new(&exe);
+    let version = env::var("QA_PACKAGED_VERSION").unwrap();
+    assert!(version_matches(path, &version));
+    assert!(!version_matches(path, &format!("{version}.1")));
+    assert!(!version_matches(path, &version[..version.len()-1]));
+}
