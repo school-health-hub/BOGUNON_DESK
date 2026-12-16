@@ -39,7 +39,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     const workspace = await app.firstWindow();
     const nativeState = (instance: typeof app, page: typeof workspace) =>
       instance.evaluate(({BrowserWindow}, url) => {
-        const window = BrowserWindow.getAllWindows().find(candidate => candidate.webContents.getURL() === url);
+        const window = BrowserWindow.getAllWindows().find(candidate => !candidate.isDestroyed() && !candidate.webContents.isDestroyed() && candidate.webContents.getURL() === url);
         return { visible: window?.isVisible() ?? false, title: window?.getTitle() ?? '' };
       }, page.url());
     const openNewsletter = async (instance: typeof app, page: typeof workspace) => {
@@ -67,7 +67,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       const readHandoff = () => page.evaluate(key => Reflect.get(window, key), probe);
       const nativeCallsKey = '__desk22R4NativeCalls';
       await instance.evaluate(({BrowserWindow}, {url, key}) => {
-        const owner = BrowserWindow.getAllWindows().find(window => window.webContents.getURL() === url);
+        const owner = BrowserWindow.getAllWindows().find(window => !window.isDestroyed() && !window.webContents.isDestroyed() && window.webContents.getURL() === url);
         if (!owner) throw Error('Newsletter owner unavailable');
         if (Reflect.has(owner, key)) return;
         const calls: string[] = [];
@@ -107,7 +107,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
         });
       } finally {
         const calls = await instance.evaluate(({BrowserWindow}, {url, key}) => {
-          const owner = BrowserWindow.getAllWindows().find(window => window.webContents.getURL() === url);
+          const owner = BrowserWindow.getAllWindows().find(window => !window.isDestroyed() && !window.webContents.isDestroyed() && window.webContents.getURL() === url);
           return owner ? Reflect.get(owner, key) : [];
         }, {url: page.url(), key: nativeCallsKey});
         appendFileSync(join(evidence, 'native-close.jsonl'), JSON.stringify({
@@ -202,7 +202,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     }, canceledDestination);
     await workspace.getByLabel('출력 형식').selectOption('a4-png');
     const foreground = () => app.evaluate(({BrowserWindow}, url) => {
-      const owner = BrowserWindow.getAllWindows().find(window => window.webContents.getURL() === url);
+      const owner = BrowserWindow.getAllWindows().find(window => !window.isDestroyed() && !window.webContents.isDestroyed() && window.webContents.getURL() === url);
       const focused = BrowserWindow.getFocusedWindow();
       return {
         ownerVisible: owner?.isVisible() ?? false,
@@ -217,9 +217,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     };
     await recordForeground('before-owner-activation');
     await app.evaluate(({BrowserWindow}, url) => {
-      const owner = BrowserWindow.getAllWindows().find(window => window.webContents.getURL() === url);
-      // Playwright can interact with the primary renderer while its native shell is hidden.
-      if (owner && !owner.isVisible()) owner.show();
+      const owner = BrowserWindow.getAllWindows().find(window => !window.isDestroyed() && !window.webContents.isDestroyed() && window.webContents.getURL() === url);
       owner?.focus();
     }, workspace.url());
     await expect.poll(async () => (await foreground()).focus).toBe('owner');
@@ -285,7 +283,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await guard.getByRole('button', { name: '계속 편집' }).click();
     await expect(title).toHaveValue(edited);
     await app.evaluate(({ BrowserWindow }, url) => {
-      BrowserWindow.getAllWindows().find(candidate => candidate.webContents.getURL() === url)?.close();
+      BrowserWindow.getAllWindows().find(candidate => !candidate.isDestroyed() && !candidate.webContents.isDestroyed() && candidate.webContents.getURL() === url)?.close();
     }, workspace.url());
     await expect(guard).toBeVisible();
     phase('dirty-native-close-guard');
@@ -294,7 +292,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await expect(title).toHaveValue(edited);
     phase('dirty-native-close-cancel-preserved');
     await app.evaluate(({BrowserWindow}, url) => {
-      BrowserWindow.getAllWindows().find(candidate => candidate.webContents.getURL() === url)?.close();
+      BrowserWindow.getAllWindows().find(candidate => !candidate.isDestroyed() && !candidate.webContents.isDestroyed() && candidate.webContents.getURL() === url)?.close();
     }, workspace.url());
     await expect(guard).toBeVisible();
     await guard.getByRole('button', { name: '저장하지 않고 나가기' }).click();
@@ -331,7 +329,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       await expect(reopenedWorkspace.getByRole('dialog', { name: '저장하지 않은 원고' })).toHaveCount(0);
       await openNewsletter(restarted, reopenedWorkspace);
       await restarted.evaluate(({BrowserWindow}, url) => {
-        BrowserWindow.getAllWindows().find(candidate => candidate.webContents.getURL() === url)?.close();
+        BrowserWindow.getAllWindows().find(candidate => !candidate.isDestroyed() && !candidate.webContents.isDestroyed() && candidate.webContents.getURL() === url)?.close();
       }, reopenedWorkspace.url());
       await expect.poll(async () => (await nativeState(restarted, reopenedWorkspace)).visible).toBe(false);
       await expect(reopenedWorkspace.getByRole('dialog', {name: '저장하지 않은 원고'})).toHaveCount(0);

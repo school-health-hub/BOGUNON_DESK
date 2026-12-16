@@ -63,8 +63,15 @@ jobs:
           if($env:QA_SHA -notmatch '^[a-f0-9]{40}$' -or (git -C _r1-harness rev-parse HEAD) -ne $env:QA_SHA){throw 'R1 QA source unavailable'}
           if((git rev-parse HEAD) -ne '${{ matrix.baseline.source }}'){throw 'Comparison source mismatch'}
           Copy-Item _r1-harness/electron-p0/e2e/ux-cleanup-03-output.e2e.ts electron-p0/e2e/ux-cleanup-03-output.e2e.ts -Force
+          $controller='electron-p0/main/desktop-surface-controller.ts'
+          $expectedBase='e01254529e0c3353ac3167f1aee78ff579e8b968'
+          $expectedProduct='7ac4c42aad340a97aaa39146f93d4b2baf349102'
+          if ((git rev-parse "HEAD:$controller") -ne $expectedBase) { throw 'Unexpected controller baseline' }
+          $candidateBlob=git -C _r1-harness rev-parse "${expectedProduct}:$controller"
+          if ($LASTEXITCODE -ne 0 -or (git hash-object "_r1-harness/$controller") -ne $candidateBlob) { throw 'Unexpected product candidate controller' }
+          Copy-Item "_r1-harness/$controller" $controller -Force
           New-Item -ItemType Directory -Force $env:UX_CLEANUP_EVIDENCE | Out-Null
-          @{label='${{ matrix.baseline.label }}-${{ matrix.format }}';productSource='${{ matrix.baseline.source }}';qaSource=$env:QA_SHA;firewall='${{ matrix.baseline.firewall }}'} | ConvertTo-Json | Set-Content -Encoding utf8 "$env:UX_CLEANUP_EVIDENCE/source.json"
+          @{label='${{ matrix.baseline.label }}-${{ matrix.format }}';productSource='${{ matrix.baseline.source }}';productOverlay=$expectedProduct;controllerBlob=$candidateBlob;qaSource=$env:QA_SHA;firewall='${{ matrix.baseline.firewall }}'} | ConvertTo-Json | Set-Content -Encoding utf8 "$env:UX_CLEANUP_EVIDENCE/source.json"
       - name: Install and build identical Electron product
         shell: pwsh
         run: |
