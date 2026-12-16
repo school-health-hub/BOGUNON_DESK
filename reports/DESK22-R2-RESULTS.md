@@ -6,4 +6,22 @@
 
 각 포맷을 별도 Windows 작업으로 실행한다. 기존 출력은 SVG를 이미지로 decode한 뒤 Canvas에서 PNG를 인코딩하며 PDF composer는 PNG를 사용한다. QA overlay는 studio 준비, 요청 및 확인, 파일 선택 IPC, 폰트, asset resolve, SVG, 이미지 decode, Canvas 인코딩, PDF compose, 저장 IPC 및 응답과 파일 읽기 시점을 기록한다. 이벤트는 정해진 이름과 경과 시간만 기록한다. 파일 write는 저장 IPC 구간에 포함되며 Main 내부 쓰기 시간을 별도로 측정하지 않는다.
 
+
+## Windows 첫 실행
+
+온라인 3개 기준선에서 PNG·PDF 6개 작업이 각각 240초 한도에 도달했다. C5 오프라인 PNG와 PDF 작업은 studio 준비 확인에서 30초를 초과했다. 양쪽 포맷은 독립 실행됐으며 실제 출력물 검증은 BLOCKED다. 기존 R1 비교와 동일하게 온라인 조건에서 기준선 공통 타임아웃이 확인됐다. 신규 제품 회귀와 정확한 원인은 확정할 수 없다.
+
+| 조건 | Artifact ID | digest |
+|---|---:|---|
+| beta24-online-a4-pdf | 17009856828 | `sha256:594d419684d5e34170b6baeda939da2d4ba15fa58b794bad6cb4b94852756b4a` |
+| c5-offline-a4-pdf | 17009785913 | `sha256:4e68a228f69ce5b61e85cfc6e5f217f91a6bcf2e037d4c8999f2db8556122e96` |
+| c5-offline-a4-png | 17009331365 | `sha256:0352a6ad7b6012f17e0d1d4f3c57e6c6950d362c9b0df5ad5274d1d801ebfb93` |
+| c4-online-a4-png | 17009216217 | `sha256:6c7d804bdf40d9878d02ebef232e8e6f37ff72d75e599324489b73db94d88896` |
+| c5-online-a4-pdf | 17009136727 | `sha256:531548c62ede9360d43be33500a65da4095ff51d30e2a3d2970d4b5a2c9107ba` |
+| beta24-online-a4-png | 17008646918 | `sha256:e1e77e1164bbe7d16cba04034bab54ad59f482f1151fb30a2265f7e50b980647` |
+| c4-online-a4-pdf | 17008261994 | `sha256:07a614476893bbf360570adb18eebf96be7a71a01b3801291d8cbbe158dd08a9` |
+| c5-online-a4-png | 17008256792 | `sha256:42d93eb5211c9fb191d73e5b1d17ad60c65fe685e779a479d08dc1ffe23e7afe` |
+
+단계 이벤트를 타임아웃 이전에 JSONL에 기록하는 보강 QA SHA는 `58b042ec0a98e4bdc4419090a3337a0249182709`이다. [후속 Windows Run 49816062438](undefined)
+
 세 기준선에서 overlay 적용을 로컬 확인했다. 이미지 및 PDF 구조 검증은 R1 검사를 재사용하며, PDF content stream 존재만으로 합성 본문 가시성을 확정할 수 없다. 정확한 root cause, 실제 산출물과 신규 회귀 판정은 Windows 결과에 의존한다. 제품 수정은 원인이 확인된 후 평가한다.
