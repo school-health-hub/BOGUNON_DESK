@@ -18,8 +18,9 @@ export type WriterControl={cancel:()=>Promise<boolean>;show?:()=>void};
 type WriterPorts={assistant?:{chat?:ChatGptService;chatState?:()=>Promise<SudariChatState>;allowed:()=>Promise<boolean>;notice:()=>Promise<{text:string;count:number}>;navigate:(action:'settings'|'tasks')=>void};onReady?:()=>Promise<void>;exit?:import('./work-exit.js').WorkExitCoordinator;onCreated?:(control:WriterControl)=>void;available:()=>boolean;image?:(value:Image,options:WriterOptions)=>Promise<WriterResult>};
 const records=new Map<number,{window:BrowserWindow;service:AiService;url:string;options:WriterOptions;revoke:()=>void;result:unknown;dirty:boolean;ports:WriterPorts;resolve:(value:WriterResult|null)=>void;controller:AbortController;epoch:number;running:boolean}>();
 /** Strict authority check for the general writer's narrow document-export bridge. */
-export function assertGeneralWriterDocumentSender(event:{sender:Electron.WebContents;senderFrame:Electron.WebFrameMain|null}){
+export function documentConsumerForWriterSender(event:{sender:Electron.WebContents;senderFrame:Electron.WebFrameMain|null}){
  const record=records.get(event.sender.id);if(!record||record.options.kind!=='text'||!event.senderFrame)throw Error('FORBIDDEN');assertSender(event as Electron.IpcMainInvokeEvent,record.window.webContents,record.url);
+ return record.ports.assistant?'sudari' as const:'general-writer' as const;
 }
 let installed=false;
 function install(){if(installed)return;installed=true;
