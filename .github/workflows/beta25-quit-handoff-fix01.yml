@@ -16,7 +16,7 @@ jobs:
           - kind: candidate
             source: d231581a0072cc047e156544912ccbca40f967e2
     env:
-      GUI_ONLY: diagnostics
+      GUI_ONLY: widget-save
       GUI_KIND: '${{ matrix.kind }}'
       GUI_SOURCE: '${{ matrix.source }}'
     steps:
