@@ -1,0 +1,51 @@
+name: BETA25 final frozen integration technical regression
+on:
+  push:
+    branches: [codex/beta25-final-regression01-20261217]
+    paths: [.github/workflows/beta25-final-regression01.yml, 'scripts/qa/beta25-final-regression01/**']
+permissions:
+  contents: read
+jobs:
+  technical:
+    name: '${{ matrix.kind }} frozen-source technical QA'
+    runs-on: windows-2025
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - kind: baseline
+            source: e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6
+          - kind: candidate
+            source: 0e71b176f59f31851f813c8ce1b29eef5ce4071f
+    env:
+      FINAL_QA_KIND: '${{ matrix.kind }}'
+      FINAL_QA_SOURCE: '${{ matrix.source }}'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: qa-harness
+          sparse-checkout: scripts/qa/beta25-final-regression01
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '${{ matrix.source }}'
+          path: product
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Fixed-source preparation, types, production builds and full unchanged scope
+        shell: pwsh
+        working-directory: product
+        run: |
+          $env:npm_execpath=Join-Path (Split-Path (Get-Command node).Source) 'node_modules/npm/bin/npm-cli.js'
+          node ../qa-harness/scripts/qa/beta25-final-regression01/run-technical.mjs
+          if($LASTEXITCODE -ne 0){throw 'Actual technical FAIL/BLOCKED retained; compare identities'}
+      - name: Recover JSON and diagnostics through logs only
+        if: always()
+        shell: pwsh
+        working-directory: product
+        run: |
+          node -e "const f=require('fs'),p=require('path'),c=require('crypto'),r='evidence/final-regression';function walk(d){if(!f.existsSync(d))return;for(const e of f.readdirSync(d,{withFileTypes:true})){const x=p.join(d,e.name);if(e.isDirectory())walk(x);else if(/\.(json|log|ndjson)$/.test(x)){const b=f.readFileSync(x),data=b.toString('base64'),count=Math.max(1,Math.ceil(data.length/12000)),sha256=c.createHash('sha256').update(b).digest('hex');if(b.length>16000000)throw Error('Evidence exceeds safe log size');for(let index=0;index<count;index++)console.log('FINAL_EVIDENCE '+JSON.stringify({kind:process.env.FINAL_QA_KIND,name:p.relative(r,x).replaceAll('\\','/'),sha256,index,count,base64:data.slice(index*12000,(index+1)*12000)}));}}}walk(r);"
