@@ -23,3 +23,4 @@ const results=[
 ];
 for(const result of results){if(!['CANCELLED','TIMEOUT'].includes(result.error)||result.parentAlive||result.descendantAlive)throw Error(`unsafe cancellation: ${JSON.stringify(result)}`);}
 await mkdir(resolve(evidenceArgument),{recursive:true});await writeFile(resolve(evidenceArgument,'long-child-cancel.json'),`${JSON.stringify({status:'PASS',runtime:process.execPath,results},null,2)}\n`);
+console.log(JSON.stringify({status:'PASS',results}));
