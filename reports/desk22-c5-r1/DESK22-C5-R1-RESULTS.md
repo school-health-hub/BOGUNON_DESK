@@ -9,6 +9,8 @@
 - 최종 비교 Run: [49787759297](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49787759297)
 - 제품 Source 변경: 없음
 
+Artifact는 beta.24 `16994424144` (`sha256:1c7fab50537e3513d2034a63fd24f9f89718022f5c161bd1d1953f1bb56b74e5`), C4 `16995616439` (`sha256:583b309a8220df028ef022ab0a8dfc1809ee7e159304815298a722d30e2ff1f1`), C5 online `16993662643` (`sha256:8cda395511238ad0288a0d3578faecdfae1f54b42bb46f8a9d8266130e638bfc`), C5 offline `16995646266` (`sha256:585d56e764abaee006159952b4b7fe1a64b5b2bb7aa2db2a02e0251493388422`)이며 모두 2027-01-15 만료다.
+
 ## 원인 분석
 
 초기 재현 하네스에는 세 가지 독립 결함이 있었다. 고정 QA source checkout, PowerShell boolean 직렬화, Windows 승인 임시 루트 지정이 잘못되어 제품 renderer 전에 실패했다. 이를 QA 코드에서만 수정했고 기존 renderer는 변경하지 않았다.
