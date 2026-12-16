@@ -64,8 +64,8 @@ jobs:
         run: |
           $fixture=Join-Path $env:RUNNER_TEMP 'desk22 verified fixture';New-Item -ItemType Directory -Force $fixture|Out-Null
           "# 감염병 예방 안내`n`n| 항목 | 내용 |`n|---|---|`n| 문의 | 보건실 |"|Set-Content -Encoding utf8 (Join-Path $fixture '합성 원본.md')
-          $env:ELECTRON_RUN_AS_NODE='1';$env:GENOFFICE_AUDIT_LOG='off';$env:GENOFFICE_RHWP_WASM="$pwd/electron-p0/resources/document-engine/wasm/rhwp_bg.wasm";$env:GENOFFICE_HWP5_WASM_PATH="$pwd/electron-p0/resources/document-engine/wasm/hwp5_bg.wasm"
-          & "$pwd/node_modules/electron/dist/electron.exe" "$pwd/electron-p0/resources/document-engine/cli/genoffice.cjs" convert (Join-Path $fixture '합성 원본.md') --to hwp --out (Join-Path $fixture '검증 합성.hwp') --json
+          $env:GENOFFICE_AUDIT_LOG='off';$env:GENOFFICE_RHWP_WASM="$pwd/electron-p0/resources/document-engine/wasm/rhwp_bg.wasm";$env:GENOFFICE_HWP5_WASM_PATH="$pwd/electron-p0/resources/document-engine/wasm/hwp5_bg.wasm"
+          node "$pwd/electron-p0/resources/document-engine/cli/genoffice.cjs" convert (Join-Path $fixture '합성 원본.md') --to hwp --out (Join-Path $fixture '검증 합성.hwp') --json
           if($LASTEXITCODE -ne 0){throw 'QA-only HWP fixture creation failed'}
           "HWP_FIXTURE=$(Join-Path $fixture '검증 합성.hwp')"|Out-File -Append $env:GITHUB_ENV
       - name: Run actual Electron Main and restricted IPC offline
