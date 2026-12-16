@@ -1,5 +1,18 @@
 # DESK22-R2 Windows 출력 진단
 
+Run 49816355294의 8개 작업은 studio 준비 확인에서 동일하게 실패했다. 종료 보강 후에는 30초 스튜디오 실패가 Actions 로그에 직접 나타났다. 후속 QA는 C5 실제 UI 검증에서 사용한 Main Dock 진입, `[data-workspace="newsletter"]` 준비 확인 및 템플릿 직접 편집 단계를 적용했다. QA SHA `08435281435c01553b6e0882369bc407873769aa`. [Windows Run 49817107073](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49817107073)
+
+Run 49816355294 Artifact
+
+- c4-online-a4-png · 17009960705 · `sha256:4eca0f6e91e53e7f16097d7301e0415503954f3d8d04f0b3ecbf8b8ed704037e`
+- c5-online-a4-pdf · 17009847706 · `sha256:041f99409c2c249f851db0f9f04c7d84d2528f73f916e326354f3828ed45146f`
+- c4-online-a4-pdf · 17009818043 · `sha256:27eaf2dda40fba84ad30dddd9ff922b63a3515a1dc3cb1369a6f18ac4c71e0e9`
+- c5-online-a4-png · 17009563516 · `sha256:01f41802bf3cd9c9e81da53b7b48cabe2f0d59ae1a31bdb6484da1f8c2c31f3c`
+- c5-offline-a4-png · 17009027396 · `sha256:06d315ee5a750688457e98af25779669b3ba74e769f6b81fb87f70aa8846d219`
+- beta24-online-a4-png · 17008442406 · `sha256:635e2b2cdb3b6913d52e94b8e6a585dfba32501157f867f4a5e42b6d07f04205`
+- beta24-online-a4-pdf · 17008302756 · `sha256:622256e81be2bce6b78f152e02093f2706bb7e0a39f19d3e6a41aaf1ab9722c3`
+- c5-offline-a4-pdf · 17008282231 · `sha256:4981011e9fb867a3e41d5bb968b6a183ae917f26b19127af8087e742873b5c58`
+
 판정은 PARTIAL이다. R1의 네 Windows Artifact에서 Playwright trace를 재검토했다. 네 조건 모두 e2e 46행에서 studio 준비 확인이 30초를 초과했다. 따라서 R1의 240초 표면 오류로 실제 renderer 실행을 추정했던 기존 결론을 정정한다. 기준선 공통으로 관찰한 실패는 studio 진입과 종료이며 renderer 자체의 제품 결함 여부는 미확정이다.
 
 제품 비교 기준은 beta.24 `e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6`, C4 `88ab4dfa91cbd8ce0366df84e101a2fefdd9c911`, C5 `d83999903829551a8d77b3d75e5f2f1378372df3`이다. QA Source는 `a5eca5d06815a6c97891dd249ab8f9ca0896a37a`이다. [Windows Run 49814528991](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49814528991)
