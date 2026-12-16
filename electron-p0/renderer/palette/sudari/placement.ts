@@ -75,3 +75,20 @@ export function placeCompactSudariPanel(view:{width:number;height:number},charac
  }
  return null;
 }
+
+/** Palette coordinates are local CSS pixels. Give all nine actions room before
+ * considering a short scrollable panel, even over a dense widget layout. */
+export function placeSudariMenu(view:{width:number;height:number},character:Rect,occupied:readonly Rect[]){
+ const inset=8, width=Math.min(260,view.width-2*inset);
+ const dock=occupied.filter(r=>r.y+r.height>=view.height-20&&r.height<=110);
+ const height=Math.min(380,view.height-2*inset,...dock.map(r=>r.y-2*inset));
+ if(width<200||height<96)return placeSudariPanel(view,character,occupied);
+ const area={width:view.width-2*inset,height:Math.min(view.height-2*inset,...dock.map(r=>r.y-2*inset))};
+ const anchor={x:character.x-inset-width-10,y:character.y-inset+character.height-height};
+ for(const avoid of [[...occupied,character],[...dock,character],dock]){
+   const rects=avoid.map(r=>({x:r.x-inset,y:r.y-inset,width:r.width,height:r.height}));
+   const pos=placeSudari(area,{width,height},anchor,rects,8);
+   if(pos)return {x:pos.x+inset,y:pos.y+inset,width,height};
+ }
+ return placeSudariPanel(view,character,occupied);
+}

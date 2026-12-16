@@ -36,13 +36,16 @@ export function SkillPanel({initial,onDirtyChange,historyOnly=false}:{initial?:S
  useEffect(()=>{if(initial&&state&&state.skills.find(s=>s.id===initial)?.supported&&!auto.current){auto.current=true;void execute(initial);}},[state,initial]);
  const finish=async(outcome:'saved'|'cancelled'|'failed',taskId?:string)=>{if(!api||!run)return;try{unwrap(await api.finish(run.runId,outcome,taskId));if(live.current)setMessage(outcome==='saved'?'기존 업무 목록에 등록했습니다.':outcome==='failed'?'저장 실패 · 입력과 기존 업무를 유지합니다.':'등록을 취소했습니다.');}catch(e){if(live.current)setError(safeError(e));}await refresh().catch(e=>{if(live.current)setError(safeError(e));});};
  if(!api)return <p role="status">이 실행 환경에서는 수다리 스킬을 사용할 수 없습니다.</p>;
+ // Keep disabled but supported skills available for re-enabling. Preserve stored history.
+ const visibleSkills=state?.skills.filter(s=>s.supported&&s.id!=='sudari.ieumoffice')??[];
+ const history=state?.history.filter(h=>visibleSkills.some(s=>s.id===h.skillId))??[];
  const view=run?.result.kind==='today'?todayView(run.result.tasks,run.result.events,new Date()):null;
  return <section className="sudari-skills" aria-label="수다리 스킬 관리">
   <h2>{historyOnly?'최근 실행':initial?'수다리 업무 실행':'수다리 스킬'}</h2><p>필요할 때만 실행합니다. AI 작성은 별도 창에서 직접 입력 · 지원 범위는 기능별로 안내합니다.</p>
   {error&&<p role="alert">사용 불가 또는 실행 오류: {error}. 기존 업무는 유지됩니다.</p>}
   {message&&<p role="status">{message}</p>}
   {!state?<p role="status">스킬 상태를 불러오는 중…</p>:<>
-   {!historyOnly&&<div className="skill-list">{state.skills.filter(s=>!initial||s.id===initial).map(s=>{const Icon=s.icon==='list'?ListTodo:s.icon==='plus'?ClipboardPlus:FileText;const last=state.history.find(h=>h.skillId===s.id);return <article key={s.id} className="skill-card">
+   {!historyOnly&&<div className="skill-list">{visibleSkills.filter(s=>!initial||s.id===initial).map(s=>{const Icon=s.icon==='list'?ListTodo:s.icon==='plus'?ClipboardPlus:FileText;const last=state.history.find(h=>h.skillId===s.id);return <article key={s.id} className="skill-card">
     <h3><Icon size={18} aria-hidden="true"/> {s.name}</h3><p>{s.description}</p>
     <p>{s.type==='builtin'?'내장':'외부 도구'} · {s.supported?(s.enabled?'사용 가능':'비활성'):(s.aiRequired?'지원 대기':'검증 대기')} · {s.aiRequired?'외부 AI 사용 · 작성·전송 정책 적용':'AI 사용 안 함'}</p>
     <p>권한: {s.permission==='workspace.read'?'기존 업무·일정 읽기':s.permission==='task-draft.open'?'등록 초안 열기 · 저장은 기존 등록창에서 확인':s.permission==='document-review.open'?'로컬 문서 검토 열기':s.permission==='ai-operation.open'?'작성·검토 화면 열기 · 전송은 별도 안전 검사':'권한 없음'}</p>
@@ -54,7 +57,7 @@ export function SkillPanel({initial,onDirtyChange,historyOnly=false}:{initial?:S
    {view&&<section aria-label="오늘의 업무 조회 결과"><h3>오늘의 업무 · {view.day} 한국 날짜</h3><p>오늘 수행 {view.counts.scheduled} · 오늘 마감 {view.counts.due} · 긴급 {view.counts.urgent} · 기한 초과 {view.counts.overdue}</p><p>완료 업무 제외 · 같은 업무는 한 번만 표시 · 연결된 온라인 일정은 기존 통합 캘린더에서 확인하세요.</p>{view.rows.length?<ul>{view.rows.map(t=><li key={t.id}>{t.title}</li>)}</ul>:<p>처리할 업무가 없습니다.</p>}<h4>이 PC의 오늘 일정</h4>{view.calendar.length?<ul>{view.calendar.map(e=><li key={e.id}>{e.title}</li>)}</ul>:<p>추가 일정이 없습니다.</p>}</section>}
    {run?.result.kind==='operation'&&<OperationReview key={run.runId+String(writing!==null)} run={run} text={writing} onDirtyChange={onDirtyChange}/>}
    {documentOpen&&<DocumentReview onDraft={value=>{setTitle(value);void execute('sudari.task-draft',value);}}/>}
-   <details open={historyOnly||undefined}><summary>실행 기록 ({state.history.length})</summary><ul>{state.history.map((h,i)=><li key={i}>{state.skills.find(s=>s.id===h.skillId)?.name??'업무'} · {new Date(h.startedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})} · {statusText[h.status]} · {h.durationMs}ms {h.code??''}</li>)}</ul></details>
+   <details open={historyOnly||undefined}><summary>실행 기록 ({history.length})</summary><ul>{history.map((h,i)=><li key={i}>{state.skills.find(s=>s.id===h.skillId)?.name??'업무'} · {new Date(h.startedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})} · {statusText[h.status]} · {h.durationMs}ms {h.code??''}</li>)}</ul></details>
   </>}
   {dialog&&<SkillDialog initial={dialog} onClose={()=>{setDialog(null);void refresh();}}/>}
   {run?.result.kind==='composer'&&<LocalTaskComposer key={run.runId} date={run.result.input.date} title={run.result.input.title} beforeSave={async()=>{unwrap(await api.check(run.runId));}} onSaved={id=>{saved.current=true;void finish('saved',id);}} onSaveError={()=>{void finish('failed');}} onClose={()=>{if(!saved.current)void finish('cancelled');setRun(null);}}/>}

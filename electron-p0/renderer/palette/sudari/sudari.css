@@ -79,3 +79,7 @@
 .sudari-update-panel p { margin: 6px 0; }
 .sudari-update-panel progress { width: 100%; accent-color: #8a3f5b; }
 .sudari-update-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.sudari-context-menu.sudari-panel { box-sizing:border-box; scrollbar-gutter:auto; }
+.desktop-palette .sudari-context-menu.sudari-panel button { padding-block:4px; }
+.sudari-context-menu .sudari-menu-divider { width:100%; margin:1px 0; border:0; border-top:1px solid #ead8df; }

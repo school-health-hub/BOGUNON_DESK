@@ -1,16 +1,14 @@
-import {SkillPanel} from '../../skills/SkillPanel';
-import {SurfaceDialog} from '../../SurfaceDialog';
 import type {SkillId} from '../../../skill-protocol';
 import {SkillDialog} from '../../skills/SkillPanel';
 import { createPortal } from 'react-dom';
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { CalendarDays, ClipboardPlus, ListTodo, BellOff, EyeOff, Settings2, RefreshCw, Power, PanelsTopLeft } from 'lucide-react';
 import type { SudariClaim, SudariPreferences } from '../../../sudari-protocol';
 import { useWidgetSession } from '../../../../src/dashboard/WidgetSessionContext';
 import { useWorkspaceData } from '../../adapters/workspace';
 import { useLocalWorkspace } from '../../local-tasks/LocalWorkspaceProvider';
 import { koreaTime, planSudari, type SudariSnapshot, type SudariNotice, type SudariPose } from './rules';
-import { placeSudari, placeSudariPanel } from './placement';
+import { placeSudari, placeSudariMenu, placeSudariPanel } from './placement';
 import {SudariUpdateCard,useSudariUpdate,type SudariUpdateBridge} from './UpdateCard';
 import './sudari.css';
 
@@ -178,9 +176,8 @@ function ActiveSudari({ api, preferences, blocked, view, position, occupied, men
   openMenu(): void; perform(action: () => Promise<void>): void; save(value: SudariPreferences): void;
   onDrag(point: Point | null): void; onSettings(): void; close(): void;
 }) {
-  const [details,setDetails]=useState<'all'|'history'|null>(null);
   const update = useSudariUpdate(api.update);
-  const showUpdate=update?.visible&&(!menu&&!settings&&!drag&&!details||Boolean(update.status.state.confirmationId));
+  const showUpdate=update?.visible&&(!menu&&!settings&&!drag||Boolean(update.status.state.confirmationId));
   const notice = useNotice(api, preferences, blocked || menu || settings || drag !== null || Boolean(showUpdate));
   const pose = showUpdate?'update':notice?.pose ?? 'idle', [center, top, foot] = art[pose];
   const h = Math.min(preferences.height, Math.max(24, view.height - 30), Math.max(24, view.width - 30));
@@ -190,14 +187,16 @@ function ActiveSudari({ api, preferences, blocked, view, position, occupied, men
   const capture = useRef<{ pointer: number; x: number; y: number; origin: Point; moved: boolean } | null>(null);
   const button = useRef<HTMLButtonElement>(null), panel = useRef<HTMLElement>(null);
   const skipClick = useRef(false);
-  const panelPlacement=placeSudariPanel(view,{...point,width:w,height:h},occupied,settings?300:365);
+  const character = {...point,width:w,height:h};
+  const panelPlacement = menu && !showUpdate ? placeSudariMenu(view,character,occupied)
+    : placeSudariPanel(view,character,occupied,settings ? 300 : 365);
   const menuWidth = Math.min(260, view.width - 16);
   const bubblePosition = placeSudari(view, { width: menuWidth, height: 78 },
     { x: point.x + w / 2 - menuWidth / 2, y: point.y - 86 }, obstacles);
 
 
   useEffect(() => {
-    if ((!menu && !settings) || details) return;
+    if (!menu && !settings) return;
     (panel.current?.querySelector<HTMLTextAreaElement>('textarea')??panel.current?.querySelector<HTMLButtonElement>('button'))?.focus();
     const outside = (event: globalThis.PointerEvent) => {
       if (event.target instanceof Node && !panel.current?.contains(event.target) && !button.current?.contains(event.target)) close();
@@ -216,7 +215,7 @@ function ActiveSudari({ api, preferences, blocked, view, position, occupied, men
     document.addEventListener('pointerdown', outside);
     document.addEventListener('keydown', key);
     return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', key); };
-  }, [menu, settings, close, details]);
+  }, [menu, settings, close]);
 
   const endDrag = (event: PointerEvent<HTMLButtonElement>, cancelled = false) => {
     const current = capture.current;
@@ -233,8 +232,6 @@ function ActiveSudari({ api, preferences, blocked, view, position, occupied, men
   };
 
   const menuItems = [
-    ...(window.electronSkills?([['sudari.write','글쓰기 도와줘'],['sudari.document-review','공문 로컬 핵심정리'],['sudari.official-summary','공문 요약'],['sudari.official-tasks','공문 업무 추출 · 지원 대기'],['sudari.official-draft','기안문 작성'],['sudari.family-letter','안내문·가정통신문 작성']] as const).map(([id,label])=>[ClipboardPlus,label,()=>perform(async()=>{window.dispatchEvent(new CustomEvent('sudari-skill-open',{detail:id}));})] as const):[]),
-    ...(window.electronSkills?[[ListTodo, '오늘의 업무 조회', () => perform(async()=>{window.dispatchEvent(new CustomEvent('sudari-skill-open',{detail:'sudari.today'}));})],[ClipboardPlus, '업무 등록 도움', () => perform(async()=>{window.dispatchEvent(new CustomEvent('sudari-skill-open',{detail:'sudari.task-draft'}));})]] as const:[]),
     [ListTodo, '오늘의 보건업무', () => perform(openTasks)],
     [CalendarDays, '통합 캘린더', () => perform(openCalendar)],
     [ClipboardPlus, '공문 캡처로 업무 생성', () => perform(() => api.action('capture'))],
@@ -277,13 +274,15 @@ function ActiveSudari({ api, preferences, blocked, view, position, occupied, men
       role={failed?'alert':'status'} style={{ left: bubblePosition.x, top: bubblePosition.y, width: menuWidth }}>
       <strong>수다리</strong><span>{failed?'수다리를 열거나 설정을 저장하지 못했어요. 설정을 확인하고 다시 시도해 주세요.':notice?.text}</span>
     </div>}
-    {(menu || settings) && panelPlacement && <section ref={panel} data-palette-interactive className="sudari-panel" aria-label={settings ? '수다리 환경설정' : '수다리 클릭 메뉴'}
+    {(menu || settings) && panelPlacement && <section ref={panel} data-palette-interactive className={menu?"sudari-panel sudari-context-menu":"sudari-panel"} aria-label={settings ? '수다리 환경설정' : '수다리 클릭 메뉴'}
       style={{ left: panelPlacement.x, top: panelPlacement.y, width: panelPlacement.width, maxHeight: panelPlacement.height }}>
-      {menu ? <><header>수다리 더보기</header><button onClick={()=>setDetails('all')}>전체 업무</button><button onClick={()=>setDetails('history')}>실행 기록</button>{menuItems.map(([Icon, label, action]) =>
-        <button type="button" key={label} onClick={action}><Icon size={16} aria-hidden="true"/>{label}</button>)}</> :
+      {menu ? <><header>수다리 더보기</header>{menuItems.map(([Icon, label, action], index) =>
+        <Fragment key={label}>
+          {(index===4 || index===8) && <hr className="sudari-menu-divider"/>}
+          <button type="button" onClick={action}><Icon size={16} aria-hidden="true"/>{label}</button>
+        </Fragment>)}</> :
         <SudariControls preferences={preferences} save={save} close={close}/>}
     </section>}
-    {details&&<SurfaceDialog title={details==='history'?'수다리 실행 기록':'수다리 전체 업무'} onClose={()=>setDetails(null)}><SkillPanel historyOnly={details==='history'}/></SurfaceDialog>}
   </div>;
 }
 
