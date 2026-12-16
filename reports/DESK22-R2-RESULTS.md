@@ -1,5 +1,18 @@
 # DESK22-R2 Windows 출력 진단
 
+Run 49817685459에서 학교 설정을 닫은 후 8개 작업 모두 Main 저장 확인창에 도달했다. `electron-p0/main/newsletter-export.ts`의 실행 순서상 이 시점에는 worker 생성과 Main 파일 구조 검사가 끝났다. 파일 저장 전 QA의 ‘닫기’ 초기 포커스 단언이 세 기준선에서 공통으로 실패했다. 이를 기존 출력 renderer timeout으로 분류할 근거가 없다. 실제 저장 검사를 포커스 회귀 확인 앞으로 옮기고 숨은 worker 이벤트도 수집한다. QA SHA `11bc344f5bd3cd03394514621610aedf7e21177b`. [후속 Run 49818254690](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49818254690)
+
+Run 49817685459 Artifact
+
+- c5-offline-a4-png · 17010555567 · `sha256:b5ede8f066d5a5e12e40ee7e5433e26faa699b6d9898ddd299c81ba4061f28ec`
+- c4-online-a4-png · 17010063825 · `sha256:1443578df4ae32748d85ca8becc78ff7c92c3f41fa23ac9f9fcab4aa453461fb`
+- beta24-online-a4-pdf · 17009699434 · `sha256:3a3b147bef724ff6dc1eca29a85c934bc13d3c2fa797855c483bdcb87a622c55`
+- c5-offline-a4-pdf · 17009679437 · `sha256:4cdd30749396bddb180566350f97537ed57574763fbcd58fd418440b234721d6`
+- c4-online-a4-pdf · 17008833725 · `sha256:77b4758340ec1564a928a023b671b5d7d8a12bd0c344d153079a9b38510c8f92`
+- beta24-online-a4-png · 17007983645 · `sha256:7176262a93c18651bdef58c7c6159adbae6e94f6d7fc49fe49b11992ebfa4700`
+- c5-online-a4-pdf · 17007773863 · `sha256:32ad74f8dd0cb3c68af7b7a926a1cadaa4fe76ef93d3930bb8fa265f99e93cca`
+- c5-online-a4-png · 17007753772 · `sha256:0623e39f25b3dc0d9ccceed366e4e498688dc8356c153181eebe6c3f5089b986`
+
 Main Dock 실행 Run 49817107073에서 Playwright는 첫 실행 학교 초기 설정 모달이 실제 버튼 클릭을 가로막았음을 기록했다. 동일한 사용자 동작인 ‘나중에 설정’으로 이를 닫고 숨김을 검증하도록 QA를 수정했다. 이전 Palette 방식의 studio 미표시 원인과 renderer 내부 원인은 별도 미확정이다. QA SHA `36f30ee3a623044f2fe9aab493554e703e699a9e`. [최신 Windows Run 49817685459](https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49817685459)
 
 Run 49817107073 Artifact
