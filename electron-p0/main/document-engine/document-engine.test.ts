@@ -3,7 +3,6 @@ import type {ChildProcess} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {EventEmitter} from 'node:events';
 import {mkdir,mkdtemp,readFile,rm,symlink,writeFile} from 'node:fs/promises';
-import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {PassThrough} from 'node:stream';
 import {promisify} from 'node:util';
@@ -18,9 +17,14 @@ import {DocumentProcessingService} from './service.js';
 const exec=promisify(execFile);
 const repository=resolve(import.meta.dirname,'../../..');
 const resources=join(repository,'electron-p0/resources/document-engine');
+// Windows hosted runners may expose os.tmpdir() through a junction/reparse
+// ancestor. That is correctly rejected by DocumentPathPolicy, so contract
+// fixtures must live below the physical checkout rather than weakening the
+// production link policy for a test-only environment detail.
+const testRoot=join(repository,'.desk22-document-engine-tests');
 const created:string[]=[];
-afterAll(async()=>{for(const path of created)await rm(path,{recursive:true,force:true});});
-const temporary=async()=>{const value=await mkdtemp(join(tmpdir(),'desk22-b-'));created.push(value);return value;};
+afterAll(async()=>{for(const path of created)await rm(path,{recursive:true,force:true});await rm(testRoot,{recursive:true,force:true});});
+const temporary=async()=>{await mkdir(testRoot,{recursive:true});const value=await mkdtemp(join(testRoot,'case-'));created.push(value);return value;};
 const sha=async(path:string)=>createHash('sha256').update(await readFile(path)).digest('hex');
 const completed=async(service:DocumentProcessingService,jobId:string,owner?:object)=>{for(let i=0;i<600;i++){const state=owner?service.getJobStatus({jobId},owner):service.getJobStatus({jobId});if(state.status!=='running'&&state.status!=='queued')return state;await new Promise(resolve=>setTimeout(resolve,25));}throw Error(`job did not finish: ${jobId}`);};
 
