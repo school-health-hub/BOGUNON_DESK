@@ -36,26 +36,20 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
   };
   phase('electron-launched');
   try {
-    await expect.poll(() => app.windows().some(page => page.url().includes('/palette/'))).toBe(true);
-    const findDockPalette = async () => {
-      for (const page of app.windows()) {
-        const toolbox=page.locator('.palette-dock-region [data-dock-item="toolbox"]');
-        if (page.url().includes('/palette/') && await toolbox.count() && await toolbox.isVisible()) return page;
-      }
-      return undefined;
+    const workspace = await app.firstWindow();
+    const dock = workspace.getByRole('navigation', { name: '주요 기능' });
+    const openNewsletter = async (page: typeof workspace) => {
+      const navigation = page.getByRole('navigation', { name: '주요 기능' });
+      await expect(navigation).toBeVisible({ timeout: 15_000 });
+      await navigation.getByRole('button', { name: '업무 도구', exact: true }).click();
+      await page.getByRole('dialog', { name: '업무 도구', exact: true })
+        .getByRole('button', { name: /보건소식지 제작소/ }).click();
+      await expect(page.locator('[data-workspace="newsletter"]')).toBeVisible();
     };
-    await expect.poll(async () => Boolean(await findDockPalette())).toBe(true);
-    const palette = await findDockPalette();
-    if (!palette) throw Error('Expected Palette window');
-    phase('palette-ready');
-    await palette.locator('.palette-dock-region [data-dock-item="toolbox"]').click();
-    const openStudio = palette.getByRole('button', { name: '보건소식지 제작소 열기' });
-    await expect(openStudio).toBeVisible();
-    await openStudio.evaluate(button => (button as HTMLElement).click());
-    phase('studio-open-dispatched');
-    let workspace:import('@playwright/test').Page|undefined;
-    await expect.poll(async()=>{for(const candidate of app.windows()){const studio=candidate.getByRole('region',{name:'보건소식지 제작소'});if(await studio.count()&&await studio.isVisible()){workspace=candidate;return true;}}return false;},{timeout:30_000}).toBe(true);
-    if(!workspace)throw Error('Expected Newsletter workspace');
+    await expect(dock).toBeVisible();
+    phase('main-dock-ready');
+    await openNewsletter(workspace);
+    await workspace.getByRole('button', { name: '템플릿에서 직접 편집' }).click();
     phase('studio-ready');
     workspace.on('console', message => {
       if (/^DESK22_R2:[a-z-]+$/.test(message.text())) phase(message.text().slice(10));
@@ -160,10 +154,9 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     const edited = '미저장 보호 검증용 원고';
     const leave = workspace.getByRole('button', { name: '보건 업무로' });
     const guard = workspace.getByRole('dialog', { name: '저장하지 않은 원고', exact: true });
-    const studio = workspace.getByRole('region', { name: '보건소식지 제작소' });
+    const studio = workspace.locator('[data-workspace="newsletter"]');
     const reopen = async () => {
-      await palette.locator('.palette-dock-region [data-dock-item="toolbox"]').evaluate(button => (button as HTMLElement).click());
-      await palette.getByRole('button', { name: '보건소식지 제작소 열기' }).evaluate(button => (button as HTMLElement).click());
+      await openNewsletter(workspace);
       await expect(studio).toBeVisible();
     };
     await title.fill(edited);
@@ -200,26 +193,13 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     const restarted = await launch();
     try {
       const first = await restarted.firstWindow();
-      await expect.poll(async () => {
-        for (const candidate of restarted.windows()) {
-          if (!candidate.url().includes('/palette/')) continue;
-          if (await candidate.locator('.palette-dock-region [data-dock-item="toolbox"]').count()) return true;
-        }
-        return false;
-      }).toBe(true);
-      for (const candidate of restarted.windows()) {
-        if (!candidate.url().includes('/palette/')) continue;
-        const toolbox = candidate.locator('.palette-dock-region [data-dock-item="toolbox"]');
-        if (!await toolbox.count()) continue;
-        await toolbox.evaluate(button => (button as HTMLElement).click());
-        await candidate.getByRole('button', { name: '보건소식지 제작소 열기' }).evaluate(button => (button as HTMLElement).click());
-        break;
-      }
-      const reopenedWorkspace = restarted.windows().find(candidate => candidate.url().endsWith('/renderer/index.html')) ?? first;
+      const reopenedWorkspace = first;
+      await openNewsletter(reopenedWorkspace);
+      await reopenedWorkspace.getByRole('button', { name: '템플릿에서 직접 편집' }).click();
       await reopenedWorkspace.getByLabel('원고·디자인 작업 파일 열기').setInputFiles(savedPath);
       await expect(reopenedWorkspace.getByLabel('원고 제목', { exact: true }).first()).toHaveValue(edited);
       await reopenedWorkspace.getByRole('button', { name: '보건 업무로' }).click();
-      await expect(reopenedWorkspace.getByRole('region', { name: '보건소식지 제작소' })).toBeHidden();
+      await expect(reopenedWorkspace.locator('[data-workspace="newsletter"]')).toBeHidden();
       await expect(reopenedWorkspace.getByRole('dialog', { name: '저장하지 않은 원고' })).toHaveCount(0);
     } finally {
       await restarted.close();
