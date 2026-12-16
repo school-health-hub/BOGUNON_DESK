@@ -1,0 +1,52 @@
+[
+  {
+    "file": "official-document-c2",
+    "source": "d62110a70a91e50f6bbe7b61d9f367d929a5b821",
+    "changes": [
+      "current Palette navigation only where old hidden Main Dock navigation was used",
+      "screenshots before original success evidence"
+    ],
+    "assertionsRemoved": false,
+    "cleanup": "original R5 app.exit, not normal-quit evidence"
+  },
+  {
+    "file": "official-document-c3",
+    "source": "d62110a70a91e50f6bbe7b61d9f367d929a5b821",
+    "changes": [
+      "current Palette navigation only where old hidden Main Dock navigation was used",
+      "screenshots before original success evidence"
+    ],
+    "assertionsRemoved": false,
+    "cleanup": "original R5 app.exit, not normal-quit evidence"
+  },
+  {
+    "file": "general-writer-c4",
+    "source": "d62110a70a91e50f6bbe7b61d9f367d929a5b821",
+    "changes": [
+      "current Palette navigation only where old hidden Main Dock navigation was used",
+      "screenshots before original success evidence"
+    ],
+    "assertionsRemoved": false,
+    "cleanup": "original R5 app.exit, not normal-quit evidence"
+  },
+  {
+    "file": "newsletter-c5",
+    "source": "d62110a70a91e50f6bbe7b61d9f367d929a5b821",
+    "changes": [
+      "current Palette navigation only where old hidden Main Dock navigation was used",
+      "screenshots before original success evidence"
+    ],
+    "assertionsRemoved": false,
+    "cleanup": "original R5 app.exit, not normal-quit evidence"
+  },
+  {
+    "file": "sudari-c6",
+    "source": "d62110a70a91e50f6bbe7b61d9f367d929a5b821",
+    "changes": [
+      "current Palette navigation only where old hidden Main Dock navigation was used",
+      "screenshots before original success evidence"
+    ],
+    "assertionsRemoved": false,
+    "cleanup": "original R5 app.exit, not normal-quit evidence"
+  }
+]

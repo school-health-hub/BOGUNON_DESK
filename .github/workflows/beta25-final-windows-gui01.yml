@@ -8,7 +8,7 @@ permissions:
 jobs:
   gui:
     runs-on: windows-2025
-    timeout-minutes: 35
+    timeout-minutes: 65
     strategy:
       fail-fast: false
       matrix:
@@ -39,12 +39,23 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           if($LASTEXITCODE -ne 0){throw 'Dependencies failed'}
+          if($env:GUI_KIND -eq 'candidate'){
+            ./scripts/desk22/stage-document-engine.ps1
+            if($LASTEXITCODE -ne 0){throw 'Approved engine staging failed'}
+            $hash=(Get-FileHash electron-p0/resources/document-engine/manifest.json -Algorithm SHA256).Hash.ToLowerInvariant()
+            if($hash -ne 'db52036a209876bc375fe2b3319f52fcabb9e470f5dbcd933d24c41e03c8f8c5'){throw 'Engine manifest differs'}
+          }
           npm run electron:p0:build:internal
           if($LASTEXITCODE -ne 0){throw 'Internal build failed'}
       - name: Actual GUI startup settings quit and same-profile restart
         working-directory: product
         shell: pwsh
         run: node ../qa-harness/scripts/qa/beta25-final-windows-gui01/smoke.cjs
+      - name: Approved R5 actual GUI consumers and newsletter PNG PDF
+        if: success() && matrix.kind == 'candidate'
+        working-directory: product
+        shell: pwsh
+        run: node ../qa-harness/scripts/qa/beta25-final-windows-gui01/run-broad.cjs
       - name: Actual OS desktop capture and process inventory
         if: always()
         working-directory: product
