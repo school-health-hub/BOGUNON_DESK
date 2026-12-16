@@ -15,7 +15,7 @@ export type ProductDocumentSelectOutput=Readonly<{consumer:ProductDocumentConsum
 export type ProductDocumentRead=Readonly<{consumer:ProductDocumentConsumer;grantId:string}>;
 export type ProductDocumentCreateHwpx=Readonly<{consumer:ProductDocumentConsumer;markdown:string;outputGrantId:string}>;
 export type ProductDocumentEditHwpx=Readonly<{consumer:ProductDocumentConsumer;inputGrantId:string;outputGrantId:string;operations:readonly DocumentEditOperation[]}>;
-export type ProductDocumentJob=Readonly<{jobId:string}>;
+export type ProductDocumentJob=Readonly<{consumer:ProductDocumentConsumer;jobId:string}>;
 
 export interface ProductDocumentBridge{
  getCapabilities():Promise<IpcResult<DocumentJobResponse<DocumentCapabilities>>>;

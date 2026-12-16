@@ -3,8 +3,8 @@ const documents=Object.freeze({
  getCapabilities:()=>ipcRenderer.invoke('p2:document-engine:capabilities'),
  selectOutput:()=>ipcRenderer.invoke('p2:document-engine:selectOutput',{consumer:'general-writer',operation:'create-hwpx'}),
  createHwpx:(markdown:string,outputGrantId:string)=>ipcRenderer.invoke('p2:document-engine:createHwpx',{consumer:'general-writer',markdown,outputGrantId}),
- cancelJob:(jobId:string)=>ipcRenderer.invoke('p2:document-engine:cancel',{jobId}),
- getJobStatus:(jobId:string)=>ipcRenderer.invoke('p2:document-engine:status',{jobId}),
+ cancelJob:(jobId:string)=>ipcRenderer.invoke('p2:document-engine:cancel',{consumer:'general-writer',jobId}),
+ getJobStatus:(jobId:string)=>ipcRenderer.invoke('p2:document-engine:status',{consumer:'general-writer',jobId}),
 });
 if(process.sandboxed&&process.contextIsolated)contextBridge.exposeInMainWorld('writer',Object.freeze({
  onExit:(listener:(id:string)=>void):void=>{ipcRenderer.on('p0:quit:request',(_event,id:unknown)=>{if(typeof id==='string')listener(id);});},

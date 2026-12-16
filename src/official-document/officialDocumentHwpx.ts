@@ -11,7 +11,7 @@ const data=<T>(response:{readonly ok:boolean;readonly data?:T;readonly error?:{r
 const complete=async<T>(bridge:ProductDocumentBridge,started:DocumentJobResponse<T>,operation:OfficialDocumentEngineJob['operation'],hooks:OfficialDocumentEngineHooks):Promise<DocumentJobResponse<T>>=>{
  if(started.status!=='queued'&&started.status!=='running')return started;
  hooks.onJob?.({jobId:started.jobId,operation});
- try{for(let attempt=0;attempt<600;attempt++){await (hooks.wait??pause)(50);const status=data(await bridge.getJobStatus({jobId:started.jobId})) as DocumentJobResponse<T>;if(status.status!=='queued'&&status.status!=='running')return status;}throw Error('문서 처리 시간이 초과되었습니다.');}
+ try{for(let attempt=0;attempt<600;attempt++){await (hooks.wait??pause)(50);const status=data(await bridge.getJobStatus({consumer:'official-document',jobId:started.jobId})) as DocumentJobResponse<T>;if(status.status!=='queued'&&status.status!=='running')return status;}throw Error('문서 처리 시간이 초과되었습니다.');}
  finally{hooks.onJob?.(null);}
 };
 const succeeded=<T>(response:DocumentJobResponse<T>):T=>{if(!response.success||response.status!=='succeeded'||response.output===undefined)throw Error(response.errorCode==='CANCELLED'?'문서 처리를 취소했습니다.':'한글 문서 처리에 실패했습니다.');return response.output;};
@@ -26,4 +26,4 @@ export const officialHwpxSaveIssues=(draft:OfficialDocumentDraft):readonly strin
  return issues;
 };
 export const saveOfficialHwpx=async(bridge:ProductDocumentBridge,draft:OfficialDocumentDraft,hooks:OfficialDocumentEngineHooks={}):Promise<ProductDocumentFileInfo|null>=>{const grant=data(await bridge.selectOutput({consumer:'official-document',operation:'create-hwpx'}));if(grant===null)return null;const started=data(await bridge.createHwpx({consumer:'official-document',markdown:officialDraftToHwpxMarkdown(draft),outputGrantId:grant.grantId}));return succeeded(await complete(bridge,started,'save',hooks));};
-export const cancelOfficialDocumentEngineJob=async(bridge:ProductDocumentBridge,job:OfficialDocumentEngineJob|null):Promise<void>=>{if(job)await bridge.cancelJob({jobId:job.jobId});};
+export const cancelOfficialDocumentEngineJob=async(bridge:ProductDocumentBridge,job:OfficialDocumentEngineJob|null):Promise<void>=>{if(job)await bridge.cancelJob({consumer:'official-document',jobId:job.jobId});};
