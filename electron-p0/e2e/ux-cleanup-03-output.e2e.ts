@@ -45,7 +45,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     const openNewsletter = async (instance: typeof app, page: typeof workspace) => {
       const setup = page.getByRole('dialog', { name: '학교 초기 설정' });
       if (await setup.isVisible()) {
-        await setup.getByRole('button', { name: '나중에 설정' }).click();
+        await setup.getByRole('button', { name: '나중에 설정' }).evaluate(button => (button as HTMLButtonElement).click());
         await expect(setup).toBeHidden();
         phase('school-setup-dismissed');
       }
@@ -63,9 +63,25 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
         return false;
       }).toBe(true);
       if (!palette) throw Error('Desktop Palette dock unavailable');
+      const probe = '__desk22R4ToolHandoff';
+      const readHandoff = () => page.evaluate(key => Reflect.get(window, key), probe);
+      await page.evaluate(key => {
+        Reflect.set(window, key, null);
+        const unsubscribe = window.electronP0.onOpenTool((tool, returnToPalette) => {
+          if (tool !== 'newsletter') return;
+          Reflect.set(window, key, returnToPalette);
+          unsubscribe();
+        });
+      }, probe);
       await dock(palette).click();
       await palette.getByRole('button', { name: '보건소식지 제작소 열기', exact: true }).click();
       await expect(page.locator('[data-workspace="newsletter"]')).toBeVisible();
+      const handoff = await readHandoff();
+      const state = await nativeState(instance, page);
+      appendFileSync(join(evidence, 'native-close.jsonl'), JSON.stringify({
+        stage: 'tool-entry', returnToPalette: handoff, ...state,
+      }) + '\n');
+      expect(handoff).toBe(true);
       await expect.poll(() => nativeState(instance, page)).toEqual({
         visible: true, title: 'BOGUNON DESK · 보건소식지 제작소',
       });
