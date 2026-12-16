@@ -32,17 +32,19 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await expect.poll(() => app.windows().some(page => page.url().includes('/palette/'))).toBe(true);
     const findDockPalette = async () => {
       for (const page of app.windows()) {
-        if (page.url().includes('/palette/') && await page.locator('.palette-dock-region [data-dock-item="toolbox"]').count()) return page;
+        const toolbox=page.locator('.palette-dock-region [data-dock-item="toolbox"]');
+        if (page.url().includes('/palette/') && await toolbox.count() && await toolbox.isVisible()) return page;
       }
       return undefined;
     };
     await expect.poll(async () => Boolean(await findDockPalette())).toBe(true);
     const palette = await findDockPalette();
-    const workspace = app.windows().find(page => !page.url().includes('/palette/'));
-    if (!palette || !workspace) throw Error('Expected Palette and Workspace windows');
-    await palette.locator('.palette-dock-region [data-dock-item="toolbox"]').evaluate(button => (button as HTMLElement).click());
-    await palette.getByRole('button', { name: '보건소식지 제작소 열기' }).evaluate(button => (button as HTMLElement).click());
-    await expect(workspace.getByRole('region', { name: '보건소식지 제작소' })).toBeVisible();
+    if (!palette) throw Error('Expected Palette window');
+    await palette.locator('.palette-dock-region [data-dock-item="toolbox"]').click();
+    await palette.getByRole('button', { name: '보건소식지 제작소 열기' }).click();
+    let workspace:import('@playwright/test').Page|undefined;
+    await expect.poll(async()=>{for(const candidate of app.windows()){const studio=candidate.getByRole('region',{name:'보건소식지 제작소'});if(await studio.count()&&await studio.isVisible()){workspace=candidate;return true;}}return false;},{timeout:30_000}).toBe(true);
+    if(!workspace)throw Error('Expected Newsletter workspace');
     const contentSize=await app.evaluate(({BrowserWindow},url)=>{const owner=BrowserWindow.getAllWindows().find(window=>window.webContents.getURL()===url);owner?.setContentSize(900,680);return owner?.getContentSize();},workspace.url());
     expect(contentSize).toEqual([900,680]);
 
