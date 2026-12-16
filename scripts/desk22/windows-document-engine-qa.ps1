@@ -26,6 +26,7 @@ $After = @(Get-CimInstance Win32_Process -Filter "Name = 'electron.exe'" | Selec
 $Residual = @($After | Where-Object { $_.ProcessId -notin $Before.ProcessId })
 @{ before=$Before; after=$After; residual=$Residual } | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $Evidence 'process-cleanup.json')
 if ($Residual.Count -ne 0) { throw "residual Electron processes: $($Residual.ProcessId -join ',')" }
-npx vitest run electron-p0/main/document-engine/document-engine.test.ts electron-p0/main/document-engine/staging.test.ts --no-file-parallelism --maxWorkers=1 --reporter=json --outputFile=(Join-Path $Evidence 'vitest.json')
+$VitestJson=Join-Path $Evidence 'vitest.json'
+npx vitest run electron-p0/main/document-engine/document-engine.test.ts electron-p0/main/document-engine/staging.test.ts --no-file-parallelism --maxWorkers=1 --reporter=json "--outputFile=$VitestJson"
 if ($LASTEXITCODE -ne 0) { throw 'DESK22-B1 Windows tests failed' }
 Get-FileHash -Algorithm SHA256 $Electron,(Join-Path $Resources 'cli/genoffice.cjs'),(Join-Path $Resources 'manifest.json') | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Evidence 'runtime-hashes.json')

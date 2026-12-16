@@ -8,7 +8,10 @@ function Invoke-Source([string]$Label,[string]$Sha){
     npm ci --no-audit --no-fund *>> $Log;if($LASTEXITCODE -ne 0){throw "$Label npm ci failed"}
     $versions=@{label=$Label;sha=(git rev-parse HEAD).Trim();node=(node --version);npm=(npm --version);rust=(rustc --version);cargo=(cargo --version);electron=(node -p "require('./node_modules/electron/package.json').version")};$versions|ConvertTo-Json|Set-Content -Encoding utf8 (Join-Path $Evidence "$Label.versions.json")
     node scripts/electron-p0/prepare-tests.mjs *>> $Log;$prepare=$LASTEXITCODE
-    if($prepare -eq 0){npx vitest run electron-p0/tests src/dashboard src/dock --no-file-parallelism --maxWorkers=1 --reporter=json 2>> $Log | Set-Content -Encoding utf8 $Json;$test=$LASTEXITCODE}else{$test=-1;@{numTotalTests=0;numPassedTests=0;numFailedTests=0;numPendingTests=0;testResults=@(@{name='prepare-tests';status='failed';message="$Label prepare-tests exit $prepare"})}|ConvertTo-Json -Depth 6|Set-Content -Encoding utf8 $Json;Get-Content $Log -Tail 120|Write-Host}
+    if($prepare -eq 0){
+      $Generated=Join-Path $Path '.vitest/json/output.json';npx vitest run electron-p0/tests src/dashboard src/dock --no-file-parallelism --maxWorkers=1 --reporter=json *>> $Log;$test=$LASTEXITCODE
+      if(-not(Test-Path $Generated)){throw "$Label Vitest JSON report missing"};Copy-Item -LiteralPath $Generated -Destination $Json
+    }else{$test=-1;@{numTotalTests=0;numPassedTests=0;numFailedTests=0;numPendingTests=0;testResults=@(@{name='prepare-tests';status='failed';message="$Label prepare-tests exit $prepare"})}|ConvertTo-Json -Depth 6|Set-Content -Encoding utf8 $Json;Get-Content $Log -Tail 120|Write-Host}
     $script:summaries+=@{label=$Label;sha=$Sha;prepareExit=$prepare;testExit=$test;json=(Test-Path $Json)}
   } finally {Pop-Location;git -C $Repo worktree remove --force $Path;Remove-Item -LiteralPath $Update -Recurse -Force -ErrorAction SilentlyContinue}
 }
