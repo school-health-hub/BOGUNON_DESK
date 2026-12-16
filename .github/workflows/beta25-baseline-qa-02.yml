@@ -1,0 +1,78 @@
+name: BETA25 focused environment follow-up
+on:
+  push:
+    branches: [qa/beta25-baseline-compare-02]
+    paths: [.github/workflows/beta25-baseline-qa-02.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        include:
+          - label: baseline
+            sha: e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6
+          - label: dialog
+            sha: fec76f6dfaa843430bf439bfbb3deae930a1eb83
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.14.0'
+      - name: Prepare independent temp and locked dependencies
+        id: prepare
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne '${{ matrix.sha }}') { throw 'Unexpected source' }
+          New-Item -ItemType Directory evidence | Out-Null
+          $isolated = Join-Path $env:RUNNER_TEMP 'beta25-qa-02-${{ matrix.label }}'
+          if (Test-Path $isolated) { throw 'Expected a fresh per-job root' }
+          New-Item -ItemType Directory "$isolated/update","$isolated/vite" -Force | Out-Null
+          "UPDATE_QA_TEMP=$isolated/update" >> $env:GITHUB_ENV
+          "BOGUNON_VITE_CACHE_DIR=$isolated/vite" >> $env:GITHUB_ENV
+          git rev-parse HEAD | Set-Content evidence/environment.txt
+          node --version >> evidence/environment.txt
+          npm --version >> evidence/environment.txt
+          "ImageVersion=$env:ImageVersion" >> evidence/environment.txt
+          (Get-FileHash package-lock.json).Hash >> evidence/environment.txt
+          npm ci --cache "$isolated/npm"
+          exit $LASTEXITCODE
+      - name: Verify 33 previously blocked synthetic update tests
+        shell: pwsh
+        run: |
+          if (!(Test-Path "$env:SystemRoot/System32/whoami.exe")) { throw 'Missing Windows synthetic installer fixture input' }
+          $pattern = '^(?:beta\.17 isolated signed handoff; no real NSIS blocks dirty/saving work, preserves data, allows handoff only after explicit module cleanup|beta\.17 isolated signed handoff; no real NSIS rejects damaged installer bytes without touching profile|beta\.17 isolated signed handoff; no real NSIS rejects untrusted metadata \{"expired":true} without launching|beta\.17 isolated signed handoff; no real NSIS rejects untrusted metadata \{"wrongKey":true} without launching|isolated Windows update handoff continues installation after the launching process exits|isolated Windows update handoff rejects changed installer bytes before executing them|isolated Windows update handoff reports a live installer as pending and observes its real exit without killing it|isolated Windows update handoff reports a verified synthetic executable rejecting silent install|isolated Windows update handoff reports installer access failure without exposing local paths|isolated update lifecycle cancels an in-flight download and leaves no partial file|isolated update lifecycle checks, downloads only after consent, verifies hash, and leaves unrelated files alone|isolated update lifecycle discovers an immutable versioned GitHub Release and verifies its signed manifest before download|isolated update lifecycle does not allow a download before a signed update is discovered|isolated update lifecycle does not start two installers when installation is requested twice|isolated update lifecycle follows only bounded GitHub HTTPS asset redirects without forwarding credentials|isolated update lifecycle keeps the existing version available after a network error|isolated update lifecycle keeps unsigned updates downloaded but blocks installer launch|isolated update lifecycle permits installer handoff only for a fresh signed v2 manifest without an Authenticode publisher|isolated update lifecycle refuses a cached installer altered after download|isolated update lifecycle rejects a damaged file and allows retry without keeping a partial installer|isolated update lifecycle rejects a previously superseded signed release after app restart|isolated update lifecycle rejects an unsafe GitHub redirect to http://release-assets\.githubusercontent\.com/asset|isolated update lifecycle rejects an unsafe GitHub redirect to https://evil\.example/asset|isolated update lifecycle rejects an unsafe GitHub redirect to https://github\.com/other/repo/releases/download/v2/setup\.exe|isolated update lifecycle rejects mismatched signed version from release discovery|isolated update lifecycle rejects missing signed asset from release discovery|isolated update lifecycle rejects mutable release from release discovery|isolated update lifecycle reports the current version and does not download it|isolated update lifecycle requires a valid publisher, unchanged hash and explicit save confirmation before launch|isolated update lifecycle signs a synthetic release manifest with the matching private key only|isolated update lifecycle signs only the matching versioned GitHub Release asset|isolated update lifecycle signs versioned assets when the feed discovers immutable GitHub Releases|isolated update lifecycle stops a GitHub redirect loop after three hops)$'
+          node node_modules/vitest/vitest.mjs run electron-p0/tests/update-service.test.ts electron-p0/tests/update-installer.test.ts electron-p0/tests/beta17-update-readiness.test.ts --no-file-parallelism --maxWorkers=1 -t $pattern --reporter=default --reporter=json --outputFile.json=evidence/update.json 2>&1 | Tee-Object evidence/update.log
+          $exitCode = $LASTEXITCODE
+          $result = Get-Content evidence/update.json -Raw | ConvertFrom-Json
+          if ($result.numPassedTests + $result.numFailedTests -ne 33) { throw 'Expected 33 selected tests to execute' }
+          exit $exitCode
+      - name: Generate actual renderer boundary and verify finance case
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          if (!(Test-Path node_modules/vite/bin/vite.js)) { throw 'Locked dependencies unavailable' }
+          node node_modules/vite/bin/vite.js build --config electron-p0/vite.config.ts 2>&1 | Tee-Object evidence/renderer.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $boundary = 'build/electron-p0-app/renderer/p0-renderer-boundary.json'
+          if (!(Test-Path $boundary)) { throw 'Renderer did not emit boundary metadata' }
+          Copy-Item -LiteralPath $boundary -Destination evidence/
+          node node_modules/vitest/vitest.mjs run electron-p0/tests/finance-provenance.test.ts --no-file-parallelism --maxWorkers=1 -t '^packages the fixed Windows engine, with no Tauri repository or plaintext export adapter in the renderer$' --reporter=default --reporter=json --outputFile.json=evidence/finance.json 2>&1 | Tee-Object evidence/finance.log
+          $exitCode = $LASTEXITCODE
+          $result = Get-Content evidence/finance.json -Raw | ConvertFrom-Json
+          if ($result.numPassedTests + $result.numFailedTests -ne 1) { throw 'Expected one selected test to execute' }
+          exit $exitCode
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: beta25-qa02-${{ matrix.label }}-${{ matrix.sha }}
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
