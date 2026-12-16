@@ -1,0 +1,65 @@
+name: BETA25 fixed source P0 diagnostics
+on:
+  push:
+    branches: [qa/beta25-baseline-compare-02]
+    paths: [.github/workflows/beta25-p0-diagnostics.yml]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.14.0'
+      - name: Prepare canonical isolated temporary directories
+        id: prepare
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne 'e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6') { throw 'Unexpected source' }
+          New-Item -ItemType Directory evidence | Out-Null
+          $root = Join-Path $env:RUNNER_TEMP 'beta25-p0-diagnostics'
+          if (Test-Path $root) { throw 'Expected a fresh temporary root' }
+          New-Item -ItemType Directory "$root/temp" -Force | Out-Null
+          $canonical = node -p 'require("node:fs").realpathSync(process.argv[1])' "$root/temp"
+          "TEMP=$canonical" >> $env:GITHUB_ENV
+          "TMP=$canonical" >> $env:GITHUB_ENV
+          git rev-parse HEAD > evidence/environment.txt
+          node --version >> evidence/environment.txt
+          "ImageVersion=$env:ImageVersion" >> evidence/environment.txt
+          npm ci --cache "$root/npm"
+          exit $LASTEXITCODE
+      - name: Check fixed source file drop against canonical TEMP
+        if: steps.prepare.outcome == 'success'
+        shell: pwsh
+        run: |
+          node -e 'const p=require("node:os").tmpdir(); if(p.toLowerCase()!==require("node:fs").realpathSync(p).toLowerCase()) process.exit(1)'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node scripts/electron-p0/prepare-tests.mjs 2>&1 | Tee-Object evidence/file-drop-fixtures.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node node_modules/vitest/vitest.mjs run electron-p0/tests/file-drop.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile.json=evidence/file-drop.json 2>&1 | Tee-Object evidence/file-drop.log
+          exit $LASTEXITCODE
+      - name: Check existing synthetic AI inventory and backup IPC contracts
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          node node_modules/vitest/vitest.mjs run electron-p0/tests/chatgpt-ui.test.tsx electron-p0/tests/record-helper.test.ts electron-p0/tests/purchase-ai-network.test.ts electron-p0/tests/newsletter-ai-preload.test.ts electron-p0/tests/newsletter-ai-consent-integration.test.ts electron-p0/tests/inventory-preview-isolation.test.tsx electron-p0/tests/inventory-preview-boundary.test.ts electron-p0/tests/int-el04-ui.test.tsx electron-p0/tests/inventory-preview-source-ui.test.tsx electron-p0/tests/inventory-preview-source-model.test.ts electron-p0/tests/inventory-el03-service.test.ts electron-p0/tests/inventory-el03-transport.test.ts electron-p0/tests/finance-ipc.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile.json=evidence/contracts.json 2>&1 | Tee-Object evidence/contracts.log
+          exit $LASTEXITCODE
+      - name: Check native finance backup and restoration with synthetic data
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          cargo test --locked --manifest-path tools/my-finance-cli/Cargo.toml 2>&1 | Tee-Object evidence/finance-native.log
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: beta25-p0-diagnostics-baseline
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
