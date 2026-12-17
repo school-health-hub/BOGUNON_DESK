@@ -427,6 +427,29 @@ bool makeJunction(const std::wstring& path,const std::wstring& target){
  memcpy(b.data()+16,subst.c_str(),(subst.size()+1)*2);memcpy(b.data()+16+po,print.c_str(),(print.size()+1)*2);
  DWORD n=0;return DeviceIoControl(d.h,FSCTL_SET_REPARSE_POINT,b.data(),(DWORD)b.size(),nullptr,0,&n,nullptr)!=FALSE;
 }
+bool singleLinkFile(HANDLE file){
+ FILE_STANDARD_INFO standard{};
+ return tagOk(file,false)&&GetFileInformationByHandleEx(file,FileStandardInfo,&standard,sizeof(standard))&&
+        !standard.Directory&&standard.NumberOfLinks==1;
+}
+void hardLinkTest(HANDLE parent,const std::wstring& inputRoot,const std::wstring& outsideRoot){
+ const auto target=join(outsideRoot,L"outside.txt");
+ if(!CreateHardLinkW(join(inputRoot,L"cross-boundary.txt").c_str(),target.c_str(),nullptr)){
+  add("S03_HARD_LINK","BLOCKED","cannot create synthetic cross-directory hard link",GetLastError());return;
+ }
+ H original(CreateFileW(target.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr));
+ DWORD error=0;
+ H alias=relOpen(parent,L"cross-boundary.txt",false,error);
+ H regular=relOpen(parent,L"source.txt",false,error);
+ FILE_ID_INFO a{},b{};
+ bool sameObject=original.ok()&&alias.ok()&&identity(original.h,a)&&identity(alias.h,b)&&same(a,b);
+ bool rejected=alias.ok()&&!singleLinkFile(alias.h);
+ bool control=regular.ok()&&singleLinkFile(regular.h);
+ std::string contents;
+ bool unchanged=original.ok()&&readBytes(original.h,contents)&&contents=="not reachable";
+ add("S03_HARD_LINK",sameObject&&rejected&&control&&unchanged?"PASS":"FAIL",
+     "alias shares outside fixture identity; rejected before alias read; single-link control admitted; outside bytes unchanged");
+}
 void handleTests(const std::wstring& root,const std::wstring& user){
  const auto d=join(root,L"files"),o=join(root,L"outside-fixture"),j=join(d,L"junction"),moved=join(root,L"renamed-fixture");
  const std::string original="DESK22 synthetic only\n",existing="do not replace";
@@ -436,7 +459,8 @@ void handleTests(const std::wstring& root,const std::wstring& user){
  H parent(CreateFileW(d.c_str(),FILE_LIST_DIRECTORY|FILE_ADD_FILE|FILE_TRAVERSE|FILE_READ_ATTRIBUTES|SYNCHRONIZE,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT|FILE_FLAG_BACKUP_SEMANTICS,nullptr));
  FILE_ID_INFO pid{},sid0{},sid1{};DWORD e=0;std::string bytes;
  if(!parent.ok()||!tagOk(parent.h,true)||!identity(parent.h,pid)){add("S03_HANDLE_FIXTURE","BLOCKED","expected directory handle unavailable",GetLastError());return;}
- H src=relOpen(parent.h,L"source.txt",false,e);bool read=src.ok()&&tagOk(src.h,false)&&identity(src.h,sid0)&&sid0.VolumeSerialNumber==pid.VolumeSerialNumber&&readBytes(src.h,bytes)&&sha256(bytes)==sha256(original)&&!sha256(bytes).empty();
+ hardLinkTest(parent.h,d,o);
+ H src=relOpen(parent.h,L"source.txt",false,e);bool read=src.ok()&&singleLinkFile(src.h)&&identity(src.h,sid0)&&sid0.VolumeSerialNumber==pid.VolumeSerialNumber&&readBytes(src.h,bytes)&&sha256(bytes)==sha256(original)&&!sha256(bytes).empty();
  H fresh=relOpen(parent.h,L"snapshot.tmp",true,e,GENERIC_READ|GENERIC_WRITE|DELETE|SYNCHRONIZE);
  bool snapshot=read&&fresh.ok()&&tagOk(fresh.h,false)&&writeAll(fresh.h,bytes);
  std::string copied;bool sameHash=snapshot&&readBytes(fresh.h,copied)&&sha256(copied)==sha256(original);
@@ -634,7 +658,7 @@ bool cleanup(const std::wstring& root){
   auto d=join(root,folder); // directory fixture only; do not follow junction
   DWORD a=GetFileAttributesW(d.c_str());if(a!=INVALID_FILE_ATTRIBUTES&&(a&FILE_ATTRIBUTE_REPARSE_POINT)){ok=false;continue;}
   ok=removeDirIf(join(d,L"junction"))&&ok;
-  for(auto f:{L"source.txt",L"source-moved.txt",L"existing.hwpx",L"snapshot.tmp",L"new-output.hwpx"})ok=removeFileIf(join(d,f))&&ok;
+  for(auto f:{L"source.txt",L"source-moved.txt",L"cross-boundary.txt",L"existing.hwpx",L"snapshot.tmp",L"new-output.hwpx"})ok=removeFileIf(join(d,f))&&ok;
   ok=removeDirIf(d)&&ok;
  }
  for(auto pair:std::vector<std::pair<std::wstring,std::vector<std::wstring>>>{{L"outside-fixture",{L"outside.txt"}},{L"scratch",{L"result.txt"}},{L"bin",{L"probe.exe",L"fixture.txt"}}}){
