@@ -1,0 +1,194 @@
+{
+  "schema": 1,
+  "source": "DESK22-WIN-ISOLATION-POC-01",
+  "sourceSha": {
+    "R5": "42e5a0c1e033a9ccc4daa4fd13dc3218f60042be",
+    "beta25": "d231581a0072cc047e156544912ccbca40f967e2",
+    "integrationQA": "2db12ff331c6d87442f9d9328e1490eb517c8559"
+  },
+  "runStatus": "ACTUAL_WINDOWS_NARROW_POC",
+  "engineIncluded": false,
+  "engineActualRuntime": "NOT_RUN",
+  "productMutation": false,
+  "osPolicyMutation": false,
+  "externalNetworkProbes": false,
+  "cGuardianMinimumFreeBytes": 10737418240,
+  "actual": {
+    "osVersion": "10.0.26100.0",
+    "is64BitOS": true,
+    "is64BitProcess": true,
+    "availableFreeBytes": 236096806912,
+    "filesystem": "NTFS",
+    "nativeSourceSha256": "1f0fdba4e084168519242d4497898fbc8b6b60e93338a1531d9229c6ef47e430",
+    "compilerExit": 0,
+    "exeSha256": "b1a6d79cff70d51ad4b0cada5f4fddef83c41956b30bdd35e069f37048c23549",
+    "compilerDiagnostics": "windows-isolation-poc.cpp\r\n",
+    "probeExitCode": 0,
+    "native": {
+      "schema": 1,
+      "scope": "synthetic-native-poc-only",
+      "standardUser": false,
+      "tokenValid": true,
+      "elevated": true,
+      "adminMember": true,
+      "elevationType": 1,
+      "integrityRid": 12288,
+      "tests": [
+        {
+          "id": "S07_STANDARD_USER",
+          "status": "BLOCKED",
+          "detail": "not actual standard-user token; narrowly scoped API tests only, no privilege adjustment",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "PRECHECK",
+          "status": "PASS",
+          "detail": "local NTFS scratch with >=10 GiB free; unique private synthetic fixtures only",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S01_POSITIVE_CONTROL",
+          "status": "PASS",
+          "detail": "exitCode=200; activeZero=1; peakProcessCommit=169299968; peakJobCommit=170491904; configuredProcess=268435456; configuredJob=335544320; activeCap=1",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S01_PROCESS_COMMIT_CAP",
+          "status": "PASS",
+          "detail": "exitCode=111; activeZero=1; peakProcessCommit=93655040; peakJobCommit=94851072; configuredProcess=100663296; configuredJob=134217728; activeCap=1",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S01_JOB_COMMIT_CAP",
+          "status": "FAIL",
+          "detail": "exitCode=111; activeZero=1; peakProcessCommit=102060032; peakJobCommit=103272448; configuredProcess=134217728; configuredJob=100663296; activeCap=1",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S01_ACTIVE_PROCESS_CAP",
+          "status": "PASS",
+          "detail": "exitCode=67352; activeZero=1; peakProcessCommit=1257472; peakJobCommit=2457600; configuredProcess=100663296; configuredJob=134217728; activeCap=1",
+          "win32OrNtStatus": 1816
+        },
+        {
+          "id": "S01_ACTIVE_POSITIVE_CONTROL",
+          "status": "PASS",
+          "detail": "exitCode=1; activeZero=1; peakProcessCommit=1298432; peakJobCommit=4890624; configuredProcess=100663296; configuredJob=134217728; activeCap=2",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S02_JOB_CLOSE",
+          "status": "PASS",
+          "detail": "live suspended-verified child -> last job handle close -> stable process handle signaled",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S02_OWNER_FORCED_EXIT",
+          "status": "PASS",
+          "detail": "only owned controller terminated; its job child was tracked by duplicated stable process handle",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S03_HANDLE_SNAPSHOT",
+          "status": "PASS",
+          "detail": "same handle read/copy SHA-256; no original write capability",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S03_PARENT_RENAME",
+          "status": "PASS",
+          "detail": "pinned parent rename denial",
+          "win32OrNtStatus": 32
+        },
+        {
+          "id": "S03_LEAF_RENAME",
+          "status": "PASS",
+          "detail": "source path rename attempt blocked and existing held-handle bytes unchanged",
+          "win32OrNtStatus": 32
+        },
+        {
+          "id": "S03_NO_CLOBBER",
+          "status": "FAIL",
+          "detail": "FILE_CREATE collision, handle-relative no-replace publication and original/existing bytes; new name result",
+          "win32OrNtStatus": 87
+        },
+        {
+          "id": "S03_REPARSE_JUNCTION",
+          "status": "PASS",
+          "detail": "actual NTFS mount-point tag detected from open no-follow handle",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S03_REPARSE_OTHER",
+          "status": "NOT_RUN",
+          "detail": "unknown/custom/cloud tags and real concurrent namespace attack corpus need approved Windows fixtures",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S04_S05_LPAC",
+          "status": "BLOCKED",
+          "detail": "LPAC child creation/attributes failed; no unrestricted fallback",
+          "win32OrNtStatus": 203
+        },
+        {
+          "id": "S06_PROFILE_CLEANUP",
+          "status": "PASS",
+          "detail": "delete only ephemeral generated profile",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S04_DNS_LAN_SMB",
+          "status": "NOT_RUN",
+          "detail": "no DNS, non-loopback, SMB or real network probes permitted",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S06_CRASH_RESTART_JANITOR",
+          "status": "NOT_RUN",
+          "detail": "native POC does not implement production crash/restart janitor",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S08_STAGING_CAP",
+          "status": "NOT_RUN",
+          "detail": "bounded fixture only; adversarial disk exhaustion not performed",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S09_FUTURE_HARDENING",
+          "status": "NOT_RUN",
+          "detail": "production exploit mitigation audit out of POC",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S10_ELECTRON_ENGINE",
+          "status": "NOT_RUN",
+          "detail": "actual Electron Node mode and IeumOffice engine not embedded or executed by synthetic native probe",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S06_SYNTHETIC_CLEANUP",
+          "status": "PASS",
+          "detail": "remove known synthetic fixture names, never recursive unknown path deletion",
+          "win32OrNtStatus": 0
+        }
+      ]
+    },
+    "stderrLength": 0,
+    "buildDirectoryResidualCount": 0
+  },
+  "gates": {
+    "S01": "FAIL",
+    "S02": "POC_PASS_SCOPE_ONLY",
+    "S03": "FAIL",
+    "S04": "BLOCKED",
+    "S05": "BLOCKED",
+    "S06": "POC_PASS_SCOPE_ONLY",
+    "S07": "BLOCKED_NOT_STANDARD_USER",
+    "S08": "NOT_RUN",
+    "S09": "NOT_RUN",
+    "S10": "NOT_RUN"
+  },
+  "releaseDecision": "BLOCKED",
+  "note": "Native synthetic POC is not Electron/IeumOffice parity or production Windows security/release evidence. Even POC_PASS_SCOPE_ONLY requires standard-user and production integration follow-up. External DNS/LAN/SMB prohibited in this run."
+}
