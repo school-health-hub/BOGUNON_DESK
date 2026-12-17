@@ -2,11 +2,11 @@ import {mkdir,readFile} from 'node:fs/promises';
 import {dirname,isAbsolute,join,parse,relative,resolve} from 'node:path';
 import {forbiddenWindowsPath,rejectLinks} from './path-policy.js';
 
-export type InternalDocuments = Readonly<{hwp:string;hwpx:string;markdown:string;find:string;replace:string}>;
+export type InternalDocuments = Readonly<{hwp:string;hwpx:string;markdown:string;official:string;newsletter:string;find:string;replace:string}>;
 export function internalDocuments(value:unknown):InternalDocuments|undefined {
  if(!value || typeof value!=='object')return;
  const data=value as Record<string,unknown>;
- const keys=['find','hwp','hwpx','markdown','replace'];
+ const keys=['find','hwp','hwpx','markdown','newsletter','official','replace'];
  if(Object.keys(data).sort().join()!==keys.join()||!keys.every(k=>typeof data[k]==='string'&&/^[a-f0-9]{64}$/.test(data[k])))return;
  return Object.freeze({...data}) as InternalDocuments;
 }

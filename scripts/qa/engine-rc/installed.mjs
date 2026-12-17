@@ -27,27 +27,29 @@ const pins=JSON.parse(readFileSync(join(tmp,'internal.json'))).extraMetadata.int
 const profile=join(process.env.APPDATA,'BOGUNON-DESK-ELECTRON-P0');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function check(mode){
- const app=await _electron.launch({executablePath:exe,args:[],timeout:60000});
+ const app=await _electron.launch({executablePath:exe,chromiumSandbox:true,args:[],timeout:60000});
  try{
- const page=await app.firstWindow();
+ const page=await app.firstWindow({timeout:45000});
  const docs=await app.evaluate(({app})=>app.getPath('documents'));
  const root=join(docs,'BOGUNON DESK RC');
- await page.waitForFunction(()=>window.electronDocuments!==undefined);
+ await page.waitForFunction(()=>window.electronDocuments!==undefined,undefined,{timeout:30000});
  const invoke=(name,arg)=>page.evaluate(([n,v])=>window.electronDocuments[n](v),[name,arg]);
  const call=async(n,v)=>{const r=await invoke(n,v);assert(r.ok,n+' '+r.error?.code);return r.data;};
  const capabilities=await call('getCapabilities');
- assert.equal(capabilities.output?.available,mode!=='missing',JSON.stringify(capabilities));
+ assert.equal(capabilities.output?.available,!['missing','tampered'].includes(mode),JSON.stringify(capabilities));
  console.log('PASS capabilities',mode);
  const info=await page.evaluate(()=>window.electronP0.info());
  assert.equal(info.onboardingComplete,false);
+ const previous=await page.evaluate(()=>window.electronWork.tasks.load());
+ assert(previous.ok&&!previous.data.recovered);
+ assert.deepEqual(previous.data.document,JSON.parse(readFileSync(join(tmp,"legacy.json"))));
  assert.equal(info.sourceSha,process.env.GITHUB_SHA);
- console.log('PASS v1 onboarding retained and source matched');
+ console.log('PASS beta.24 task identity, settings and source');
  assert.equal(readFileSync(join(profile,'rc-preserve.txt'),'utf8').trim(),'synthetic');
  if(mode!=='initial')return;
  const consumer='official-document';
  // Supply synthetic picker results only. Main still issues and consumes actual grants.
  await app.evaluate(({dialog},root)=>{
-  
   dialog.showOpenDialog=async()=>({canceled:false,filePaths:[root+'/input.'+globalThis.rcExt]});
   dialog.showSaveDialog=async(_w,o)=>({canceled:false,filePath:o.defaultPath});
  },root);
@@ -76,7 +78,8 @@ async function check(mode){
  for(const consumer of ['official-document','general-writer','newsletter','sudari']){
   const request={consumer,operation:'create-hwpx'};
   const g=await call('selectOutput',request);
-  const created=await finish(await call('createHwpx',{consumer,markdown:readFileSync(join(tmp,'source.md'),'utf8'),outputGrantId:g.grantId}),consumer);
+  const file=consumer==='official-document'?'official.md':consumer==='newsletter'?'newsletter.md':'source.md';
+  const created=await finish(await call('createHwpx',{consumer,markdown:readFileSync(join(tmp,file),'utf8'),outputGrantId:g.grantId}),consumer);
   assert.equal(hash(join(root,g.name)),created.resultSha256);
   assert.equal((await invoke('selectOutput',request)).ok,false);
   console.log('PASS create and collision',consumer);
@@ -88,5 +91,9 @@ if(process.argv[3]==='initial'){
  const manifest=join(engine,'manifest.json');
  renameSync(manifest,manifest+'.hold');
  try{await check('missing');}finally{renameSync(manifest+'.hold',manifest);}
+ const notice=join(engine,'licenses','NOTICE.txt');
+ copyFileSync(notice,join(tmp,'original.txt'));
+ copyFileSync(join(tmp,'source.md'),notice);
+ try{await check('tampered');}finally{copyFileSync(join(tmp,'original.txt'),notice);}
  await check('restart');
 }

@@ -13,7 +13,12 @@ await verifyDocumentEngine(resourcesRoot);
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const markdown='# 합성 보건 공문\n\n가상초등학교 합성 본문';
 writeFileSync(join(root,'source.md'),markdown);
-const pins={markdown:hash(markdown),find:hash('가상초등학교'),replace:hash('예시초등학교')};
+// Match the product serializers, including empty optional official draft fields.
+const official=markdown+'\n\n## 붙임\n\n\n## 교직원 메신저\n\n\n## 기안 전 체크리스트\n';
+const newsletter='# 합성 보건소식지\n\n- 발행: 10월호\n- 학교: 가상초등학교\n\n## 손 씻기\n\n합성 본문';
+writeFileSync(join(root,'official.md'),official);
+writeFileSync(join(root,'newsletter.md'),newsletter);
+const pins={official:hash(official),newsletter:hash(newsletter),markdown:hash(markdown),find:hash('가상초등학교'),replace:hash('예시초등학교')};
 for(const ext of ['hwp','hwpx']){
  const out=join(root,'sample.'+ext);
  execFileSync(process.execPath,[join(resourcesRoot,'cli/genoffice.cjs'),'convert',join(root,'source.md'),'--to',ext,'--out',out,'--json'],{env:{SystemRoot:process.env.SystemRoot,TEMP:root,TMP:root,GENOFFICE_AUDIT_LOG:'off',GENOFFICE_RHWP_WASM:join(resourcesRoot,'wasm/rhwp_bg.wasm'),GENOFFICE_HWP5_WASM_PATH:join(resourcesRoot,'wasm/hwp5_bg.wasm')}});

@@ -55,16 +55,17 @@ jobs:
           if (Test-Path $profileDir) { throw 'existing data' }
           New-Item -Type Directory $profileDir | Out-Null
           Set-Content "$profileDir/rc-preserve.txt" synthetic
-          New-Item -Type Directory "$profileDir/poc-settings" | Out-Null
-          Set-Content "$profileDir/poc-settings/onboarding.json" '{"version":1,"completed":false}'
+          node scripts/qa/engine-rc/legacy.mjs
+          if ($LASTEXITCODE) {throw "prior data"}
           foreach ($mode in 'initial','reinstall') {
             if ((Start-Process $pkg -ArgumentList '/S' -Wait -PassThru).ExitCode) {throw 'install'}
             $exe=@(Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'BOGUNON DESK.exe')
             if ($exe.Count -ne 1) {throw 'isolated exe'}
             node scripts/qa/engine-rc/installed.mjs $exe[0].FullName $mode
-            if ($LASTEXITCODE) {throw 'installed checks'}
+            $failed=$LASTEXITCODE
             $un=(Get-ChildItem $exe[0].DirectoryName -Filter 'Uninstall*.exe').FullName
             if ((Start-Process $un -ArgumentList '/S' -Wait -PassThru).ExitCode) {throw 'remove'}
             if ((Test-Path $exe[0].FullName) -or (Get-Content "$profileDir/rc-preserve.txt") -ne 'synthetic') {throw 'retention'}
             Write-Host "PASS uninstall and retention $mode"
+            if ($failed) {throw "installed checks"}
           }
