@@ -47,13 +47,24 @@ License: Apache-2.0; full text is retained in
 
 The SUDARI wordmark uses Sniglet under the SIL Open Font License 1.1. The Windows application includes the original license alongside the font in `main/sudari-assets/sniglet-OFL.txt`. [Original license](scripts/qa/sudari-ux-03/fonts/sniglet-OFL.txt)
 
-## IeumOffice document engine
+## 오픈소스 정보 · 한글 문서 처리
+
+BOGUNON DESK의 한글 문서 처리 기능은 원작자인 박준일 선생님의 동의를 받아 이음오피스의 오픈소스 기술을 활용하여 개발되었습니다.
+
+BOGUNON DESK는 독립 제품입니다. 이음오피스(IeumOffice)와 GenOffice는 기술 출처를 밝히기 위해 표기했습니다.
+배포 대상은 IeumOffice 0.14.2의 CLI 일부이며, BOGUNON DESK의 문서 어댑터는 별도 구성 요소입니다.
+
+동봉된 엔진의 라이선스와 출처 고지는 이 파일의 상위 폴더에서
+`document-engine/licenses/LICENSE.txt`, `NOTICE.txt`, `LICENSE-UNICODE.txt`,
+`THIRD-PARTY-NOTICES.txt`를 참고하세요. 개별 패키지의 원문도 함께 보존합니다.
+
+### IeumOffice document engine
 
 The optional local HWP/HWPX document feature uses a subset of the IeumOffice
 0.14.2 CLI, based on GenOffice. The public project is maintained at
 [pblsketch/ieumoffice](https://github.com/pblsketch/ieumoffice) and the
 [source revision is pinned](https://github.com/pblsketch/ieumoffice/tree/bf5ebf92a6cfe792afffcadab7fd41c8ffb44c91).
-See the [upstream legal notices](https://ieumoffice.com/legal.html) and the
+See the [upstream legal notices](https://ieumoffice.com/legal) and the
 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
 For an engine-inclusive distribution, preserve the upstream LICENSE, NOTICE,

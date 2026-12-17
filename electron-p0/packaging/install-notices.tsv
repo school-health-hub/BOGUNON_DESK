@@ -71,7 +71,7 @@ SheetJS	Apache-2.0	4d2a38ac35cda06a555c84074a819d413339cd3691b822cae50f8f322fe01
 Pretendard	OFL-1.1	cc2582fa6dbd72ddfd229e709c0bae635f75a151ed1787adab9729a531b48a1f	resources/app.asar/main/sudari-assets/OFL-1.1.txt
 Sniglet	OFL-1.1	0cb3ef46f52d48de7db6e72bdaea306a4b20090d883054ddd5a8a86234d1ea0c	resources/app.asar/main/sudari-assets/sniglet-OFL.txt
 BOGUNON DESK	Apache-2.0 / third-party	65c58654ae88d825a27fa64292eca09dad4fdb050b91d2e53aa5202d67dc89dc	resources/notices/LICENSE
-BOGUNON DESK	Apache-2.0 / third-party	328227739f12f8e70bfc0af1371ad4a30eb1249c438cf153420601b620977c3b	resources/notices/THIRD_PARTY_NOTICES.md
+BOGUNON DESK	Apache-2.0 / third-party	ecc824b7f7b37552aad41e3f06e024896885cbac9fb78a95fcb3f0067c0b8686	resources/notices/THIRD_PARTY_NOTICES.md
 Electron 45.2.1	MIT	5154e165bd6c2cc0cfbcd8916498c7abab0497923bafcd5cb07673fe8480087d	LICENSE.electron.txt
 Chromium in Electron 45.2.1	third-party	7dac8267ac6da8d959cfe88f5f055b18a397f10230380b5329125e167bf5639b	LICENSES.chromium.html
 BOGUNON JS 26 package versions	see component texts	020038b57696b1defd715bc7f33d635c209dcfc2cce64a530cb791dc2012fbc0	resources/notices/BOGUNON-JS-NOTICES.txt
