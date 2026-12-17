@@ -25,6 +25,7 @@ jobs:
           if ($LASTEXITCODE) { throw 'install' }
           node node_modules/electron/install.js
           if ($LASTEXITCODE) { throw 'runtime' }
+          # The newsletter export path uses the standard renderer, without the HWP engine.
           npm run electron:p0:build:internal
           if ($LASTEXITCODE) { throw 'build' }
           $qa=Join-Path $env:RUNNER_TEMP 'isolated-qa'
@@ -32,37 +33,26 @@ jobs:
           "ELECTRON_P0_QA_ROOT=$qa" >> $env:GITHUB_ENV
           "UX_CLEANUP_EVIDENCE=$qa/output" >> $env:GITHUB_ENV
           "NODE_OPTIONS=--import=$([uri]::new((Resolve-Path scripts/qa/beta25-final-regression01/live-ai-block.mjs).Path).AbsoluteUri)" >> $env:GITHUB_ENV
-      - name: Build the existing Windows SQLCipher and DPAPI QA helper
-        shell: pwsh
-        run: node scripts/electron-p0/build-finance.mjs
-      - name: Verify real MY FINANCE in an empty isolated local profile
+      - name: Electron GUI with ephemeral output only
+        if: always() && env.ELECTRON_P0_QA_ROOT != ''
         shell: pwsh
         run: |
-          @'
-          const { _electron,expect }=require('@playwright/test');
-          const fs=require('node:fs'),path=require('node:path'),id=require('node:crypto').randomUUID();
-          const root=process.env.ELECTRON_P0_QA_ROOT;
-          const settings=path.join(root,'test-runs',id,'user-data','poc-settings');
-          fs.mkdirSync(settings,{recursive:true});
-          fs.writeFileSync(path.join(settings,'onboarding.json'),JSON.stringify({version:1,completed:true}));
-          (async()=>{
-            const a=await _electron.launch({chromiumSandbox:true,args:[path.resolve('build/electron-p0-app')],env:{...process.env,ELECTRON_P0_TEST_RUN:id,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_DEV_URL:''}});
-            try {
-              await expect.poll(()=>a.windows().some(p=>p.url().endsWith('/renderer/index.html')),{timeout:30000}).toBe(true);
-              const p=a.windows().find(p=>p.url().endsWith('/renderer/index.html'));
-              p.setDefaultTimeout(30000);
-              const b=await a.browserWindow(p);
-              await b.evaluate(w=>{w.show();w.focus()});
-              const skip=p.getByRole('button',{name:'나중에 설정',exact:true});
-              if(await skip.waitFor({timeout:5000}).then(()=>true,()=>false))await skip.click();
-              await p.getByRole('button',{name:'전체 업무 도구',exact:true}).click();
-              await p.getByRole('button',{name:'MY FINANCE',exact:true}).click();
-              await p.locator('.electron-finance-host').waitFor();
-              await p.getByText('아직 등록된 수입이 없습니다',{exact:true}).waitFor();
-              if(!await p.evaluate(async()=>{const s=await window.electronWork.finance.status();return s.ok&&s.data.available}))throw Error('NATIVE');
-              await p.getByRole('button',{name:'보건 업무로',exact:true}).click();
-              console.log('MY FINANCE isolated native empty state PASS');
-            }finally{await a.evaluate(({app})=>app.exit(0)).catch(()=>{});}
-          })().catch(e=>{console.error('Finance GUI failure',e.name,e.stack.match(/finance-check.cjs:\d+/)?.[0]);process.exit(1)});
-          '@ | Set-Content finance-check.cjs
-          node finance-check.cjs
+          Copy-Item scripts/qa/desk22-completion-windows/final-newsletter-output.e2e.ts electron-p0/e2e/
+          # QA profile roots must be inside RUNNER_TEMP. mkdtemp uses TEMP on Windows.
+          $env:TEMP=$env:RUNNER_TEMP
+          $env:TMP=$env:RUNNER_TEMP
+          node -e "if(require('os').tmpdir()!==process.env.RUNNER_TEMP)throw Error('root mismatch')"
+          if ($LASTEXITCODE) { throw 'QA root mismatch' }
+          "module.exports={testDir:'electron-p0/e2e',testMatch:'**/final-*.e2e.ts',workers:1,retries:0,timeout:300000,reporter:'list',use:{trace:'off',video:'off',screenshot:'off'}}" | Set-Content gui.config.cjs
+          $bad=0
+          foreach($test in @('newsletter-output')){
+            node node_modules/@playwright/test/cli.js test --config gui.config.cjs "final-$test.e2e.ts" *> "$env:RUNNER_TEMP/$test.log"
+            $code=$LASTEXITCODE
+            Select-String -Path "$env:RUNNER_TEMP/$test.log" -Pattern 'Synthetic A4 output verified|Newsletter native close and save/leave verified|Synthetic newsletter project reopened and returned to Palette|QA profile must be strictly inside' -AllMatches | ForEach-Object { $_.Matches.Value }
+            if($code -eq 0) { Write-Host "$test PASS" } else {
+              $bad++
+              Write-Host "$test FAIL"
+              Select-String -Path "$env:RUNNER_TEMP/$test.log" -Pattern 'Timeout [0-9]+ms|Error: [A-Z_]{4,}|\.e2e\.ts:\d+:\d+|Error: (locator|page|electron)\.[a-zA-Z]+' -AllMatches | ForEach-Object { $_.Matches.Value } | Select-Object -First 8
+            }
+          }
+          if($bad){throw 'Check individual GUI statuses'}
