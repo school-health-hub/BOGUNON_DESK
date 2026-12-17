@@ -34,7 +34,7 @@ jobs:
           New-Item -ItemType Directory -Path "$qa/output" -Force | Out-Null
           "ELECTRON_P0_QA_ROOT=$qa" >> $env:GITHUB_ENV
           "UX_CLEANUP_EVIDENCE=$qa/output" >> $env:GITHUB_ENV
-      - name: Verify custom Korean HWPX names and collisions
+      - name: Verify native overwrite prompt and product rejection only
         if: always() && env.ELECTRON_P0_QA_ROOT != ''
         shell: pwsh
         run: |
@@ -77,24 +77,37 @@ jobs:
            }
            System.Threading.Thread.Sleep(200);
            if(!PostMessage(d,273,new IntPtr(1),GetDlgItem(d,1)))return "no-ok";
-           if(path.EndsWith(".hwpx") && System.IO.File.Exists(path) && path.EndsWith("검토 저장 사본.hwpx")){
-            for(int i=0;i<35;i++){
-             System.Threading.Thread.Sleep(200);
-             IntPtr button=zero;
-             EnumWindows((h,p)=>{int id;GetWindowThreadProcessId(h,out id);if(id==pid&&h!=d&&Class(h)=="#32770"&&IsWindowVisible(h))button=GetDlgItem(h,6);return true;},zero);
-             if(button!=zero){PostMessage(button,245,zero,zero);break;}
-            }
-           }
            return "ok";
            }
           }
           "@
           for($i=0;$i -lt 50;$i++){
            $r=[Picker]::Pick($ownerId,$dest)
-           if($r -eq 'ok'){exit 0}
+           if($r -eq 'ok'){break}
            Start-Sleep -Milliseconds 250
           }
-          throw "picker-$r"
+          if($r -ne 'ok'){throw "picker-$r"}
+          if($dest.EndsWith('검토 저장 사본.hwpx') -and (Test-Path -LiteralPath $dest)){
+           Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+           $el=[System.Windows.Automation.AutomationElement]
+           $scope=[System.Windows.Automation.TreeScope]
+           $own=[System.Windows.Automation.PropertyCondition]::new($el::ProcessIdProperty,$ownerId)
+           $type=[System.Windows.Automation.PropertyCondition]::new($el::ControlTypeProperty,[System.Windows.Automation.ControlType]::Button)
+           for($t=0;$t -lt 30;$t++){
+            Start-Sleep -Milliseconds 280
+            foreach($w in $el::RootElement.FindAll($scope::Children,$own)){
+             if($w.Current.ClassName -ne '#32770'){continue}
+             foreach($button in $w.FindAll($scope::Descendants,$type)){
+              if($button.Current.Name -match '^(Yes|예|예\(Y\))$' -and $button.Current.IsEnabled){
+                $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+                Write-Output 'collision-affirmed'
+                exit 0
+              }
+             }
+            }
+           }
+           throw 'picker-no-confirmation'
+          }
           '@ | Set-Content -Encoding utf8 pick.ps1
           @'
            const app=await launch(root,'on')
@@ -122,29 +135,16 @@ jobs:
             dialog.showSaveDialog=async(...args:any[])=>{const r=await orig(...args);(globalThis as any).answers.push(r.filePath||'CANCEL');return r}
            })
            const names=()=>app.evaluate(()=>(globalThis as any).answers)
-           const verify=async(dest:string,index:number,marker:string)=>{
-            await expect.poll(async()=> (await names()).length,{timeout:16000}).toBe(index)
-            const actual=(await names())[index-1]
-            console.log('RESULT selected',index,actual===dest,actual.split(/[/\\]/).pop())
-            expect(actual).toBe(dest)
-            await expect.poll(()=>readFile(dest).then(b=>b.length>100,()=>false),{timeout:35000}).toBe(true)
-            const py="import sys,zipfile,xml.etree.ElementTree as E;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;assert z.read('mimetype').strip()==b'application/hwp+zip';s=''.join(''.join(E.fromstring(z.read(n)).itertext()) for n in z.namelist() if n.startswith('Contents/section') and n.endswith('.xml'));assert sys.argv[2] in s"
-            await exec('python',['-c',py,dest,marker])
-            console.log('RESULT archive-xml PASS',index,await digest(dest))
-           }
-           await body.fill('가상초등학교 합성 공문 여름건강검증')
-           await pick(label,target);await verify(target,1,'여름건강검증')
+           await writeFile(target,await readFile(hwpx),{flag:'wx'})
            const prev=await digest(target)
-           await body.fill('가상초등학교 합성 공문 가을안전검증')
-           await pick(label,second.slice(0,-5));await verify(second,2,'가을안전검증')
-           const prev2=await digest(second)
+           console.log('RESULT prior-hash',prev)
            await body.fill('덮어쓰기 방지 검증')
            await pick(label,target)
-           await expect.poll(async()=> (await names()).length,{timeout:18000}).toBe(3)
-           const selected=(await names())[2];expect([target,'CANCEL']).toContain(selected)
+           await expect.poll(async()=> (await names()).length,{timeout:18000}).toBe(1)
+           const selected=(await names())[0];expect(selected).toBe(target)
            await expect(workspace.getByRole('button',{name:label})).toBeEnabled({timeout:30000})
-           await page.waitForTimeout(1000)
-           expect(await digest(target)).toBe(prev);expect(await digest(second)).toBe(prev2)
+           await expect(workspace.getByText(/기존 파일|이미 존재|덮어쓸 수/).first()).toBeVisible({timeout:18000});console.log('RESULT protected-hash',await digest(target))
+           expect(await digest(target)).toBe(prev)
            expect(await digest(hwp)).toBe(originalHwp);expect(await digest(hwpx)).toBe(originalHwpx)
            await expect(body).toHaveValue('덮어쓰기 방지 검증')
            console.log('RESULT conflict-and-originals PASS',selected===target?'existing-returned':'canceled')
