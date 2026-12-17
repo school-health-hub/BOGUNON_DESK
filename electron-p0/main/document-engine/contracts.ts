@@ -4,7 +4,12 @@ const exact=(value:unknown,keys:readonly string[]):value is Record<string,unknow
 const safeText=(value:unknown,max:number)=>typeof value==='string'&&!!value.trim()&&!value.includes('\0')&&Buffer.byteLength(value,'utf8')<=max;
 
 export function readInput(value:unknown):DocumentReadInput{if(!exact(value,['path'])||!safeText(value.path,32768))throw Error();return {path:value.path as string};}
-export function createInput(value:unknown):DocumentCreateHwpxInput{if(!exact(value,['markdown','outputPath'])||!safeText(value.markdown,2*1024*1024)||!safeText(value.outputPath,32768))throw Error();return {markdown:value.markdown as string,outputPath:value.outputPath as string};}
+// Keep prose and tables. Images, raw tags and resource destinations are outside this subset.
+function safeMarkdown(text:string){
+ return !/!\s*\[|<\s*(?:[!/?]|[a-z])|\b(?:file|data|blob):|\\\\|[a-z]:[\\/](?!\/)|]\s*\(|^[^\S\r\n\u2028\u2029]*\[[^\]\r\n\u2028\u2029]+\]:/im.test(text)
+  && !/(?:^|[^:])\/\//m.test(text);
+}
+export function createInput(value:unknown):DocumentCreateHwpxInput{if(!exact(value,['markdown','outputPath'])||!safeText(value.markdown,2*1024*1024)||!safeText(value.outputPath,32768))throw Error();if(!safeMarkdown(value.markdown as string))throw Error("INPUT_INVALID");return {markdown:value.markdown as string,outputPath:value.outputPath as string};}
 export function editInput(value:unknown):DocumentEditHwpxInput{
  if(!exact(value,['inputPath','operations','outputPath'])||!safeText(value.inputPath,32768)||!safeText(value.outputPath,32768)||!Array.isArray(value.operations)||!value.operations.length||value.operations.length>100)throw Error();
  const operations=value.operations.map(operation=>{

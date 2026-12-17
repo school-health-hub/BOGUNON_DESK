@@ -78,6 +78,7 @@ import {INVENTORY_QA_ACTIONS} from '../inventory-qa-protocol.js';
 import {createInventoryQaStatusHandler} from './inventory-local-qa.js';
 import {OfficialDocumentService,createOfficialDocumentHandlers} from './official-document-files.js';
 import {DocumentProcessingService} from './document-engine/service.js';
+import {DocumentPathPolicy} from './document-engine/path-policy.js';
 import {DocumentGrantStore} from './document-engine/grant-store.js';
 import {ProductDocumentAdapter} from './document-engine/product-adapter.js';
 import {createProductDocumentHandlers} from './document-engine/product-ipc.js';
@@ -661,9 +662,10 @@ else {
   const documentEngineEnabled=documentEngineC1Enabled({packaged:app.isPackaged,qaProfile:qaPaths.qa,optIn:process.env.DESK22_C1_DOCUMENT_ENGINE});
   const productDocuments=createProductDocumentHandlers({enabled:documentEngineEnabled,authorize:(event,value)=>{try{assertSender(event as Electron.IpcMainInvokeEvent,window.webContents,url);}catch{const consumer=documentConsumerForWriterSender(event as Electron.IpcMainInvokeEvent);if(value&&typeof value==='object'&&'consumer' in value&&(value as {consumer:unknown}).consumer!==consumer)throw Error('FORBIDDEN');}},factory:()=>{
    const root=qaPaths.root??userData;
-   const resourcesRoot=qaPaths.qa&&process.env.DESK22_C1_DOCUMENT_ENGINE_ROOT?process.env.DESK22_C1_DOCUMENT_ENGINE_ROOT:join(app.getAppPath(),'../../electron-p0/resources/document-engine');
+   if(process.env.DESK22_C1_DOCUMENT_ENGINE_ROOT)throw Error('ENGINE_UNAVAILABLE');
+   const resourcesRoot=join(app.getAppPath(),'../../electron-p0/resources/document-engine');
    const service=new DocumentProcessingService({runtimePath:process.execPath,resourcesRoot,allowedRoots:[root],tempRoot:join(userData,'work-data','document-engine-tmp')});
-   return new ProductDocumentAdapter(service,new DocumentGrantStore(),{
+   return new ProductDocumentAdapter(service,new DocumentGrantStore(60_000,Date.now,new DocumentPathPolicy([root])),{
     pickInput:async (_consumer,operation)=>{const result=await dialog.showOpenDialog(window,{title:operation==='read-document'?'HWP·HWPX 문서 읽기':'편집할 HWPX 사본 원본 선택',properties:['openFile','dontAddToRecent'],filters:[{name:operation==='read-document'?'한글 문서 HWP/HWPX':'HWPX 문서',extensions:operation==='read-document'?['hwp','hwpx']:['hwpx']}]});return result.canceled?undefined:result.filePaths[0];},
     pickOutput:async (consumer,operation)=>{const general=consumer==='general-writer',newsletter=consumer==='newsletter',sudari=consumer==='sudari';const result=await dialog.showSaveDialog(window,{title:newsletter?'검토한 보건소식지 원고를 새 HWPX로 저장':sudari?'수다리에서 검토한 원고를 새 HWPX로 저장':general?'검토한 일반 문서를 새 HWPX로 저장':operation==='create-hwpx'?'검토한 공문을 새 HWPX로 저장':'편집 결과를 새 HWPX 사본으로 저장',defaultPath:join(root,newsletter?'보건소식지_원고.hwpx':sudari?'수다리_검토_원고.hwpx':general?'일반_문서.hwpx':operation==='create-hwpx'?'공문_초안.hwpx':'공문_편집본.hwpx'),properties:['dontAddToRecent'],filters:[{name:'HWPX 문서',extensions:['hwpx']}]});return result.canceled?undefined:result.filePath;},
    });

@@ -1,5 +1,6 @@
+import {snapshotFile} from './file-snapshot.js';
 import {createHash} from 'node:crypto';
-import {readFile,lstat,readdir} from 'node:fs/promises';
+import {lstat,readdir} from 'node:fs/promises';
 import {dirname,join,parse,relative,resolve,sep} from 'node:path';
 
 export const DOCUMENT_ENGINE_VERSION='0.14.2';
@@ -15,15 +16,17 @@ const rejectLinkedAncestors=async(path:string)=>{let current=resolve(path);while
 export async function verifyDocumentEngine(root:string):Promise<{manifest:EngineManifest;bytes:number;fileCount:number}> {
  const base=resolve(root),manifestPath=join(base,'manifest.json');await rejectLinkedAncestors(base);
  const info=await lstat(manifestPath).catch(()=>null);if(!info?.isFile()||info.isSymbolicLink())throw Error('ENGINE_MISSING');
- const manifestBytes=await readFile(manifestPath);if(hash(manifestBytes)!==DOCUMENT_ENGINE_MANIFEST_SHA256)throw Error('ENGINE_CORRUPT');let value:unknown;try{value=JSON.parse(manifestBytes.toString('utf8'));}catch{throw Error('ENGINE_CORRUPT');}
+ const manifestBytes=(await snapshotFile(manifestPath,1024*1024).catch(()=>{throw Error("ENGINE_CORRUPT");})).bytes;if(hash(manifestBytes)!==DOCUMENT_ENGINE_MANIFEST_SHA256)throw Error('ENGINE_CORRUPT');let value:unknown;try{value=JSON.parse(manifestBytes.toString('utf8'));}catch{throw Error('ENGINE_CORRUPT');}
  const manifest=value as EngineManifest;
  if(!manifest||manifest.schema!==1||manifest.engine!=='ieumoffice-document-engine'||manifest.version!==DOCUMENT_ENGINE_VERSION||manifest.sourceSha!==DOCUMENT_ENGINE_SOURCE||manifest.asset?.id!==879654545||manifest.asset.name!=='IeumOffice-Setup-0.14.2.exe'||manifest.asset.size!==292485126||manifest.asset.sha256!=='f5a19210d58f76b46543219b8f9fdc2943957b79ecd4998a829a297fd6e5a487'||!Array.isArray(manifest.files)||!manifest.files.length)throw Error('ENGINE_CORRUPT');
  const seen=new Set<string>();let bytes=0;
  for(const file of manifest.files){
   if(!file||!safeRelative(file.path)||seen.has(file.path)||!Number.isSafeInteger(file.bytes)||file.bytes<0||!/^[a-f0-9]{64}$/.test(file.sha256)||file.path.endsWith('.node')||/(^|\/)(electron|node)(\.exe)?$/i.test(file.path))throw Error('ENGINE_CORRUPT');seen.add(file.path);
   const path=resolve(base,...file.path.split('/'));if(relative(base,path).startsWith('..'+sep))throw Error('ENGINE_CORRUPT');
+  await rejectLinkedAncestors(dirname(path));
   const stat=await lstat(path).catch(()=>null);if(!stat?.isFile()||stat.isSymbolicLink()||stat.size!==file.bytes)throw Error('ENGINE_CORRUPT');
-  const content=await readFile(path);if(hash(content)!==file.sha256)throw Error('ENGINE_CORRUPT');bytes+=file.bytes;
+  const content=await snapshotFile(path,file.bytes).catch(()=>{throw Error('ENGINE_CORRUPT');});
+  if(content.identity.sha256!==file.sha256)throw Error('ENGINE_CORRUPT');bytes+=file.bytes;
  }
  if(required.some(path=>!seen.has(path)))throw Error('ENGINE_CORRUPT');
  const actual=(await walk(base)).filter(path=>!['manifest.json','package-contract.json'].includes(path));if(actual.length!==seen.size||actual.some(path=>!seen.has(path)))throw Error('ENGINE_CORRUPT');
