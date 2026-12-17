@@ -1,0 +1,47 @@
+name: DESK22 Windows Isolation POC 03 (synthetic only)
+on:
+  push:
+    branches: [codex/desk22-win-isolation-poc-03]
+    paths:
+      - '.github/workflows/desk22-win-isolation-poc-03.yml'
+      - 'poc/desk22-win-isolation-poc-03/windows-isolation-poc.cpp'
+      - 'poc/desk22-win-isolation-poc-03/run-windows-isolation-poc.ps1'
+permissions:
+  contents: read
+jobs:
+  native-synthetic:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - name: Checkout only independent POC source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            poc/desk22-win-isolation-poc-03
+          sparse-checkout-cone-mode: false
+      - name: Build and run bounded synthetic Windows probe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $json=Join-Path $env:RUNNER_TEMP ('desk22-isolation-evidence-'+[guid]::NewGuid().ToString('N')+'.json')
+          & pwsh -NoProfile -File ./poc/desk22-win-isolation-poc-03/run-windows-isolation-poc.ps1 -WorkRoot $env:RUNNER_TEMP -JsonOutput $json
+          $rc=$LASTEXITCODE
+          if(Test-Path -LiteralPath $json -PathType Leaf){
+            $bytes=[IO.File]::ReadAllBytes($json)
+            if($bytes.Length -gt 1000000){throw 'Evidence exceeded bounded limit'}
+            $sha=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+            $b64=[Convert]::ToBase64String($bytes)
+            Write-Output "DESK22_WINDOWS_SHA256=$sha"
+            for($offset=0;$offset -lt $b64.Length;$offset+=1800){
+              $n=[Math]::Min(1800,$b64.Length-$offset)
+              Write-Output ("DESK22_WINDOWS_CHUNK="+($offset/1800).ToString()+":"+$b64.Substring($offset,$n))
+            }
+            $e=Get-Content -LiteralPath $json -Raw | ConvertFrom-Json
+            Remove-Item -LiteralPath $json -Force
+            if($e.releaseDecision -ne 'BLOCKED'){throw 'POC must not approve product release'}
+            if($e.gates.PSObject.Properties.Value -contains 'FAIL'){throw 'Native test gate failed; inspect structured evidence'}
+            if($e.gates.S07 -ne 'POC_PASS_SCOPE_ONLY'){Write-Output '::warning::Standard-user gate not proven; do not promote narrow POC'}
+          }else{throw 'No structured native evidence produced'}
+          if($rc -ne 0){exit $rc}
