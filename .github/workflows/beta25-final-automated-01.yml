@@ -1,0 +1,55 @@
+name: Beta25 private-output automated GUI and resource verification
+on:
+  push:
+    branches: [qa/beta25-final-automated-01]
+    paths: [.github/workflows/beta25-final-automated-01.yml]
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 12cd6a51c0046866138da545c6f23a2ee4a7231f
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Prepare isolated synthetic GUI
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne '12cd6a51c0046866138da545c6f23a2ee4a7231f') { throw 'source' }
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE) { throw 'install' }
+          node node_modules/electron/install.js
+          if ($LASTEXITCODE) { throw 'runtime' }
+          ./scripts/desk22/stage-document-engine.ps1
+          npm run electron:p0:build:internal
+          if ($LASTEXITCODE) { throw 'build' }
+          $qa=Join-Path $env:RUNNER_TEMP 'isolated-qa'
+          New-Item -ItemType Directory -Path "$qa/output" -Force | Out-Null
+          "ELECTRON_P0_QA_ROOT=$qa" >> $env:GITHUB_ENV
+          "UX_CLEANUP_EVIDENCE=$qa/output" >> $env:GITHUB_ENV
+          "NODE_OPTIONS=--import=$([uri]::new((Resolve-Path scripts/qa/beta25-final-regression01/live-ai-block.mjs).Path).AbsoluteUri)" >> $env:GITHUB_ENV
+      - name: Windows resource selection without packaging
+        shell: pwsh
+        run: |
+          node --input-type=module -e "import {checkWindowsResources} from './scripts/electron-p0/check-windows-resources.mjs';const x=await checkWindowsResources();console.log(x.engineFiles,x.notices,x.excluded.length)"
+      - name: Electron GUI with ephemeral output only
+        if: always() && env.ELECTRON_P0_QA_ROOT != ''
+        shell: pwsh
+        run: |
+          "module.exports={testDir:'scripts/qa',testMatch:['**/desk22-completion-windows/final-*.e2e.ts','**/beta25-final-windows-gui01/final-general-writer-c4.e2e.ts','**/beta25-final-windows-gui01/final-sudari-c6.e2e.ts'],workers:1,retries:0,timeout:300000,reporter:'list',use:{trace:'off',video:'off',screenshot:'off'}}" | Set-Content gui.config.cjs
+          $bad=0
+          foreach($test in @('official-document-c2','official-document-c3','general-writer-c4','sudari-c6','newsletter-output')){
+            node node_modules/@playwright/test/cli.js test --config gui.config.cjs "final-$test.e2e.ts" *> "$env:RUNNER_TEMP/$test.log"
+            $code=$LASTEXITCODE
+            if($code -eq 0) { Write-Host "$test PASS" } else {
+              $bad++
+              Write-Host "$test FAIL"
+              Select-String -Path "$env:RUNNER_TEMP/$test.log" -Pattern 'Timeout [0-9]+ms|Error: [A-Z_]{4,}|\.e2e\.ts:\d+:\d+|Error: (locator|page|electron)\.[a-zA-Z]+' -AllMatches | ForEach-Object { $_.Matches.Value } | Select-Object -First 8
+            }
+          }
+          if($bad){throw 'Check individual GUI statuses'}
