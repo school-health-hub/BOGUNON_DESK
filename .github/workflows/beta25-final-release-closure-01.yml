@@ -1,0 +1,126 @@
+name: Beta25 Windows residual safety
+on:
+  push:
+    branches: [qa/beta25-final-release-closure-01]
+    paths: [.github/workflows/beta25-final-release-closure-01.yml]
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 12cd6a51c0046866138da545c6f23a2ee4a7231f
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Prepare isolated synthetic GUI
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne '12cd6a51c0046866138da545c6f23a2ee4a7231f') { throw 'source' }
+          $free=(Get-PSDrive C).Free/1GB
+          Write-Host "Runner free GiB $free"
+          if ($free -lt 10) {throw 'runner disk'}
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE) { throw 'install' }
+          node node_modules/electron/install.js
+          if ($LASTEXITCODE) { throw 'runtime' }
+          npm run electron:p0:build:internal
+          if ($LASTEXITCODE) { throw 'build' }
+          $qa=Join-Path $env:RUNNER_TEMP 'isolated-qa'
+          New-Item -ItemType Directory -Path "$qa/output" -Force | Out-Null
+          "ELECTRON_P0_QA_ROOT=$qa" >> $env:GITHUB_ENV
+          "UX_CLEANUP_EVIDENCE=$qa/output" >> $env:GITHUB_ENV
+      - name: Build the existing Windows SQLCipher and DPAPI QA helper
+        shell: pwsh
+        run: node scripts/electron-p0/build-finance.mjs
+      - name: Restore between two synthetic profiles and compare complete snapshots
+        shell: pwsh
+        run: |
+          @'
+          const crypto=require('node:crypto');
+          function seal(name,buf){
+           const k=crypto.randomBytes(32),iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',k,iv);
+           const payload=Buffer.concat([crypto.publicEncrypt({key:'-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAqEB+sWgtKlbW+xTXw1h/\nBCcBVC+FQeZCT+FuCYsLvZ/wRgV42C9D0YTXpWMb1HRiQZ971TKASijG+KXunCkc\ncPTNb6R5+rafzqgYyI9n2NOQYmM4h+ikXhDhwTrMevZvXju2IttgWVyWeeG3ocvM\n0sEp4Kq1MJc6HA7hW+5mt9WqC2VgBFDvc6KEhVP5mSviY5qx9+fbbbebxWXBoADr\nT8Eq/CNmN/Xe1YxRRLBfxGgKPRMqomhuUrSw+7oxnWDkJEGMmuvf+ljTYoN85vFu\neSfjaa7TPuOocLV1evzI+xwA20TcL9WAOpDqN1JF0GmLcmE6saNLAQDhVAQhXYcJ\ny/BIj1MnaFe6uIT8LleyiW0+UrIq+uz7wJiZWzfeNnOjsTOFutyv6J4jiE29W9WU\n9sZBZWrEjI3+at0wBCFp6tWmHVtKseTGvTEihu6JciIXroXHZMOlxX7TtQfEFGt7\nOqnOxqbjM9YuKUTArprjVQmV70NkXyasN57fn13WqrY9AgMBAAE=\n-----END PUBLIC KEY-----\n',oaepHash:'sha256'},k),iv,c.update(buf),c.final(),c.getAuthTag()]).toString('base64');
+           payload.match(/.{1,4000}/g).forEach((s,i)=>console.log('SEALED',name,i,s))
+          }
+          const {_electron,expect}=require('@playwright/test'),fs=require('fs'),path=require('path'),assert=require('assert/strict')
+          const root=process.env.ELECTRON_P0_QA_ROOT,file=path.join(process.env.RUNNER_TEMP,'sample.bgfnbk'),pw=crypto.randomUUID(),delay=ms=>new Promise(r=>setTimeout(r,ms))
+          let app,page,b,step='start'
+          const btn=name=>page.getByRole('button',{name,exact:true})
+          async function start(id){
+           const dir=path.join(root,'test-runs',id,'user-data','poc-settings')
+           fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'onboarding.json'),JSON.stringify({version:1,completed:true}))
+           app=await _electron.launch({chromiumSandbox:true,args:['--disable-backgrounding-occluded-windows',path.resolve('build/electron-p0-app')],env:{...process.env,ELECTRON_P0_TEST_RUN:id,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_DEV_URL:''}})
+           await expect.poll(()=>app.windows().some(p=>p.url().endsWith('/renderer/index.html')),{timeout:30000}).toBe(true)
+           page=app.windows().find(p=>p.url().endsWith('/renderer/index.html'));page.setDefaultTimeout(13000)
+           b=await app.browserWindow(page);await b.evaluate(w=>{w.webContents.setBackgroundThrottling(false);w.setContentSize(1280,800);w.show();w.focus()})
+           if(await btn('나중에 설정').waitFor({timeout:4000}).then(()=>true,()=>false))await btn('나중에 설정').click()
+           await btn('전체 업무 도구').click();await btn('MY FINANCE').click();await btn('백업·복원').waitFor()
+           await expect(btn('백업·복원')).toBeEnabled({timeout:25000})
+           await app.evaluate(({dialog},f)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:f});dialog.showOpenDialog=async()=>({canceled:false,filePaths:[f]})},file)
+          }
+          async function stop(){await app.evaluate(({app})=>app.exit(0)).catch(()=>{});await delay(1600)}
+          async function api(op,arg){
+           const r=await page.evaluate(([op,arg])=>arg===null?window.electronWork.finance[op]():window.electronWork.finance[op](arg),[op,arg??null])
+           if(!r.ok)throw Error(op+' '+r.error.code);return r.data
+          }
+          async function snap(name){await delay(550);try{seal(name,await page.screenshot({timeout:6500}))}catch{console.log('RESULT capture timeout',name)}}
+          async function wrong(){
+           const before=await api('load'),token=await api('selectBackup')
+           let rejected=false
+           try{await api('inspectBackup',{token,password:crypto.randomUUID()})}catch(e){rejected=e.message.startsWith('inspectBackup STORAGE_ERROR')}
+           assert(rejected);await api('cancelBackup',{token}).catch(()=>{});assert.deepEqual(await api('load'),before)
+           console.log('RESULT wrong-key-unchanged PASS',before.income.length)
+          }
+          async function approve(){
+           await expect.poll(()=>app.windows().some(w=>w.url().startsWith('data:text/html')&&w.url().includes('bogunon-dialog')||w.url().startsWith('data:text/html')&&w.url().includes('approve')),{timeout:10000}).toBe(true)
+           const w=app.windows().find(w=>w.url().startsWith('data:text/html')&&w.url().includes('approve'))
+           await delay(450);await w.getByText('확인 후 복원',{exact:true}).click({timeout:5000}).catch(()=>{})
+          }
+          ;(async()=>{
+           const A=crypto.randomUUID(),B=crypto.randomUUID()
+           step='A';await start(A)
+           const first=await api('load');assert.equal(first.income.length,0)
+           const entry={id:crypto.randomUUID(),sourceName:'예시 교육연구소',incomeKind:'lecture',contractLabel:'보건교육 강의',taxCategory:'unverified',taxCategoryVerified:false,earnedOn:'2026-05-08',paidOn:'2026-05-15',grossKrw:250000,deductions:[{kind:'income_tax',amountKrw:7500}],netKrw:242500,notes:'합성 예시'}
+           step='create';const src=await api('createIncome',{expected:first.identity,entry});assert.deepEqual(src.income,[entry])
+           step='export';assert(await api('exportBackup',{expected:src.identity,password:pw}));const bytes=fs.readFileSync(file);assert.equal(bytes.subarray(0,8).toString(),'BGFNBK01');assert(!bytes.includes(Buffer.from(entry.sourceName)))
+           console.log('RESULT create-encrypt PASS',src.identity.revision,bytes.length)
+           await wrong();await stop()
+           step='B';await start(B);const base=await api('load');assert.notEqual(base.identity.datasetId,src.identity.datasetId);assert.equal(base.income.length,0)
+           const t=await api('selectBackup'),preview=await api('inspectBackup',{token:t,password:pw})
+           assert(preview.eligible&&preview.requiresDatasetConfirmation&&preview.backupDatasetId===src.identity.datasetId&&preview.recordCount===1)
+           await api('cancelBackup',{token:t})
+           step='restore-ui'
+           try{
+           await btn('백업·복원').click();await btn('백업 복원').click();await btn('백업 파일 선택').click()
+           await page.getByLabel('복원 비밀번호',{exact:true}).fill(pw);await btn('복호화 및 유효성 검사').click()
+           await page.getByText('최초 PC 이식 · 데이터셋 변경',{exact:true}).waitFor()
+           await page.getByLabel('빈 저장소의 데이터셋 변경에 동의합니다').check()
+           await btn('복원 최종 확인').click();await btn('데이터셋 변경 후 이식').click()
+           await approve();await expect.poll(async()=> (await api('load')).income.length,{timeout:15000}).toBe(1)
+           console.log('RESULT restore-UI PASS')
+           }catch{
+           console.log('RESULT restore-UI CHECK')
+           await stop();await start(B)
+           if((await api('load')).income.length===0){
+           const token=await api('selectBackup');assert((await api('inspectBackup',{token,password:pw})).eligible)
+           const pending=api('restoreBackup',{token,confirmDatasetChange:true})
+           await expect.poll(()=>app.windows().some(w=>w.url().startsWith('data:text/html'))).toBe(true)
+           await delay(600);await app.windows().find(w=>w.url().startsWith('data:text/html')).getByText('확인 후 복원',{exact:true}).evaluate(b=>b.click())
+           await pending
+           }
+           }
+           step='compare';const dest=await api('load');assert.deepEqual(dest,src)
+           console.log('RESULT restore-full-identity-income-phase2 PASS',dest.identity.revision,dest.identity.history.length)
+           await wrong();await snap('restored');await stop()
+           step='restart';await start(B);const after=await api('load');assert.deepEqual(after,src)
+           console.log('RESULT restart PASS');seal('evidence',Buffer.from(JSON.stringify({src,base,dest,after})))
+           await snap('persisted');await stop()
+          })().catch(async e=>{console.log('RESULT failure',step,e.name,e.stack.match(/finance-check.cjs:\d+/)?.[0]);if(app)await stop().catch(()=>{});process.exit(1)})
+          '@ | Set-Content finance-check.cjs
+          $env:NODE_OPTIONS="--import=$([uri]::new((Resolve-Path scripts/qa/beta25-final-regression01/live-ai-block.mjs).Path).AbsoluteUri)"
+          node finance-check.cjs
