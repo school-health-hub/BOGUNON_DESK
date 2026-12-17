@@ -24,17 +24,26 @@ try {
   Set-Content "$root/held.lock" '1'
   $proc.WaitForExit()
   if ($proc.ExitCode) {throw 'locked case setup'}
+  $interrupted=$false
   for ($i=0;$i -lt 360;$i++) {
     Start-Sleep 1
     $state=Get-Content $result -Raw -ErrorAction SilentlyContinue
     $detail=Get-Content "$result.diagnostics.txt" -Raw -ErrorAction SilentlyContinue
-    if ($detail -match 'installerExited=True' -and $detail -match 'restart=skipped-unverified-installation') {break}
+    if (!$interrupted -and $detail -match 'installerElapsedSeconds=(\d+)' -and [int]$Matches[1] -ge 10 -and $detail -match 'installerPid=(\d+)') {
+      $owned=Get-Process -Id ([int]$Matches[1]) -ErrorAction Stop
+      if (!$owned.Path.StartsWith("$profileDir\update-downloads\",[StringComparison]::OrdinalIgnoreCase) -or (Get-FileHash $owned.Path).Hash -ne (Get-FileHash $pkg).Hash) {throw 'not the isolated installer'}
+      taskkill.exe /F /T /PID $owned.Id
+      if ($LASTEXITCODE) {throw 'interruption failed'}
+      $interrupted=$true
+      Write-Host 'PASS interrupted hash-verified isolated NSIS process tree'
+    }
+    if ($detail -match 'installerExited=True\' -and $detail -match 'restart=skipped-unverified-installation') {break}
   }
   Write-Host "Locked outcome $state"
   Write-Host $detail
   if ($state -notin @('installer-exit-failed','version-verification-failed') -or $detail -notmatch 'installerExited=True' -or $detail -notmatch 'restart=skipped-unverified-installation') {throw 'expected installer failure not observed'}
   if ((Get-Content "$profileDir/check.md" -Raw) -ne '합성 문서 보존 검수') {throw 'lost synthetic document'}
-  Write-Host "PASS launched NSIS failed with locked target, no restart on unverified version"
+  Write-Host "PASS NSIS failure detected with locked target, no restart on unverified version"
 } finally { $stream.Dispose() }
 # Recovery is an explicit reinstall, not an automatic rollback.
 if ((Start-Process $pkg -ArgumentList '/S' -Wait -PassThru).ExitCode) {throw 'recovery install'}
