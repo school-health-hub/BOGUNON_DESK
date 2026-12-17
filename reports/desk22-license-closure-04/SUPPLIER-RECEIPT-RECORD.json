@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "state": "WAITING_FOR_SUPPLIER",
+  "outboundApproved": false,
+  "outboundSent": false,
+  "priorInventory": "../desk22-license-closure-03/FINAL-LICENSE-INVENTORY.json",
+  "priorSpdxConclusionsPolicy": "Preserve NOASSERTION until reviewed evidence supports change.",
+  "recordTemplate": {
+    "component": null,
+    "officialAssetSha256": null,
+    "responseId": null,
+    "receivedAtUtc": null,
+    "supplierAndSourceUrl": null,
+    "evidenceType": null,
+    "evidenceSha256": null,
+    "upstreamCommit": null,
+    "toolchainAndTarget": null,
+    "contributingInputs": [],
+    "externals": [],
+    "embeddedResources": [],
+    "noticesByPhysicalPath": [],
+    "reproductionOutputSha256": null,
+    "officialComparison": "NOT_RUN",
+    "reviewedSpdxIds": [],
+    "remainingGaps": [],
+    "reviewDecision": "PENDING"
+  }
+}
