@@ -69,6 +69,10 @@ try{
   const {UpdateService}=await load('update-service');
   const {verifyUpdateManifest}=await load('update-contract');
   const {startVerifiedUpdateInstaller}=await load('update-installer');
+  const resources=await app.evaluate(()=>process.resourcesPath);
+  assert.equal(resources,dirname(archive));
+  process.resourcesPath=resources;
+  assert(existsSync(join(resources,'update-helper','bogunon-update-helper.exe')));
   const signed=verifyUpdateManifest(manifest,feed,info.version);
   assert.equal(signed.sha256,expected);
   assert.throws(()=>verifyUpdateManifest({...manifest,notes:manifest.notes+'!'},feed,info.version));
