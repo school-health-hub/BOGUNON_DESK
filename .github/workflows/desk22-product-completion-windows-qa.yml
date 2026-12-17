@@ -1,0 +1,81 @@
+name: DESK22 product completion Windows focused QA
+on:
+  push:
+    branches: [codex/desk22-product-completion-windows-qa]
+    paths:
+      - '.github/workflows/desk22-product-completion-windows-qa.yml'
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Verify public product blobs and stage fixed resources
+        id: stage
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Checkout mismatch' }
+          git diff --exit-code 4e2d6bb64362700215890375dfe3c5707dc1771f HEAD -- .gitattributes electron-p0 ':(exclude)electron-p0/main/document-engine/windows-c3-cancel-harness.ts'
+          if ($LASTEXITCODE) { throw 'Product source differs' }
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE) { throw 'npm ci failed' }
+          node node_modules/electron/install.js
+          if ($LASTEXITCODE -or (node -p "require('./node_modules/electron/package.json').version") -ne '45.2.1') { throw 'Electron verification failed' }
+          ./scripts/desk22/stage-document-engine.ps1
+          $manifest=(Get-FileHash electron-p0/resources/document-engine/manifest.json -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($manifest -ne 'db52036a209876bc375fe2b3319f52fcabb9e470f5dbcd933d24c41e03c8f8c5') { throw 'Manifest mismatch' }
+          $qa=Join-Path $env:RUNNER_TEMP 'desk22-completion-synthetic'
+          New-Item -ItemType Directory $qa | Out-Null
+          "ELECTRON_P0_QA_ROOT=$qa" >> $env:GITHUB_ENV
+          "UX_CLEANUP_EVIDENCE=$qa/output" >> $env:GITHUB_ENV
+      - name: Focused protection and ODT
+        if: always() && steps.stage.outcome == 'success'
+        shell: pwsh
+        run: |
+          npx --no-install vitest run electron-p0/main/document-engine electron-p0/tests/newsletter-export.test.ts src/official-document/localDocumentFlow.test.ts --no-file-parallelism --maxWorkers=1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Unpackaged build
+        id: build
+        if: always() && steps.stage.outcome == 'success'
+        shell: pwsh
+        run: npm run electron:p0:build:internal
+      - name: C2-C6 and existing PNG and PDF output
+        if: always() && steps.build.outcome == 'success'
+        shell: pwsh
+        run: |
+          $h='scripts/qa/beta25-final-windows-gui01'
+          foreach($case in (Get-ChildItem $h -Filter 'final-*.e2e.ts')) {
+            if ($case.Name -ne 'final-official-document-c2.e2e.ts') { Copy-Item $case.FullName electron-p0/e2e/ }
+          }
+          Copy-Item scripts/qa/desk22-completion-windows/final-official-document-c2.e2e.ts electron-p0/e2e/
+          $electron=(Resolve-Path node_modules/electron/dist/electron.exe).Path
+          $rule="DESK22-completion-$PID"
+          try {
+            New-NetFirewallRule -DisplayName $rule -Direction Outbound -Program $electron -Action Block | Out-Null
+            New-Item -ItemType Directory -Force evidence/final-gui | Out-Null
+            npx --no-install playwright test --config electron-p0/playwright.config.ts 'final-.*\.e2e\.ts' --workers=1
+            $uiExit=$LASTEXITCODE
+          } finally { Remove-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue }
+          if ($uiExit) { exit $uiExit }
+      - name: Child termination contract
+        if: always() && steps.build.outcome == 'success'
+        shell: pwsh
+        run: |
+          $env:ELECTRON_RUN_AS_NODE='1'
+          & node_modules/electron/dist/electron.exe build/electron-p0-app/main/document-engine/windows-c3-cancel-harness.js scripts/desk22/long-child-fixture.cjs $env:ELECTRON_P0_QA_ROOT
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Synthetic process inventory
+        if: always() && steps.stage.outcome == 'success'
+        shell: pwsh
+        run: |
+          $n=@(Get-CimInstance Win32_Process -Filter "Name='electron.exe'").Count
+          "Synthetic Electron processes after QA: $n" >> $env:GITHUB_STEP_SUMMARY
+          if ($n -ne 0) { throw 'Residual Electron process' }
