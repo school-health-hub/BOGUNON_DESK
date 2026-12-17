@@ -81,7 +81,7 @@ export function SudariUpdateCard({api,status,dismiss,style}:{
         <p role={phase==='failed'||outcome==='recovery'?'alert':'status'}>
           {outcome==='completed'?`${state.currentVersion} 업데이트를 마쳤어요!`:
             outcome==='recovery'?'설치 또는 다시 열기에 문제가 있었어요. 실행 중인 버전을 확인해 주세요.':
-            outcome==='uncertain'?'이전 설치 결과를 아직 확인하지 못했어요. 설치가 끝날 때까지 다시 실행하거나 설치하지 마세요.':
+            outcome==='uncertain'?'이전 설치 기록이 완전하지 않아요. 앱 정보에서 현재 버전을 확인해 주세요.':
             stateCopy[phase]}
         </p>
         {!outcome&&state.nextVersion&&<p>현재 {state.currentVersion} · 새 버전 {state.nextVersion}</p>}

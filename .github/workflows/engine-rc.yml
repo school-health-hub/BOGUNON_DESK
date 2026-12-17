@@ -1,7 +1,7 @@
-name: Beta26 account hotfix
+name: Beta27 update state internal
 on:
   push:
-    branches: [release/beta26-calendar]
+    branches: [fix/beta27-update-state]
     paths: [.github/workflows/engine-rc.yml]
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
           BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256: ${{ secrets.BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256 }}
           BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
         run: |
-          $root=Join-Path $env:RUNNER_TEMP "beta26-calendar-$env:GITHUB_RUN_ID"
+          $root=Join-Path $env:RUNNER_TEMP "beta27-update-$env:GITHUB_RUN_ID"
           if(Test-Path $root){throw 'Owned temporary root exists'}
           New-Item -ItemType Directory "$root/private","$root/export"|Out-Null
           $acl=[Security.AccessControl.DirectorySecurity]::new();$acl.SetAccessRuleProtection($true,$false)

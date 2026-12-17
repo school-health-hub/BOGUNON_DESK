@@ -46,12 +46,13 @@ fn wide(value: impl AsRef<OsStr>) -> Vec<u16> { value.as_ref().encode_wide().cha
 fn state(input: &Input, value: &str) { let _=fs::write(&input.result,value); }
 fn diagnostics(input:&Input,value:&str,pid:Option<u32>,detail:&str) { let path=PathBuf::from(format!("{}.diagnostics.txt",input.result.display())); let _=fs::write(path,format!("state={value}\ninstallerPid={}\ncurrentVersion={}\nnextVersion={}\ndetail={}\n",pid.map(|v|v.to_string()).unwrap_or_default(),input.current,input.next,detail)); }
 fn notify(window:HWND,stage:usize) { unsafe { PostMessageW(window,WM_STAGE,stage,0); } }
-fn finish(window:HWND,ok:bool) { unsafe { PostMessageW(window,WM_FINISH,ok as usize,0); } }
+fn finish(window:HWND,ok:bool) { unsafe { SendMessageW(window,WM_FINISH,ok as usize,0); } }
 fn hash(mut file:&File)->Result<(u64,String)>{let mut digest=Sha256::new();let mut size=0;let mut buffer=[0u8;131072];loop{let count=file.read(&mut buffer)?;if count==0{break}size+=count as u64;digest.update(&buffer[..count]);}Ok((size,format!("{:x}",digest.finalize())))}
 fn wait_parent(pid:u32)->bool{unsafe{let handle=OpenProcess(0x0010_0000,0,pid);if handle.is_null(){return GetLastError()==87}let result=WaitForSingleObject(handle,120_000);CloseHandle(handle);result==WAIT_OBJECT_0}}
 fn restart(input:&Input)->bool{Command::new(&input.app).current_dir(input.app.parent().unwrap_or(Path::new("."))).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().is_ok()}
 
 fn run(window:HWND,input:Input){
+    diagnostics(&input,"parent-wait",None,"verifying update");
     notify(window,0);
     let Ok(lock)=File::options().read(true).share_mode(1).open(&input.installer) else {state(&input,"installer-open-failed");finish(window,false);return};
     if !matches!(hash(&lock),Ok((size,ref digest)) if size==input.size && digest==&input.sha256){state(&input,"rejected-hash");diagnostics(&input,"rejected-hash",None,"installer bytes do not match the signed manifest");finish(window,false);return}

@@ -104,7 +104,7 @@ import { app, BrowserWindow, ipcMain, session, Menu, Tray, Notification, nativeI
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { updateOutcome } from './update-outcome.js';
+import { consumeInstallResult } from './update-outcome.js';
 import { pathToFileURL } from 'node:url';
 import { createWindowsStartup } from './windows-startup.js';
 import { APP_ID, PRODUCT_NAME, PROFILE_NAME } from '../protocol.js';
@@ -240,7 +240,8 @@ else {
   let confirmationOwner:BrowserWindow|null=null;
   let presentation=0;
   const installResultPath=join(userData,'update-downloads','last-install-result.txt');
-  const previousUpdateOutcome=updateOutcome(await readFile(installResultPath,'utf8').catch(()=>''),app.getVersion());
+  let previousUpdateOutcome=app.isPackaged&&process.platform==='win32'&&!process.env.PORTABLE_EXECUTABLE_FILE
+    ? await consumeInstallResult(installResultPath,app.getVersion()) : undefined;
   const routeUpdate=async(focus:boolean)=>{
     if(quitting)return false;
     const preferences=await sudari.preferences().catch(()=>null);
@@ -254,7 +255,7 @@ else {
       return true;
     }
     openUpdate(focus);
-    return false;
+    return Boolean(updateWindow&&!updateWindow.isDestroyed());
   };
   const protectWorkWindows=async()=>{
     if(finishedNewsletters?.pending)return false;
@@ -308,6 +309,7 @@ else {
   });
   await notice.load();
   updates=new UpdateService({currentVersion:app.getVersion(),feed:updateFeed,cacheDir:join(userData,'update-downloads'),enabled:app.isPackaged&&process.platform==='win32'&&!process.env.PORTABLE_EXECUTABLE_FILE,emit:state=>{
+    if(state.phase==='checking')previousUpdateOutcome=undefined;
     if(!window.isDestroyed())window.webContents.send('p0:update:state',state);
     if(updateWindow&&!updateWindow.isDestroyed())updateWindow.webContents.send('p0:update:state',{...state,outcome:previousUpdateOutcome});
     if(state.phase!=='downloading'||menuPhase!=='downloading'||state.progress!==lastSudariProgress)
@@ -910,6 +912,7 @@ else {
     void protectWorkWindows().then(approved=>{if(approved&&quitConsent.canCommit())quit();});
   };
   const checkForUpdates=()=>{
+    previousUpdateOutcome=undefined;
     void routeUpdate(true).catch(()=>{});
     const phase=updates.status().phase;
     if(phase!=='available'&&phase!=='downloading'&&phase!=='ready'&&phase!=='installing')void updates.check();
@@ -1014,6 +1017,15 @@ else {
   }
   instanceActivation.ready(()=>activateExistingInstance({window,quitting:()=>quitting,onboardingComplete:()=>onboardingComplete,paletteMode:()=>desktopSurface.isPaletteMode(),restorePalette:()=>desktopSurface.restorePaletteVisibility()}));
   if(previousUpdateOutcome)void routeUpdate(false).catch(()=>{});
+  if(previousUpdateOutcome==='completed'){
+    setTimeout(()=>{
+      if(previousUpdateOutcome!=='completed'||quitting)return;
+      previousUpdateOutcome=undefined;
+      desktopSurface.notifySudariStatus();
+      if(updateWindow&&!updateWindow.isDestroyed()&&!updateWindow.isFocused()&&updates.status().phase==='idle')
+        updateWindow.close();
+    },6000).unref();
+  }
   if(updates.status().phase==='idle')setTimeout(()=>{if(!quitting)void updates.check();},30000).unref();
   }).catch((error: unknown)=>{ console.error('Electron P0 startup failed:', error instanceof Error ? error.message : 'unknown'); app.exit(1); });
 }
