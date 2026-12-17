@@ -1,0 +1,52 @@
+name: Native update window only
+on:
+  push:
+    branches: [qa/beta26-progress-only]
+permissions:
+  contents: read
+jobs:
+  window:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          if ((Get-PSDrive C).Free -lt 10GB -or (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory -lt 2621440) {throw 'Guardian'}
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -TypeDefinition @'
+          using System;
+          using System.Runtime.InteropServices;
+          public class Capture {
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hwnd, IntPtr dc, uint flags);
+          }
+          '@
+          $env:PROGRESS_CAPTURE_DIR=$env:RUNNER_TEMP
+          $p=Start-Process cargo -ArgumentList 'test --locked --manifest-path tools/update-helper/Cargo.toml progress_window_only -- --nocapture' -NoNewWindow -PassThru
+          while (!(Test-Path "$env:RUNNER_TEMP/ready")) {
+            if ($p.HasExited) {throw 'Window not created'}
+            Start-Sleep -Milliseconds 200
+          }
+          $handle=[long](Get-Content "$env:RUNNER_TEMP/ready")
+          foreach ($i in 1,2) {
+            $b=[Drawing.Bitmap]::new(464,150)
+            $g=[Drawing.Graphics]::FromImage($b)
+            $dc=$g.GetHdc()
+            if (![Capture]::PrintWindow($handle,$dc,1)) {throw 'capture'}
+            $g.ReleaseHdc($dc)
+            $g.Dispose()
+            $b.Save("$pwd/frame$i.png",[Drawing.Imaging.ImageFormat]::Png)
+            $b.Dispose()
+            Start-Sleep -Milliseconds 420
+          }
+          Set-Content "$env:RUNNER_TEMP/done" 'done'
+          $p.WaitForExit()
+          if ($p.ExitCode) {throw 'window test'}
+          if ((Get-FileHash frame1.png).Hash -eq (Get-FileHash frame2.png).Hash) {throw 'static frames'}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: progress
+          path: frame*.png
+          retention-days: 1
