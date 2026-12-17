@@ -26,160 +26,162 @@ jobs:
           if ($free -lt 10) {throw 'runner disk'}
           npm ci --no-audit --no-fund
           if ($LASTEXITCODE) { throw 'install' }
-          node node_modules/electron/install.js
-          if ($LASTEXITCODE) { throw 'runtime' }
-          npm run electron:p0:build:internal
-          if ($LASTEXITCODE) { throw 'build' }
-          $qa=Join-Path $env:RUNNER_TEMP 'isolated-qa'
-          New-Item -ItemType Directory -Path "$qa/output" -Force | Out-Null
-          "ELECTRON_P0_QA_ROOT=$qa" >> $env:GITHUB_ENV
-          "UX_CLEANUP_EVIDENCE=$qa/output" >> $env:GITHUB_ENV
+          "ELECTRON_P0_QA_ROOT=$env:RUNNER_TEMP" >> $env:GITHUB_ENV
           "NODE_OPTIONS=--import=$([uri]::new((Resolve-Path scripts/qa/beta25-final-regression01/live-ai-block.mjs).Path).AbsoluteUri)" >> $env:GITHUB_ENV
-      - name: Atomic task storage interruption
+      - name: Windows confirmation dialogs and task durability
         if: always() && env.ELECTRON_P0_QA_ROOT != ''
         shell: pwsh
         run: |
           @'
-          const {_electron,expect}=require('@playwright/test'),path=require('node:path'),fs=require('node:fs'),id=require('node:crypto').randomUUID()
-          const launch=async()=>{
-           const a=await _electron.launch({chromiumSandbox:true,args:[path.resolve('build/electron-p0-app')],env:{...process.env,ELECTRON_P0_TEST_RUN:id,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_DEV_URL:''}})
-           await expect.poll(()=>a.windows().some(p=>p.url().endsWith('/renderer/index.html')),{timeout:30000}).toBe(true)
-           return [a,a.windows().find(p=>p.url().endsWith('/renderer/index.html'))]
+          // @vitest-environment jsdom
+          import {act} from '@testing-library/react';
+          import {afterEach,it,expect,vi} from 'vitest';
+          import {render,screen,fireEvent,cleanup,waitFor,within} from '@testing-library/react';
+          import {mkdtemp,readFile,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';
+          import {LocalTaskStore,createLocalTaskHandlers} from '../main/local-tasks';
+          import {LocalWorkspaceProvider} from '../renderer/local-tasks/LocalWorkspaceProvider';
+          import {WidgetSessionProvider} from '../../src/dashboard/WidgetSessionContext';
+          import {TodayTasksWidget} from '../../src/widgets/TodayTasksWidget';
+          import {OfficialDocumentWorkspace} from '../../src/official-document/OfficialDocumentWorkspace';
+          import {OfficialAiWorkflow} from '../renderer/official-document/OfficialAiWorkflow';
+          import {SummaryTaskReview} from '../renderer/official-document/SummaryTaskReview';
+          import {summaryTaskCandidates,reviewedSummaryTask} from '../renderer/official-document/summaryTasks';
+          import type {LocalTaskDocument} from '../local-tasks';
+          vi.mock('../../src/workspace-data/WorkspaceDataContext',async()=>await import('../renderer/adapters/workspace'));
+          vi.mock('../../src/components/desktop/DesktopPanelContext',()=>({useDesktopPanels:()=>({openBogunonTask:async()=>{}})}));
+          const roots:string[]=[];afterEach(async()=>{cleanup();vi.restoreAllMocks();vi.unstubAllGlobals();for(const path of roots.splice(0))await rm(path,{recursive:true,force:true});});
+          const id='33333333-3333-4333-8333-333333333333',day=new Date().toISOString().slice(0,10),text='대상: 합성 교사\n합성 점검 결과를 제출하여 주시기 바랍니다.\n제출기한: 2026-11-30';
+          const rows=()=>summaryTaskCandidates(text,day,[id]);
+          const ok=<T,>(data:T)=>({ok:true as const,data});
+          async function setup(){
+           const root=await mkdtemp(join(tmpdir(),'official-summary-'));roots.push(root);const store=new LocalTaskStore(root),frame={},contents={mainFrame:frame,getURL:()=> 'file:///synthetic-app'},event={sender:contents,senderFrame:frame},raw=createLocalTaskHandlers(contents,'file:///synthetic-app',store);const handlers={load:()=>raw.load(event),save:(doc:LocalTaskDocument,revision:number)=>raw.save(event,doc,revision)};
+           const save=vi.fn((doc:LocalTaskDocument,revision:number)=>handlers.save(doc,revision)),load=vi.fn(()=>handlers.load());vi.spyOn(window,'confirm').mockReturnValue(true);
+           vi.stubGlobal('electronWork',{tasks:{save,load},officialDocument:{pick:async()=>ok({text,format:'odt',sourceName:'synthetic.odt'}),cancel:async()=>ok(null)},chatgpt:{status:async()=>ok({supported:false})},ai:{status:async()=>ok({connected:false})}});
+           return {root,store,handlers,save,load};
           }
-          ;(async()=>{
-           let [a,p]=await launch()
-           try{
-           const save=title=>p.evaluate(async title=>{
-           const api=window.electronWork.tasks,d=(await api.load()).data.document
-           d.tasks=[{title,scheduledDate:'2026-12-17',dueDate:null,id:crypto.randomUUID(),completed:false,priority:'normal',category:'보고',dday:false}]
-           return (await api.save(d,d.revision)).ok
-           },title)
-           expect(await save('검토 완료')).toBe(true)
-           const flag=path.join(process.env.ELECTRON_P0_QA_ROOT,'paused')
-           await a.evaluate(({},flag)=>{
-           const fs=process.getBuiltinModule('fs'),orig=fs.promises.rename
-           fs.promises.rename=async function(src,dest){
-           if(String(dest).endsWith('tasks.json')&&!String(dest).endsWith('backup.json')){
-           fs.writeFileSync(flag,'paused');return new Promise(()=>{})
-           }
-           return orig(src,dest)
-           }
-           process.getBuiltinModule('module').syncBuiltinESMExports()
-           },flag)
-           void save('미완료').catch(()=>{})
-           await expect.poll(()=>fs.existsSync(flag),{timeout:12000}).toBe(true)
-           const proc=a.process(),exit=new Promise(r=>proc.once('exit',r));proc.kill('SIGKILL');await exit
-           console.log('RESULT pre-rename-kill PASS')
-           await new Promise(r=>setTimeout(r,1800))
-           ;[a,p]=await launch()
-           const state=await p.evaluate(async()=> (await window.electronWork.tasks.load()).data)
-           expect(state.document.revision).toBe(1);expect(state.document.tasks.map(t=>t.title)).toEqual(['검토 완료'])
-           console.log('RESULT same-profile-recovery PASS')
-           }finally{await a.evaluate(({app})=>app.exit(0)).catch(()=>{})}
-          })().catch(e=>{console.log('RESULT crash-check FAIL',e.stack.match(/crash.cjs:\d+/)?.[0]);process.exit(1)})
-          '@ | Set-Content -Encoding utf8 crash.cjs
-          node crash.cjs
-      - name: Windows helper ownership and drop queue
-        if: always() && env.ELECTRON_P0_QA_ROOT != ''
-        shell: pwsh
-        run: |
+          function host(children:React.ReactNode){return <WidgetSessionProvider><LocalWorkspaceProvider>{children}<TodayTasksWidget/></LocalWorkspaceProvider></WidgetSessionProvider>;}
+          import {WorkConfirmationProvider} from '../renderer/WorkConfirmation'
+          async function answer(approve=true){await waitFor(()=>expect(document.querySelector('.work-confirmation-actions')).toBeTruthy());fireEvent.click(document.querySelector('.work-confirmation-actions button:'+(approve?'last':'first')+'-child')!);await waitFor(()=>expect(document.querySelector('.work-confirmation-actions')).toBeNull())}
 
-          $env:TEMP=$env:RUNNER_TEMP
-          $env:TMP=$env:RUNNER_TEMP
-          'dummy' | Out-Null
-          'public class Waiter {public static void Main(){ System.Threading.Thread.Sleep(30000); }}' | Set-Content waiter.cs
-          & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo waiter.cs
-          if($LASTEXITCODE){throw 'fixture'}
-          @'
-          import {it,expect} from 'vitest'
-          import {RecordHelperProcess} from '../main/record-helper-process'
-          import {spawn} from 'node:child_process'
-          import {resolve} from 'node:path'
-          it('owned timeout and abort preserve sibling',async()=>{
-           const exe=resolve('waiter.exe'),other=spawn(exe,[],{stdio:'ignore'})
-           try{
-           for(const mode of ['timeout','canceled']){
-           const h=new RecordHelperProcess(exe,mode==='timeout'?650:12000),c=new AbortController()
-           const req=h.run('synthetic.pdf',c.signal)
-           if(mode==='canceled')setTimeout(()=>c.abort(),400)
-           await expect(req).rejects.toThrow(mode);await h.flush()
-           expect(other.exitCode).toBeNull();expect(process.kill(other.pid!,0)).toBe(true)
-           }
-           }finally{other.kill()}
+          const click=async(name:string)=>{const b=screen.getByRole('button',{name}) as HTMLButtonElement;await waitFor(()=>expect(b.disabled).toBe(false));fireEvent.click(b)}
+          function show(){return render(<WorkConfirmationProvider>{host(<SummaryTaskReview initial={rows()} onClose={vi.fn()} onBusyChange={vi.fn()}/>)}</WorkConfirmationProvider>)}
+          async function send(ok=true){await click('선택한 업무 등록');await answer(ok)}
+          it('summary cancel failure retry remount',async()=>{
+           const c=await setup();c.save.mockResolvedValueOnce({ok:false,error:{code:'IO',message:'synthetic'}} as any)
+           const v=show();fireEvent.click(screen.getByLabelText('이 업무를 검토하고 선택'));await send(false);expect(c.save).not.toHaveBeenCalled()
+           await send();await screen.findByText(/업무를 등록하지 못했/);expect((screen.getByLabelText('업무 제목') as HTMLInputElement).value).toContain('합성 점검')
+           expect((await c.store.load()).document.tasks).toHaveLength(0)
+           await click('업무 다시 불러오기');await send();await screen.findByText(/선택한 업무가 등록되었습니다/);v.unmount()
+           const saved=(await new LocalTaskStore(c.root).load()).document.tasks;expect(saved.map(t=>t.id)).toEqual([id])
+           show();await screen.findByText(/이미 등록됨/)
           })
-          '@ | Set-Content -Encoding utf8 electron-p0/tests/owned.test.ts
-          node node_modules/vitest/vitest.mjs run electron-p0/tests/owned.test.ts electron-p0/tests/file-drop.test.ts -t "owned timeout|does not overwrite an outstanding|cancels an in-flight import" --no-file-parallelism *> "$env:RUNNER_TEMP/qa.log"
+          it('summary lost ack no duplicates',async()=>{
+           const c=await setup();c.save.mockImplementationOnce(async(doc,rev)=>{await c.handlers.save(doc,rev);return {ok:false,error:{code:'IO',message:'ack'}} as any})
+           show();fireEvent.click(screen.getByLabelText('이 업무를 검토하고 선택'));await send();await screen.findByText(/업무를 등록하지 못했/)
+           await click('업무 다시 불러오기');await screen.findByText(/이미 등록됨/);await send();expect(c.save).toHaveBeenCalledOnce()
+           expect((await c.store.load()).document.tasks.map(t=>t.id)).toEqual([id])
+          })
+          it('summary backup read only',async()=>{
+           const c=await setup();const task=reviewedSummaryTask(rows()[0]!);await c.handlers.save({version:1,revision:0,tasks:[task]},0)
+           const doc=(await c.store.load()).document;await c.handlers.save(doc,1)
+           const {writeFile}=await import('node:fs/promises');await writeFile(join(c.root,'tasks.json'),'invalid')
+           show();await screen.findByText(/백업 읽기 전용 상태/);expect((screen.getByRole('button',{name:'선택한 업무 등록'}) as HTMLButtonElement).disabled).toBe(true)
+           expect((await c.store.load()).document.tasks.map(t=>t.id)).toEqual([id]);expect(c.save).not.toHaveBeenCalled()
+          })
+          '@ | Set-Content -Encoding utf8 electron-p0/tests/qa25-summary.test.tsx
+          @'
+          // @vitest-environment jsdom
+          import {afterEach,it,expect,vi} from 'vitest';
+          import {render as mount,screen,fireEvent,waitFor,cleanup} from '@testing-library/react';
+          import {readFileSync} from 'node:fs';
+          import {FinderCompatibility} from '../renderer/finder/FinderCompatibility';
+          import {EducationVideoFinder} from '../../src/education-video/EducationVideoFinder';
+          import type {FinderCompatBridge,LibraryV2,FinderV2Edit} from '../finder-v2-protocol';
+          const fixture=():LibraryV2=>JSON.parse(readFileSync('electron-p0/tests/fixtures/finder-v2/tauri-v2.json','utf8'));
+          vi.mock('../../src/education-video/library',()=>({nativeLibrary:true,libraryRepository:{load:async()=>({library:{version:1,items:[]},recovered:false}),save:vi.fn(),exportFile:vi.fn(),recover:vi.fn()}}));
+          afterEach(()=>{cleanup();vi.restoreAllMocks();});
+          function setup(initial=fixture()){
+           let library=initial,fingerprint='a'.repeat(64);
+           const loadV2=vi.fn(async()=>({ok:true as const,data:{library,fingerprint,recovered:false}}));
+           const prepareImport=vi.fn(async()=>({ok:true as const,data:{token:'synthetic-token',version:2 as const,total:2,rows:[{videoId:'FVsyn000001',title:'합성 충돌 영상',conflict:true,hasAi:true,expiredMetadata:false},{videoId:'FVsyn000002',title:'합성 새 영상',conflict:false,hasAi:false,expiredMetadata:false}],warnings:['V2 원본 필드는 별도 저장·내보내기로 보존합니다.']}}));
+           const applyImport=vi.fn(async(_request:unknown)=>({ok:true as const,data:{added:1,skipped:1,v1:{version:1 as const,items:[]},v2:{library,fingerprint,recovered:false}}}));
+           const editV2=vi.fn(async(request:FinderV2Edit)=>{library={version:2,entries:library.entries.map(e=>e.videoId===request.videoId?{...e,teacher:request.teacher,...(request.recommendationReason?{recommendationReason:request.recommendationReason}:{}),...(request.candidateRecord?{candidateRecord:request.candidateRecord}:{})}:e)};return {ok:true as const,data:{library,fingerprint,recovered:false}};});
+           const discardImport=vi.fn(async()=>({ok:true as const,data:null})),exportV2File=vi.fn<FinderCompatBridge['exportV2File']>(async()=>({ok:true as const,data:{status:'saved' as const,fileName:'synthetic-v2.json'}}));
+           const bridge:FinderCompatBridge={loadV2,prepareImport,applyImport,discardImport,editV2,exportV2File};
+           return {bridge,loadV2,prepareImport,applyImport,discardImport,editV2,exportV2File,get library(){return library;},setFingerprint:(next:string)=>{fingerprint=next;}};
+          }
+          async function ready(){await screen.findByText('V2 보존 자료를 불러왔습니다.');}
+          it('shows reviewed rows/conflicts and calls Main apply only after explicit selection and confirmation',async()=>{
+           const api=setup(),changed=vi.fn();render(<FinderCompatibility bridge={api.bridge} onV1Changed={changed}/>);await ready();expect(api.prepareImport).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'V1/V2 JSON 가져오기'}));await screen.findByRole('region',{name:'Finder 가져오기 검토'});
+           expect(api.applyImport).not.toHaveBeenCalled();const boxes=screen.getAllByRole('checkbox') as HTMLInputElement[];expect(boxes[0].disabled).toBe(true);expect(boxes[0].checked).toBe(false);expect(boxes[1].checked).toBe(true);
+           const confirm=vi.spyOn(window,'confirm').mockReturnValue(false);fireEvent.click(screen.getByRole('button',{name:'선택 항목 확인 후 추가'}));expect(api.applyImport).not.toHaveBeenCalled();await waitFor(()=>expect((screen.getByRole('button',{name:'선택 항목 확인 후 추가'}) as HTMLButtonElement).disabled).toBe(false));confirm.mockReturnValue(true);fireEvent.click(screen.getByRole('button',{name:'선택 항목 확인 후 추가'}));await screen.findByText('1개 추가 · 1개 건너뜀. 기존 자료를 유지했습니다.');expect(api.applyImport).toHaveBeenCalledWith({token:'synthetic-token',selectedIds:['FVsyn000002']});expect(changed).toHaveBeenCalledTimes(1);
+          });
+          it('discards a prepared import without any library write or parent draft update',async()=>{
+           const api=setup(),changed=vi.fn();render(<FinderCompatibility bridge={api.bridge} onV1Changed={changed}/>);await ready();fireEvent.click(screen.getByRole('button',{name:'V1/V2 JSON 가져오기'}));await screen.findByRole('region',{name:'Finder 가져오기 검토'});fireEvent.click(screen.getByRole('button',{name:'가져오기 취소'}));await screen.findByText(/가져오기를 취소했습니다/);expect(api.applyImport).not.toHaveBeenCalled();expect(api.editV2).not.toHaveBeenCalled();expect(changed).not.toHaveBeenCalled();
+          });
+          it('retains the review after failed apply and never announces success or replaces existing data',async()=>{
+           const api=setup(),changed=vi.fn();api.applyImport.mockRejectedValue(Error('합성 쓰기 실패'));render(<FinderCompatibility bridge={api.bridge} onV1Changed={changed}/>);await ready();fireEvent.click(screen.getByRole('button',{name:'V1/V2 JSON 가져오기'}));await screen.findByRole('region',{name:'Finder 가져오기 검토'});vi.spyOn(window,'confirm').mockReturnValue(true);fireEvent.click(screen.getByRole('button',{name:'선택 항목 확인 후 추가'}));await answer();await screen.findByText('합성 쓰기 실패');expect(changed).not.toHaveBeenCalled();expect(api.library).toEqual(fixture());expect(screen.getByRole('region',{name:'Finder 가져오기 검토'})).toBeTruthy();
+          });
+          it('edits teacher notes/recommendation only on save, preserving all provider/AI fields',async()=>{
+           const api=setup();render(<FinderCompatibility bridge={api.bridge} onV1Changed={vi.fn()}/>);await ready();fireEvent.click(screen.getByRole('button',{name:'V2 자료 편집 · FVsyn000001'}));fireEvent.change(screen.getByLabelText('V2 메모'),{target:{value:'합성 사용자 수정 메모'}});fireEvent.change(screen.getByLabelText('V2 추천 이유'),{target:{value:'합성 교사 수정 추천'}});expect(api.editV2).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'V2 교사 자료 저장'}));await screen.findByText(/V2 교사 자료·검토 기록을 저장했습니다/);
+           expect(api.editV2.mock.calls[0][0]).toMatchObject({videoId:'FVsyn000001',expectedFingerprint:'a'.repeat(64),teacher:{notes:'합성 사용자 수정 메모'},recommendationReason:{status:'teacher-edited',text:'합성 교사 수정 추천'}});expect(api.library.entries[0].ai).toEqual(fixture().entries[0].ai);expect(api.library.entries[0].provider).toEqual(fixture().entries[0].provider);
+          });
+          it('keeps the original edit fingerprint after refresh to prevent overwriting newly loaded data',async()=>{
+           const api=setup();render(<FinderCompatibility bridge={api.bridge} onV1Changed={vi.fn()}/>);await ready();fireEvent.click(screen.getByRole('button',{name:'V2 자료 편집 · FVsyn000001'}));fireEvent.change(screen.getByLabelText('V2 메모'),{target:{value:'합성 오래된 편집'}});api.setFingerprint('b'.repeat(64));fireEvent.click(screen.getByRole('button',{name:'V2 자료 다시 불러오기'}));await waitFor(()=>expect(api.loadV2).toHaveBeenCalledTimes(2));await waitFor(()=>expect((screen.getByRole('button',{name:'V2 교사 자료 저장'}) as HTMLButtonElement).disabled).toBe(false));fireEvent.click(screen.getByRole('button',{name:'V2 교사 자료 저장'}));await waitFor(()=>expect(api.editV2).toHaveBeenCalled());expect(api.editV2.mock.calls[0][0].expectedFingerprint).toBe('a'.repeat(64));
+          });
+          it('preserves existing structured AI data and sends only explicit teacher verification on confirmation',async()=>{
+           const input=JSON.parse(JSON.stringify(fixture()));delete input.entries[0].candidateRecord;const api=setup(input);render(<FinderCompatibility bridge={api.bridge} onV1Changed={vi.fn()}/>);await ready();fireEvent.click(screen.getByRole('button',{name:'V2 자료 편집 · FVsyn000001'}));fireEvent.click(screen.getByText('구조화 AI 후보·교사 확인 기록 검토'));expect((screen.getByLabelText('title 사실을 직접 확인했습니다') as HTMLInputElement).checked).toBe(true);fireEvent.change(screen.getByLabelText('V2 후보 publisher'),{target:{value:'합성 교사 확인 제작자'}});fireEvent.click(screen.getByLabelText('publisher 사실을 직접 확인했습니다'));const confirm=vi.spyOn(window,'confirm').mockReturnValue(false);fireEvent.click(screen.getByRole('button',{name:'V2 후보 사실 확인 저장'}));expect(api.editV2).not.toHaveBeenCalled();confirm.mockReturnValue(true);fireEvent.click(screen.getByRole('button',{name:'V2 후보 사실 확인 저장'}));await waitFor(()=>expect(api.editV2).toHaveBeenCalled());expect(api.editV2.mock.calls[0][0].candidateRecord).toMatchObject({publisher:'합성 교사 확인 제작자',metadataVerification:{publisher:'teacher-confirmed',durationSeconds:'unverified'}});expect(api.library.entries[0].provider).toEqual(fixture().entries[0].provider);
+          });
+          it('retains unsaved edits on save error and requires confirmation before discarding them',async()=>{
+           const api=setup();api.editV2.mockRejectedValue(Error('합성 저장 거절'));render(<FinderCompatibility bridge={api.bridge} onV1Changed={vi.fn()}/>);await ready();fireEvent.click(screen.getByRole('button',{name:'V2 자료 편집 · FVsyn000001'}));fireEvent.change(screen.getByLabelText('V2 메모'),{target:{value:'합성 보존 입력'}});fireEvent.click(screen.getByRole('button',{name:'V2 교사 자료 저장'}));await screen.findByText('합성 저장 거절');expect((screen.getByLabelText('V2 메모') as HTMLTextAreaElement).value).toBe('합성 보존 입력');const confirm=vi.spyOn(window,'confirm').mockReturnValue(false);fireEvent.click(screen.getByRole('button',{name:'V2 편집 취소'}));await answer(false);expect(screen.getByLabelText('V2 메모')).toBeTruthy();confirm.mockReturnValue(true);fireEvent.click(screen.getByRole('button',{name:'V2 편집 취소'}));await answer();await waitFor(()=>expect(screen.queryByLabelText('V2 메모')).toBeNull());expect(api.library).toEqual(fixture());
+          });
+          it('blocks writes for recovered backups while allowing non-destructive V2 export and reports cancellation',async()=>{
+           const api=setup();api.loadV2.mockResolvedValue({ok:true,data:{library:fixture(),fingerprint:'a'.repeat(64),recovered:true}});render(<FinderCompatibility bridge={api.bridge} onV1Changed={vi.fn()}/>);await screen.findByText(/백업을 읽었습니다/);expect((screen.getByRole('button',{name:'V1/V2 JSON 가져오기'}) as HTMLButtonElement).disabled).toBe(true);expect((screen.getByRole('button',{name:'V2 자료 편집 · FVsyn000001'}) as HTMLButtonElement).disabled).toBe(true);expect(api.editV2).not.toHaveBeenCalled();
+          });
+          it('uses Main file selection in the real Finder without a renderer file input or changing its current message',async()=>{
+           const api=setup();render(<EducationVideoFinder onClose={vi.fn()} compatBridge={api.bridge}/>);await ready();expect(document.querySelector('input[type="file"]')).toBeNull();fireEvent.change(screen.getByLabelText('안내문 직접 수정'),{target:{value:'합성 작업 원고 보호'}});fireEvent.change(screen.getByLabelText('사용자 메모'),{target:{value:'합성 메모 보호'}});fireEvent.click(screen.getByRole('button',{name:'V1/V2 JSON 가져오기'}));await screen.findByRole('region',{name:'Finder 가져오기 검토'});vi.spyOn(window,'confirm').mockReturnValue(true);fireEvent.click(screen.getByRole('button',{name:'선택 항목 확인 후 추가'}));await screen.findByText('1개 추가 · 1개 건너뜀. 기존 자료를 유지했습니다.');expect((screen.getByLabelText('안내문 직접 수정') as HTMLTextAreaElement).value).toBe('합성 작업 원고 보호');expect((screen.getByLabelText('사용자 메모') as HTMLTextAreaElement).value).toBe('합성 메모 보호');
+          });
+          it('reports V2 export only after Main completion and distinguishes cancellation and failure',async()=>{
+           const api=setup();let finish!:(value:Awaited<ReturnType<FinderCompatBridge['exportV2File']>>)=>void;
+           api.exportV2File.mockImplementationOnce(()=>new Promise(r=>{finish=r;})).mockResolvedValueOnce({ok:true,data:{status:'canceled'}}).mockRejectedValueOnce(Error('합성 내보내기 실패'));
+           render(<FinderCompatibility bridge={api.bridge} onV1Changed={vi.fn()}/>);await ready();fireEvent.click(screen.getByRole('button',{name:'V2 원본 내보내기'}));expect(screen.queryByText(/V2 JSON을 저장했습니다/)).toBeNull();expect((screen.getByRole('button',{name:'V2 원본 내보내기'}) as HTMLButtonElement).disabled).toBe(true);
+           finish({ok:true,data:{status:'saved',fileName:'synthetic-v2.json'}});await screen.findByText('V2 JSON을 저장했습니다: synthetic-v2.json');fireEvent.click(screen.getByRole('button',{name:'V2 원본 내보내기'}));await screen.findByText('V2 JSON 저장을 취소했습니다.');fireEvent.click(screen.getByRole('button',{name:'V2 원본 내보내기'}));await screen.findByText('합성 내보내기 실패');expect(api.library).toEqual(fixture());
+          });
+          import {WorkConfirmationProvider} from '../renderer/WorkConfirmation'
+          async function answer(approve=true){await waitFor(()=>expect(document.querySelector('.work-confirmation-actions')).toBeTruthy());fireEvent.click(document.querySelector('.work-confirmation-actions button:'+(approve?'last':'first')+'-child')!);await waitFor(()=>expect(document.querySelector('.work-confirmation-actions')).toBeNull())}
+          function render(node:any){return mount(<WorkConfirmationProvider>{node}</WorkConfirmationProvider>)}
+          '@ | Set-Content -Encoding utf8 electron-p0/tests/qa25-finder.test.tsx
+          node node_modules/vitest/vitest.mjs run electron-p0/tests/qa25- -t "summary |retains unsaved edits|retains the review" --no-file-parallelism --reporter=verbose *> "$env:RUNNER_TEMP/qa.log"
           $code=$LASTEXITCODE
           Get-Content "$env:RUNNER_TEMP/qa.log" | Select-String "RESULT |passed|failed|Error:|.e2e.ts:\d+|.test.tsx?:\d+" | Select-Object -First 24 | ForEach-Object { $_.Line.Substring(0,[Math]::Min(155,$_.Line.Length)) }
           exit $code
-      - name: Windows native file dialogs and unsaved document
+      - name: Only disposable fixtures deny reads
         if: always() && env.ELECTRON_P0_QA_ROOT != ''
         shell: pwsh
         run: |
 
-          ./scripts/desk22/stage-document-engine.ps1
           $env:TEMP=$env:RUNNER_TEMP
           $env:TMP=$env:RUNNER_TEMP
-          Get-Content scripts/qa/desk22-completion-windows/final-official-document-c2.e2e.ts -TotalCount 27 | Set-Content electron-p0/e2e/native.e2e.ts
           @'
-          param([int]$ownerId,[string]$dest)
-          $ErrorActionPreference='Stop'
-          Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-          $uia=[System.Windows.Automation.AutomationElement]
-          $tree=[System.Windows.Automation.TreeScope]
-          $cond=[System.Windows.Automation.AndCondition]::new([System.Windows.Automation.PropertyCondition]::new($uia::ProcessIdProperty,$ownerId),[System.Windows.Automation.PropertyCondition]::new($uia::ClassNameProperty,'#32770'))
-          for($i=0;$i -lt 50;$i++){
-           $dlg=$uia::RootElement.FindFirst($tree::Children,$cond)
-           if($dlg){
-           $edit=$dlg.FindFirst($tree::Descendants,[System.Windows.Automation.PropertyCondition]::new($uia::AutomationIdProperty,'1148'))
-           if($edit){break}
-           }
-           Start-Sleep -Milliseconds 250
+          const fs=require('fs')
+          for(const n of ['work-folders','file-drop']){
+          const f='electron-p0/tests/'+n+'.test.ts'
+          const code=fs.readFileSync(f,'utf8').replace(/it\.skipIf\([^\n]+?\)\('((?:reports actual denied directory|rejects actual permission errors)[^']*)'/g,"it('$1'").replace(/await chmod\((c\.a|c\.csv),0\)/g,'deny($1,true)').replace(/await chmod\((c\.a|c\.csv),0o[67]00\)/g,'deny($1,false)')
+          fs.writeFileSync('electron-p0/tests/denied-'+n+'.test.ts',code+String.raw`
+          import {execFileSync as runAcl} from 'node:child_process'
+          import {readFileSync as checkF,readdirSync as checkD} from 'node:fs'
+          function deny(path:string,on:boolean){
+           if(!path.toLowerCase().startsWith(process.env.RUNNER_TEMP!.toLowerCase()+'\\'))throw Error('outside ephemeral storage')
+           const user=runAcl('whoami.exe',{encoding:'utf8'}).trim()
+           runAcl('icacls.exe',[path,on?'/deny':'/remove:d',user+(on?':(R)':'')],{stdio:'pipe'})
+           if(on){expect(()=>path.endsWith('.csv')?checkF(path):checkD(path)).toThrow(/EPERM|EACCES/);console.log('RESULT fixture denied',path.endsWith('.csv')?'file':'folder')}
           }
-          if(!$edit){throw 'dialog not found'}
-          $edit.SetFocus()
-          $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($dest)
-          $ok=$dlg.FindFirst($tree::Descendants,[System.Windows.Automation.PropertyCondition]::new($uia::AutomationIdProperty,'1'))
-          $ok.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-          '@ | Set-Content -Encoding utf8 pick.ps1
-          @'
-           const app=await launch(root,'on')
-           try{
-           await expect.poll(()=>app.windows().some(p=>p.url().endsWith('/renderer/index.html')),{timeout:30000}).toBe(true)
-           const page=app.windows().find(p=>p.url().endsWith('/renderer/index.html'))!,workspace=await openWorkspace(page)
-           const pick=async(label:string,dest:string)=>{
-           const button=workspace.getByRole('button',{name:label,exact:true})
-           await button.focus()
-           await Promise.all([exec('pwsh.exe',['-NoProfile','-File',resolve('pick.ps1'),String(app.process().pid),dest],{timeout:35000}),page.keyboard.press('Enter')])
-           }
-           await pick('HWP/HWPX 안전하게 가져오기',hwp)
-           await expect(workspace.getByLabel('받은 공문 원문')).toHaveValue(/가상초등학교/,{timeout:35000})
-           console.log('RESULT windows-open PASS')
-           await workspace.getByRole('button',{name:'가져온 원문으로 편집'}).click()
-           await page.getByRole('button',{name:'원고에 적용',exact:true}).click()
-           const body=workspace.locator('.od-paper textarea:not([readonly])')
-           await expect(body).toHaveValue(/가상초등학교/,{timeout:35000})
-           const back=workspace.locator('.od-header button').first()
-           const saved=await body.inputValue()
-           await back.click()
-           await page.locator('[data-work-cancel]').click()
-           await expect(body).toHaveValue(saved)
-           console.log('RESULT unsaved-cancel PASS')
-           await pick('HWPX 새 사본 저장',output)
-           await expect(workspace.getByText('HWPX 사본 저장 완료 · 검토 저장 사본.hwpx')).toBeVisible({timeout:60000})
-           expect(await digest(hwp)).toBe(originalHwp);expect(await digest(hwpx)).toBe(originalHwpx)
-           expect((await readFile(output)).subarray(0,2).toString()).toBe('PK')
-           console.log('RESULT windows-copy PASS')
-           await body.fill('합성 수정')
-           await back.click();await page.getByRole('button',{name:'작업실 닫기',exact:true}).click()
-           await expect(workspace).toHaveCount(0)
-           console.log('RESULT unsaved-close PASS')
-           }finally{await close(app)}
-          })
-          '@ | Add-Content -Encoding utf8 electron-p0/e2e/native.e2e.ts
-
-          "module.exports={testDir:'electron-p0/e2e',testMatch:'**/native.e2e.ts',workers:1,retries:0,timeout:200000,reporter:'list',use:{trace:'off',video:'off',screenshot:'off'}}" | Set-Content gui.config.cjs
-          node node_modules/@playwright/test/cli.js test --config gui.config.cjs *> "$env:RUNNER_TEMP/qa.log"
+          `)
+          }
+          '@ | Set-Content -Encoding utf8 acl.cjs
+          node acl.cjs
+          if($LASTEXITCODE){throw 'fixture'}
+          node node_modules/vitest/vitest.mjs run electron-p0/tests/denied- -t "permission errors|denied directory" --no-file-parallelism --reporter=verbose *> "$env:RUNNER_TEMP/qa.log"
           $code=$LASTEXITCODE
           Get-Content "$env:RUNNER_TEMP/qa.log" | Select-String "RESULT |passed|failed|Error:|.e2e.ts:\d+|.test.tsx?:\d+" | Select-Object -First 24 | ForEach-Object { $_.Line.Substring(0,[Math]::Min(155,$_.Line.Length)) }
           exit $code
