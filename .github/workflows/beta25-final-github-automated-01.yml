@@ -34,7 +34,10 @@ jobs:
           New-Item -ItemType Directory -Path "$qa/output" -Force | Out-Null
           "ELECTRON_P0_QA_ROOT=$qa" >> $env:GITHUB_ENV
           "UX_CLEANUP_EVIDENCE=$qa/output" >> $env:GITHUB_ENV
-      - name: Seal isolated tool screens for private review
+      - name: Build the existing Windows SQLCipher and DPAPI QA helper
+        shell: pwsh
+        run: node scripts/electron-p0/build-finance.mjs
+      - name: Verify real MY FINANCE in an empty isolated local profile
         shell: pwsh
         run: |
           @'
@@ -51,36 +54,43 @@ jobs:
           fs.mkdirSync(settings,{recursive:true});
           fs.writeFileSync(path.join(settings,'onboarding.json'),JSON.stringify({version:1,completed:true}));
           (async()=>{
-          const tools={'quickadd':'빠른 업무 추가','widgets':'위젯 표시 설정','style':'화면 스타일'}
+            const a=await _electron.launch({chromiumSandbox:true,args:[path.resolve('build/electron-p0-app')],env:{...process.env,ELECTRON_P0_TEST_RUN:id,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_DEV_URL:''}});
+            try {
+              await expect.poll(()=>a.windows().some(p=>p.url().endsWith('/renderer/index.html')),{timeout:30000}).toBe(true);
+              const p=a.windows().find(p=>p.url().endsWith('/renderer/index.html'));
+              p.setDefaultTimeout(30000);
+              const b=await a.browserWindow(p);
+              await b.evaluate(w=>{w.show();w.focus()});
+              const skip=p.getByRole('button',{name:'나중에 설정',exact:true});
+              if(await skip.waitFor({timeout:5000}).then(()=>true,()=>false))await skip.click();
+              await p.getByRole('button',{name:'전체 업무 도구',exact:true}).click();
+              await p.getByRole('button',{name:'MY FINANCE',exact:true}).click();
+              await p.locator('.electron-finance-host').waitFor();
+              await p.getByText('아직 등록된 수입이 없습니다',{exact:true}).waitFor();
+              if(!await p.evaluate(async()=>{const s=await window.electronWork.finance.status();return s.ok&&s.data.available}))throw Error('NATIVE');
+          const file=path.join(process.env.RUNNER_TEMP,'demo.bgfnbk')
+          await a.evaluate(({dialog},f)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:f});dialog.showOpenDialog=async()=>({canceled:false,filePaths:[f]})},file)
+          const result=await p.evaluate(async()=>{
+           const api=window.electronWork.finance,l=await api.load(),expected=l.data.identity,password=crypto.randomUUID()
+           const save=await api.exportBackup({expected,password});if(!save.ok||!save.data)return 'EXPORT_FAIL'
+           const inspect=async pw=>{const s=await api.selectBackup();if(!s.ok||!s.data)throw Error('pick');const r=await api.inspectBackup({token:s.data,password:pw});await api.cancelBackup({token:s.data});return r}
+           const bad=await inspect('deliberately-invalid'),good=await inspect(password)
+           return !bad.ok&&good.ok&&good.data.backupDatasetId===expected.datasetId?'PASS':'CHECK'
+          })
+          console.log('RESULT finance-backup',result,fs.existsSync(file)&&fs.statSync(file).size)
           const sleep=ms=>new Promise(r=>setTimeout(r,ms))
-          let bad=0
-          for(const [name,title] of Object.entries(tools)){
-           const next=require('node:crypto').randomUUID()
-           const dir=path.join(root,'test-runs',next,'user-data','poc-settings')
-           fs.mkdirSync(dir,{recursive:true});fs.copyFileSync(path.join(settings,'onboarding.json'),path.join(dir,'onboarding.json'))
-           const a=await _electron.launch({chromiumSandbox:true,args:[path.resolve('build/electron-p0-app')],env:{...process.env,ELECTRON_P0_TEST_RUN:next,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_DEV_URL:''}})
-           try{
-           await expect.poll(()=>a.windows().some(p=>p.url().endsWith('/renderer/index.html')),{timeout:30000}).toBe(true);
-           const p=a.windows().find(p=>p.url().endsWith('/renderer/index.html'));p.setDefaultTimeout(9000)
-           const b=await a.browserWindow(p)
-           await b.evaluate(w=>{w.show();w.focus();w.unmaximize();w.setContentSize(1280,800)})
-           const skip=p.getByRole('button',{name:'나중에 설정',exact:true})
-           if(await skip.waitFor({timeout:3200}).then(()=>true,()=>false))await skip.click()
-           await p.getByRole('button',{name:'전체 업무 도구',exact:true}).click()
-           const item=p.getByRole('button',{name:title,exact:true})
-           await item.click();await sleep(1300);await p.evaluate(()=>document.fonts.ready.then(()=>true))
-           if(name!=='quickadd')seal(name,Buffer.from(await b.evaluate(async w=>(await w.webContents.capturePage()).toPNG().toString('base64')),'base64'))
-           console.log('RESULT captured',name,await p.evaluate(()=>[innerWidth,innerHeight,document.documentElement.scrollWidth]))
-           if(name==='quickadd'){
-           await b.evaluate(w=>w.setContentSize(1024,720));await sleep(750)
-           console.log('RESULT resize',await p.evaluate(()=>[innerWidth,innerHeight,document.documentElement.scrollWidth]))
-           seal('compact',Buffer.from(await b.evaluate(async w=>(await w.webContents.capturePage()).toPNG().toString('base64')),'base64'))
-           }
-           }catch(e){bad++;seal('err'+name,Buffer.from(e.stack))}
-           finally{await a.evaluate(({app})=>app.exit(0)).catch(()=>{})}
+          for(const [x,y] of [[1600,900]]){
+           await b.evaluate((w,[x,y])=>{w.unmaximize();w.setContentSize(x,y)},[x,y]);await sleep(800);
+           const size=await p.evaluate(()=>[innerWidth,innerHeight,document.documentElement.scrollWidth]);
+           console.log('RESULT finance-viewport',...size);
+           seal('finance'+x,Buffer.from(await b.evaluate(async w=>(await w.webContents.capturePage()).toPNG().toString('base64')),'base64'))
           }
-          if(bad)process.exitCode=1
-          })().catch(e=>{seal('error',Buffer.from(e.stack));process.exit(1)})
-          '@ | Set-Content screen.cjs
+          await p.getByRole('button',{name:'백업·복원',exact:true}).click();
+          await p.getByLabel('백업 비밀번호',{exact:true}).waitFor();await sleep(400);
+          seal('transfer',Buffer.from(await b.evaluate(async w=>(await w.webContents.capturePage()).toPNG().toString('base64')),'base64'))
+          if(result!=='PASS')throw Error('backup')
+          }finally{await a.evaluate(({app})=>app.exit(0)).catch(()=>{});}
+          })().catch(e=>{seal('error',Buffer.from(String(e.stack)));process.exitCode=1});
+          '@ | Set-Content finance-check.cjs
           $env:NODE_OPTIONS="--import=$([uri]::new((Resolve-Path scripts/qa/beta25-final-regression01/live-ai-block.mjs).Path).AbsoluteUri)"
-          node screen.cjs
+          node finance-check.cjs
