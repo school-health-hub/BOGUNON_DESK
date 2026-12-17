@@ -224,18 +224,20 @@ DWORD done(Child& c,DWORD ms,bool& success){
  if(success)GetExitCodeProcess(c.process.h,&ec);else terminate(c);return ec;
 }
 struct MemProbe {uint64_t maxPrivate=0,beforeReject=0,afterReject=0;DWORD successful=0,error=0,measureOk=0;};
-bool samplePrivate(uint64_t& value){
+bool samplePrivate(uint64_t& value,HANDLE process=GetCurrentProcess()){
  PROCESS_MEMORY_COUNTERS_EX m{};m.cb=sizeof(m);
- if(!GetProcessMemoryInfo(GetCurrentProcess(),reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&m),sizeof(m)))return false;
+ if(!GetProcessMemoryInfo(process,reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&m),sizeof(m)))return false;
  value=m.PrivateUsage;return true;
 }
-bool createMemoryJobChild(HANDLE j,Child& c,H& rd,H& wr,DWORD& e){
+bool createMemoryJobChild(HANDLE j,Child& c,H& rd,H& wr,DWORD& e,HANDLE start=nullptr,HANDLE release=nullptr){
  SECURITY_ATTRIBUTES sa{sizeof(sa),nullptr,TRUE};HANDLE r=nullptr,w=nullptr;
  if(!CreatePipe(&r,&w,&sa,128)){e=GetLastError();return false;}rd=H(r);wr=H(w);
  if(!SetHandleInformation(rd.h,HANDLE_FLAG_INHERIT,0)){e=GetLastError();return false;}
- Attr a(2);HANDLE jobs[]={j};HANDLE handles[]={wr.h};
- if(!a.set(PROC_THREAD_ATTRIBUTE_JOB_LIST,jobs,sizeof(jobs))||!a.set(PROC_THREAD_ATTRIBUTE_HANDLE_LIST,handles,sizeof(handles))){e=GetLastError();return false;}
- return launch(self(),L"--child-memory "+std::to_wstring(reinterpret_cast<uintptr_t>(wr.h)),a,c,e,L"",true);
+ Attr a(2);HANDLE jobs[]={j};HANDLE handles[]={wr.h,start,release};
+ if(!a.set(PROC_THREAD_ATTRIBUTE_JOB_LIST,jobs,sizeof(jobs))||!a.set(PROC_THREAD_ATTRIBUTE_HANDLE_LIST,handles,start?sizeof(handles):sizeof(HANDLE))){e=GetLastError();return false;}
+ auto args=L"--child-memory "+std::to_wstring(reinterpret_cast<uintptr_t>(wr.h));
+ if(start)args+=L" "+std::to_wstring(reinterpret_cast<uintptr_t>(start))+L" "+std::to_wstring(reinterpret_cast<uintptr_t>(release));
+ return launch(self(),args,a,c,e,L"",true);
 }
 void runJob(const char* id,const std::wstring& mode,SIZE_T pl,SIZE_T jl,DWORD cap,int kind){
  DWORD err=0;auto j=jobObject(pl,jl,cap,err);if(!j.ok()){add(id,"BLOCKED","job creation/limit denied",err);return;}
@@ -262,6 +264,68 @@ void runJob(const char* id,const std::wstring& mode,SIZE_T pl,SIZE_T jl,DWORD ca
  }
 
 }
+void concurrentMemory(){
+ constexpr SIZE_T processCap=128*MiB,jobCap=96*MiB;
+ DWORD error=0;
+ auto job=jobObject(processCap,jobCap,2,error);
+ H port(CreateIoCompletionPort(INVALID_HANDLE_VALUE,nullptr,0,1));
+ SECURITY_ATTRIBUTES sa{sizeof(sa),nullptr,TRUE};
+ H start(CreateEventW(&sa,TRUE,FALSE,nullptr)),release(CreateEventW(&sa,TRUE,FALSE,nullptr));
+ JOBOBJECT_ASSOCIATE_COMPLETION_PORT assoc{reinterpret_cast<void*>(1),port.h};
+ if(!job.ok()||!port.ok()||!start.ok()||!release.ok()||
+    !SetInformationJobObject(job.h,JobObjectAssociateCompletionPortInformation,&assoc,sizeof(assoc))){
+  add("S01_CONCURRENT_JOB","BLOCKED","job, completion port or event creation failed",error?error:GetLastError());return;
+ }
+ Child children[2];H rd[2],wr[2];MemProbe probes[2]{};
+ JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
+ for(unsigned i=0;i<2;++i){
+  if(!createMemoryJobChild(job.h,children[i],rd[i],wr[i],error,start.h,release.h)||
+     !inJob(children[i].process.h,job.h)||!queryLimits(job.h,processCap,jobCap,2,limits)){
+   add("S01_CONCURRENT_JOB","BLOCKED","suspended child setup did not verify",error);return;
+  }
+  wr[i].reset();
+ }
+ if(!resume(children[0])||!resume(children[1])||!SetEvent(start.h)){
+  add("S01_CONCURRENT_JOB","FAIL","controlled simultaneous start failed",GetLastError());return;
+ }
+ bool sampled=true;
+ uint64_t sum=0;
+ for(unsigned i=0;i<2;++i){
+  DWORD available=0,read=0;
+  for(unsigned attempt=0;attempt<200;++attempt){
+   if(!PeekNamedPipe(rd[i].h,nullptr,0,nullptr,&available,nullptr)||available>=sizeof(MemProbe))break;
+   Sleep(10);
+  }
+  uint64_t current=0;
+  bool got=available>=sizeof(MemProbe)&&ReadFile(rd[i].h,&probes[i],sizeof(MemProbe),&read,nullptr)&&read==sizeof(MemProbe);
+  bool live=samplePrivate(current,children[i].process.h);
+  sampled=sampled&&got&&live;
+  sum+=current;
+  const auto& entry=probes[i];
+  std::ostringstream observation;
+  observation<<"successes="<<entry.successful<<"; beforeDenied="<<entry.beforeReject<<"; afterDenied="<<entry.afterReject<<"; sampledPrivate="<<current;
+  bool denied=entry.error==ERROR_NOT_ENOUGH_MEMORY||entry.error==ERROR_COMMITMENT_LIMIT||entry.error==ERROR_NOT_ENOUGH_QUOTA;
+  bool within=got&&live&&entry.measureOk&&entry.successful>0&&entry.successful<20&&denied&&entry.beforeReject==entry.afterReject;
+  add("S01_CONCURRENT_ALLOCATION_"+std::to_string(i),within?"PASS":"FAIL",observation.str(),entry.error);
+ }
+ SetEvent(release.h);
+ bool completed[2]{};
+ for(unsigned i=0;i<2;++i)done(children[i],5000,completed[i]);
+ bool zero=waitZero(job.h),readback=queryLimits(job.h,processCap,jobCap,2,limits);
+ bool emptyNotice=false;unsigned memoryNotices=0;
+ for(unsigned i=0;i<32;++i){
+  DWORD message=0;ULONG_PTR key=0;LPOVERLAPPED value=nullptr;
+  if(!GetQueuedCompletionStatus(port.h,&message,&key,&value,50))break;
+  if(key!=1)continue;
+  if(message==JOB_OBJECT_MSG_ACTIVE_PROCESS_ZERO)emptyNotice=true;
+  if(message==JOB_OBJECT_MSG_JOB_MEMORY_LIMIT||message==JOB_OBJECT_MSG_PROCESS_MEMORY_LIMIT)++memoryNotices;
+ }
+ std::ostringstream detail;
+ detail<<"livePrivateSum="<<sum<<"; kernelPeakJob="<<limits.PeakJobMemoryUsed<<"; jobCap="<<jobCap
+       <<"; activeZero="<<zero<<"; emptyNotice="<<emptyNotice<<"; memoryNotices="<<memoryNotices;
+ bool pass=sampled&&completed[0]&&completed[1]&&zero&&readback&&sum<=jobCap&&limits.PeakJobMemoryUsed<=jobCap;
+ add("S01_CONCURRENT_JOB",pass?"PASS":"FAIL",detail.str());
+}
 void killClose(){
  DWORD err=0;auto j=jobObject(96*MiB,128*MiB,1,err);if(!j.ok()){add("S02_JOB_CLOSE","BLOCKED","job creation failed",err);return;}
  Child c;JOBOBJECT_EXTENDED_LIMIT_INFORMATION l{};
@@ -270,7 +334,8 @@ void killClose(){
  bool stopped=WaitForSingleObject(c.process.h,5000)==WAIT_OBJECT_0;if(!stopped)terminate(c);
  add("S02_JOB_CLOSE",alive&&stopped?"PASS":"FAIL","live suspended-verified child -> last job handle close -> stable process handle signaled");
 }
-int memoryChild(HANDLE report){
+int memoryChild(HANDLE report,HANDLE start=nullptr,HANDLE release=nullptr){
+ if(start&&WaitForSingleObject(start,6000)!=WAIT_OBJECT_0)return 997;
  std::vector<void*> blocks;MemProbe m{};uint64_t current=0;
  blocks.reserve(20);m.measureOk=samplePrivate(current)?1:0;m.maxPrivate=current;
  int code=200;
@@ -284,6 +349,7 @@ int memoryChild(HANDLE report){
   blocks.push_back(v);m.successful++;if(!samplePrivate(current))m.measureOk=0;m.maxPrivate=std::max(m.maxPrivate,current);
  }
  DWORD n=0;if(!WriteFile(report,&m,sizeof(m),&n,nullptr)||n!=sizeof(m))code=998;
+ if(release&&WaitForSingleObject(release,9000)!=WAIT_OBJECT_0)code=997;
  for(auto v:blocks)VirtualFree(v,0,MEM_RELEASE);return code;
 }
 int activeChild(){
@@ -586,6 +652,10 @@ int wmain(int argc,wchar_t** argv){
  if(argc==2&&wcscmp(argv[1],L"--child-normal")==0)return 0;
  if(argc==2&&wcscmp(argv[1],L"--child-hold")==0){Sleep(30000);return 13;}
  if(argc==3&&wcscmp(argv[1],L"--child-memory")==0)return memoryChild(reinterpret_cast<HANDLE>((uintptr_t)_wcstoui64(argv[2],nullptr,10)));
+ if(argc==5&&wcscmp(argv[1],L"--child-memory")==0)return memoryChild(
+  reinterpret_cast<HANDLE>((uintptr_t)_wcstoui64(argv[2],nullptr,10)),
+  reinterpret_cast<HANDLE>((uintptr_t)_wcstoui64(argv[3],nullptr,10)),
+  reinterpret_cast<HANDLE>((uintptr_t)_wcstoui64(argv[4],nullptr,10)));
  if(argc==2&&wcscmp(argv[1],L"--child-active")==0)return activeChild();
  if(argc==4&&wcscmp(argv[1],L"--child-controller")==0)return controllerChild(reinterpret_cast<HANDLE>((uintptr_t)_wcstoui64(argv[2],nullptr,10)),reinterpret_cast<HANDLE>((uintptr_t)_wcstoui64(argv[3],nullptr,10)));
  if(argc==5&&wcscmp(argv[1],L"--child-sandbox")==0)return sandboxChild(argv[2],(unsigned short)wcstoul(argv[3],nullptr,10),(unsigned short)wcstoul(argv[4],nullptr,10));
@@ -603,6 +673,7 @@ int wmain(int argc,wchar_t** argv){
  runJob("S01_ACTIVE_PROCESS_CAP",L"--child-active",96*MiB,128*MiB,1,3);
  // Verify child creation is otherwise available under a larger cap.
  runJob("S01_ACTIVE_POSITIVE_CONTROL",L"--child-active",96*MiB,128*MiB,2,4);
+ concurrentMemory();
  killClose();killController();handleTests(root,t.userSid);sandboxTests(root,t.userSid);
  add("S04_DNS_LAN_SMB","NOT_RUN","no DNS, non-loopback, SMB or real network probes permitted");
  add("S06_CRASH_RESTART_JANITOR","NOT_RUN","native POC does not implement production crash/restart janitor");
