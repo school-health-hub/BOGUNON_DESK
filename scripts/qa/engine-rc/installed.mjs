@@ -1,5 +1,5 @@
 import { _electron } from 'playwright';
-import {join,dirname} from 'node:path';
+import {join,dirname,normalize} from 'node:path';
 import {readFileSync,copyFileSync,existsSync,renameSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
@@ -9,13 +9,16 @@ const exe=process.argv[2],base=dirname(exe),resources=join(base,'resources'),eng
 const tmp=join(process.env.RUNNER_TEMP,'engine-rc');
 const hash=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
 const lines=f=>readFileSync('electron-p0/packaging/'+f,'utf8').trim().split(/\r?\n/);
+const asar=createRequire(import.meta.url)('@electron/asar');
+const archive=join(resources,'app.asar');
 const notices=lines('install-notices.tsv').slice(1);
 assert.equal(notices.length,76);
 for(const line of notices){
  const [,,sha,path]=line.split('\t');
- assert.equal(hash(join(base,path)),sha,path);
+ const prefix='resources/app.asar/';
+ const bytes=path.startsWith(prefix)?asar.extractFile(archive,normalize(path.slice(prefix.length))):readFileSync(join(base,path));
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),sha,path);
 }
-const asar=createRequire(import.meta.url)('@electron/asar');
 const entries=asar.listPackage(join(resources,'app.asar')).map(x=>x.replaceAll('\\','/').replace(/^\//,''));
 assert(entries.includes('main/document-engine/installed.js'));
 const excluded=lines('exclude.txt');
@@ -24,11 +27,13 @@ for(const path of excluded)assert(!entries.includes(path.replace('resources/app.
 assert.equal((await verifyDocumentEngine(engine)).fileCount,1500);
 console.log('PASS installed notices 76 exclusions 7 engine 1500');
 const pins=JSON.parse(readFileSync(join(tmp,'internal.json'))).extraMetadata.internalDocumentDigests;
+assert.deepEqual(JSON.parse(asar.extractFile(archive,'package.json')).internalDocumentDigests,pins);
 const profile=join(process.env.APPDATA,'BOGUNON-DESK-ELECTRON-P0');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function check(mode){
  const app=await _electron.launch({executablePath:exe,chromiumSandbox:true,args:[],timeout:60000});
  try{
+ console.log('PASS launch',mode);
  const page=await app.firstWindow({timeout:45000});
  const docs=await app.evaluate(({app})=>app.getPath('documents'));
  const root=join(docs,'BOGUNON DESK RC');
@@ -86,14 +91,17 @@ async function check(mode){
  }
  }finally{await app.close();}
 }
-await check(process.argv[3]);
+async function inspect(mode){
+ try{await check(mode);}catch(error){console.error('FAIL',mode,error);process.exitCode=1;}
+}
+await inspect(process.argv[3]);
 if(process.argv[3]==='initial'){
  const manifest=join(engine,'manifest.json');
  renameSync(manifest,manifest+'.hold');
- try{await check('missing');}finally{renameSync(manifest+'.hold',manifest);}
+ try{await inspect('missing');}finally{renameSync(manifest+'.hold',manifest);}
  const notice=join(engine,'licenses','NOTICE.txt');
  copyFileSync(notice,join(tmp,'original.txt'));
  copyFileSync(join(tmp,'source.md'),notice);
- try{await check('tampered');}finally{copyFileSync(join(tmp,'original.txt'),notice);}
- await check('restart');
+ try{await inspect('tampered');}finally{copyFileSync(join(tmp,'original.txt'),notice);}
+ await inspect('restart');
 }
