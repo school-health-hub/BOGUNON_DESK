@@ -85,3 +85,24 @@ fn exact_packaged_version() {
     assert!(!version_matches(path, &format!("{version}.1")));
     assert!(!version_matches(path, &version[..version.len()-1]));
 }
+
+#[cfg(test)]
+#[test]
+fn terminal_window_lifecycle() {
+    unsafe {
+        let window = progress::create();
+        assert!(!window.is_null());
+        ShowWindow(window, SW_SHOW);
+        SendMessageW(window, WM_CLOSE, 0, 0);
+        assert_ne!(IsWindow(window), 0);
+        let handle = window as isize;
+        let worker = thread::spawn(move || finish(handle as HWND, true));
+        let mut message: MSG = std::mem::zeroed();
+        while GetMessageW(&mut message, std::ptr::null_mut(), 0, 0) > 0 {
+            TranslateMessage(&message);
+            DispatchMessageW(&message);
+        }
+        worker.join().unwrap();
+        assert_eq!(IsWindow(window), 0);
+    }
+}

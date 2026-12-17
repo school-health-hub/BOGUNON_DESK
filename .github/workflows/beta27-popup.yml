@@ -1,0 +1,20 @@
+name: Beta27 helper terminal window
+on:
+  push:
+    branches: [qa/beta27-update-state]
+    paths: [.github/workflows/beta27-popup.yml]
+permissions:
+  contents: read
+jobs:
+  popup:
+    runs-on: windows-2025
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          if ((Get-PSDrive C).Free -lt 10GB -or (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory -lt 2621440) {throw 'Guardian'}
+          cargo test --locked --manifest-path tools/update-helper/Cargo.toml terminal_window_lifecycle
+          if ($LASTEXITCODE) {throw 'success window'}
+          cargo test --locked --manifest-path tools/update-helper/Cargo.toml progress_window_only
