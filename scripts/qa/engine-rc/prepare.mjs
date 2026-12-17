@@ -1,3 +1,4 @@
+import {checkExternalDocument} from '../../../build/electron-p0-app/main/document-engine/external.js';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {resolve,join} from 'node:path';
@@ -26,6 +27,24 @@ for(const ext of ['hwp','hwpx']){
 }
 const mockVault={isEncryptionAvailable:()=>true,encryptString:x=>Buffer.from(x),decryptString:x=>x.toString()};
 const policy=p=>internalDocuments(p,root,mockVault,async()=>false);
+writeFileSync(join(root,'external.md'),'# [안내] 건강한 생활!\n\n신뢰된 외부 공문 예시\n\n| 안내 | 방법 |\n|---|---|\n| 위생 | 손 씻기 |');
+for(const ext of ['hwp','hwpx']){
+ const out=join(root,'external.'+ext);
+ execFileSync(process.execPath,[join(resourcesRoot,'cli/genoffice.cjs'),'convert',join(root,'external.md'),'--to',ext,'--out',out,'--json'],{env:{SystemRoot:process.env.SystemRoot,TEMP:root,TMP:root,GENOFFICE_AUDIT_LOG:'off',GENOFFICE_RHWP_WASM:join(resourcesRoot,'wasm/rhwp_bg.wasm'),GENOFFICE_HWP5_WASM_PATH:join(resourcesRoot,'wasm/hwp5_bg.wasm')}});
+ const bytes=readFileSync(out);
+ assert.notEqual(hash(bytes),pins[ext]);
+ checkExternalDocument(bytes,'.'+ext);
+ assert.throws(()=>checkExternalDocument(bytes.subarray(0,bytes.length-1),'.'+ext));
+ const damaged=Buffer.from(bytes);
+ if(ext==='hwpx')damaged[6]|=1;
+ else {
+  const signature=damaged.indexOf('HWP Document File');
+  assert(signature>=0);
+  damaged[signature+36]|=2;
+ }
+ assert.throws(()=>checkExternalDocument(damaged,'.'+ext));
+}
+console.log('PASS external text samples and blocked encrypted or damaged containers');
 assert.equal(policy({...pins,hwp:'*'}),undefined);
 assert.equal(policy({...pins,mode:'other'}),undefined);
 const internal=policy(pins);

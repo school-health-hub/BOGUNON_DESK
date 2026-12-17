@@ -66,7 +66,7 @@ async function check(mode){
  await app.evaluate(({dialog},root)=>{
   dialog.showOpenDialog=async()=>({canceled:false,filePaths:[globalThis.rcPath||root+'/input.'+globalThis.rcExt]});
   const native=dialog.showMessageBox;
-  dialog.showMessageBox=async(w,o)=>o?.title==='로컬 문서 저장 승인'?{response:globalThis.rcDeny?0:1}:native(w,o);
+  dialog.showMessageBox=async(w,o)=>['로컬 문서 저장 승인','외부 문서 읽기 승인'].includes(o?.title)?{response:globalThis.rcDeny?0:1}:native(w,o);
   dialog.showSaveDialog=async(_w,o)=>({canceled:false,filePath:globalThis.rcSave||o.defaultPath});
  },root);
  const finish=async(job,consumer)=>{
@@ -110,18 +110,32 @@ async function check(mode){
  writeFileSync(unknown,Buffer.concat([readFileSync(custom),Buffer.from('changed')]));
  let bad=await read(unknown);
  while(bad.status==='running'){await wait(250);bad=await call('getJobStatus',{consumer,jobId:bad.jobId});}
- assert.equal(bad.errorCode,'PATH_FORBIDDEN');
+ assert.equal(bad.errorCode,'CORRUPT_DOCUMENT');
  assert((await finish(await read(custom),consumer)).output.text.includes(process.env.GITHUB_RUN_ID));
  await set({rcPath:null,rcSave:null});
  console.log('PASS unregistered draft, custom name, cancellation, sensitive, reference, untrusted, collision and boundary');
  for(const ext of ['hwp','hwpx']){
-  const file=join(root,'input.'+ext);
-  copyFileSync(join(tmp,'sample.'+ext),file);
-  const result=await finish(await call('readDocument',{consumer,grantId:await input(ext,'read-document')}),consumer);
-  assert(result.output.text.includes('가상초등학교'));
-  assert.equal(hash(file),pins[ext]);
-  console.log('PASS read',ext);
+  const file=join(docs,'외부 공문.'+ext);
+  copyFileSync(join(tmp,'external.'+ext),file);
+  const before=hash(file);
+  assert.notEqual(before,pins[ext]);
+  await set({rcDeny:true});
+  let cancelled=await read(file);
+  while(cancelled.status==='running'){await wait(200);cancelled=await call('getJobStatus',{consumer,jobId:cancelled.jobId});}
+  assert.equal(cancelled.errorCode,'CANCELLED');
+  await set({rcDeny:false});
+  const result=await finish(await read(file),consumer);
+  assert(result.output.text.includes('신뢰된 외부 공문 예시'));
+  assert.equal(hash(file),before);
+  console.log('PASS external approved read, decline and original',ext);
  }
+ const outer=join(docs,'[안내] 공문 사본.hwpx');
+ await set({rcSave:outer});
+ const copy=await finish(await create('# [안내] 생활 수칙!\n\n신뢰된 외부 공문 예시'),consumer);
+ assert.equal(hash(outer),copy.resultSha256);
+ assert.equal((await invoke('selectOutput',request)).ok,false);
+ await set({rcSave:null,rcPath:null});
+ console.log('PASS bracketed title and custom save in Documents');
  const operation='edit-hwpx-copy';
  const grant=await call('selectOutput',{consumer,operation});
  await set({rcPath:custom});

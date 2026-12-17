@@ -243,7 +243,12 @@ describe('isolated update lifecycle',()=>{
     const service=new UpdateService({currentVersion:current,feed:{...feed,publisherSubject:'CN=BOGUNON QA'},cacheDir:root,enabled:true,emit:()=>{},fetcher:(async(url:string)=>new Response(url===feed.manifestUrl?JSON.stringify(manifest()):payload)) as typeof fetch,verifySignature:async()=>true,confirmClose:async()=>true,launchInstaller});
     await service.check();await service.download();
     const names=await readdir(root);await writeFile(join(root,names[0]),'tampered');
-    expect((await service.install()).phase).toBe('ready');expect(launchInstaller).not.toHaveBeenCalled();
+    expect((await service.install()).phase).toBe('available');expect(launchInstaller).not.toHaveBeenCalled();
+    expect((await service.download()).phase).toBe('ready');
+    await rm(join(root,names[0]));
+    expect((await service.install()).phase).toBe('available');expect(launchInstaller).not.toHaveBeenCalled();
+    expect((await service.download()).phase).toBe('ready');
+    expect((await service.install()).phase).toBe('installing');expect(launchInstaller).toHaveBeenCalledOnce();
   });
   it('does not start two installers when installation is requested twice',async()=>{
     const base=process.env.UPDATE_QA_TEMP;if(!base)throw new Error('Set UPDATE_QA_TEMP');

@@ -28,3 +28,16 @@ it('reviews HWPX before confirmed application and saves a new HWPX copy without 
 it('keeps existing ODT actions usable when the engine is unavailable',async()=>{setup(false);render(<OfficialDocumentWorkspace onClose={()=>{}}/>);expect(await screen.findByText(/한글 문서 기능은 현재 비활성/)).toBeTruthy();expect((screen.getByRole('button',{name:'HWP/HWPX 안전하게 가져오기'}) as HTMLButtonElement).disabled).toBe(true);fireEvent.click(screen.getByRole('button',{name:'기본 초안 만들기'}));expect((screen.getByRole('button',{name:'ODT 새 파일 저장'}) as HTMLButtonElement).disabled).toBe(false);expect((screen.getByRole('button',{name:'HWPX 새 사본 저장'}) as HTMLButtonElement).disabled).toBe(true);});
 
 vi.mock('../renderer/WorkConfirmation',async importOriginal=>({...await importOriginal<typeof import('../renderer/WorkConfirmation')>(),useWorkConfirmation:()=>({message}:{message:string})=>Promise.resolve(window.confirm(message))}));
+
+it('keeps the current review text when a subsequent import contains a protected identifier',async()=>{
+ const api=setup();
+ render(<OfficialDocumentWorkspace onClose={()=>{}}/>);
+ const pick=await screen.findByRole('button',{name:'HWP/HWPX 안전하게 가져오기'});
+ await act(async()=>{fireEvent.click(pick);});
+ expect(await screen.findByDisplayValue(/합성 한글 본문/)).toBeTruthy();
+ api.readDocument.mockImplementationOnce(()=>response(terminal({text:'학생명: 가상인',file:{name:'보호.hwpx'}})));
+ await act(async()=>{fireEvent.click(pick);});
+ expect(await screen.findByText(/개인정보 가능 항목이 있어 가져오기를 중단/)).toBeTruthy();
+ expect(screen.getByDisplayValue(/합성 한글 본문/)).toBeTruthy();
+ expect(screen.queryByDisplayValue(/가상인/)).toBeNull();
+});

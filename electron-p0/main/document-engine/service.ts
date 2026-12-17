@@ -1,3 +1,4 @@
+import {checkExternalDocument} from './external.js';
 import {localDraft,type InternalDocuments} from './installed.js';
 import {randomUUID} from 'node:crypto';
 import {link,lstat,mkdir,mkdtemp,readdir,rm,writeFile} from 'node:fs/promises';
@@ -46,8 +47,8 @@ export class DocumentProcessingService{
   }
  }
  async getCapabilities(owner:Owner=INTERNAL_OWNER):Promise<DocumentJobResponse<DocumentCapabilities>>{
-  const jobId=randomUUID();try{const verified=await this.engine();return this.remember(this.response(jobId,'capabilities','succeeded',Object.freeze({available:true,engineVersion:verified.manifest.version,sourceSha:verified.manifest.sourceSha,operations:{readHwp:true,readHwpx:true,createHwpx:true,editHwpxCopy:true},limits:LIMITS,limitations:this.options.internal?[...LIMITATIONS,'비민감 로컬 원고와 이 프로필에서 생성한 HWPX 및 승인 예제만 지원합니다.']:LIMITATIONS})),undefined,owner);}
-  catch(error){const errorCode=code(error);return this.remember(this.response(jobId,'capabilities','unavailable',Object.freeze({available:false,engineVersion:DOCUMENT_ENGINE_VERSION,sourceSha:DOCUMENT_ENGINE_SOURCE,operations:{readHwp:false,readHwpx:false,createHwpx:false,editHwpxCopy:false},limits:LIMITS,limitations:this.options.internal?[...LIMITATIONS,'비민감 로컬 원고와 이 프로필에서 생성한 HWPX 및 승인 예제만 지원합니다.']:LIMITATIONS}),errorCode),undefined,owner);}
+  const jobId=randomUUID();try{const verified=await this.engine();return this.remember(this.response(jobId,'capabilities','succeeded',Object.freeze({available:true,engineVersion:verified.manifest.version,sourceSha:verified.manifest.sourceSha,operations:{readHwp:true,readHwpx:true,createHwpx:true,editHwpxCopy:true},limits:LIMITS,limitations:this.options.internal?[...LIMITATIONS,'문서 폴더의 신뢰된 비민감 외부 문서(6MiB 이하)는 읽기 전용입니다.']:LIMITATIONS})),undefined,owner);}
+  catch(error){const errorCode=code(error);return this.remember(this.response(jobId,'capabilities','unavailable',Object.freeze({available:false,engineVersion:DOCUMENT_ENGINE_VERSION,sourceSha:DOCUMENT_ENGINE_SOURCE,operations:{readHwp:false,readHwpx:false,createHwpx:false,editHwpxCopy:false},limits:LIMITS,limitations:this.options.internal?[...LIMITATIONS,'문서 폴더의 신뢰된 비민감 외부 문서(6MiB 이하)는 읽기 전용입니다.']:LIMITATIONS}),errorCode),undefined,owner);}
  }
  private start<T>(operation:Exclude<DocumentOperation,'capabilities'>,work:(jobId:string,signal:AbortSignal)=>Promise<{output:T;original?:string;result?:string}>,owner:Owner):DocumentJobResponse<T>{
   const jobId=randomUUID();if(this.disposed||this.quarantined||this.unavailable||(typeof owner==='object'&&this.revokedOwners.has(owner)))return this.remember(this.response(jobId,operation,'unavailable',undefined,'ENGINE_UNAVAILABLE'),undefined,owner);
@@ -59,7 +60,7 @@ export class DocumentProcessingService{
   return accepted;
  }
  async readDocument(value:unknown,owner:Owner=INTERNAL_OWNER){let input:DocumentReadInput;try{input=readInput(value);}catch{return this.remember(this.response(randomUUID(),'read-document','failed',undefined,'INPUT_INVALID'),undefined,owner);}
-  return this.start('read-document',async(jobId,signal)=>{const source=await this.snapshot(input.path,jobId,signal,['.hwp','.hwpx'],approval(value)?.input);try{const result=await this.run(['hwp','read',source.path,'--full','--json'],[source.dir],signal);const parsed=this.json(result.stdout),text=this.text(parsed);if(!text||Buffer.byteLength(text)>LIMITS.maxTextBytes)throw Error('RESOURCE_LIMIT');await this.unchanged(input.path,source.identity);return {output:{text,file:this.file(input.path,source.bytes,source.sha256)},original:source.sha256};}finally{await this.cleanupDir(source.dir);}},owner);
+  return this.start('read-document',async(jobId,signal)=>{const source=await this.snapshot(input.path,jobId,signal,['.hwp','.hwpx'],approval(value)?.input,true);try{const result=await this.run(['hwp','read',source.path,'--full','--json'],[source.dir],signal);const parsed=this.json(result.stdout),text=this.text(parsed);if(!text||Buffer.byteLength(text)>LIMITS.maxTextBytes)throw Error('RESOURCE_LIMIT');await this.unchanged(input.path,source.identity);return {output:{text,file:this.file(input.path,source.bytes,source.sha256)},original:source.sha256};}finally{await this.cleanupDir(source.dir);}},owner);
  }
  async createHwpx(value:unknown,owner:Owner=INTERNAL_OWNER){let input:DocumentCreateHwpxInput;try{input=createInput(value);
    const policy=this.options.internal;
@@ -102,11 +103,17 @@ export class DocumentProcessingService{
   await rm(dir,{recursive:true,force:false});
   this.tempDirs.delete(dir);
  }
- private async snapshot(path:string,jobId:string,signal:AbortSignal,extensions:readonly string[],expected?:FileIdentity){
+ private async snapshot(path:string,jobId:string,signal:AbortSignal,extensions:readonly string[],expected?:FileIdentity,readOnly=false){
   const input=await this.policy.input(path),extension=extname(input).toLowerCase();
   if(!extensions.includes(extension))throw Error('OUTPUT_INVALID');
   const {bytes,identity}=await snapshotFile(input,LIMITS.maxInputBytes,expected);
-  if(this.options.internal&&!await this.options.internal.accepts(extension,identity.sha256))throw new DocumentPathError('unapproved input');
+  const policy=this.options.internal;
+  if(policy&&!await policy.accepts(extension,identity.sha256)){
+   // Only a consumed native picker grant can authorize this exact snapshot.
+   if(!readOnly||!expected)throw new DocumentPathError('unapproved input');
+   if(signal.aborted||!await policy.approve(basename(input),'',true)||signal.aborted)throw Error('CANCELLED');
+   checkExternalDocument(bytes,extension);
+  }
   if(extension==='.hwpx')verifySafeHwpxArchive(bytes);
   if(signal.aborted)throw Error('CANCELLED');
   const dir=await this.jobDir(jobId),snapshot=join(dir,`input${extension}`);

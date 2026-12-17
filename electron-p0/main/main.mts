@@ -660,10 +660,18 @@ else {
    review:async()=>(await showRoseConfirmation(window,{title:'미리보기와 개인정보 경고를 확인하고 승인 템플릿으로 저장할까요?',message:'새 파일만 저장합니다. 기존 파일을 선택하면 덮어쓰지 않고 거절합니다. 원본 서식과 표 구조 보존은 지원하지 않습니다.',action:'검토 후 저장'}))});
   ipcMain.handle('p2:official-document:pick',officialFiles.pick);ipcMain.handle('p2:official-document:save',officialFiles.save);ipcMain.handle('p2:official-document:cancel',officialFiles.cancel);
   window.on('closed',officialFiles.dispose);app.on('will-quit',officialFiles.dispose);
-  const installed=app.isPackaged?await installedDocuments(app.getAppPath(),userData,app.getPath('documents'),qaPaths.qa||!!testRun,safeStorage,async(name,preview)=>{
+  const installed=app.isPackaged?await installedDocuments(app.getAppPath(),userData,app.getPath('documents'),qaPaths.qa||!!testRun,safeStorage,async(name,preview,read)=>{
+   if(read){
+    const result=await dialog.showMessageBox(window,{
+     type:'question',title:'외부 문서 읽기 승인',message:'출처를 신뢰하고 민감정보가 없는 문서인가요?',
+     detail:name+'\n문서 폴더의 일반 텍스트 중심 HWP 5·HWPX만 읽습니다. 암호·첨부·외부 참조 문서는 지원하지 않습니다. 원본은 변경하지 않습니다.',
+     buttons:['취소','확인 후 읽기'],cancelId:0,defaultId:0,noLink:true
+    });
+    return result.response===1;
+   }
    const result=await dialog.showMessageBox(window,{
     type:'question',title:'로컬 문서 저장 승인',message:'직접 검토한 비민감 원고만 새 파일로 저장합니다.',
-    detail:'학생·건강·금융 정보와 출처를 모르는 자료는 처리할 수 없습니다. 문서 폴더의 BOGUNON DESK RC 안에서 직접 만든 HWPX만 다시 열 수 있습니다.\n'+name+'\n'+preview.slice(0,400)+(preview.length>400?'… (일부 표시)':''),
+    detail:'학생·건강·금융 정보와 출처를 모르는 자료는 처리할 수 없습니다. 문서 폴더에 새 HWPX로 저장합니다. 사본 편집은 직접 생성한 HWPX만 가능합니다.\n'+name+'\n'+preview.slice(0,400)+(preview.length>400?'… (일부 표시)':''),
     buttons:['취소','비민감 원고 확인 및 저장'],cancelId:0,defaultId:0,noLink:true
    });
    return result.response===1;
@@ -673,8 +681,8 @@ else {
    const root=installed?.root??qaPaths.root??userData;
    if(process.env.DESK22_C1_DOCUMENT_ENGINE_ROOT)throw Error('ENGINE_UNAVAILABLE');
    const resourcesRoot=installed?.resourcesRoot??join(app.getAppPath(),'../../electron-p0/resources/document-engine');
-   const service=new DocumentProcessingService({runtimePath:process.execPath,resourcesRoot,...(installed?{internal:installed.policy}:{}),allowedRoots:[root],tempRoot:join(userData,'work-data','document-engine-tmp')});
-   return new ProductDocumentAdapter(service,new DocumentGrantStore(60_000,Date.now,new DocumentPathPolicy([root])),{
+   const service=new DocumentProcessingService({runtimePath:process.execPath,resourcesRoot,...(installed?{internal:installed.policy}:{}),allowedRoots:[installed?.documents??root],tempRoot:join(userData,'work-data','document-engine-tmp')});
+   return new ProductDocumentAdapter(service,new DocumentGrantStore(60_000,Date.now,new DocumentPathPolicy([installed?.documents??root])),{
     pickInput:async (_consumer,operation)=>{const result=await dialog.showOpenDialog(window,{...(installed?{defaultPath:root}:{}),title:operation==='read-document'?'HWP·HWPX 문서 읽기':'편집할 HWPX 사본 원본 선택',properties:['openFile','dontAddToRecent'],filters:[{name:operation==='read-document'?'한글 문서 HWP/HWPX':'HWPX 문서',extensions:operation==='read-document'?['hwp','hwpx']:['hwpx']}]});return result.canceled?undefined:result.filePaths[0];},
     pickOutput:async (consumer,operation)=>{const general=consumer==='general-writer',newsletter=consumer==='newsletter',sudari=consumer==='sudari';const result=await dialog.showSaveDialog(window,{title:newsletter?'검토한 보건소식지 원고를 새 HWPX로 저장':sudari?'수다리에서 검토한 원고를 새 HWPX로 저장':general?'검토한 일반 문서를 새 HWPX로 저장':operation==='create-hwpx'?'검토한 공문을 새 HWPX로 저장':'편집 결과를 새 HWPX 사본으로 저장',defaultPath:join(root,newsletter?'보건소식지_원고.hwpx':sudari?'수다리_검토_원고.hwpx':general?'일반_문서.hwpx':operation==='create-hwpx'?'공문_초안.hwpx':'공문_편집본.hwpx'),properties:['dontAddToRecent'],filters:[{name:'HWPX 문서',extensions:['hwpx']}]});return result.canceled?undefined:result.filePath;},
    });

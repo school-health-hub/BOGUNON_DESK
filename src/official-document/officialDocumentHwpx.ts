@@ -14,7 +14,10 @@ const complete=async<T>(bridge:ProductDocumentBridge,started:DocumentJobResponse
  try{for(let attempt=0;attempt<600;attempt++){await (hooks.wait??pause)(50);const status=data(await bridge.getJobStatus({consumer:'official-document',jobId:started.jobId})) as DocumentJobResponse<T>;if(status.status!=='queued'&&status.status!=='running')return status;}throw Error('문서 처리 시간이 초과되었습니다.');}
  finally{hooks.onJob?.(null);}
 };
-const succeeded=<T>(response:DocumentJobResponse<T>):T=>{if(!response.success||response.status!=='succeeded'||response.output===undefined)throw Error(response.errorCode==='CANCELLED'?'문서 처리를 취소했습니다.':'한글 문서 처리에 실패했습니다.');return response.output;};
+const succeeded=<T>(response:DocumentJobResponse<T>):T=>{if(!response.success||response.status!=='succeeded'||response.output===undefined)throw Error(response.errorCode==='CANCELLED'?'문서 처리를 취소했습니다.':
+ response.errorCode==='CORRUPT_DOCUMENT'?'파일이 손상되었거나 지원 범위를 벗어납니다. 암호·첨부·외부 참조가 없는 6MiB 이하의 문서를 선택해 주세요.':
+ response.errorCode==='PATH_FORBIDDEN'?'문서 폴더에서 선택해 주세요. 사본 편집은 직접 생성한 HWPX만 지원합니다.':
+ response.errorCode==='INPUT_INVALID'?'원고의 개인정보, 외부 링크와 크기(128KiB 이하)를 확인해 주세요.':'한글 문서 처리에 실패했습니다.');return response.output;};
 
 export const probeOfficialDocumentEngine=async(bridge:ProductDocumentBridge):Promise<OfficialDocumentEngineStatus>=>{try{const result=data(await bridge.getCapabilities());return result.success&&result.output?.available?'available':'unavailable';}catch{return 'unavailable';}};
 export const importOfficialHwp=async(bridge:ProductDocumentBridge,hooks:OfficialDocumentEngineHooks={}):Promise<ProductDocumentReadOutput|null>=>{const grant=data(await bridge.selectInput({consumer:'official-document',operation:'read-document'}));if(grant===null)return null;const started=data(await bridge.readDocument({consumer:'official-document',grantId:grant.grantId}));return succeeded(await complete(bridge,started,'import',hooks));};

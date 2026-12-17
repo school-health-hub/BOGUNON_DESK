@@ -1,7 +1,7 @@
-name: Production document internal RC
+name: Beta25 installed defect fixes
 on:
   push:
-    branches: [dev/beta25-production-document-rc-01]
+    branches: [dev/beta25-final-defect-fix-01]
 permissions:
   contents: read
 jobs:
@@ -30,6 +30,11 @@ jobs:
           node scripts/qa/engine-rc/prepare.mjs
           if ($LASTEXITCODE) { throw 'content' }
           node --input-type=module -e "import {checkWindowsResources} from './scripts/electron-p0/check-windows-resources.mjs'; await checkWindowsResources()"
+      - name: Document and update integration regression
+        shell: pwsh
+        run: |
+          $env:UPDATE_QA_TEMP="$env:RUNNER_TEMP/engine-rc"
+          node node_modules/vitest/vitest.mjs run electron-p0/tests/official-document-hwpx.test.ts electron-p0/tests/official-document-hwpx-ui.test.tsx electron-p0/tests/update-service.test.ts electron-p0/main/document-engine/product-protection.test.ts --no-file-parallelism --maxWorkers=1 --testTimeout=90000 -t 'HWPX|protected identifier|cached installer|valid publisher|damaged file|network error|in-flight download|signed update|existing version|reference definition|after grant consumption|outside path|clobbers|directory replacement'
       - name: Native dependencies
         shell: pwsh
         run: |
@@ -67,6 +72,8 @@ jobs:
           if ($old.Count -ne 1) {throw 'beta24 exe'}
           node scripts/qa/engine-rc/legacy.mjs $old[0].FullName
           if ($LASTEXITCODE) {throw 'beta24 data'}
+          node scripts/qa/engine-rc/recovery.mjs
+          if ($LASTEXITCODE) {throw 'cache recovery'}
           Copy-Item "$root/source.md" "$profileDir/rc-preserve.txt"
           Write-Host "Authenticode status $((Get-AuthenticodeSignature $pkg).Status)"
           foreach ($mode in 'initial','reinstall') {

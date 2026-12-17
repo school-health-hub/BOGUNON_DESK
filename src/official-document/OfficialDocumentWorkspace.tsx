@@ -64,7 +64,7 @@ export function OfficialDocumentWorkspace({onClose,renderAiTools,renderAiWorkflo
  const importHwp=async()=>{
   if(engineStatus!=='available'||engineBusy||busy)return;
   const token=++generation.current;setEngineBusy(true);
-  try{const result=await importOfficialHwp(documents,{onJob:updateEngineJob});if(token!==generation.current)return;if(result===null){setNotice('HWP/HWPX 가져오기를 취소했습니다. 기존 원문과 편집 원고는 유지했습니다.');return;}setImageStale(false);setImageOrigin(false);setSourceNeedsApplyConfirmation(true);setSource(result.text);setSourceName(result.file.name);setMode('summary');setNotice(`${result.file.name} 내용을 검토 영역에 가져왔습니다. 기존 편집 원고는 변경하지 않았습니다. 내용을 확인한 뒤 ‘가져온 원문으로 편집’을 눌러 적용하세요.`);}
+  try{const result=await importOfficialHwp(documents,{onJob:updateEngineJob});if(token!==generation.current)return;if(result===null){setNotice('HWP/HWPX 가져오기를 취소했습니다. 기존 원문과 편집 원고는 유지했습니다.');return;}if(!inspectOfficialDocumentPrivacy(result.text).isSafe){setNotice('개인정보 가능 항목이 있어 가져오기를 중단했습니다. 기존 원문과 원고는 유지했습니다.');return;}setImageStale(false);setImageOrigin(false);setSourceNeedsApplyConfirmation(true);setSource(result.text);setSourceName(result.file.name);setMode('summary');setNotice(`${result.file.name} 내용을 검토 영역에 가져왔습니다. 기존 편집 원고는 변경하지 않았습니다. 내용을 확인한 뒤 ‘가져온 원문으로 편집’을 눌러 적용하세요.`);}
   catch(error){if(token===generation.current)setNotice(error instanceof Error?error.message:'HWP/HWPX를 가져오지 못했습니다. 기존 원고는 유지했습니다.');}
   finally{setEngineBusy(false);updateEngineJob(null);setTimeout(()=>engineImportButtonRef.current?.focus(),0);}
  };

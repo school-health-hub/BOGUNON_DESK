@@ -5,7 +5,7 @@ import {dirname,isAbsolute,join,parse,relative,resolve} from 'node:path';
 import {forbiddenWindowsPath,rejectLinks} from './path-policy.js';
 
 type Protection=Pick<typeof import('electron').safeStorage,'isEncryptionAvailable'|'encryptString'|'decryptString'>;
-type Approve=(name:string,preview:string)=>Promise<boolean>;
+type Approve=(name:string,preview:string,read?:boolean)=>Promise<boolean>;
 export type InternalDocuments=Readonly<{
  approve:Approve;
  accepts:(ext:string,hash:string)=>Promise<boolean>;
@@ -17,8 +17,8 @@ export type InternalDocuments=Readonly<{
 export function localDraft(text:string){
  const normalized=text.normalize('NFKC');
  return Buffer.byteLength(text)<=128*1024 &&
- !/[\p{Cf}\u0000-\u0008\u000b-\u001f\u007f-\u009f<>\\!\[\]@]/u.test(normalized.replace(/\r\n/g,'\n')) &&
- !/(?:[a-z][\w+.-]*:\/{1,2}|file:|data:|blob:|\/\/|\d{6}[ -]?[1-8]\d{6}|01[016789][ .-]?\d{3,4}[ .-]?\d{4}|(?:\d[ -]?){13,}|주민등록번호|진단명|환자명|학생명|계좌번호|비밀번호)/iu.test(normalized);
+ !/[\p{Cf}\u0000-\u0008\u000b-\u001f\u007f-\u009f<>\\@]/u.test(normalized.replace(/\r\n/g,'\n')) &&
+ !/(?:!\s*\[|\]\s*\(|\]\s*\[|\]\s*:|[a-z][\w+.-]*:\/{1,2}|file:|data:|blob:|\/\/|\d{6}[ -]?[1-8]\d{6}|01[016789][ .-]?\d{3,4}[ .-]?\d{4}|(?:\d[ -]?){13,}|주민등록번호|진단명|환자명|학생명|계좌번호|비밀번호)/iu.test(normalized);
 }
 
 export function internalDocuments(value:unknown,profile:string,vault:Protection,approve:Approve):InternalDocuments|undefined {
@@ -64,7 +64,8 @@ export async function installedDocuments(appPath:string,userData:string,document
   const policy=internalDocuments(JSON.parse(await readFile(join(appPath,'package.json'),'utf8')).internalDocumentDigests,userData,vault,approve);
   if(!policy)return;
   const root=join(documents,'BOGUNON DESK RC');
-  const paths=[root,userData,install];
+  if(parse(documents).root===resolve(documents)||parse(documents).root.toLowerCase()!==parse(userData).root.toLowerCase())return;
+  const paths=[documents,userData,install];
   for(const path of paths){
    if(!isAbsolute(path)||forbiddenWindowsPath(path))return;
    for(const other of paths){
@@ -72,11 +73,12 @@ export async function installedDocuments(appPath:string,userData:string,document
     const rel=relative(path,other);
     if(!rel||(!isAbsolute(rel)&&rel.split(/[\\/]/)[0]!=='..'))return;
    }
-   await rejectLinks(path,parse(path).root,path===root);
+   await rejectLinks(path,parse(path).root,path===documents);
   }
   if(new Set(paths.map(p=>resolve(p).toLowerCase())).size!==3)return;
+  await rejectLinks(root,parse(root).root,false,true);
   await mkdir(root,{recursive:true,mode:0o700});
   await rejectLinks(root,parse(root).root,false);
-  return {root,policy,resourcesRoot:join(process.resourcesPath,'document-engine')};
+  return {root,documents,policy,resourcesRoot:join(process.resourcesPath,'document-engine')};
  }catch{return;}
 }
