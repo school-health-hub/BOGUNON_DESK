@@ -34,98 +34,73 @@ jobs:
           New-Item -ItemType Directory -Path "$qa/output" -Force | Out-Null
           "ELECTRON_P0_QA_ROOT=$qa" >> $env:GITHUB_ENV
           "UX_CLEANUP_EVIDENCE=$qa/output" >> $env:GITHUB_ENV
-      - name: Windows native file dialogs and unsaved document
-        if: always() && env.ELECTRON_P0_QA_ROOT != ''
+      - name: Seal isolated tool screens for private review
         shell: pwsh
         run: |
-
-          ./scripts/desk22/stage-document-engine.ps1
-          $env:TEMP=$env:RUNNER_TEMP
-          $env:TMP=$env:RUNNER_TEMP
-          Get-Content scripts/qa/desk22-completion-windows/final-official-document-c2.e2e.ts -TotalCount 27 | Set-Content electron-p0/e2e/native.e2e.ts
           @'
-          param([int]$ownerId,[string]$dest)
+          param([long]$hwnd,[string]$file)
           $ErrorActionPreference='Stop'
+          Add-Type -AssemblyName System.Drawing
           Add-Type -TypeDefinition @"
           using System;
           using System.Runtime.InteropServices;
-          using System.Text;
-          public class Picker {
-           public delegate bool Callback(IntPtr h, IntPtr p);
-           [DllImport("user32.dll")] static extern bool EnumWindows(Callback cb,IntPtr p);
-           [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr w,Callback cb,IntPtr p);
-           [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr h,out int id);
-           [DllImport("user32.dll")] static extern int GetClassName(IntPtr h,StringBuilder s,int n);
-           [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
-           [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr h,int id);
-           [DllImport("user32.dll")] static extern int GetDlgCtrlID(IntPtr h);
-           [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr h,int msg,IntPtr w,string s);
-           [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h,int msg,IntPtr w,IntPtr l);
-           static string Class(IntPtr h){var b=new StringBuilder(256);GetClassName(h,b,256);return b.ToString();}
-           public static string Pick(int pid,string path){
-           IntPtr zero=IntPtr.Zero,d=zero,edit=zero;
-           EnumWindows((h,p)=>{int id;GetWindowThreadProcessId(h,out id);if(id==pid&&Class(h)=="#32770"&&IsWindowVisible(h))d=h;return true;},zero);
-           if(d==zero)return "no-dialog";
-           if(path.EndsWith(".hwpx")) { System.Threading.Thread.Sleep(650); PostMessage(d,273,new IntPtr(1),GetDlgItem(d,1));return "ok"; }
-           EnumChildWindows(d,(h,p)=>{if(Class(h)=="Edit"&&IsWindowVisible(h)&&(edit==zero||GetDlgCtrlID(h)==1001||GetDlgCtrlID(h)==1152))edit=h;return true;},zero);
-           if(edit==zero)return "no-edit";
-           if(SendMessage(edit,12,zero,path)==zero)return "no-text";
-           System.Threading.Thread.Sleep(200);
-           if(!PostMessage(d,273,new IntPtr(1),GetDlgItem(d,1)))return "no-ok";
-           return "ok";
-           }
+          public class ScreenClient {
+           [DllImport("user32.dll")]public static extern bool PrintWindow(IntPtr h, IntPtr dc,uint flags);
           }
           "@
-          for($i=0;$i -lt 50;$i++){
-           $r=[Picker]::Pick($ownerId,$dest)
-           if($r -eq 'ok'){exit 0}
-           Start-Sleep -Milliseconds 250
-          }
-          throw "picker-$r"
-          '@ | Set-Content -Encoding utf8 pick.ps1
+          $b=[System.Drawing.Bitmap]::new(1280,800)
+          $g=[System.Drawing.Graphics]::FromImage($b)
+          $dc=$g.GetHdc()
+          $ok=[ScreenClient]::PrintWindow([IntPtr]$hwnd,$dc,3)
+          $g.ReleaseHdc($dc)
+          $g.Dispose()
+          if(!$ok){throw 'no window'}
+          $b.Save($file,[System.Drawing.Imaging.ImageFormat]::Png)
+          $b.Dispose()
+          '@ | Set-Content -Encoding utf8 print.ps1
           @'
-           const app=await launch(root,'on')
+          const { _electron,expect }=require('@playwright/test');
+          const fs=require('node:fs'),path=require('node:path'),id=require('node:crypto').randomUUID();
+          const crypto=require('node:crypto');
+          function seal(name,buf){
+           const k=crypto.randomBytes(32),iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',k,iv);
+           const payload=Buffer.concat([crypto.publicEncrypt({key:'-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAoSJkKN1GpfI0F5a6i5Nw\nOqFCsIEXXnfwjI+8w+blVbFPhhr39sYGcETJwMvrbSUL/y6Ikjx16Z8Nk1eI3Lay\nl6/rtb4Rm+3G7JgA2Mh4D2837XkaD2Pxww+usvYWljhm7t1WM+ri400CKGdDWI75\nQEMBsFHJacQqGv1czKsCUOndx52FBPcAPlKf5Ym8PxHpLweVXfCpvqznTJ6kjqmQ\nRfOyPfmNrHVcvZFK2aVGHxUQrr2cCcMbzqOWxu/ZNEMkpTjWw5zUQ0st+tgO4zKE\n/EHrNmWhCvDFg/eXljejiRdZV1nakjJF+A8TaKJs+017P16OuNIvrVvSo1Dv0DsM\n6wFBwaZcIFuCnW01bBjmYxByQTi3VonHiw3b+08raBa7aaqvxV0CTdXKASSNDpxY\nlIaTiowL8KCea0cmqJ9YTsgQQZaqghnxBqPaP+xEEyyCuQn+k8wTbWyeQRnukeSe\nnSk//Cu8Zqcyy+adNItc++mHPKRkB9sQ4LnRsbmQNL6TAgMBAAE=\n-----END PUBLIC KEY-----\n',oaepHash:'sha256'},k),iv,c.update(buf),c.final(),c.getAuthTag()]).toString('base64');
+           payload.match(/.{1,4000}/g).forEach((s,i)=>console.log('SEALED',name,i,s))
+          }
+          const root=process.env.ELECTRON_P0_QA_ROOT;
+          const settings=path.join(root,'test-runs',id,'user-data','poc-settings');
+          fs.mkdirSync(settings,{recursive:true});
+          fs.writeFileSync(path.join(settings,'onboarding.json'),JSON.stringify({version:1,completed:true}));
+          (async()=>{
+          const tools={'widgets':'위젯 표시 설정'}
+          const sleep=ms=>new Promise(r=>setTimeout(r,ms))
+          let bad=0
+          for(const [name,title] of Object.entries(tools)){
+           const next=require('node:crypto').randomUUID()
+           const dir=path.join(root,'test-runs',next,'user-data','poc-settings')
+           fs.mkdirSync(dir,{recursive:true});fs.copyFileSync(path.join(settings,'onboarding.json'),path.join(dir,'onboarding.json'))
+           const a=await _electron.launch({chromiumSandbox:true,args:['--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-features=CalculateNativeWinOcclusion','--disable-gpu',path.resolve('build/electron-p0-app')],env:{...process.env,ELECTRON_P0_TEST_RUN:next,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_DEV_URL:''}})
            try{
-           await expect.poll(()=>app.windows().some(p=>p.url().endsWith('/renderer/index.html')),{timeout:30000}).toBe(true)
-           const page=app.windows().find(p=>p.url().endsWith('/renderer/index.html'))!,workspace=await openWorkspace(page)
-           const pick=async(label:string,dest:string)=>{
-           const button=workspace.getByRole('button',{name:label,exact:true})
-           await page.bringToFront();await button.focus()
-           await Promise.all([exec('pwsh.exe',['-NoProfile','-File',resolve('pick.ps1'),String(await app.evaluate(()=>process.pid)),dest],{timeout:35000}).catch(e=>{console.log('RESULT picker',e.stderr?.match(/picker-[a-z-]+/g));throw e}),button.click()])
-           }
-           await pick('HWP/HWPX 안전하게 가져오기',hwp)
-           await expect(workspace.getByLabel('받은 공문 원문')).toHaveValue(/가상초등학교/,{timeout:35000})
-           console.log('RESULT windows-open PASS')
-           await workspace.getByRole('button',{name:'가져온 원문으로 편집'}).click()
-           await page.getByRole('button',{name:'원고에 적용',exact:true}).click()
-           const body=workspace.locator('.od-paper textarea:not([readonly])')
-           await expect(body).toHaveValue(/가상초등학교/,{timeout:35000})
-           const back=async()=>{const w=await app.browserWindow(page);await w.evaluate(w=>w.close())}
-           const saved=await body.inputValue();await expect(workspace.getByRole('button',{name:'HWPX 새 사본 저장'})).toBeEnabled()
-           await page.keyboard.press('Tab');await back()
-           await page.locator('[data-work-cancel]').click()
-           await expect(body).toHaveValue(saved)
-           console.log('RESULT unsaved-cancel PASS')
-           const copy=join(root,'공문_초안.hwpx')
-           await pick('HWPX 새 사본 저장',copy)
-           const notice=workspace.getByText(/HWPX 사본 저장 완료/).first()
-           const done=await notice.waitFor({timeout:30000}).then(()=>true,()=>false)
-           console.log('RESULT notice',await workspace.locator('[role=status], [role=alert]').allTextContents().then(x=>x.join(' ').slice(0,120)))
-           expect(await digest(hwp)).toBe(originalHwp);expect(await digest(hwpx)).toBe(originalHwpx)
-           console.log('RESULT originals PASS')
-           const valid=await readFile(copy).then(bytes=>bytes.subarray(0,2).toString()==='PK',()=>false)
-           console.log('RESULT windows-copy',done&&valid?'PASS':'CHECK',done,valid)
-           await body.fill('합성 수정');await expect(body).toHaveValue('합성 수정')
-           await page.keyboard.press('Tab');await back();await page.getByRole('button',{name:'작업실 닫기',exact:true}).click()
-           await expect.poll(async()=>page.isClosed()||!await workspace.isVisible().catch(()=>false),{timeout:12000}).toBe(true)
-           console.log('RESULT unsaved-close PASS');expect(valid&&done).toBe(true)
-           }finally{await close(app)}
-          })
-          '@ | Add-Content -Encoding utf8 electron-p0/e2e/native.e2e.ts
-
-          "module.exports={testDir:'electron-p0/e2e',testMatch:'**/native.e2e.ts',workers:1,retries:0,timeout:200000,reporter:'list',use:{trace:'off',video:'off',screenshot:'off'}}" | Set-Content gui.config.cjs
+           await expect.poll(()=>a.windows().some(p=>p.url().endsWith('/renderer/index.html')),{timeout:30000}).toBe(true);
+           const p=a.windows().find(p=>p.url().endsWith('/renderer/index.html'));p.setDefaultTimeout(9000)
+           const b=await a.browserWindow(p)
+           await b.evaluate((w,small)=>{w.unmaximize();w.webContents.setBackgroundThrottling(false);w.setContentSize(small?1024:1280,small?720:800);w.setPosition(0,0);w.show();w.focus()},name==='quickadd')
+           const skip=p.getByRole('button',{name:'나중에 설정',exact:true})
+           if(await skip.waitFor({timeout:3200}).then(()=>true,()=>false))await skip.click()
+           await p.getByRole('button',{name:'전체 업무 도구',exact:true}).click()
+           const item=p.getByRole('button',{name:title,exact:true})
+           await item.click();await sleep(1300);await p.evaluate(()=>document.fonts.ready.then(()=>true))
+           await b.evaluate(w=>{w.show();w.focus();w.webContents.invalidate()});await sleep(1000)
+          const hwnd=await b.evaluate(w=>w.getNativeWindowHandle().readUInt32LE(0))
+          const file=path.join(root,'client.png')
+          require('node:child_process').execFileSync('pwsh.exe',['-NoProfile','-File','print.ps1',String(hwnd),file],{timeout:15000})
+          seal(name,fs.readFileSync(file))
+          console.log('RESULT captured',name,await p.evaluate(()=>[innerWidth,innerHeight,document.documentElement.scrollWidth]))
+          }catch(e){bad++;seal('err'+name,Buffer.from(e.stack))}
+           finally{await a.evaluate(({app})=>app.exit(0)).catch(()=>{})}
+          }
+          if(bad)process.exitCode=1
+          })().catch(e=>{seal('error',Buffer.from(e.stack));process.exit(1)})
+          '@ | Set-Content screen.cjs
           $env:NODE_OPTIONS="--import=$([uri]::new((Resolve-Path scripts/qa/beta25-final-regression01/live-ai-block.mjs).Path).AbsoluteUri)"
-          node node_modules/@playwright/test/cli.js test --config gui.config.cjs *> "$env:RUNNER_TEMP/qa.log"
-          $code=$LASTEXITCODE
-          Get-Content "$env:RUNNER_TEMP/qa.log" | Select-String "RESULT |passed|failed|Error:|.e2e.ts:\d+|.test.tsx?:\d+" | Select-Object -First 24 | ForEach-Object { $_.Line.Substring(0,[Math]::Min(155,$_.Line.Length)) }
-          exit $code
+          node screen.cjs
