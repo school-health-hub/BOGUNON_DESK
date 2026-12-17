@@ -1,0 +1,33 @@
+name: beta25 private transfer recipient
+on:
+  push:
+    branches: [prep/beta25-release-finalization-01]
+    paths: [.github/workflows/beta25-private-handoff.yml]
+permissions:
+  contents: read
+jobs:
+  recipient:
+    runs-on: ubuntu-latest
+    environment: beta18-update-signing
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 70909601d6c4003a2124b39361422c74460ed1f7
+          persist-credentials: false
+      - name: Create one-use transport recipient for the frozen installer
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          node --input-type=module <<'JS'
+          import {seal} from './scripts/qa/google-oauth-product-final-01.mjs';
+          import {generateKeyPairSync} from 'node:crypto';
+          import {writeFileSync} from 'node:fs';
+          const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:3072});
+          writeFileSync('recipient.bogc',seal(privateKey.export({type:'pkcs8',format:'der'}),process.env.PROTECT));
+          console.log('RECIPIENT',publicKey.export({type:'spki',format:'der'}).toString('base64'));
+          JS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: recipient
+          path: recipient.bogc
+          retention-days: 1
