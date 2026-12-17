@@ -1,0 +1,71 @@
+name: Beta27 manual and automatic installation state
+on:
+  push:
+    branches: [qa/beta27-update-state]
+    paths: [.github/workflows/beta27-offline-update.yml, scripts/qa/beta27/update.mjs, scripts/qa/beta27/installed.mjs, scripts/qa/beta27/verify.ps1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  offline:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK'
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [manual, automatic]
+    runs-on: windows-2025
+    environment: beta18-update-signing
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50049703173
+          name: recipient
+          path: ${{ runner.temp }}/recipient
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50122003251
+          name: sealed-transfer
+          path: ${{ runner.temp }}/frozen
+      - name: Authenticate the exact frozen transfer
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: node scripts/qa/beta27/open.mjs
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50127315618
+          name: private-manifest
+          path: ${{ runner.temp }}/signed
+      - name: Unseal only the verified manifest
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          node --input-type=module -e "import {unseal} from './scripts/qa/google-oauth-product-final-01.mjs';import fs from 'node:fs';const p=process.env.RUNNER_TEMP;fs.mkdirSync(p+'/engine-rc');fs.writeFileSync(p+'/engine-rc/bogunon-update.json',unseal(fs.readFileSync(p+'/signed/qa.bogc'),process.env.PROTECT))"
+      - name: Prepare disposable offline feed
+        run: |
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or (Get-PSDrive C).Free -lt 10GB) {throw 'guard'}
+          $root="$env:RUNNER_TEMP/engine-rc"
+          if ((Get-FileHash "$root/bogunon-update.json").Hash -ne 'd76fe69116202444640c7ea55e55df59df9aca2033cd0176b5ccddd6e15d93f2') {throw 'manifest'}
+          7z e "$env:RUNNER_TEMP/frozen.zip" "-o$root" 'BOGUNON-DESK-Setup-2.0.0-beta.27-x64.exe'
+          if ($LASTEXITCODE) {throw 'extract'}
+          $pkg="$root/BOGUNON-DESK-Setup-2.0.0-beta.27-x64.exe"
+          if ((Get-FileHash $pkg).Hash -ne '1ececbb86b9c2a5c3919793418b86f35771f7dad877f862f605dd0a8edfa3f00') {throw 'installer'}
+          Write-Host "Authenticode status $((Get-AuthenticodeSignature $pkg).Status)"
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE) {throw 'dependencies'}
+          $profileDir="$env:APPDATA/BOGUNON-DESK-ELECTRON-P0"
+          if ((Test-Path $profileDir) -or (Get-Process 'BOGUNON DESK' -ErrorAction SilentlyContinue)) {throw 'existing profile'}
+          Invoke-WebRequest 'https://github.com/school-health-hub/BOGUNON_DESK/releases/download/v2.0.0-beta.26/BOGUNON-DESK-Setup-2.0.0-beta.26-x64.exe' -OutFile "$root/prior.exe"
+          if ((Get-FileHash "$root/prior.exe").Hash -ne '5c5a4cf56475d31ab6122542735509e384db39cb9806cc7ed29b4176672deab1') {throw 'prior'}
+          if ((Start-Process "$root/prior.exe" -ArgumentList '/S' -Wait -PassThru).ExitCode) {throw 'prior install'}
+      - name: Check version, receipt consumption, alerts and progress lifetime
+        run: ./scripts/qa/beta27/verify.ps1 ${{ matrix.mode }}
