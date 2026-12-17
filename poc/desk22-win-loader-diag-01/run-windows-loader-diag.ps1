@@ -113,7 +113,7 @@ try {
       delayLoadHeading=($raw -match '(?i)delay load imports')
     }
   }
-  if($schema.actual.binaries.noCrtMin.importedDlls.Count -ne 1 -or $schema.actual.binaries.noCrtMin.importedDlls[0] -ne 'kernel32.dll' -or $schema.actual.binaries.noCrtMin.importedApiCount -lt 1){throw 'CRT-free import table did not verify kernel32-only dependency'}
+  if($schema.actual.binaries.noCrtMin.importedDlls.Count -ne 1 -or $schema.actual.binaries.noCrtMin.importedDlls[0] -ne 'kernel32.dll' -or $schema.actual.binaries.noCrtMin.importApiCount -lt 1){throw 'CRT-free import table did not verify kernel32-only dependency'}
   $schema.actual.exeSha256=$schema.actual.binaries.original.sha256
   $p=New-Object System.Diagnostics.Process
   $p.StartInfo.FileName=$exe
