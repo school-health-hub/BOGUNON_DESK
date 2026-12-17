@@ -34,154 +34,78 @@ jobs:
           New-Item -ItemType Directory -Path "$qa/output" -Force | Out-Null
           "ELECTRON_P0_QA_ROOT=$qa" >> $env:GITHUB_ENV
           "UX_CLEANUP_EVIDENCE=$qa/output" >> $env:GITHUB_ENV
-      - name: Verify native overwrite prompt and product rejection only
-        if: always() && env.ELECTRON_P0_QA_ROOT != ''
+      - name: Build the existing Windows SQLCipher and DPAPI QA helper
+        shell: pwsh
+        run: node scripts/electron-p0/build-finance.mjs
+      - name: Photography only - isolated synthetic adoption preview and resulting income view
         shell: pwsh
         run: |
-
-          ./scripts/desk22/stage-document-engine.ps1
-          $env:TEMP=$env:RUNNER_TEMP
-          $env:TMP=$env:RUNNER_TEMP
-          Get-Content scripts/qa/desk22-completion-windows/final-official-document-c2.e2e.ts -TotalCount 27 | Set-Content electron-p0/e2e/native.e2e.ts
           @'
-          param([int]$ownerId,[string]$dest)
-          $ErrorActionPreference='Stop'
-          Add-Type -TypeDefinition @"
-          using System;
-          using System.Runtime.InteropServices;
-          using System.Text;
-          public class Picker {
-           [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
-           [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
-           [DllImport("user32.dll")] static extern void keybd_event(byte key,byte scan,uint flags,UIntPtr extra);
-           public static void Confirm(IntPtr h){
-            PostMessage(h,1126,new IntPtr(6),IntPtr.Zero);
-            System.Threading.Thread.Sleep(600);
-            if(!IsWindowVisible(h))return;
-            SetForegroundWindow(h);System.Threading.Thread.Sleep(300);
-            if(GetForegroundWindow()!=h)return;
-            keybd_event(18,0,0,UIntPtr.Zero);keybd_event(89,0,0,UIntPtr.Zero);keybd_event(89,0,2,UIntPtr.Zero);keybd_event(18,0,2,UIntPtr.Zero);
-           }
-           [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h,StringBuilder s,int n);
-           public static string Act(int pid){
-            string result="none";
-            EnumWindows((h,p)=>{
-             int id;GetWindowThreadProcessId(h,out id);
-             if(id!=pid||!IsWindowVisible(h))return true;
-             var name=new StringBuilder(500);GetWindowText(h,name,500);
-             var title=name.ToString();
-             result+=" "+Class(h)+":"+title;
-             if(Class(h)=="#32770"&&(title.Contains("Confirm Save As")||title.Contains("다른 이름으로 저장 확인")||title=="Confirm Save")){
-              result=h.ToInt64().ToString();return false;
-             }
-             return true;
-            },IntPtr.Zero);
-            return result;
-           }
-           public delegate bool Callback(IntPtr h, IntPtr p);
-           [DllImport("user32.dll")] static extern bool EnumWindows(Callback cb,IntPtr p);
-           [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr w,Callback cb,IntPtr p);
-           [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr h,out int id);
-           [DllImport("user32.dll")] static extern int GetClassName(IntPtr h,StringBuilder s,int n);
-           [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
-           [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr h,int id);
-           [DllImport("user32.dll")] static extern int GetDlgCtrlID(IntPtr h);
-           [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr h,int msg,IntPtr w,string s);
-           [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h,int msg,IntPtr w,IntPtr l);
-           static string Class(IntPtr h){var b=new StringBuilder(256);GetClassName(h,b,256);return b.ToString();}
-           public static string Pick(int pid,string path){
-           IntPtr zero=IntPtr.Zero,d=zero,edit=zero;
-           EnumWindows((h,p)=>{int id;GetWindowThreadProcessId(h,out id);if(id==pid&&Class(h)=="#32770"&&IsWindowVisible(h))d=h;return true;},zero);
-           if(d==zero)return "no-dialog";
-           EnumChildWindows(d,(h,p)=>{if(Class(h)=="Edit"&&IsWindowVisible(h)&&(edit==zero||GetDlgCtrlID(h)==1001||GetDlgCtrlID(h)==1152))edit=h;return true;},zero);
-           if(edit==zero)return "no-edit";
-           System.Threading.Thread.Sleep(650);
-           if(path.EndsWith(".hwp"))SendMessage(edit,12,zero,path);
-           else {
-            SendMessage(edit,177,zero,null);
-            SendMessage(edit,12,zero,"");
-            SendMessage(edit,194,new IntPtr(1),path);
-           }
-           System.Threading.Thread.Sleep(200);
-           if(!PostMessage(d,273,new IntPtr(1),GetDlgItem(d,1)))return "no-ok";
-           return "ok";
-           }
+          const crypto=require('node:crypto');
+          function seal(name,buf){
+           const k=crypto.randomBytes(32),iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',k,iv);
+           const payload=Buffer.concat([crypto.publicEncrypt({key:'-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAqEB+sWgtKlbW+xTXw1h/\nBCcBVC+FQeZCT+FuCYsLvZ/wRgV42C9D0YTXpWMb1HRiQZ971TKASijG+KXunCkc\ncPTNb6R5+rafzqgYyI9n2NOQYmM4h+ikXhDhwTrMevZvXju2IttgWVyWeeG3ocvM\n0sEp4Kq1MJc6HA7hW+5mt9WqC2VgBFDvc6KEhVP5mSviY5qx9+fbbbebxWXBoADr\nT8Eq/CNmN/Xe1YxRRLBfxGgKPRMqomhuUrSw+7oxnWDkJEGMmuvf+ljTYoN85vFu\neSfjaa7TPuOocLV1evzI+xwA20TcL9WAOpDqN1JF0GmLcmE6saNLAQDhVAQhXYcJ\ny/BIj1MnaFe6uIT8LleyiW0+UrIq+uz7wJiZWzfeNnOjsTOFutyv6J4jiE29W9WU\n9sZBZWrEjI3+at0wBCFp6tWmHVtKseTGvTEihu6JciIXroXHZMOlxX7TtQfEFGt7\nOqnOxqbjM9YuKUTArprjVQmV70NkXyasN57fn13WqrY9AgMBAAE=\n-----END PUBLIC KEY-----\n',oaepHash:'sha256'},k),iv,c.update(buf),c.final(),c.getAuthTag()]).toString('base64');
+           payload.match(/.{1,4000}/g).forEach((s,i)=>console.log('SEALED',name,i,s))
           }
-          "@
-          for($i=0;$i -lt 50;$i++){
-           $r=[Picker]::Pick($ownerId,$dest)
-           if($r -eq 'ok'){break}
-           Start-Sleep -Milliseconds 250
-          }
-          if($r -ne 'ok'){throw "picker-$r"}
-          if($dest.EndsWith('검토 저장 사본.hwpx') -and (Test-Path -LiteralPath $dest)){
-           Start-Sleep -Milliseconds 1000
-           $action=[Picker]::Act($ownerId)
-           if($action -notmatch '^[0-9]+$'){throw 'picker-no-popup'}
-           Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-           $el=[System.Windows.Automation.AutomationElement]
-           $w=$el::FromHandle([IntPtr][long]$action)
-           $type=[System.Windows.Automation.PropertyCondition]::new($el::ControlTypeProperty,[System.Windows.Automation.ControlType]::Button)
-           $buttons=$w.FindAll([System.Windows.Automation.TreeScope]::Descendants,$type)
-           foreach($b in $buttons){
-            Write-Output "$($b.Current.AutomationId) $($b.Current.Name)"
-            if($b.Current.AutomationId -eq '6' -or $b.Current.Name -match 'Yes|예'){
-             $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-             exit 0
-            }
-           }
-           [Picker]::Confirm([IntPtr][long]$action)
-          }
-          '@ | Set-Content -Encoding utf8 pick.ps1
-          @'
-           const app=await launch(root,'on')
-           try{
+          const {_electron,expect}=require('@playwright/test'),fs=require('fs'),path=require('path'),assert=require('assert/strict')
+          const root=process.env.ELECTRON_P0_QA_ROOT,file=path.join(process.env.RUNNER_TEMP,'sample.bgfnbk'),pw=crypto.randomUUID(),delay=ms=>new Promise(r=>setTimeout(r,ms))
+          let app,page,b,step='start'
+          const btn=name=>page.getByRole('button',{name,exact:true})
+          async function start(id){
+           const dir=path.join(root,'test-runs',id,'user-data','poc-settings')
+           fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'onboarding.json'),JSON.stringify({version:1,completed:true}))
+           app=await _electron.launch({chromiumSandbox:true,args:['--disable-backgrounding-occluded-windows',path.resolve('build/electron-p0-app')],env:{...process.env,ELECTRON_P0_TEST_RUN:id,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_DEV_URL:''}})
            await expect.poll(()=>app.windows().some(p=>p.url().endsWith('/renderer/index.html')),{timeout:30000}).toBe(true)
-           const page=app.windows().find(p=>p.url().endsWith('/renderer/index.html'))!,workspace=await openWorkspace(page)
-           const pick=async(label:string,dest:string)=>{
-           const button=workspace.getByRole('button',{name:label,exact:true})
-           await page.bringToFront();await button.focus()
-           await Promise.all([exec('pwsh.exe',['-NoProfile','-File',resolve('pick.ps1'),String(await app.evaluate(()=>process.pid)),dest],{timeout:35000}).then(v=>console.log("RESULT modal",v.stdout.trim().replace(/\s+/g," ").slice(0,125))).catch(e=>{console.log('RESULT picker',e.stderr?.match(/picker-[a-z-]+/g));throw e}),button.click()])
-           }
-           await pick('HWP/HWPX 안전하게 가져오기',hwp)
-           await expect(workspace.getByLabel('받은 공문 원문')).toHaveValue(/가상초등학교/,{timeout:35000})
-           console.log('RESULT windows-open PASS')
-           await workspace.getByRole('button',{name:'가져온 원문으로 편집'}).click()
-           await page.getByRole('button',{name:'원고에 적용',exact:true}).click()
-           const body=workspace.locator('.od-paper textarea:not([readonly])')
-           await expect(body).toHaveValue(/가상초등학교/,{timeout:35000})
-           const label='HWPX 새 사본 저장'
-           const folder=join(root,'출력 자료');await mkdir(folder)
-           const target=join(folder,'검토 저장 사본.hwpx'),second=join(folder,'여름 보건 안내.hwpx')
-           await app.evaluate(({dialog})=>{
-            const orig=dialog.showSaveDialog.bind(dialog)
-            ;(globalThis as any).answers=[]
-            dialog.showSaveDialog=async(...args:any[])=>{const r=await orig(...args);(globalThis as any).answers.push(r.filePath||'CANCEL');return r}
-           })
-           const names=()=>app.evaluate(()=>(globalThis as any).answers)
-           await writeFile(target,await readFile(hwpx),{flag:'wx'})
-           const prev=await digest(target)
-           console.log('RESULT prior-hash',prev)
-           await body.fill('덮어쓰기 방지 검증')
-           await pick(label,target)
-           await page.waitForTimeout(2500)
-           console.log('RESULT unchanged',await digest(target)===prev,await digest(hwp)===originalHwp,await digest(hwpx)===originalHwpx)
-           console.log('RESULT response',(await names()).length)
-           await expect.poll(async()=> (await names()).length,{timeout:8000}).toBe(1)
-           const selected=(await names())[0];expect(selected).toBe(target)
-           await expect(workspace.getByRole('button',{name:label})).toBeEnabled({timeout:30000})
-           console.log('RESULT state',(await workspace.locator('[role=status],[role=alert]').allTextContents()).join(' ').slice(0,85));await expect(workspace.getByText(/기존 파일|이미 존재|덮어쓸 수/).first()).toBeVisible({timeout:18000});console.log('RESULT protected-hash',await digest(target))
-           expect(await digest(target)).toBe(prev)
-           expect(await digest(hwp)).toBe(originalHwp);expect(await digest(hwpx)).toBe(originalHwpx)
-           await expect(body).toHaveValue('덮어쓰기 방지 검증')
-           console.log('RESULT conflict-and-originals PASS',selected===target?'existing-returned':'canceled')
-           }finally{await close(app)}
-          })
-          '@ | Add-Content -Encoding utf8 electron-p0/e2e/native.e2e.ts
-
-          "module.exports={testDir:'electron-p0/e2e',testMatch:'**/native.e2e.ts',workers:1,retries:0,timeout:200000,reporter:'list',use:{trace:'off',video:'off',screenshot:'off'}}" | Set-Content gui.config.cjs
+           page=app.windows().find(p=>p.url().endsWith('/renderer/index.html'));page.setDefaultTimeout(13000)
+           b=await app.browserWindow(page);await b.evaluate(w=>{w.webContents.setBackgroundThrottling(false);w.setContentSize(1280,800);w.show();w.focus()})
+           if(await btn('나중에 설정').waitFor({timeout:4000}).then(()=>true,()=>false))await btn('나중에 설정').click()
+           await btn('전체 업무 도구').click();await btn('MY FINANCE').click();await btn('백업·복원').waitFor()
+           await expect(btn('백업·복원')).toBeEnabled({timeout:25000})
+           await app.evaluate(({dialog},f)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:f});dialog.showOpenDialog=async()=>({canceled:false,filePaths:[f]})},file)
+          }
+          async function stop(){await app.evaluate(({app})=>app.exit(0)).catch(()=>{});await delay(1600)}
+          async function api(op,arg){
+           const r=await page.evaluate(([op,arg])=>arg===null?window.electronWork.finance[op]():window.electronWork.finance[op](arg),[op,arg??null])
+           if(!r.ok)throw Error(op+' '+r.error.code);return r.data
+          }
+          async function snap(name){
+           await page.bringToFront()
+           await b.evaluate(w=>{w.restore();w.unmaximize();w.setBounds({x:0,y:0,width:1240,height:780});w.setAlwaysOnTop(true);w.show();w.focus();w.webContents.setBackgroundThrottling(false);w.webContents.invalidate()})
+           await delay(1200)
+           if(await page.locator("input[type=password]").count())throw Error("sensitive")
+           const poll=setInterval(()=>b.evaluate(w=>w.webContents.invalidate()).catch(()=>{}),300)
+           try{
+            const buf=await Promise.any([
+             page.screenshot({timeout:8000}),
+             Promise.race([b.evaluate(async w=>(await w.webContents.capturePage(undefined,{stayHidden:true,stayAwake:true})).toPNG().toString('base64')).then(s=>Buffer.from(s,'base64')),delay(10000).then(()=>{throw Error('time')})])
+            ])
+            seal(name,buf);console.log('RESULT captured',name,buf.length)
+           }catch{console.log('RESULT capture timeout',name)}finally{clearInterval(poll)}
+          }
+          async function approve(){
+           await expect.poll(()=>app.windows().some(w=>w.url().startsWith('data:text/html')&&w.url().includes('bogunon-dialog')||w.url().startsWith('data:text/html')&&w.url().includes('approve')),{timeout:10000}).toBe(true)
+           const w=app.windows().find(w=>w.url().startsWith('data:text/html')&&w.url().includes('approve'))
+           await delay(450);await w.getByText('확인 후 복원',{exact:true}).click({timeout:5000}).catch(()=>{})
+          }
+          ;(async()=>{
+           const A=crypto.randomUUID(),B=crypto.randomUUID()
+           step='A';await start(A)
+           const first=await api('load');assert.equal(first.income.length,0)
+           const entry={id:crypto.randomUUID(),sourceName:'예시 교육연구소',incomeKind:'lecture',contractLabel:'보건교육 강의',taxCategory:'unverified',taxCategoryVerified:false,earnedOn:'2026-05-08',paidOn:'2026-05-15',grossKrw:250000,deductions:[{kind:'income_tax',amountKrw:7500}],netKrw:242500,notes:'합성 예시'}
+           step='create';const src=await api('createIncome',{expected:first.identity,entry});assert.deepEqual(src.income,[entry])
+           await api('exportBackup',{expected:src.identity,password:pw})
+           await stop();await start(B)
+           step='preview'
+           await btn('백업·복원').click();await btn('백업 복원').click();await btn('백업 파일 선택').click()
+           await page.getByLabel('복원 비밀번호',{exact:true}).fill(pw);await btn('복호화 및 유효성 검사').click()
+           await page.getByText('최초 PC 이식 · 데이터셋 변경',{exact:true}).waitFor()
+           await snap('preview');await page.getByLabel('빈 저장소의 데이터셋 변경에 동의합니다').check()
+           await btn('복원 최종 확인').click();await btn('데이터셋 변경 후 이식').click()
+           await approve();await expect.poll(async()=> (await api('load')).income.length,{timeout:15000}).toBe(1)
+           await page.getByText('암호화 백업을 복원했습니다.',{exact:false}).first().waitFor({timeout:4000}).catch(()=>{})
+           await snap('restored')
+           await stop();process.exit(0)
+          })().catch(async e=>{console.log('RESULT failure',step,e.name,e.stack.match(/finance-check.cjs:\d+/)?.[0]);if(app)await stop().catch(()=>{});process.exit(1)})
+          '@ | Set-Content finance-check.cjs
           $env:NODE_OPTIONS="--import=$([uri]::new((Resolve-Path scripts/qa/beta25-final-regression01/live-ai-block.mjs).Path).AbsoluteUri)"
-          node node_modules/@playwright/test/cli.js test --config gui.config.cjs *> "$env:RUNNER_TEMP/qa.log"
-          $code=$LASTEXITCODE
-          Get-Content "$env:RUNNER_TEMP/qa.log" | Select-String "RESULT |passed|failed|Error:|.e2e.ts:\d+|.test.tsx?:\d+" | Select-Object -First 24 | ForEach-Object { $_.Line.Substring(0,[Math]::Min(155,$_.Line.Length)) }
-          exit $code
+          node finance-check.cjs
