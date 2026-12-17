@@ -49,6 +49,7 @@ const {loadEnv}=await import('vite');
 const authEnv=loadEnv('production',process.cwd(),'VITE_SUPABASE_');
 let matchingAuthOrigin=false;try{const candidate=new URL(authEnv.VITE_SUPABASE_URL?.trim()||production.origin);matchingAuthOrigin=candidate.protocol==='https:'&&candidate.origin===production.origin&&!candidate.username&&!candidate.password;}catch{}
 const accountConfig=matchingAuthOrigin?parseAccountConfig({origin:production.origin,publishableKey:authEnv.VITE_SUPABASE_PUBLISHABLE_KEY}):null;
+if(process.env.BOGUNON_RELEASE_BUILD==='1') (await import('./verify-release-account.mjs')).requirePublicAccount(accountConfig,production.origin,parseAccountConfig);
 // Only the same public anon/publishable key accepted by Tauri; never embed service-role keys.
 await writeFile('build/electron-p0-app/account-config.json',JSON.stringify(accountConfig??{origin:production.origin,publishableKey:''}));
 console.log(`BOGUNON public auth configuration: ${accountConfig?'available':'missing or invalid (login disabled)'}`);
