@@ -52,17 +52,19 @@ jobs:
         if: always() && steps.build.outcome == 'success'
         shell: pwsh
         run: |
+          $env:TEMP=$env:RUNNER_TEMP
+          $env:TMP=$env:RUNNER_TEMP
           $h='scripts/qa/beta25-final-windows-gui01'
           foreach($case in (Get-ChildItem $h -Filter 'final-*.e2e.ts')) {
-            if ($case.Name -ne 'final-official-document-c2.e2e.ts') { Copy-Item $case.FullName electron-p0/e2e/ }
+            if ($case.Name -notmatch '^final-official-document-c[23]') { Copy-Item $case.FullName electron-p0/e2e/ }
           }
-          Copy-Item scripts/qa/desk22-completion-windows/final-official-document-c2.e2e.ts electron-p0/e2e/
+          Copy-Item scripts/qa/desk22-completion-windows/*.e2e.ts electron-p0/e2e/
           $electron=(Resolve-Path node_modules/electron/dist/electron.exe).Path
           $rule="DESK22-completion-$PID"
           try {
             New-NetFirewallRule -DisplayName $rule -Direction Outbound -Program $electron -Action Block | Out-Null
             New-Item -ItemType Directory -Force evidence/final-gui | Out-Null
-            npx --no-install playwright test --config electron-p0/playwright.config.ts 'final-.*\.e2e\.ts' --workers=1
+            npx --no-install playwright test --config electron-p0/playwright.config.ts '[/\\]final-.*\.e2e\.ts$' --workers=1
             $uiExit=$LASTEXITCODE
           } finally { Remove-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue }
           if ($uiExit) { exit $uiExit }

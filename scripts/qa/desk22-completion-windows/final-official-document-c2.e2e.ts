@@ -10,7 +10,15 @@ const digest=async(path:string)=>createHash('sha256').update(await readFile(path
 const launch=(root:string,mode:'off'|'on')=>electron.launch({chromiumSandbox:true,args:[resolve('build/electron-p0-app')],env:{...process.env,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_QA_ROOT:root,ELECTRON_P0_TEST_RUN:randomUUID(),ELECTRON_P0_DEV_URL:'',DESK22_C1_DOCUMENT_ENGINE:mode==='on'?'c1-local-qa':''}});
 const close=async(app:ElectronApplication)=>{await app.evaluate(({app})=>app.exit(0)).catch(()=>{});};
 const finalOpen=async(page:Page,title:string)=>{const guide=page.getByRole('dialog',{name:'BOGUNON DESK 시작 안내'});if(await guide.waitFor({state:'visible',timeout:10000}).then(()=>true,()=>false))await guide.getByRole('button',{name:'건너뛰고 바탕화면에서 시작'}).click();let palette:Page|undefined;await expect.poll(()=>{palette=page.context().pages().find(p=>p.url().includes('/palette/'));return !!palette;},{timeout:30000}).toBe(true);await palette!.locator('.palette-dock-region [data-dock-item="toolbox"]').click();await palette!.getByRole('button',{name:title+' 열기',exact:true}).click();};
-const openWorkspace=async(page:Page)=>{await finalOpen(page,'공문작업실');return page.locator('main.od-workspace');};
+const openWorkspace=async(page:Page)=>{
+ const errors:string[]=[];
+ page.on('pageerror',error=>errors.push(error.name+': '+error.message));
+ await finalOpen(page,'공문작업실');
+ const workspace=page.locator('main.od-workspace');
+ try { await expect(workspace).toBeVisible({timeout:30_000}); }
+ catch(error) { console.log('Official workspace state',await page.locator('body').innerText().then(text=>text.slice(0,800)).catch(()=>''),errors);throw error; }
+ return workspace;
+};
 
 test('DESK22-C2-I actual official-document HWP/HWPX UX through Main, preload and restricted IPC',async()=>{
  test.setTimeout(600_000);const qa=process.env.ELECTRON_P0_QA_ROOT;if(!qa)throw Error('ELECTRON_P0_QA_ROOT is required');const root=join(resolve(qa),randomUUID()),resources=resolve('electron-p0/resources/document-engine');await mkdir(root,{recursive:true});
@@ -18,7 +26,7 @@ test('DESK22-C2-I actual official-document HWP/HWPX UX through Main, preload and
  const engineEnv={ELECTRON_RUN_AS_NODE:'1',GENOFFICE_AUDIT_LOG:'off',GENOFFICE_RHWP_WASM:join(resources,'wasm/rhwp_bg.wasm'),GENOFFICE_HWP5_WASM_PATH:join(resources,'wasm/hwp5_bg.wasm')};
  await exec(process.execPath,[join(resources,'cli/genoffice.cjs'),'convert',markdown,'--to','hwpx','--out',hwpx,'--json'],{env:engineEnv});await exec(process.execPath,[join(resources,'cli/genoffice.cjs'),'convert',markdown,'--to','hwp','--out',hwp,'--json'],{env:engineEnv});const originalHwpx=await digest(hwpx),originalHwp=await digest(hwp);
  let app=await launch(root,'off');try{const page=await app.firstWindow(),workspace=await openWorkspace(page);await expect(workspace.getByRole('button',{name:'HWP/HWPX 안전하게 가져오기'})).toBeDisabled();await expect(workspace.getByText(/기존 ODT 기능은 계속 사용할 수 있습니다/)).toBeVisible();await workspace.getByRole('button',{name:'기본 초안 만들기'}).click();await expect(workspace.getByRole('button',{name:'ODT 새 파일 저장'})).toBeEnabled();}finally{await close(app);}
- const manifest=join(resources,'manifest.json'), backup=join(root,'manifest.fixture');
+ const manifest=join(resources,'manifest.json'), backup=join(resources,'manifest.qa-backup');
  const verifyUnavailable=async()=>{
   const unavailable=await launch(root,'on');
   try{
