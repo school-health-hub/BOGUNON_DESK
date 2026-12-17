@@ -1,0 +1,13 @@
+{
+  "projectRef": "xxownwxxajzrviuvvfiu",
+  "webProjectCandidate": "bogunon-workspace",
+  "webOriginCandidate": "https://bogunon-workspace.vercel.app",
+  "officialHomepageFrozen": true,
+  "core54": "CLOSED; historical package unchanged",
+  "trustedMfaAdminTransfer": "CLOSED until verified",
+  "instructorAddon": "HOLD: await Cloud A DESK16-INSTRUCTOR-SETTLEMENT-SYNC migration",
+  "finalInstallSequence": "UNFINALIZED until Cloud A integration review",
+  "finalInstallLock": "UNFINALIZED; historical install-lock not modified",
+  "bffSql": "INDEPENDENT REVIEW CANDIDATE; not installed",
+  "activation": "NOT APPROVED / NOT EXECUTED"
+}

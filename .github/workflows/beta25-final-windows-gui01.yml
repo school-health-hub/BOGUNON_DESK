@@ -1,0 +1,77 @@
+name: BETA25 frozen actual Windows GUI
+on:
+  push:
+    branches: [codex/beta25-final-windows-gui01-20261217]
+    paths: [.github/workflows/beta25-final-windows-gui01.yml, 'scripts/qa/beta25-final-windows-gui01/**']
+permissions:
+  contents: read
+jobs:
+  gui:
+    runs-on: windows-2025
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - kind: candidate
+            source: 0e71b176f59f31851f813c8ce1b29eef5ce4071f
+    env:
+      GUI_ONLY: consent
+      GUI_KIND: '${{ matrix.kind }}'
+      GUI_SOURCE: '${{ matrix.source }}'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: qa-harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '${{ matrix.source }}'
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Internal executable only - no packaging or installation
+        id: build
+        working-directory: product
+        shell: pwsh
+        run: |
+          npm ci --no-audit --no-fund
+          if($LASTEXITCODE -ne 0){throw 'Dependencies failed'}
+          npm run electron:p0:build:internal
+          if($LASTEXITCODE -ne 0){throw 'Internal build failed'}
+      - name: Isolated remaining Inventory updater mock and native consent GUI
+        timeout-minutes: 8
+        working-directory: product
+        shell: pwsh
+        run: node ../qa-harness/scripts/qa/beta25-final-windows-gui01/run-features.cjs
+      - name: Remaining consent and A4 output - prior green GUI results reused
+        if: always() && matrix.kind == 'candidate' && steps.build.outcome == 'success'
+        working-directory: product
+        shell: pwsh
+        run: node ../qa-harness/scripts/qa/beta25-final-windows-gui01/run-broad.cjs
+      - name: Actual OS desktop capture and process inventory
+        if: always()
+        working-directory: product
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence/final-gui | Out-Null
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,BuildNumber,OSArchitecture | ConvertTo-Json | Set-Content evidence/final-gui/windows.json
+          $remaining=@(Get-CimInstance Win32_Process -Filter "Name='electron.exe'" | Select-Object ProcessId,ParentProcessId,Name)
+          @{count=$remaining.Count;processes=$remaining} | ConvertTo-Json -Depth 4 | Set-Content evidence/final-gui/processes-after.json
+          try {
+            Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+            $r=[System.Windows.Forms.SystemInformation]::VirtualScreen
+            $b=New-Object System.Drawing.Bitmap($r.Width,$r.Height)
+            $g=[System.Drawing.Graphics]::FromImage($b)
+            $g.CopyFromScreen($r.Left,$r.Top,0,0,$b.Size)
+            $b.Save((Join-Path (Get-Location) 'evidence/final-gui/os-desktop-after.png'))
+            $g.Dispose();$b.Dispose()
+          } catch { $_.Exception.GetType().Name | Set-Content evidence/final-gui/os-capture-error.txt }
+      - name: Recover synthetic evidence via logs without artifact or cache uploads
+        if: always()
+        working-directory: product
+        shell: pwsh
+        run: |
+          node -e "const f=require('fs'),p=require('path'),c=require('crypto'),r='evidence/final-gui';for(const name of f.readdirSync(r)){const x=p.join(r,name);if(!f.statSync(x).isFile())continue;const b=f.readFileSync(x);if(b.length>14000000)continue;const d=b.toString('base64'),count=Math.max(1,Math.ceil(d.length/12000)),sha256=c.createHash('sha256').update(b).digest('hex');for(let index=0;index<count;index++)console.log('GUI_EVIDENCE '+JSON.stringify({kind:process.env.GUI_KIND,name,sha256,index,count,base64:d.slice(index*12000,(index+1)*12000)}));}"

@@ -1,0 +1,217 @@
+{
+  "config": {
+    "argv": [
+      "C:\\hostedtoolcache\\windows\\node\\24.23.0\\x64\\node.exe",
+      "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "scripts/qa/electron-host/playwright.config.mjs",
+      "--grep",
+      "Host isolation"
+    ],
+    "configFile": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\playwright.config.mjs",
+    "rootDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/scripts/qa/electron-host",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/1575d39a31d8c16c2df3e698730333762cf9d837",
+        "commitHash": "1575d39a31d8c16c2df3e698730333762cf9d837",
+        "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49079190600"
+      },
+      "gitCommit": {
+        "shortHash": "1575d39a",
+        "hash": "1575d39a31d8c16c2df3e698730333762cf9d837",
+        "subject": "fix(stabilization): guard unsaved Task edits and preserve safe AI failure categories",
+        "body": "fix(stabilization): guard unsaved Task edits and preserve safe AI failure categories",
+        "author": {
+          "name": "sungandi86-max",
+          "email": "sungandi86@gmail.com",
+          "time": 1797144978000
+        },
+        "committer": {
+          "name": "sungandi86-max",
+          "email": "sungandi86@gmail.com",
+          "time": 1797144978000
+        },
+        "branch": "fix/beta18-stabilization"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/artifacts/electron-host/traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/1575d39a31d8c16c2df3e698730333762cf9d837",
+            "commitHash": "1575d39a31d8c16c2df3e698730333762cf9d837",
+            "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49079190600"
+          },
+          "gitCommit": {
+            "shortHash": "1575d39a",
+            "hash": "1575d39a31d8c16c2df3e698730333762cf9d837",
+            "subject": "fix(stabilization): guard unsaved Task edits and preserve safe AI failure categories",
+            "body": "fix(stabilization): guard unsaved Task edits and preserve safe AI failure categories",
+            "author": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797144978000
+            },
+            "committer": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797144978000
+            },
+            "branch": "fix/beta18-stabilization"
+          },
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/scripts/qa/electron-host",
+        "testIgnore": [],
+        "testMatch": [
+          "host.spec.mjs"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/1575d39a31d8c16c2df3e698730333762cf9d837",
+            "commitHash": "1575d39a31d8c16c2df3e698730333762cf9d837",
+            "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49079190600"
+          },
+          "gitCommit": {
+            "shortHash": "1575d39a",
+            "hash": "1575d39a31d8c16c2df3e698730333762cf9d837",
+            "subject": "fix(stabilization): guard unsaved Task edits and preserve safe AI failure categories",
+            "body": "fix(stabilization): guard unsaved Task edits and preserve safe AI failure categories",
+            "author": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797144978000
+            },
+            "committer": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797144978000
+            },
+            "branch": "fix/beta18-stabilization"
+          },
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host",
+        "snapshotDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host",
+        "testIgnore": [],
+        "testMatch": "host.spec.mjs",
+        "timeout": 60000,
+        "use": {
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\BOOT.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "host.spec.mjs",
+      "file": "host.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Host isolation and real preload/IPC security boundary",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8125,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "Downloading Electron binary...\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T06:58:06.954Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-450f2c04fca7939710ac",
+          "file": "host.spec.mjs",
+          "line": 28,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-13T06:58:05.930Z",
+    "duration": 9198.895,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

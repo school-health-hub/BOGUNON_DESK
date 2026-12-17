@@ -67,7 +67,7 @@ describe("TodayTasksWidget", () => {
     expect(markup).toContain("완료");
     expect(markup).toContain("task-row-meta");
     expect(markup).toContain('class="task-title task-title-action"');
-    expect(markup).toContain("BOGUNON에서 마감 업무 열기");
+    expect(markup).toContain("마감 업무 상세보기");
     expect(markup).toContain('role="checkbox"');
   });
 });

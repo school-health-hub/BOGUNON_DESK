@@ -1,0 +1,213 @@
+{
+  "config": {
+    "argv": [
+      "C:\\hostedtoolcache\\windows\\node\\24.23.0\\x64\\node.exe",
+      "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "scripts/qa/electron-host/playwright.config.mjs",
+      "--grep",
+      "Widget actual product CSS"
+    ],
+    "configFile": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\playwright.config.mjs",
+    "rootDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/scripts/qa/electron-host",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/aaad1cf8564c84814824198ca6a8c4e255f77312",
+        "commitHash": "aaad1cf8564c84814824198ca6a8c4e255f77312",
+        "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49076692233"
+      },
+      "gitCommit": {
+        "shortHash": "aaad1cf8",
+        "hash": "aaad1cf8564c84814824198ca6a8c4e255f77312",
+        "subject": "test(qa): include task completion CSS and report real Host window dimensions [electron-host-only]",
+        "body": "test(qa): include task completion CSS and report real Host window dimensions [electron-host-only]",
+        "author": {
+          "name": "sungandi86-max",
+          "email": "sungandi86@gmail.com",
+          "time": 1797143216000
+        },
+        "committer": {
+          "name": "sungandi86-max",
+          "email": "sungandi86@gmail.com",
+          "time": 1797143216000
+        },
+        "branch": "integration/beta18-sudari-newsletter"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/artifacts/electron-host/traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/aaad1cf8564c84814824198ca6a8c4e255f77312",
+            "commitHash": "aaad1cf8564c84814824198ca6a8c4e255f77312",
+            "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49076692233"
+          },
+          "gitCommit": {
+            "shortHash": "aaad1cf8",
+            "hash": "aaad1cf8564c84814824198ca6a8c4e255f77312",
+            "subject": "test(qa): include task completion CSS and report real Host window dimensions [electron-host-only]",
+            "body": "test(qa): include task completion CSS and report real Host window dimensions [electron-host-only]",
+            "author": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797143216000
+            },
+            "committer": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797143216000
+            },
+            "branch": "integration/beta18-sudari-newsletter"
+          },
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/scripts/qa/electron-host",
+        "testIgnore": [],
+        "testMatch": [
+          "host.spec.mjs"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/aaad1cf8564c84814824198ca6a8c4e255f77312",
+            "commitHash": "aaad1cf8564c84814824198ca6a8c4e255f77312",
+            "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49076692233"
+          },
+          "gitCommit": {
+            "shortHash": "aaad1cf8",
+            "hash": "aaad1cf8564c84814824198ca6a8c4e255f77312",
+            "subject": "test(qa): include task completion CSS and report real Host window dimensions [electron-host-only]",
+            "body": "test(qa): include task completion CSS and report real Host window dimensions [electron-host-only]",
+            "author": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797143216000
+            },
+            "committer": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797143216000
+            },
+            "branch": "integration/beta18-sudari-newsletter"
+          },
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host",
+        "snapshotDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host",
+        "testIgnore": [],
+        "testMatch": "host.spec.mjs",
+        "timeout": 60000,
+        "use": {
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\RESULTS.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "host.spec.mjs",
+      "file": "host.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Widget actual product CSS and task projection after UI save",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1932,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T06:28:48.315Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-360d8f45cc26bed4cbc1",
+          "file": "host.spec.mjs",
+          "line": 232,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-13T06:28:47.599Z",
+    "duration": 2686.905,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

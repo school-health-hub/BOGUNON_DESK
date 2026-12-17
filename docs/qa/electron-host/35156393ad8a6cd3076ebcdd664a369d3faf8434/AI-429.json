@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "error": {
+    "code": "INTERNAL_ERROR",
+    "message": "요청 한도를 확인해 주세요.",
+    "retryable": true
+  }
+}

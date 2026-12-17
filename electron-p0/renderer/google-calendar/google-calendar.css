@@ -1,0 +1,40 @@
+.gc-settings,
+.gc-settings-card,
+.gc-calendar-list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.gc-settings-card {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-widget, 16px);
+  background: var(--widget-bg);
+  overflow-wrap: anywhere;
+}
+
+.gc-settings-card :is(h2, h3, p) { margin: 0; }
+.gc-status { color: var(--text-primary); font-weight: 600; }
+
+.gc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gc-actions button { min-height: 40px; white-space: normal; }
+
+.gc-calendar-list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.gc-calendar-list input {
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.gc-calendar-list label span { min-width: 0; }

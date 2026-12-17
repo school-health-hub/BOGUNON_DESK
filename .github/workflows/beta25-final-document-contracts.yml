@@ -1,0 +1,48 @@
+name: BETA25 final frozen document safety supplement
+on:
+  push:
+    branches: [codex/beta25-final-regression01-20261217]
+    paths: [.github/workflows/beta25-final-document-contracts.yml]
+permissions:
+  contents: read
+jobs:
+  document-contracts:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 0e71b176f59f31851f813c8ce1b29eef5ce4071f
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Fixed source and real symlink capability
+        shell: pwsh
+        run: |
+          if((git rev-parse HEAD) -ne '0e71b176f59f31851f813c8ce1b29eef5ce4071f'){throw 'Source mismatch'}
+          New-Item -ItemType Directory evidence/document-supplement -Force | Out-Null
+          node -e "const f=require('fs'),p=require('path'),o=require('os'),r=f.mkdtempSync(p.join(o.tmpdir(),'final-doc-link-')),t=p.join(r,'target'),l=p.join(r,'link');f.writeFileSync(t,'synthetic');f.symlinkSync(t,l,'file');if(!f.lstatSync(l).isSymbolicLink()||f.readFileSync(l,'utf8')!=='synthetic')throw Error('Unsupported real symlink');f.unlinkSync(l);f.unlinkSync(t);f.rmdirSync(r);f.writeFileSync('evidence/document-supplement/environment.json',JSON.stringify({source:'0e71b176f59f31851f813c8ce1b29eef5ce4071f',qa:process.env.GITHUB_SHA,node:process.version,windows:o.release(),symlink:'PASS',cleanup:!f.existsSync(r),flag:process.env.DESK22_C1_DOCUMENT_ENGINE??null,realAi:'NOT RUN',gui:'NOT RUN'}));"
+          if($LASTEXITCODE -ne 0){throw 'Symlink unsupported'}
+      - name: Locked dependencies and same pinned engine only
+        shell: pwsh
+        run: |
+          npm ci --no-audit --no-fund
+          if($LASTEXITCODE -ne 0){throw 'Locked dependencies failed'}
+          ./scripts/desk22/stage-document-engine.ps1
+          if($LASTEXITCODE -ne 0){throw 'Pinned engine preparation failed'}
+          node -e "const f=require('fs'),p=require('path'),c=require('crypto'),r='electron-p0/resources/document-engine',b=f.readFileSync(p.join(r,'manifest.json')),m=JSON.parse(b),sha=c.createHash('sha256').update(b).digest('hex');if(sha!=='db52036a209876bc375fe2b3319f52fcabb9e470f5dbcd933d24c41e03c8f8c5'||m.fileCount!==1500||m.totalBytes!==83108165)throw Error('Metadata mismatch');for(const e of m.files){const x=f.readFileSync(p.join(r,e.path));if(x.length!==e.bytes||c.createHash('sha256').update(x).digest('hex')!==e.sha256)throw Error('File mismatch');}f.writeFileSync('evidence/document-supplement/engine.json',JSON.stringify({manifestSha256:sha,fileCount:m.fileCount,totalBytes:m.totalBytes,allHashes:true}));"
+          if($LASTEXITCODE -ne 0){throw 'Pinned engine verification failed'}
+      - name: Existing engine and local HWPX tests outside full Electron scope
+        shell: pwsh
+        run: |
+          node node_modules/vitest/vitest.mjs run electron-p0/main/document-engine/document-engine.test.ts electron-p0/main/document-engine/product-adapter.test.ts electron-p0/main/document-engine/staging.test.ts src/newsletter/newsletterHwpx.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=evidence/document-supplement/result.json *> evidence/document-supplement/test.log
+          if($LASTEXITCODE -ne 0){throw 'Document safety contract failure; do not relabel PASS'}
+          git diff --check
+          if($LASTEXITCODE -ne 0){throw 'Diff check failed'}
+      - name: Recover original JSON through logs with SHA256, no artifacts
+        if: always()
+        shell: pwsh
+        run: |
+          node -e "const f=require('fs'),p=require('path'),c=require('crypto'),r='evidence/document-supplement';if(f.existsSync(r))for(const name of f.readdirSync(r).filter(n=>/\.(json|log)$/.test(n))){const b=f.readFileSync(p.join(r,name)),data=b.toString('base64'),count=Math.max(1,Math.ceil(data.length/12000)),sha256=c.createHash('sha256').update(b).digest('hex');for(let index=0;index<count;index++)console.log('FINAL_EVIDENCE '+JSON.stringify({kind:'document-supplement',name,sha256,index,count,base64:data.slice(index*12000,(index+1)*12000)}));}"

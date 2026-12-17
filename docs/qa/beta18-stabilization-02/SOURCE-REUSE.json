@@ -1,0 +1,19 @@
+{
+  "productSource": "28fde9bce0771d1032ae6a3f2e0c448e0c030971",
+  "previousSource": "679783f1705b0e327a59595dc68dce0dcf550589",
+  "remainingSource": "9d5a1c2c17908bc70f8cc072db11c5fa26c03d77",
+  "sourceHashesMatch": true,
+  "emittedHashesMatch": true,
+  "reusedPassCases": [
+    "C01 native development Host quit after all Renderer approvals",
+    "C01 persistent purchase close consent releases only acknowledged session and reopening protects it",
+    "C01 real three-window approval reserves every Renderer and cancel restores every window",
+    "C01 Palette unsaved composer blocks global exit; close cancellation retains input",
+    "C01 independent TaskEditor saves then releases exit and closed participant is removed",
+    "C01 another window writing/failing keeps inputs and blocks global exit until save succeeds",
+    "C01 missing response, duplicate exit and Renderer prepare error hold safely"
+  ],
+  "remainingPassCase": "C01 primary official/purchase/inventory/finance/finished newsletter guard connectivity",
+  "scope": "Seven passed cases reused; original suite failure retained. Remaining module group retested. Not a single eight-pass run.",
+  "productionMainExecuted": false
+}

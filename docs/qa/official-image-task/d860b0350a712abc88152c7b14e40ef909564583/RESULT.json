@@ -1,0 +1,206 @@
+{
+  "classification": "ACTUAL BUILT PRODUCT REACT RENDERER / SYNTHETIC PRELOAD / CLOUD CHROME — NOT WINDOWS ELECTRON",
+  "source": "d860b0350a712abc88152c7b14e40ef909564583",
+  "baseline": false,
+  "checks": [
+    {
+      "name": "P01-calendar-readable-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "d860b0350a712abc88152c7b14e40ef909564583",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "same synthetic saved task as previous gallery; fixed user widget geometry",
+        "textQuality": {
+          "width": 48.28125,
+          "height": 24,
+          "wrap": "normal",
+          "clamp": "2",
+          "font": "11.5px"
+        }
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n1\n남은 업무\n가까운 D-Day\nD-4\n합성 검수 자료 제출\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n합성 검수 자료 제출\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n3"
+    },
+    {
+      "name": "P02-calendar-completed-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "d860b0350a712abc88152c7b14e40ef909564583",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "original completion, strike and same widget geometry"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n0\n남은 업무\n가까운 D-Day\n—\n등록된 마감 없음\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n합성 검수 자료 제출\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n오늘"
+    },
+    {
+      "name": "P03-short-submission-details-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "d860b0350a712abc88152c7b14e40ef909564583",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "two single-line submission fields and two short text areas; unchanged metadata"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n0\n남은 업무\n가까운 D-Day\n—\n등록된 마감 없음\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n합성 검수 자료 제출\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n오늘"
+    },
+    {
+      "name": "P04-quick-seeded-single-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "d860b0350a712abc88152c7b14e40ef909564583",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "transferred single image; change/picker controls in collapsed details"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "공문으로 업무 만들기\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n\n이미지를 확인하고 필요한 업무만 등록하세요. 원본 이미지는 외부 AI나 Calendar에 보내지 않습니다.\n\n1. 공문 이미지 확인\n이미지 변경·관리\n이미지 1 · 650 × 420\n\n개인정보가 있는 부분을 드래그해 가리세요. 적용본에서 한 번 더 확인합니다.\n\n가림 상세 옵션 · 숫자로 영역 지정\n가림 적용본 확인\n내용 확인 · OCR 텍스트\n2. 내용 확인\n\n원문·현재 원고·AI 제안은 별개입"
+    },
+    {
+      "name": "P05-quick-privacy-review-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "d860b0350a712abc88152c7b14e40ef909564583",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "existing masked preview and explicit OCR review; no AI call"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "공문으로 업무 만들기\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n\n이미지를 확인하고 필요한 업무만 등록하세요. 원본 이미지는 외부 AI나 Calendar에 보내지 않습니다.\n\n1. 공문 이미지 확인\n이미지 변경·관리\n이미지 1 · 650 × 420\n\n개인정보가 있는 부분을 드래그해 가리세요. 적용본에서 한 번 더 확인합니다.\n\n가림 상세 옵션 · 숫자로 영역 지정\n가림 적용본 확인\n로컬 OCR 입력 1 · 원본 파일은 변경하지 않음\n가림 적용본과 순서를 확인했습"
+    },
+    {
+      "name": "P06-quick-multiple-controls-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "d860b0350a712abc88152c7b14e40ef909564583",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "multiple-page ordering/removal preserved; synthetic images only"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "공문으로 업무 만들기\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n\n이미지를 확인하고 필요한 업무만 등록하세요. 원본 이미지는 외부 AI나 Calendar에 보내지 않습니다.\n\n1. 공문 이미지 확인\n이미지 변경·관리\n이미지 1 · 650 × 420\n이미지 1 앞으로\n이미지 1 뒤로\n이미지 1 제거\n\n개인정보가 있는 부분을 드래그해 가리세요. 적용본에서 한 번 더 확인합니다.\n\n가림 상세 옵션 · 숫자로 영역 지정\n이미지 2 · 650 × 420\n이미지 2 앞으로"
+    },
+    {
+      "name": "P01-calendar-readable-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "d860b0350a712abc88152c7b14e40ef909564583",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "same synthetic saved task as previous gallery; fixed user widget geometry",
+        "textQuality": {
+          "width": 38.421875,
+          "height": 24,
+          "wrap": "normal",
+          "clamp": "2",
+          "font": "11.5px"
+        }
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n1\n남은 업무\n가까운 D-Day\nD-4\n합성 검수 자료 제출\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n합성 검수 자료 제출\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n3"
+    },
+    {
+      "name": "P02-calendar-completed-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "d860b0350a712abc88152c7b14e40ef909564583",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "original completion, strike and same widget geometry"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n0\n남은 업무\n가까운 D-Day\n—\n등록된 마감 없음\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n합성 검수 자료 제출\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n오늘"
+    },
+    {
+      "name": "P03-short-submission-details-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "d860b0350a712abc88152c7b14e40ef909564583",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "two single-line submission fields and two short text areas; unchanged metadata"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n0\n남은 업무\n가까운 D-Day\n—\n등록된 마감 없음\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n합성 검수 자료 제출\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n오늘"
+    },
+    {
+      "name": "P04-quick-seeded-single-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "d860b0350a712abc88152c7b14e40ef909564583",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "transferred single image; change/picker controls in collapsed details"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "공문으로 업무 만들기\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n\n이미지를 확인하고 필요한 업무만 등록하세요. 원본 이미지는 외부 AI나 Calendar에 보내지 않습니다.\n\n1. 공문 이미지 확인\n이미지 변경·관리\n이미지 1 · 650 × 420\n\n개인정보가 있는 부분을 드래그해 가리세요. 적용본에서 한 번 더 확인합니다.\n\n가림 상세 옵션 · 숫자로 영역 지정\n가림 적용본 확인\n내용 확인 · OCR 텍스트\n2. 내용 확인\n\n원문·현재 원고·AI 제안은 별개입"
+    },
+    {
+      "name": "P05-quick-privacy-review-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "d860b0350a712abc88152c7b14e40ef909564583",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "existing masked preview and explicit OCR review; no AI call"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "공문으로 업무 만들기\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n\n이미지를 확인하고 필요한 업무만 등록하세요. 원본 이미지는 외부 AI나 Calendar에 보내지 않습니다.\n\n1. 공문 이미지 확인\n이미지 변경·관리\n이미지 1 · 650 × 420\n\n개인정보가 있는 부분을 드래그해 가리세요. 적용본에서 한 번 더 확인합니다.\n\n가림 상세 옵션 · 숫자로 영역 지정\n가림 적용본 확인\n로컬 OCR 입력 1 · 원본 파일은 변경하지 않음\n가림 적용본과 순서를 확인했습"
+    },
+    {
+      "name": "P06-quick-multiple-controls-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "d860b0350a712abc88152c7b14e40ef909564583",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "multiple-page ordering/removal preserved; synthetic images only"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "공문으로 업무 만들기\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n\n이미지를 확인하고 필요한 업무만 등록하세요. 원본 이미지는 외부 AI나 Calendar에 보내지 않습니다.\n\n1. 공문 이미지 확인\n이미지 변경·관리\n이미지 1 · 650 × 420\n이미지 1 앞으로\n이미지 1 뒤로\n이미지 1 제거\n\n개인정보가 있는 부분을 드래그해 가리세요. 적용본에서 한 번 더 확인합니다.\n\n가림 상세 옵션 · 숫자로 영역 지정\n이미지 2 · 650 × 420\n이미지 2 앞으로"
+    }
+  ],
+  "runtimeErrors": [],
+  "files": [
+    "P01-calendar-readable-1280.png",
+    "P02-calendar-completed-1280.png",
+    "P03-short-submission-details-1280.png",
+    "P04-quick-seeded-single-1280.png",
+    "P05-quick-privacy-review-1280.png",
+    "P06-quick-multiple-controls-1280.png",
+    "P01-calendar-readable-900.png",
+    "P02-calendar-completed-900.png",
+    "P03-short-submission-details-900.png",
+    "P04-quick-seeded-single-900.png",
+    "P05-quick-privacy-review-900.png",
+    "P06-quick-multiple-controls-900.png"
+  ],
+  "windowsNative": "NOT RUN",
+  "serverAuth": "NOT RUN"
+}

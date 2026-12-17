@@ -1,0 +1,82 @@
+name: BETA25 Stage07 isolated Windows contracts
+on:
+  push:
+    branches: [codex/beta25-integration-01-20261217]
+    paths: [.github/workflows/beta25-stage07-windows-qa.yml]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      PRODUCT_SOURCE: 978fad7a51ea661763278f2f89921a471b4484be
+      PRODUCT_TREE: 8de8a04284f38c46c12a212d7b78125a154d80c9
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Verify exact product and actual file symlink capability
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if((git rev-parse "$env:PRODUCT_SOURCE^{tree}") -ne $env:PRODUCT_TREE){throw 'Product tree mismatch'}
+          $delta=@(git diff --name-only $env:PRODUCT_SOURCE HEAD)
+          if($delta.Count -ne 1 -or $delta[0] -ne '.github/workflows/beta25-stage07-windows-qa.yml'){throw 'Unexpected QA overlay'}
+          New-Item -ItemType Directory evidence/stage07 -Force | Out-Null
+          node -e "const fs=require('fs'),p=require('path'),os=require('os');const root=fs.mkdtempSync(p.join(process.cwd(),'.stage07-symlink-probe-'));const target=p.join(root,'target.txt'),link=p.join(root,'link.txt');let success=false;try{fs.writeFileSync(target,'synthetic');fs.symlinkSync(target,link,'file');if(!fs.lstatSync(link).isSymbolicLink()||fs.realpathSync(link)!==fs.realpathSync(target)||fs.readFileSync(link,'utf8')!=='synthetic')throw Error('Link verification failed');fs.unlinkSync(link);fs.unlinkSync(target);fs.rmdirSync(root);if(fs.existsSync(root))throw Error('Cleanup failed');success=true;console.log(JSON.stringify({symlink:'PASS',cleanup:'PASS',windows:os.release(),arch:os.arch(),node:process.version,source:process.env.PRODUCT_SOURCE,tree:process.env.PRODUCT_TREE}));}finally{if(!success)console.error('SYMLINK UNSUPPORTED: no security changes attempted');}" | Tee-Object evidence/stage07/symlink.json
+          if($LASTEXITCODE -ne 0){throw 'Symlink capability UNSUPPORTED'}
+          whoami /priv
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,OSArchitecture
+      - name: Install locked dependencies and stage pinned engine, no installation or packaging
+        shell: pwsh
+        run: |
+          npm ci --no-audit --no-fund
+          if($LASTEXITCODE -ne 0){throw 'npm ci failed'}
+          if((node -p "require('./node_modules/electron/package.json').version") -ne '45.2.1'){throw 'Electron version mismatch'}
+          ./scripts/desk22/stage-document-engine.ps1
+          if($LASTEXITCODE -ne 0){throw 'Engine staging failed'}
+          node -e "const fs=require('fs'),p=require('path'),c=require('crypto');const r='electron-p0/resources/document-engine',raw=fs.readFileSync(p.join(r,'manifest.json')),m=JSON.parse(raw),sha=c.createHash('sha256').update(raw).digest('hex');if(sha!=='db52036a209876bc375fe2b3319f52fcabb9e470f5dbcd933d24c41e03c8f8c5'||m.fileCount!==1500||m.totalBytes!==83108165)throw Error('Manifest contract mismatch');for(const x of m.files){const b=fs.readFileSync(p.join(r,x.path));if(b.length!==x.bytes||c.createHash('sha256').update(b).digest('hex')!==x.sha256)throw Error('Resource mismatch');}console.log(JSON.stringify({version:m.version,fileCount:m.fileCount,totalBytes:m.totalBytes,manifestSha256:sha,allFiles:'PASS'}));" | Tee-Object evidence/stage07/resources.json
+          if($LASTEXITCODE -ne 0){throw 'Resource verification failed'}
+      - name: Retest original symlink identity first
+        shell: pwsh
+        run: |
+          node node_modules/vitest/vitest.mjs run electron-p0/main/document-engine/document-engine.test.ts -t 'blocks outside roots, existing outputs and symlink traversal' --no-file-parallelism --maxWorkers=1 --reporter=json --outputFile=evidence/stage07/symlink-identity.json
+          if($LASTEXITCODE -ne 0){throw 'Original identity failed'}
+      - name: Retest complete engine file including all original six failures
+        shell: pwsh
+        run: |
+          node node_modules/vitest/vitest.mjs run electron-p0/main/document-engine/document-engine.test.ts --no-file-parallelism --maxWorkers=1 --reporter=json --outputFile=evidence/stage07/engine.json
+          if($LASTEXITCODE -ne 0){throw 'Engine file failed'}
+      - name: Main Renderer Test TypeScript
+        shell: pwsh
+        run: |
+          foreach($config in @('electron-p0/tsconfig.json','electron-p0/tsconfig.renderer.json','electron-p0/tsconfig.tests.json')){
+            node node_modules/typescript/bin/tsc -p $config --noEmit
+            if($LASTEXITCODE -ne 0){throw "Typecheck failed: $config"}
+          }
+      - name: Build approved native update helper only, no installation
+        shell: pwsh
+        run: |
+          cargo --version
+          node scripts/electron-p0/build-update-helper.mjs
+          if($LASTEXITCODE -ne 0){throw 'Native helper build failed'}
+          New-Item -ItemType Directory .stage07-update-fixtures -Force | Out-Null
+          "UPDATE_QA_TEMP=$((Resolve-Path .stage07-update-fixtures).Path)" >> $env:GITHUB_ENV
+      - name: Complete Stage07 and inherited focused scope
+        shell: pwsh
+        run: |
+          $tests=@('electron-p0/tests/update-installer.test.ts','electron-p0/tests/update-service.test.ts','electron-p0/tests/update-notice.test.ts','electron-p0/tests/update-ui.test.tsx','electron-p0/tests/update-window.test.tsx','electron-p0/tests/update-work-guard.test.tsx','electron-p0/tests/beta17-update-readiness.test.ts','electron-p0/tests/sudari-update.test.tsx','electron-p0/tests/product-identity.test.ts','electron-p0/tests/admin-review-dialog.test.tsx','electron-p0/tests/desktop-palette-startup-r4.test.ts','electron-p0/tests/general-writer-hwpx.test.ts','electron-p0/tests/inventory-handoff.test.ts','electron-p0/tests/newsletter-ai-consent-integration.test.ts','electron-p0/tests/newsletter-hwpx-ui.test.tsx','electron-p0/tests/official-document-c3-review.test.tsx','electron-p0/tests/official-document-hwpx-ui.test.tsx','electron-p0/tests/official-document-hwpx.test.ts','electron-p0/tests/sudari-assistant-ui.test.ts','src/newsletter/newsletterHwpx.test.ts','electron-p0/main/document-engine/document-engine.test.ts','electron-p0/main/document-engine/product-adapter.test.ts','electron-p0/main/document-engine/staging.test.ts')
+          node node_modules/vitest/vitest.mjs run @tests --no-file-parallelism --maxWorkers=1 --reporter=json --outputFile=evidence/stage07/focused.json
+          if($LASTEXITCODE -ne 0){throw 'Stage07 focused failed'}
+          git diff --check
+          if($LASTEXITCODE -ne 0){throw 'diff check failed'}
+      - name: Preserve synthetic JSON in free run logs, no billed cache or artifact storage
+        if: always()
+        shell: pwsh
+        run: |
+          node -e "const fs=require('fs'),p=require('path'),c=require('crypto');const r='evidence/stage07';if(fs.existsSync(r))for(const n of fs.readdirSync(r).filter(n=>n.endsWith('.json'))){const b=fs.readFileSync(p.join(r,n));const data=b.toString('base64'),count=Math.ceil(data.length/12000),sha256=c.createHash('sha256').update(b).digest('hex');for(let i=0;i<count;i++)console.log('STAGE07_EVIDENCE '+JSON.stringify({name:n,sha256,index:i,count,base64:data.slice(i*12000,(i+1)*12000)}));}"

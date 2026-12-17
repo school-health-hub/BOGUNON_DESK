@@ -1,0 +1,573 @@
+{
+  "config": {
+    "argv": [
+      "C:\\hostedtoolcache\\windows\\node\\24.23.0\\x64\\node.exe",
+      "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "scripts/qa/electron-host/playwright.config.mjs",
+      "--grep",
+      "C01|Unsaved Task editor|D02 UI uses"
+    ],
+    "configFile": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\playwright.config.mjs",
+    "rootDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/scripts/qa/electron-host",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/02c9bedc438292b8961c179c797a7d26e8f8cb87",
+        "commitHash": "02c9bedc438292b8961c179c797a7d26e8f8cb87",
+        "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49084414404"
+      },
+      "gitCommit": {
+        "shortHash": "02c9bedc",
+        "hash": "02c9bedc438292b8961c179c797a7d26e8f8cb87",
+        "subject": "test: assert unregistered multi-window IPC caller rejection",
+        "body": "test: assert unregistered multi-window IPC caller rejection",
+        "author": {
+          "name": "sungandi86-max",
+          "email": "sungandi86@gmail.com",
+          "time": 1797148593000
+        },
+        "committer": {
+          "name": "sungandi86-max",
+          "email": "sungandi86@gmail.com",
+          "time": 1797148593000
+        },
+        "branch": "fix/beta18-stabilization"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/artifacts/electron-host/traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/02c9bedc438292b8961c179c797a7d26e8f8cb87",
+            "commitHash": "02c9bedc438292b8961c179c797a7d26e8f8cb87",
+            "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49084414404"
+          },
+          "gitCommit": {
+            "shortHash": "02c9bedc",
+            "hash": "02c9bedc438292b8961c179c797a7d26e8f8cb87",
+            "subject": "test: assert unregistered multi-window IPC caller rejection",
+            "body": "test: assert unregistered multi-window IPC caller rejection",
+            "author": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797148593000
+            },
+            "committer": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797148593000
+            },
+            "branch": "fix/beta18-stabilization"
+          },
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/scripts/qa/electron-host",
+        "testIgnore": [],
+        "testMatch": [
+          "host.spec.mjs"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/02c9bedc438292b8961c179c797a7d26e8f8cb87",
+            "commitHash": "02c9bedc438292b8961c179c797a7d26e8f8cb87",
+            "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49084414404"
+          },
+          "gitCommit": {
+            "shortHash": "02c9bedc",
+            "hash": "02c9bedc438292b8961c179c797a7d26e8f8cb87",
+            "subject": "test: assert unregistered multi-window IPC caller rejection",
+            "body": "test: assert unregistered multi-window IPC caller rejection",
+            "author": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797148593000
+            },
+            "committer": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797148593000
+            },
+            "branch": "fix/beta18-stabilization"
+          },
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host",
+        "snapshotDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host",
+        "testIgnore": [],
+        "testMatch": "host.spec.mjs",
+        "timeout": 60000,
+        "use": {
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\RESULTS.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "host.spec.mjs",
+      "file": "host.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Unsaved Task editor must block update quit consent — product expectation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1374,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T07:58:58.818Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-b87fdd1d2a04be2ec777",
+          "file": "host.spec.mjs",
+          "line": 173,
+          "column": 1
+        },
+        {
+          "title": "D02 UI uses actionable categories and retains original text with approval before each send",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3815,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T07:59:00.211Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-b7aa103aeb5670ea3f44",
+          "file": "host.spec.mjs",
+          "line": 307,
+          "column": 1
+        },
+        {
+          "title": "C01 real three-window approval reserves every Renderer and cancel restores every window",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 60000,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T07:59:04.033Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-C01-real-three-window-03ca5-ancel-restores-every-window\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-C01-real-three-window-03ca5-ancel-restores-every-window\\trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-b8b815ba68d422ccdeef",
+          "file": "host.spec.mjs",
+          "line": 368,
+          "column": 1
+        },
+        {
+          "title": "C01 Palette unsaved composer blocks global exit; close cancellation retains input",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 60009,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T08:01:04.605Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-C01-Palette-unsaved-c-43e54--cancellation-retains-input\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-C01-Palette-unsaved-c-43e54--cancellation-retains-input\\trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-4a72aae0100b92303ae4",
+          "file": "host.spec.mjs",
+          "line": 380,
+          "column": 1
+        },
+        {
+          "title": "C01 independent TaskEditor saves then releases exit and closed participant is removed",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 60001,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T08:03:05.114Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-C01-independent-TaskE-a257b-osed-participant-is-removed\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-C01-independent-TaskE-a257b-osed-participant-is-removed\\trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-27e332d8547ee1fb7752",
+          "file": "host.spec.mjs",
+          "line": 393,
+          "column": 1
+        },
+        {
+          "title": "C01 another window writing/failing keeps inputs and blocks global exit until save succeeds",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 60009,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T08:05:05.688Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-C01-another-window-wr-79264-al-exit-until-save-succeeds\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-C01-another-window-wr-79264-al-exit-until-save-succeeds\\trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-f075d0c01cc657ad2f79",
+          "file": "host.spec.mjs",
+          "line": 403,
+          "column": 1
+        },
+        {
+          "title": "C01 missing response, duplicate exit and Renderer prepare error hold safely",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 60001,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T08:07:06.272Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-C01-missing-response--c6aee-r-prepare-error-hold-safely\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-C01-missing-response--c6aee-r-prepare-error-hold-safely\\trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-a1b08fc983b777a6f32f",
+          "file": "host.spec.mjs",
+          "line": 416,
+          "column": 1
+        },
+        {
+          "title": "C01 primary official/purchase/inventory/finance/finished newsletter guard connectivity",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "interrupted",
+                  "duration": 24180,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T08:09:06.831Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-C01-primary-official--c39bb-wsletter-guard-connectivity\\trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-07a79b9eb4cd7e217de6",
+          "file": "host.spec.mjs",
+          "line": 427,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "message": "\u001b[31mWorker teardown timeout of 60000ms exceeded.\u001b[39m\n\n\u001b[31mFailed worker ran 3 tests:\u001b[39m\nscripts\\qa\\electron-host\\host.spec.mjs:173:1 › Unsaved Task editor must block update quit consent — product expectation\nscripts\\qa\\electron-host\\host.spec.mjs:307:1 › D02 UI uses actionable categories and retains original text with approval before each send\nscripts\\qa\\electron-host\\host.spec.mjs:368:1 › C01 real three-window approval reserves every Renderer and cancel restores every window",
+      "stack": "\u001b[31mWorker teardown timeout of 60000ms exceeded.\u001b[39m\n\n\u001b[31mFailed worker ran 3 tests:\u001b[39m\nscripts\\qa\\electron-host\\host.spec.mjs:173:1 › Unsaved Task editor must block update quit consent — product expectation\nscripts\\qa\\electron-host\\host.spec.mjs:307:1 › D02 UI uses actionable categories and retains original text with approval before each send\nscripts\\qa\\electron-host\\host.spec.mjs:368:1 › C01 real three-window approval reserves every Renderer and cancel restores every window"
+    },
+    {
+      "message": "\u001b[31mWorker teardown timeout of 60000ms exceeded.\u001b[39m\n\n\u001b[31mFailed worker ran 1 test:\u001b[39m\nscripts\\qa\\electron-host\\host.spec.mjs:380:1 › C01 Palette unsaved composer blocks global exit; close cancellation retains input",
+      "stack": "\u001b[31mWorker teardown timeout of 60000ms exceeded.\u001b[39m\n\n\u001b[31mFailed worker ran 1 test:\u001b[39m\nscripts\\qa\\electron-host\\host.spec.mjs:380:1 › C01 Palette unsaved composer blocks global exit; close cancellation retains input"
+    },
+    {
+      "message": "\u001b[31mWorker teardown timeout of 60000ms exceeded.\u001b[39m\n\n\u001b[31mFailed worker ran 1 test:\u001b[39m\nscripts\\qa\\electron-host\\host.spec.mjs:393:1 › C01 independent TaskEditor saves then releases exit and closed participant is removed",
+      "stack": "\u001b[31mWorker teardown timeout of 60000ms exceeded.\u001b[39m\n\n\u001b[31mFailed worker ran 1 test:\u001b[39m\nscripts\\qa\\electron-host\\host.spec.mjs:393:1 › C01 independent TaskEditor saves then releases exit and closed participant is removed"
+    },
+    {
+      "message": "\u001b[31mWorker teardown timeout of 60000ms exceeded.\u001b[39m\n\n\u001b[31mFailed worker ran 1 test:\u001b[39m\nscripts\\qa\\electron-host\\host.spec.mjs:403:1 › C01 another window writing/failing keeps inputs and blocks global exit until save succeeds",
+      "stack": "\u001b[31mWorker teardown timeout of 60000ms exceeded.\u001b[39m\n\n\u001b[31mFailed worker ran 1 test:\u001b[39m\nscripts\\qa\\electron-host\\host.spec.mjs:403:1 › C01 another window writing/failing keeps inputs and blocks global exit until save succeeds"
+    },
+    {
+      "message": "\u001b[31mWorker teardown timeout of 60000ms exceeded.\u001b[39m\n\n\u001b[31mFailed worker ran 1 test:\u001b[39m\nscripts\\qa\\electron-host\\host.spec.mjs:416:1 › C01 missing response, duplicate exit and Renderer prepare error hold safely",
+      "stack": "\u001b[31mWorker teardown timeout of 60000ms exceeded.\u001b[39m\n\n\u001b[31mFailed worker ran 1 test:\u001b[39m\nscripts\\qa\\electron-host\\host.spec.mjs:416:1 › C01 missing response, duplicate exit and Renderer prepare error hold safely"
+    }
+  ],
+  "stats": {
+    "startTime": "2026-12-13T07:58:58.180Z",
+    "duration": 632987.8779999999,
+    "expected": 2,
+    "skipped": 1,
+    "unexpected": 5,
+    "flaky": 0
+  }
+}

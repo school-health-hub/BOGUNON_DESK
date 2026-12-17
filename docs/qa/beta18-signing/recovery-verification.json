@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "source": "26a4ded82b429e70933071a74719274c8c9091c7",
+  "recoveryRun": "49064868762",
+  "provisionRun": "49064676122",
+  "fingerprint": "5a668acacf646ea5b238a69b2aff896374a3f14a1f9f2a0ddd338e585ba43bdf",
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA9oH6eWacN28tJxFmNYZyqKRIMWI0pNHzvvgjfBE/oew=\n-----END PUBLIC KEY-----\n",
+  "encryptedBackupSha256": "e2f341cd418ec78f450d547f8469f10eb9a9fbb309674e54508a4dfc2e28fc6e",
+  "recovery": true,
+  "productValidator": true,
+  "tamperRejected": true,
+  "syntheticInstaller": true,
+  "release": false
+}

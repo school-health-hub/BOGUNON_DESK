@@ -1,0 +1,8 @@
+{"event":"approved-before-native-release","pid":3612,"windows":[{"id":2,"enabled":false},{"id":1,"enabled":false}]}
+{"event":"app-quit-request"}
+{"event":"close","id":1,"prevented":false}
+{"event":"close","id":2,"prevented":false}
+{"event":"app-quit-returned"}
+{"event":"closed"}
+{"event":"closed"}
+{"event":"will-quit"}

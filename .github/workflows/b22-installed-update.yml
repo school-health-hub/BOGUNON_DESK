@@ -1,0 +1,147 @@
+name: B22 installed app HTTPS update QA
+on:
+  push:
+    branches: [release/beta22-public-rc]
+    paths: [.github/workflows/b22-installed-update.yml, 'scripts/qa/b22/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  installed:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      RC_PRODUCT_SHA: 47b7839277336e0039fa0afd8c2216c1c8d51916
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Guardian preflight
+        run: |
+          if($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 4){throw 'Disposable runner with 4GiB required'}
+          $disk=Get-PSDrive -Name ([IO.Path]::GetPathRoot($env:RUNNER_TEMP).Substring(0,1))
+          if($disk.Free -lt 10GB){throw 'Insufficient disk'}
+          npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49333608563
+          name: beta21-public-rc-encrypted-49333608563
+          path: envelope
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49335618261
+          name: beta21-verified-package
+          path: verification
+      - name: Authenticate encrypted candidates and install on disposable profile
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $root=Join-Path $env:RUNNER_TEMP "verified-install-$env:GITHUB_RUN_ID"
+          if(Test-Path $root){throw 'Owned directory exists'}
+          New-Item -ItemType Directory $root,"$root/evidence","$root/public"|Out-Null
+          $sha=((Get-Content envelope/ENCRYPTED-SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
+          node scripts/qa/google-oauth-stream-decrypt-01.mjs envelope/candidates.zip.bogc "$root/files.zip" "--expected-sha256=$sha"
+          if($LASTEXITCODE){throw 'Authentication failed'}
+          Expand-Archive "$root/files.zip" "$root/files"
+          $entries=@(Get-Content envelope/CANDIDATES.json -Raw|ConvertFrom-Json)
+          if($entries.Count -ne 2){throw 'Expected two final candidates'}
+          $package=Get-Content verification/BETA21-PACKAGE.json -Raw|ConvertFrom-Json
+          if($sha -cne '867CD8A455558BE07E698A28B8C35E4D2D2C37F96FFFA91CE37B02E384AC71C2' -or $package.status -ne 'PASS' -or $package.sourceSha -cne $env:RC_PRODUCT_SHA){throw 'Candidate inspection did not pass'}
+          foreach($entry in $entries){
+            if($entry.sourceSha -cne $env:RC_PRODUCT_SHA -or $entry.file -notin @('BOGUNON-DESK-Setup-2.0.0-beta.21-x64.exe','BOGUNON-DESK-2.0.0-beta.21-win-x64.exe')){throw 'Wrong final candidate receipt'}
+            if((Get-FileHash (Join-Path "$root/files" $entry.file)).Hash -ine $entry.sha256){throw 'Candidate hash mismatch'}
+          }
+          $portable=Join-Path "$root/files" 'BOGUNON-DESK-2.0.0-beta.21-win-x64.exe'
+          New-NetFirewallRule -DisplayName 'B21 Portable offline' -Direction Outbound -Program $portable -Action Block|Out-Null
+          "FINAL02_PORTABLE=$portable" >> $env:GITHUB_ENV
+          "RC_PRIVATE=$root" >> $env:GITHUB_ENV
+          "RC_EVIDENCE=$root/evidence" >> $env:GITHUB_ENV
+          foreach($entry in $entries){Write-Output "::notice title=Beta21 SHA-256::$($entry.file) $($entry.sha256)"}
+          foreach($sig in @(Get-Content verification/AUTHENTICODE.json -Raw|ConvertFrom-Json)){Write-Output "::notice title=Authenticode::$($sig.file) $($sig.status)"}
+          Write-Output "::notice title=Encrypted payload SHA-256::$sha"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49212658218
+          name: beta20-public-rc-encrypted-49212658218
+          path: old-envelope
+      - name: Prepare owned previous installation and isolate application egress
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          try {
+            $root=$env:RC_PRIVATE
+            $old=Join-Path $root 'old'
+            $hash=((Get-Content old-envelope/ENCRYPTED-SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
+            node scripts/qa/google-oauth-stream-decrypt-01.mjs old-envelope/candidates.zip.bogc "$root/old.zip" "--expected-sha256=$hash"
+            if($LASTEXITCODE){throw 'Authentication of frozen beta.20 failed'}
+            Expand-Archive "$root/old.zip" $old
+            $installer=Join-Path $old 'BOGUNON-DESK-Setup-2.0.0-beta.20-x64.exe'
+            if((Get-FileHash $installer).Hash -cne '6D4261345F65171C3753D9871029F817EDCFE53BFBE0C4B239D35F17CCF989A6'){throw 'Unexpected beta.20 hash'}
+            $dest=Join-Path $root 'b22-e2e-installed'
+            $process=Start-Process $installer -ArgumentList @('/S',"/D=$dest") -WindowStyle Hidden -PassThru
+            if(!$process.WaitForExit(120000) -or $process.ExitCode -ne 0){throw 'Frozen baseline installation failed'}
+            $app=Join-Path $dest 'BOGUNON DESK.exe'
+            if(!(Test-Path -LiteralPath $app)){throw 'Installed fixture executable missing'}
+            $profile=[Environment]::GetFolderPath([Environment+SpecialFolder]::ApplicationData)
+            if(!$profile -or (Test-Path (Join-Path $profile 'BOGUNON-DESK-ELECTRON-P0'))){throw 'The disposable account already has a DESK profile'}
+            Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
+            if(@(Get-NetFirewallProfile -PolicyStore ActiveStore|Where-Object {!$_.Enabled}).Count){throw 'Runner firewall policy is not enabled'}
+            $rule='B22 isolated installed app '+$env:GITHUB_RUN_ID
+            New-NetFirewallRule -DisplayName $rule -Direction Outbound -Program $app -Action Block -RemoteAddress @('0.0.0.0-126.255.255.255','128.0.0.0-255.255.255.255','::/0')|Out-Null
+            if(!(Get-NetFirewallRule -PolicyStore ActiveStore -DisplayName $rule -ErrorAction Stop)){throw 'Outbound isolation unavailable'}
+            $openssl='C:/Program Files/Git/usr/bin/openssl.exe'
+            if(!(Test-Path $openssl)){throw 'Runner OpenSSL unavailable'}
+            "B22_OPENSSL=$openssl" >> $env:GITHUB_ENV
+            "B22_RUNNER_PROFILE=$profile" >> $env:GITHUB_ENV
+            "B22_INSTALLED_EXE=$app" >> $env:GITHUB_ENV
+            "B22_TARGET_NSIS=$root/files/BOGUNON-DESK-Setup-2.0.0-beta.21-x64.exe" >> $env:GITHUB_ENV
+            "B22_TARGET_HASH=EFA3673E0B0CD9BA552C99ED487165911E35C5FB9DA29807146A708EDC1B5F6B" >> $env:GITHUB_ENV
+            "B22_TARGET_VERSION=2.0.0-beta.21" >> $env:GITHUB_ENV
+          } catch {
+            Write-Output "::error title=Isolated preparation::$($_.Exception.Message)"
+            throw
+          }
+      - name: Actual installed product updater via scoped HTTPS
+        timeout-minutes: 10
+        run: |
+          node scripts/qa/b22/installed-update.mjs
+          if($LASTEXITCODE){throw 'Installed product E2E did not pass'}
+      - name: Seal only synthetic QA outputs
+        if: "!cancelled() && env.RC_EVIDENCE != ''"
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $files=@(Get-ChildItem $env:RC_EVIDENCE -File)
+          if(!$files.Count){throw 'No output'}
+          foreach($f in $files){
+            if($f.Extension -eq '.json'){Copy-Item $f.FullName "$env:RC_PRIVATE/public"}
+            if($f.Name -match '^(NATIVE|UPDATE-CONTRACT|UPDATE-HARNESS|UPDATE-HARNESS-RESTART|NATIVE-UPDATE-E2E|INSTALLED-[a-z0-9-]+)\.json$'){
+              $record=Get-Content $f.FullName -Raw|ConvertFrom-Json
+              if($record.scenario -and $record.checks){$record=$record|Select-Object scenario,status,checks,rendererErrors}
+              $summary=$record|ConvertTo-Json -Depth 6 -Compress
+              Write-Output "::notice title=$($f.Name)::$summary"
+            }
+          }
+          Compress-Archive -Path $files.FullName -DestinationPath "$env:RC_PRIVATE/qa.zip"
+          node scripts/qa/google-oauth-product-final-01.mjs seal "$env:RC_PRIVATE/qa.zip" "$env:RC_PRIVATE/public/qa.zip.bogc"
+          if($LASTEXITCODE){throw 'QA seal failed'}
+          (Get-FileHash "$env:RC_PRIVATE/public/qa.zip.bogc").Hash+'  qa.zip.bogc'|Set-Content "$env:RC_PRIVATE/public/ENCRYPTED-SHA256SUMS.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: "!cancelled() && env.RC_PRIVATE != ''"
+        with:
+          name: b22-installed-update-${{ github.run_id }}
+          path: ${{ env.RC_PRIVATE }}/public/
+          retention-days: 30
+      - name: Preserve state until disposable runner retirement
+        if: always()
+        run: |
+          Write-Output 'Disposable runner retires after this job. No live installer is interrupted by test cleanup.'

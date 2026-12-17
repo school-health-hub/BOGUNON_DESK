@@ -1,0 +1,172 @@
+{
+  "appId": "kr.sungandi.schoolhealthdesk.electronp0",
+  "productName": "BOGUNON DESK",
+  "directories": {
+    "app": "build/electron-p0-app",
+    "output": "release-electron-p0"
+  },
+  "files": [
+    "main/**",
+    "!main/newsletter-ai-asset-storage.test.js",
+    "!main/document-engine/document-engine.test.js",
+    "!main/document-engine/product-adapter.test.js",
+    "!main/document-engine/product-protection.test.js",
+    "!main/document-engine/staging.test.js",
+    "!main/document-engine/windows-c3-cancel-harness.js",
+    "!main/document-engine/windows-runtime-harness.js",
+    "preload/**",
+    "protocol.js",
+    "ai-failure.js",
+    "low-writer-protocol.js",
+    "skill-protocol.js",
+    "work-items-protocol.js",
+    "finished-newsletter-protocol.js",
+    "desktop-surface-protocol.js",
+    "update-protocol.js",
+    "purchase-image-protocol.js",
+    "chatgpt-protocol.js",
+    "newsletter-ai-protocol.js",
+    "newsletter-zod.js",
+    "inventory-qa-protocol.js",
+    "local-tasks.js",
+    "task-links.js",
+    "local-events.js",
+    "admin-protocol.js",
+    "smart-work-launcher.js",
+    "smart-launcher-preferences.js",
+    "school-protocol.js",
+    "school-launcher.js",
+    "school-launcher-position.js",
+    "account-protocol.js",
+    "bogunon-calendar-protocol.js",
+    "google-calendar-protocol.js",
+    "google-calendar-product-oauth.json",
+    "account-config.json",
+    "renderer/**",
+    "build-meta.json",
+    "update-config.json",
+    "package.json",
+    "tray.png",
+    "app-icon.png",
+    "purchase-ai-protocol.js",
+    "ai-image-capabilities.json",
+    "admin-connection.js",
+    "workspace-protocol.js",
+    "calendar-release.js",
+    "workspace-web-protocol.js",
+    "workspace-desktop-protocol.js",
+    "workspace-desktop.json",
+    "workspace-health-protocol.js"
+  ],
+  "asar": true,
+  "npmRebuild": false,
+  "publish": null,
+  "artifactName": "BOGUNON-DESK-${version}-${os}-${arch}.${ext}",
+  "win": {
+    "target": [
+      {
+        "target": "portable",
+        "arch": [
+          "x64"
+        ]
+      },
+      {
+        "target": "nsis",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "icon": "src-tauri/icons/icon.ico",
+    "signExecutable": false,
+    "extraResources": [
+      {"from": "electron-p0/resources/document-engine", "to": "document-engine", "filter": ["manifest.json", "cli/**/*", "wasm/**/*", "licenses/**/*"]},
+      {"from": "electron-p0/packaging/notices", "to": "notices", "filter": ["BOGUNON-JS-NOTICES.txt", "saxes-6.0.0-ISC.txt", "tr46-MIT.txt"]},
+      {"from": "LICENSE", "to": "notices/LICENSE"},
+      {"from": "THIRD_PARTY_NOTICES.md", "to": "notices/THIRD_PARTY_NOTICES.md"},
+      {
+        "from": "build/update-helper",
+        "to": "update-helper",
+        "filter": ["bogunon-update-helper.exe"]
+      },
+      {
+        "from": "build/chatgpt-main",
+        "to": "chatgpt-main",
+        "filter": ["chatgpt_main.node"]
+      },
+      {
+        "from": "build/my-finance-cli",
+        "to": "my-finance-cli",
+        "filter": [
+          "my-finance-cli.exe"
+        ]
+      }
+    ]
+  },
+  "linux": {
+    "target": "dir",
+    "category": "Office"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowElevation": false,
+    "allowToChangeInstallationDirectory": false,
+    "runAfterFinish": false,
+    "deleteAppDataOnUninstall": false,
+    "shortcutName": "BOGUNON DESK",
+    "uninstallDisplayName": "BOGUNON DESK",
+    "artifactName": "BOGUNON-DESK-Setup-${version}-${arch}.${ext}"
+  },
+  "extraResources": [
+    {
+      "from": "build/purchase-excel-cli",
+      "to": "purchase-excel-cli",
+      "filter": [
+        "purchase-excel-cli.exe",
+        "purchase-excel-cli"
+      ]
+    },
+    {
+      "from": "build/official-document-cli",
+      "to": "official-document-cli",
+      "filter": [
+        "official-document-cli.exe",
+        "official-document-cli"
+      ]
+    },
+    {
+      "from": "build/purchase-ocr",
+      "to": "purchase-ocr",
+      "filter": [
+        "**/*"
+      ]
+    },
+    {
+      "from": "build/purchase-ocr/node_modules",
+      "to": "purchase-ocr/node_modules",
+      "filter": [
+        "**/*"
+      ]
+    },
+    {
+      "from": "build/chatgpt-auth-cli",
+      "to": "chatgpt-auth-cli",
+      "filter": [
+        "chatgpt-auth-cli.exe",
+        "chatgpt-auth-cli",
+        "manifest.json"
+      ]
+    },
+    {
+      "from": "build/record-helper-cli",
+      "to": "record-helper-cli",
+      "filter": [
+        "record-helper-cli.exe",
+        "record-helper-cli",
+        "manifest.json"
+      ]
+    }
+  ],
+  "beforePack": "./scripts/electron-p0/check-excel-package.cjs"
+}

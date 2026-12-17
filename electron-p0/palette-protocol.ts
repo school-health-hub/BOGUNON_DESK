@@ -1,0 +1,35 @@
+import type {P0Settings,IpcResult,MemoDocument} from './protocol.js';
+import type {EventLoad} from './local-events.js';
+import type {LocalTaskLoad} from './local-tasks.js';
+export type PaletteRect=Readonly<{x:number;y:number;width:number;height:number}>;
+export type PaletteProfileSummary=Readonly<{profileKey:string;label:string;connected:boolean;ownedWidgetIds:readonly string[]}>;
+export type PaletteSurface=Readonly<{profileKey:string;layout:unknown|null;ownedWidgetIds:readonly string[];dockVisible:boolean;primaryWorkFolderName?:string;profiles:readonly PaletteProfileSummary[]}>;
+export type PaletteWidgetAction=Readonly<{action:'claim'|'move'|'hide'|'show';widgetId:string;targetProfileKey?:string}>;
+export type PaletteToolId='school-health-room'|'official-document'|'official-capture'|'purchase-helper'|'record-helper'|'inventory-local'|'education-video'|'newsletter'|'work-folder'|'local-tasks';
+export interface PaletteBridge{
+  captureOfficial(images:readonly Uint8Array[]):Promise<Readonly<{ok:boolean;message?:string}>>;
+  readOnlineHealthRoom():Promise<import('./online-health-room-protocol.js').OnlineHealthRoomSettings>;
+  openOnlineHealthRoom():Promise<import('./online-health-room-protocol.js').OnlineHealthRoomOpenResult>;
+  readSurface():Promise<PaletteSurface>;
+  writeLayout(layout:unknown):Promise<PaletteSurface>;
+  updateWidget(action:PaletteWidgetAction):Promise<PaletteSurface>;
+  setDockMonitor():Promise<PaletteSurface>;
+  applyStarter():Promise<PaletteSurface>;
+  beginEdit():Promise<void>;
+  finishEdit(commit:boolean):Promise<PaletteSurface>;
+  onSurfaceChanged(listener:()=>void):()=>void;
+  onSettingsActive(listener:(active:boolean)=>void):()=>void;
+  readSettings():Promise<P0Settings|null>;
+  ready():Promise<void>;
+  setHitRegions(regions:readonly PaletteRect[]):Promise<void>;
+  setInteractive(interactive:boolean):Promise<void>;
+  openWorkspace():Promise<void>;
+  openBogunon():Promise<boolean>;
+  openWorkFolder():Promise<'opened'|'manage'|'unconfigured'|'unavailable'>;
+  openSettings(category?:'onlineHealthRoom'|'school'):Promise<void>;
+  openTool(tool:Exclude<PaletteToolId,'work-folder'>):Promise<void>;
+  readMemo():Promise<IpcResult<MemoDocument>>;
+  writeMemo(document:MemoDocument):Promise<IpcResult<MemoDocument>>;
+  readEvents():Promise<IpcResult<EventLoad>>;
+  readTasks():Promise<IpcResult<LocalTaskLoad>>;
+}

@@ -1,0 +1,54 @@
+name: DESK canonical WEB workspace focused check
+on:
+  push:
+    branches: [feature/desk-workspace-web-production-link]
+    paths:
+      - 'electron-p0/**'
+      - 'scripts/qa/workspace-web-contract.mjs'
+      - '.github/workflows/desk-workspace-web-link.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cloud-focus:
+    if: github.ref == 'refs/heads/feature/desk-workspace-web-production-link'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Resource and checkout guard
+        run: |
+          node -e "const os=require('node:os');if(os.freemem()<1073741824)throw Error('RAM below install threshold');console.log('Cloud Linux dependency/test workload resource guard PASS')"
+          git diff --check
+          test -z "$(git status --porcelain)"
+      - name: Install original locked dependencies
+        run: npm ci
+      - name: Purpose navigation and UI focused tests
+        run: |
+          mkdir -p artifacts/workspace-web-link
+          npx vitest run electron-p0/tests/workspace-web.test.ts electron-p0/tests/workspace-web-ui.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile=artifacts/workspace-web-link/TESTS.json
+      - name: Electron Main and Renderer strict checks
+        run: |
+          npx tsc -p electron-p0/tsconfig.json --noEmit
+          npx tsc -p electron-p0/tsconfig.renderer.json
+          npx tsc -p electron-p0/tsconfig.tests.json
+      - name: Production Renderer build
+        run: npx vite build --config electron-p0/vite.config.ts
+      - name: Pinned WEB receipt and protected feature boundaries
+        run: node scripts/qa/workspace-web-contract.mjs
+      - name: Preserve focused evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DESK-WEB-workspace-focus-${{ github.sha }}
+          path: |
+            artifacts/workspace-web-link/
+            build/electron-p0-app/renderer/p0-renderer-boundary.json
+          retention-days: 30

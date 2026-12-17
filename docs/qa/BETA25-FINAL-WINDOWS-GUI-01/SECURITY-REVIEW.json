@@ -1,0 +1,9 @@
+{
+  "scanner": "documented best-effort pattern/manual inspection; gitleaks/trufflehog unavailable",
+  "scannedTextFiles": 191,
+  "findings": [],
+  "contents": "Synthetic profiles, documents, provider responses and QA logs only. No operational credentials or records intentionally collected.",
+  "residualRisk": "Pattern inspection does not prove absence of every secret or personal datum. Binary screenshots were reviewed visually within tested synthetic scenarios. Raw evidence is local; no new artifact/cache uploads.",
+  "publicReportScope": "Sanitized report and result metadata only; no local user identifiers, authentication state, cookies or raw profiles",
+  "originalBytes": "Recovered base64 evidence verified with runner SHA256; decoded log text normalized UTF8/LF; original R5 fixture output bytes cleaned by its harness; no trace ZIP recovery"
+}

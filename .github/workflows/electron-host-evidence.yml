@@ -1,0 +1,36 @@
+name: preserve C01 verified multi-window evidence
+on:
+  push:
+    branches: [fix/beta18-stabilization]
+    paths: [.github/workflows/electron-host-evidence.yml, scripts/qa/publish-electron-host.mjs]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  preserve:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Download original synthetic evidence and verify both ZIP hashes
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cmd /d /c "gh api /repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16666358229/zip > evidence-0.zip"
+          if($LASTEXITCODE){throw 'Evidence download'}
+          if((Get-FileHash evidence-0.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '2aaa45c2e8dcd0ca140ec12b2dfb2db714f52f7e4b0090763b1fbf3e38284971'){throw 'Evidence digest'}
+          Expand-Archive evidence-0.zip artifacts/electron-host-previous -ErrorAction Stop
+          cmd /d /c "gh api /repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16667160023/zip > evidence-1.zip"
+          if($LASTEXITCODE){throw 'Evidence download'}
+          if((Get-FileHash evidence-1.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'c8d022de762e85d124b732c2f769e17bad2b777ad6768792825fd72b97364744'){throw 'Evidence digest'}
+          Expand-Archive evidence-1.zip artifacts/electron-host-final -ErrorAction Stop
+      - name: Verify source reuse and preserve PNG and safe JSON with branch lease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/qa/publish-electron-host.mjs

@@ -1,0 +1,26 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import 'react-grid-layout/css/styles.css';
+import 'react-resizable/css/styles.css';
+import '../../src/styles/base.css';
+import '../../src/styles/dashboard.css';
+import '../../src/styles/components.css';
+import '../../src/styles/release-ui.css';
+import '../../src/styles/desktop-workspace.css';
+import './p0.css';
+import './soft-rose.css';
+import './td2-desktop.css';
+import './td2-desktop-v2.css';
+import './td2-desktop-b.css';
+import './td2-workspace.css';
+import './design-07.css';
+import './ux-09.css';
+import './ux-10.css';
+import './design-polish.css';
+document.body.classList.add('electron-soft-rose');
+document.body.classList.add('design-07-candidate');
+import { P0App } from './P0App';
+import {AdminReviewHost} from './AdminReviewDialog';
+createRoot(document.getElementById('root')!).render(<React.StrictMode><P0App/><AdminReviewHost/></React.StrictMode>);
+
+import './native-workspace.css';

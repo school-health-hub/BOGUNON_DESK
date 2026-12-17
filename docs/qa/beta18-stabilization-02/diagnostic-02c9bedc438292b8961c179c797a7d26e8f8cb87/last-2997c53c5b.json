@@ -1,0 +1,352 @@
+{
+  "test": "C01 another window writing/failing keeps inputs and blocks global exit until save succeeds",
+  "errors": [],
+  "root": "D:\\a\\_temp\\desk-electron-devhost\\profiles\\0ae88d72-d9a3-4087-91e7-34f115a4876a",
+  "outputs": "D:\\a\\_temp\\desk-electron-devhost\\profiles\\0ae88d72-d9a3-4087-91e7-34f115a4876a\\outputs",
+  "primaryId": 1,
+  "moduleSource": "02c9bedc438292b8961c179c797a7d26e8f8cb87",
+  "profile": "D:\\a\\_temp\\desk-electron-devhost\\profiles\\0ae88d72-d9a3-4087-91e7-34f115a4876a\\user-data",
+  "appPath": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host",
+  "executable": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\node_modules\\electron\\dist\\electron.exe",
+  "packaged": false,
+  "registered": [
+    "p2:tasks:load",
+    "p2:tasks:save",
+    "p2:events:load",
+    "p2:events:save",
+    "p2:events:remove",
+    "p2:memo:read",
+    "p2:memo:write",
+    "p0:palette:memo:read",
+    "p0:palette:memo:write",
+    "p2:education-video:load",
+    "p2:education-video:save",
+    "p2:education-video:import",
+    "p2:education-video:export",
+    "p2:education-video:recover",
+    "p2:education-video:compat:loadV2",
+    "p2:education-video:compat:prepareImport",
+    "p2:education-video:compat:applyImport",
+    "p2:education-video:compat:discardImport",
+    "p2:education-video:compat:editV2",
+    "p2:purchase:settings:load",
+    "p2:purchase:settings:save",
+    "p2:inventory:load",
+    "p2:inventory:save",
+    "p2:newsletter:finished",
+    "p2:purchase:excel:pick",
+    "p2:purchase:excel:cancel",
+    "p2:purchase:excel:map",
+    "p2:purchase:pdf:pick",
+    "p2:purchase:pdf:cancel",
+    "p2:purchase:pdf:map",
+    "p2:purchase:export",
+    "p2:official-document:pick",
+    "p2:official-document:save",
+    "p2:official-document:cancel",
+    "p2:finance:status",
+    "p2:finance:close",
+    "p2:finance:load",
+    "p2:finance:createIncome",
+    "p2:finance:updateIncome",
+    "p2:finance:deleteIncome",
+    "p2:finance:replacePhase2",
+    "p2:finance:exportBackup",
+    "p2:finance:selectBackup",
+    "p2:finance:inspectBackup",
+    "p2:finance:restoreBackup",
+    "p2:finance:cancelBackup",
+    "p2:work-folders:load",
+    "p2:work-folders:pick",
+    "p2:work-folders:rename",
+    "p2:work-folders:remove",
+    "p2:work-folders:reorder",
+    "p2:work-folders:open",
+    "p2:work-folders:openMemoUrl",
+    "p2:ai:status",
+    "p2:ai:connectFromClipboard",
+    "p2:ai:restore",
+    "p2:ai:selectModel",
+    "p2:ai:generate",
+    "p2:ai:cancel",
+    "p2:ai:disconnect",
+    "p2:chatgpt:status",
+    "p2:chatgpt:connect",
+    "p2:chatgpt:restore",
+    "p2:chatgpt:generate",
+    "p2:chatgpt:cancel",
+    "p2:chatgpt:disconnect",
+    "p2:chatgpt:selectModel",
+    "p2:official-images:pick",
+    "p2:official-images:paste",
+    "p2:official-images:prepare",
+    "p2:official-images:analyze",
+    "p2:official-images:cancel",
+    "p2:official-images:clear",
+    "p2:official-images:take",
+    "p0:sudari:read",
+    "p0:sudari:save",
+    "p0:sudari:claim",
+    "p0:sudari:status",
+    "p0:sudari:updates",
+    "p0:sudari:quit",
+    "p0:sudari:capture",
+    "p0:quit:ready",
+    "p0:quit:resolve",
+    "p0:info",
+    "p0:windows-startup:read"
+  ],
+  "quitReply": null,
+  "exit": {
+    "phase": "idle",
+    "participants": [
+      {
+        "id": 1,
+        "role": "workspace",
+        "ready": true
+      },
+      {
+        "id": 2,
+        "role": "tool",
+        "ready": true
+      }
+    ]
+  },
+  "windowStates": [
+    {
+      "id": 1,
+      "enabled": true
+    },
+    {
+      "id": 2,
+      "enabled": true
+    }
+  ],
+  "window": {
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 720
+    },
+    "contentBounds": {
+      "x": 8,
+      "y": 31,
+      "width": 1008,
+      "height": 681
+    }
+  },
+  "calls": [
+    {
+      "requestId": "12ee06dc-228f-4ebd-826d-02b78fb5cacf",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p2:ai:status",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "3201a967-2420-47ec-8516-cbd9a803bdd0",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p2:chatgpt:status",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "ff90aab0-d112-4c11-8d3f-69609dfef2cc",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p2:official-document:cancel",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "475aebec-26ad-4d30-a832-4b62406c7631",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p0:quit:ready",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "621d2527-2e21-44e5-a44f-a79c1d20fa95",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p2:memo:read",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "9b42d19f-dcef-476f-b333-2d783764eb6d",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p2:tasks:load",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "eb672858-4f6b-4e84-8eba-65dfaff70466",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p2:events:load",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "0edab10a-32af-49fb-b433-392af93a2a51",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p2:official-document:cancel",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "3dc3cacf-2290-44b9-b5d6-80b9dc050ad8",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p2:official-images:clear",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "84673976-10e4-4e3b-bf15-820ee648f683",
+      "stage": "ipc-response",
+      "ownerId": 2,
+      "channel": "p2:memo:read",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "3480c4d7-e009-4222-9afe-1460f38b6580",
+      "stage": "ipc-response",
+      "ownerId": 2,
+      "channel": "p0:quit:ready",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "86cb8473-03ab-4f46-9e40-20ac48f1cf9b",
+      "stage": "ipc-response",
+      "ownerId": 2,
+      "channel": "p2:tasks:load",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "c1d9deca-1291-4b06-bd87-1c3ae370eca9",
+      "stage": "ipc-response",
+      "ownerId": 2,
+      "channel": "p2:events:load",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "8e415a57-059b-4515-bf54-fe894a7fe222",
+      "stage": "ipc-response",
+      "ownerId": 2,
+      "channel": "p2:tasks:save",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "896ab208-b918-4027-b61e-6aa9c39a81e3",
+      "stage": "ipc-response",
+      "ownerId": 2,
+      "channel": "p0:quit:resolve",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "96b2a2fc-20a4-44b9-ac5b-2f00275f3e5b",
+      "stage": "ipc-response",
+      "ownerId": 2,
+      "channel": "p2:tasks:save",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "75c6914d-fc66-4441-a4a9-d7f31abbc84c",
+      "stage": "ipc-response",
+      "ownerId": 2,
+      "channel": "p2:tasks:save",
+      "ok": false,
+      "code": "STORAGE_ERROR",
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "21b6ce5a-063d-4ff7-9cf1-a70b7437e76b",
+      "stage": "ipc-response",
+      "ownerId": 2,
+      "channel": "p0:quit:resolve",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "b2e51d0a-424d-4cdc-af43-cc00619bea78",
+      "stage": "ipc-response",
+      "ownerId": 2,
+      "channel": "p2:tasks:save",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "d91a780d-5a5a-49df-8342-4815d81cd805",
+      "stage": "ipc-response",
+      "ownerId": 2,
+      "channel": "p0:quit:resolve",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    },
+    {
+      "requestId": "332c2f27-8b1c-4198-896a-808a4aecc005",
+      "stage": "ipc-response",
+      "ownerId": 1,
+      "channel": "p0:quit:resolve",
+      "ok": true,
+      "code": null,
+      "diagnostic": null,
+      "classification": null
+    }
+  ],
+  "blockedNetwork": 0
+}

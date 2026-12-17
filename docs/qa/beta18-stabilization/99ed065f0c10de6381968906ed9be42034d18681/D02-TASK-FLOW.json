@@ -1,0 +1,10 @@
+{
+  "source": "99ed065f0c10de6381968906ed9be42034d18681",
+  "provider": "SYNTHETIC",
+  "ocr": "SYNTHETIC",
+  "storage": "Actual LocalTaskStore and SettingsStore with injected write-failure port",
+  "taskCount": 1,
+  "approvalBeforeSave": true,
+  "sourceEvidenceRejected": true,
+  "imageInputRetained": true
+}

@@ -1,5 +1,5 @@
 import { GripVertical, Settings, X } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { widgetRegistry } from "../../dashboard/widgetRegistry";
 import type { WidgetLayout, WidgetType } from "../../dashboard/types";
 
@@ -17,18 +17,29 @@ const widgetFamilyByType = {
   notifications: "utility",
   meal: "info",
   weather: "info",
+  "newsletter-shortcut": "utility",
+  "school-systems": "utility",
 } as const satisfies Record<WidgetType, "primary" | "utility" | "info">;
 
 type WidgetFrameProps = {
+  readonly content?: ReactNode;
+  readonly externalSettingsId?: string;
+  readonly externalSettingsOpen?: boolean;
   readonly isEditing: boolean;
   readonly isSelected: boolean;
   readonly widget: WidgetLayout;
   readonly onHide: () => void;
+  readonly onOpenSettings?: (trigger: HTMLButtonElement) => void;
   readonly onSelect: () => void;
 };
 
-export function WidgetFrame({ isEditing, isSelected, widget, onHide, onSelect }: WidgetFrameProps) {
+export function WidgetFrame({ content, externalSettingsId, externalSettingsOpen = false, isEditing, isSelected, widget, onHide, onOpenSettings, onSelect }: WidgetFrameProps) {
   const detailsId = useId();
+  const settingsTrigger = useRef<HTMLButtonElement>(null);
+  const closeSettings = () => {
+    setIsSettingsOpen(false);
+    settingsTrigger.current?.focus();
+  };
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const definition = widgetRegistry[widget.type];
   const WidgetComponent = definition.component;
@@ -41,9 +52,20 @@ export function WidgetFrame({ isEditing, isSelected, widget, onHide, onSelect }:
 
   return (
     <section
-      className={`widget-frame ${isEditing ? "is-editing" : "is-viewing"}${isSelected ? " is-selected" : ""}${isSettingsOpen ? " has-settings-open" : ""}`}
+      className={`widget-frame ${isEditing ? "is-editing" : "is-viewing"}${isSelected ? " is-selected" : ""}${isSettingsOpen || externalSettingsOpen ? " has-settings-open" : ""}`}
       aria-label={definition.title}
       data-widget-family={widgetFamilyByType[widget.type]}
+      onFocusCapture={(event) => {
+        if (widget.type !== "clock" && widget.type !== "quick-memo" && widget.type !== "quick-launcher") return;
+        const control = event.target;
+        if (!(control instanceof HTMLElement) || !control.closest(".widget-frame__body")) return;
+        // Native textarea focus can expose only its caret, leaving other controls clipped.
+        requestAnimationFrame(() => {
+          if (control.isConnected && document.activeElement === control) {
+            control.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+          }
+        });
+      }}
       onPointerDown={() => {
         if (isEditing) onSelect();
       }}
@@ -56,10 +78,14 @@ export function WidgetFrame({ isEditing, isSelected, widget, onHide, onSelect }:
           <div className="widget-frame__actions">
             <button
               type="button"
-              aria-controls={detailsId}
-              aria-expanded={isSettingsOpen}
+              ref={settingsTrigger}
+              aria-controls={externalSettingsId ?? detailsId}
+              aria-expanded={isSettingsOpen || externalSettingsOpen}
               aria-label={`${definition.title} 설정 보기`}
-              onClick={() => setIsSettingsOpen((current) => !current)}
+              onClick={(event) => {
+                if (onOpenSettings !== undefined) onOpenSettings(event.currentTarget);
+                else setIsSettingsOpen((current) => !current);
+              }}
             >
               <Settings size={14} />
             </button>
@@ -67,14 +93,14 @@ export function WidgetFrame({ isEditing, isSelected, widget, onHide, onSelect }:
               <X size={14} />
             </button>
           </div>
-          {isSettingsOpen && (
+          {isSettingsOpen && onOpenSettings === undefined && (
             <div
               className="widget-frame__settings-panel"
               id={detailsId}
               role="dialog"
               aria-label={`${definition.title} 위젯 정보`}
               onKeyDown={(event) => {
-                if (event.key === "Escape") setIsSettingsOpen(false);
+                if (event.key === "Escape") { event.stopPropagation(); closeSettings(); }
               }}
             >
               <header>
@@ -82,7 +108,7 @@ export function WidgetFrame({ isEditing, isSelected, widget, onHide, onSelect }:
                   <span>{categoryLabel}</span>
                   <strong>{definition.title}</strong>
                 </div>
-                <button type="button" aria-label="위젯 정보 닫기" onClick={() => setIsSettingsOpen(false)}>
+                <button type="button" aria-label="위젯 정보 닫기" onClick={closeSettings}>
                   <X size={14} />
                 </button>
               </header>
@@ -116,7 +142,7 @@ export function WidgetFrame({ isEditing, isSelected, widget, onHide, onSelect }:
         </div>
       )}
       <div className="widget-frame__body">
-        <WidgetComponent />
+        {content ?? <WidgetComponent />}
       </div>
     </section>
   );

@@ -1,0 +1,21 @@
+{
+  "source": "22bbf1b3a1a80cd7f7029800d5aacf9fb206e008",
+  "run": 48862761387,
+  "job": 150257833581,
+  "overall": "FAIL: copied synthetic evidence CRLF rejected by diff --check; product tests and types passed before that gate",
+  "tests": {
+    "status": "PASS",
+    "files": 2,
+    "passed": 10,
+    "selection": [
+      "electron-p0/tests/purchase-session.test.tsx",
+      "electron-p0/tests/purchase-import-ui.test.tsx"
+    ]
+  },
+  "rendererTypes": "PASS",
+  "testTypes": "PASS",
+  "packaging": "NOT RUN",
+  "windowsElectron": "NOT RUN",
+  "correction": "Normalize only synthetic JSON/TXT line endings; preserve all PNGs, past commits and artifact evidence",
+  "log": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/48862761387/job/150257833581"
+}

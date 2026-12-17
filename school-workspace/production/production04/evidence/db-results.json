@@ -1,0 +1,252 @@
+[
+  {
+    "name": "final non-super metadata preflight is executable",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "mid-install failure rolls back all new objects",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "cumulative non-super CLOSED install including legacy projection",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "final CLOSED postflight is executable",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "migration keeps JSON and does not auto-confirm history",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "migration replay fails without data loss",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "CLOSED public execution is denied",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "all core54 plus new RPCs default CLOSED",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "legacy work logs retain IDs values and teacher-only notes",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "first empty school registers budget and instructor through real RPC",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "teacher settings edits use same v2 read source",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "work log create appears in v2 read",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "saved row visible to teacher",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "work log correction updates same source",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "import uses v2 and preserves existing work logs",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "log delete uses same source",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "legacy JSON write compatibility cannot fork authoritative data",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "same-school assistant starts unlinked and receives no schedules or identity",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "teacher links school member code and epoch to instructor",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "linked assistant receives own time fields only",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "assistant cannot write or fetch financial revisions",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "cross-school read and write denied",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "pending and expired members denied",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "assistant may not select financial budget identifiers",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "receipt replay and changed payload/version guards",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "actual persisted payments equal 2534080, balance9569920, rate20.9",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "partial component payment and immutable correction history",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "full payment restored only by explicit ledger correction",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "replacement preserves previous instructor and ledger",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "assistant replacement never inherits another instructor schedule",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "overlap fails atomically without version increment",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "work logs outside contract denied",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "batch import failure rolls back earlier rows and school version",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "legacy archive unchanged and personal table rows unchanged",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "contract correction and extension round-trip through v2",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "confirmed instructor name snapshot survives later settings edits",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "same month sequential instructors remain separate",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "independent second budget preserves prior records",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "suspended assistant denied immediately",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "new membership epoch cannot inherit previous instructor binding",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "revoked assistant denied with old token",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "audit and receipts committed together for successful commands",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "all new tables FORCE RLS and RPC definers NOBYPASS runtime",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "anonymous and raw authenticated table access denied",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "server rejects forged extra fields and negative financial values",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "emergency gate denies all new RPCs without deleting data",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "exact v2 activation list works with private schema USAGE revoked",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "synthetic complete DB dump restores v2 tables constraints identity RLS grants",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "dump restores policies functions owners and identity counter",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  },
+  {
+    "name": "all normalized records and legacy archive survive dump restore",
+    "status": "PASS",
+    "type": "LOCAL DB"
+  }
+]

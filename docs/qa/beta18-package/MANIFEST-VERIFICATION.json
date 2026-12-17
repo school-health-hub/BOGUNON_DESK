@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "sourceSha": "954eb97338592e19b6d301166fe7d3fb05a1fe5c",
+  "fingerprint": "5a668acacf646ea5b238a69b2aff896374a3f14a1f9f2a0ddd338e585ba43bdf",
+  "file": "BOGUNON-DESK-Setup-2.0.0-beta.18-x64.exe",
+  "sha256": "62e974d699247a3b5123304de1044f0b772580672cae883eb012a808469ec938",
+  "bytes": 223740262,
+  "manifestVersion": "2.0.0-beta.18",
+  "actualNsisBytes": true,
+  "recoveredOperationalKey": true,
+  "artifactPasswordDistinct": true,
+  "privateKeyAndPasswordsAbsentFromBothPayloads": true,
+  "productValidator": true,
+  "tamperRejected": true,
+  "authenticode": "NotSigned; separate publisher trust",
+  "publicRelease": false,
+  "feedChanged": false
+}

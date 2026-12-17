@@ -1,0 +1,30 @@
+// @vitest-environment jsdom
+import {afterEach,expect,it,vi} from 'vitest';
+import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {WorkItemsPanel} from '../renderer/bogunon-calendar/WorkItemsPanel';
+import {updateWorkRegistry} from '../../src/components/workspace/UpdateWorkGuard';
+import type {WorkBridge,WorkView} from '../work-items-protocol';
+const confirm=vi.hoisted(()=>vi.fn(async()=>false));
+vi.mock('../renderer/WorkConfirmation',()=>({useWorkConfirmation:()=>confirm}));
+afterEach(()=>{cleanup();vi.unstubAllGlobals();});
+it('retains an online task on close veto, blocks a pending save and releases the guard on acknowledgement',async()=>{
+ const identity={accountId:'11111111-1111-4111-8111-111111111111',epoch:1};
+ const view:WorkView={snapshot:{events:[],tasks:[],deletions:[],eventLinks:[],eventReminders:[],taskLinks:[],taskReminders:[],checklist:[]},stale:false,pending:[]};
+ let acknowledge=()=>{};
+ const bridge:WorkBridge={status:async()=>({ok:true,data:{enabled:true,identity}}),snapshot:async()=>({ok:true,data:view}),retry:async()=>({ok:true,data:view}),resolve:async()=>({ok:true,data:view}),mutate:()=>new Promise(resolve=>{acknowledge=()=>resolve({ok:true,data:{id:'22222222-2222-4222-8222-222222222222',user_id:identity.accountId,title:'합성 업무',sync_version:1}});})};
+ vi.stubGlobal('electronWorkItems',bridge);
+ const guard:{current:null|(()=>Promise<boolean>)}={current:null};
+ render(<WorkItemsPanel leaveGuard={guard}/>);
+ const title=await screen.findByLabelText('온라인 업무 제목');
+ expect(updateWorkRegistry.pending()).toEqual([]);
+ fireEvent.change(title,{target:{value:'합성 업무'}});
+ expect(updateWorkRegistry.pending()).toContain('온라인 할 일 입력');
+ expect(await guard.current?.()).toBe(false);
+ expect(screen.getByDisplayValue('합성 업무')).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'온라인 업무 저장'}));
+ expect(await guard.current?.()).toBe(false);
+ expect(confirm).toHaveBeenCalledTimes(1);
+ acknowledge();
+ await waitFor(()=>expect(updateWorkRegistry.pending()).toEqual([]));
+ expect(await guard.current?.()).toBe(true);
+});

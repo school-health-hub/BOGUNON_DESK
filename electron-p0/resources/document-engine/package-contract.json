@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "source": "electron-p0/resources/document-engine",
+  "destination": "document-engine",
+  "targets": [
+    "portable",
+    "nsis"
+  ],
+  "electronBuilderContract": {
+    "from": "electron-p0/resources/document-engine",
+    "to": "document-engine",
+    "filter": [
+      "manifest.json",
+      "cli/**/*",
+      "wasm/**/*",
+      "licenses/**/*"
+    ]
+  },
+  "activation": "Windows resources only. Internal NSIS requires ASAR policy, non-sensitive approval and profile-bound provenance. Public activation and distribution remain HOLD."
+}

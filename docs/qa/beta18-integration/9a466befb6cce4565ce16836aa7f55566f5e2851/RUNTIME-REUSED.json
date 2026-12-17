@@ -1,0 +1,30 @@
+{
+  "scope": "Emitted dependency graph + actual builder matcher; NO ASAR/EXE",
+  "source": "5b240f88b95723f309711f7ec8ff8a0191313ed9",
+  "modules": 173,
+  "bareDependencies": [],
+  "pdfRuntimeImport": "PASS",
+  "sudariProtocolRuntimeReferenced": false,
+  "sprites": {
+    "all-done": "894af1e336f8c2d3998e6bdc48aeb16e2aa884308be9f5ba9b98754482ee14ea",
+    "focus": "a8a422ed34e12233435f600c09acede31140fdcf0c17f355bb2197a07e4b9815",
+    "goodbye": "29d27e5d978dc74121cb155fb90b8bdcf3d0ac0a1c2a07c10a4961a2b0c388f6",
+    "greeting": "061a8b85d92cd9c33fae263ecd627148fd63a2411c7bd51cdb8617f982661124",
+    "idle": "8ce6e26f93e159946c6b18a49e5c4579d342731b950bcc9cd04323c1973f3c19",
+    "reminder": "8eb06de64e6d2f198dad9ff7dcce8a42d8a6c655400cf666d1292ed5fa179d68",
+    "success": "b29bc5199dad523dbb540843ed630278ab6bdc826cd019c5f74d03f88b9f5fc4",
+    "update": "2034792211fbcea74d7adf1609801e4af072f0382a6c8b0c1aff29964031e87b",
+    "urgent": "4a4afc1fb5416e206f84b3d6d561aa7d1598596626aed267d1013273d4c88e1b"
+  },
+  "packaging": "HOLD",
+  "reuse": {
+    "validatedRun": 48987930757,
+    "validatedSource": "5b240f88b95723f309711f7ec8ff8a0191313ed9",
+    "captureSource": "9a466befb6cce4565ce16836aa7f55566f5e2851",
+    "subsequentDiff": [
+      ".github/workflows/beta18-integration.yml",
+      "scripts/qa/beta18/palette.mjs"
+    ],
+    "note": "Copied from original structured runtime log; product files unchanged. Installer/native GUI NOT RUN."
+  }
+}

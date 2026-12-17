@@ -1,0 +1,159 @@
+name: beta19 integrated source verification
+on:
+  push:
+    branches: [integration/beta19]
+    paths-ignore:
+      - 'docs/**'
+      - 'BETA19-*.md'
+      - 'BETA19-DELIVERY.json'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify prior focused and DESK17 evidence applies
+        id: scope
+        env:
+          REQUEST_HOST_ONLY: ${{ contains(github.event.head_commit.message, '[host-only]') }}
+        run: |
+          mode=full
+          baseline=3bdc5cf39193b5ea5f2d33f925ed4942fe7c8152
+          if test "$REQUEST_HOST_ONLY" = true && git merge-base --is-ancestor "$baseline" HEAD; then
+            if git diff --quiet "$baseline" HEAD -- . ':!.github/workflows/beta19-integration-qa.yml' ':!scripts/qa/beta19/**' ':!scripts/qa/sudari-ux-01bc/**' ':!docs/**' ':!BETA19-*'; then
+              mode=host-only
+            fi
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+          cache: npm
+      - name: Record source and available resources
+        run: |
+          mkdir -p artifacts/beta19
+          git rev-parse HEAD | tee artifacts/beta19/source.txt
+          df -h . "$RUNNER_TEMP"
+          free -h
+      - run: npm ci --no-audit --no-fund
+      - name: Build production Main, Preloads and Renderers
+        id: build
+        run: npm run electron:p0:build
+      - name: Exercise affected contracts
+        if: "!cancelled() && steps.scope.outputs.mode == 'full' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure')"
+        run: |
+          suites=(
+            electron-p0/tests/{ai-safety-integration,ai-safety-preload-contract,ai-risk-recovery,ai-preload,ai-service,ai-network,ai-vault}.test.ts
+            electron-p0/tests/{compact-routing,skill-operation-bridge,skills-engine,skills-today,sudari-panel-placement,sudari}.test.ts
+            electron-p0/tests/{compact-workspace,skills-document-review,official-ai-workflow,update-work-guard}.test.tsx
+            electron-p0/tests/{work-items-sync,account,google-calendar-ipc,bogunon-calendar-ipc,bogunon-calendar-http,local-tasks-selectors,local-tasks-store,local-tasks-preload}.test.ts
+            electron-p0/tests/{work-items-ui,work-items-exit,account-ui,local-calendar-ui,google-calendar-ui,bogunon-calendar-ui,official-task-calendar,local-tasks-ui}.test.tsx
+          )
+          for suite in "${suites[@]}"; do test -f "$suite"; done
+          npx --no-install vitest run "${suites[@]}" --no-file-parallelism --maxWorkers=1
+      - name: Exercise C01 coordination
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        run: |
+          mkdir -p artifacts/electron-host
+          DESK_QA_RUNTIME="$PWD/build/electron-p0-app" DESK_QA_SOURCE="$GITHUB_SHA" node --test scripts/qa/electron-host/c01.test.mjs
+      - name: Install locked Electron runtime before network isolation
+        id: runtime
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        run: |
+          if ! fc-list :lang=ko family | grep -q .; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+            fc-cache -f
+          fi
+          test -n "$(fc-list :lang=ko family)"
+          node -e "const assert=require('node:assert/strict'); assert.equal(require('electron/package.json').version,'45.2.1'); assert.equal(require('./node_modules/electron/checksums.json')['electron-v45.2.1-linux-x64.zip'],'616efc1ae4784af1a4f3f0e8774e73e7030e7bd1708da9d09bcf543dfa499beb')"
+          node node_modules/electron/install.js
+          test -x node_modules/electron/dist/electron
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+      - name: Exercise synthetic compact Electron Host
+        if: "!cancelled() && steps.runtime.outcome == 'success'"
+        run: |
+          sudo install -d -o "$(id -u)" -g "$(id -g)" /workspace/scratch/sudari-ux-01bc-qa
+          export SUDARI_QA_ELECTRON="$PWD/node_modules/electron/dist/electron"
+          mkdir -p docs/qa/sudari-ux-01bc
+          touch "$RUNNER_TEMP/b19-start"
+          node --input-type=module -e "import {build} from 'vite'; await build({configFile:false,publicDir:false,build:{ssr:'scripts/qa/sudari-ux-01bc/main.ts',target:'node24',outDir:'artifacts/sudari-ux-01bc',emptyOutDir:false,rollupOptions:{external:['electron',/^node:/],output:{format:'es',entryFileNames:'main.mjs',codeSplitting:false}}}})"
+          npx --no-install vite build --config scripts/qa/sudari-ux-01bc/vite.config.ts
+          node --check artifacts/sudari-ux-01bc/main.mjs
+          test -s artifacts/sudari-ux-01bc/renderer/index.html
+          test -s build/electron-p0-app/preload/low-writer-preload.cjs
+          test -s build/electron-p0-app/preload/palette-preload.cjs
+          xvfb-run --server-num=0 --server-args="-screen 0 1920x1080x24" npx --no-install playwright test --config scripts/qa/sudari-ux-01bc/playwright.config.mjs
+      - name: Identify newly generated synthetic screenshots
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        run: |
+          if test -f "$RUNNER_TEMP/b19-start"; then
+            find docs/qa/sudari-ux-01bc -maxdepth 1 -type f -newer "$RUNNER_TEMP/b19-start" -name '*.png' -exec cp -t artifacts/beta19 -- {} +
+          fi
+      - name: Open built desktop and Dock with loopback-only networking
+        if: "!cancelled() && steps.runtime.outcome == 'success'"
+        run: |
+          runner_user=$(id -un)
+          sudo unshare --net bash -euc '
+            ip link set lo up
+            exec sudo -u "$1" env PATH="$2" HOME="$3" CI=true xvfb-run -a -s "-screen 0 1920x1080x24" node scripts/qa/beta19/desktop.mjs
+          ' -- "$runner_user" "$PATH" "$HOME"
+      - name: Copy desktop evidence if captured
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        run: |
+          (cd artifacts/beta19 && find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
+        if: "!cancelled() && steps.runtime.outcome == 'success' && steps.scope.outputs.mode == 'full'"
+        id: cli
+        with:
+          version: 2.109.1
+      - name: Start isolated DESK17 contract fixture
+        id: stack
+        if: "!cancelled() && steps.cli.outcome == 'success'"
+        run: |
+          umask 077
+          mkdir "$RUNNER_TEMP/desk17-supabase"
+          cd "$RUNNER_TEMP/desk17-supabase"
+          supabase init
+          supabase start --exclude realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > "$RUNNER_TEMP/desk17-supabase-start.log" 2>&1
+          supabase status -o json > "$RUNNER_TEMP/desk17-supabase-status.json"
+      - name: Exercise integrated DESK adapter against local Auth and RPC
+        id: transport
+        if: "!cancelled() && steps.stack.outcome == 'success'"
+        timeout-minutes: 12
+        env:
+          DESK17_SUPABASE_STATUS: ${{ runner.temp }}/desk17-supabase-status.json
+        run: |
+          npx --no-install vite build --config scripts/qa/desk17/vite.config.ts
+          npx --no-install playwright install --with-deps chromium
+          xvfb-run -a node scripts/qa/desk17/run-integration.mjs
+      - name: Stop owned fixture
+        if: always()
+        run: |
+          if test -f "$RUNNER_TEMP/desk17-supabase/supabase/config.toml"; then
+            cd "$RUNNER_TEMP/desk17-supabase"
+            supabase stop --no-backup
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: "!cancelled() && steps.transport.outcome == 'success'"
+        with:
+          name: beta19-desk17-fixture-${{ github.sha }}
+          path: |
+            desk17-evidence/electron-task-panel.png
+            desk17-evidence/mobile-contract-browser.png
+            desk17-evidence/results.json
+            desk17-evidence/manifest.json
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: "!cancelled()"
+        with:
+          name: beta19-synthetic-${{ github.sha }}
+          path: artifacts/beta19/
+          retention-days: 14

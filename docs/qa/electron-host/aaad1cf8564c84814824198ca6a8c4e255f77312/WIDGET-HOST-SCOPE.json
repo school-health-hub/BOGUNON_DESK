@@ -1,0 +1,27 @@
+{
+  "initialWindow": {
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 720
+    },
+    "contentBounds": {
+      "x": 8,
+      "y": 31,
+      "width": 1008,
+      "height": 681
+    }
+  },
+  "actualComponents": true,
+  "actualPaletteStyles": true,
+  "profile": "synthetic tasks",
+  "nativeDesktop": false,
+  "freeMoveResize": "NOT RUN",
+  "geometry": {
+    "calendarGrid": true,
+    "columns": "64.2812px 64.2812px 64.2812px 64.2969px 64.2812px 64.2812px 64.2812px",
+    "completionCircle": true,
+    "horizontalOverflow": false
+  }
+}

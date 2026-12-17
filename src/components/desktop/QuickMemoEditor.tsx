@@ -1,5 +1,5 @@
 import { Clipboard, Eraser, ExternalLink, Link, ListPlus } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { extractMemoUrls } from "../../quick-memo/extractMemoUrls";
 import { memoToTaskDraft } from "../../quick-memo/memoToTaskDraft";
 
@@ -7,6 +7,7 @@ type QuickMemoEditorProps = {
   readonly id: string;
   readonly memo: string;
   readonly mode: "panel" | "widget";
+  readonly saveAction?: ReactNode;
   readonly onChange: (memo: string) => void;
   readonly onCreateTask: (title: string) => void;
   readonly onNotice: (message: string) => void;
@@ -17,6 +18,7 @@ export function QuickMemoEditor({
   id,
   memo,
   mode,
+  saveAction,
   onChange,
   onCreateTask,
   onNotice,
@@ -76,6 +78,7 @@ export function QuickMemoEditor({
 
       <div className="quick-memo-actions">
         <span className="quick-memo-count" aria-label={`메모 ${memo.length}자`}>{memo.length.toLocaleString("ko-KR")}자</span>
+        {saveAction}
         <button type="button" disabled={!hasMemo} onClick={() => void copyMemo()}><Clipboard size={14} /> 복사</button>
         <button type="button" disabled={!hasMemo} onClick={clearMemo}><Eraser size={14} /> 비우기</button>
         <button type="button" disabled={taskDraft === null} onClick={() => { if (taskDraft !== null) onCreateTask(taskDraft); }}>

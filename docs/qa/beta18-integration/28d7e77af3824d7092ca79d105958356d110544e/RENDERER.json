@@ -1,0 +1,91 @@
+{
+  "source": "28d7e77af3824d7092ca79d105958356d110544e",
+  "scope": "Changed product React UI; Windows runner Chrome; synthetic preload, images and output response. Native picker/AI/Electron/real output NOT RUN.",
+  "checks": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "workspace": {
+        "x": 16,
+        "y": 72,
+        "width": 1248,
+        "height": 688
+      },
+      "outputAccessible": true,
+      "originalFit": "contain"
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "workspace": {
+        "x": 16,
+        "y": 72,
+        "width": 1248,
+        "height": 688
+      },
+      "outputAccessible": true,
+      "originalFit": "contain"
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "workspace": {
+        "x": 16,
+        "y": 72,
+        "width": 1248,
+        "height": 688
+      },
+      "outputAccessible": true,
+      "originalFit": "contain"
+    },
+    {
+      "viewport": {
+        "width": 900,
+        "height": 680
+      },
+      "workspace": {
+        "x": 16,
+        "y": 72,
+        "width": 868,
+        "height": 568
+      },
+      "outputAccessible": true,
+      "originalFit": "contain"
+    },
+    {
+      "viewport": {
+        "width": 900,
+        "height": 680
+      },
+      "workspace": {
+        "x": 16,
+        "y": 72,
+        "width": 868,
+        "height": 568
+      },
+      "outputAccessible": true,
+      "originalFit": "contain"
+    },
+    {
+      "viewport": {
+        "width": 900,
+        "height": 680
+      },
+      "workspace": {
+        "x": 16,
+        "y": 72,
+        "width": 868,
+        "height": 568
+      },
+      "outputAccessible": true,
+      "originalFit": "contain"
+    }
+  ],
+  "pageErrors": []
+}

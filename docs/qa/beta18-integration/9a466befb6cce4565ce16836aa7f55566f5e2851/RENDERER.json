@@ -1,0 +1,11 @@
+{
+  "source": "9a466befb6cce4565ce16836aa7f55566f5e2851",
+  "scope": "Integrated product React components; Chrome on Windows runner; synthetic preload and in-memory sample images. NOT native Electron/Windows picker/AI/server/export-file verification.",
+  "checks": [
+    "SUDARI notice/menu/preferences",
+    "Finished workflow chooser/eight-page view",
+    "Replacement/comparison/approval/output UI",
+    "Existing Scene editor access"
+  ],
+  "pageErrors": []
+}

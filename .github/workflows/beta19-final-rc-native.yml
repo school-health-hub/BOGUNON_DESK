@@ -1,0 +1,146 @@
+name: B19 final RC frozen Windows inspection
+on:
+  push:
+    branches: [release/beta19-final-rc]
+    paths: [.github/workflows/beta19-final-rc-native.yml, 'scripts/qa/beta19-final-rc/inspect.mjs', 'scripts/qa/beta19-final-rc/compat.ps1']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  candidate:
+    if: contains(github.event.head_commit.message, '[b19-native]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Wait for the one frozen package run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh run view 49209553777 --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)
+          test "$head" = '0b815a905e0481d249750a31f0a7c5865e76356f'
+          gh run watch 49209553777 --repo "$GITHUB_REPOSITORY" --exit-status --interval 20
+  inspect:
+    needs: candidate
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: ${{ fromJSON(contains(github.event.head_commit.message, '[compat-only]') && '["compat"]' || contains(github.event.head_commit.message, '[installed-only]') && '["installed"]' || contains(github.event.head_commit.message, '[failure-only]') && '["failure"]' || '["installed","portable","fresh","failure"]') }}
+    runs-on: windows-2025
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      RC_PRODUCT_SHA: 582ffe319b3b03c6266d92c2128ec4ade6ad8f21
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Guardian preflight
+        run: |
+          if($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 4){throw 'Disposable runner with 4GiB required'}
+          $disk=Get-PSDrive -Name ([IO.Path]::GetPathRoot($env:RUNNER_TEMP).Substring(0,1))
+          if($disk.Free -lt 10GB){throw 'Insufficient disk'}
+          npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49209553777
+          name: beta19-final-rc-encrypted-49209553777
+          path: envelope
+      - name: Authenticate encrypted candidates and install on disposable profile
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $root=Join-Path $env:RUNNER_TEMP "verified-install-$env:GITHUB_RUN_ID"
+          if(Test-Path $root){throw 'Owned directory exists'}
+          New-Item -ItemType Directory $root,"$root/evidence","$root/public"|Out-Null
+          $sha=((Get-Content envelope/ENCRYPTED-SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
+          node scripts/qa/google-oauth-stream-decrypt-01.mjs envelope/candidates.zip.bogc "$root/files.zip" "--expected-sha256=$sha"
+          if($LASTEXITCODE){throw 'Authentication failed'}
+          Expand-Archive "$root/files.zip" "$root/files"
+          $entries=@(Get-Content envelope/CANDIDATES.json -Raw|ConvertFrom-Json)
+          if('${{ matrix.kind }}' -eq 'installed'){
+            foreach($entry in $entries){Write-Output "::notice title=Final RC SHA-256::$($entry.file) $($entry.sha256)"}
+            foreach($sig in @(Get-Content envelope/AUTHENTICODE.json -Raw|ConvertFrom-Json)){Write-Output "::notice title=Authenticode::$($sig.file) $($sig.status)"}
+            Write-Output "::notice title=Encrypted payload SHA-256::$sha"
+          }
+          if($entries.Count -ne 2){throw 'Expected two final candidates'}
+          $package=Get-Content envelope/BETA19-PACKAGE.json -Raw|ConvertFrom-Json
+          if($package.status -ne 'PASS' -or $package.sourceSha -cne $env:RC_PRODUCT_SHA){throw 'Candidate inspection did not pass'}
+          foreach($entry in $entries){
+            if($entry.sourceSha -cne $env:RC_PRODUCT_SHA -or $entry.file -notin @('BOGUNON-DESK-Setup-2.0.0-beta.19-x64.exe','BOGUNON-DESK-2.0.0-beta.19-win-x64.exe')){throw 'Wrong final candidate receipt'}
+            if((Get-FileHash (Join-Path "$root/files" $entry.file)).Hash -ine $entry.sha256){throw 'Candidate hash mismatch'}
+          }
+          $portable=Join-Path "$root/files" 'BOGUNON-DESK-2.0.0-beta.19-win-x64.exe'
+          "FINAL02_PORTABLE=$portable" >> $env:GITHUB_ENV
+          "RC_PRIVATE=$root" >> $env:GITHUB_ENV
+          "RC_EVIDENCE=$root/evidence" >> $env:GITHUB_ENV
+          if('${{ matrix.kind }}' -in @('portable','compat')){return}
+          $setup=@(Get-ChildItem "$root/files" -Filter '*Setup*.exe');if($setup.Count -ne 1){throw 'NSIS ambiguous'}
+          $dir=Join-Path $root 'installed'
+          $proc=Start-Process $setup[0].FullName -ArgumentList @('/S',"/D=$dir") -WindowStyle Hidden -PassThru
+          if(!$proc.WaitForExit(120000) -or $proc.ExitCode -ne 0){throw 'Install failed'}
+          $exe=Join-Path $dir 'BOGUNON DESK.exe'
+          if(!(Test-Path -LiteralPath $exe)){throw 'Installed executable unavailable'}
+          New-NetFirewallRule -DisplayName 'Final RC installed app offline' -Direction Outbound -Program $exe -Action Block|Out-Null
+          "FINAL02_INSTALL_EXE=$exe" >> $env:GITHUB_ENV
+          "RC_PRIVATE=$root" >> $env:GITHUB_ENV
+          "RC_EVIDENCE=$root/evidence" >> $env:GITHUB_ENV
+          "FINAL02_TEST_RUN=$([guid]::NewGuid())" >> $env:GITHUB_ENV
+      - name: Inspect exact Windows executable
+        timeout-minutes: 10
+        if: matrix.kind != 'compat'
+        run: node scripts/qa/beta19-final-rc/inspect.mjs ${{ matrix.kind }}
+      - name: Exercise packaged native Record helper
+        if: "!cancelled() && matrix.kind == 'installed' && env.FINAL02_INSTALL_EXE != ''"
+        run: node scripts/qa/auto-qa/record.mjs
+      - name: Update integrity and exit modules on Windows
+        if: "!cancelled() && matrix.kind == 'installed' && env.FINAL02_INSTALL_EXE != ''"
+        run: |
+          $env:UPDATE_QA_TEMP=Join-Path $env:RC_PRIVATE 'update-fixtures'
+          New-Item -ItemType Directory $env:UPDATE_QA_TEMP|Out-Null
+          npx --no-install vitest run electron-p0/tests/update-service.test.ts electron-p0/tests/update-work-guard.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=json --outputFile="$env:RC_EVIDENCE/UPDATE-MODULES.json"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: matrix.kind == 'compat'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49066891878
+          name: beta18-private-candidate-49066891878
+          path: old-envelope
+      - name: Read a copy of a genuine offline beta18 synthetic profile
+        if: matrix.kind == 'compat'
+        timeout-minutes: 6
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+          RC_PREFERENCES_ONLY: ${{ matrix.kind == 'prefs' }}
+        run: |
+          try { ./scripts/qa/beta19-final-rc/compat.ps1 }
+          catch { Write-Output "::error title=Compatibility stage::$($_.Exception.Message)"; throw }
+      - name: Seal only synthetic QA outputs
+        if: "!cancelled() && env.RC_EVIDENCE != ''"
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $files=@(Get-ChildItem $env:RC_EVIDENCE -File)
+          if(!$files.Count){throw 'No output'}
+          foreach($f in $files){
+            if($f.Extension -eq '.json'){Copy-Item $f.FullName "$env:RC_PRIVATE/public"}
+            if($f.Name -match '^(NATIVE|record|INSTALLED-[a-z0-9-]+)\.json$'){
+              $summary=Get-Content $f.FullName -Raw|ConvertFrom-Json|ConvertTo-Json -Depth 6 -Compress
+              Write-Output "::notice title=$($f.Name)::$summary"
+            }
+          }
+          Compress-Archive -Path $files.FullName -DestinationPath "$env:RC_PRIVATE/qa.zip"
+          node scripts/qa/google-oauth-product-final-01.mjs seal "$env:RC_PRIVATE/qa.zip" "$env:RC_PRIVATE/public/qa.zip.bogc"
+          if($LASTEXITCODE){throw 'QA seal failed'}
+          (Get-FileHash "$env:RC_PRIVATE/public/qa.zip.bogc").Hash+'  qa.zip.bogc'|Set-Content "$env:RC_PRIVATE/public/ENCRYPTED-SHA256SUMS.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: "!cancelled() && env.RC_PRIVATE != ''"
+        with:
+          name: beta19-final-rc-${{ matrix.kind }}-${{ github.run_id }}
+          path: ${{ env.RC_PRIVATE }}/public/
+          retention-days: 30

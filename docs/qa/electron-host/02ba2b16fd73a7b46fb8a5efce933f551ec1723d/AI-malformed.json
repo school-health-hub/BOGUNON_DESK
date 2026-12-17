@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "error": {
+    "code": "INTERNAL_ERROR",
+    "message": "AI 응답을 확인할 수 없습니다.",
+    "retryable": true
+  }
+}

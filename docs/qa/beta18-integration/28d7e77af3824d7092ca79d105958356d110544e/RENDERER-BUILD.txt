@@ -1,0 +1,76 @@
+[36mvite v8.3.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2646 modules transformed.
+rendering chunks...
+computing gzip size...
+build/electron-p0-app/renderer/export-worker.html                                      0.64 kB │ gzip:      0.34 kB
+build/electron-p0-app/renderer/update/index.html                                       0.97 kB │ gzip:      0.50 kB
+build/electron-p0-app/renderer/palette/index.html                                      1.12 kB │ gzip:      0.48 kB
+build/electron-p0-app/renderer/index.html                                              1.38 kB │ gzip:      0.60 kB
+build/electron-p0-app/renderer/assets/bogunon-desk-symbol-32-Bd5oN8qz.png              1.43 kB
+build/electron-p0-app/renderer/p0-renderer-boundary.json                              12.95 kB │ gzip:      2.64 kB
+build/electron-p0-app/renderer/assets/bogunon-desk-symbol-BUq5_LH7.png                77.43 kB
+build/electron-p0-app/renderer/assets/bogunon-desk-wordmark-JGvdNNGC.png             577.30 kB
+build/electron-p0-app/renderer/assets/pretendard-latin-400-normal-BhrLQoBv.woff2     765.89 kB
+build/electron-p0-app/renderer/assets/pretendard-latin-500-normal-Dw2vNklR.woff2     778.43 kB
+build/electron-p0-app/renderer/assets/pretendard-latin-600-normal-ClEDdoZU.woff2     785.85 kB
+build/electron-p0-app/renderer/assets/pretendard-latin-700-normal-BYNivUXw.woff2     791.15 kB
+build/electron-p0-app/renderer/assets/focus-B1GRJe3D.png                             844.80 kB
+build/electron-p0-app/renderer/assets/update-n5du76oH.png                            857.54 kB
+build/electron-p0-app/renderer/assets/urgent-BUgulzBW.png                            861.14 kB
+build/electron-p0-app/renderer/assets/greeting-C0piQWpW.png                          866.66 kB
+build/electron-p0-app/renderer/assets/goodbye-3ElEPJXy.png                           878.85 kB
+build/electron-p0-app/renderer/assets/reminder-DKeeEguH.png                          882.34 kB
+build/electron-p0-app/renderer/assets/success-C5my0xUx.png                           917.15 kB
+build/electron-p0-app/renderer/assets/all-done-D61S947C.png                          957.20 kB
+build/electron-p0-app/renderer/assets/pretendard-latin-400-normal-D5CgADJ9.woff    1,115.06 kB
+build/electron-p0-app/renderer/assets/pretendard-latin-500-normal-Cs2k_Pp2.woff    1,123.69 kB
+build/electron-p0-app/renderer/assets/pretendard-latin-600-normal-SXfe8JY8.woff    1,126.26 kB
+build/electron-p0-app/renderer/assets/pretendard-latin-700-normal-DD7wHHNl.woff    1,129.62 kB
+build/electron-p0-app/renderer/assets/idle-B0jlbRMN.png                            1,265.17 kB
+build/electron-p0-app/renderer/assets/PretendardVariable-CJuje-Rk.woff2            2,057.68 kB
+build/electron-p0-app/renderer/assets/BrandLogo-66JJEtsh.css                           0.73 kB │ gzip:      0.30 kB
+build/electron-p0-app/renderer/assets/FinanceHost-VeG_7Kvy.css                         0.86 kB │ gzip:      0.33 kB
+build/electron-p0-app/renderer/assets/OfficialDocumentWorkspace-D-34lIS4.css           3.03 kB │ gzip:      1.03 kB
+build/electron-p0-app/renderer/assets/InventoryWorkspace-XNtWOOG2.css                  5.33 kB │ gzip:      1.48 kB
+build/electron-p0-app/renderer/assets/EducationVideoFinder-DG_bAlI9.css                6.69 kB │ gzip:      1.76 kB
+build/electron-p0-app/renderer/assets/SchoolAdmin-B_KqJ3zm.css                         9.40 kB │ gzip:      2.26 kB
+build/electron-p0-app/renderer/assets/InventoryHost-WB8bgWiE.css                      12.56 kB │ gzip:      2.44 kB
+build/electron-p0-app/renderer/assets/FinanceScreen-C9y-jez1.css                      14.20 kB │ gzip:      3.34 kB
+build/electron-p0-app/renderer/assets/update-CKlb4cmV.css                             29.30 kB │ gzip:      5.37 kB
+build/electron-p0-app/renderer/assets/NewsletterStudio-DLjx4ZdR.css                   35.48 kB │ gzip:      6.95 kB
+build/electron-p0-app/renderer/assets/WorkspaceProductHost-BqdZXydP.css               61.49 kB │ gzip:     10.39 kB
+build/electron-p0-app/renderer/assets/palette-n7qhh7nk.css                            66.32 kB │ gzip:      9.50 kB
+build/electron-p0-app/renderer/assets/app-oI5HBCwj.css                               121.54 kB │ gzip:     18.39 kB
+build/electron-p0-app/renderer/assets/deskGeometry-B1pUA0s5.css                      309.35 kB │ gzip:     44.47 kB
+build/electron-p0-app/renderer/assets/chevron-down-DCOaBkR9.js                         0.16 kB │ gzip:      0.16 kB
+build/electron-p0-app/renderer/assets/arrow-left-CV13J6bu.js                           0.19 kB │ gzip:      0.18 kB
+build/electron-p0-app/renderer/assets/play-zaDDgSDz.js                                 0.22 kB │ gzip:      0.19 kB
+build/electron-p0-app/renderer/assets/archive-D-CzaIuK.js                              0.28 kB │ gzip:      0.23 kB
+build/electron-p0-app/renderer/assets/triangle-alert-BqwNyEAt.js                       0.32 kB │ gzip:      0.24 kB
+build/electron-p0-app/renderer/assets/landmark-D0MlwWy9.js                             0.41 kB │ gzip:      0.26 kB
+build/electron-p0-app/renderer/assets/school-CKazuMFV.js                               0.48 kB │ gzip:      0.31 kB
+build/electron-p0-app/renderer/assets/NativeWorkspaceContext-D-sDYiHZ.js               0.51 kB │ gzip:      0.32 kB
+build/electron-p0-app/renderer/assets/modulepreload-polyfill-BIgaVKhB.js               1.38 kB │ gzip:      0.75 kB
+build/electron-p0-app/renderer/assets/FinanceHost-B6XNw4HX.js                          2.17 kB │ gzip:      1.20 kB
+build/electron-p0-app/renderer/assets/update-CLhzHkoM.js                               6.53 kB │ gzip:      2.56 kB
+build/electron-p0-app/renderer/assets/jsx-runtime-DOMNITCc.js                          8.24 kB │ gzip:      3.12 kB
+build/electron-p0-app/renderer/assets/InventoryHost-BOrma0lt.js                        8.54 kB │ gzip:      3.03 kB
+build/electron-p0-app/renderer/assets/OfficialDocumentWorkspace-B0mmnh1b.js           13.83 kB │ gzip:      4.98 kB
+build/electron-p0-app/renderer/assets/InventoryManagementPanel-iu_4Uxi1.js            15.27 kB │ gzip:      4.73 kB
+build/electron-p0-app/renderer/assets/InventoryWorkspace-BggV6ET4.js                  17.79 kB │ gzip:      5.55 kB
+build/electron-p0-app/renderer/assets/EducationVideoFinder-BDOak94b.js                32.75 kB │ gzip:     10.61 kB
+build/electron-p0-app/renderer/assets/RecordHelperHost-DLLM4hgE.js                    33.76 kB │ gzip:      9.96 kB
+build/electron-p0-app/renderer/assets/SchoolAdmin-BBc_zKKe.js                         40.48 kB │ gzip:     12.21 kB
+build/electron-p0-app/renderer/assets/FinanceScreen-BZpPuEFo.js                       48.93 kB │ gzip:     13.90 kB
+build/electron-p0-app/renderer/assets/palette-DbC-Ksjm.js                             53.53 kB │ gzip:     17.73 kB
+build/electron-p0-app/renderer/assets/iso-CSobqn32.js                                126.72 kB │ gzip:     35.29 kB
+build/electron-p0-app/renderer/assets/NewsletterStudio-DbecTNTH.js                   135.76 kB │ gzip:     39.00 kB
+build/electron-p0-app/renderer/assets/WorkspaceProductHost-BsBJWpYT.js               180.34 kB │ gzip:     46.58 kB
+build/electron-p0-app/renderer/assets/BrandLogo-D8sB4ozP.js                          217.62 kB │ gzip:     68.51 kB
+build/electron-p0-app/renderer/assets/deskGeometry-4AirP-ry.js                       245.29 kB │ gzip:     71.35 kB
+build/electron-p0-app/renderer/assets/app-DUKPHj5m.js                                336.90 kB │ gzip:     97.14 kB
+build/electron-p0-app/renderer/assets/exportWorker-CUCsi68f.js                     3,171.10 kB │ gzip:  2,235.95 kB
+build/electron-p0-app/renderer/assets/svgRenderer-BrYc1k80.js                     56,199.57 kB │ gzip: 41,683.41 kB
+
+[32m✓ built in 2.31s[39m

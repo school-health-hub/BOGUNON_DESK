@@ -1,0 +1,219 @@
+{
+  "sourceSha": "4fd8e551e3f02917e0031d11227d8ee77641f615",
+  "controllerSha": "8d28c0ea92001535afa777fbbef4b822242c619c",
+  "branch": "fix/workspace-dock-modal-input",
+  "baseline": {
+    "phase": "BASELINE REPRODUCTION",
+    "classification": "Actual Windows Electron + real inert/input; synthetic status/login handler, no operating account/DB",
+    "productSource": "330087589eabf020bb702a660353cc54ef61c9ce",
+    "controllerSha": "8d28c0ea92001535afa777fbbef4b822242c619c",
+    "steps": [
+      {
+        "name": "Original shadow setup makes actual shared screen inert; real mouse click blocked",
+        "status": "PASS"
+      }
+    ],
+    "operatingAuth": "NOT RUN",
+    "osDpi125": "NOT RUN",
+    "osDpi150": "NOT RUN",
+    "reproduction": {
+      "sharedInert": true,
+      "setupExists": true,
+      "sharedZ": "1100",
+      "setupZ": "700",
+      "normalClickBlocked": true
+    },
+    "status": "PASS",
+    "normalClose": true
+  },
+  "windowsGUI": {
+    "phase": "FIXED REGRESSION",
+    "classification": "Actual Windows Electron + real inert/input; synthetic status/login handler, no operating account/DB",
+    "productSource": "4fd8e551e3f02917e0031d11227d8ee77641f615",
+    "controllerSha": "8d28c0ea92001535afa777fbbef4b822242c619c",
+    "steps": [
+      {
+        "name": "Mouse and Tab/Enter reach account connection through existing preload/IPC; Auth safely stubbed",
+        "status": "PASS"
+      },
+      {
+        "name": "Back closes modal, releases inert and restores Dock focus",
+        "status": "PASS"
+      },
+      {
+        "name": "Settings to shared transition and Escape do not retain inert/focus locks",
+        "status": "PASS"
+      },
+      {
+        "name": "Dock first item directly opens internal shared workspace through Main/Preload/IPC and returns to Palette",
+        "status": "PASS"
+      }
+    ],
+    "operatingAuth": "NOT RUN",
+    "osDpi125": "NOT RUN",
+    "osDpi150": "NOT RUN",
+    "status": "PASS",
+    "normalClose": true
+  },
+  "unitTests": {
+    "files": 2,
+    "passed": 5,
+    "failed": 0
+  },
+  "package": {
+    "liveAccount": "NOT RUN",
+    "cipherSha256": "6F8FAD44B626CBAA0465D769CDBD3D3158385E8333D5EE500DC8CE88DEDF3417",
+    "controllerSha": "8d28c0ea92001535afa777fbbef4b822242c619c",
+    "sourceSha": "4fd8e551e3f02917e0031d11227d8ee77641f615",
+    "files": [
+      {
+        "authenticode": "NotSigned",
+        "bytes": 196173022,
+        "sha256": "CC41579C001AAD403118C0CD75350CC202A943DC7009A30D0B389FE90C7B0504",
+        "file": "BOGUNON-DESK-2.0.0-beta.16-win-x64.exe"
+      },
+      {
+        "authenticode": "NotSigned",
+        "bytes": 215190185,
+        "sha256": "E7FE37C3EE9A2A114C79D284703E7F6472C8EFCCD4F7EB3A9FBA82005FD5778A",
+        "file": "BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe"
+      }
+    ],
+    "windowsGUI": "NOT RUN",
+    "workspaceGate": true,
+    "dirty": false,
+    "public": false,
+    "apiOrigin": "https://bogunon.vercel.app",
+    "finance": "INCLUDED",
+    "zipSha256": "E7408EB1C0C5A7B349E25B779F9EE47A265D21657E3C5FDD237AF53D668E6C52",
+    "googleCalendar": "EXCLUDED"
+  },
+  "artifacts": [
+    {
+      "id": 16471946545,
+      "name": "DESK-workspace-ui-evidence-48678724145",
+      "size_in_bytes": 780989,
+      "url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16471946545",
+      "archive_download_url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16471946545/zip",
+      "expired": false,
+      "created_at": "2026-12-11T00:13:00Z",
+      "expires_at": "2027-01-10T00:12:59Z",
+      "updated_at": "2026-12-11T00:13:00Z",
+      "digest": "sha256:c248b572c19554912990eb66ca950701fd3688825f47f2acabaa92f976a17538",
+      "workflow_run": {
+        "id": 48678724145,
+        "repository_id": 1400461684,
+        "head_repository_id": 1400461684,
+        "head_branch": "fix/workspace-dock-modal-input",
+        "head_sha": "8d28c0ea92001535afa777fbbef4b822242c619c"
+      }
+    },
+    {
+      "id": 16471256953,
+      "name": "DESK-workspace-ui-fix-encrypted-48678724145",
+      "size_in_bytes": 411419301,
+      "url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16471256953",
+      "archive_download_url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16471256953/zip",
+      "expired": false,
+      "created_at": "2026-12-11T00:12:58Z",
+      "expires_at": "2026-12-25T00:12:55Z",
+      "updated_at": "2026-12-11T00:12:58Z",
+      "digest": "sha256:135efb35d98283ae9c6b4259dfdd075a41eb9e69cab49a7e51726e70c335a8fa",
+      "workflow_run": {
+        "id": 48678724145,
+        "repository_id": 1400461684,
+        "head_repository_id": 1400461684,
+        "head_branch": "fix/workspace-dock-modal-input",
+        "head_sha": "8d28c0ea92001535afa777fbbef4b822242c619c"
+      }
+    }
+  ],
+  "productRevisionAttempts": 2,
+  "qaControllerTimingCorrection": 1,
+  "windowsFocusedRuns": 3,
+  "packageSetsBuilt": 1,
+  "priorArtifacts": [
+    {
+      "run": 48677354986,
+      "artifacts": [
+        {
+          "id": 16470585942,
+          "name": "DESK-workspace-ui-evidence-48677354986",
+          "size_in_bytes": 389503,
+          "url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16470585942",
+          "archive_download_url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16470585942/zip",
+          "expired": false,
+          "created_at": "2026-12-11T00:00:34Z",
+          "expires_at": "2027-01-10T00:00:33Z",
+          "updated_at": "2026-12-11T00:00:34Z",
+          "digest": "sha256:3dbfa3f6123395dcb33f4402c8cdca24b98f6f0d82aac7535fba272da417f149",
+          "workflow_run": {
+            "id": 48677354986,
+            "repository_id": 1400461684,
+            "head_repository_id": 1400461684,
+            "head_branch": "fix/workspace-dock-modal-input",
+            "head_sha": "1c42873deb55025193f23ab12f653e499d0024a9"
+          }
+        }
+      ]
+    },
+    {
+      "run": 48677955878,
+      "artifacts": [
+        {
+          "id": 16471355490,
+          "name": "DESK-workspace-ui-evidence-48677955878",
+          "size_in_bytes": 590419,
+          "url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16471355490",
+          "archive_download_url": "https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/artifacts/16471355490/zip",
+          "expired": false,
+          "created_at": "2026-12-11T00:05:18Z",
+          "expires_at": "2027-01-10T00:05:18Z",
+          "updated_at": "2026-12-11T00:05:18Z",
+          "digest": "sha256:1afbcf355cd876414715c5070a5b39ac12bbfeb1440b09cc3552ebcfd9b1582b",
+          "workflow_run": {
+            "id": 48677955878,
+            "repository_id": 1400461684,
+            "head_repository_id": 1400461684,
+            "head_branch": "fix/workspace-dock-modal-input",
+            "head_sha": "8116a6a81b59f807c46f751ee6bd32f78fcbd73b"
+          }
+        }
+      ]
+    }
+  ],
+  "protectedRefs": [
+    {
+      "repo": "school-health-hub/BOGUNON_DESK",
+      "branch": "candidate/desk-workspace-production-link-01",
+      "sha": "888c6c3258cc0ebf01aafc00e3e7fb442be86c4d",
+      "unchanged": true
+    },
+    {
+      "repo": "school-health-hub/BOGUNON_DESK",
+      "branch": "release/beta16-general-no-google",
+      "sha": "76afabfd0d0b8a671cbdd27f592f27eec3d1eb40",
+      "unchanged": true
+    },
+    {
+      "repo": "school-health-hub/BOGUNON_DESK",
+      "branch": "codex/google-oauth-review-prep-01",
+      "sha": "a0e9486e8b702abf74826e42821aadf6c91c3a54",
+      "unchanged": true
+    },
+    {
+      "repo": "school-health-hub/BOGUNON_DESK",
+      "branch": "main",
+      "sha": "b44c6c64995738af13a969352b4ccdac87af16e9",
+      "unchanged": true
+    },
+    {
+      "repo": "sungandi86-max/bogunon",
+      "branch": "main",
+      "sha": "de8c947a4786a42abcc59bab0c3ab1f2f7ff882f",
+      "unchanged": true
+    }
+  ],
+  "operatingAccount": "NOT RUN",
+  "operatingDBChanged": false
+}

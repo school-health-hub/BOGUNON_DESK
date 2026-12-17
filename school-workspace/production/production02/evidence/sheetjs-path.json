@@ -1,0 +1,17 @@
+{
+  "version": "0.20.3",
+  "official_url": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+  "lock_integrity": "sha512-oLDq3jw7AcLqKWH2AhCpVTZl8mf6X2YReP+Neh0SJUzV/BdZYjth94tG5toiMB1PPrYtxOCfaoUCkvtuH+3AJA==",
+  "cloud_http_status": 403,
+  "environment_change": "confirmation did not complete; no settings changed",
+  "cloudB_success_run": 47766012396,
+  "cloudB_commit": "a4166ede8be4e88d396350774891778ab0877c59",
+  "verified_npm_cache": {
+    "id": 11678834522,
+    "key": "node-cache-Windows-x64-npm-a2e0093917765f24cfedc95ed7916033809d03d18a32b8718d970e92af468212",
+    "ref": "refs/heads/release/beta16-general-no-google"
+  },
+  "cache_bytes_retrieved": false,
+  "download_resolved": false,
+  "no_version_or_lock_change": true
+}

@@ -1,0 +1,23 @@
+{
+  "source": "954eb97338592e19b6d301166fe7d3fb05a1fe5c",
+  "fingerprint": "5a668acacf646ea5b238a69b2aff896374a3f14a1f9f2a0ddd338e585ba43bdf",
+  "pinMatches": true,
+  "backupHashMatches": true,
+  "newSignatureAccepted": true,
+  "previousKeyRejected": true,
+  "tamperRejected": true,
+  "syntheticInstaller": true,
+  "release": false,
+  "manifest": {
+    "schema": 2,
+    "channel": "beta",
+    "version": "2.0.0-beta.19",
+    "notes": "Isolated signing verification only; not a release.",
+    "url": "https://github.com/school-health-hub/BOGUNON_DESK/releases/download/v2.0.0-beta.19/BOGUNON-DESK-Setup-2.0.0-beta.19-x64.exe",
+    "size": 32,
+    "sha256": "7f0f1c00dd9b0b5877f4a28a36ba8d4ac73035cf4519c093f8cd529abe05b4b8",
+    "issuedAt": "2026-12-13T04:06:22.100Z",
+    "expiresAt": "2026-12-14T04:06:22.100Z",
+    "signature": "V4yFe7/XtdWf4NWq14+t2y7LZAG/TxO5Deh2VyEK5QJt/LLDKfREwdGNYCKQKsg5AOZ5xVArFlGvy5keeOX2Cw=="
+  }
+}

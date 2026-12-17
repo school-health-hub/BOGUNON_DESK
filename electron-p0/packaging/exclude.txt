@@ -1,0 +1,7 @@
+resources/app.asar/main/document-engine/document-engine.test.js
+resources/app.asar/main/document-engine/product-adapter.test.js
+resources/app.asar/main/document-engine/product-protection.test.js
+resources/app.asar/main/document-engine/staging.test.js
+resources/app.asar/main/document-engine/windows-c3-cancel-harness.js
+resources/app.asar/main/document-engine/windows-runtime-harness.js
+resources/app.asar/main/newsletter-ai-asset-storage.test.js

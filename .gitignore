@@ -16,6 +16,7 @@ release-output/
 .env
 .env.*
 !.env.example
+google-calendar-oauth.json
 
 # Internal agent/work artifacts
 .omo/
@@ -34,3 +35,51 @@ release-output/
 /dist-my-finance-qa/
 /operating-source/
 /artifacts/my-finance-qa*/
+
+/build/electron-p0-app/
+/release-electron-p0/
+/test-results/
+/playwright-report/
+
+/tools/purchase-excel-cli/target/
+/build/purchase-excel-cli/
+
+/build/official-document-cli/
+
+/tools/my-finance-cli/target/
+/build/my-finance-cli/
+
+/build/purchase-ocr/
+
+/tools/chatgpt-auth-cli/target/
+/build/chatgpt-auth-cli/
+
+/tools/record-helper-cli/target/
+/build/record-helper-cli/
+/build/update-helper/
+/tools/update-helper/target/
+/build/record-helper-fixtures/
+
+# Isolated SCHOOL-05 generated QA/Web output; never product resources
+/build/school05-qa/
+/build/school05-local/
+/build/school05-web/
+
+# Injected Desktop OAuth release configuration
+google-calendar-product-oauth.json
+
+# SCHOOL production build outputs; source and evidence live under school-workspace/production
+/build/workspace-web/
+/build/workspace-server/
+
+/build/workspace-serverless/
+/school-workspace/production/vercel/public/
+
+# Versioned synthetic DESK15-04 execution evidence (no runtime/customer logs).
+!/school-workspace/production/production04/evidence/logs/
+!/school-workspace/production/production04/evidence/logs/**
+
+# DESK22-B reproducible local staging (large binaries are never committed)
+/electron-p0/resources/document-engine/cli/
+/electron-p0/resources/document-engine/wasm/
+/electron-p0/resources/document-engine/licenses/

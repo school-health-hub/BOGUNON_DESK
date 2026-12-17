@@ -1,0 +1,491 @@
+{
+  "config": {
+    "argv": [
+      "C:\\hostedtoolcache\\windows\\node\\24.23.0\\x64\\node.exe",
+      "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "scripts/qa/electron-host/playwright.config.mjs",
+      "--grep",
+      "C01",
+      "--max-failures=1"
+    ],
+    "configFile": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\playwright.config.mjs",
+    "rootDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/scripts/qa/electron-host",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/679783f1705b0e327a59595dc68dce0dcf550589",
+        "commitHash": "679783f1705b0e327a59595dc68dce0dcf550589",
+        "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49090599476"
+      },
+      "gitCommit": {
+        "shortHash": "679783f1",
+        "hash": "679783f1705b0e327a59595dc68dce0dcf550589",
+        "subject": "test: retain purchase Host session outside keyed navigation boundary like production",
+        "body": "test: retain purchase Host session outside keyed navigation boundary like production",
+        "author": {
+          "name": "sungandi86-max",
+          "email": "sungandi86@gmail.com",
+          "time": 1797152691000
+        },
+        "committer": {
+          "name": "sungandi86-max",
+          "email": "sungandi86@gmail.com",
+          "time": 1797152691000
+        },
+        "branch": "fix/beta18-stabilization"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/artifacts/electron-host/traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/679783f1705b0e327a59595dc68dce0dcf550589",
+            "commitHash": "679783f1705b0e327a59595dc68dce0dcf550589",
+            "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49090599476"
+          },
+          "gitCommit": {
+            "shortHash": "679783f1",
+            "hash": "679783f1705b0e327a59595dc68dce0dcf550589",
+            "subject": "test: retain purchase Host session outside keyed navigation boundary like production",
+            "body": "test: retain purchase Host session outside keyed navigation boundary like production",
+            "author": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797152691000
+            },
+            "committer": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797152691000
+            },
+            "branch": "fix/beta18-stabilization"
+          },
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/scripts/qa/electron-host",
+        "testIgnore": [],
+        "testMatch": [
+          "host.spec.mjs"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/679783f1705b0e327a59595dc68dce0dcf550589",
+            "commitHash": "679783f1705b0e327a59595dc68dce0dcf550589",
+            "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49090599476"
+          },
+          "gitCommit": {
+            "shortHash": "679783f1",
+            "hash": "679783f1705b0e327a59595dc68dce0dcf550589",
+            "subject": "test: retain purchase Host session outside keyed navigation boundary like production",
+            "body": "test: retain purchase Host session outside keyed navigation boundary like production",
+            "author": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797152691000
+            },
+            "committer": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797152691000
+            },
+            "branch": "fix/beta18-stabilization"
+          },
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host",
+        "snapshotDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host",
+        "testIgnore": [],
+        "testMatch": "host.spec.mjs",
+        "timeout": 60000,
+        "use": {
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\RESULTS.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "host.spec.mjs",
+      "file": "host.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "C01 native development Host quit after all Renderer approvals",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2439,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T09:06:47.372Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-ae99675a068cedcc6c84",
+          "file": "host.spec.mjs",
+          "line": 372,
+          "column": 1
+        },
+        {
+          "title": "C01 persistent purchase close consent releases only acknowledged session and reopening protects it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1720,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T09:06:49.833Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-ed5eefab77f617ca174f",
+          "file": "host.spec.mjs",
+          "line": 390,
+          "column": 1
+        },
+        {
+          "title": "C01 real three-window approval reserves every Renderer and cancel restores every window",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3272,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T09:06:51.558Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-b8b815ba68d422ccdeef",
+          "file": "host.spec.mjs",
+          "line": 405,
+          "column": 1
+        },
+        {
+          "title": "C01 Palette unsaved composer blocks global exit; close cancellation retains input",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2477,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T09:06:54.837Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-4a72aae0100b92303ae4",
+          "file": "host.spec.mjs",
+          "line": 417,
+          "column": 1
+        },
+        {
+          "title": "C01 independent TaskEditor saves then releases exit and closed participant is removed",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2276,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T09:06:57.320Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-27e332d8547ee1fb7752",
+          "file": "host.spec.mjs",
+          "line": 430,
+          "column": 1
+        },
+        {
+          "title": "C01 another window writing/failing keeps inputs and blocks global exit until save succeeds",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3280,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T09:06:59.603Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-f075d0c01cc657ad2f79",
+          "file": "host.spec.mjs",
+          "line": 440,
+          "column": 1
+        },
+        {
+          "title": "C01 missing response, duplicate exit and Renderer prepare error hold safely",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3982,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T09:07:02.888Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-a1b08fc983b777a6f32f",
+          "file": "host.spec.mjs",
+          "line": 453,
+          "column": 1
+        },
+        {
+          "title": "C01 primary official/purchase/inventory/finance/finished newsletter guard connectivity",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 37378,
+                  "error": {
+                    "message": "TimeoutError: locator.setInputFiles: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('완성 이미지 PNG 선택', { exact: true })\u001b[22m\n",
+                    "stack": "TimeoutError: locator.setInputFiles: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('완성 이미지 PNG 선택', { exact: true })\u001b[22m\n\n    at D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs:473:105",
+                    "location": {
+                      "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+                      "column": 105,
+                      "line": 473
+                    },
+                    "snippet": "\u001b[0m \u001b[90m 471 |\u001b[39m    \u001b[36mif\u001b[39m(module\u001b[33m===\u001b[39m\u001b[32m'inventory'\u001b[39m)\u001b[36mawait\u001b[39m h\u001b[33m.\u001b[39mpage\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m:\u001b[39m\u001b[32m'물품 등록'\u001b[39m\u001b[33m,\u001b[39mexact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m})\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 472 |\u001b[39m    \u001b[36mif\u001b[39m(module\u001b[33m===\u001b[39m\u001b[32m'finance'\u001b[39m)\u001b[36mawait\u001b[39m h\u001b[33m.\u001b[39mpage\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m:\u001b[39m\u001b[32m'수입 등록'\u001b[39m\u001b[33m,\u001b[39mexact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m})\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 473 |\u001b[39m    \u001b[36mif\u001b[39m(module\u001b[33m===\u001b[39m\u001b[32m'newsletter'\u001b[39m){\u001b[36mawait\u001b[39m h\u001b[33m.\u001b[39mpage\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m:\u001b[39m\u001b[32m'AI 완성 이미지로 제작'\u001b[39m\u001b[33m,\u001b[39mexact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m})\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m h\u001b[33m.\u001b[39mpage\u001b[33m.\u001b[39mgetByLabel(\u001b[32m'완성 이미지 PNG 선택'\u001b[39m\u001b[33m,\u001b[39m{exact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m})\u001b[33m.\u001b[39msetInputFiles({name\u001b[33m:\u001b[39m\u001b[32m'synthetic-pending.png'\u001b[39m\u001b[33m,\u001b[39mmimeType\u001b[33m:\u001b[39m\u001b[32m'image/png'\u001b[39m\u001b[33m,\u001b[39mbuffer\u001b[33m:\u001b[39mpng()})\u001b[33m;\u001b[39m}\n \u001b[90m     |\u001b[39m                                                                                                         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 474 |\u001b[39m    expect(\u001b[36mawait\u001b[39m c01Acquire(h))\u001b[33m.\u001b[39mtoBe(\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39mexpect((\u001b[36mawait\u001b[39m snapshot(h\u001b[33m.\u001b[39mapp))\u001b[33m.\u001b[39mwindowStates\u001b[33m.\u001b[39mevery(w\u001b[33m=>\u001b[39mw\u001b[33m.\u001b[39menabled))\u001b[33m.\u001b[39mtoBe(\u001b[36mtrue\u001b[39m)\u001b[33m;\u001b[39mrows\u001b[33m.\u001b[39mpush({module\u001b[33m,\u001b[39mdirtyExit\u001b[33m:\u001b[39m\u001b[32m'PASS'\u001b[39m\u001b[33m,\u001b[39msource\u001b[33m:\u001b[39m(\u001b[36mawait\u001b[39m snapshot(h\u001b[33m.\u001b[39mapp))\u001b[33m.\u001b[39mmoduleSource})\u001b[33m;\u001b[39m\n \u001b[90m 475 |\u001b[39m    \u001b[36mawait\u001b[39m shot(h\u001b[33m.\u001b[39mpage\u001b[33m,\u001b[39m\u001b[32m'C01-module-'\u001b[39m\u001b[33m+\u001b[39mmodule)\u001b[33m;\u001b[39m\n \u001b[90m 476 |\u001b[39m   }\u001b[36mfinally\u001b[39m{\u001b[36mawait\u001b[39m h\u001b[33m.\u001b[39mapp\u001b[33m.\u001b[39mclose()\u001b[33m;\u001b[39m}\u001b[0m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+                        "column": 105,
+                        "line": 473
+                      },
+                      "message": "TimeoutError: locator.setInputFiles: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('완성 이미지 PNG 선택', { exact: true })\u001b[22m\n\n\n  471 |    if(module==='inventory')await h.page.getByRole('button',{name:'물품 등록',exact:true}).click();\n  472 |    if(module==='finance')await h.page.getByRole('button',{name:'수입 등록',exact:true}).click();\n> 473 |    if(module==='newsletter'){await h.page.getByRole('button',{name:'AI 완성 이미지로 제작',exact:true}).click();await h.page.getByLabel('완성 이미지 PNG 선택',{exact:true}).setInputFiles({name:'synthetic-pending.png',mimeType:'image/png',buffer:png()});}\n      |                                                                                                         ^\n  474 |    expect(await c01Acquire(h)).toBe(false);expect((await snapshot(h.app)).windowStates.every(w=>w.enabled)).toBe(true);rows.push({module,dirtyExit:'PASS',source:(await snapshot(h.app)).moduleSource});\n  475 |    await shot(h.page,'C01-module-'+module);\n  476 |   }finally{await h.app.close();}\n    at D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs:473:105"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T09:07:06.877Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-C01-primary-official--c39bb-wsletter-guard-connectivity\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-C01-primary-official--c39bb-wsletter-guard-connectivity\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+                    "column": 105,
+                    "line": 473
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-07a79b9eb4cd7e217de6",
+          "file": "host.spec.mjs",
+          "line": 464,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "message": "\u001b[31mTesting stopped early after 1 maximum allowed failures.\u001b[39m"
+    }
+  ],
+  "stats": {
+    "startTime": "2026-12-13T09:06:46.722Z",
+    "duration": 57559.298,
+    "expected": 7,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

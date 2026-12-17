@@ -1,0 +1,12 @@
+✔ synthetic archive bytes verify against SHA512 (1.470205ms)
+✔ changed bytes and weak/malformed integrity are refused (0.443502ms)
+✔ foundation requires approval and preserves original transaction file (0.438445ms)
+✔ unsupported commands and raw targets cannot select another project (0.257474ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 135.125467

@@ -1,0 +1,68 @@
+{
+  "productSource": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+  "baseline": "e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6",
+  "inputQaHead": "0f7e93c8201be2d0d73f544af305c36bb70420ff",
+  "runs": [
+    {
+      "runId": 49897345198,
+      "qa": "2ac0870d0d58bc168c824eba8042e2ba0bbeda5b",
+      "status": "failure",
+      "reason": "QA finalizer accessed disposed Playwright application; clean exits/restart separately recorded",
+      "url": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49897345198"
+    },
+    {
+      "runId": 49898375627,
+      "qa": "92f45ee695de4357ce2cc85424e428a86509dd72",
+      "status": "cancelled",
+      "reason": "Dirty quit issue found; stalled session canceled after evidence capture, not normal exit",
+      "url": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49898375627"
+    },
+    {
+      "runId": 49900456743,
+      "qa": "dd7d02c6fdcbf94241b4601a99df8198b5a33b7a",
+      "status": "failure",
+      "reason": "P1 open-tool full-quit issue reproduced both frozen sources, input preserved",
+      "url": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49900456743"
+    },
+    {
+      "runId": 49901793370,
+      "qa": "a9ff20762fd212cf71403470b2cf81c8d9722c6a",
+      "status": "failure",
+      "reason": "Five R5 document GUI identities PASS. Later QA navigation and approvedRoot setup mismatch",
+      "url": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49901793370"
+    },
+    {
+      "runId": 49904862831,
+      "qa": "25ec1c65f4d1da7f6835e98b180be3633e30f1ff",
+      "status": "failure",
+      "reason": "QA Palette readiness omitted and output timeout without stage diagnostics",
+      "url": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49904862831"
+    },
+    {
+      "runId": 49906987172,
+      "qa": "b63b3009578a44612c263007cc626017dbf62eca",
+      "status": "failure",
+      "reason": "QA omitted Inventory confirmation and selected outputMode too late; cleanup EBUSY obscured error",
+      "url": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49906987172"
+    },
+    {
+      "runId": 49907991384,
+      "qa": "4919a334342138b4a8b0fdab80a9163d2fe17544",
+      "status": "failure",
+      "reason": "Inventory/updater PASS; QA VM dynamic import unsupported; approved description Tab stop omitted from output assertion",
+      "url": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49907991384"
+    },
+    {
+      "runId": 49909681570,
+      "qa": "9715876b9c4a1b67c1ef47a9ba1d824d80d545b6",
+      "status": "failure",
+      "reason": "Native consent component PASS; actual A4 PNG/PDF verified. Composite save/restart timed out at 240 seconds plus worker teardown60, exact stop point UNRESOLVED; no further rerun",
+      "url": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49909681570"
+    }
+  ],
+  "scope": "Actual Windows Server Electron internal builds, not installed Windows 11 binaries. No full technical regression rerun. No packaging or installation.",
+  "cost": "Public repository, standard windows-2025 only, no cache/artifact uploads, no larger or paid runner",
+  "retainedFailureIdentity": "before-quit unsaved warning visibility",
+  "newGuiIssue": "B25-GUI-QUIT-001",
+  "zoomCaution": "Page screenshot dimensions vary with Electron zoom. Cropping alone is not sufficient proof of product clipping; physical 150/200% DPI not tested."
+}

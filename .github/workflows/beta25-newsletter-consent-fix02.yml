@@ -1,0 +1,58 @@
+name: BETA25 Newsletter consent fix02 focused Windows QA
+on:
+  push:
+    branches: [codex/beta25-newsletter-consent-fix02-20261217]
+    paths: ['scripts/qa/newsletter-consent-fix02/**', .github/workflows/beta25-newsletter-consent-fix02.yml, electron-p0/main/ai-service.ts, electron-p0/main/ai-safety/authority.ts, electron-p0/tests/newsletter-low-consent-authority.test.ts]
+permissions:
+  contents: read
+jobs:
+  consent:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Verify isolated scope and preserve original strict tests
+        shell: pwsh
+        run: |
+          $base='924a723959d0e8b86a26df3c8a0997e19268de7d'
+          git merge-base --is-ancestor $base HEAD
+          if($LASTEXITCODE -ne 0){throw 'QA base mismatch'}
+          $allowed=@('electron-p0/main/ai-service.ts','electron-p0/main/ai-safety/authority.ts','electron-p0/tests/newsletter-low-consent-authority.test.ts','.github/workflows/beta25-newsletter-consent-fix02.yml')
+          foreach($p in @(git diff --name-only $base HEAD)){if($p -notin $allowed -and !$p.StartsWith('scripts/qa/newsletter-consent-fix02/')){throw "Unexpected change: $p"}}
+          foreach($p in @('electron-p0/tests/ai-risk-recovery.test.ts','electron-p0/tests/workspace-dock-modal.test.tsx','electron-p0/main/ai-safety/operations.ts','electron-p0/tests/account.test.ts','electron-p0/tests/update-installer.test.ts')){
+            if((git rev-parse "HEAD:$p") -ne (git rev-parse "$($base):$p")){throw "Preserved contract changed: $p"}
+          }
+          New-Item -ItemType Directory evidence/newsletter-consent-fix02 -Force | Out-Null
+          node -e "const f=require('fs'),o=require('os');f.writeFileSync('evidence/newsletter-consent-fix02/environment.json',JSON.stringify({qa:process.env.GITHUB_SHA,node:process.version,windows:o.release(),arch:o.arch(),realAi:'prohibited',fullRegression:'NOT RUN',gui:'NOT RUN'}));"
+      - name: Locked dependencies only
+        shell: pwsh
+        run: |
+          npm ci --no-audit --no-fund
+          if($LASTEXITCODE -ne 0){throw 'Locked dependencies failed'}
+      - name: RED baseline and GREEN focused contracts
+        shell: pwsh
+        run: |
+          node scripts/qa/newsletter-consent-fix02/run-focused.mjs
+          if($LASTEXITCODE -ne 0){throw 'Consent focused QA has failures; retain evidence'}
+      - name: Main Renderer Test TypeScript
+        if: always()
+        shell: pwsh
+        run: |
+          foreach($c in @('electron-p0/tsconfig.json','electron-p0/tsconfig.renderer.json','electron-p0/tsconfig.tests.json')){
+            node node_modules/typescript/bin/tsc -p $c --noEmit
+            if($LASTEXITCODE -ne 0){throw "TypeScript failed: $c"}
+          }
+          git diff --exit-code -- electron-p0/main/ai-service.ts electron-p0/main/ai-safety/authority.ts
+          if($LASTEXITCODE -ne 0){throw 'Product restoration mismatch'}
+          git diff --check
+      - name: Recover original synthetic evidence via logs only
+        if: always()
+        shell: pwsh
+        run: |
+          node -e "const f=require('fs'),p=require('path'),c=require('crypto'),r='evidence/newsletter-consent-fix02';function walk(d){if(!f.existsSync(d))return;for(const e of f.readdirSync(d,{withFileTypes:true})){const x=p.join(d,e.name);if(e.isDirectory())walk(x);else if(/\.(json|log)$/.test(x)){const b=f.readFileSync(x),data=b.toString('base64'),count=Math.max(1,Math.ceil(data.length/12000)),sha256=c.createHash('sha256').update(b).digest('hex');if(b.length>12000000)throw Error('Evidence too large');for(let index=0;index<count;index++)console.log('NFIX_EVIDENCE '+JSON.stringify({name:p.relative(r,x).replaceAll('\\','/'),sha256,index,count,base64:data.slice(index*12000,(index+1)*12000)}));}}}walk(r);"

@@ -1,0 +1,78 @@
+/* Native-framed settings: the operating system owns the window controls.
+   Actual nested confirmation/editor dialogs retain their own close control. */
+.rose-overlay.is-native-window {padding:0;background:transparent;}
+.rose-overlay.is-native-window>.rose-dialog {width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;}
+.rose-overlay.is-native-window>.rose-dialog>.rose-dialog-header {padding:14px 20px 10px;min-height:0;background:var(--rose-surface,#fffaf8);}
+.rose-overlay.is-native-window>.rose-dialog>.rose-dialog-content {min-height:0;flex:1;overflow:hidden;padding:0;}
+body.electron-soft-rose .rose-overlay.settings-window-surface .rose-settings {display:grid;grid-template-columns:164px minmax(0,1fr);height:100%;min-height:0;overflow:hidden;background:#fffaf8;}
+body.electron-soft-rose .rose-overlay.settings-window-surface .rose-settings>nav {min-height:0;overflow-y:auto;padding:12px 10px;gap:4px;background:#faf1f2;border:0;border-right:1px solid #ebdce1;}
+body.electron-soft-rose .rose-overlay.settings-window-surface .rose-settings>nav button {min-height:38px;justify-content:flex-start;text-align:left;border:0;box-shadow:none;border-radius:10px;background:transparent;color:#69555f;font-weight:500;padding:9px 12px;}
+body.electron-soft-rose .rose-overlay.settings-window-surface .rose-settings>nav button[aria-pressed="true"] {background:#efd9e1;color:#723951;font-weight:700;}
+body.electron-soft-rose .rose-overlay.settings-window-surface .rose-settings>nav button:hover {background:#f3e5ea;}
+body.electron-soft-rose .rose-overlay.settings-window-surface .rose-settings button:focus-visible {outline:2px solid #98516b;outline-offset:2px;}
+body.electron-soft-rose .rose-overlay.settings-window-surface .rose-settings>section {min-width:0;min-height:0;overflow:auto;padding:18px 22px;overscroll-behavior:contain;}
+body.electron-soft-rose .rose-overlay.settings-window-surface .workspace-editor-panel {position:static;max-width:none;width:100%;max-height:none;border:0;box-shadow:none;background:transparent;padding:0;}
+body.electron-soft-rose .rose-overlay.settings-window-surface .workspace-editor-panel>header {padding:0 0 12px;border:0;background:transparent;}
+body.electron-soft-rose .rose-overlay.settings-window-surface .workspace-editor-panel__body {max-height:none;overflow:visible;}
+@media(max-width:960px){body.electron-soft-rose .rose-overlay.settings-window-surface .rose-settings{grid-template-columns:136px minmax(0,1fr)}body.electron-soft-rose .rose-overlay.settings-window-surface .rose-settings>section{padding:14px 16px}}
+
+.td2-workspace.is-native-workspace{border:0;border-radius:0;box-shadow:none;min-height:100%;}
+.is-native-workspace .td2-workspace-header{padding:14px 20px;box-shadow:none;}
+.is-native-workspace .td2-heading-meta:empty{display:none;}
+.native-tool-backdrop{padding:0;background:transparent;}
+.native-tool-backdrop>.purchase-helper-panel,.native-tool-backdrop>.record-helper-panel{width:100%;max-width:none;height:100%;max-height:none;border:0;border-radius:0;box-shadow:none;}
+
+/* Outrank the legacy dialog grid without changing Palette or other modules. */
+body.electron-soft-rose .rose-overlay.settings-window-surface .rose-settings {gap:0;}
+body.electron-soft-rose .rose-overlay.settings-window-surface .rose-settings>nav {display:flex;flex-direction:column;flex-wrap:nowrap;}
+body.electron-soft-rose .rose-overlay.settings-window-surface .rose-settings>nav button {white-space:nowrap;word-break:keep-all;overflow-wrap:normal;}
+.rose-overlay.is-native-window:not(.settings-window-surface)>.rose-dialog>.rose-dialog-content {padding:16px 20px;overflow:auto;}
+
+/* An import/editor toolbar can exceed a short window. Keep one vertical
+   panel scroll instead of flex-shrinking the editable table to zero height. */
+body.electron-soft-rose .purchase-helper-panel {display:block;overflow-y:auto;}
+body.electron-soft-rose .purchase-helper-panel.has-items .purchase-helper-table-wrap {flex:none;min-height:200px;overflow-x:auto;}
+body.electron-soft-rose .purchase-helper-dropzone {cursor:default;white-space:normal;padding:10px;text-align:center;}
+
+/* FINAL VISUAL POLISH: keep scrolling work below an opaque sticky title.
+   A later Glass gradient previously overrode the solid purchase background. */
+body.electron-soft-rose.design-07-candidate .td2-workspace .purchase-helper-panel {isolation:isolate;}
+body.electron-soft-rose.design-07-candidate .td2-workspace .purchase-helper-panel__header {
+ background:var(--td2-opaque,#fff9fb);background-image:none;opacity:1;
+ backdrop-filter:none;-webkit-backdrop-filter:none;z-index:4;
+ box-shadow:0 1px 0 var(--td2-rim,#e9dde2);
+}
+/* Functional headers, not introductory cards. Scope to reviewed modules only. */
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-header.td2-workspace-header,
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finder"] .ev-header,
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="inventory"] .inventory-header,
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-screen.is-compact-workspace .finance-hero {
+ margin:0 0 12px;padding:8px 0 12px;gap:12px;border:0;
+ border-bottom:1px solid var(--td2-rim,#e9dde2);border-radius:0;
+ background:transparent;box-shadow:none;backdrop-filter:none;
+}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-header.td2-workspace-header {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-header .td2-heading {gap:0;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-header .td2-heading-identity {gap:10px;align-items:center;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-header h1,
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finder"] .ev-header h1,
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="inventory"] .inventory-header h1,
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-screen.is-compact-workspace .finance-hero h1 {margin:0;font-size:21px;line-height:1.35;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-form {padding:12px 0;border:0;background:transparent;box-shadow:none;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-paper {padding:14px;border-radius:12px;box-shadow:none;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-grid {gap:16px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-actions {margin-top:8px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finder"] .ev-header p,
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="inventory"] .inventory-header p {font-size:12px;margin:4px 0 0;line-height:1.5;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="inventory"] .inventory-kicker {margin:0 0 3px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-header {padding-bottom:8px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-hero-actions {flex-wrap:wrap;gap:6px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-hero p {font-size:12px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-beta-note {padding:9px 12px;margin-bottom:12px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-summary {gap:10px;margin-bottom:16px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-summary-card {padding:14px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-summary-card strong {margin:9px 0 5px;}
+body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="finance"] .finance-hero h1:focus {outline:2px solid var(--td2-rose,#87465f);outline-offset:4px;border-radius:3px;}
+@media(max-width:720px){
+ body.electron-soft-rose.design-07-candidate .td2-workspace[data-workspace="official"] .od-header.td2-workspace-header {grid-template-columns:minmax(0,1fr);}
+}

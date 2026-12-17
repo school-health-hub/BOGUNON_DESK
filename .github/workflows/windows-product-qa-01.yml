@@ -1,0 +1,954 @@
+name: Windows product QA candidates
+
+on:
+  push:
+    branches:
+      - codex/desktop-widget-design-refinement
+      - codex/windows-product-qa-01
+      - codex/google-oauth-product-final-01
+      - feature/official-document-to-calendar-01
+      - feature/bogunon-calendar-integration-final-01
+      - codex/work-folder-registration-ux
+      - release/public-github-beta16-prep
+    paths: [scripts/qa/modern-rose-package-inspect.mjs, scripts/release/public-draft-metadata.mjs, scripts/release/public-github-prepare.ps1, scripts/release/public-candidate-inspect.mjs, electron-p0/main/desktop-surface-controller.ts, electron-p0/palette-protocol.ts, electron-p0/renderer/SurfaceSettings.tsx, electron-p0/tests/work-folders*.ts*, src/work-folders/**, src/components/desktop/WorkFoldersPanel.tsx, src/components/desktop/DesktopPanelContext.tsx, src/widgets/QuickLauncherWidget.tsx, electron-p0/builder.json, scripts/electron-p0/runtime-package.test.mjs, electron-p0/main/account-service.ts, electron-p0/main/main.mts, electron-p0/preload/*.cts, electron-p0/tests/account.test.ts, electron-p0/renderer/P0App.tsx, electron-p0/renderer/palette/PaletteApp.tsx, electron-p0/renderer/adapters/workspace.ts, electron-p0/renderer/google-calendar/read-model.ts, electron-p0/renderer/google-calendar/dashboard-projection.ts, src/widgets/CalendarWidget.tsx, src/workspace-data/WorkspaceDataContext.tsx, electron-p0/bogunon-calendar-protocol.ts, electron-p0/main/bogunon-calendar-*.ts, electron-p0/renderer/bogunon-calendar/**, electron-p0/tests/bogunon-calendar-*, scripts/qa/bogunon-calendar-*, electron-p0/renderer/official-document/OfficialAiWorkflow.tsx, electron-p0/renderer/official-document/OfficialCalendarHandoff.tsx, electron-p0/renderer/official-document/calendarDraft.ts, electron-p0/renderer/local-calendar/calendarPrefill.ts, electron-p0/tests/official-calendar-handoff.test.tsx, electron-p0/renderer/local-calendar/LocalCalendarPanel.tsx, electron-p0/renderer/local-calendar/calendar.css, electron-p0/renderer/google-calendar/GoogleCalendarRuntime.tsx, electron-p0/renderer/google-calendar/GoogleCalendarSettings.tsx, electron-p0/tests/google-calendar-create-fix.test.tsx, electron-p0/tests/google-calendar-status-fix.test.tsx, .github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs, scripts/qa/release-gate-01.mjs, scripts/qa/google-oauth-product-final-01.mjs, scripts/qa/google-oauth-product-final-01.test.mjs, scripts/qa/google-oauth-runtime-qa-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.test.mjs, scripts/qa/google-oauth-stream-large-qa-01.mjs, scripts/qa/Invoke-GoogleOAuthStreamDecrypt.ps1]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/codex/windows-product-qa-01' && github.repository == 'school-health-hub/BOGUNON_DESK' && !contains(github.event.head_commit.message, '[cloud-gui-only]') && !contains(github.event.head_commit.message, '[release-gate-only]') && !contains(github.event.head_commit.message, '[release-signature-only]')
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      PRODUCT_SOURCE_SHA: 1d2069bd7d5379e16b2c6305d06d95e5f049dae2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 1d2069bd7d5379e16b2c6305d06d95e5f049dae2
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Verify isolated source
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD).Trim() -cne $env:PRODUCT_SOURCE_SHA) { throw 'Source SHA mismatch' }
+          if (git status --porcelain) { throw 'Source checkout is dirty' }
+          $version = (Get-Content electron-p0/package.json -Raw | ConvertFrom-Json).version
+          if ($version -cne '2.0.0-beta.16') { throw 'Unexpected product version' }
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build native product helpers
+        shell: pwsh
+        run: |
+          foreach ($script in @('build-record','build-chatgpt','build-excel','build-official-document','build-finance')) {
+            node "scripts/electron-p0/$script.mjs" --release
+            if ($LASTEXITCODE -ne 0) { throw "Native build failed: $script" }
+          }
+      - name: Build Electron product
+        run: npm run electron:p0:build
+      - name: Package Windows x64 NSIS and Portable without publishing
+        run: npx electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
+      - name: Verify candidate and write checksum
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          node -e "const a=require('@electron/asar'); const root='release-electron-p0/win-unpacked/resources/app.asar'; const meta=JSON.parse(a.extractFile(root,'build-meta.json').toString()); const entries=a.listPackage(root).map(x=>x.replaceAll(String.fromCharCode(92),'/')); if(entries.some(x=>/google-calendar-(product-)?oauth\.json$/i.test(x)))process.exit(2); const pkg=JSON.parse(a.extractFile(root,'package.json').toString()); if(meta.sourceSha!==process.env.PRODUCT_SOURCE_SHA||meta.dirty||pkg.version!=='2.0.0-beta.16')process.exit(1)"
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged version or Source SHA mismatch' }
+          $files = @(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe')
+          if ($files.Count -ne 2 -or @($files | Where-Object Name -Like '*Setup*').Count -ne 1) { throw 'Expected NSIS and Portable' }
+          $results = foreach ($file in $files) {
+          $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToUpperInvariant()
+          "$hash  $($file.Name)" | Add-Content release-electron-p0/SHA256SUMS.txt
+          @{sourceSha=$env:PRODUCT_SOURCE_SHA;version='2.0.0-beta.16';architecture='x64';file=$file.Name;bytes=$file.Length;sha256=$hash;scope='uninstalled RC candidate';published=$false}
+          }
+          ConvertTo-Json -InputObject @($results) | Set-Content release-electron-p0/RC-BUILD-RESULT.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-product-qa-x64-${{ github.run_id }}
+          path: |
+            release-electron-p0/BOGUNON-DESK-*.exe
+            release-electron-p0/SHA256SUMS.txt
+            release-electron-p0/RC-BUILD-RESULT.json
+          retention-days: 7
+          if-no-files-found: error
+
+
+  cloud-gui:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && contains(github.event.head_commit.message, '[cloud-gui-only]')
+    runs-on: windows-2022
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify immutable product and prepare cloud-only profile
+        run: |
+          $ErrorActionPreference='Stop'
+          git diff --exit-code 1d2069bd7d5379e16b2c6305d06d95e5f049dae2 HEAD -- electron-p0 src src-tauri tools config package.json package-lock.json
+          if ($LASTEXITCODE -ne 0 -or (git status --porcelain)) { throw 'Product changed or checkout dirty' }
+          $root=Join-Path $env:RUNNER_TEMP "cloud-gui-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          New-Item -ItemType Directory "$root/evidence","$root/download","$root/outer","$root/runtime","$root/tools"|Out-Null
+          "CLOUD_GUI_ROOT=$root" >> $env:GITHUB_ENV
+          "CLOUD_GUI_RUNTIME=$root/runtime" >> $env:GITHUB_ENV
+      - name: Download existing verified Portable without rebuilding
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $zip=Join-Path $env:CLOUD_GUI_ROOT 'download/artifact.zip'
+          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/15554375057/zip > $zip
+          if ($LASTEXITCODE -ne 0) { throw 'Existing artifact unavailable; no automatic rebuild' }
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -cne '865142C1C38A9F0EA397B8C871D5A14F9BCED48EC769EB108757F40ED8EEA664') { throw 'Artifact ZIP digest mismatch' }
+          Expand-Archive -LiteralPath $zip -DestinationPath "$env:CLOUD_GUI_ROOT/download/package"
+          $portable=@(Get-ChildItem "$env:CLOUD_GUI_ROOT/download/package" -Recurse -File -Filter '*.exe' | Where-Object {$_.Name -notlike '*Setup*'})
+          if ($portable.Count -ne 1 -or (Get-FileHash $portable[0].FullName -Algorithm SHA256).Hash -cne '8348A3162D764397165ED45C1AA3D985BF87D02336C21D1B4CCF71EBA0494C92') { throw 'Portable hash mismatch' }
+          "CLOUD_GUI_PORTABLE=$($portable[0].FullName)" >> $env:GITHUB_ENV
+          & 7z x $portable[0].FullName "-o$env:CLOUD_GUI_ROOT/outer" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Portable extraction failed' }
+          $inner=@(Get-ChildItem "$env:CLOUD_GUI_ROOT/outer" -Recurse -File -Filter '*.7z')
+          if ($inner.Count -ne 1) { throw 'Expected one embedded Portable payload' }
+          & 7z x $inner[0].FullName "-o$env:CLOUD_GUI_ROOT/runtime" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Portable payload extraction failed' }
+          $asar=@(Get-ChildItem "$env:CLOUD_GUI_ROOT/runtime" -Recurse -File -Filter app.asar)
+          if ($asar.Count -ne 1) { throw 'Expected one app.asar' }
+          $appRoot=Split-Path (Split-Path $asar[0].FullName -Parent) -Parent
+          $exe=@(Get-ChildItem $appRoot -File -Filter '*.exe' | Where-Object {$_.Name -notlike '*Uninstall*'})
+          if ($exe.Count -ne 1) { throw 'Expected one product executable' }
+          "CLOUD_GUI_ASAR=$($asar[0].FullName)" >> $env:GITHUB_ENV
+          "CLOUD_GUI_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
+      - name: Read prior packaged-launch diagnostics without rerunning a build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/15557654825/zip > "$env:CLOUD_GUI_ROOT/prior.zip"
+          if ($LASTEXITCODE -eq 0) {
+            Expand-Archive "$env:CLOUD_GUI_ROOT/prior.zip" "$env:CLOUD_GUI_ROOT/prior"
+            if(Test-Path "$env:CLOUD_GUI_ROOT/prior/RESULT.json") { $prior=Get-Content "$env:CLOUD_GUI_ROOT/prior/RESULT.json" -Raw|ConvertFrom-Json; $prior|Select-Object controllerSha,status,steps,cleanup,residualProcesses,environmentOrLaunchError|ConvertTo-Json -Depth 8 }
+            Get-ChildItem "$env:CLOUD_GUI_ROOT/prior" -File | Select-Object -ExpandProperty Name
+          }
+      - name: Install only pinned automation dependencies
+        run: |
+          npm install --prefix "$env:CLOUD_GUI_ROOT/tools" --ignore-scripts --no-audit --no-fund --no-package-lock @playwright/test@1.64.1 @electron/asar@4.0.1
+          if ($LASTEXITCODE -ne 0) { throw 'Automation tool installation failed' }
+          Copy-Item scripts/qa/cloud-gui-qa-01.mjs "$env:CLOUD_GUI_ROOT/tools/cloud-gui-qa-01.mjs"
+      - name: Actual immutable Windows Electron GUI with isolated synthetic fixtures
+        env:
+          CLOUD_GUI_FOCUS: update-card
+        run: |
+          node "$env:CLOUD_GUI_ROOT/tools/cloud-gui-qa-01.mjs"
+          if ($LASTEXITCODE -ne 0) { throw 'See independent GUI results; do not claim Windows PASS' }
+      - name: Upload synthetic screenshots and sanitized results only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cloud-gui-qa-01-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.CLOUD_GUI_ROOT }}/evidence/
+          retention-days: 14
+          if-no-files-found: warn
+
+  release-gate:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && contains(github.event.head_commit.message, '[release-gate-only]')
+    runs-on: windows-2022
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify immutable product and prepare cloud-only profile
+        run: |
+          $ErrorActionPreference='Stop'
+          git diff --exit-code 1d2069bd7d5379e16b2c6305d06d95e5f049dae2 HEAD -- electron-p0 src src-tauri tools config package.json package-lock.json
+          if ($LASTEXITCODE -ne 0 -or (git status --porcelain)) { throw 'Product changed or checkout dirty' }
+          $root=Join-Path $env:RUNNER_TEMP "cloud-gui-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          New-Item -ItemType Directory "$root/evidence","$root/download","$root/outer","$root/runtime","$root/tools"|Out-Null
+          "CLOUD_GUI_ROOT=$root" >> $env:GITHUB_ENV
+          "CLOUD_GUI_RUNTIME=$root/runtime" >> $env:GITHUB_ENV
+      - name: Download existing verified Portable without rebuilding
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $zip=Join-Path $env:CLOUD_GUI_ROOT 'download/artifact.zip'
+          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/15554375057/zip > $zip
+          if ($LASTEXITCODE -ne 0) { throw 'Existing artifact unavailable; no automatic rebuild' }
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -cne '865142C1C38A9F0EA397B8C871D5A14F9BCED48EC769EB108757F40ED8EEA664') { throw 'Artifact ZIP digest mismatch' }
+          Expand-Archive -LiteralPath $zip -DestinationPath "$env:CLOUD_GUI_ROOT/download/package"
+          $portable=@(Get-ChildItem "$env:CLOUD_GUI_ROOT/download/package" -Recurse -File -Filter '*.exe' | Where-Object {$_.Name -notlike '*Setup*'})
+          if ($portable.Count -ne 1 -or (Get-FileHash $portable[0].FullName -Algorithm SHA256).Hash -cne '8348A3162D764397165ED45C1AA3D985BF87D02336C21D1B4CCF71EBA0494C92') { throw 'Portable hash mismatch' }
+          "CLOUD_GUI_PORTABLE=$($portable[0].FullName)" >> $env:GITHUB_ENV
+          & 7z x $portable[0].FullName "-o$env:CLOUD_GUI_ROOT/outer" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Portable extraction failed' }
+          $inner=@(Get-ChildItem "$env:CLOUD_GUI_ROOT/outer" -Recurse -File -Filter '*.7z')
+          if ($inner.Count -ne 1) { throw 'Expected one embedded Portable payload' }
+          & 7z x $inner[0].FullName "-o$env:CLOUD_GUI_ROOT/runtime" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Portable payload extraction failed' }
+          $asar=@(Get-ChildItem "$env:CLOUD_GUI_ROOT/runtime" -Recurse -File -Filter app.asar)
+          if ($asar.Count -ne 1) { throw 'Expected one app.asar' }
+          $appRoot=Split-Path (Split-Path $asar[0].FullName -Parent) -Parent
+          $exe=@(Get-ChildItem $appRoot -File -Filter '*.exe' | Where-Object {$_.Name -notlike '*Uninstall*'})
+          if ($exe.Count -ne 1) { throw 'Expected one product executable' }
+          "CLOUD_GUI_ASAR=$($asar[0].FullName)" >> $env:GITHUB_ENV
+          "CLOUD_GUI_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
+
+      - name: Preserve allowlisted prior GUI evidence with hashes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $archive=Join-Path $env:CLOUD_GUI_ROOT 'preserved-gui'
+          New-Item -ItemType Directory $archive | Out-Null
+          $sources=@(
+            @{id='15557654825';run='46782531333';sha='9A5D2AAB55FA345E3B62E24616FFB7984D852CAAC8A5EFF330167A1B1628575C';png=13},
+            @{id='15557253000';run='46782907248';sha='0608740844E9B82B6B4F01D36197A8CE035CA7548AF94DB98A277B000218DF0E';png=4}
+          )
+          foreach($s in $sources){
+            $zip=Join-Path $env:CLOUD_GUI_ROOT ($s.id+'.zip')
+            gh api "repos/school-health-hub/BOGUNON_DESK/actions/artifacts/$($s.id)/zip" > $zip
+            if($LASTEXITCODE -ne 0 -or (Get-FileHash $zip).Hash -cne $s.sha){throw 'GUI archive integrity failure'}
+            $extract=Join-Path $env:CLOUD_GUI_ROOT ('extract-'+$s.id)
+            Expand-Archive $zip $extract
+            $files=@(Get-ChildItem $extract -File)
+            $png=@($files|Where-Object Extension -eq '.png')
+            if($png.Count -ne $s.png){throw 'Unexpected screenshot count'}
+            foreach($line in Get-Content (Join-Path $extract 'SHA256SUMS.txt')){
+              if($line -notmatch '^([a-fA-F0-9]{64})  ([A-Za-z0-9_.-]+\.png)$'){throw 'Unsafe evidence checksum entry'}
+              if((Get-FileHash (Join-Path $extract $Matches[2])).Hash -ine $Matches[1]){throw 'Screenshot hash mismatch'}
+            }
+            $dest=Join-Path $archive $s.run
+            New-Item -ItemType Directory $dest|Out-Null
+            foreach($file in $files){
+              if($file.Extension -eq '.png' -or $file.Name -in @('RESULT.json','SHA256SUMS.txt')){
+                if($file.Extension -ne '.png'){
+                  $text=Get-Content $file.FullName -Raw
+                  if($text -match 'ya29\.|1//[A-Za-z0-9_-]{20}|AIza[A-Za-z0-9_-]{30}|eyJ[A-Za-z0-9_-]{20,}\.eyJ|-----BEGIN.*PRIVATE KEY-----'){throw 'Sensitive evidence content blocked'}
+                }
+                Copy-Item $file.FullName $dest
+              }
+            }
+          }
+          $manifest=@(Get-ChildItem $archive -File -Recurse|ForEach-Object{
+            @{file=[IO.Path]::GetRelativePath($archive,$_.FullName);bytes=$_.Length;sha256=(Get-FileHash $_.FullName).Hash}
+          })
+          @{sourceSha='1d2069bd7d5379e16b2c6305d06d95e5f049dae2';preservedAt=(Get-Date).ToUniversalTime().ToString('o');pngCount=17;files=$manifest}|ConvertTo-Json -Depth 5|Set-Content "$archive/PRESERVATION-MANIFEST.json"
+      - name: Preserve GUI evidence before further installation checks
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-gate-01-preserved-gui-${{ github.run_id }}
+          path: ${{ env.CLOUD_GUI_ROOT }}/preserved-gui/
+          retention-days: 90
+          if-no-files-found: error
+      - name: Inspect signature and install existing NSIS in isolated runner
+        run: |
+          $ErrorActionPreference='Stop'
+          $existing=@(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue|Where-Object {$_.DisplayName -like 'BOGUNON*'})
+          if($existing.Count -ne 0){throw 'Existing installation detected; refusing changes'}
+          $installer=@(Get-ChildItem "$env:CLOUD_GUI_ROOT/download/package" -Recurse -File -Filter '*Setup*.exe')
+          if($installer.Count -ne 1 -or (Get-FileHash $installer[0].FullName).Hash -cne '7FE84F31DB4F94439B3A4CA6E76CB9B820AE6AA3163DD3B8B56BD6E89793CA7A'){throw 'NSIS integrity mismatch'}
+          $target=Join-Path $env:CLOUD_GUI_ROOT 'installed'
+          $p=Start-Process -FilePath $installer[0].FullName -ArgumentList @('/S',"/D=$target") -PassThru
+          if(-not $p.WaitForExit(180000)){throw 'Isolated installer timeout; no unrelated process cleanup'}
+          if($p.ExitCode -ne 0){throw 'NSIS install failure'}
+          if(-not (Test-Path $target)){
+            $entry=@(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue|Where-Object {$_.DisplayName -eq 'BOGUNON DESK'})
+            if($entry.Count -ne 1 -or -not $entry[0].InstallLocation){throw 'Cannot identify isolated new installation'}
+            $target=[IO.Path]::GetFullPath($entry[0].InstallLocation)
+            $allowed=[IO.Path]::GetFullPath($env:LOCALAPPDATA).TrimEnd([char]92)+[char]92
+            if(-not $target.StartsWith($allowed,[StringComparison]::OrdinalIgnoreCase)){throw 'Installer location outside fresh runner local profile'}
+          }
+          $asar=@(Get-ChildItem $target -Recurse -File -Filter app.asar)
+          $exe=@(Get-ChildItem $target -File -Filter '*.exe'|Where-Object {$_.Name -notlike '*Uninstall*'})
+          if($asar.Count -ne 1 -or $exe.Count -ne 1){throw 'Installed layout missing'}
+          "RELEASE_GATE_INSTALLER=$($installer[0].FullName)" >> $env:GITHUB_ENV
+          "RELEASE_GATE_INSTALL_ROOT=$target" >> $env:GITHUB_ENV
+          "RELEASE_GATE_ASAR=$($asar[0].FullName)" >> $env:GITHUB_ENV
+          "RELEASE_GATE_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
+      - name: Prepare only pinned installed-runtime automation
+        run: |
+          npm install --prefix "$env:CLOUD_GUI_ROOT/tools" --ignore-scripts --no-audit --no-fund --no-package-lock @playwright/test@1.64.1 @electron/asar@4.0.1
+          if($LASTEXITCODE -ne 0){throw 'Automation dependency failure'}
+          Copy-Item scripts/qa/release-gate-01.mjs "$env:CLOUD_GUI_ROOT/tools/release-gate-01.mjs"
+          Copy-Item electron-p0/main/update-signature.ts "$env:CLOUD_GUI_ROOT/tools/update-signature.ts"
+      - name: Actual installed NSIS runtime and Windows signature boundary
+        run: |
+          node "$env:CLOUD_GUI_ROOT/tools/release-gate-01.mjs"
+          if($LASTEXITCODE -ne 0){throw 'Release gate installation/runtime checks failed'}
+      - name: Upload sanitized release evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-gate-01-results-${{ github.run_id }}
+          path: ${{ env.CLOUD_GUI_ROOT }}/evidence/
+          retention-days: 90
+          if-no-files-found: warn
+
+  release-signature:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && contains(github.event.head_commit.message, '[release-signature-only]')
+    runs-on: windows-2022
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Inspect existing candidate signature without installation or GUI replay
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=Join-Path $env:RUNNER_TEMP "release-signature-$env:GITHUB_RUN_ID"
+          New-Item -ItemType Directory "$root/evidence"|Out-Null
+          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/15554375057/zip > "$root/package.zip"
+          if($LASTEXITCODE -ne 0 -or (Get-FileHash "$root/package.zip").Hash -cne '865142C1C38A9F0EA397B8C871D5A14F9BCED48EC769EB108757F40ED8EEA664'){throw 'Archive hash failure'}
+          Expand-Archive "$root/package.zip" "$root/package"
+          $candidate=@(Get-ChildItem "$root/package" -File -Filter '*Setup*.exe')
+          if($candidate.Count -ne 1 -or (Get-FileHash $candidate[0].FullName).Hash -cne '7FE84F31DB4F94439B3A4CA6E76CB9B820AE6AA3163DD3B8B56BD6E89793CA7A'){throw 'Candidate hash failure'}
+          $signature=@(Get-AuthenticodeSignature -LiteralPath $candidate[0].FullName)
+          if($signature.Count -ne 1 -or $null -eq $signature[0].Status){throw 'Authenticode status not obtained'}
+          $result=@{controllerSha=$env:GITHUB_SHA;sourceSha='1d2069bd7d5379e16b2c6305d06d95e5f049dae2';nsisSha256=(Get-FileHash $candidate[0].FullName).Hash;status=$signature[0].Status.ToString();hasSigner=($null -ne $signature[0].SignerCertificate);scope='actual Windows Authenticode diagnostic; no installer execution';publicReleaseApproval='NOT GRANTED'}
+          $result|ConvertTo-Json|Set-Content "$root/evidence/SIGNATURE-RESULT.json"
+          $result|ConvertTo-Json -Compress|Write-Host
+          (Get-FileHash "$root/evidence/SIGNATURE-RESULT.json").Hash+'  SIGNATURE-RESULT.json'|Set-Content "$root/evidence/SHA256SUMS.txt"
+          "RELEASE_SIGNATURE_EVIDENCE=$root/evidence" >> $env:GITHUB_ENV
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-gate-01-signature-${{ github.run_id }}
+          path: ${{ env.RELEASE_SIGNATURE_EVIDENCE }}
+          retention-days: 90
+          if-no-files-found: error
+
+
+
+  bogunon-calendar-db:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/feature/bogunon-calendar-integration-final-01' && contains(github.event.head_commit.message, '[bogunon-calendar-only]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Compile changed Main and Preload before native packaging
+        run: |
+          npm ci
+          npx tsc -p electron-p0/tsconfig.json
+          npx tsc -p electron-p0/tsconfig.renderer.json
+          npx tsc -p electron-p0/tsconfig.tests.json
+      - name: Prepare isolated synthetic credentials without values in output
+        run: |
+          python3 - <<'PY'
+          import secrets, os
+          with open(os.environ['GITHUB_ENV'], 'a') as f:
+            for name in ['BOGUNON_LOCAL_JWT_SECRET', 'BOGUNON_LOCAL_DB_PASSWORD']:
+              value=secrets.token_hex(32)
+              print('::add-mask::'+value)
+              f.write(name+'='+value+'\n')
+          PY
+      - name: Start only isolated PostgreSQL and actual PostgREST
+        run: |
+          set -euo pipefail
+          docker network create bogunon-calendar-qa
+          docker run -d --name bogunon-calendar-pg --network bogunon-calendar-qa -e POSTGRES_PASSWORD="$BOGUNON_LOCAL_DB_PASSWORD" postgres:17.6
+          for attempt in {1..60}; do if docker exec bogunon-calendar-pg pg_isready -U postgres > /dev/null; then break; fi; sleep 1; done
+          docker exec -i bogunon-calendar-pg psql -v ON_ERROR_STOP=1 -U postgres -v authenticator_password="$BOGUNON_LOCAL_DB_PASSWORD" < scripts/qa/bogunon-calendar-fixture.sql
+          docker run -d --name bogunon-calendar-rest --network bogunon-calendar-qa -p 127.0.0.1:33001:3000 -e PGRST_DB_URI="postgres://authenticator:$BOGUNON_LOCAL_DB_PASSWORD@bogunon-calendar-pg:5432/postgres" -e PGRST_DB_SCHEMAS=public -e PGRST_DB_ANON_ROLE=anon -e PGRST_JWT_SECRET="$BOGUNON_LOCAL_JWT_SECRET" postgrest/postgrest:v16.6
+          for attempt in {1..60}; do if curl -fsS http://127.0.0.1:33001/ > /dev/null; then break; fi; sleep 1; done
+      - name: Real HTTP JWT RLS and two-client calendar contract
+        run: node scripts/qa/bogunon-calendar-postgrest-qa.mjs
+      - name: Record isolated container versions and cleanup only owned resources
+        if: always()
+        run: |
+          mkdir -p qa-results
+          docker inspect --format '{{.Config.Image}} {{.Image}}' bogunon-calendar-pg bogunon-calendar-rest > qa-results/CONTAINER-IMAGES.txt || true
+          docker rm -fv bogunon-calendar-rest bogunon-calendar-pg || true
+          docker network rm bogunon-calendar-qa || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: bogunon-calendar-local-http-${{ github.run_id }}
+          path: qa-results/
+          retention-days: 30
+          if-no-files-found: warn
+
+  google-oauth-contract:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && ((github.ref == 'refs/heads/codex/work-folder-registration-ux' && contains(github.event.head_commit.message, '[work-folder-candidate-only]')) || (github.ref == 'refs/heads/feature/bogunon-calendar-integration-final-01' && contains(github.event.head_commit.message, '[bogunon-calendar-only]')) || (github.ref == 'refs/heads/codex/desktop-widget-design-refinement' && contains(github.event.head_commit.message, '[modern-rose-package-only]')) || github.ref == 'refs/heads/codex/google-oauth-product-final-01' || (github.ref == 'refs/heads/feature/official-document-to-calendar-01' && contains(github.event.head_commit.message, '[official-calendar-only]'))) && !contains(github.event.head_commit.message, '[oauth-runtime-only]') && !contains(github.event.head_commit.message, '[oauth-stream-only]')
+    runs-on: windows-2022
+    timeout-minutes: 10
+    outputs:
+      ready: ${{ steps.readiness.outputs.ready }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Reuse unchanged configuration and encryption test evidence
+        shell: pwsh
+        run: |
+          git diff --exit-code cd766624f8e181043773967f95285c7935f3afa2 HEAD -- scripts/qa/google-oauth-product-final-01.mjs scripts/qa/google-oauth-product-final-01.test.mjs
+          if($LASTEXITCODE -eq 0){
+            'Reused 4 PASS from Windows run 46787329756; helper and tests unchanged.' >> $env:GITHUB_STEP_SUMMARY
+          }else{
+            node --test scripts/qa/google-oauth-product-final-01.test.mjs
+            if($LASTEXITCODE -ne 0){throw 'Changed private-input support tests failed'}
+          }
+      - name: Check private input availability without printing values
+        id: readiness
+        shell: pwsh
+        env:
+          GC09_JSON: ${{ secrets.BOGUNON_GOOGLE_GC09_DESKTOP_JSON }}
+          GC09_FINGERPRINT: ${{ secrets.BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256 }}
+          PRIVATE_ARTIFACT_PASSWORD: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $checks=[ordered]@{
+            desktopJsonPresent= -not [string]::IsNullOrWhiteSpace($env:GC09_JSON)
+            gc09ClientFingerprintIs64Hex= [bool]($env:GC09_FINGERPRINT -match '^[a-fA-F0-9]{64}$')
+            privateArtifactPassphraseAtLeast32= [bool]($env:PRIVATE_ARTIFACT_PASSWORD.Length -ge 32)
+          }
+          $checks|ConvertTo-Json -Compress|Write-Host
+          $ready= -not ($checks.Values -contains $false)
+          "ready=$($ready.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          if(-not $ready){'Packaging BLOCKED: existing GC-09 private configuration/reference fingerprint/private artifact passphrase not supplied.' >> $env:GITHUB_STEP_SUMMARY}
+          else{'Private input presence PASS; actual input validity is checked before installation/build.' >> $env:GITHUB_STEP_SUMMARY}
+          if(-not $ready){throw 'Private input requirements not met; packaging is BLOCKED, not PASS'}
+
+  google-oauth-package:
+    needs: [google-oauth-contract, bogunon-calendar-db]
+    if: always() && (needs.bogunon-calendar-db.result == 'success' || needs.bogunon-calendar-db.result == 'skipped') && needs.google-oauth-contract.outputs.ready == 'true'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ${{ github.ref == 'refs/heads/codex/desktop-widget-design-refinement' && 'windows-2025' || 'windows-2022' }}
+    timeout-minutes: 120
+    env:
+      PRODUCT_SOURCE_SHA: ${{ github.ref == 'refs/heads/codex/desktop-widget-design-refinement' && '72c000fdabdf5ef6d243247a041d3b6b78413bdb' || (contains(github.event.head_commit.message, '[work-folder-candidate-only]') && github.sha || ((contains(github.event.head_commit.message, '[google-create-fix-only]') || contains(github.event.head_commit.message, '[official-calendar-only]') || contains(github.event.head_commit.message, '[bogunon-calendar-only]')) && github.sha || '1d2069bd7d5379e16b2c6305d06d95e5f049dae2')) }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: product
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          path: qa
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.ref == 'refs/heads/codex/desktop-widget-design-refinement' && '72c000fdabdf5ef6d243247a041d3b6b78413bdb' || (contains(github.event.head_commit.message, '[work-folder-candidate-only]') && github.sha || ((contains(github.event.head_commit.message, '[google-create-fix-only]') || contains(github.event.head_commit.message, '[official-calendar-only]') || contains(github.event.head_commit.message, '[bogunon-calendar-only]')) && github.sha || '1d2069bd7d5379e16b2c6305d06d95e5f049dae2')) }}
+          path: product
+          fetch-depth: 0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        if: contains(github.event.head_commit.message, '[modern-rose-package-only]')
+        with:
+          ref: a4166ede8be4e88d396350774891778ab0877c59
+          path: cache-reference
+          sparse-checkout: package-lock.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: ${{ github.ref == 'refs/heads/codex/desktop-widget-design-refinement' && 'cache-reference/package-lock.json' || 'product/package-lock.json' }}
+      - name: Check Windows runner capacity for packaging
+        run: |
+          $ErrorActionPreference='Stop'
+          $os=Get-CimInstance Win32_OperatingSystem
+          $freeGiB=[double]$os.FreePhysicalMemory/1MB
+          if($freeGiB -lt 4.0){throw 'Runner RAM below 4 GiB packaging threshold'}
+          Write-Host ('Runner available RAM GiB: '+[math]::Round($freeGiB,2))
+          if($env:GITHUB_REF -eq 'refs/heads/codex/desktop-widget-design-refinement'){
+            if($env:RUNNER_ENVIRONMENT -ne 'github-hosted'){throw 'Disposable cloud runner required'}
+            $drive=Get-PSDrive -Name ([IO.Path]::GetPathRoot((Get-Location).Path).Substring(0,1))
+            if($drive.Free -lt 10GB){throw 'Guardian build disk below10GiB'}
+            git merge-base --is-ancestor 479f086ee08df64c43bc7d116e8c577bff214a61 HEAD
+            if($LASTEXITCODE){throw 'School autofill source missing'}
+            git diff --check 479f086ee08df64c43bc7d116e8c577bff214a61 HEAD --
+            if($LASTEXITCODE){throw 'Product whitespace failed'}
+            git diff --exit-code 7cd18b87bf1142e00a1ad142270b684dc899e893 HEAD -- electron-p0 src src-tauri tools config package.json package-lock.json
+            if($LASTEXITCODE){throw 'Approved product differs from evidence HEAD'}
+          }
+      - name: Validate approved private configuration before any build
+        env:
+          BOGUNON_GOOGLE_GC09_DESKTOP_JSON: ${{ secrets.BOGUNON_GOOGLE_GC09_DESKTOP_JSON }}
+          BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256: ${{ secrets.BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256 }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $ErrorActionPreference='Stop'
+          if((git rev-parse HEAD).Trim() -cne $env:PRODUCT_SOURCE_SHA -or (git status --porcelain)){throw 'Immutable product checkout mismatch'}
+          $root=Join-Path $env:RUNNER_TEMP "google-product-$env:GITHUB_RUN_ID"
+          New-Item -ItemType Directory "$root/private","$root/export"|Out-Null
+          if($env:GITHUB_REF -eq 'refs/heads/codex/desktop-widget-design-refinement'){
+            $private=Join-Path $root 'private'
+            $acl=[Security.AccessControl.DirectorySecurity]::new();$acl.SetAccessRuleProtection($true,$false)
+            foreach($sid in @([Security.Principal.WindowsIdentity]::GetCurrent().User.Value,'S-1-5-18','S-1-5-32-544')){$acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]$sid,'FullControl','ContainerInherit,ObjectInherit','None','Allow'))}
+            Set-Acl $private $acl
+          }
+          "GOOGLE_PRODUCT_ROOT=$root" >> $env:GITHUB_ENV
+          node ../qa/scripts/qa/google-oauth-product-final-01.mjs prepare . "$root/private/google-calendar-product-oauth.json"
+          if($LASTEXITCODE -ne 0){throw 'Private configuration rejected; values withheld'}
+          "BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG=$root/private/google-calendar-product-oauth.json" >> $env:GITHUB_ENV
+      - name: Install existing lockfile
+        run: |
+          npm ci
+          if($LASTEXITCODE -ne 0){throw 'Locked installation failed'}
+      - name: Windows focused Google creation and OAuth-state regressions
+        if: contains(github.event.head_commit.message, '[google-create-fix-only]')
+        run: |
+          npx vitest run electron-p0/tests/google-calendar-create-fix.test.tsx electron-p0/tests/google-calendar-status-fix.test.tsx electron-p0/tests/local-calendar-ui.test.tsx electron-p0/tests/google-calendar-ui.test.tsx electron-p0/tests/google-calendar-display.test.tsx electron-p0/tests/google-calendar-mutations.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:GOOGLE_PRODUCT_ROOT/export/FOCUSED-TESTS.json"
+          if($LASTEXITCODE -ne 0){throw 'Focused Google/local calendar regressions failed; packaging stopped'}
+      - name: Focused official-result to existing calendar integration
+        if: contains(github.event.head_commit.message, '[official-calendar-only]')
+        run: |
+          npx vitest run electron-p0/tests/official-calendar-handoff.test.tsx electron-p0/tests/official-ai-workflow.test.tsx electron-p0/tests/official-summary-tasks.test.tsx electron-p0/tests/local-calendar-ui.test.tsx electron-p0/tests/google-calendar-create-fix.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:GOOGLE_PRODUCT_ROOT/export/OFFICIAL-CALENDAR-TESTS.json"
+          if($LASTEXITCODE -ne 0){throw 'Official calendar focused regressions failed; packaging stopped'}
+          npx tsc -p electron-p0/tsconfig.renderer.json
+          if($LASTEXITCODE -ne 0){throw 'Renderer typecheck failed before native build'}
+          npx tsc -p electron-p0/tsconfig.tests.json
+          if($LASTEXITCODE -ne 0){throw 'Test typecheck failed before native build'}
+      - name: Focused three-service calendar regression and strict typechecks
+        if: contains(github.event.head_commit.message, '[bogunon-calendar-only]')
+        run: |
+          npx vitest run electron-p0/tests/bogunon-calendar-http.test.ts electron-p0/tests/bogunon-calendar-ipc.test.ts electron-p0/tests/bogunon-calendar-ui.test.tsx electron-p0/tests/account.test.ts electron-p0/tests/desktop-palette-preload.test.ts electron-p0/tests/official-calendar-handoff.test.tsx electron-p0/tests/google-calendar-create-fix.test.tsx electron-p0/tests/local-calendar-ui.test.tsx electron-p0/tests/google-calendar-display.test.tsx --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:GOOGLE_PRODUCT_ROOT/export/BOGUNON-CALENDAR-TESTS.json"
+          if($LASTEXITCODE -ne 0){throw 'Focused calendar regression failure; no package'}
+          npx tsc -p electron-p0/tsconfig.json
+          if($LASTEXITCODE -ne 0){throw 'Main/Preload typecheck failure'}
+          npx tsc -p electron-p0/tsconfig.renderer.json
+          if($LASTEXITCODE -ne 0){throw 'Renderer typecheck failure'}
+          npx tsc -p electron-p0/tsconfig.tests.json
+          if($LASTEXITCODE -ne 0){throw 'Tests typecheck failure'}
+      - name: Focused work-folder UX and affected Palette boundary regression
+        if: contains(github.event.head_commit.message, '[work-folder-candidate-only]')
+        run: |
+          git merge-base --is-ancestor 81898e9a86c792e7e98cc0899ffc3bd3b23a2bf9 HEAD
+          if($LASTEXITCODE -ne 0){throw 'Calendar source is not an ancestor'}
+          git diff --exit-code 81898e9a86c792e7e98cc0899ffc3bd3b23a2bf9 HEAD -- electron-p0/main/account-service.ts electron-p0/main/account-network.ts electron-p0/main/account-vault.ts electron-p0/main/bogunon-calendar-http.ts electron-p0/main/bogunon-calendar-ipc.ts electron-p0/main/google-calendar electron-p0/renderer/google-calendar electron-p0/renderer/bogunon-calendar electron-p0/renderer/local-calendar electron-p0/renderer/official-document electron-p0/main/work-folders.ts electron-p0/main/work-folders-ipc.ts electron-p0/work-folders-protocol.ts
+          if($LASTEXITCODE -ne 0){throw 'Protected calendar/auth/document/storage implementation changed'}
+          npx tsc -p electron-p0/tsconfig.json
+          if($LASTEXITCODE -ne 0){throw 'Main/Preload strict typecheck failed'}
+          npx tsc -p electron-p0/tsconfig.renderer.json
+          if($LASTEXITCODE -ne 0){throw 'Renderer strict typecheck failed'}
+          npx tsc -p electron-p0/tsconfig.tests.json
+          if($LASTEXITCODE -ne 0){throw 'Tests strict typecheck failed'}
+          npx vitest run electron-p0/tests/work-folders.test.ts electron-p0/tests/work-folders-ui.test.tsx src/work-folders/workFolderService.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:GOOGLE_PRODUCT_ROOT/export/WORK-FOLDER-TESTS.json"
+          if($LASTEXITCODE -ne 0){throw 'Work-folder focused regression failed'}
+          npx vitest run electron-p0/tests/desktop-palette-lifecycle.test.ts electron-p0/tests/desktop-palette-preload.test.ts --no-file-parallelism --maxWorkers=1 --reporter=default --reporter=json --outputFile="$env:GOOGLE_PRODUCT_ROOT/export/PALETTE-BOUNDARY-TESTS.json"
+          if($LASTEXITCODE -ne 0){throw 'Affected Palette boundary regression failed'}
+      - name: Reuse approved unchanged native5 and original SheetJS (C package only)
+        if: contains(github.event.head_commit.message, '[modern-rose-package-only]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          node -e "const fs=require('fs'),a=JSON.parse(fs.readFileSync('package-lock.json')),b=JSON.parse(fs.readFileSync('../cache-reference/package-lock.json')),x=a.packages['node_modules/xlsx'],y=b.packages['node_modules/xlsx'];if(x.version!=='0.20.3'||x.integrity!==y.integrity||x.resolved!==y.resolved||require('xlsx').version!=='0.20.3')throw Error('SheetJS provenance');console.log('Original SheetJS0.20.3 lock integrity PASS');"
+          if($LASTEXITCODE){throw 'SheetJS provenance failed'}
+          New-Item -ItemType Junction ../qa/node_modules -Target (Resolve-Path node_modules).Path|Out-Null
+          pwsh -NoProfile -File ../qa/scripts/qa/workspace-health-prepare.ps1
+          if($LASTEXITCODE){throw 'Approved native reuse failed; no silent rebuild'}
+          $nativeEvidence=Join-Path $env:RUNNER_TEMP "desk1516-$env:GITHUB_RUN_ID/evidence"
+          Copy-Item "$nativeEvidence/PROVENANCE.json" "$env:GOOGLE_PRODUCT_ROOT/export/NATIVE-REUSE.json"
+          Copy-Item "$nativeEvidence/NATIVE-SHA256SUMS.txt" "$env:GOOGLE_PRODUCT_ROOT/export/"
+          Copy-Item "$nativeEvidence/NATIVE-CHECKOUT.json" "$env:GOOGLE_PRODUCT_ROOT/export/"
+      - name: Build selected immutable product with approved configuration path
+        run: |
+          npm run electron:p0:build
+          if($LASTEXITCODE -ne 0){throw 'Product build failed'}
+          if($env:GITHUB_REF -in @('refs/heads/feature/bogunon-calendar-integration-final-01','refs/heads/codex/work-folder-registration-ux','refs/heads/codex/desktop-widget-design-refinement')){
+            node scripts/qa/bogunon-calendar-config-check.mjs build/electron-p0-app/account-config.json
+            if($LASTEXITCODE -ne 0){throw 'Public BOGUNON account configuration missing or unsafe'}
+          }
+      - name: Verify selected ASAR runtime graph before expensive native compilation
+        if: contains(github.event.head_commit.message, '[bogunon-calendar-only]') || contains(github.event.head_commit.message, '[work-folder-candidate-only]')
+        run: |
+          node --test scripts/electron-p0/runtime-package.test.mjs
+          if($LASTEXITCODE -ne 0){throw 'ASAR runtime contract failure before native compilation'}
+      - name: Build unchanged native helpers
+        if: "!contains(github.event.head_commit.message, '[modern-rose-package-only]')"
+        run: |
+          foreach($script in @('build-record','build-chatgpt','build-excel','build-official-document','build-finance')){
+            node "scripts/electron-p0/$script.mjs" --release
+            if($LASTEXITCODE -ne 0){throw 'Native helper build failed'}
+          }
+      - name: Package new NSIS and Portable without publishing
+        run: |
+          npx electron-builder --config electron-p0/builder.json --win nsis portable --x64 --publish never
+          if($LASTEXITCODE -ne 0){throw 'Product packaging failed'}
+      - name: Verify ASAR private input and record sanitized checksums
+        id: candidate_record
+        run: |
+          node ../qa/scripts/qa/google-oauth-product-final-01.mjs verify . $env:BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG "$env:GOOGLE_PRODUCT_ROOT/export/PRODUCT-CONFIG-RESULT.json"
+          if($LASTEXITCODE -ne 0){throw 'ASAR product binding failed'}
+          if($env:GITHUB_REF -in @('refs/heads/feature/bogunon-calendar-integration-final-01','refs/heads/codex/work-folder-registration-ux','refs/heads/codex/desktop-widget-design-refinement')){
+            node scripts/qa/bogunon-calendar-config-check.mjs release-electron-p0/win-unpacked/resources/app.asar
+            if($LASTEXITCODE -ne 0){throw 'ASAR BOGUNON account configuration invalid'}
+          }
+          if($env:GITHUB_REF -eq 'refs/heads/codex/work-folder-registration-ux'){
+            $signatures=@(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe' | ForEach-Object {
+              $signature=Get-AuthenticodeSignature -LiteralPath $_.FullName
+              @{file=$_.Name;status=$signature.Status.ToString();scope='QA candidate only; public release blocked'}
+            })
+            $signatures|ConvertTo-Json|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/AUTHENTICODE.json"
+            $signatures|ConvertTo-Json -Compress|Write-Host
+          }
+          $files=@(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe')
+          if($files.Count -ne 2 -or @($files|Where-Object Name -like '*Setup*').Count -ne 1){throw 'Missing NSIS or Portable'}
+          $records=@($files|ForEach-Object{
+            @{file=$_.Name;bytes=$_.Length;sha256=(Get-FileHash $_.FullName).Hash;sourceSha=$env:PRODUCT_SOURCE_SHA;controllerSha=$env:GITHUB_SHA;liveOAuth='NOT RUN'}
+          })
+          $records|ConvertTo-Json|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/CANDIDATES.json"
+          $records|ConvertTo-Json -Compress|Write-Host
+          $records|ForEach-Object{$_.sha256+'  '+$_.file}|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/SHA256SUMS.txt"
+          Compress-Archive -Path $files.FullName -DestinationPath "$env:GOOGLE_PRODUCT_ROOT/private/candidates.zip"
+          "ready=true" >> $env:GITHUB_OUTPUT
+      - name: Inspect both real embedded payloads without installation or GUI replay
+        if: contains(github.event.head_commit.message, '[modern-rose-package-only]')
+        run: |
+          @{status='NOT VERIFIED';sourceSha=$env:PRODUCT_SOURCE_SHA;reason='Independent embedded payload inspection pending; do not execute until final PASS'}|ConvertTo-Json|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/MODERN-ROSE-PACKAGE.json"
+          foreach($kind in @('PORTABLE','NSIS')){
+            $file=@(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe'|Where-Object {if($kind -eq 'NSIS'){$_.Name -like '*Setup*'}else{$_.Name -notlike '*Setup*'}})
+            if($file.Count -ne 1){throw 'Candidate kind ambiguous'}
+            $outer=Join-Path $env:GOOGLE_PRODUCT_ROOT "private/$kind-outer"
+            $payload=Join-Path $env:GOOGLE_PRODUCT_ROOT "private/$kind-payload"
+            & 7z x $file[0].FullName "-o$outer" -y|Out-Null
+            if($LASTEXITCODE){throw 'Candidate extraction failed'}
+            $inner=@(Get-ChildItem $outer -Recurse -File -Filter '*.7z')
+            if($inner.Count -ne 1){throw 'Expected one x64 application archive'}
+            & 7z x $inner[0].FullName "-o$payload" -y|Out-Null
+            if($LASTEXITCODE){throw 'Payload extraction failed'}
+            $asar=@(Get-ChildItem $payload -Recurse -File -Filter app.asar)
+            if($asar.Count -ne 1){throw 'Embedded ASAR ambiguous'}
+            [Environment]::SetEnvironmentVariable("MRC_$($kind)_ASAR",$asar[0].FullName)
+          }
+          node ../qa/scripts/qa/modern-rose-package-inspect.mjs
+          if($LASTEXITCODE){throw 'Both embedded payload verification failed'}
+          $signatures=@(Get-ChildItem release-electron-p0 -File -Filter 'BOGUNON-DESK-*.exe'|ForEach-Object{@{file=$_.Name;status=(Get-AuthenticodeSignature $_.FullName).Status.ToString();publicRelease='NOT APPROVED'}})
+          $signatures|ConvertTo-Json|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/AUTHENTICODE.json"
+          $signatures|ConvertTo-Json -Compress|Write-Host
+      - name: Encrypt private candidates and verify decryption in memory
+        id: candidate_seal
+        if: always() && steps.candidate_record.outputs.ready == 'true'
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          node ../qa/scripts/qa/google-oauth-product-final-01.mjs seal "$env:GOOGLE_PRODUCT_ROOT/private/candidates.zip" "$env:GOOGLE_PRODUCT_ROOT/export/candidates.zip.bogc"
+          if($LASTEXITCODE -ne 0){throw 'Private candidate encryption failed; no executable upload'}
+          (Get-FileHash "$env:GOOGLE_PRODUCT_ROOT/export/candidates.zip.bogc").Hash+'  candidates.zip.bogc'|Set-Content "$env:GOOGLE_PRODUCT_ROOT/export/ENCRYPTED-SHA256SUMS.txt"
+      - name: Export encrypted candidates and sanitized summaries only
+        if: always() && steps.candidate_seal.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: google-oauth-product-private-${{ github.run_id }}
+          path: ${{ env.GOOGLE_PRODUCT_ROOT }}/export/
+          retention-days: 30
+          if-no-files-found: error
+
+
+      - name: Clean sensitive temporary files on every outcome
+        if: always()
+        run: |
+          if($env:GOOGLE_PRODUCT_ROOT){
+            $private=Join-Path $env:GOOGLE_PRODUCT_ROOT 'private'
+            if(Test-Path $private){Remove-Item $private -Recurse -Force}
+          }
+          if($env:RC_PRIVATE -and (Test-Path $env:RC_PRIVATE)){Remove-Item -LiteralPath $env:RC_PRIVATE -Recurse -Force}
+          $oauth='build/electron-p0-app/google-calendar-product-oauth.json'
+          if(Test-Path $oauth){Remove-Item $oauth -Force}
+
+  google-oauth-runtime:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/codex/google-oauth-product-final-01' && contains(github.event.head_commit.message, '[oauth-runtime-only]')
+    runs-on: windows-2022
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Prepare isolated runtime inspection with no product build
+        run: |
+          $ErrorActionPreference='Stop'
+          if(([double](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB) -lt 1.5){throw 'Runner RAM below single Electron QA threshold'}
+          $root=Join-Path $env:RUNNER_TEMP "google-runtime-$env:GITHUB_RUN_ID"
+          New-Item -ItemType Directory "$root/private","$root/preserve","$root/evidence","$root/tools"|Out-Null
+          "GOOGLE_RUNTIME_ROOT=$root" >> $env:GITHUB_ENV
+      - name: Download and preserve the exact encrypted artifact envelope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $zip=Join-Path $env:GOOGLE_RUNTIME_ROOT 'preserve/original-encrypted-artifact.zip'
+          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/15565121432/zip > $zip
+          if($LASTEXITCODE -ne 0){throw 'Approved artifact unavailable'}
+          $hash=(Get-FileHash $zip).Hash
+          if($hash -cne '13F32077510EC98F2B52B26976589163E1D76EB8AF784FDD2D29A057817EFB52'){throw 'Original encrypted artifact digest mismatch'}
+          @{originalArtifactId=15565121432;originalRunId=46790952665;sourceSha='1d2069bd7d5379e16b2c6305d06d95e5f049dae2';sha256=$hash;bytes=(Get-Item $zip).Length;originalExpiresUtc='2026-12-16T02:53:23Z';copiedAtUtc=(Get-Date).ToUniversalTime().ToString('o');contents='original encrypted envelope only; no decrypted EXE/config/profile'}|ConvertTo-Json|Set-Content "$env:GOOGLE_RUNTIME_ROOT/preserve/PRESERVATION.json"
+      - name: Extend encrypted evidence retention without exposing installers
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: google-oauth-runtime-preserved-${{ github.run_id }}
+          path: ${{ env.GOOGLE_RUNTIME_ROOT }}/preserve/
+          retention-days: 90
+          compression-level: 0
+          if-no-files-found: error
+      - name: Decrypt existing candidates with approved secret and check exact hashes
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $ErrorActionPreference='Stop'
+          Expand-Archive "$env:GOOGLE_RUNTIME_ROOT/preserve/original-encrypted-artifact.zip" "$env:GOOGLE_RUNTIME_ROOT/private/envelope"
+          $enc=Join-Path $env:GOOGLE_RUNTIME_ROOT 'private/envelope/candidates.zip.bogc'
+          $sum=Get-Content "$env:GOOGLE_RUNTIME_ROOT/private/envelope/ENCRYPTED-SHA256SUMS.txt" -Raw
+          if($sum -notmatch '^([a-fA-F0-9]{64})  candidates\.zip\.bogc\s*$'){throw 'Invalid ciphertext checksum manifest'}
+          if((Get-FileHash $enc).Hash -ine $Matches[1]){throw 'Ciphertext checksum mismatch'}
+          node scripts/qa/google-oauth-product-final-01.mjs decrypt $enc "$env:GOOGLE_RUNTIME_ROOT/private/candidates.zip"
+          if($LASTEXITCODE -ne 0){throw 'Authenticated decryption failed; no bypass'}
+          Expand-Archive "$env:GOOGLE_RUNTIME_ROOT/private/candidates.zip" "$env:GOOGLE_RUNTIME_ROOT/private/candidates"
+          $expected=@(
+            @{file='BOGUNON-DESK-2.0.0-beta.16-win-x64.exe';bytes=196067068;sha256='7E619C76350BC2E6345AE5406E1303EFFA389C9184F09B99C9C58F32566CF025';kind='PORTABLE'},
+            @{file='BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe';bytes=214972617;sha256='DFF5C8BCBAC2D8AA593D2EC8FB084613E000656C1C4A013C5A81C17916E50DCA';kind='NSIS'}
+          )
+          if(@(Get-ChildItem "$env:GOOGLE_RUNTIME_ROOT/private/candidates" -File).Count -ne 2){throw 'Unexpected candidate file count'}
+          foreach($item in $expected){
+            $path=Join-Path $env:GOOGLE_RUNTIME_ROOT ('private/candidates/'+$item.file)
+            if((Get-Item $path).Length -ne $item.bytes -or (Get-FileHash $path).Hash -cne $item.sha256){throw 'Approved candidate hash/size mismatch'}
+            $item.result='PASS'
+            "GOOGLE_RUNTIME_$($item.kind)=$path" >> $env:GITHUB_ENV
+          }
+          $expected|ConvertTo-Json|Set-Content "$env:GOOGLE_RUNTIME_ROOT/evidence/CANDIDATE-VERIFY.json"
+          $expected|ConvertTo-Json -Compress|Write-Host
+      - name: Inspect both actual embedded payloads without executing the installer
+        run: |
+          $ErrorActionPreference='Stop'
+          foreach($kind in @('PORTABLE','NSIS')){
+            $file=[Environment]::GetEnvironmentVariable("GOOGLE_RUNTIME_$kind")
+            $outer=Join-Path $env:GOOGLE_RUNTIME_ROOT "private/$kind-outer"
+            $payload=Join-Path $env:GOOGLE_RUNTIME_ROOT "private/$kind-payload"
+            & 7z x $file "-o$outer" -y|Out-Null
+            if($LASTEXITCODE -ne 0){throw 'Existing EXE extraction failed'}
+            $inner=@(Get-ChildItem $outer -Recurse -File -Filter '*.7z')
+            if($inner.Count -ne 1){throw 'Expected exactly one x64 embedded application archive'}
+            & 7z x $inner[0].FullName "-o$payload" -y|Out-Null
+            if($LASTEXITCODE -ne 0){throw 'Embedded application extraction failed'}
+            $asar=@(Get-ChildItem $payload -Recurse -File -Filter app.asar)
+            if($asar.Count -ne 1){throw 'Expected one embedded ASAR'}
+            "GOOGLE_RUNTIME_$($kind)_ASAR=$($asar[0].FullName)" >> $env:GITHUB_ENV
+            if($kind -eq 'PORTABLE'){
+              $appRoot=Split-Path (Split-Path $asar[0].FullName -Parent) -Parent
+              $exe=@(Get-ChildItem $appRoot -File -Filter '*.exe'|Where-Object {$_.Name -notlike '*Uninstall*'})
+              if($exe.Count -ne 1){throw 'Expected one original packaged application executable'}
+              "GOOGLE_RUNTIME_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
+              "GOOGLE_RUNTIME_PORTABLE_ROOT=$payload" >> $env:GITHUB_ENV
+            }
+          }
+      - name: Install only pinned inspection automation dependencies
+        run: |
+          npm install --prefix "$env:GOOGLE_RUNTIME_ROOT/tools" --ignore-scripts --no-audit --no-fund --no-package-lock @playwright/test@1.64.1 @electron/asar@4.0.1
+          if($LASTEXITCODE -ne 0){throw 'Inspection tools unavailable'}
+          Copy-Item scripts/qa/google-oauth-runtime-qa-01.mjs "$env:GOOGLE_RUNTIME_ROOT/tools/google-oauth-runtime-qa-01.mjs"
+      - name: Inspect real payload ASAR and actual isolated product configuration startup
+        run: |
+          node "$env:GOOGLE_RUNTIME_ROOT/tools/google-oauth-runtime-qa-01.mjs"
+          if($LASTEXITCODE -ne 0){throw 'See isolated runtime result; no live OAuth PASS claimed'}
+      - name: Upload only sanitized runtime evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: google-oauth-runtime-evidence-${{ github.run_id }}
+          path: ${{ env.GOOGLE_RUNTIME_ROOT }}/evidence/
+          retention-days: 90
+          if-no-files-found: warn
+
+
+  google-oauth-stream:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/codex/google-oauth-product-final-01' && contains(github.event.head_commit.message, '[oauth-stream-only]')
+    runs-on: windows-2022
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Prepare new isolated private directory and ACL
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=Join-Path $env:RUNNER_TEMP "google-stream-$env:GITHUB_RUN_ID"
+          New-Item -ItemType Directory "$root/private","$root/evidence"|Out-Null
+          $private=Join-Path $root 'private'
+          $security=New-Object Security.AccessControl.DirectorySecurity
+          $security.SetAccessRuleProtection($true,$false)
+          foreach($sid in @([Security.Principal.WindowsIdentity]::GetCurrent().User.Value,'S-1-5-18','S-1-5-32-544')){
+            $rule=New-Object Security.AccessControl.FileSystemAccessRule([Security.Principal.SecurityIdentifier]$sid,'FullControl','ContainerInherit,ObjectInherit','None','Allow')
+            $security.AddAccessRule($rule)
+          }
+          Set-Acl -LiteralPath $private -AclObject $security
+          (Get-Acl $private).Sddl|Set-Content "$root/acl-before.txt"
+          "STREAM_ROOT=$root" >> $env:GITHUB_ENV
+          "STREAM_PRIVATE_ROOT=$private" >> $env:GITHUB_ENV
+          "STREAM_EVIDENCE_ROOT=$root/evidence" >> $env:GITHUB_ENV
+      - name: Run only new two-pass streaming security tests
+        run: |
+          $tokens=$null;$parseErrors=$null
+          [void][Management.Automation.Language.Parser]::ParseFile((Join-Path $env:GITHUB_WORKSPACE 'scripts/qa/Invoke-GoogleOAuthStreamDecrypt.ps1'),[ref]$tokens,[ref]$parseErrors)
+          if($parseErrors.Count -ne 0){throw 'School handoff PowerShell syntax failure'}
+          node --test scripts/qa/google-oauth-stream-decrypt-01.test.mjs
+          if($LASTEXITCODE -ne 0){throw 'Streaming boundary test failure'}
+      - name: Download existing preserved encrypted artifact and validate both envelopes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          gh api repos/school-health-hub/BOGUNON_DESK/actions/artifacts/15565247801/zip > "$env:STREAM_ROOT/preserved.zip"
+          if($LASTEXITCODE -ne 0 -or (Get-FileHash "$env:STREAM_ROOT/preserved.zip").Hash -cne '3E164C2E64B1E61F49E32FD249383E1C10D8555ACAF8D23BE7A44E430FA4D24F'){throw 'Preserved artifact digest mismatch'}
+          Expand-Archive "$env:STREAM_ROOT/preserved.zip" "$env:STREAM_PRIVATE_ROOT/preserved"
+          $inner="$env:STREAM_PRIVATE_ROOT/preserved/original-encrypted-artifact.zip"
+          if((Get-FileHash $inner).Hash -cne '13F32077510EC98F2B52B26976589163E1D76EB8AF784FDD2D29A057817EFB52'){throw 'Original encrypted envelope digest mismatch'}
+          Expand-Archive $inner "$env:STREAM_PRIVATE_ROOT/envelope"
+          $sum=Get-Content "$env:STREAM_PRIVATE_ROOT/envelope/ENCRYPTED-SHA256SUMS.txt" -Raw
+          if($sum -notmatch '^([a-fA-F0-9]{64})  candidates\.zip\.bogc\s*$'){throw 'Invalid ciphertext checksum manifest'}
+          $expected=$Matches[1]
+          if((Get-FileHash "$env:STREAM_PRIVATE_ROOT/envelope/candidates.zip.bogc").Hash -ine $expected){throw 'Ciphertext digest mismatch'}
+          "STREAM_CIPHER_SHA256=$expected" >> $env:GITHUB_ENV
+      - name: Actual large bundle two-pass decryption and external memory measurement
+        env:
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $tool=Join-Path $env:GITHUB_WORKSPACE 'scripts/qa/google-oauth-stream-large-qa-01.mjs'
+          $nodeArgs=@('--max-old-space-size=96',$tool)
+          $process=Start-Process -FilePath (Get-Command node).Source -ArgumentList $nodeArgs -PassThru -NoNewWindow -RedirectStandardOutput "$env:STREAM_EVIDENCE_ROOT/large-stdout.log" -RedirectStandardError "$env:STREAM_EVIDENCE_ROOT/large-stderr.log"
+          $peakWorking=[long]0;$peakPrivate=[long]0
+          while(-not $process.HasExited){
+            $process.Refresh()
+            try{$peakWorking=[math]::Max($peakWorking,$process.WorkingSet64);$peakPrivate=[math]::Max($peakPrivate,$process.PrivateMemorySize64)}catch{}
+            Start-Sleep -Milliseconds 50
+          }
+          $process.WaitForExit()
+          @{pid=$process.Id;processExited=$process.HasExited;exitCode=$process.ExitCode;sampledPeakWorkingSetBytes=$peakWorking;sampledPeakPrivateBytes=$peakPrivate;pollIntervalMs=50}|ConvertTo-Json|Set-Content "$env:STREAM_EVIDENCE_ROOT/PROCESS-MEMORY.json"
+          Get-Content "$env:STREAM_EVIDENCE_ROOT/large-stdout.log"
+          Get-Content "$env:STREAM_EVIDENCE_ROOT/large-stderr.log"
+          if($process.ExitCode -ne 0){throw 'Actual large streaming validation failed'}
+      - name: Extract only authenticated final ZIP and verify actual candidate hashes
+        run: |
+          $ErrorActionPreference='Stop'
+          $r=Get-Content "$env:STREAM_EVIDENCE_ROOT/LARGE-STREAM-RESULT.json" -Raw|ConvertFrom-Json
+          if($r.status -ne 'PASS' -or $r.actualBundle.authenticatedPasses -ne 2 -or -not $r.actualBundle.committed){throw 'Final ZIP not authenticated twice'}
+          if((Get-FileHash "$env:STREAM_PRIVATE_ROOT/candidates-verified.zip").Hash -ine $r.actualBundle.plaintextSha256){throw 'Final plaintext ZIP digest mismatch'}
+          Expand-Archive "$env:STREAM_PRIVATE_ROOT/candidates-verified.zip" "$env:STREAM_PRIVATE_ROOT/verified"
+          $files=@(
+            @{file='BOGUNON-DESK-2.0.0-beta.16-win-x64.exe';sha256='7E619C76350BC2E6345AE5406E1303EFFA389C9184F09B99C9C58F32566CF025'},
+            @{file='BOGUNON-DESK-Setup-2.0.0-beta.16-x64.exe';sha256='DFF5C8BCBAC2D8AA593D2EC8FB084613E000656C1C4A013C5A81C17916E50DCA'}
+          )
+          foreach($f in $files){$p=Join-Path $env:STREAM_PRIVATE_ROOT ('verified/'+$f.file);if((Get-FileHash $p).Hash -cne $f.sha256){throw 'Candidate hash mismatch'};$f.result='PASS';$f.bytes=(Get-Item $p).Length}
+          $files|ConvertTo-Json|Set-Content "$env:STREAM_EVIDENCE_ROOT/CANDIDATE-HASHES.json"
+      - name: Inspect cleanup and remove only this run private generated files
+        if: always()
+        run: |
+          $ErrorActionPreference='Stop'
+          if(-not $env:STREAM_PRIVATE_ROOT){throw 'Private cleanup root unavailable'}
+          $partials=@(Get-ChildItem $env:STREAM_PRIVATE_ROOT -Directory -Recurse -Filter '.bogc-auth-*')
+          $aclSame=(Get-Acl $env:STREAM_PRIVATE_ROOT).Sddl -ceq (Get-Content "$env:STREAM_ROOT/acl-before.txt" -Raw).Trim()
+          $memoryPath="$env:STREAM_EVIDENCE_ROOT/PROCESS-MEMORY.json"
+          $exited=if(Test-Path $memoryPath){(Get-Content $memoryPath -Raw|ConvertFrom-Json).processExited}else{$false}
+          Remove-Item -LiteralPath $env:STREAM_PRIVATE_ROOT -Recurse -Force
+          @{partialDirectoryCountBeforeCleanup=$partials.Count;ownedDecryptionProcessExited=$exited;privateAclUnchanged=$aclSame;privateGeneratedDirectoryAbsent= -not (Test-Path $env:STREAM_PRIVATE_ROOT);productExecution='NOT RUN';schoolPcAcl='NOT RUN: no school PC access'}|ConvertTo-Json|Set-Content "$env:STREAM_EVIDENCE_ROOT/CLEANUP.json"
+          if($partials.Count -ne 0 -or -not $exited -or -not $aclSame){throw 'Private temporary/process cleanup verification failed'}
+      - name: Upload only sanitized stream results and memory evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: google-oauth-stream-evidence-${{ github.run_id }}
+          path: ${{ env.STREAM_EVIDENCE_ROOT }}/
+          retention-days: 90
+          if-no-files-found: error
+
+  public-release-prepare:
+    if: github.ref == 'refs/heads/release/public-github-beta16-prep' && contains(github.event.head_commit.message, '[public-release-prepare]')
+    runs-on: windows-2025
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: ./scripts/release/public-github-prepare.ps1
+      - if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-release-prepared-${{ github.run_id }}
+          path: ${{ env.PUBLIC_PREP_ROOT }}/export/
+          retention-days: 90
+          if-no-files-found: error
+
+  public-release-metadata:
+    if: github.ref == 'refs/heads/release/public-github-beta16-prep' && contains(github.event.head_commit.message, '[public-release-metadata]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release/public-draft-metadata.mjs

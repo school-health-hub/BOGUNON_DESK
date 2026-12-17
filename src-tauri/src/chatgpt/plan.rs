@@ -76,6 +76,7 @@ enum RequestBody {
     None,
     Form(Vec<(String, String)>),
     Json(serde_json::Value),
+    ApprovedJson(String),
 }
 
 #[derive(Clone, Eq, PartialEq)]
@@ -130,6 +131,9 @@ impl PlanTransport for ReqwestPlanTransport {
             RequestBody::None => builder,
             RequestBody::Form(form) => builder.form(&form),
             RequestBody::Json(value) => builder.json(&value),
+            RequestBody::ApprovedJson(body) => builder
+                .header(reqwest::header::CONTENT_TYPE, "application/json")
+                .body(body),
         };
         let mut response = builder.send().await.map_err(|_| InternalError::TRANSPORT)?;
         let status = response.status().as_u16();
@@ -451,6 +455,10 @@ async fn refresh<S: ChatGptCredentialStorage, T: PlanTransport>(
     storage
         .save_credential(&replacement)
         .map_err(|_| InternalError::TRANSPORT)?;
+    // OAuth may return a reduced scope set. Persist it and stop before any API use.
+    if !replacement.plan_usage_enabled() {
+        return Err(InternalError::bare(InternalErrorKind::Permission));
+    }
     Ok(access)
 }
 
@@ -620,3 +628,6 @@ fn terminal_refresh_error(code: Option<&str>) -> bool {
 #[cfg(test)]
 #[path = "plan/tests.rs"]
 mod tests;
+
+#[path = "plan/sudari_approval.rs"]
+pub(crate) mod sudari_approval;

@@ -1,0 +1,282 @@
+{
+  "config": {
+    "argv": [
+      "C:\\hostedtoolcache\\windows\\node\\24.23.0\\x64\\node.exe",
+      "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "scripts/qa/electron-host/playwright.config.mjs",
+      "--grep",
+      "Official image actual IPC|Widget actual product CSS"
+    ],
+    "configFile": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\playwright.config.mjs",
+    "rootDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/scripts/qa/electron-host",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/fc817920c7c917a6a40e81598fe657d46f1be72f",
+        "commitHash": "fc817920c7c917a6a40e81598fe657d46f1be72f",
+        "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49075978245"
+      },
+      "gitCommit": {
+        "shortHash": "fc817920",
+        "hash": "fc817920c7c917a6a40e81598fe657d46f1be72f",
+        "subject": "test(qa): preserve OCR page contract and actual widget presentation context [electron-host-only]",
+        "body": "test(qa): preserve OCR page contract and actual widget presentation context [electron-host-only]",
+        "author": {
+          "name": "sungandi86-max",
+          "email": "sungandi86@gmail.com",
+          "time": 1797142712000
+        },
+        "committer": {
+          "name": "sungandi86-max",
+          "email": "sungandi86@gmail.com",
+          "time": 1797142712000
+        },
+        "branch": "integration/beta18-sudari-newsletter"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/artifacts/electron-host/traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/fc817920c7c917a6a40e81598fe657d46f1be72f",
+            "commitHash": "fc817920c7c917a6a40e81598fe657d46f1be72f",
+            "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49075978245"
+          },
+          "gitCommit": {
+            "shortHash": "fc817920",
+            "hash": "fc817920c7c917a6a40e81598fe657d46f1be72f",
+            "subject": "test(qa): preserve OCR page contract and actual widget presentation context [electron-host-only]",
+            "body": "test(qa): preserve OCR page contract and actual widget presentation context [electron-host-only]",
+            "author": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797142712000
+            },
+            "committer": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797142712000
+            },
+            "branch": "integration/beta18-sudari-newsletter"
+          },
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/scripts/qa/electron-host",
+        "testIgnore": [],
+        "testMatch": [
+          "host.spec.mjs"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/fc817920c7c917a6a40e81598fe657d46f1be72f",
+            "commitHash": "fc817920c7c917a6a40e81598fe657d46f1be72f",
+            "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49075978245"
+          },
+          "gitCommit": {
+            "shortHash": "fc817920",
+            "hash": "fc817920c7c917a6a40e81598fe657d46f1be72f",
+            "subject": "test(qa): preserve OCR page contract and actual widget presentation context [electron-host-only]",
+            "body": "test(qa): preserve OCR page contract and actual widget presentation context [electron-host-only]",
+            "author": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797142712000
+            },
+            "committer": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797142712000
+            },
+            "branch": "integration/beta18-sudari-newsletter"
+          },
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host",
+        "snapshotDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host",
+        "testIgnore": [],
+        "testMatch": "host.spec.mjs",
+        "timeout": 60000,
+        "use": {
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\RESULTS.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "host.spec.mjs",
+      "file": "host.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Official image actual IPC preview/redaction and synthetic OCR exposes response-parser boundary",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2008,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T06:20:23.572Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-7b552b485cca369c997b",
+          "file": "host.spec.mjs",
+          "line": 200,
+          "column": 1
+        },
+        {
+          "title": "Widget actual product CSS and task projection after UI save",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 31648,
+                  "error": {
+                    "message": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.qa-host-header').getByRole('button', { name: 'widgets', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button>widgets</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <header class=\"rose-dialog-header\">…</header> from <div class=\"rose-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <header class=\"rose-dialog-header\">…</header> from <div class=\"rose-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <header class=\"rose-dialog-header\">…</header> from <div class=\"rose-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+                    "stack": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.qa-host-header').getByRole('button', { name: 'widgets', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button>widgets</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <header class=\"rose-dialog-header\">…</header> from <div class=\"rose-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <header class=\"rose-dialog-header\">…</header> from <div class=\"rose-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <header class=\"rose-dialog-header\">…</header> from <div class=\"rose-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at go (D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs:22:105)\n    at D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs:237:9",
+                    "location": {
+                      "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+                      "column": 105,
+                      "line": 22
+                    },
+                    "snippet": "\u001b[0m \u001b[90m 20 |\u001b[39m  \u001b[36mreturn\u001b[39m {app\u001b[33m,\u001b[39mpage\u001b[33m,\u001b[39mroot}\u001b[33m;\u001b[39m\n \u001b[90m 21 |\u001b[39m }\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 22 |\u001b[39m \u001b[36mconst\u001b[39m go\u001b[33m=\u001b[39m\u001b[36masync\u001b[39m(page\u001b[33m,\u001b[39mname)\u001b[33m=>\u001b[39m{\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'.qa-host-header'\u001b[39m)\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m,\u001b[39mexact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m})\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'[data-host-module]'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'data-host-module'\u001b[39m\u001b[33m,\u001b[39mname)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mevaluate(()\u001b[33m=>\u001b[39mscrollTo(\u001b[35m0\u001b[39m\u001b[33m,\u001b[39m\u001b[35m0\u001b[39m))\u001b[33m;\u001b[39m}\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                                         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 23 |\u001b[39m \u001b[36mconst\u001b[39m shot\u001b[33m=\u001b[39m\u001b[36masync\u001b[39m(page\u001b[33m,\u001b[39mname)\u001b[33m=>\u001b[39m{\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mscreenshot({path\u001b[33m:\u001b[39mjoin(evidence\u001b[33m,\u001b[39mname\u001b[33m+\u001b[39m\u001b[32m'.png'\u001b[39m)\u001b[33m,\u001b[39mfullPage\u001b[33m:\u001b[39m\u001b[36mfalse\u001b[39m})\u001b[33m;\u001b[39m}\u001b[33m;\u001b[39m\n \u001b[90m 24 |\u001b[39m \u001b[36mconst\u001b[39m ctl\u001b[33m=\u001b[39m\u001b[36masync\u001b[39m(app\u001b[33m,\u001b[39mpatch)\u001b[33m=>\u001b[39mapp\u001b[33m.\u001b[39mevaluate((_e\u001b[33m,\u001b[39mp)\u001b[33m=>\u001b[39m\u001b[33mObject\u001b[39m\u001b[33m.\u001b[39massign(globalThis\u001b[33m.\u001b[39m__DESK_QA__\u001b[33m.\u001b[39mcontrol\u001b[33m,\u001b[39mp)\u001b[33m,\u001b[39mpatch)\u001b[33m;\u001b[39m\n \u001b[90m 25 |\u001b[39m \u001b[36mconst\u001b[39m snapshot\u001b[33m=\u001b[39mapp\u001b[33m=>\u001b[39mapp\u001b[33m.\u001b[39mevaluate(()\u001b[33m=>\u001b[39mglobalThis\u001b[33m.\u001b[39m__DESK_QA__\u001b[33m.\u001b[39msnapshot())\u001b[33m;\u001b[39m\u001b[0m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+                        "column": 105,
+                        "line": 22
+                      },
+                      "message": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.qa-host-header').getByRole('button', { name: 'widgets', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button>widgets</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <header class=\"rose-dialog-header\">…</header> from <div class=\"rose-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <header class=\"rose-dialog-header\">…</header> from <div class=\"rose-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <header class=\"rose-dialog-header\">…</header> from <div class=\"rose-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n\n  20 |  return {app,page,root};\n  21 | }\n> 22 | const go=async(page,name)=>{await page.locator('.qa-host-header').getByRole('button',{name,exact:true}).click();await expect(page.locator('[data-host-module]')).toHaveAttribute('data-host-module',name);await page.evaluate(()=>scrollTo(0,0));};\n     |                                                                                                         ^\n  23 | const shot=async(page,name)=>{await page.screenshot({path:join(evidence,name+'.png'),fullPage:false});};\n  24 | const ctl=async(app,patch)=>app.evaluate((_e,p)=>Object.assign(globalThis.__DESK_QA__.control,p),patch);\n  25 | const snapshot=app=>app.evaluate(()=>globalThis.__DESK_QA__.snapshot());\n    at go (D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs:22:105)\n    at D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs:237:9"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T06:20:25.602Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-Widget-actual-product-c7beb-sk-projection-after-UI-save\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-Widget-actual-product-c7beb-sk-projection-after-UI-save\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+                    "column": 105,
+                    "line": 22
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-360d8f45cc26bed4cbc1",
+          "file": "host.spec.mjs",
+          "line": 232,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-13T06:20:22.856Z",
+    "duration": 34435.952000000005,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

@@ -1,5 +1,6 @@
 import { createDashboardLayout, createDefaultDashboardLayout, defaultWidgetLayouts } from "./layouts";
 import { widgetRegistry } from "./widgetRegistry";
+import {parseLauncherSettings} from '../../electron-p0/school-launcher-position';
 import {
   dashboardPresetIds,
   WIDGET_LAYOUT_VERSION,
@@ -88,7 +89,9 @@ const parseWidget = (value: unknown): WidgetLayout | null => {
   ) {
     return null;
   }
-  if (settings !== undefined) {
+  if (type === 'school-systems') {
+    if (parseLauncherSettings(settings) === null) return null;
+  } else if (settings !== undefined) {
     if (!isRecord(settings) || Object.keys(settings).length > 0) return null;
   }
   return {
@@ -99,7 +102,7 @@ const parseWidget = (value: unknown): WidgetLayout | null => {
     w,
     h,
     visible,
-    settings: undefined,
+    settings: type === 'school-systems' && parseLauncherSettings(settings)?.launcherPosition ? parseLauncherSettings(settings) ?? undefined : undefined,
   };
 };
 
@@ -123,7 +126,7 @@ const normalizeWidgets = (widgets: readonly WidgetLayout[]): readonly WidgetLayo
 
 export const parseDashboardLayoutValue = (parsed: unknown): DashboardLayout | null => {
   if (!isRecord(parsed) || parsed.version !== WIDGET_LAYOUT_VERSION) return null;
-  if (parsed.gridProfile !== undefined && parsed.gridProfile !== "dense-desk-v2") return null;
+  if (parsed.gridProfile !== undefined && parsed.gridProfile !== "dense-desk-v2" && parsed.gridProfile !== "modern-rose-c") return null;
   const appearance = parseAppearance(parsed.appearance);
   if (appearance === null || !Array.isArray(parsed.widgets)) return null;
   const widgets = parsed.widgets.map(parseWidget);
@@ -132,7 +135,7 @@ export const parseDashboardLayoutValue = (parsed: unknown): DashboardLayout | nu
     normalizeWidgets(widgets.filter((widget): widget is WidgetLayout => widget !== null)),
     appearance,
     isPresetId(parsed.presetId) ? parsed.presetId : undefined,
-  ), presetId: isPresetId(parsed.presetId) ? parsed.presetId : undefined, ...(parsed.gridProfile === "dense-desk-v2" ? { gridProfile: "dense-desk-v2" } as const : {}) };
+  ), presetId: isPresetId(parsed.presetId) ? parsed.presetId : undefined, ...(parsed.gridProfile === "dense-desk-v2" || parsed.gridProfile === "modern-rose-c" ? { gridProfile: parsed.gridProfile } : {}) };
 };
 
 export const parseDashboardLayout = (raw: string | null): DashboardLayout => {

@@ -1,0 +1,73 @@
+{
+  "source": "99ed065f0c10de6381968906ed9be42034d18681",
+  "mode": "fresh TypeScript Main + current React Renderer; NOT baseline ASAR JS",
+  "legacyArtifactUsage": "native CLI resource bytes only; old Main runtime replaced",
+  "sources": [
+    {
+      "path": "electron-p0/builder.json",
+      "sha256": "d247dc2a98e850151c603123f8ed04dc2acfd969a458ca92304fdd8a88f5c57e"
+    },
+    {
+      "path": "electron-p0/protocol.ts",
+      "sha256": "ab20a654676de7fdb6cf5e0020b2021c9663b68ac162964452b7518bae7cca96"
+    },
+    {
+      "path": "electron-p0/ai-failure.ts",
+      "sha256": "6f5d1ca3bf18d534ee7e49a22e6c9bff5de4a42ac9382c60e47bbb41796c6253"
+    },
+    {
+      "path": "electron-p0/main/ai-network.ts",
+      "sha256": "fea5c0394baffceedba3e74ba13ef04168331766c1142ef09dcd83436af73b61"
+    },
+    {
+      "path": "electron-p0/main/ai-service.ts",
+      "sha256": "f75a168769d119b8ede8462f2b0f7a9b70d1f7cfc29ebfd250f45528690aacbd"
+    },
+    {
+      "path": "electron-p0/main/chatgpt-service.ts",
+      "sha256": "5925b05c82403daf19288a17750b1897473aff7662b6672be8e9098db2fe97b1"
+    },
+    {
+      "path": "electron-p0/renderer/local-tasks/LocalTasksPanel.tsx",
+      "sha256": "d83017fd3f4278b120179a827f3f98f46a79968d4eb3ae1c982e36f2db6163b1"
+    },
+    {
+      "path": "electron-p0/renderer/official-document/OfficialAiWorkflow.tsx",
+      "sha256": "86ad2c28e55255d4e9ff2c5f1dfffc19059b100b3cd46a57c99934e9847ffb05"
+    },
+    {
+      "path": "electron-p0/renderer/official-document/imageAnalysis.ts",
+      "sha256": "03aaf0573a0e0105e4df0a96e4e60a0684b14473752a0152c62a2f84e8a42d94"
+    },
+    {
+      "path": "electron-p0/renderer/official-document/SummaryTaskReview.tsx",
+      "sha256": "fec8e71716847f55bb4b3ab91d738bde345102bcc6d5785f88891db9945e72e8"
+    }
+  ],
+  "emitted": [
+    {
+      "path": "protocol.js",
+      "sha256": "0b643ab0f39787ae77412ca2d117095b9196e61447cd14df1cef978bb9991c26"
+    },
+    {
+      "path": "ai-failure.js",
+      "sha256": "aee1da101a4db6a74538976a8881643b13ca3d3af931b88d7050e3c7b48f6253"
+    },
+    {
+      "path": "main/ai-network.js",
+      "sha256": "a4780b493984802fef8c39e7e1e283f700fdced3a8dc6ee646a93d5eb6847986"
+    },
+    {
+      "path": "main/ai-service.js",
+      "sha256": "4b1e12ab4a9fe11ca300c74e2d1f3930544738077a6b9a5739bc216dfcd57f10"
+    },
+    {
+      "path": "main/chatgpt-service.js",
+      "sha256": "00e4b489f710665ca9033c4eaff412595997df659d53389beb3a8d48572602ad"
+    },
+    {
+      "path": "preload/preload.cjs",
+      "sha256": "69023a2f045148cb8496b61580ef9b783dcc6b5eb2e9098b39bcac7eaf26c9a0"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+
+> school-health-desk@0.2.1 build
+> node scripts/run-with-build-env.mjs --task=frontend -- npm run build:internal
+
+
+> school-health-desk@0.2.1 build:internal
+> tsc && vite build
+
+vite v8.3.0 building client environment for production...
+transforming...
+✓ 2160 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                             0.63 kB │ gzip:   0.42 kB
+dist/assets/bogunon-desk-symbol-32-Bd5oN8qz.png             1.43 kB
+dist/assets/bogunon-desk-symbol-BUq5_LH7.png               77.43 kB
+dist/assets/bogunon-desk-wordmark-JGvdNNGC.png            577.30 kB
+dist/assets/pretendard-latin-400-normal-BhrLQoBv.woff2    765.89 kB
+dist/assets/pretendard-latin-500-normal-Dw2vNklR.woff2    778.43 kB
+dist/assets/pretendard-latin-600-normal-ClEDdoZU.woff2    785.85 kB
+dist/assets/pretendard-latin-700-normal-BYNivUXw.woff2    791.15 kB
+dist/assets/pretendard-latin-400-normal-D5CgADJ9.woff   1,115.06 kB
+dist/assets/pretendard-latin-500-normal-Cs2k_Pp2.woff   1,123.69 kB
+dist/assets/pretendard-latin-600-normal-SXfe8JY8.woff   1,126.26 kB
+dist/assets/pretendard-latin-700-normal-DD7wHHNl.woff   1,129.62 kB
+dist/assets/FinanceScreen-C9y-jez1.css                     14.20 kB │ gzip:   3.34 kB
+dist/assets/index-C1gwoyHt.css                            226.70 kB │ gzip:  32.87 kB
+dist/assets/FinanceScreen-DbjnzuCH.js                      49.05 kB │ gzip:  13.76 kB
+dist/assets/index-DC7nXkTO.js                             881.98 kB │ gzip: 248.73 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 616ms
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

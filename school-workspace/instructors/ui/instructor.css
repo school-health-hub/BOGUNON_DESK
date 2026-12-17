@@ -1,0 +1,55 @@
+.instructor-workspace {min-width:0;overflow-wrap:anywhere;color:#243246}
+.instructor-workspace nav,.instructor-actions {display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.instructor-workspace form,.instructor-workspace section {min-width:0;max-width:100%}
+.instructor-workspace form,.instructor-workspace fieldset {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.instructor-workspace form>p,.instructor-workspace form>h3,.instructor-workspace form>fieldset {grid-column:1/-1}
+.instructor-workspace label {display:flex;gap:6px;flex-direction:column;min-width:0}
+.instructor-workspace input,.instructor-workspace textarea {max-width:100%;box-sizing:border-box;color:inherit}
+.instructor-workspace input[type=checkbox] {width:auto;flex:0 0 auto}
+.instructor-workspace label:has(input[type=checkbox]) {flex-direction:row;align-items:center}
+.instructor-workspace li {display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.instructor-table-scroll {overflow:auto}
+.instructor-workspace table,.instructor-print-preview table {width:100%;border-collapse:collapse;font-size:14px}
+.instructor-workspace th,.instructor-workspace td,.instructor-print-preview td,.instructor-print-preview th {padding:8px;border:1px solid #d8cbd1;overflow-wrap:anywhere}
+.instructor-workspace .health-support-dashboard__summary,.instructor-workspace .health-support-settlement__metrics {display:flex;gap:16px;flex-wrap:wrap}
+.instructor-workspace .health-support-dashboard__summary>div,.instructor-workspace .health-support-settlement__metrics>div {display:grid;gap:6px;padding:12px;border:1px solid #e9dde2;border-radius:16px;background:#fffdfd}
+.instructor-stamp-preview {max-width:120px;max-height:120px;object-fit:contain;border:1px solid #e9dde2}
+/* Only this child dialog sits one layer above the SCHOOL WORKSPACE (1100). */
+.electron-soft-rose .rose-overlay.instructor-preview-overlay {z-index:1101}
+.instructor-print-preview {color:#243246;background:#fff;max-width:100%;overflow:auto}
+.instructor-print-actions {display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px}
+.instructor-print-actions label {display:flex;gap:8px;align-items:center}
+.instructor-print-preview .attendance-register-preview__meta,.instructor-print-preview .payment-statement-preview__meta {display:flex;gap:12px;flex-wrap:wrap}
+.instructor-print-preview td {position:relative}
+.instructor-print-stamp {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:9mm;height:9mm;object-fit:contain}
+.instructor-print-preview td {height:9.5mm}
+.instructor-print-preview .attendance-register-preview__verifier {text-align:right}
+@media(max-width:600px){.instructor-workspace table{font-size:12px}.instructor-workspace th,.instructor-workspace td{padding:5px}.instructor-workspace nav button{flex:1 1 40%}.instructor-print-actions{flex-direction:column;align-items:stretch}}
+@media print {
+ /* The HTML canvas, not just the content-sized body, paints every PDF page. */
+ html:has(body.instructor-print) {background:#fff!important}
+ @page instructor-sheet {size:A4 portrait;margin:12mm}
+ body.instructor-print {overflow:visible!important;height:auto!important;background:white!important}
+ body.instructor-print>div:not(:has(.instructor-print-preview)) {display:none!important}
+ body.instructor-print .rose-overlay,body.instructor-print .rose-dialog {position:static!important;display:block!important;max-height:none!important;height:auto!important;width:auto!important;max-width:none!important;overflow:visible!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;background:white!important}
+ body.instructor-print .rose-dialog>header,body.instructor-print .instructor-print-actions,body.instructor-print button,body.instructor-print input,body.instructor-print label:has(input) {display:none!important}
+ body.instructor-print .instructor-print-preview {page:instructor-sheet;overflow:visible!important;max-height:none!important}
+ body.instructor-print table {font-size:11pt;table-layout:fixed;width:100%;border-collapse:collapse}
+ body.instructor-print td,body.instructor-print th {padding:2mm;border:1px solid #777}
+ body.instructor-print tr {break-inside:avoid}
+ body.instructor-print h2 {font-size:16pt;text-align:center}
+ body.instructor-print .attendance-register-preview th:nth-child(1) {width:16%}
+ body.instructor-print .attendance-register-preview th:nth-child(2) {width:9%}
+ body.instructor-print .attendance-register-preview th:nth-child(3),body.instructor-print .attendance-register-preview th:nth-child(4) {width:14.5%}
+ body.instructor-print .attendance-register-preview th:nth-child(5),body.instructor-print .attendance-register-preview th:nth-child(6) {width:20.5%}
+ body.instructor-print .attendance-register-preview__verifier {break-inside:avoid}
+ body.instructor-print .health-support-settlement__header,body.instructor-print .health-support-settlement__metrics,body.instructor-print .health-support-settlement__details {display:none}
+}
+
+/* Original verifier seal position/15mm size, with a reserved slot in both print states. */
+.instructor-verifier-seal-slot {display:inline-block;position:relative;width:15mm;height:15mm;margin-inline:2mm;vertical-align:middle}
+.instructor-verifier-seal-slot .instructor-print-stamp {width:15mm;height:15mm}
+.instructor-workspace{--instructor-line:#d9dce3;--instructor-muted:#53667d}.instructor-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--instructor-line)}.instructor-header h2,.instructor-header p{margin:0}.instructor-header p{margin-top:3px;color:var(--instructor-muted);font-size:13px}.instructor-header>span{padding:5px 8px;border:1px solid #ead4de;border-radius:8px;background:#f6e9ee;color:#6d4153;font-size:12px}.instructor-query{display:grid;grid-template-columns:minmax(180px,240px) auto;justify-content:start;align-items:end;padding:12px;border-radius:12px;background:#f7f5f7}.instructor-state{padding:10px 12px;border-radius:9px;background:#eef3f7;color:#40566f}.instructor-state.is-error{border-left:3px solid #a94e69;background:#fff1f4;color:#71364a}.instructor-workspace nav{padding:4px;border-radius:11px;background:#f3edf1;flex-wrap:nowrap;overflow-x:auto}.instructor-workspace nav button{flex:0 0 auto;min-height:42px}.instructor-workspace nav button[aria-pressed=true]{background:#8a4761;color:white;border-color:#8a4761}.instructor-table-scroll{border:1px solid var(--instructor-line);border-radius:10px}.instructor-workspace th{background:#f3f5f7;color:#465a70;position:sticky;top:0}.instructor-workspace input,.instructor-workspace textarea{border:1px solid #aeb9c8;border-radius:9px;padding:9px;min-height:44px}.instructor-workspace section{border-radius:12px}
+@media(max-width:600px){.instructor-header{align-items:flex-start}.instructor-header>span{max-width:95px;text-align:center}.instructor-query{grid-template-columns:1fr}.instructor-workspace nav button{flex:0 0 auto}.instructor-workspace nav{scrollbar-width:thin}}
+/* Shared instructor mobile operations: maintain 48px targets without changing the DESK shell. */
+@media(max-width:600px){.instructor-workspace button,.instructor-workspace nav button,.instructor-workspace input:not([type=checkbox]),.instructor-workspace select{min-height:48px}}

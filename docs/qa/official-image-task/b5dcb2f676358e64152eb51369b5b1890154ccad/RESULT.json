@@ -1,0 +1,350 @@
+{
+  "classification": "ACTUAL BUILT PRODUCT REACT RENDERER / SYNTHETIC PRELOAD / CLOUD CHROME — NOT WINDOWS ELECTRON",
+  "source": "b5dcb2f676358e64152eb51369b5b1890154ccad",
+  "baseline": false,
+  "checks": [
+    {
+      "name": "01-before-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "b5dcb2f676358e64152eb51369b5b1890154ccad",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "before image"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\n공문 캡처 이미지\n\nPNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.\n\n직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. 원본 이미지는 외부로 보내지 않습니다.\n\n공문 이미지 선택\n클립보드 이미지 붙여"
+    },
+    {
+      "name": "02-input-masked-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "b5dcb2f676358e64152eb51369b5b1890154ccad",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "masked derived image"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\n공문 캡처 이미지\n\nPNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.\n\n직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. 원본 이미지는 외부로 보내지 않습니다.\n\n공문 이미지 선택\n클립보드 이미지 붙여"
+    },
+    {
+      "name": "03-outbound-text-review-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "b5dcb2f676358e64152eb51369b5b1890154ccad",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "text-only consent"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\n공문 캡처 이미지\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\nPNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.\n\n직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. "
+    },
+    {
+      "name": "04-analysis-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "b5dcb2f676358e64152eb51369b5b1890154ccad",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "synthetic AI structured result"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\n공문 캡처 이미지\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\nPNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.\n\n직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. "
+    },
+    {
+      "name": "05-task-review-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "b5dcb2f676358e64152eb51369b5b1890154ccad",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "separate dates and explicit selection"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\n공문 캡처 이미지\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\nPNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.\n\n직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. "
+    },
+    {
+      "name": "05b-uncertain-date-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "b5dcb2f676358e64152eb51369b5b1890154ccad",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "missing year left blank"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\n공문 캡처 이미지\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\nPNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.\n\n직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. "
+    },
+    {
+      "name": "06-saved-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "b5dcb2f676358e64152eb51369b5b1890154ccad",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "one selected local task, no calendar API"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\n공문 캡처 이미지\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\nPNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.\n\n직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. "
+    },
+    {
+      "name": "07-desktop-projection-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "b5dcb2f676358e64152eb51369b5b1890154ccad",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "actual product widgets with persisted synthetic task"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n1\n남은 업무\n가까운 D-Day\nD-4\n합성 검수 자료 제출\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n합성 검수 자료 제출\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n오늘의 "
+    },
+    {
+      "name": "01-before-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "b5dcb2f676358e64152eb51369b5b1890154ccad",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "before image"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\n공문 캡처 이미지\n\nPNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.\n\n직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. 원본 이미지는 외부로 보내지 않습니다.\n\n공문 이미지 선택\n클립보드 이미지 붙여"
+    },
+    {
+      "name": "02-input-masked-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "b5dcb2f676358e64152eb51369b5b1890154ccad",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "masked derived image"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\n공문 캡처 이미지\n\nPNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.\n\n직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. 원본 이미지는 외부로 보내지 않습니다.\n\n공문 이미지 선택\n클립보드 이미지 붙여"
+    },
+    {
+      "name": "03-outbound-text-review-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "b5dcb2f676358e64152eb51369b5b1890154ccad",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "text-only consent"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\n공문 캡처 이미지\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\nPNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.\n\n직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. "
+    },
+    {
+      "name": "04-analysis-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "b5dcb2f676358e64152eb51369b5b1890154ccad",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "synthetic AI structured result"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\n공문 캡처 이미지\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\nPNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.\n\n직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. "
+    },
+    {
+      "name": "05-task-review-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "b5dcb2f676358e64152eb51369b5b1890154ccad",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "separate dates and explicit selection"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\n공문 캡처 이미지\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\nPNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.\n\n직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. "
+    },
+    {
+      "name": "05b-uncertain-date-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "b5dcb2f676358e64152eb51369b5b1890154ccad",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "missing year left blank"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\n공문 캡처 이미지\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\nPNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.\n\n직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. "
+    },
+    {
+      "name": "06-saved-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "b5dcb2f676358e64152eb51369b5b1890154ccad",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "one selected local task, no calendar API"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\n공문 캡처 이미지\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\nPNG/JPEG 최소 256×128 · 한 변 최대 8192px · 최대 10장 · 장당 10MiB · 1,200만 픽셀 · 순서대로 로컬 OCR. 이 영역에서 Ctrl+V로 붙여넣을 수 있습니다.\n\n직접 이미지 AI 전송은 이 경로에서 지원하지 않습니다. 기존 AI 연결에 검토한 OCR 텍스트만 전달합니다. "
+    },
+    {
+      "name": "07-desktop-projection-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "b5dcb2f676358e64152eb51369b5b1890154ccad",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "actual product widgets with persisted synthetic task"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n1\n남은 업무\n가까운 D-Day\nD-4\n합성 검수 자료 제출\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n+1\n15\n16\n17\n18\n+1\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n오늘의 보건업무\n1개 중 0개 완료\n0%\n완료 숨"
+    }
+  ],
+  "runtimeErrors": [],
+  "files": [
+    "01-before-1280.png",
+    "02-input-masked-1280.png",
+    "03-outbound-text-review-1280.png",
+    "04-analysis-1280.png",
+    "05-task-review-1280.png",
+    "05b-uncertain-date-1280.png",
+    "06-saved-1280.png",
+    "07-desktop-projection-1280.png",
+    "01-before-900.png",
+    "02-input-masked-900.png",
+    "03-outbound-text-review-900.png",
+    "04-analysis-900.png",
+    "05-task-review-900.png",
+    "05b-uncertain-date-900.png",
+    "06-saved-900.png",
+    "07-desktop-projection-900.png"
+  ],
+  "windowsNative": "NOT RUN",
+  "serverAuth": "NOT RUN"
+}

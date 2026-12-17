@@ -1,0 +1,10 @@
+{
+  "source": "615b03eac9d25f7e7db147b4bae265e7e4984416",
+  "developmentHost": true,
+  "productionMainExecuted": false,
+  "allRenderersApproved": true,
+  "normalAppQuit": false,
+  "diagnostic": {
+    "transport": "Main unresponsive after quit request"
+  }
+}

@@ -1,5 +1,6 @@
 import { CalendarClock } from "lucide-react";
 import { Panel } from "../components/Panel";
+import { useOptionalDesktopPanels } from "../components/desktop/DesktopPanelContext";
 import { isSameLocalDate, parseLocalDate } from "../dashboard/dateSource";
 import { useWidgetSession } from "../dashboard/WidgetSessionContext";
 import { useWorkspaceData } from "../workspace-data/WorkspaceDataContext";
@@ -8,6 +9,7 @@ import { WorkspaceDataEmpty, WorkspaceDataNotice } from "../workspace-data/Works
 export function UpcomingWidget() {
   const { now } = useWidgetSession();
   const { state } = useWorkspaceData();
+  const openEvent = useOptionalDesktopPanels()?.openCalendarEvent;
   const schedules = state.status === "ready" ? state.data.upcomingEvents : [];
   return (
     <Panel title="주요 일정" icon={CalendarClock} className="schedule-panel">
@@ -24,7 +26,12 @@ export function UpcomingWidget() {
           return (
             <li className={isToday ? "is-today" : ""} key={item.id}>
               <time><strong>{month}.{day}</strong><span>{weekday}요일</span></time>
-              <div><span className={`category-badge category-${item.category}`}>{item.category}</span><p>{item.title}</p></div>
+              <div><span className={`category-badge category-${item.category}`}>{item.category}</span>
+                {openEvent && (item.id.startsWith('local-event:') || item.id.startsWith('["GOOGLE_CALENDAR",'))
+                  ? <button className="agenda-event-link" type="button"
+                    onClick={() => openEvent(item.targetDate, item.id)}>{item.title}</button>
+                  : <p>{item.title}</p>}
+              </div>
             </li>
           );
         })}

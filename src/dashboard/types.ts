@@ -16,6 +16,8 @@ export const widgetTypes = [
   "notifications",
   "meal",
   "weather",
+  "newsletter-shortcut",
+  "school-systems",
 ] as const;
 
 export type WidgetType = (typeof widgetTypes)[number];
@@ -51,7 +53,7 @@ export type DashboardAppearance = {
 };
 
 export type DashboardLayout = {
-  readonly gridProfile?: "dense-desk-v2";
+  readonly gridProfile?: "dense-desk-v2" | "modern-rose-c";
   readonly version: typeof WIDGET_LAYOUT_VERSION;
   readonly presetId?: DashboardPresetId;
   readonly widgets: readonly WidgetLayout[];

@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "source": "02514df1b22932d36be63eecef5e292d0204965e",
+  "platform": "win32",
+  "electron": "45.2.1",
+  "actualLowWriter": true,
+  "normalRequestDispatches": 1,
+  "syntheticDispatches": 3,
+  "externalInference": 0,
+  "apiFallbacks": 0,
+  "unsafeCredentialFileRejected": "PASS",
+  "dpapiCliFormat": "PASS",
+  "replayExpiryPayloadModelGenerationAndAccountRejection": "PASS",
+  "preDispatchCancel": "PASS",
+  "inFlightCancel": "PASS",
+  "lateResponseDiscard": "PASS"
+}

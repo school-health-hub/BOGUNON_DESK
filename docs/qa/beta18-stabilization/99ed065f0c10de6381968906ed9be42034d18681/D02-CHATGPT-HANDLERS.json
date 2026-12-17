@@ -1,0 +1,102 @@
+{
+  "source": "99ed065f0c10de6381968906ed9be42034d18681",
+  "transport": "Synthetic runner and sender; NOT Electron IPC or actual ChatGPT",
+  "rows": [
+    {
+      "native": "authentication",
+      "result": {
+        "ok": false,
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "인증을 완료하지 못했습니다. 기존 등록 계정으로 다시 연결해 주세요.",
+          "retryable": true,
+          "diagnostic": {
+            "code": "AUTH",
+            "stage": "authorization",
+            "requestId": "5ef5f662-5356-40cf-92fb-23911eaa4738"
+          }
+        }
+      }
+    },
+    {
+      "native": "permissionDenied",
+      "result": {
+        "ok": false,
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "ChatGPT 요금제 사용 권한을 확인해 주세요.",
+          "retryable": true,
+          "diagnostic": {
+            "code": "AUTH",
+            "stage": "authorization",
+            "requestId": "e2030854-142d-4ea1-90e3-2daf4c5ae475"
+          }
+        }
+      }
+    },
+    {
+      "native": "usageLimitExceeded",
+      "result": {
+        "ok": false,
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "ChatGPT 사용 한도에 도달했습니다. 사용량 설정을 확인해 주세요.",
+          "retryable": true,
+          "diagnostic": {
+            "code": "LIMIT",
+            "stage": "transport",
+            "requestId": "a9816718-703e-4e76-a129-bbdb73bcd47d"
+          }
+        }
+      }
+    },
+    {
+      "native": "connection",
+      "result": {
+        "ok": false,
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "ChatGPT 요청을 완료하지 못했습니다. 기존 자료를 유지합니다.",
+          "retryable": true,
+          "diagnostic": {
+            "code": "NETWORK",
+            "stage": "transport",
+            "requestId": "ad7abd80-8a49-4f25-98f8-0779050510c0"
+          }
+        }
+      }
+    },
+    {
+      "native": "timeout",
+      "result": {
+        "ok": false,
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "ChatGPT 요청 시간이 초과되었습니다. 자동 재요청하지 않습니다.",
+          "retryable": true,
+          "diagnostic": {
+            "code": "TIMEOUT",
+            "stage": "transport",
+            "requestId": "d81b8dab-a11d-407b-91fc-684bea0e8984"
+          }
+        }
+      }
+    },
+    {
+      "native": "invalidResponse",
+      "result": {
+        "ok": false,
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "ChatGPT 응답을 검증하지 못했습니다.",
+          "retryable": true,
+          "diagnostic": {
+            "code": "RESPONSE_FORMAT",
+            "stage": "response",
+            "requestId": "e2543eda-22f5-4c3b-a9c6-6f7346d5e97a"
+          }
+        }
+      }
+    }
+  ]
+}

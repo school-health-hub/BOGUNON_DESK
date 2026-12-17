@@ -1,0 +1,223 @@
+name: beta18 isolated update signing
+on:
+  push:
+    branches: [integration/beta18-sudari-newsletter]
+    paths:
+      - scripts/electron-p0/beta18-signing*
+      - .github/workflows/beta18-signing.yml
+      - config/production-electron-update.json
+      - config/beta18-update-key.json
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        options: [check, provision, recover-probe, recover-sign]
+        default: check
+      backup_run_id:
+        type: string
+        description: Original provisioning run for recover-probe
+      fingerprint:
+        type: string
+        description: Independently verified SHA256 SPKI fingerprint
+      installer_run_id:
+        type: string
+        description: Approved beta18 packaging run (recover-sign only)
+      installer_artifact:
+        type: string
+        description: Approved unencrypted NSIS staging artifact; never a public release
+      installer_sha256:
+        type: string
+        description: Independently approved NSIS SHA256, lowercase hex
+      installer_source:
+        type: string
+        description: Approved packaging source SHA
+env:
+  KEY_OPERATION: ${{ inputs.operation || (contains(github.event.head_commit.message, '[beta18-provision-key]') && 'provision' || (contains(github.event.head_commit.message, '[beta18-recover-key]') && 'recover-probe' || 'check')) }}
+  KEY_BACKUP_RUN: ${{ inputs.backup_run_id || '49064676122' }}
+  KEY_FINGERPRINT: ${{ inputs.fingerprint || '5a668acacf646ea5b238a69b2aff896374a3f14a1f9f2a0ddd338e585ba43bdf' }}
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: beta18-signing-key
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.ref == 'refs/heads/integration/beta18-sudari-newsletter'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Guardian and focused signing tests
+        run: |
+          node -e "if(require('os').freemem()<1.5*1024**3)throw Error('Guardian RAM hold')"
+          git diff --check HEAD^ HEAD
+          node --test scripts/electron-p0/beta18-signing.test.mjs
+      - name: Verify real product manifest validator with synthetic key
+        run: |
+          node --experimental-strip-types --input-type=module <<'JS'
+          import {generateKeyPairSync,createPublicKey,sign} from 'node:crypto';
+          import assert from 'node:assert/strict';
+          import {signedProbe} from './scripts/electron-p0/beta18-signing.mjs';
+          import {verifyUpdateManifest,compareUpdateVersions} from './electron-p0/main/update-contract.ts';
+          const {privateKey}=generateKeyPairSync('ed25519'),pem=privateKey.export({type:'pkcs8',format:'pem'}).toString();
+          const feed={enabled:true,channel:'beta',manifestUrl:'https://api.github.com/repos/school-health-hub/BOGUNON_DESK/releases',publicKeyPem:createPublicKey(privateKey).export({type:'spki',format:'pem'}).toString()};
+          const m=signedProbe(pem);
+          assert.equal(verifyUpdateManifest(m,feed,'2.0.0-beta.18').version,'2.0.0-beta.19');
+          assert.throws(()=>verifyUpdateManifest({...m,notes:'tampered'},feed,'2.0.0-beta.18'));
+          assert.throws(()=>verifyUpdateManifest({...m,expiresAt:'2000-01-01T00:00:00.000Z'},feed,'2.0.0-beta.18'));
+          assert.throws(()=>verifyUpdateManifest(m,{...feed,publicKeyPem:generateKeyPairSync('ed25519').publicKey.export({type:'spki',format:'pem'}).toString()},'2.0.0-beta.18'));
+          assert.ok(compareUpdateVersions('2.0.0-beta.19','2.0.0-beta.18')>0);
+          console.log('Product validator: signed upper version accepted; tamper, expiry and wrong key rejected. Synthetic bytes only.');
+          JS
+  key:
+    needs: verify
+    if: github.run_attempt == 1 && ((github.event_name == 'workflow_dispatch' && inputs.operation != 'check') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[beta18-provision-key]') || contains(github.event.head_commit.message, '[beta18-recover-key]'))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: beta18-update-signing
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Require dedicated recovery Secret before generating any key
+        env:
+          BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE: ${{ secrets.BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE }}
+        run: |
+          node --input-type=module -e "import {validateRecoverySecret} from './scripts/electron-p0/beta18-signing.mjs';validateRecoverySecret(process.env.BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE)"
+      - name: Download encrypted recovery backup only
+        if: env.KEY_OPERATION == 'recover-probe' || env.KEY_OPERATION == 'recover-sign'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.KEY_BACKUP_RUN }}
+          name: beta18-signing-recovery-${{ env.KEY_BACKUP_RUN }}
+          path: ${{ runner.temp }}/beta18-recovery-input
+      - name: Validate approved packaging provenance
+        if: env.KEY_OPERATION == 'recover-sign'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN: ${{ inputs.installer_run_id }}
+          BUILD_SOURCE: ${{ inputs.installer_source }}
+        run: |
+          node --input-type=module <<'JS'
+          if(!/^\d+$/.test(process.env.BUILD_RUN)||!/^[a-f0-9]{40}$/.test(process.env.BUILD_SOURCE))throw Error('Packaging provenance required');
+          const r=await fetch('https://api.github.com/repos/school-health-hub/BOGUNON_DESK/actions/runs/'+process.env.BUILD_RUN,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN}});
+          if(!r.ok)throw Error('Packaging run unavailable');
+          const run=await r.json();
+          if(run.conclusion!=='success'||run.head_sha!==process.env.BUILD_SOURCE||run.head_branch!=='integration/beta18-sudari-newsletter'||run.repository.full_name!=='school-health-hub/BOGUNON_DESK')throw Error('Unapproved packaging provenance');
+          JS
+      - name: Download approved candidate only
+        if: env.KEY_OPERATION == 'recover-sign'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.installer_run_id }}
+          name: ${{ inputs.installer_artifact }}
+          path: ${{ runner.temp }}/beta18-signing-input
+      - name: Provision or verify recovered signing identity
+        env:
+          BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE: ${{ secrets.BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE }}
+          OPERATION: ${{ env.KEY_OPERATION }}
+          FINGERPRINT: ${{ env.KEY_FINGERPRINT }}
+          APPROVED_HASH: ${{ inputs.installer_sha256 }}
+        run: |
+          node scripts/electron-p0/beta18-signing.mjs "$OPERATION" "$RUNNER_TEMP/beta18-key-output" "$RUNNER_TEMP/beta18-recovery-input/ed25519-recovery.enc.json" "$FINGERPRINT" "$RUNNER_TEMP/beta18-signing-input/BOGUNON-DESK-Setup-2.0.0-beta.18-x64.exe" "https://github.com/school-health-hub/BOGUNON_DESK/releases/download/v2.0.0-beta.18/" "$RUNNER_TEMP/beta18-signing-input/release-notes.txt" "$APPROVED_HASH"
+      - name: Verify restored identity with the actual product validator
+        if: env.KEY_OPERATION == 'recover-probe'
+        env:
+          EXPECTED_FINGERPRINT: ${{ env.KEY_FINGERPRINT }}
+        run: |
+          node --experimental-strip-types --input-type=module <<'JS'
+          import {readFile,writeFile} from 'node:fs/promises';
+          import {join} from 'node:path';
+          import {createHash,createPublicKey} from 'node:crypto';
+          import assert from 'node:assert/strict';
+          import {verifyUpdateManifest} from './electron-p0/main/update-contract.ts';
+          const root=join(process.env.RUNNER_TEMP,'beta18-key-output');
+          const publicKeyPem=await readFile(join(root,'public-key.pem'),'utf8');
+          const fingerprint=createHash('sha256').update(createPublicKey(publicKeyPem).export({type:'spki',format:'der'})).digest('hex');
+          assert.equal(fingerprint,process.env.EXPECTED_FINGERPRINT);
+          const config=JSON.parse(await readFile('config/production-electron-update.json','utf8'));
+          const manifest=JSON.parse(await readFile(join(root,'probe-manifest.json'),'utf8'));
+          const feed={...config,publicKeyPem};delete feed.nextPublicKeyPem;
+          assert.equal(verifyUpdateManifest(manifest,feed,'2.0.0-beta.18').version,'2.0.0-beta.19');
+          assert.throws(()=>verifyUpdateManifest({...manifest,notes:'tampered'},feed,'2.0.0-beta.18'));
+          const encrypted=await readFile(join(root,'ed25519-recovery.enc.json'));
+          const proof={schema:1,source:process.env.GITHUB_SHA,recoveryRun:process.env.GITHUB_RUN_ID,provisionRun:process.env.KEY_BACKUP_RUN,fingerprint,publicKeyPem,encryptedBackupSha256:createHash('sha256').update(encrypted).digest('hex'),recovery:true,productValidator:true,tamperRejected:true,syntheticInstaller:true,release:false};
+          await writeFile(join(root,'verification.json'),JSON.stringify(proof,null,2)+'\n',{flag:'wx'});
+          console.log('PUBLIC_SIGNING_PROOF:'+JSON.stringify(proof));
+          JS
+      - name: Preserve encrypted backup and public verification material only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: beta18-signing-recovery-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/beta18-key-output/ed25519-recovery.enc.json
+            ${{ runner.temp }}/beta18-key-output/public-key.pem
+            ${{ runner.temp }}/beta18-key-output/key-metadata.json
+            ${{ runner.temp }}/beta18-key-output/probe-manifest.json
+            ${{ runner.temp }}/beta18-key-output/bogunon-update.json
+            ${{ runner.temp }}/beta18-key-output/verification.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Remove job-owned temporary encrypted outputs
+        if: always()
+        run: |
+          rm -rf -- "$RUNNER_TEMP/beta18-key-output" "$RUNNER_TEMP/beta18-recovery-input" "$RUNNER_TEMP/beta18-signing-input"
+
+# Authorized one-time beta18 key provisioning: 2026-12-13.
+
+  verify-pinned-key:
+    if: github.ref == 'refs/heads/integration/beta18-sudari-newsletter' && contains(github.event.head_commit.message, '[beta18-pin-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Download immutable recovered public proof
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49064868762
+          name: beta18-signing-recovery-49064868762
+          path: ${{ runner.temp }}/beta18-public-proof
+      - name: Validate actual beta18 pin and signed upper-version manifest
+        run: |
+          node --experimental-strip-types --input-type=module <<'JS'
+          import {readFile} from 'node:fs/promises';
+          import {join} from 'node:path';
+          import {createHash,createPublicKey} from 'node:crypto';
+          import assert from 'node:assert/strict';
+          import {validateUpdateFeed,verifyUpdateManifest} from './electron-p0/main/update-contract.ts';
+          const root=join(process.env.RUNNER_TEMP,'beta18-public-proof');
+          const config=JSON.parse(await readFile('config/production-electron-update.json','utf8'));
+          const registry=JSON.parse(await readFile('config/beta18-update-key.json','utf8'));
+          const publicKeyPem=await readFile(join(root,'public-key.pem'),'utf8');
+          const manifest=JSON.parse(await readFile(join(root,'probe-manifest.json'),'utf8'));
+          assert.equal(config.publicKeyPem,publicKeyPem);assert.equal(registry.publicKeyPem,publicKeyPem);
+          assert.equal(createHash('sha256').update(createPublicKey(publicKeyPem).export({type:'spki',format:'der'})).digest('hex'),registry.fingerprint);
+          assert.equal(createHash('sha256').update(await readFile(join(root,'ed25519-recovery.enc.json'))).digest('hex'),registry.encryptedBackupSha256);
+          const feed=validateUpdateFeed(config);assert.ok(feed);
+          assert.equal(verifyUpdateManifest(manifest,feed,'2.0.0-beta.18').version,'2.0.0-beta.19');
+          assert.throws(()=>verifyUpdateManifest(manifest,{...feed,publicKeyPem:registry.previousPublicKeyPem},'2.0.0-beta.18'));
+          assert.throws(()=>verifyUpdateManifest({...manifest,notes:'tampered'},feed,'2.0.0-beta.18'));
+          console.log('PIN_VERIFICATION:'+JSON.stringify({source:process.env.GITHUB_SHA,fingerprint:registry.fingerprint,pinMatches:true,backupHashMatches:true,newSignatureAccepted:true,previousKeyRejected:true,tamperRejected:true,syntheticInstaller:true,release:false,manifest}));
+          JS
+      - name: Clean job-owned encrypted download
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/beta18-public-proof"

@@ -1,0 +1,18 @@
+[
+  {
+    "sourceSha": "954eb97338592e19b6d301166fe7d3fb05a1fe5c",
+    "bytes": 204564592,
+    "controllerSha": "f61cded56dfbc86943b66c8ef9696cd8f7b92e27",
+    "sha256": "474C83502D526E591E25D7F22DC22BA5DF7224801D2AA2D97E1E55ADDC04B042",
+    "actualWindowsGUI": "NOT RUN",
+    "file": "BOGUNON-DESK-2.0.0-beta.18-win-x64.exe"
+  },
+  {
+    "sourceSha": "954eb97338592e19b6d301166fe7d3fb05a1fe5c",
+    "bytes": 223740262,
+    "controllerSha": "f61cded56dfbc86943b66c8ef9696cd8f7b92e27",
+    "sha256": "62E974D699247A3B5123304DE1044F0B772580672CAE883EB012A808469EC938",
+    "actualWindowsGUI": "NOT RUN",
+    "file": "BOGUNON-DESK-Setup-2.0.0-beta.18-x64.exe"
+  }
+]

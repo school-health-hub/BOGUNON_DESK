@@ -1,0 +1,386 @@
+{
+  "classification": "CLOUD CHROMIUM DESIGN PROPOSALS ONLY — NOT WINDOWS / NOT ELECTRON QA",
+  "baseSource": "479f086ee08df64c43bc7d116e8c577bff214a61",
+  "controller": "ebcc52c4f1dbf444448b3f4349bcefccddb09873",
+  "fixtureDate": "2026-12-14",
+  "synthetic": true,
+  "dpr": 1,
+  "browserScale": "100%",
+  "osDpi": "NOT RUN",
+  "productModified": false,
+  "packaging": "NOT RUN",
+  "checks": [
+    {
+      "variant": "C",
+      "state": "populated",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "status": "PASS",
+      "geometry": {
+        "widgets": [
+          {
+            "id": "clock",
+            "x": 670,
+            "y": 90,
+            "w": 248,
+            "h": 152,
+            "right": 918,
+            "bottom": 242,
+            "overflow": false
+          },
+          {
+            "id": "summary",
+            "x": 934,
+            "y": 90,
+            "w": 474,
+            "h": 152,
+            "right": 1408,
+            "bottom": 242,
+            "overflow": false
+          },
+          {
+            "id": "calendar",
+            "x": 670,
+            "y": 258,
+            "w": 442,
+            "h": 454,
+            "right": 1112,
+            "bottom": 712,
+            "overflow": false
+          },
+          {
+            "id": "tasks",
+            "x": 1128,
+            "y": 258,
+            "w": 280,
+            "h": 344,
+            "right": 1408,
+            "bottom": 602,
+            "overflow": false
+          }
+        ],
+        "dock": {
+          "x": 986,
+          "y": 806,
+          "w": 422,
+          "h": 74,
+          "right": 1408,
+          "bottom": 880
+        },
+        "launcher": {
+          "x": 1212,
+          "y": 30,
+          "w": 196,
+          "h": 40,
+          "right": 1408,
+          "bottom": 70
+        },
+        "font": true,
+        "days": 35,
+        "today": 1,
+        "tasks": 6,
+        "done": 2,
+        "horizontal": false,
+        "more": [
+          "+2"
+        ]
+      }
+    },
+    {
+      "variant": "C",
+      "state": "12-task-scroll-stress",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "status": "PASS",
+      "count": 12,
+      "scroll": true,
+      "lastReachable": true,
+      "headerStable": true
+    },
+    {
+      "variant": "C",
+      "state": "empty",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "status": "PASS",
+      "geometry": {
+        "widgets": [
+          {
+            "id": "clock",
+            "x": 670,
+            "y": 90,
+            "w": 248,
+            "h": 152,
+            "right": 918,
+            "bottom": 242,
+            "overflow": false
+          },
+          {
+            "id": "summary",
+            "x": 934,
+            "y": 90,
+            "w": 474,
+            "h": 152,
+            "right": 1408,
+            "bottom": 242,
+            "overflow": false
+          },
+          {
+            "id": "calendar",
+            "x": 670,
+            "y": 258,
+            "w": 442,
+            "h": 454,
+            "right": 1112,
+            "bottom": 712,
+            "overflow": false
+          },
+          {
+            "id": "tasks",
+            "x": 1128,
+            "y": 258,
+            "w": 280,
+            "h": 190,
+            "right": 1408,
+            "bottom": 448,
+            "overflow": false
+          }
+        ],
+        "dock": {
+          "x": 986,
+          "y": 806,
+          "w": 422,
+          "h": 74,
+          "right": 1408,
+          "bottom": 880
+        },
+        "launcher": {
+          "x": 1212,
+          "y": 30,
+          "w": 196,
+          "h": 40,
+          "right": 1408,
+          "bottom": 70
+        },
+        "font": true,
+        "days": 35,
+        "today": 1,
+        "tasks": 0,
+        "done": 0,
+        "horizontal": false,
+        "more": []
+      }
+    },
+    {
+      "variant": "C",
+      "state": "populated",
+      "viewport": {
+        "width": 1024,
+        "height": 720
+      },
+      "status": "PASS",
+      "geometry": {
+        "widgets": [
+          {
+            "id": "clock",
+            "x": 262,
+            "y": 76,
+            "w": 248,
+            "h": 130,
+            "right": 510,
+            "bottom": 206,
+            "overflow": false
+          },
+          {
+            "id": "summary",
+            "x": 526,
+            "y": 76,
+            "w": 474,
+            "h": 130,
+            "right": 1000,
+            "bottom": 206,
+            "overflow": false
+          },
+          {
+            "id": "calendar",
+            "x": 262,
+            "y": 222,
+            "w": 442,
+            "h": 388,
+            "right": 704,
+            "bottom": 610,
+            "overflow": false
+          },
+          {
+            "id": "tasks",
+            "x": 720,
+            "y": 222,
+            "w": 280,
+            "h": 330,
+            "right": 1000,
+            "bottom": 552,
+            "overflow": false
+          }
+        ],
+        "dock": {
+          "x": 578,
+          "y": 630,
+          "w": 422,
+          "h": 74,
+          "right": 1000,
+          "bottom": 704
+        },
+        "launcher": {
+          "x": 804,
+          "y": 22,
+          "w": 196,
+          "h": 40,
+          "right": 1000,
+          "bottom": 62
+        },
+        "font": true,
+        "days": 35,
+        "today": 1,
+        "tasks": 6,
+        "done": 2,
+        "horizontal": false,
+        "more": [
+          "+2"
+        ]
+      }
+    },
+    {
+      "variant": "C",
+      "state": "12-task-scroll-stress",
+      "viewport": {
+        "width": 1024,
+        "height": 720
+      },
+      "status": "PASS",
+      "count": 12,
+      "scroll": true,
+      "lastReachable": true,
+      "headerStable": true
+    },
+    {
+      "variant": "C",
+      "state": "empty",
+      "viewport": {
+        "width": 1024,
+        "height": 720
+      },
+      "status": "PASS",
+      "geometry": {
+        "widgets": [
+          {
+            "id": "clock",
+            "x": 262,
+            "y": 76,
+            "w": 248,
+            "h": 130,
+            "right": 510,
+            "bottom": 206,
+            "overflow": false
+          },
+          {
+            "id": "summary",
+            "x": 526,
+            "y": 76,
+            "w": 474,
+            "h": 130,
+            "right": 1000,
+            "bottom": 206,
+            "overflow": false
+          },
+          {
+            "id": "calendar",
+            "x": 262,
+            "y": 222,
+            "w": 442,
+            "h": 388,
+            "right": 704,
+            "bottom": 610,
+            "overflow": false
+          },
+          {
+            "id": "tasks",
+            "x": 720,
+            "y": 222,
+            "w": 280,
+            "h": 190,
+            "right": 1000,
+            "bottom": 412,
+            "overflow": false
+          }
+        ],
+        "dock": {
+          "x": 578,
+          "y": 630,
+          "w": 422,
+          "h": 74,
+          "right": 1000,
+          "bottom": 704
+        },
+        "launcher": {
+          "x": 804,
+          "y": 22,
+          "w": 196,
+          "h": 40,
+          "right": 1000,
+          "bottom": 62
+        },
+        "font": true,
+        "days": 35,
+        "today": 1,
+        "tasks": 0,
+        "done": 0,
+        "horizontal": false,
+        "more": []
+      }
+    }
+  ],
+  "files": [
+    {
+      "name": "C-populated-1440x900.png",
+      "bytes": 610047,
+      "sha256": "c81a72572beed90eebf3cab01170d760ff43100236e39c31c1a2e952879948df"
+    },
+    {
+      "name": "C-empty-1440x900.png",
+      "bytes": 593302,
+      "sha256": "f86994ac3c3f87e04880c532010152453e23406374c2aa3343f339a7ae50b098"
+    },
+    {
+      "name": "C-populated-1024x720.png",
+      "bytes": 383964,
+      "sha256": "50a59b0f4547561b326894d1859ebe2f20e06f5bb0b92b1f286384a6d06d9261"
+    },
+    {
+      "name": "C-empty-1024x720.png",
+      "bytes": 376896,
+      "sha256": "a2afb37c3e8609284cc118749de72a37fb3055619de1570694008861dbe8cc6d"
+    },
+    {
+      "name": "C-COMPARE-1440x1800.png",
+      "bytes": 1203325,
+      "sha256": "55bb3f7179767a513e17f2fdca4324eb9a60955e05e6447048765d8452c67937"
+    },
+    {
+      "name": "C-MOBILE-DETAILS.png",
+      "bytes": 344852,
+      "sha256": "6d72881820d8114f2c7e0e342b6e17ed14b476d66dbfeb3de0a8fac8eba10ef7"
+    }
+  ],
+  "status": "PASS",
+  "artifact": {
+    "id": 16545982911,
+    "digest": "sha256:cd45cdc09b8bbf0abadf58e8464eed09264fa89454ec74192c894d9ab446f0a6",
+    "expires_at": "2027-03-11T16:52:44Z"
+  }
+}

@@ -1,0 +1,15 @@
+Derived selected log lines / GitHub Actions run 49184929003.
+ANSI color escapes removed; sensitive and unrelated output excluded. Not a raw log.
+verify	Build production Main, Preloads and Renderers	2026-12-14T00:26:38.4621426Z ✓ built in 64ms
+verify	Build production Main, Preloads and Renderers	2026-12-14T00:26:38.6867375Z ✓ built in 93ms
+verify	Build production Main, Preloads and Renderers	2026-12-14T00:26:38.9870274Z ✓ built in 160ms
+verify	Build production Main, Preloads and Renderers	2026-12-14T00:26:41.8509406Z ✓ built in 2.72s
+verify	Exercise affected contracts	2026-12-14T00:27:03.2348832Z  Test Files  33 passed (33)
+verify	Exercise affected contracts	2026-12-14T00:27:03.2349836Z       Tests  369 passed (369)
+verify	Exercise C01 coordination	2026-12-14T00:27:03.4095318Z ℹ tests 4
+verify	Exercise C01 coordination	2026-12-14T00:27:03.4096010Z ℹ pass 4
+verify	Exercise C01 coordination	2026-12-14T00:27:03.4096305Z ℹ fail 0
+verify	Exercise synthetic compact Electron Host	2026-12-14T00:27:35.4530851Z ✓ built in 54ms
+verify	Exercise synthetic compact Electron Host	2026-12-14T00:27:36.0540574Z ✓ built in 281ms
+verify	Exercise synthetic compact Electron Host	2026-12-14T00:28:11.5702476Z   7 passed (34.3s)
+verify	Exercise integrated DESK adapter against local Auth and RPC	2026-12-14T00:29:32.0980771Z ✓ built in 161ms

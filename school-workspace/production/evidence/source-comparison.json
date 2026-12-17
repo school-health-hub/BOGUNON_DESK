@@ -1,0 +1,31 @@
+{
+  "chosen_source": "a4166ede8be4e88d396350774891778ab0877c59",
+  "branch": "codex/desk15-workspace-production",
+  "frozen_release_untouched": true,
+  "comparisons": [
+    {
+      "source": "0a972cd6812927ff01415df445fc31e212397ed5",
+      "ancestor_of_product": true,
+      "workspace_changed_files": []
+    },
+    {
+      "source": "9e3ead09927aff4535aa422c3c15831dc4de6c89",
+      "ancestor_of_product": true,
+      "workspace_changed_files": []
+    },
+    {
+      "source": "546deade67ce22e3ee06a3239fd69cef315e440d",
+      "ancestor_of_product": false,
+      "workspace_changed_files": [
+        "school-workspace/school05/ui/ProductWorkspace.tsx",
+        "school-workspace/school05/ui/h6b3.css",
+        "school-workspace/school05/ui/product.css"
+      ]
+    },
+    {
+      "source": "a4166ede8be4e88d396350774891778ab0877c59",
+      "ancestor_of_product": true,
+      "workspace_changed_files": []
+    }
+  ]
+}

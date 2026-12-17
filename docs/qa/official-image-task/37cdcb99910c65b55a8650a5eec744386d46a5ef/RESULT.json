@@ -1,0 +1,664 @@
+{
+  "classification": "ACTUAL BUILT PRODUCT REACT RENDERER / SYNTHETIC PRELOAD / CLOUD CHROME — NOT WINDOWS ELECTRON",
+  "source": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+  "baseline": false,
+  "checks": [
+    {
+      "name": "01-before-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "before image"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n\n로컬 편집·파일 저장은 외부 전송 없이 동작합니다.\n\n2. 내용 확인\n\n합성 또는 비식별 자료만 붙여넣으세요. PDF/HWPX/ODT에"
+    },
+    {
+      "name": "02-input-masked-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "masked derived image"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420\n이미지 1 앞으로\n이미지 1 뒤로\n이미지 1 제거\n\n개인정보가 있는 부분을 드래그해 가리세요"
+    },
+    {
+      "name": "03-outbound-text-review-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "text-only consent"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420\n이미지 1 앞"
+    },
+    {
+      "name": "04-analysis-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "synthetic AI structured result"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420\n이미지 1 앞"
+    },
+    {
+      "name": "05c-details-expanded-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "editable classification, priority and evidence"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420\n이미지 1 앞"
+    },
+    {
+      "name": "05-task-review-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "separate dates and explicit selection"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420\n이미지 1 앞"
+    },
+    {
+      "name": "05b-uncertain-date-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "missing year left blank"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420\n이미지 1 앞"
+    },
+    {
+      "name": "06-saved-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "one selected local task, no calendar API"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420\n이미지 1 앞"
+    },
+    {
+      "name": "07-desktop-projection-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "actual product widgets with persisted synthetic task"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n1\n남은 업무\n가까운 D-Day\nD-4\n합성 검수 자료 제출\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n합성 검수 자료 제출\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n3"
+    },
+    {
+      "name": "08-calendar-completed-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "same Task completion; no external event mutation"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n0\n남은 업무\n가까운 D-Day\n—\n등록된 마감 없음\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n합성 검수 자료 제출\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n오늘"
+    },
+    {
+      "name": "09-calendar-restored-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "persisted task restored; unfinished deadline preserved"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n1\n남은 업무\n가까운 D-Day\nD-4\n합성 검수 자료 제출\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n합성 검수 자료 제출\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n3"
+    },
+    {
+      "name": "12-priority-and-future-tasks-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "today due, explicit urgent and unfinished overdue; future only in calendar/DDay"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n4\n남은 업무\n가까운 D-Day\nD-Day\n합성 오늘 마감 업무\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n합성 오늘 마감 업무\n+1\n11\n12\n13\n합성 기한 초과 업무 (마감)\n14\n합성 검수 자료 제출\n+1\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n"
+    },
+    {
+      "name": "13-submission-details-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "persisted destination, method and materials on existing task editor"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n4\n남은 업무\n가까운 D-Day\nD-Day\n합성 오늘 마감 업무\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n합성 오늘 마감 업무\n+1\n11\n12\n13\n합성 기한 초과 업무 (마감)\n14\n합성 검수 자료 제출\n+1\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n"
+    },
+    {
+      "name": "14-calendar-link-failure-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "missing synthetic write bridge; local task retained; retry does not create another task"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n4\n남은 업무\n가까운 D-Day\nD-Day\n합성 오늘 마감 업무\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n합성 오늘 마감 업무\n+1\n11\n12\n13\n합성 기한 초과 업무 (마감)\n14\n합성 검수 자료 제출\n+1\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n"
+    },
+    {
+      "name": "10-calendar-image-drop-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "synthetic DataTransfer on actual calendar; not native Windows drag"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n4\n남은 업무\n가까운 D-Day\nD-Day\n합성 오늘 마감 업무\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n합성 오늘 마감 업무\n+1\n11\n12\n13\n합성 기한 초과 업무 (마감)\n14\n합성 검수 자료 제출\n+1\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n"
+    },
+    {
+      "name": "11-quick-capture-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "actual shared image workflow, seeded image, synthetic preload"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "공문으로 업무 만들기\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n\n이미지를 확인하고 필요한 업무만 등록하세요. 원본 이미지는 외부 AI나 Calendar에 보내지 않습니다.\n\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420\n이미지 1 앞으로\n이미지 1 뒤로\n이미지 1 제거\n\n개인정보가 있는 부분을 드"
+    },
+    {
+      "name": "15-quick-multiple-work-review-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "shared AI response fixture; unselected candidates; separate dates and submission information"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "공문으로 업무 만들기\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n\n이미지를 확인하고 필요한 업무만 등록하세요. 원본 이미지는 외부 AI나 Calendar에 보내지 않습니다.\n\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420"
+    },
+    {
+      "name": "16-quick-single-work-saved-1280",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 1280,
+        "height": 800,
+        "state": "one selected task saved once; no external default selected"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "공문으로 업무 만들기\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n\n이미지를 확인하고 필요한 업무만 등록하세요. 원본 이미지는 외부 AI나 Calendar에 보내지 않습니다.\n\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420"
+    },
+    {
+      "name": "01-before-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "before image"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n\n로컬 편집·파일 저장은 외부 전송 없이 동작합니다.\n\n2. 내용 확인\n\n합성 또는 비식별 자료만 붙여넣으세요. PDF/HWPX/ODT에"
+    },
+    {
+      "name": "02-input-masked-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "masked derived image"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420\n이미지 1 앞으로\n이미지 1 뒤로\n이미지 1 제거\n\n개인정보가 있는 부분을 드래그해 가리세요"
+    },
+    {
+      "name": "03-outbound-text-review-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "text-only consent"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420\n이미지 1 앞"
+    },
+    {
+      "name": "04-analysis-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "synthetic AI structured result"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420\n이미지 1 앞"
+    },
+    {
+      "name": "05c-details-expanded-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "editable classification, priority and evidence"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420\n이미지 1 앞"
+    },
+    {
+      "name": "05-task-review-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "separate dates and explicit selection"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420\n이미지 1 앞"
+    },
+    {
+      "name": "05b-uncertain-date-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "missing year left blank"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420\n이미지 1 앞"
+    },
+    {
+      "name": "06-saved-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "one selected local task, no calendar API"
+      },
+      "headers": [
+        {
+          "class": "td2-workspace-header od-header",
+          "height": 56.1875,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      ],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "공문작업실\n이 PC에서 편집 · AI 전송은 별도 확인\nPDF/HWPX/ODT 가져오기\n신규 공문 작성\n공문 핵심정리\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420\n이미지 1 앞"
+    },
+    {
+      "name": "07-desktop-projection-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "actual product widgets with persisted synthetic task"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n1\n남은 업무\n가까운 D-Day\nD-4\n합성 검수 자료 제출\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n합성 검수 자료 제출\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n3"
+    },
+    {
+      "name": "08-calendar-completed-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "same Task completion; no external event mutation"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n0\n남은 업무\n가까운 D-Day\n—\n등록된 마감 없음\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n합성 검수 자료 제출\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n오늘"
+    },
+    {
+      "name": "09-calendar-restored-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "persisted task restored; unfinished deadline preserved"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n1\n남은 업무\n가까운 D-Day\nD-4\n합성 검수 자료 제출\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n합성 검수 자료 제출\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n3"
+    },
+    {
+      "name": "12-priority-and-future-tasks-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "today due, explicit urgent and unfinished overdue; future only in calendar/DDay"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n4\n남은 업무\n가까운 D-Day\nD-Day\n합성 오늘 마감 업무\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n합성 오늘 마감 업무\n+1\n11\n12\n13\n합성 기한 초과 업무 (마감)\n14\n합성 검수 자료 제출\n+1\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n"
+    },
+    {
+      "name": "13-submission-details-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "persisted destination, method and materials on existing task editor"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n4\n남은 업무\n가까운 D-Day\nD-Day\n합성 오늘 마감 업무\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n합성 오늘 마감 업무\n+1\n11\n12\n13\n합성 기한 초과 업무 (마감)\n14\n합성 검수 자료 제출\n+1\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n"
+    },
+    {
+      "name": "14-calendar-link-failure-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "missing synthetic write bridge; local task retained; retry does not create another task"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n4\n남은 업무\n가까운 D-Day\nD-Day\n합성 오늘 마감 업무\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n합성 오늘 마감 업무\n+1\n11\n12\n13\n합성 기한 초과 업무 (마감)\n14\n합성 검수 자료 제출\n+1\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n"
+    },
+    {
+      "name": "10-calendar-image-drop-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "synthetic DataTransfer on actual calendar; not native Windows drag"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 0,
+      "text": "BOGUNON DESK\n\n09:41\n26\n\n2026년 12월 14일 월요일\n\n오늘의 보건실\n12월 14일 월요일\n0\n오늘 일정\n4\n남은 업무\n가까운 D-Day\nD-Day\n합성 오늘 마감 업무\n12월 2026\n오늘\n교육\n검진\n행사\n보고\n완료 숨김\n일\n월\n화\n수\n목\n금\n토\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n합성 오늘 마감 업무\n+1\n11\n12\n13\n합성 기한 초과 업무 (마감)\n14\n합성 검수 자료 제출\n+1\n15\n16\n17\n18\n합성 검수 자료 제출 (마감)\n"
+    },
+    {
+      "name": "11-quick-capture-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "actual shared image workflow, seeded image, synthetic preload"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "공문으로 업무 만들기\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n\n이미지를 확인하고 필요한 업무만 등록하세요. 원본 이미지는 외부 AI나 Calendar에 보내지 않습니다.\n\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420\n이미지 1 앞으로\n이미지 1 뒤로\n이미지 1 제거\n\n개인정보가 있는 부분을 드"
+    },
+    {
+      "name": "15-quick-multiple-work-review-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "shared AI response fixture; unselected candidates; separate dates and submission information"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "공문으로 업무 만들기\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n\n이미지를 확인하고 필요한 업무만 등록하세요. 원본 이미지는 외부 AI나 Calendar에 보내지 않습니다.\n\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420"
+    },
+    {
+      "name": "16-quick-single-work-saved-900",
+      "status": "CAPTURED—VISUAL REVIEW REQUIRED",
+      "evidenceSource": "37cdcb99910c65b55a8650a5eec744386d46a5ef",
+      "detail": {
+        "width": 900,
+        "height": 680,
+        "state": "one selected task saved once; no external default selected"
+      },
+      "headers": [],
+      "horizontalOverflow": false,
+      "dialogs": 1,
+      "text": "공문으로 업무 만들기\n1\n공문 입력\n2\n내용 확인\n3\n업무 등록\n\n이미지를 확인하고 필요한 업무만 등록하세요. 원본 이미지는 외부 AI나 Calendar에 보내지 않습니다.\n\n1. 공문 입력\n\n공문을 캡처한 뒤 이 영역에서 Ctrl+V를 누르거나 이미지를 선택하세요.\n\nAI 검토·미등록 업무 후보를 먼저 정리한 뒤 이미지를 변경할 수 있습니다.\n\n지원 형식·용량 및 처리 방식\n공문 이미지 선택\n클립보드 이미지 붙여넣기\n이미지 정리\n이미지 1 · 650 × 420"
+    }
+  ],
+  "runtimeErrors": [],
+  "files": [
+    "01-before-1280.png",
+    "02-input-masked-1280.png",
+    "03-outbound-text-review-1280.png",
+    "04-analysis-1280.png",
+    "05c-details-expanded-1280.png",
+    "05-task-review-1280.png",
+    "05b-uncertain-date-1280.png",
+    "06-saved-1280.png",
+    "07-desktop-projection-1280.png",
+    "08-calendar-completed-1280.png",
+    "09-calendar-restored-1280.png",
+    "12-priority-and-future-tasks-1280.png",
+    "13-submission-details-1280.png",
+    "14-calendar-link-failure-1280.png",
+    "10-calendar-image-drop-1280.png",
+    "11-quick-capture-1280.png",
+    "15-quick-multiple-work-review-1280.png",
+    "16-quick-single-work-saved-1280.png",
+    "01-before-900.png",
+    "02-input-masked-900.png",
+    "03-outbound-text-review-900.png",
+    "04-analysis-900.png",
+    "05c-details-expanded-900.png",
+    "05-task-review-900.png",
+    "05b-uncertain-date-900.png",
+    "06-saved-900.png",
+    "07-desktop-projection-900.png",
+    "08-calendar-completed-900.png",
+    "09-calendar-restored-900.png",
+    "12-priority-and-future-tasks-900.png",
+    "13-submission-details-900.png",
+    "14-calendar-link-failure-900.png",
+    "10-calendar-image-drop-900.png",
+    "11-quick-capture-900.png",
+    "15-quick-multiple-work-review-900.png",
+    "16-quick-single-work-saved-900.png"
+  ],
+  "windowsNative": "NOT RUN",
+  "serverAuth": "NOT RUN"
+}

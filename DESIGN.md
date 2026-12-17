@@ -1,4 +1,203 @@
+## Desktop Palette — open-space starter layout (2026-11-19)
+
+### School systems compact launcher (2026-12-11, visual approval pending)
+
+- Keep the approved Soft Rose Glass tokens and existing Dock. Replace the full-width school systems card with a 196 × 40 DIP launcher, collapsed by default.
+- Show 업무포털, 나이스, K-에듀파인 in three columns. Use the existing school address settings and Main-process HTTPS validation; never add login storage.
+- Position independently of the widget grid. Save normalized coordinates in the existing school widget settings for each monitor. Expanding never moves other widgets; legacy starter offsets are projected without rewriting saved coordinates.
+- Close on successful launch, outside input, or Escape. Drag cancellation never saves; a completed drag saves once. Keep all original user profiles intact during development review.
+
+- A new Desktop Palette groups 날짜·시계, 월간 실무일정, 오늘의 보건실, and 오늘의 보건업무 toward the right. The Dock provides access to 빠른 메모 and 업무 폴더. Other widgets remain available through 위젯 추가.
+- The starter cards fit the selected board work area in a seven-row grid with room for the edit controls and Dock. Card contents may scroll on short or scaled displays.
+- Automatic seeding applies only to a new Desktop Palette. Existing installations can select 기본 업무 배치 in edit mode and cancel to restore their previous layout.
+- Secondary monitors start empty and independently acquire widgets through the existing one-owner move/claim contract. Widget data remains shared; only monitor ownership and geometry are per-profile.
+- Empty Palette pixels remain transparent and click-through. Explorer, desktop icon positions, WorkerW/Progman, and Windows Shell settings are outside this feature and must not be changed.
+
+## INT-03 — viewport reflow hardening
+
+- Electron Dashboard outer RGL placement elements snap to the current viewport without
+  animating transform/width/height. The previous 200ms placement transition briefly
+  pushed responsive cards outside the workspace during window resizing. Widget surface,
+  button and Dock interaction transitions remain unchanged.
+- This is a presentation-only rule in the existing DESIGN-07 scope. Preserve all saved
+  widget IDs, x/y/w/h, visibility, memo and settings; automatic reflow must never save
+  coordinates. Keep the vertical workspace scrollbar and all content accessible.
+
+## Approved B implementation — desktop floating surface
+
+## SCHOOL WORKSPACE operational UI — Pass 1 (2026-11-09)
+
+- Scope is presentation only: shared-school React structure and scoped CSS. RPC, SQL, authentication, roles, MFA readiness, calculations, exports, and operational gates remain authoritative and unchanged.
+- The SCHOOL shell uses a compact title/status/action header. Synthetic QA identity is a small rose status marker and remains absent outside the existing QA provider boundary.
+- Navigation stays a semantic `nav` of pressed buttons. At narrow desktop widths it is a single-line horizontal scroller with a visible trailing affordance; click and keyboard focus bring the active control fully into view. At 1200px and above it distributes without unnecessary scrolling.
+- Administrator membership management uses summary → pending approvals → search/role/status filters → compact member rows → one selected detail. Selection is keyed by membership id, never list index. Desktop rows expose member/role/status/expiry/action columns; narrow rows use label-value pairs.
+- Administrator add/transfer is a separate high-priority section before the member list. `CLOSED`, target eligibility, confirmation, Trusted MFA readiness, and disabled controls use the existing security predicates without presentation shortcuts.
+- Loading, ready-empty, ready-data and error are mutually distinguishable. Neutral progress/empty messages use status treatment; actionable connection/save failures use a rose leading rule. Failed loads never show zero-data summaries as successful state.
+- SCHOOL controls use 9–12px radii, 44px minimum compact height, navy ink, higher-contrast blue-gray input borders, muted rose selection, and existing visible focus outlines. Dense desktop tables may scroll internally; page-level horizontal overflow is prohibited at 900×680.
+
+## SCHOOL WORKSPACE operational UI — Pass 2 (2026-11-09)
+
+- The product header owns location and the return-to-personal-work action. Setup views use `학교 연결`; the approved shared shell uses `우리 보건실`; feature views use their task title. Do not repeat `우리 보건실 · 학교 공유` across nested headers.
+- Synthetic QA identity and account switching belong to the product-level QA strip. Nested work views must not repeat the same QA badge. Standard presentation must not expose fixture labels, member codes as personal identity, or Trusted MFA implementation detail beyond the action-specific CLOSED explanation.
+- School onboarding is a five-step progress path: search → select → request → approval → shared work. Search results are candidates, not membership evidence. Pending membership always states that shared data remains unavailable and names the next action.
+- Operational state messages use one semantic hierarchy: neutral status for loading, signed-out, unselected, pending, permission/availability guidance, and empty data; green only for confirmed success; rose alert only for connection or save failure. Never render a zero-data summary while loading or failed.
+- Administrator membership keeps pending approvals and the member list as the primary surface. Selected rows use both visible selection and `aria-pressed`; detail facts are scan-friendly. Administrator add/transfer is a native disclosure labelled advanced management; collapsing it never replaces server authorization, MFA readiness, confirmation, or disabled predicates.
+- At 900×680 the shell, horizontal task navigation, member list/detail, disclosures, inputs, buttons, and messages remain reachable without page-level horizontal overflow. Focus remains visible and active navigation stays within its own scroller.
+
+User approved B direction and actual Electron1280×800 visual implementation on2026-11-06. Design is frozen; Windows usability, integration and deployment remain unapproved.
+Only the canonical default desk in View mode receives an independent presentation projection.
+The existing isCanonicalDeskLayout guard checks every saved widget identity, visibility, geometry
+and settings. Custom layouts and Edit mode retain the original RGL coordinates and persistence.
+No data, registry, Main, preload, IPC, storage or action changes. No dependency installation.
+B uses three asymmetric object groups: calendar/week left; task/memo center; priority/schedule/
+launcher right, with clock/weather/summary separated above. At <=1100px the existing adaptive
+2-column/1-column flow returns. Desktop projection is 574px tall and scrolls as a workspace;
+no action is hidden. Geometry is CSS only and never passed to storage callbacks.
+Reuse v2 rose canvas, differentiated glass, 12px blur, lit rims and layered object shadows.
+Clock 32px (24px narrow), titles15px, secondary12px; task title14px and generous task rows. Compact flow places live tasks before calendar.
+Calendar/week vertical separation18px. Dock tiles52px, SVG36px, targets64px, shelf96px;
+compact uses existing safe sizes. Active ring and existing truthfully supplied active indicator,
+hover lift and focus ring retain existing action/order. Inactive dots are transparent; the existing active dot denotes current in-app action only. No OS running state is available, and none is invented.
+All originals and v2 evidence remain on E. Native QA belongs to root reviewer after build.
 # BOGUNON DESK Integrated Work Desk 디자인 시스템
+
+## TD2 proposal v2 — depth and desktop launcher (2026-11-06)
+
+User approved the v1 Soft Rose palette and adaptive layout only. Final screen
+approval remains PENDING. Preserve v1 originals on E; no integration or release.
+This section extends the existing WidgetFrame/AppDock primitives, not data or
+geometry. Use frontend design/perfection/soft-material and visual-qa guidance;
+keep the existing fonts, icons and infrastructure.
+
+- Keep the exact v1 canvas. Reduce blur from 18 to 12px; depth comes from
+  differentiated alpha, lit upper/left edges, tight contact and broad low-opacity
+  shadows, never neon, animated decoration or more blur.
+- Information glass alpha .72→.48, work sheet .86→.72, weather .78→.58,
+  memo .92→.78, lavender D-Day .76→.58. Existing opaque/Flat/reduced-transparency
+  fallbacks remain. Ink #343044; secondary #554d60; small content floor 12px.
+- `--td2-object-shadow`: inset top/left white rim, 0 2px 3px rose .12 contact,
+  0 8px 16px rose .10 separation, 0 24px 42px mauve .18 ambient. Primary work
+  panels use .14 ambient; information objects use .21 ambient. No hover on
+  noninteractive objects. Selected/focus/drag outlines remain on top.
+- Saved widget x/y/w/h unchanged. At >=1101px and >=860px tall only, weather
+  sits 6px lower, priority 8px lower, memo 4px higher inside the existing gaps.
+  These are View-only material offsets, never persisted. Custom sizes still
+  use their saved slots; offsets disable in edit, compact and reduced motion.
+- Radius varies by object role: clock 26px, weather 24px, work 18px, memo22px,
+  D-Day24px; saved compact remains12px. No enclosing desktop panel.
+- Dock shelf 92px high, 60px click targets, 48px lit tiles, 36px existing SVG,
+  10px gaps and16px horizontal inset. Active icon has a fine rose inset ring
+  plus existing active dot. <=1100px: 80px shelf,52px targets,44px tiles,32pxSVG;
+  <=480px:72px shelf,42px targets,36px tiles,28pxSVG,0 gap. Tooltips12px and
+  3px focus rings retained. Order/action IDs never change.
+  `--td2-launcher-fill` owns shelf opacity including reduced-transparency and
+  unsupported-blur fallback, at the same specificity as the normal material.
+- Titles15px/600, secondary/body12–13px, calendar dates13px, clock32px (24px
+  in narrow widget); no essential text shrunk to compensate. Lists/textarea
+  scroll only when necessary; retain the approved adaptive2-column/1-column
+  projection and primary calendar/week/task readability.
+  Short summary uses4px vertical padding/gap. Short launcher uses6px vertical
+  padding (2px only below160px height), retains32px secondary launch targets,
+  and gives single-line tiles no empty second text row. Folder contents retain
+  their natural height inside one parent scroll region only when populated
+  content actually requires it. Compact memo fits its row and scrolls.
+- Compare approved TD2 CSS at0ee459df, frozen v1 and v2 at identical content
+  sizes1280×800,1440×900,900×680 and actual maximize. Historical originals exist
+  only at1280/1440: label other historical renders as style reconstructions
+  using current components and synthetic data, never newly approved originals.
+  All build, profiles, captures and comparison packets stay on E.
+
+## TD2 Desktop Surface restoration proposal — 2026-11-06 (approval pending)
+
+Scope: Electron home and Dock presentation only, based on remote baseline
+`243ae95e69483dfbe8d2438c41f858577d748048`. This proposal does not inherit the
+approval of the earlier TD2 captures. No integration, packaging or deployment
+before a new user screen approval. Main/preload/IPC, widget registry, data,
+layout calculation and persistence remain unchanged.
+
+The existing approved BOGUNON captures and OPTION C QA define the reference:
+rose/mauve atmosphere, independent frosted objects, raised launcher shelf,
+separate scrollable workspace and Dock. TeacherDesk assets are not used.
+The frontend design/perfection and soft-material guidance inform the material
+only; existing Pretendard/Lucide and application infrastructure are retained.
+No new instrumentation dependencies, services, fonts or runtime hooks.
+
+### Proposal tokens and reusable primitives
+
+- Canvas (`--td2-canvas`): dusty rose `#d9afbf → #bf91aa → #9b7c9f`, warm
+  top light and restrained mist-blue/lavender ambient illumination. Never navy.
+- Ink `#343044`, secondary `#62576a`, rose accent `#87465f`, hover `#71384f`;
+  muted blue `#557b91`, mint `#407d70`, lavender `#77648d`. Existing status
+  text and semantic error colors stay intact.
+- Glass (`--td2-object-fill`): warm white alpha .80 → .66; work-sheet alpha
+  .88 → .76. Weather mist-blue, memo warm rose and D-Day lavender use subtle
+  tint variants. Rim white .76, highlight white .92, 18px blur, 132% saturation.
+- Elevation: inset top highlight, 0 2px 5px rose contact shadow at .08 and
+  0 14px 32px mauve ambient shadow at .14. Dock uses .23 ambient shadow.
+- Geometry: keep every stored x/y/w/h; visual inset 4px within existing slots
+  at desktop sizes yields 20px object separation without saving new geometry.
+  Radius 20px, saved compact 12px. Workspace outer gutter 24px; small 16px.
+- Type: existing Pretendard; title 14px/600, body 13px, secondary 12px,
+  clock 32px with tabular numerals. Existing 4px spacing scale retained.
+- `WidgetFrame` remains the reusable surface primitive. Its family/type
+  selects CSS tokens; no wrapper panel encloses the collection. Default is
+  frosted, selected retains existing editing outline, focus uses 3px rose ring.
+  Loading/empty/error are existing live widgets, never decorative fixtures.
+- `AppDock` remains the launcher primitive: 48px targets, 36px icon tiles,
+  28px existing SVGs, 8px gaps, 12px padding, 24px shelf radius, 12px bottom
+  clearance. Small windows retain 42px targets and 4px gaps. Identity-based
+  rose/mist/mint/lavender tiles, existing active dot and ARIA names retained.
+  Hover lifts 3px in 160ms with cubic-bezier(.2,.8,.2,1); focus exposes the
+  existing tooltip; active presses 1px. Disabled/loading unchanged.
+- Compact widgets adapt by container width: wrap summary into two columns,
+  shrink clock to 24px, retain full dates and actions; no business text is
+  removed. In View mode at <=1100px use a presentation-only two-column compact layout
+  (Edit mode retains the existing grid until <=900px),
+  <=600px a single column; calendar/week span the full width and reflow
+  within the panel instead of forcing 620/700px widths. Workspace scroll is
+  the primary fallback; lists and textarea scroll only when content requires.
+- Flat, reduced transparency and unsupported backdrop-filter use opaque
+  `#fff9fb` with no blur. Reduced motion disables new transforms/transitions.
+  Forced-colors retains system outlines and visible boundaries.
+
+Validation contract: native Electron default window, 900×680 outer bounds and
+actual maximize; record actual content dimensions and Windows display scale.
+Also check 1280×800 content and 125%/150% renderer zoom. Capture top/bottom,
+Dock hover/focus, edit controls, memo/task persistence and custom geometry.
+Comparison sheet labels historical approved TD2 versus this new proposal;
+historical content/date differences are explicit. Only isolated synthetic QA
+profiles may be written. User screen approval remains PENDING after QA.
+
+## OPTION C — Electron Soft Rose usability
+
+- Preserve saved widget coordinates, sizes, visibility, appearance IDs and all data contracts.
+- Electron-only material tokens: warm translucent glass gradient, white rim `rgb(255 255 255 / 70%)`, blur `18px`, ink `#243246`, secondary `#626874`; opaque fallback `#fff9fb`.
+- This is compositing inside an ordinary Electron window, not desktop transparency or WorkerW attachment.
+- Reserve separate dashboard and Dock rows at every viewport size. Dashboard owns workspace scrolling; dense content may scroll only where the widget contract explicitly requires it, never as a 1280×800 layout workaround. The compact header reserves 64px (92px below 820 CSS px), edit controls 116px.
+- Existing Flat style and `prefers-reduced-transparency: reduce` disable backdrop blur and use the opaque fallback. No new persisted appearance settings.
+- Modal settings sit above nonmodal work panels. Header/close stays reachable, content scrolls, narrow category navigation wraps. Keyboard focus remains inside the active modal and returns to its visible invoker.
+- Validate 980×700 and 1440×900 content viewports, plus 125%/150% Electron zoom. Zoom is a renderer accessibility simulation, not proof of Windows OS DPI transitions.
+
+### TD2 Soft Rose Glass — approved Electron P0 standard
+
+- This is the formally approved visual standard for the Electron P0 dashboard. The approval covers the rendered design at 1280×800 and 1440×900; it does not constitute Windows Portable or OS-level DPI approval.
+- The approved visual reference is a desktop of distinct frosted objects over a visibly tonal backdrop. BOGUNON translates that depth into rose and mauve rather than copying the reference's teal palette.
+- The desktop backdrop uses a restrained diagonal plum-to-dusty-rose gradient with two soft ambient highlights. It must remain light enough for a daytime work surface while providing enough chroma and value contrast for translucent panels to read as glass.
+- Default widget glass uses a translucent warm-white gradient, an upper white highlight, a cool-rose rim, 18px backdrop blur with mild saturation, and two-part shadows: a tight contact shadow plus a broad mauve cast shadow.
+- Work-heavy widgets retain the highest opacity. Information widgets may be slightly clearer, while memo and weather keep their existing semantic tints. Text contrast remains based on ink `#243246` and muted ink `#626874`.
+- The Dock is a single raised glass shelf. Icon tiles keep their existing action identities but add a contained highlight and contact shadow; permanent labels are not introduced.
+- Flat appearance and reduced-transparency preferences continue to use an opaque fallback. Material changes must not alter saved grid geometry, widget IDs, Electron IPC, QA isolation, or native attachment policy.
+- The 1280×800 layout must keep calendar, memo, quick-launcher actions, and Dock controls reachable without reintroducing card-internal scrolling. The 1440×900 composition must retain its approved spacing and visual balance.
+
+#### Prohibited visual regressions
+
+- Do not return to a flat white or pale-pink page background or opaque white web-dashboard cards.
+- Do not remove the frosted-glass blur, translucent rim, upper highlight, layered shadow, or raised glass Dock treatment.
+- Do not turn the Dock into a plain text-button list or silently change the approved rose/mauve palette, card spacing, or shadow hierarchy.
+- Do not solve small-screen layout pressure by hiding work content, excessively shrinking text, or restoring nested card scrollbars.
+- Preserve existing widget functions and identities whenever the material or responsive layout is changed.
+
+The approved screenshots and their SHA-256 inventory are recorded in [`docs/evidence/td2-soft-rose-glass/MANIFEST.md`](docs/evidence/td2-soft-rose-glass/MANIFEST.md). The third-party TD2 reference remains outside the repository because redistribution rights have not been established.
 
 ## Desktop Surface Mode
 
@@ -8,6 +207,13 @@
 - 9B-4는 device-only 사용자 설정과 autostart 연동을 담당한다.
 
 ## 1. Product identity
+
+### BRAND-01 official product mark
+
+- The approved raster in `src/branding/assets/bogunon-desk-logo-original.png` is the sole product-logo source. Its SHA-256 is recorded in `brand01-manifest.json`; do not redraw, recolor, vectorize, or replace it with generated artwork.
+- Full-width product contexts use the preserved `BOGUNON DESK` wordmark. Compact launch surfaces, the Dock home action, Windows window/taskbar/tray resources, and narrow layouts use the cropped B symbol.
+- The approved raster has an opaque pale mint/white background. Product surfaces must not claim or simulate transparency by removing that background.
+- Module/action icons remain functional Lucide icons. Only the product home identity uses the official B symbol.
 
 - BOGUNON DESK는 보건교사가 출근 후 하루 종일 켜 두고 자신의 업무 방식에 맞게 구성하는 Windows 데스크톱 작업 공간이다.
 - 핵심은 고정된 정보를 보여주는 웹 대시보드가 아니라 필요한 업무 영역을 선택하고 이동·크기 조절하여 개인화하는 데스크 경험이다.
@@ -440,3 +646,354 @@ two lines. D-Day uses readable rows. All use existing spacing/type/color tokens.
 Signed-out desktop widgets show a quiet dash with an accessible waiting label; the
 shared banner is the only account instruction. Standalone/error/loading guidance
 remains. Dock active marker, accessible name, hover and keyboard tooltip stay intact.
+## AI 교육영상 Finder Electron 이식
+
+- 기존 Pretendard, muted mint/navy work-sheet 언어와 공통 text/border/surface 토큰을 유지한다.
+- 독립 업무 도구 화면은 compact header, 검색 조건, 결과/편집 1.5:1 열을 사용하고 1050px 아래에서는 한 열로 전환한다.
+- 합성 Mock 표시는 항상 유지하며 실제 검색 결과나 운영 연결로 오해하게 만들지 않는다.
+- 결과 행은 separator와 selected mint rim으로 구분하고 원격 이미지나 장식 motion을 추가하지 않는다.
+- 입력과 버튼은 최소 40px target, keyboard focus, named field, live status를 제공한다. 복사는 교사의 명시적 확인 뒤에만 허용하고 편집 시 확인을 해제한다.
+- Electron 라이브러리는 격리된 Electron 프로필의 education-video 전용 JSON과 백업만 사용한다. Tauri·MY FINANCE·운영 데이터 경로를 공유하지 않는다.
+- Finder scoped tokens: `--ev-accent: #176e62`, `--ev-accent-soft: #e5f3ed`, `--ev-warning: #75521c`, `--ev-warning-bg: #fcf6e8`, `--ev-paper: #fff`.
+- 좁은 CJK 텍스트는 `word-break: keep-all`과 `overflow-wrap: anywhere` fallback을 사용한다.
+
+## 공문작업실 Electron 로컬 이식
+
+- 첫 이식 범위는 검증된 deterministic TypeScript 계약을 재사용한 신규 공문 기본 초안, 제목·본문·붙임 직접 편집, 로컬 핵심정리, 개인정보 경고, 클립보드 복사로 제한한다.
+- compact header와 작성 정보/문서 미리보기 1:1 작업면을 사용하고 960px 아래에서는 한 열로 전환한다. 기존 Pretendard, muted mint/navy, shared surface/border/text 토큰을 유지한다.
+- 모든 입력과 생성 결과는 현재 Electron renderer 메모리에만 둔다. 운영 계정, 실제 공문, Tauri 데이터, MY FINANCE, 외부 AI나 네트워크로 전송하지 않는다.
+- 원문 핵심정리는 기존 로컬 extractor 계약대로 원문에 없는 사실을 추정하지 않고 불명확한 값은 `확인 필요`로 남긴다.
+- ODT 기본 양식, PDF/HWPX/ODT 가져오기, 승인 reference package, Google/AI 연계는 이번 최소 이식 범위에서 제외하고 후속 adapter로 연결한다.
+- 버튼은 최소 40px target과 명시적 label/focus 상태를 제공한다. CJK 본문은 `word-break: keep-all`과 `overflow-wrap: anywhere` fallback으로 잘림을 피한다.
+
+## Inventory Management Electron 로컬 이식
+
+- 기존 Inventory의 `item → lot → movement` 계약과 합성 fixture 필드를 재사용하되 운영 Supabase·계정·실시간 동기화에는 연결하지 않는다.
+- 독립 업무 도구는 compact header, 요약/검색·필터, 물품 목록, 선택 상세의 work-sheet 구조를 사용한다. 데스크톱은 목록+상세 2열, 960px 아래에서는 한 열로 전환한다.
+- 목록은 품명·기본단위·가용/총재고·부족·유효기간 상태를 함께 표시한다. 상태는 색상만으로 전달하지 않고 텍스트 badge와 수량을 병기한다.
+- 입고·사용·폐기는 합성 데이터에만 적용하며 사유와 양수를 요구한다. 모든 변경은 Electron 격리 프로필의 inventory 전용 JSON에 원자적으로 저장하고 최근 정상본을 backup으로 보존한다.
+- Purchase Helper 연결은 권위 ID와 기본단위 수량을 전달할 수 있는 읽기 전용 후보 interface만 확인한다. 자동 구매·입고 반영이나 Purchase session 변경은 하지 않는다.
+- 기존 Pretendard, muted navy/mint, shared surface/border/text 토큰과 40px control target을 유지한다. 원격 이미지, 신규 animation, 새로운 전역 navigation은 추가하지 않는다.
+
+## UX-10 — grouped widget selection cards
+
+- Reuse the 13 registered widgets and their existing basic/schedule/work categories.
+  Cards stay horizontal: Lucide icon, Korean title and description, then one named
+  native button with switch semantics. The ON/OFF label, thumb position and checked
+  state supplement color; keyboard activation and visible focus remain available.
+- Use the existing DESIGN-07 cream/navy/rose tokens. ON uses rose-50 with a rose-200
+  border and rose-700 control; OFF uses a neutral near-opaque cream surface. No new
+  palette, dependency, animation or global CSS token is introduced.
+- Candidate-scoped `ux-10.css` is imported after UX-09. Three card columns need an
+  available library width of at least 960px; two columns need 560px; only narrower
+  libraries use one column. Use container width, including the Settings entry, rather
+  than imposing three columns inside a narrow inspector. Descriptions wrap with
+  Korean keep-all and emergency long-token wrapping, without ellipsis or clipping.
+- The floating library may widen to 1120px within viewport gutters; its header stays
+  outside the single scrolling content area. Settings retains its existing dialog
+  scroll ownership. Short windows keep all categories and switches reachable.
+- OFF/ON reuse `hideWidget` and `restoreWidget`; visibility changes never delete data.
+  Restoring an existing widget must retain its saved x/y/w/h/settings instead of
+  moving it to the visible bottom. Electron's existing Grid adapter persists final
+  drag/resize actions only, never automatic visibility/viewport compaction. Widget
+  IDs, schema, appearance, Dock, toolbox,
+  Newsletter routes, authentication, engines, Main/preload/IPC and OPTION C are
+  outside this change. Reset/preset behavior is not redesigned.
+- Verify both library entries, 13 switches, 3/2/1 columns, keyboard focus, four Windows
+  content viewports, real toggle/save/relaunch and synthetic memo preservation.
+  New captures must agree with DOM geometry; older UX-09 evidence is baseline only.
+
+## UX-11 — widget selection polish and native DPI
+
+The shared drawer owns a small, scoped switch baseline in
+`WidgetLibraryDrawer.css`: a 48×48 target, 38×22 track, 16×16 knob, Navy ON/OFF
+contrast and a visible keyboard outline. Import it with the shared component so
+ordinary frontend use never depends on Electron CSS. Do not reintroduce visible
+ON/OFF captions. Existing, more-specific Electron candidate rules retain their
+Soft Rose geometry, colors, focus and card layout; no global token changes.
+
+Persist widget geometry only after a direct drag/resize completion in editable,
+noncompact mode. Grid mount, automatic compaction, visibility and viewport
+callbacks must never overwrite saved coordinates. Keep the existing canonical
+display projection and deliberate visibility materialization unchanged; do not
+reset custom layouts. The drag-handle button is exempt from the ordinary-control
+drag cancellation selector. Electron forwarding remains exactly-once.
+
+This small polish supersedes only UX-10's visible ON/OFF captions and vertical
+spacing. Keep the existing named/described `role=switch`, controlled checked
+state, track/knob position, rose ON / cream OFF surfaces, focus outline and 48×48
+hit target. Visible ON/OFF captions beneath switches are removed; group counts,
+all 13 labels/descriptions/order and 560/960px container thresholds remain.
+
+The measured UX-10 baseline has 120px cards, 16px padding, 24px section spacing
+and 12px heading bottom margin. UX-11 uses a 108px minimum (content may grow),
+14px vertical / 16px horizontal card padding, 20px section spacing and 10px
+heading bottom margin. Preserve the existing 14px titles, 12px descriptions,
+line heights, keep-all wrapping, 12px row gap, horizontal geometry and tokens.
+No content is hidden, clipped or shrunk to achieve density.
+
+Verify actual Windows scaling at 125% and 150%, monitor scaleFactor and renderer
+DPR with zoom=1, DIP/physical bounds, physical PNG dimensions and work-area fit.
+CSS zoom or simulated DPR is not native evidence. Exact targets that cannot fit
+1920×1080 including frame/taskbar are NOT RUN, with measured alternatives named
+separately. Restore original 100% / 1920×1080 after the freshly approved temporary
+change. Use only isolated synthetic profiles; preserve IDs/geometry/hidden flags,
+memo/Dock, existing actions/parser/schema and Main/preload/IPC. OPTION C stays deferred.
+
+## DESIGN-07 Soft Rose Bento workspace contract — 2026-11-17
+
+This contract is the authority for the isolated DESIGN-07 Electron candidate before
+any UI implementation. It extracts spatial and material grammar from the approved
+Soft Rose direction; it does not copy a reference screen, brand, wording, imagery,
+or layout. Existing widget IDs, data and persistence contracts, actions, ARIA names,
+and application semantics remain authoritative. New assets, fonts, icon packages,
+dependencies, sidebar navigation, marketing copy, and decorative characters are out
+of scope.
+
+### Candidate scope and terminal CSS authority
+
+- The exact candidate root marker is
+  `body.electron-soft-rose.design-07-candidate`. DESIGN-07 material applies to every
+  saved layout rendered under that marker; only the new Bento coordinates are
+  first-run-only.
+- A dedicated DESIGN-07 Electron stylesheet is imported last, after
+  `td2-workspace.css`, and is the terminal presentation authority for this candidate.
+  Every styling selector must include the exact candidate root. Bare `:root`, `body`,
+  `.widget-frame`, `.react-grid-item`, `.dock`, and `.dock-zone` selectors are
+  prohibited. The only exception is a documented keyframe or custom-property
+  declaration that cannot style an element by itself.
+- Do not use `!important`, broad shared-CSS edits, inline hardcoded color scatter, or
+  new dependencies to win the cascade. Positive computed-style checks must prove the
+  candidate root receives the terminal values; negative checks must prove ordinary
+  Electron, non-candidate workspace, dialog, and tool surfaces are unchanged.
+- Existing Pretendard remains the font stack and existing Lucide components remain
+  the icon source. No downloaded font, raster decoration, replacement icon set, or
+  reference asset is introduced.
+
+### Palette and semantic token ramps
+
+All values below become candidate-scoped custom properties and map to the existing
+canvas, `WidgetFrame`, inner sheet, control, status, and Dock families. Status error,
+warning, and success semantics retain their existing accessible meanings.
+
+| Ramp | 50 | 100 | 200 | 300 | 500 | 700 | 900 | Primary mapping |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| cream | `#fffdf9` | `#fff9f2` | `#f8eee4` | `#efdfd2` | `#d6bca9` | `#9a7766` | `#4d3933` | canvas light, dense sheet, warm rim |
+| rose | `#fff5f7` | `#fde8ee` | `#f7ced9` | `#eca9bc` | `#c96888` | `#8c3f5c` | `#3e2531` | candidate accent, selection, focus |
+| lavender | `#faf7ff` | `#f1eafd` | `#dfd2f4` | `#c6afe7` | `#9875c2` | `#684c8c` | `#30263f` | ambient tint, D-Day/information family |
+| coral | `#fff5f1` | `#ffe5dc` | `#ffcbbb` | `#f5a088` | `#d96b52` | `#963f31` | `#442722` | priority/attention accent, never sole status cue |
+| navy | `#f4f7fa` | `#e4ebf1` | `#c5d1dc` | `#9bafc1` | `#587087` | `#34495f` | `#1f2b3a` | primary ink, secondary ink, structural contrast |
+
+- Canonical text tokens are navy-900 primary, navy-700 secondary, and navy-500
+  muted on cream-50/100 surfaces. Rose-700 is the interactive accent; rose-900 or
+  navy-900 is used where rose-700 does not meet contrast. Coral and lavender are
+  supporting families, not replacements for explicit labels or ARIA state.
+- Typography maps onto the existing Pretendard family: 12px auxiliary, 13px dense
+  body, 14px body/control, 16px widget title, 20px section metric, and 28–32px focal
+  value. Use 400/500/600/700 weights already available; body text never drops below
+  12px and essential controls never use the auxiliary size.
+
+### Spacing, shape, and reusable surface tiers
+
+- Desktop workspace gutter is exactly `24px`; the Bento grid gap is exactly `16px`.
+  Standard widget padding is `16px`, increasing to `20px` where content density
+  permits. Large calendar/week/task widgets use `20–24px`; compact small widgets may
+  retain `16px` but never compress below the existing usable control/content limits.
+- Widget and Dock shelf radii are role-based `20–24px`; dense inner work sheets use
+  `16–20px`; controls retain the established smaller control radius and minimum hit
+  target. Radius does not encode state and does not change saved geometry.
+- `summary-glass` is selective: today summary and other brief, glanceable information
+  may use warm-white alpha `0.74–0.84`, a 1px light rim, restrained `12–16px` blur,
+  and one soft ambient shadow. Text and controls sit on a sufficiently opaque local
+  layer when needed for contrast.
+- `work-sheet` is the default for dense calendar, weekly schedule, tasks, memo,
+  launcher, upcoming schedule, and any table/list/editor region: cream-white alpha
+  `0.94–0.98` (near-opaque), no content-obscuring background texture, and no blur
+  stacking on nested sheets. Small clock/weather/D-Day/meal/priority/notification
+  frames may take a subtle family tint, while their dense rows remain near-opaque.
+- The rim is one quiet 1px highlight/border, not a glowing double outline. Elevation
+  uses one contact shadow plus at most one low-chroma ambient shadow; no stacked
+  bloom, loud gradient, continuous float, or ornamental animation. Hover may change
+  rim/elevation subtly; pressed state returns toward the canvas by 1px.
+
+### Bento families, Dock, and interaction states
+
+- Large family (3): `monthly-calendar`, `weekly-schedule`, `today-tasks`. Medium
+  family (4): `today-summary`, `quick-memo`, `quick-launcher`,
+  `upcoming-schedule`. Small family (6): `clock`, `priority-task`, `dday`,
+  `notifications`, `meal`, `weather`. The family controls padding, type hierarchy,
+  surface tier, and internal scrolling only; IDs, visibility, min/max size, content,
+  and persistence remain unchanged.
+- View state is calm and content-first: drag/resize affordances are absent, but
+  existing actions, tooltips, focus order, and interactive content remain available.
+  Edit state exposes the existing selection, drag, resize, visibility, and exit
+  affordances with a rose focus/selection ring and non-color cues. Edit decoration
+  must not cover titles, content, or handles and must not shift persisted geometry.
+- The existing bottom-center floating Dock remains the only global launcher shelf.
+  Preserve item IDs, order/action contracts, icons, active dot, tooltip, focus,
+  keyboard behavior, and the reserved non-overlap row. Use the same restrained glass
+  vocabulary with `24px` shelf radius, compact internal spacing, and existing
+  48px/42px target behavior. Do not add a fixed left sidebar, SaaS shell, permanent
+  labels, or new navigation/copy.
+
+### Responsive, scrolling, and accessibility contract
+
+- The exact validation matrix is four Electron **content viewport** sizes at renderer
+  zoom 1.0—`1440×900`, `1366×768`, `1280×720`, and `980×700`—each in View and Edit,
+  for 8 states total. Native outer bounds are recorded separately and must never be
+  substituted for `innerWidth`/`innerHeight` or layout-width measurements.
+- At every matrix state, the 24px outer gutter and 16px logical gap remain the target;
+  compact projection may reduce outer breathing room only where existing responsive
+  rules require it. No page-level horizontal overflow, widget overlap, clipped
+  essential control/text, or Dock/final-content collision is acceptable. Edit
+  drag/resize availability is measured from actual dashboard/container width.
+- Workspace scrolling is the primary vertical fallback at short heights. Calendar,
+  lists, memo, and dense work sheets may use one intentional internal scroll region
+  only where their existing content contract requires it. Never add nested scrolling
+  merely to force the desktop matrix to fit; scrollbars must remain keyboard- and
+  pointer-reachable and must not hide focus rings.
+- Korean/CJK labels use `word-break: keep-all` with `overflow-wrap: anywhere` as the
+  emergency fallback. Preserve full accessible names and title/tooltip disclosure
+  for deliberate truncation. Dates, counts, and action labels may not be silently
+  elided when essential to the task.
+- All interactive states retain a visible `:focus-visible` ring equivalent to at
+  least 2px rose-700 plus separation from the surface; forced-colors uses system
+  outlines. Text and essential icon/control boundaries target WCAG AA contrast
+  (4.5:1 normal text, 3:1 large text and UI boundaries). State is never conveyed by
+  color, blur, or elevation alone.
+- Layer order is tokenized: canvas `0`, widgets `10`, selected/edit affordances `20`,
+  floating Dock `30`, nonmodal panels `40`, modal backdrop `80`, modal/dialog `90`,
+  tooltip/drag preview `100`. A widget or its internal scroll region must not create
+  a stacking context that rises above the Dock, panels, or modal surfaces.
+
+### Resilience, accepted debt, and deferrals
+
+- `prefers-reduced-transparency: reduce`, the existing Flat appearance, and missing
+  `backdrop-filter` use opaque cream-50/100 fills (`0.98–1.0`), a navy-200 boundary,
+  no backdrop blur, and the same readable hierarchy. Unsupported backdrop filtering
+  must be a visual fallback, never a missing-card state.
+- `prefers-reduced-motion: reduce` removes candidate transforms and nonessential
+  transitions. Otherwise hover/press feedback is limited to existing short motion;
+  there is no ambient or decorative motion.
+- Accepted debt for this candidate is limited to using existing widget DOM and
+  existing responsive/scroll primitives. It does not justify hidden content,
+  contrast exceptions, a copied layout, schema/registry changes, or cascade leakage.
+- Native Desktop Attachment **OPTION C is DEFERRED / NOT RUN**. DESIGN-07 is ordinary
+  Electron compositing only: no WorkerW, `SetParent`, Explorer manipulation, native
+  attachment probe, or desktop-mode claim.
+
+### INT-03 local edit-content accessibility
+
+Clock, Quick Memo and Quick Launcher reserve a separate34px editor-chrome row,
+without changing stored card geometry. Memo and Launcher use one intentional
+panel scroll owner when their intrinsic controls do not fit; controls must not
+shrink into overlapping rows or disappear behind an overflow-hidden ancestor.
+Clock uses compact readable content beneath the editor chrome. Closing widget
+information returns keyboard focus to its existing settings trigger. Validate
+actual focus/caret and bottom traversal, not only zero page horizontal overflow.
+
+## UX-07E Desktop Palette product contract
+
+- Desktop Palette is the default presentation for a new profile. It uses one
+  transparent, frameless Electron window per connected display, while the existing
+  Workspace remains the sole owner of authentication, files, AI, and business IPC.
+  The Palette preload exposes only layout, widget data, and Workspace-launch actions.
+- Widget data remains global. Only ownership, visibility, geometry, monitor identity,
+  and update time are stored per monitor profile. The 13 registry IDs never change,
+  and automatic duplication across monitors is prohibited. A new primary profile
+  receives the default set; a new secondary profile starts empty.
+- Monitor profiles are matched by the current display ID first and by a unique
+  hardware/work-area fingerprint only as a recovery path. Disconnected profiles stay
+  dormant. Reconnection restores the stored owner, visibility, position, and size;
+  ambiguous identities are not silently merged.
+- There is exactly one Floating Dock. Its selected monitor is stored independently
+  from widget ownership. If that monitor is unavailable, the Dock is projected to a
+  connected display without overwriting the saved preference.
+- Work-area projection is temporary. It keeps widget titles and controls reachable
+  after display or DPI changes, but persisted geometry changes only after an explicit
+  drag, resize, arrange, move, hide/show, or edit completion action. Cancel restores
+  the edit checkpoint.
+- Closing the Workspace does not close the Palette. Explicit application exit closes
+  both. If Palette creation fails, the ordinary Workspace is shown as the safe
+  fallback, and the tray retains actions to open Workspace, retry Palette, or recover
+  to the ordinary window.
+- This integration does not use WorkerW, Progman, `SetParent`, Explorer manipulation,
+  or Windows Shell attachment. Empty Palette areas use Electron click-through and
+  interactive widget/Dock regions temporarily receive pointer input.
+
+## UX-07E widget settings card panel
+
+- The Palette widget settings surface is one reusable modal panel, not a per-widget
+  collection of small popovers. It keeps a compact fixed header and fixed action
+  footer while the card-section body owns the only scroll region.
+- Header anatomy is icon, widget title, one-line purpose, current monitor, and an
+  accessible close control. The footer contains `취소` and `저장`; save is enabled
+  only when the draft differs from the persisted widget ownership or visibility.
+- Body sections use the existing Soft Rose material: cream/rose near-opaque cards,
+  18–20px radii, one quiet rim, contact plus ambient shadow, navy ink, Pretendard,
+  and rose focus/selection. The sections are `내용 설정`, `표시 방식`,
+  `모니터 및 배치`, optional widget-specific guidance, and `도움말`. A section is
+  omitted when it has no meaningful content; no inert controls are invented.
+- The first supported widgets are `quick-memo`, `upcoming-schedule`,
+  `weekly-schedule`, `quick-launcher`, `dday`, and `today-tasks`. Their content cards
+  explain the existing data/action contract; this change does not add widget-data
+  keys, schema versions, or replacement storage.
+- Monitor ownership and visibility remain a staged draft. Opening, selecting a
+  monitor, toggling display, Escape, or closing the panel must not write layout.
+  Save applies the existing Palette move/show/hide actions; cancel preserves the
+  original x/y/w/h and ownership. Save failure keeps the draft and reports an error.
+- Escape and close request confirmation only when the draft is dirty. Closing returns
+  focus to the invoking widget settings button when it still exists, otherwise to a
+  visible Palette edit control. Keyboard focus stays within the modal while open.
+- At short heights and narrow work areas, header/footer remain visible and the body
+  scrolls without horizontal overflow. CJK labels use `word-break: keep-all` with
+  emergency wrapping. Modal layering remains above Palette widgets, edit controls,
+  menus, and Dock without changing their saved geometry or hit regions.
+## Soft Rose Glass · Cream Bento release polish — 2026-11-20
+
+- Preserve the bright cream Workspace canvas, the existing 13-widget Bento geometry,
+  Palette ownership and saved positions, and the single Floating Dock. Rose is the
+  interactive accent; mint and lavender remain secondary information tints.
+- Palette summary cards use a near-opaque cream text surface when desktop icons or
+  wallpaper are visible beneath them. Empty pixels between cards stay transparent
+  and click-through. Dense memo content remains scrollable only when it overflows.
+- Workspace and business modules share the existing DESIGN-07 cream, rose, navy,
+  rim, radius, shadow and focus tokens. The polish stylesheet is scoped to the
+  Electron candidate and to named module roots; it does not alter Tauri or the
+  underlying document, authentication, storage, or IPC contracts.
+- Module headers, primary actions, inputs and section cards use the same hierarchy:
+  dark readable title, restrained rose action, warm near-white work sheet, and a
+  quiet border. Safety and storage limits remain visible in plain Korean.
+
+## Rose Desktop and school settings refinement — 2026-12-11
+- Compact school launcher is visually approved: its 196×40 geometry, popup, routing and material are unchanged.
+- Desktop remains transparent and click-through outside independent widgets. Reuse TD2 ink #343044, secondary #554d60, accent #87465f, 12px blur, lit rims and layered rose/mauve shadows. Work glass and clock use warm rose alpha 1→.995 (2026-12-11 opacity-only refinement); geometry, ink, rims and shadows are unchanged. No desktop canvas fill.
+- Calendar headings 15px/650 and dates 14px/600 with tabular figures; readable tinted weekday strip and current-day marker. Starter-only view projection keeps calendar at x4/y2/w5/h7 and tasks at x9/y2/w3/h4. Custom layouts and persisted coordinates remain unchanged.
+- School setup/settings share ShortcutToggles: four icon selection cards, 20px native switches, 12px gaps, minimum 44px targets, visible keyboard focus and disabled states. Native checkbox semantics remain authoritative.
+- Settings navigation uses 36px compact rows, 4px gaps, rose selected state and a 16px content gap. School account actions reflect actual state; signed-out users never see disconnect. BOGUNON and Calendar authentication remain independent.
+- Frozen as the user-selected design approval candidate on 2026-12-11. No additional design work; functional verification and final installation packaging approval remain separate.
+
+## Frozen Rose design candidate — functional verification gate (2026-12-11)
+The user accepted the current near-opaque Rose screen as the design approval candidate and separately approved Compact Launcher. Freeze this visual baseline: no further design changes during functional verification. Preserve the transparent desktop gaps, exact existing widget geometry, cream/Soft Rose gradient alpha 1→.995, calendar ink/type, soft rims/shadows, 196×40 launcher with school/eVPN modes, Settings choice cards and existing Dock. BOGUNON account and Google Calendar stay independently connected. Source base fe09cac13c816cc6a906520216256976e0822b91. The functional checkpoint verified general-account Calendar CRUD, DESK/web reflection, restart persistence and independent BOGUNON connection state, plus native Excel and focused regression. School system browser launch was verified separately from network access; actual school-network access and a failed NEIS school lookup remain follow-up checks. Design candidate acceptance and this checkpoint do not approve public release or final installation packaging.
+
+
+## Approved C — Modern Rose Workspace product application (2026-12-12)
+
+User approved C proposal `d66aa5e5efabdf5b7c72ea24f565471c4499425f` on product base `479f086ee08df64c43bc7d116e8c577bff214a61`. This supersedes the prior four-widget visual freeze only. A/B/C proposal files remain historical references. Product implementation uses existing React widgets/providers, never the prototype HTML, wallpaper, annotations or fixture data.
+
+- Palette-only Modern Rose variants: B clock (tabular hour/minute dominant, seconds/date/brand secondary), B summary (live event/remaining counts and separate D-Day strip), A calendar week separators and category/source colors with B rounding/type, B task list (circular completion controls, completed rows, progress, empty state). Use existing Pretendard, cream #fffdf9, ink #343044, muted #62576a, Rose #8c3f5c; titles14px, body13px, secondary12px, calendar dates15px and 60px focal clock (52px in short slots). Focus remains a 3px Rose ring. Real calendar/account/settings controls and completed filtering stay accessible.
+- Work frames use near-opaque cream/Rose, one quiet rim, contact plus ambient shadow, 22–26px radii. Only the four Palette widget frames receive these material rules. Existing Dock, Compact Launcher, Workspace and other tools are unchanged. Desktop gaps remain transparent/click-through; never draw a dashboard canvas or alter the user's wallpaper/icons.
+- Calendar month/weekday/day/event navigation retains existing callbacks, source IDs, actual Google/BOGUNON/local projections, +N and full-title disclosure. Resize density reserves both the real date row and overflow affordance. Dense lists scroll internally with their header/add/progress outside the scroll owner. Loading/error must never masquerade as successful zero counts.
+- C defaults use existing 12-column/40-row layout version1 and registry min/max values. New profile creation or explicit default/reset seeds the four widgets and sets the existing optional gridProfile field to the additional recognized value `modern-rose-c`. Legacy `dense-desk-v2` remains supported unchanged; existing profiles are never automatically tagged or migrated. This presentation marker survives intentional edits so their grid width does not jump on restart. No business-data schema, IDs or version changes.
+- C grid width is at most1050 DIP within the current work-area viewport, aligned right with clear Dock space. Clock x3/y0/w3/h3; summary x6/y0/w6/h3; calendar x3/y3/w5/h8; tasks x8/y3/w4/h6. Existing independent-launcher offset is removed only from an exact C default projection; custom positions are never interpreted as defaults. Work-area reflow is temporary; drag/resize completion alone writes geometry through existing handlers. Empty tasks never auto-resize or overwrite stored size.
+- C proposal pixel ratios are mapped onto existing valid grid units. They are not new CSS-only absolute widget placement. Keep edit handles, cancellation/checkpoint restore, monitor ownership and native workArea bounds authoritative. Preserve school-address autofill, authentication/OAuth/DPAPI, Google scope and synchronization, nine health-room menus and personal stores.
+- Validation: affected React/geometry/storage regressions, Renderer/Main types, built product Renderer in Cloud Chromium with purpose-isolated synthetic preload bridges, populated/empty/long/small/custom/edit states. Such captures are not actual Windows Electron/OS DPI evidence. Final Windows packaging remains HOLD until user visual review; no installer/build artifact is authorized by this design approval alone.
+
+## FINAL VISUAL POLISH — reviewed module chrome (2026-12-12)
+
+- Preserve approved C widgets, Launcher coordinates, Surface defaults, Settings navigation/close ownership and Dock. Do not apply these module rules to Palette, school menus, or other development tracks.
+- Purchase title remains sticky with an opaque existing TD2 cream surface, no background gradient/blur, and its own panel stacking context. Scrolling actions may move beneath the title but may not bleed through it. Keep all import/add/reset controls accessible at the panel's top; keep the actual item editor and table scroll.
+- Official document, Finder and Inventory use compact functional headers rather than floating introductory cards. Keep the document's AI transfer review/privacy badge and editing/output controls, search consent and inventory local-storage warning.
+- A return button is hidden only when Main has handed a true independent work window to that module. Its native close uses the existing close/dirty/busy guard. Embedded Home navigation retains the return button. Finance currently uses the latter route and must keep it.
+- Electron Finance uses a compact existing hero via a presentation-only prop; Tauri's default appearance, financial models, database/crypto and backup/restore remain unchanged. Initial focus stays on the meaningful heading without scrolling, with a visible Rose focus outline.
+- Capture only affected modules at 900×680/1280×800 with the same synthetic data and before/after sources. Headless product React Renderer evidence is not Windows native-titlebar, DPI, DPAPI or installer evidence. Packaging and operational updates remain approval-gated.

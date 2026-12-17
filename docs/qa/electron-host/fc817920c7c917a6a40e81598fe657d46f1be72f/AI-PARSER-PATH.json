@@ -1,0 +1,131 @@
+{
+  "nativeImage": true,
+  "realMainPreloadIpc": true,
+  "ocr": "SYNTHETIC fixture, NOT actual engine",
+  "provider": "SYNTHETIC plaintext response, NOT actual AI",
+  "mainGenerateOk": true,
+  "rendererRejectedNonJson": true,
+  "approvalRequired": true,
+  "quitBlocked": true,
+  "originalIncidentCause": "UNKNOWN",
+  "calls": [
+    {
+      "requestId": "83d48ca8-18c3-42fc-b931-ee2ac35a52c2",
+      "stage": "ipc-response",
+      "channel": "p2:ai:status",
+      "ok": true,
+      "code": null,
+      "classification": null
+    },
+    {
+      "requestId": "fb91e038-a77a-4576-9560-af0d1740d8c9",
+      "stage": "ipc-response",
+      "channel": "p2:chatgpt:status",
+      "ok": true,
+      "code": null,
+      "classification": null
+    },
+    {
+      "requestId": "b8deb56c-204e-4e74-8e24-d7c0ffe1df85",
+      "stage": "ipc-response",
+      "channel": "p2:official-document:cancel",
+      "ok": true,
+      "code": null,
+      "classification": null
+    },
+    {
+      "requestId": "51ec780c-3678-4e3d-9e51-58c2f9831da5",
+      "stage": "ipc-response",
+      "channel": "p2:memo:read",
+      "ok": true,
+      "code": null,
+      "classification": null
+    },
+    {
+      "requestId": "7d22ff97-f3b3-4f45-b621-ea2b23c3a4ec",
+      "stage": "ipc-response",
+      "channel": "p2:tasks:load",
+      "ok": true,
+      "code": null,
+      "classification": null
+    },
+    {
+      "requestId": "36b533ad-81df-4cb9-8336-c71a6cc1975b",
+      "stage": "ipc-response",
+      "channel": "p2:events:load",
+      "ok": true,
+      "code": null,
+      "classification": null
+    },
+    {
+      "requestId": "291eca61-ac5d-4659-9041-a77753dc7d5f",
+      "stage": "ipc-response",
+      "channel": "p2:ai:connectFromClipboard",
+      "ok": true,
+      "code": null,
+      "classification": null
+    },
+    {
+      "requestId": "c7c12cc0-17ae-4bf5-a603-e1578b864c0c",
+      "stage": "ipc-response",
+      "channel": "p2:official-images:pick",
+      "ok": true,
+      "code": null,
+      "classification": null
+    },
+    {
+      "requestId": "00a32a2f-fee5-477c-9685-25784e4a1817",
+      "stage": "ipc-response",
+      "channel": "p2:official-images:prepare",
+      "ok": true,
+      "code": null,
+      "classification": null
+    },
+    {
+      "requestId": "cecb348f-4486-49f8-9b71-b104994fd782",
+      "stage": "ipc-response",
+      "channel": "p2:official-images:analyze",
+      "ok": true,
+      "code": null,
+      "classification": null
+    },
+    {
+      "requestId": "8fe208f3-8f7c-4822-b50c-4590f5ed1037",
+      "stage": "ipc-response",
+      "channel": "p2:official-document:cancel",
+      "ok": true,
+      "code": null,
+      "classification": null
+    },
+    {
+      "requestId": "99d80899-af8e-4a1e-a420-1049a3a136d2",
+      "stage": "ipc-response",
+      "channel": "p2:ai:status",
+      "ok": true,
+      "code": null,
+      "classification": null
+    },
+    {
+      "requestId": "1d92a0ac-6a8a-4d67-a0dd-a19f0bb8ff98",
+      "stage": "ipc-response",
+      "channel": "p2:chatgpt:status",
+      "ok": true,
+      "code": null,
+      "classification": null
+    },
+    {
+      "requestId": "f1a7f617-1244-4680-9ef1-dff76b2164e6",
+      "stage": "provider-fixture",
+      "channel": "SYNTHETIC_PROVIDER",
+      "mode": "success"
+    },
+    {
+      "requestId": "f1a7f617-1244-4680-9ef1-dff76b2164e6",
+      "stage": "ipc-response",
+      "channel": "p2:ai:generate",
+      "ok": true,
+      "code": null,
+      "classification": null
+    }
+  ]
+}

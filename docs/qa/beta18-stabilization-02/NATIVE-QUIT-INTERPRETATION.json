@@ -1,0 +1,12 @@
+{
+  "source": "679783f1705b0e327a59595dc68dce0dcf550589",
+  "normalAppQuit": true,
+  "allRenderersApproved": true,
+  "closedWindowsAtLeast": 2,
+  "willQuitObserved": true,
+  "electronApplicationCloseObserved": true,
+  "noOwnedProcessesAfterRun": true,
+  "osExitCodeMeasured": false,
+  "rawDiagnosticExitCodeMeaning": "Raw exitCode: 0 was a test close-event success token, not a measured OS process exit code. Original Artifact/JSON retained.",
+  "productionMainExecuted": false
+}

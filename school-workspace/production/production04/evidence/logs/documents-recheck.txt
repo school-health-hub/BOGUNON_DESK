@@ -1,0 +1,14 @@
+
+ RUN  v5.0.1 /workspace/work/desk15-04/repo
+
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  01:07:56
+   Duration  421ms (import 46%, transform 40%, tests 13%, worker 2%)
+
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

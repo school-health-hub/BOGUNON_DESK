@@ -1,0 +1,788 @@
+[
+  {
+    "case": "host-C01-another-window-wr-79264-al-exit-until-save-succeeds",
+    "last": [
+      {
+        "type": "after",
+        "callId": "pssz@84",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "pssz@85",
+        "method": "expect",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "before",
+        "callId": "pssz@86",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "pssz@86",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "pssz@87",
+        "method": "expect",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "pssz@87",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "after",
+        "callId": "pssz@85",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "pssz@88",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "pssz@88",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "pssz@89",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "pssz@89",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "pssz@91",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "before",
+        "callId": "pssz@92",
+        "method": "hook",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "before",
+        "callId": "pssz@98",
+        "method": "test.attach",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "pssz@98",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "after",
+        "callId": "pssz@92",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "pssz@127",
+        "method": "hook",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "pssz@127",
+        "method": null,
+        "apiName": null,
+        "class": null
+      }
+    ]
+  },
+  {
+    "case": "host-C01-independent-TaskE-a257b-osed-participant-is-removed",
+    "last": [
+      {
+        "type": "after",
+        "callId": "upqq@65",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "upqq@66",
+        "method": "expect",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "upqq@66",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "upqq@67",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "upqq@67",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "upqq@68",
+        "method": "expect",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "before",
+        "callId": "upqq@69",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "upqq@69",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "upqq@70",
+        "method": "expect",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "upqq@70",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "after",
+        "callId": "upqq@68",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "upqq@71",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "before",
+        "callId": "upqq@72",
+        "method": "hook",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "before",
+        "callId": "upqq@78",
+        "method": "test.attach",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "upqq@78",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "after",
+        "callId": "upqq@72",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "upqq@107",
+        "method": "hook",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "upqq@107",
+        "method": null,
+        "apiName": null,
+        "class": null
+      }
+    ]
+  },
+  {
+    "case": "host-C01-missing-response--c6aee-r-prepare-error-hold-safely",
+    "last": [
+      {
+        "type": "before",
+        "callId": "miif@63",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "miif@63",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "miif@64",
+        "method": "expect",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "miif@64",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "after",
+        "callId": "miif@59",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "miif@65",
+        "method": "expect",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "miif@65",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "miif@66",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "miif@66",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "miif@67",
+        "method": "expect",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "miif@67",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "miif@68",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "before",
+        "callId": "miif@69",
+        "method": "hook",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "before",
+        "callId": "miif@75",
+        "method": "test.attach",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "miif@75",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "after",
+        "callId": "miif@69",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "miif@104",
+        "method": "hook",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "miif@104",
+        "method": null,
+        "apiName": null,
+        "class": null
+      }
+    ]
+  },
+  {
+    "case": "host-C01-Palette-unsaved-c-43e54--cancellation-retains-input",
+    "last": [
+      {
+        "type": "after",
+        "callId": "hcoh@74",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "hcoh@75",
+        "method": "expect",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "before",
+        "callId": "hcoh@76",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "hcoh@76",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "hcoh@77",
+        "method": "expect",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "hcoh@77",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "after",
+        "callId": "hcoh@75",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "hcoh@78",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "hcoh@78",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "hcoh@79",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "hcoh@79",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "hcoh@81",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "before",
+        "callId": "hcoh@82",
+        "method": "hook",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "before",
+        "callId": "hcoh@88",
+        "method": "test.attach",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "hcoh@88",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "after",
+        "callId": "hcoh@82",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "hcoh@117",
+        "method": "hook",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "hcoh@117",
+        "method": null,
+        "apiName": null,
+        "class": null
+      }
+    ]
+  },
+  {
+    "case": "host-C01-primary-official--c39bb-wsletter-guard-connectivity",
+    "last": [
+      {
+        "type": "after",
+        "callId": "bjyr@112",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "bjyr@113",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "bjyr@113",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "bjyr@116",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "bjyr@116",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "bjyr@117",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "bjyr@117",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "bjyr@118",
+        "method": "expect",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "bjyr@118",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "bjyr@119",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "bjyr@119",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "bjyr@120",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "bjyr@120",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "bjyr@121",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "before",
+        "callId": "bjyr@122",
+        "method": "hook",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "bjyr@122",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "bjyr@156",
+        "method": "hook",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "bjyr@156",
+        "method": null,
+        "apiName": null,
+        "class": null
+      }
+    ]
+  },
+  {
+    "case": "host-C01-real-three-window-03ca5-ancel-restores-every-window",
+    "last": [
+      {
+        "type": "after",
+        "callId": "cftq@307",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "cftq@310",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "cftq@310",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "cftq@311",
+        "method": "expect",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "cftq@311",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "cftq@312",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "cftq@312",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "cftq@313",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "cftq@313",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "cftq@314",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "cftq@314",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "cftq@316",
+        "method": "pw:api",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "before",
+        "callId": "cftq@317",
+        "method": "hook",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "before",
+        "callId": "cftq@323",
+        "method": "test.attach",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "cftq@323",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "after",
+        "callId": "cftq@317",
+        "method": null,
+        "apiName": null,
+        "class": null
+      },
+      {
+        "type": "before",
+        "callId": "cftq@352",
+        "method": "hook",
+        "apiName": null,
+        "class": "Test"
+      },
+      {
+        "type": "after",
+        "callId": "cftq@352",
+        "method": null,
+        "apiName": null,
+        "class": null
+      }
+    ]
+  }
+]

@@ -1,0 +1,393 @@
+{
+  "config": {
+    "argv": [
+      "C:\\hostedtoolcache\\windows\\node\\24.23.0\\x64\\node.exe",
+      "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "scripts/qa/electron-host/playwright.config.mjs",
+      "--grep",
+      "C01",
+      "--max-failures=1"
+    ],
+    "configFile": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\playwright.config.mjs",
+    "rootDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/scripts/qa/electron-host",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/615b03eac9d25f7e7db147b4bae265e7e4984416",
+        "commitHash": "615b03eac9d25f7e7db147b4bae265e7e4984416",
+        "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49089075898"
+      },
+      "gitCommit": {
+        "shortHash": "615b03ea",
+        "hash": "615b03eac9d25f7e7db147b4bae265e7e4984416",
+        "subject": "fix: re-enable update consent window only at committed native shutdown",
+        "body": "fix: re-enable update consent window only at committed native shutdown",
+        "author": {
+          "name": "sungandi86-max",
+          "email": "sungandi86@gmail.com",
+          "time": 1797151697000
+        },
+        "committer": {
+          "name": "sungandi86-max",
+          "email": "sungandi86@gmail.com",
+          "time": 1797151697000
+        },
+        "branch": "fix/beta18-stabilization"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/artifacts/electron-host/traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/615b03eac9d25f7e7db147b4bae265e7e4984416",
+            "commitHash": "615b03eac9d25f7e7db147b4bae265e7e4984416",
+            "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49089075898"
+          },
+          "gitCommit": {
+            "shortHash": "615b03ea",
+            "hash": "615b03eac9d25f7e7db147b4bae265e7e4984416",
+            "subject": "fix: re-enable update consent window only at committed native shutdown",
+            "body": "fix: re-enable update consent window only at committed native shutdown",
+            "author": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797151697000
+            },
+            "committer": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797151697000
+            },
+            "branch": "fix/beta18-stabilization"
+          },
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "D:/a/BOGUNON_DESK/BOGUNON_DESK/scripts/qa/electron-host",
+        "testIgnore": [],
+        "testMatch": [
+          "host.spec.mjs"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/school-health-hub/BOGUNON_DESK/commit/615b03eac9d25f7e7db147b4bae265e7e4984416",
+            "commitHash": "615b03eac9d25f7e7db147b4bae265e7e4984416",
+            "buildHref": "https://github.com/school-health-hub/BOGUNON_DESK/actions/runs/49089075898"
+          },
+          "gitCommit": {
+            "shortHash": "615b03ea",
+            "hash": "615b03eac9d25f7e7db147b4bae265e7e4984416",
+            "subject": "fix: re-enable update consent window only at committed native shutdown",
+            "body": "fix: re-enable update consent window only at committed native shutdown",
+            "author": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797151697000
+            },
+            "committer": {
+              "name": "sungandi86-max",
+              "email": "sungandi86@gmail.com",
+              "time": 1797151697000
+            },
+            "branch": "fix/beta18-stabilization"
+          },
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host",
+        "snapshotDir": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host",
+        "testIgnore": [],
+        "testMatch": "host.spec.mjs",
+        "timeout": 60000,
+        "use": {
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\RESULTS.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "host.spec.mjs",
+      "file": "host.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "C01 native development Host quit after all Renderer approvals",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 42392,
+                  "error": {
+                    "message": "Error: Owned development Host fixture exit exceeded deadline; exact QA PID tree cleaned",
+                    "stack": "Error: Owned development Host fixture exit exceeded deadline; exact QA PID tree cleaned\n    at ElectronApplication2.app.close (D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs:23:141)\n    at D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs:389:22",
+                    "location": {
+                      "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+                      "column": 141,
+                      "line": 23
+                    },
+                    "snippet": "\u001b[0m \u001b[90m 21 |\u001b[39m   \u001b[36mconst\u001b[39m process\u001b[33m=\u001b[39mapp\u001b[33m.\u001b[39mprocess()\u001b[33m,\u001b[39mclosed\u001b[33m=\u001b[39mapp\u001b[33m.\u001b[39mwaitForEvent(\u001b[32m'close'\u001b[39m\u001b[33m,\u001b[39m{timeout\u001b[33m:\u001b[39m\u001b[35m10000\u001b[39m})\u001b[33m.\u001b[39mthen(()\u001b[33m=>\u001b[39m\u001b[36mtrue\u001b[39m\u001b[33m,\u001b[39m()\u001b[33m=>\u001b[39m\u001b[36mfalse\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 22 |\u001b[39m   \u001b[36mvoid\u001b[39m app\u001b[33m.\u001b[39mevaluate(()\u001b[33m=>\u001b[39mglobalThis\u001b[33m.\u001b[39m__DESK_QA__\u001b[33m.\u001b[39mexitFixture())\u001b[33m.\u001b[39m\u001b[36mcatch\u001b[39m(()\u001b[33m=>\u001b[39m{})\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 23 |\u001b[39m   \u001b[36mif\u001b[39m(\u001b[33m!\u001b[39m\u001b[36mawait\u001b[39m bounded(closed\u001b[33m,\u001b[39m\u001b[35m10000\u001b[39m\u001b[33m,\u001b[39m\u001b[36mfalse\u001b[39m)){\u001b[36mtry\u001b[39m{execFileSync(\u001b[32m'taskkill'\u001b[39m\u001b[33m,\u001b[39m[\u001b[32m'/PID'\u001b[39m\u001b[33m,\u001b[39m\u001b[33mString\u001b[39m(process\u001b[33m.\u001b[39mpid)\u001b[33m,\u001b[39m\u001b[32m'/T'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'/F'\u001b[39m]\u001b[33m,\u001b[39m{stdio\u001b[33m:\u001b[39m\u001b[32m'ignore'\u001b[39m})\u001b[33m;\u001b[39m}\u001b[36mcatch\u001b[39m{}\u001b[36mthrow\u001b[39m \u001b[33mError\u001b[39m(\u001b[32m'Owned development Host fixture exit exceeded deadline; exact QA PID tree cleaned'\u001b[39m)\u001b[33m;\u001b[39m}\n \u001b[90m    |\u001b[39m                                                                                                                                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 24 |\u001b[39m  }\u001b[33m;\u001b[39m\n \u001b[90m 25 |\u001b[39m  \u001b[36mtry\u001b[39m{\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForSelector(\u001b[32m'.qa-host-header'\u001b[39m\u001b[33m,\u001b[39m{timeout\u001b[33m:\u001b[39m\u001b[35m15000\u001b[39m})\u001b[33m;\u001b[39m}\u001b[36mcatch\u001b[39m(e){\u001b[36mawait\u001b[39m app\u001b[33m.\u001b[39mclose()\u001b[33m;\u001b[39m\u001b[36mthrow\u001b[39m e\u001b[33m;\u001b[39m}\n \u001b[90m 26 |\u001b[39m  \u001b[36mreturn\u001b[39m {app\u001b[33m,\u001b[39mpage\u001b[33m,\u001b[39mroot}\u001b[33m;\u001b[39m\u001b[0m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+                        "column": 141,
+                        "line": 23
+                      },
+                      "message": "Error: Owned development Host fixture exit exceeded deadline; exact QA PID tree cleaned\n\n  21 |   const process=app.process(),closed=app.waitForEvent('close',{timeout:10000}).then(()=>true,()=>false);\n  22 |   void app.evaluate(()=>globalThis.__DESK_QA__.exitFixture()).catch(()=>{});\n> 23 |   if(!await bounded(closed,10000,false)){try{execFileSync('taskkill',['/PID',String(process.pid),'/T','/F'],{stdio:'ignore'});}catch{}throw Error('Owned development Host fixture exit exceeded deadline; exact QA PID tree cleaned');}\n     |                                                                                                                                             ^\n  24 |  };\n  25 |  try{await page.waitForSelector('.qa-host-header',{timeout:15000});}catch(e){await app.close();throw e;}\n  26 |  return {app,page,root};\n    at ElectronApplication2.app.close (D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs:23:141)\n    at D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs:389:22"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T08:50:24.284Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-C01-native-developmen-a20a0-fter-all-Renderer-approvals\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\artifacts\\electron-host\\traces\\host-C01-native-developmen-a20a0-fter-all-Renderer-approvals\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "D:\\a\\BOGUNON_DESK\\BOGUNON_DESK\\scripts\\qa\\electron-host\\host.spec.mjs",
+                    "column": 141,
+                    "line": 23
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-ae99675a068cedcc6c84",
+          "file": "host.spec.mjs",
+          "line": 374,
+          "column": 1
+        },
+        {
+          "title": "C01 persistent purchase close consent releases only acknowledged session and reopening protects it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-ed5eefab77f617ca174f",
+          "file": "host.spec.mjs",
+          "line": 392,
+          "column": 1
+        },
+        {
+          "title": "C01 real three-window approval reserves every Renderer and cancel restores every window",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-b8b815ba68d422ccdeef",
+          "file": "host.spec.mjs",
+          "line": 407,
+          "column": 1
+        },
+        {
+          "title": "C01 Palette unsaved composer blocks global exit; close cancellation retains input",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-4a72aae0100b92303ae4",
+          "file": "host.spec.mjs",
+          "line": 419,
+          "column": 1
+        },
+        {
+          "title": "C01 independent TaskEditor saves then releases exit and closed participant is removed",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-27e332d8547ee1fb7752",
+          "file": "host.spec.mjs",
+          "line": 432,
+          "column": 1
+        },
+        {
+          "title": "C01 another window writing/failing keeps inputs and blocks global exit until save succeeds",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-f075d0c01cc657ad2f79",
+          "file": "host.spec.mjs",
+          "line": 442,
+          "column": 1
+        },
+        {
+          "title": "C01 missing response, duplicate exit and Renderer prepare error hold safely",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-a1b08fc983b777a6f32f",
+          "file": "host.spec.mjs",
+          "line": 455,
+          "column": 1
+        },
+        {
+          "title": "C01 primary official/purchase/inventory/finance/finished newsletter guard connectivity",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "79ed8f394f4d668d4bb8-07a79b9eb4cd7e217de6",
+          "file": "host.spec.mjs",
+          "line": 466,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "message": "\u001b[31mTesting stopped early after 1 maximum allowed failures.\u001b[39m"
+    }
+  ],
+  "stats": {
+    "startTime": "2026-12-13T08:50:23.665Z",
+    "duration": 43068.438,
+    "expected": 0,
+    "skipped": 7,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

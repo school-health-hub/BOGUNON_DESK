@@ -1,0 +1,121 @@
+{
+  "source": "7ac6e5e984f7de6ca57ffc500d3a9140df920fe7",
+  "scope": "Product Palette / synthetic school shortcuts & data / Chrome viewport, not OS workArea",
+  "geometry": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "box": {
+        "x": 1075.59375,
+        "y": 626,
+        "width": 184,
+        "height": 176
+      },
+      "character": {
+        "x": 1267.59375,
+        "y": 642,
+        "width": 150.390625,
+        "height": 160
+      },
+      "gap": 8
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "box": {
+        "x": 1075.59375,
+        "y": 626,
+        "width": 184,
+        "height": 176
+      },
+      "character": {
+        "x": 1267.59375,
+        "y": 642,
+        "width": 150.390625,
+        "height": 160
+      },
+      "gap": 8
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "box": {
+        "x": 221,
+        "y": 245,
+        "width": 260,
+        "height": 365
+      },
+      "character": {
+        "x": 328.59375,
+        "y": 618,
+        "width": 150.390625,
+        "height": 160
+      },
+      "gap": 8
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "box": {
+        "x": 221,
+        "y": 310,
+        "width": 260,
+        "height": 284.75
+      },
+      "character": {
+        "x": 328.59375,
+        "y": 618,
+        "width": 150.390625,
+        "height": 160
+      },
+      "gap": 23.25
+    },
+    {
+      "viewport": {
+        "width": 900,
+        "height": 680
+      },
+      "box": {
+        "x": 8,
+        "y": 125,
+        "width": 220,
+        "height": 365
+      },
+      "character": {
+        "x": 81.59375,
+        "y": 498,
+        "width": 150.390625,
+        "height": 160
+      },
+      "gap": 8
+    },
+    {
+      "viewport": {
+        "width": 900,
+        "height": 680
+      },
+      "box": {
+        "x": 8,
+        "y": 190,
+        "width": 220,
+        "height": 284.75
+      },
+      "character": {
+        "x": 81.59375,
+        "y": 498,
+        "width": 150.390625,
+        "height": 160
+      },
+      "gap": 23.25
+    }
+  ],
+  "pageErrors": []
+}

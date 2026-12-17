@@ -1,0 +1,380 @@
+{
+  "classification": "BUILT PRODUCT PALETTE REACT RENDERER / CLOUD CHROMIUM / SYNTHETIC PRELOAD BRIDGES — NOT NATIVE WINDOWS ELECTRON",
+  "source": "72c000fdabdf5ef6d243247a041d3b6b78413bdb",
+  "controller": "693c94747a1db0f797e1b7b2f3714f619261c1da",
+  "osDpi125": "NOT RUN",
+  "osDpi150": "NOT RUN",
+  "hostedOAuth": "NOT RUN",
+  "packaging": "NOT RUN",
+  "checks": [
+    {
+      "name": "Actual built Palette populated 1440x900",
+      "status": "PASS",
+      "geometry": {
+        "cards": [
+          {
+            "x": 649,
+            "y": 90,
+            "right": 891,
+            "bottom": 248,
+            "w": 242,
+            "h": 158,
+            "type": "clock"
+          },
+          {
+            "x": 907,
+            "y": 90,
+            "right": 1408,
+            "bottom": 248,
+            "w": 501,
+            "h": 158,
+            "type": "today-summary"
+          },
+          {
+            "x": 649,
+            "y": 264,
+            "right": 1063,
+            "bottom": 712,
+            "w": 414,
+            "h": 448,
+            "type": "monthly-calendar"
+          },
+          {
+            "x": 1079,
+            "y": 264,
+            "right": 1408,
+            "bottom": 596,
+            "w": 329,
+            "h": 332,
+            "type": "today-tasks"
+          }
+        ],
+        "dock": {
+          "x": 976,
+          "y": 812,
+          "right": 1418,
+          "bottom": 884,
+          "w": 442,
+          "h": 72
+        },
+        "width": 1440,
+        "height": 900,
+        "horizontal": false,
+        "background": "rgba(0, 0, 0, 0)",
+        "scopes": [
+          {
+            "cls": "mrc-widget mrc-clock",
+            "overflow": false
+          },
+          {
+            "cls": "mrc-widget mrc-summary",
+            "overflow": false
+          },
+          {
+            "cls": "panel mrc-widget mrc-calendar",
+            "overflow": false
+          },
+          {
+            "cls": "panel mrc-widget mrc-tasks",
+            "overflow": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "Existing local Calendar create/edit/delete refreshes C counts; Google editor route retained (synthetic bridges only)",
+      "status": "PASS"
+    },
+    {
+      "name": "Live provider task create/complete/uncomplete and summary refresh; existing calendar day panel shows all three sources",
+      "status": "PASS"
+    },
+    {
+      "name": "20 real provider tasks, last entry reachable with fixed add/progress 1440",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual built Palette empty 1440x900",
+      "status": "PASS",
+      "geometry": {
+        "cards": [
+          {
+            "x": 649,
+            "y": 90,
+            "right": 891,
+            "bottom": 248,
+            "w": 242,
+            "h": 158,
+            "type": "clock"
+          },
+          {
+            "x": 907,
+            "y": 90,
+            "right": 1408,
+            "bottom": 248,
+            "w": 501,
+            "h": 158,
+            "type": "today-summary"
+          },
+          {
+            "x": 649,
+            "y": 264,
+            "right": 1063,
+            "bottom": 712,
+            "w": 414,
+            "h": 448,
+            "type": "monthly-calendar"
+          },
+          {
+            "x": 1079,
+            "y": 264,
+            "right": 1408,
+            "bottom": 596,
+            "w": 329,
+            "h": 332,
+            "type": "today-tasks"
+          }
+        ],
+        "dock": {
+          "x": 976,
+          "y": 812,
+          "right": 1418,
+          "bottom": 884,
+          "w": 442,
+          "h": 72
+        },
+        "width": 1440,
+        "height": 900,
+        "horizontal": false,
+        "background": "rgba(0, 0, 0, 0)",
+        "scopes": [
+          {
+            "cls": "mrc-widget mrc-clock",
+            "overflow": false
+          },
+          {
+            "cls": "mrc-widget mrc-summary",
+            "overflow": false
+          },
+          {
+            "cls": "panel mrc-widget mrc-calendar",
+            "overflow": false
+          },
+          {
+            "cls": "panel mrc-widget mrc-tasks",
+            "overflow": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "Actual built Palette populated 1024x720",
+      "status": "PASS",
+      "geometry": {
+        "cards": [
+          {
+            "x": 273,
+            "y": 72,
+            "right": 506,
+            "bottom": 210,
+            "w": 233,
+            "h": 138,
+            "type": "clock"
+          },
+          {
+            "x": 518,
+            "y": 72,
+            "right": 996,
+            "bottom": 210,
+            "w": 478,
+            "h": 138,
+            "type": "today-summary"
+          },
+          {
+            "x": 273,
+            "y": 222,
+            "right": 669,
+            "bottom": 610,
+            "w": 396,
+            "h": 388,
+            "type": "monthly-calendar"
+          },
+          {
+            "x": 681,
+            "y": 222,
+            "right": 996,
+            "bottom": 510,
+            "w": 315,
+            "h": 288,
+            "type": "today-tasks"
+          }
+        ],
+        "dock": {
+          "x": 560,
+          "y": 632,
+          "right": 1002,
+          "bottom": 704,
+          "w": 442,
+          "h": 72
+        },
+        "width": 1024,
+        "height": 720,
+        "horizontal": false,
+        "background": "rgba(0, 0, 0, 0)",
+        "scopes": [
+          {
+            "cls": "mrc-widget mrc-clock",
+            "overflow": false
+          },
+          {
+            "cls": "mrc-widget mrc-summary",
+            "overflow": false
+          },
+          {
+            "cls": "panel mrc-widget mrc-calendar",
+            "overflow": false
+          },
+          {
+            "cls": "panel mrc-widget mrc-tasks",
+            "overflow": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "20 real provider tasks, last entry reachable with fixed add/progress 1024",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual built Palette empty 1024x720",
+      "status": "PASS",
+      "geometry": {
+        "cards": [
+          {
+            "x": 273,
+            "y": 72,
+            "right": 506,
+            "bottom": 210,
+            "w": 233,
+            "h": 138,
+            "type": "clock"
+          },
+          {
+            "x": 518,
+            "y": 72,
+            "right": 996,
+            "bottom": 210,
+            "w": 478,
+            "h": 138,
+            "type": "today-summary"
+          },
+          {
+            "x": 273,
+            "y": 222,
+            "right": 669,
+            "bottom": 610,
+            "w": 396,
+            "h": 388,
+            "type": "monthly-calendar"
+          },
+          {
+            "x": 681,
+            "y": 222,
+            "right": 996,
+            "bottom": 510,
+            "w": 315,
+            "h": 288,
+            "type": "today-tasks"
+          }
+        ],
+        "dock": {
+          "x": 560,
+          "y": 632,
+          "right": 1002,
+          "bottom": 704,
+          "w": 442,
+          "h": 72
+        },
+        "width": 1024,
+        "height": 720,
+        "horizontal": false,
+        "background": "rgba(0, 0, 0, 0)",
+        "scopes": [
+          {
+            "cls": "mrc-widget mrc-clock",
+            "overflow": false
+          },
+          {
+            "cls": "mrc-widget mrc-summary",
+            "overflow": false
+          },
+          {
+            "cls": "panel mrc-widget mrc-calendar",
+            "overflow": false
+          },
+          {
+            "cls": "panel mrc-widget mrc-tasks",
+            "overflow": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "Actual RGL mouse drag, cancel checkpoint, edit save and reload restore without density jump",
+      "status": "PASS"
+    }
+  ],
+  "files": [
+    {
+      "name": "C-PRODUCT-populated-1440.png",
+      "bytes": 552520,
+      "sha256": "255e780f43fafa402705a6014b548f4704f6ded580fef8b89688802de7d0c90f"
+    },
+    {
+      "name": "C-PRODUCT-day-panel.png",
+      "bytes": 522306,
+      "sha256": "9685461e0ffa1d7a38eb7c6bbb49e0dea94034a1072b7d2fd0762320d4f4afc2"
+    },
+    {
+      "name": "C-PRODUCT-google-editor-route.png",
+      "bytes": 520426,
+      "sha256": "8e388d6dfda83c645f7bde4b7eabfc7923077b71d48f5e8788a18a70c91135f8"
+    },
+    {
+      "name": "C-PRODUCT-long-list-1440.png",
+      "bytes": 570352,
+      "sha256": "41e96023b6ae9322216fd97e3c60487126b9eab18d22e0dbd80b126e2f01d8b0"
+    },
+    {
+      "name": "C-PRODUCT-empty-1440.png",
+      "bytes": 526301,
+      "sha256": "41a5c025d6735c1eae93d4a88e7b071f3d016bf3f8a15032e542a0924a0d2e70"
+    },
+    {
+      "name": "C-PRODUCT-populated-1024.png",
+      "bytes": 347166,
+      "sha256": "384668292def491cdfc012c6aa581c6f3e0dc554900c3ec88c88b1b8eed166a6"
+    },
+    {
+      "name": "C-PRODUCT-long-list-1024.png",
+      "bytes": 354009,
+      "sha256": "c6f5bdce4e6e46d481f96072cce2eaa3b2bd89b2b8c14b8b0cc45ccb668ce6be"
+    },
+    {
+      "name": "C-PRODUCT-empty-1024.png",
+      "bytes": 327184,
+      "sha256": "00d4e14ef0723653d82eaeb01fe6bc87dbe8b23017f41a200e70add9e1103708"
+    },
+    {
+      "name": "C-PRODUCT-edit.png",
+      "bytes": 554714,
+      "sha256": "823ed794ae991fc2e0b98d6e5b50e0072f18f9ae7b6add12fde1993d22628a4d"
+    },
+    {
+      "name": "C-PRODUCT-custom-restored.png",
+      "bytes": 208314,
+      "sha256": "012c0703c72a5f180d2432fb1040a0832370f1c6fcfd5276283917f40de7e194"
+    }
+  ],
+  "status": "PASS"
+}

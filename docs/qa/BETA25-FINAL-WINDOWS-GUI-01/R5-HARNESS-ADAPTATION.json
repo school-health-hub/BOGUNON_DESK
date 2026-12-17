@@ -1,0 +1,20 @@
+{
+  "originalQa": "d62110a70a91e50f6bbe7b61d9f367d929a5b821",
+  "executionQa": "a9ff20762fd212cf71403470b2cf81c8d9722c6a",
+  "product": "0e71b176f59f31851f813c8ce1b29eef5ce4071f",
+  "scope": "Replace obsolete hidden Main navigation with approved current Palette navigation. Feature, document safety, no-clobber, owner/frame and focus assertions retained. Navigation assertions are changed; not byte-identical specs.",
+  "originalProvenanceFile": "R5-HARNESS-PROVENANCE.json",
+  "clarification": "The earlier assertionsRemoved:false field must not be read as no assertion changed. Obsolete navigation assertions were replaced, not safety/feature assertions.",
+  "outputFocusAlignment": {
+    "approvedSource": "fec76f6dfaa843430bf439bfbb3deae930a1eb83",
+    "descriptionTabStop": true,
+    "expectedOrder": [
+      "close",
+      "description",
+      "cancel",
+      "approve"
+    ],
+    "initialFocus": "cancel",
+    "safetyAssertionsRemoved": 0
+  }
+}

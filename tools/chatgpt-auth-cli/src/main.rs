@@ -1,0 +1,217 @@
+#![allow(dead_code)]
+use serde::Deserialize;
+use serde_json::{json, Value};
+use std::{
+    io::{self, BufRead, Read, Write},
+    path::PathBuf,
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
+mod storage_root;
+use storage_root::validate_root;
+mod chatgpt {
+    include!(concat!(env!("OUT_DIR"), "/chatgpt/mod.rs"));
+}
+use chatgpt::{
+    credential::ChatGptCredentialMutationState,
+    lifecycle::{self, BrowserOpener, SignInEnvironment},
+    storage::{DefaultChatGptStorage, DpapiProtector},
+};
+#[derive(Deserialize)]
+#[serde(
+    tag = "action",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
+enum Request {
+    State {},
+    SignIn {},
+    Models {},
+    Generate {
+        model: String,
+        prompt: String,
+        account_id: String,
+    },
+    GenerateImages {
+        model: String,
+        prompt: String,
+        account_id: String,
+        images: Vec<chatgpt::plan::ElectronImage>,
+    },
+    Disconnect {},
+    Acknowledge {},
+}
+fn emit(value: Value) -> Result<(), ()> {
+    let mut out = io::stdout().lock();
+    serde_json::to_writer(&mut out, &value).map_err(|_| ())?;
+    out.write_all(b"\n").map_err(|_| ())?;
+    out.flush().map_err(|_| ())
+}
+struct Opener;
+impl BrowserOpener for Opener {
+    fn open(&self, url: &str) -> Result<(), lifecycle::ChatGptLifecycleError> {
+        emit(json!({"event":"authorize","url":url}))
+            .map_err(|_| lifecycle::ChatGptLifecycleError::BrowserOpen)
+    }
+}
+fn timestamp() -> Result<u64, &'static str> {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .map_err(|_| "clock")
+}
+fn identity(storage: &DefaultChatGptStorage) -> Result<Option<String>, String> {
+    storage.load_registration()
+        .map(|registration| registration.map(|value| value.account_id()))
+        .map_err(|_| "storage".into())
+}
+fn state(storage: &DefaultChatGptStorage) -> Result<Value, String> {
+    let connection = lifecycle::connection_state(storage, false, None).map_err(|_| "storage")?;
+    Ok(json!({"connection":connection,"accountId":identity(storage)?}))
+}
+async fn execute(storage: &DefaultChatGptStorage, request: Request) -> Result<Value, String> {
+    let guard = ChatGptCredentialMutationState::default();
+    match request {
+        Request::State {} => state(storage),
+        Request::SignIn {} => {
+            let transport = chatgpt::http::ReqwestTransport::new().map_err(|_| "connection")?;
+            let connection = lifecycle::sign_in(SignInEnvironment::new(
+                storage,
+                &transport,
+                &Opener,
+                Duration::from_secs(300),
+                timestamp()?,
+                &guard,
+            ))
+            .await
+            .map_err(|e| match e {
+                lifecycle::ChatGptLifecycleError::OAuth(chatgpt::oauth::OAuthError::Loopback(
+                    chatgpt::loopback::LoopbackError::Cancelled,
+                )) => "cancelled".to_owned(),
+                _ => "authentication".to_owned(),
+            })?;
+            Ok(json!({"connection":connection,"accountId":identity(storage)?}))
+        }
+        Request::Disconnect {} => {
+            let transport = chatgpt::http::ReqwestTransport::new().map_err(|_| "connection")?;
+            let connection = lifecycle::disconnect(storage, &transport, &guard)
+                .await
+                .map_err(|_| "storage")?;
+            Ok(json!({"connection":connection,"accountId":identity(storage)?}))
+        }
+        Request::Acknowledge {} => {
+            if let Some(mut registration) = storage.load_registration().map_err(|_| "storage")? {
+                registration.plan_usage_notice_acknowledged = true;
+                storage
+                    .save_registration(&registration)
+                    .map_err(|_| "storage")?;
+            }
+            state(storage)
+        }
+        Request::Models {} => {
+            let transport = chatgpt::plan::ReqwestPlanTransport::new().map_err(|_| "connection")?;
+            let models = chatgpt::plan::list_models(storage, &transport, &guard, timestamp()?)
+                .await
+                .map_err(|e| {
+                    serde_json::to_string(&e.code)
+                        .unwrap_or_default()
+                        .trim_matches('"')
+                        .to_owned()
+                })?;
+            Ok(json!({"models":models,"state":state(storage)?}))
+        }
+        // A JSON request is not proof of a Main approval. Keep the native
+        // generation entry closed until an authenticated handoff is available.
+        Request::Generate { .. } | Request::GenerateImages { .. } => Err("legacyBlocked".into()),
+    }
+}
+#[tokio::main]
+async fn main() {
+    // No credentials, prompts or provider error bodies in stderr/logs. One request per process.
+    let result = run().await;
+    let _ = emit(match result {
+        Ok(data) => json!({"ok":true,"data":data}),
+        Err(code) => json!({"ok":false,"code":code}),
+    });
+}
+async fn run() -> Result<Value, String> {
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    if args.len() != 2 || args[0] != "--data-dir" {
+        return Err("input".into());
+    }
+    let root = PathBuf::from(&args[1]);
+    if !root.is_absolute() {
+        return Err("input".into());
+    }
+    let mut bytes = Vec::new();
+    io::stdin()
+        .lock()
+        .take(12 * 1024 * 1024 + 1)
+        .read_until(b'\n', &mut bytes)
+        .map_err(|_| "input")?;
+    if bytes.len() > 12 * 1024 * 1024 || !bytes.ends_with(b"\n") {
+        return Err("input".into());
+    }
+    let request: Request = serde_json::from_slice(&bytes).map_err(|_| "input")?;
+    if !matches!(&request, Request::GenerateImages { .. }) && bytes.len() > 70000 {
+        return Err("input".into());
+    }
+    // Reject generation before validating or opening any credential storage.
+    if matches!(&request, Request::Generate { .. } | Request::GenerateImages { .. }) {
+        return Err("legacyBlocked".into());
+    }
+    if !cfg!(windows) {
+        return Err("unsupportedPlatform".into());
+    }
+    validate_root(&root)?;
+    let storage = DefaultChatGptStorage::new(&root, DpapiProtector);
+    let data = execute(&storage, request).await?;
+    if let Some(secret) = storage.load_credential().map_err(|_| "storage")? {
+        let public = serde_json::to_string(&data).map_err(|_| "invalidResponse")?;
+        for value in [
+            Some(&secret.access_token),
+            secret.refresh_token.as_ref(),
+            Some(&secret.id_token),
+        ]
+        .into_iter()
+        .flatten()
+        {
+            if public.contains(value.expose()) {
+                return Err("invalidResponse".into());
+            }
+        }
+    }
+    Ok(data)
+}
+
+#[cfg(test)]
+mod adapter_tests {
+    use super::*;
+    #[test]
+    fn rejects_unknown_actions_fields_and_secret_arguments() {
+        for value in [
+            json!({"action":"fetch","url":"https://example.com"}),
+            json!({"action":"state","token":"synthetic"}),
+            json!({"action":"generate","model":"gpt-test","prompt":"test"}),
+        ] {
+            assert!(serde_json::from_value::<Request>(value).is_err());
+        }
+        assert!(serde_json::from_value::<Request>(
+            json!({"action":"generate","model":"gpt-test","prompt":"test","accountId":"a"})
+        )
+        .is_ok());
+    }
+    #[test]
+    fn no_tauri_runtime_or_duplicated_authentication_source() {
+        let source = include_str!(concat!(env!("OUT_DIR"), "/chatgpt/lifecycle.rs"));
+        assert!(!source.contains("tauri::"));
+        assert!(source.contains("tokio::task::spawn_blocking"));
+    }
+}
+
+#[cfg(test)]
+fn test_block_on<F: std::future::Future>(future: F) -> F::Output {
+    tokio::runtime::Runtime::new()
+        .expect("test runtime")
+        .block_on(future)
+}

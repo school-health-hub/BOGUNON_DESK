@@ -14,7 +14,9 @@ import type { TaskActionStateInput } from "./types";
 
 type WorkspaceDataContextValue = {
   readonly state: WorkspaceDataState;
+  readonly calendarStatus?: {readonly connected: boolean; readonly pending: boolean; readonly failed: boolean; readonly loadedAt?: string; readonly bogunonPending?:boolean; readonly bogunonFailed?:boolean};
   readonly refresh: () => void;
+  readonly setEventCompleted?: (key:string,completed:boolean)=>Promise<'success'|'error'>;
   readonly setTaskCompleted: (taskId: string, completed: boolean) => Promise<TaskCompletionOutcome>;
   readonly setTaskActionState: (input: TaskActionStateInput) => Promise<TaskActionStateOutcome>;
   readonly pendingTaskId: string | null;
@@ -125,7 +127,7 @@ export function WorkspaceDataProvider({ children }: { readonly children: ReactNo
   return <WorkspaceDataContext.Provider value={value}>{children}</WorkspaceDataContext.Provider>;
 }
 
-export const useWorkspaceData = (): WorkspaceDataContextValue => {
+export const useWorkspaceData = (_calendarMonth?: Date): WorkspaceDataContextValue => {
   const value = useContext(WorkspaceDataContext);
   if (value === null) throw new Error("WorkspaceDataProvider가 필요합니다.");
   return value;

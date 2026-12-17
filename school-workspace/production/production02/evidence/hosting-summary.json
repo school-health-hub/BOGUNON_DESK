@@ -1,0 +1,24 @@
+{
+  "provider": "Vercel",
+  "project": "bogunon-desk-web",
+  "projectId": "prj_rKMACAeIgBRbCuWKjh2FzoJAJkzw",
+  "teamId": "team_bh4I5mAyK1BwXAYBGjGqARxv",
+  "framework": "nextjs",
+  "nodeVersion": "26.x",
+  "domain": "bogunon-desk-web.vercel.app",
+  "domainEvidence": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"result\": {\n    \"domains\": [\n      {\n        \"name\": \"bogunon-desk-web.vercel.app\",\n        \"apexName\": \"vercel.app\",\n        \"projectId\": \"prj_rKMACAeIgBRbCuWKjh2FzoJAJkzw\",\n        \"redirect\": null,\n        \"gitBranch\": null,\n        \"customEnvironmentId\": null,\n        \"updatedAt\": 1796352393338,\n        \"createdAt\": 1796352393338,\n        \"verified\": true\n      }\n    ],\n    \"pagination\": {\n      \"count\": 1,\n      \"next\": null,\n      \"prev\": 1796352393338\n    }\n  }\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "productionReadyDeployment": "dpl_8TRv4tGK9XyUT55z9nG6sfNPmkJo",
+  "noDeployOrConfigChanges": true,
+  "plan": "User reports free; tool did not return billing plan",
+  "filesystemProbe": "NOT RUN; no persistent POSIX volume offered by current Functions architecture",
+  "currentBffDeployment": "BLOCKED unchanged; shared session/flow/context needed"
+}

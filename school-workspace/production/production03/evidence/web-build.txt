@@ -1,0 +1,19 @@
+
+> school-health-desk@0.2.1 workspace:web:build
+> vite build --config school-workspace/production/deploy/vite.web.config.ts
+
+vite v8.3.0 building client environment for production...
+transforming...
+✓ 1997 modules transformed.
+rendering chunks...
+computing gzip size...
+build/workspace-web/index.html                   0.47 kB │ gzip:   0.36 kB
+build/workspace-web/assets/index-BNlQ80_k.css   27.93 kB │ gzip:   5.82 kB
+build/workspace-web/assets/index-CcISoata.js   425.94 kB │ gzip: 125.32 kB
+
+✓ built in 349ms
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

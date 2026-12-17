@@ -12,6 +12,8 @@ import {
   PanelsTopLeft,
   Utensils,
   CloudSun,
+  Newspaper,
+  Monitor,
 } from "lucide-react";
 import {
   CalendarWidget,
@@ -19,6 +21,7 @@ import {
   DdayWidget,
   MemoWidget,
   MealWidget,
+  NewsletterShortcutWidget,
   NotificationWidget,
   PriorityTaskWidget,
   QuickLauncherWidget,
@@ -32,6 +35,34 @@ import type { WidgetCategory, WidgetDefinition, WidgetType } from "./types";
 import { widgetTypes } from "./types";
 
 export const widgetRegistry = {
+  "school-systems": {
+    type: "school-systems",
+    title: "학교 업무 시스템",
+    description: "학교 업무 시스템 주소를 선택한 접속 환경에서 엽니다.",
+    category: "work",
+    component: () => null,
+    icon: Monitor,
+    defaultSize: { w: 12, h: 2 },
+    minW: 6,
+    minH: 2,
+    maxW: 12,
+    maxH: 4,
+    singleton: true,
+  },
+  "newsletter-shortcut": {
+    type: "newsletter-shortcut",
+    title: "보건소식지 제작소",
+    description: "보건소식지 제작소를 열어 기존 작업을 이어갑니다.",
+    category: "work",
+    component: NewsletterShortcutWidget,
+    icon: Newspaper,
+    defaultSize: { w: 3, h: 2 },
+    minW: 3,
+    minH: 2,
+    maxW: 5,
+    maxH: 3,
+    singleton: true,
+  },
   clock: {
     type: "clock",
     title: "날짜·시계",
@@ -216,7 +247,7 @@ export const widgetRegistry = {
   },
 } as const satisfies Record<WidgetType, WidgetDefinition>;
 
-export const widgetDefinitions = widgetTypes.map((type) => widgetRegistry[type]);
+export const widgetDefinitions = widgetTypes.filter(type=>type!=='school-systems').map((type) => widgetRegistry[type]);
 
 export const widgetLibraryCategories = [
   { id: "basic", title: "기본" },
@@ -225,7 +256,7 @@ export const widgetLibraryCategories = [
 ] as const satisfies readonly { readonly id: WidgetCategory; readonly title: string }[];
 
 export const assertWidgetRegistryIntegrity = (): void => {
-  const registeredTypes = widgetDefinitions.map((definition) => definition.type);
+  const registeredTypes = Object.values(widgetRegistry).map((definition) => definition.type);
   const uniqueTypes = new Set(registeredTypes);
 
   if (registeredTypes.length !== widgetTypes.length || uniqueTypes.size !== widgetTypes.length) {
