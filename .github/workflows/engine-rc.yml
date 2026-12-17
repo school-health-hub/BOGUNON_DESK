@@ -1,7 +1,7 @@
 name: Beta26 account hotfix
 on:
   push:
-    branches: [hotfix/beta26-auth]
+    branches: [release/beta26-calendar]
     paths: [.github/workflows/engine-rc.yml]
 permissions:
   contents: read
@@ -20,6 +20,22 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24.22.1
+      - name: Prepare approved OAuth configuration; distinct wrapping secrets
+        env:
+          BOGUNON_GOOGLE_GC09_DESKTOP_JSON: ${{ secrets.BOGUNON_GOOGLE_GC09_DESKTOP_JSON }}
+          BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256: ${{ secrets.BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256 }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $root=Join-Path $env:RUNNER_TEMP "beta26-calendar-$env:GITHUB_RUN_ID"
+          if(Test-Path $root){throw 'Owned temporary root exists'}
+          New-Item -ItemType Directory "$root/private","$root/export"|Out-Null
+          $acl=[Security.AccessControl.DirectorySecurity]::new();$acl.SetAccessRuleProtection($true,$false)
+          foreach($sid in @([Security.Principal.WindowsIdentity]::GetCurrent().User.Value,'S-1-5-18','S-1-5-32-544')){$acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]$sid,'FullControl','ContainerInherit,ObjectInherit','None','Allow'))}
+          Set-Acl "$root/private" $acl
+          if(!$env:BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE){throw 'Encrypted delivery unavailable'}
+          node scripts/qa/google-oauth-product-final-01.mjs prepare . "$root/private/google-calendar-product-oauth.json"
+          if($LASTEXITCODE){throw 'Approved OAuth input rejected; values withheld'}
+          "BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG=$root/private/google-calendar-product-oauth.json" >> $env:GITHUB_ENV
       - name: Stage and verify
         shell: pwsh
         run: |
