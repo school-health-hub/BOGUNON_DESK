@@ -60,7 +60,10 @@ try{
   $records=@(foreach($path in $targets){
     $entries=@($manifest.files | Where-Object {$_.path -eq $path})
     if($entries.Count -ne 1){throw 'Manifest target identity mismatch'}
-    $file=Join-Path $resources ($path.Replace('/','\'))
+    # Existing fixed stage-document-engine.mjs copies source-root license files
+    # into the staged licenses/ directory, not from source-root/licenses/.
+    $originalRelative=if($path.StartsWith('licenses/',[StringComparison]::Ordinal)){$path.Substring(9)}else{$path}
+    $file=Join-Path $resources ($originalRelative.Replace('/','\'))
     $item=Get-Item -LiteralPath $file
     if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Unexpected reparse target'}
     $sha=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
