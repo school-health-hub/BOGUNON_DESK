@@ -46,3 +46,21 @@ License: Apache-2.0; full text is retained in
 ## Sniglet
 
 The SUDARI wordmark uses Sniglet under the SIL Open Font License 1.1. The Windows application includes the original license alongside the font in `main/sudari-assets/sniglet-OFL.txt`. [Original license](scripts/qa/sudari-ux-03/fonts/sniglet-OFL.txt)
+
+## IeumOffice document engine
+
+The optional local HWP/HWPX document feature uses a subset of the IeumOffice
+0.14.2 CLI, based on GenOffice. The public project is maintained at
+[pblsketch/ieumoffice](https://github.com/pblsketch/ieumoffice) and the
+[source revision is pinned](https://github.com/pblsketch/ieumoffice/tree/bf5ebf92a6cfe792afffcadab7fd41c8ffb44c91).
+See the [upstream legal notices](https://ieumoffice.com/legal.html) and the
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+For an engine-inclusive distribution, preserve the upstream LICENSE, NOTICE,
+Unicode license, and applicable third-party license and attribution texts.
+This summary does not replace those texts. The final notice set must match
+the exact CLI, WASM, and other resources included in that distribution.
+
+> 본 제품은 한컴의 HWP 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.
+
+[한컴 HWP·OWPML 공개 규격](https://online.hancom.com/support/downloadCenter/hwpOwpml)
