@@ -1,0 +1,247 @@
+{
+  "task": "DESK22-LICENSE-CLOSURE-05 + WIN-LOADER-DIAG-01",
+  "asOf": "2026-12-17",
+  "overall": "PARTIAL_BLOCKED",
+  "releaseDecision": "HOLD",
+  "fixedSources": {
+    "L": "af986423054f12a86fbee98f4c979fb607c13670",
+    "S": "209dd1c92cb8659f1ea3539cc3eac74c38c375e4",
+    "product": "d231581a0072cc047e156544912ccbca40f967e2",
+    "R5": "42e5a0c1e033a9ccc4daa4fd13dc3218f60042be",
+    "QA": "2db12ff331c6d87442f9d9328e1490eb517c8559"
+  },
+  "branches": {
+    "L": "codex/desk22-license-closure-05",
+    "S": "codex/desk22-win-loader-diag-01"
+  },
+  "mainBefore": "9b557fb10bef32ff986dddcba3abf8fad01d2d06",
+  "licenseReportHead": "d9e1edb53abddcfd7094470d996b87bb7708199a",
+  "licenseDecision": "PARTIAL",
+  "developerPermission": {
+    "status": "USER_ATTESTED_LIMITED_CODE_USE",
+    "privateOriginalReviewed": false,
+    "privateOriginalPublished": false,
+    "thirdPartyRedistributionApproved": false,
+    "trademarkPermission": false,
+    "publicApache2ConditionalBasis": true,
+    "repeatPermissionRequest": false
+  },
+  "runtimeDecision": "BLOCKED",
+  "runRecords": [
+    {
+      "sha256": "c3ee436e566534c344163890daf4ec46b25423402df871fac766020c5a7cf856",
+      "run": 49951765859,
+      "job": 153965149560,
+      "source": "cdcc29053fbee1e9d126b30963e630e0705eb775",
+      "conclusion": "failure",
+      "classification": "QA_IMPORT_COUNT_PROPERTY_TYPO_PRECHECK_NO_CHILD",
+      "evidenceFile": "WINDOWS-ISOLATION-QA.run-49951765859.json"
+    },
+    {
+      "sha256": "ad2069f521c91d66c6c534c5c1a544ea1d2d1cfc10ef17e61652d3ac008970cb",
+      "run": 49951988780,
+      "job": 153965901229,
+      "source": "e4e36243797ec469b24c185893b2cdd1310e8db1",
+      "conclusion": "failure",
+      "classification": "ALL_SIX_DIAGNOSTIC_CHILD_ENTRY_FAIL",
+      "evidenceFile": "WINDOWS-ISOLATION-QA.run-49951988780.json"
+    }
+  ],
+  "priorPOC04Runs": [
+    49949315455,
+    49949478371
+  ],
+  "priorProductQA": {
+    "pass": 1965,
+    "fail": 66,
+    "pending": 5,
+    "newRegression": 0,
+    "reexecuted": false
+  },
+  "productConnection": "NOT_READY",
+  "engineIncludedRC": "HOLD",
+  "engineExcludedInternalRC": "INDEPENDENT_TRACK_NOT_RUN",
+  "actions": {
+    "productChange": false,
+    "engineChange": false,
+    "existingRefsChanged": false,
+    "systemPolicyChange": false,
+    "AI": false,
+    "fullRegression": false,
+    "packaging": false,
+    "mainMerge": false,
+    "releaseUpdater": false,
+    "externalInquirySent": false,
+    "paidService": false,
+    "actualEngineExecution": false
+  },
+  "licenseGates": {
+    "L01": {
+      "status": "BUILD_EVIDENCE_REQUIRED",
+      "criteria": "Exact official CJS linked contributor inputs + external assets and individual notices.",
+      "releaseGateClosed": false
+    },
+    "L02": {
+      "status": "BUILD_EVIDENCE_REQUIRED",
+      "criteria": "PDFium exact linked objects, embedded assets and original notices; provenance source pin established previously.",
+      "releaseGateClosed": false
+    },
+    "L03": {
+      "status": "EVIDENCE_PARTIAL",
+      "criteria": "49/48 retained; review declared vs concluded scope and package/version/path evidence.",
+      "releaseGateClosed": false
+    },
+    "L04": {
+      "status": "BUILD_EVIDENCE_REQUIRED",
+      "criteria": "hwp5/rhwp exact linked deps/embedded resources tied to official binary.",
+      "releaseGateClosed": false
+    },
+    "L05": {
+      "status": "PACKAGE_VERIFICATION_REQUIRED",
+      "criteria": "Notice implementation, original count/hash, offline access, actual installed product fonts.",
+      "releaseGateClosed": false
+    },
+    "L06": {
+      "status": "PRODUCT_NOTICE_REQUIRED",
+      "criteria": "Hancom designated notice at applicable existing UI/manual/help/source.",
+      "releaseGateClosed": false
+    },
+    "L07": {
+      "status": "PACKAGE_VERIFICATION_REQUIRED",
+      "criteria": "Official raw asset previously passed; signer and final installer/package verification NOT RUN.",
+      "releaseGateClosed": false
+    },
+    "L08": {
+      "status": "LEGAL_DECISION_REQUIRED",
+      "criteria": "Review actual third-party rights and compliance obligations, then internal product release decision. Separate supplier permission only for identified rights not already licensed, if applicable.",
+      "releaseGateClosed": false
+    }
+  },
+  "securityGates": {
+    "S01": {
+      "currentRawGateStatus": "FAIL_PRIOR_NOT_RERUN",
+      "releaseGateClosed": false,
+      "interpretation": "STRICT_FAIL_RETAINED; 100663296 configured / 105607168 kernel peak / 94818304 sampled private commit sum; no stress repeat"
+    },
+    "S02": {
+      "currentRawGateStatus": "NOT_RUN",
+      "releaseGateClosed": false,
+      "interpretation": "PRIOR_NARROW_POC_PASS retained; this run not rerun"
+    },
+    "S03": {
+      "currentRawGateStatus": "NOT_RUN",
+      "releaseGateClosed": false,
+      "interpretation": "PRIOR_NARROW_POC_PASS retained; all reparse and TOCTOU not proven"
+    },
+    "S04": {
+      "currentRawGateStatus": "FAIL",
+      "releaseGateClosed": false,
+      "interpretation": "ENTRY_FAIL; actual network tests NOT_RUN"
+    },
+    "S05": {
+      "currentRawGateStatus": "FAIL",
+      "releaseGateClosed": false,
+      "interpretation": "ENTRY_FAIL; actual file and other-work denial NOT_RUN"
+    },
+    "S06": {
+      "currentRawGateStatus": "POC_PASS_SCOPE_ONLY",
+      "releaseGateClosed": false,
+      "interpretation": "Current limited synthetic cleanup PASS; crash/restart janitor NOT_RUN"
+    },
+    "S07": {
+      "currentRawGateStatus": "BLOCKED_NOT_STANDARD_USER",
+      "releaseGateClosed": false,
+      "interpretation": "BLOCKED: actual runner elevated and admin; no standard-user environment"
+    },
+    "S08": {
+      "currentRawGateStatus": "NOT_RUN",
+      "releaseGateClosed": false,
+      "interpretation": "NOT_RUN"
+    },
+    "S09": {
+      "currentRawGateStatus": "NOT_RUN",
+      "releaseGateClosed": false,
+      "interpretation": "NOT_RUN"
+    },
+    "S10": {
+      "currentRawGateStatus": "NOT_RUN",
+      "releaseGateClosed": false,
+      "interpretation": "NOT_RUN actual Electron/IeumOffice"
+    }
+  },
+  "actualNativeTestCounts": {
+    "BLOCKED": 1,
+    "PASS": 58,
+    "NOT_RUN": 13,
+    "FAIL": 6
+  },
+  "actualEntryMatrix": [
+    {
+      "id": "AC_ORIGINAL_ENTRY",
+      "status": "FAIL",
+      "exitCode": 3221225794
+    },
+    {
+      "id": "LPAC_ORIGINAL_ENTRY",
+      "status": "FAIL",
+      "exitCode": 3221225794
+    },
+    {
+      "id": "AC_CRT_MIN_ENTRY",
+      "status": "FAIL",
+      "exitCode": 3221225794
+    },
+    {
+      "id": "LPAC_CRT_MIN_ENTRY",
+      "status": "FAIL",
+      "exitCode": 3221225794
+    },
+    {
+      "id": "AC_NOCRT_MIN_ENTRY",
+      "status": "FAIL",
+      "exitCode": 3221225794
+    },
+    {
+      "id": "LPAC_NOCRT_MIN_ENTRY",
+      "status": "FAIL",
+      "exitCode": 3221225794
+    }
+  ],
+  "actualImportMatrix": {
+    "original": {
+      "dlls": [
+        "advapi32.dll",
+        "bcrypt.dll",
+        "kernel32.dll",
+        "ole32.dll",
+        "userenv.dll",
+        "ws2_32.dll"
+      ],
+      "apiCount": 145,
+      "delayLoadHeading": false,
+      "sha256": "fd3f13b08d7eb8ffb3e483089f57ba99223dff119cba31bde1472cfd30a34e70"
+    },
+    "crtMin": {
+      "dlls": [
+        "kernel32.dll"
+      ],
+      "apiCount": 70,
+      "delayLoadHeading": false,
+      "sha256": "50ee33f55875c21fb081665609fff88ac6726b6fefa6cff62de79ec6348f97a0"
+    },
+    "noCrtMin": {
+      "dlls": [
+        "kernel32.dll"
+      ],
+      "apiCount": 1,
+      "delayLoadHeading": false,
+      "sha256": "5cd87aca16459deee768d5a746495df3396ba9cb1cc63e9650f156a53ca36206"
+    }
+  },
+  "decisionNext": [
+    "No repeat identical loader matrix or existing Job stress",
+    "Secure actual already-authorized non-admin Windows11 environment, rerun bounded minimal diagnostic only if environment differs",
+    "Use official public or independently reproducible exact build evidence before supplier request; approval needed only before actual outreach",
+    "Native Broker/product link after independently verified actual access isolation and actual engine compatibility plus remaining required release gates"
+  ]
+}

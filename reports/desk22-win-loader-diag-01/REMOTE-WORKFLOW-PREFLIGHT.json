@@ -1,0 +1,48 @@
+{
+  "task": "DESK22-CLOSURE05-LOADER-DIAG01",
+  "branchBases": {
+    "L": "af986423054f12a86fbee98f4c979fb607c13670",
+    "S": "209dd1c92cb8659f1ea3539cc3eac74c38c375e4",
+    "product": "d231581a0072cc047e156544912ccbca40f967e2",
+    "R5": "42e5a0c1e033a9ccc4daa4fd13dc3218f60042be",
+    "QA": "2db12ff331c6d87442f9d9328e1490eb517c8559"
+  },
+  "branches": {
+    "L": "codex/desk22-license-closure-05",
+    "S": "codex/desk22-win-loader-diag-01"
+  },
+  "pinnedMainBefore": "9b557fb10bef32ff986dddcba3abf8fad01d2d06",
+  "visibility": "public",
+  "standardRunner": "windows-2025",
+  "reusedVerifiedGitBlobCount": 126,
+  "additionalWorkflowSources": [
+    {
+      "path": ".github/workflows/desk22-license-closure-02.yml",
+      "sha": "755f56e7aaad22507cc3e4ee5c554e878e465e50",
+      "source": "name: DESK22 License Closure 02 (read-only asset probe)\non:\n  push:\n    branches: [codex/desk22-license-closure-02-20261217]\n    paths: ['.github/workflows/desk22-license-closure-02.yml', 'poc/desk22-license-closure-02/inspect-cli-bundle.ps1']\n"
+    },
+    {
+      "path": ".github/workflows/desk22-win-isolation-poc-01.yml",
+      "sha": "ea94b296b14951a96a568b653c1f743af18dbe1b",
+      "source": "name: DESK22 Windows Isolation POC 01 (synthetic only)\non:\n  push:\n    branches: [codex/desk22-win-isolation-poc-01-20261217]\n    paths:\n      - '.github/workflows/desk22-win-isolation-poc-01.yml'\n      - 'poc/desk22-win-isolation-poc-01/windows-isolation-poc.cpp'\n      - 'poc/desk22-win-isolation-poc-01/run-windows-isolation-poc.ps1'\n"
+    },
+    {
+      "path": ".github/workflows/desk22-win-isolation-poc-02.yml",
+      "sha": "eea4ccc845f58666c8647199eec43c4e5f59eee9",
+      "source": "name: DESK22 Windows Isolation POC 02 (synthetic only)\non:\n  push:\n    branches: [codex/desk22-win-isolation-poc-02]\n    paths:\n      - '.github/workflows/desk22-win-isolation-poc-02.yml'\n      - 'poc/desk22-win-isolation-poc-02/windows-isolation-poc.cpp'\n      - 'poc/desk22-win-isolation-poc-02/run-windows-isolation-poc.ps1'\n"
+    },
+    {
+      "path": ".github/workflows/desk22-win-isolation-poc-03.yml",
+      "sha": "a92517dbbf4ea0f7e91ae3ae22a9cc8a1eabc5b8",
+      "source": "name: DESK22 Windows Isolation POC 03 (synthetic only)\non:\n  push:\n    branches: [codex/desk22-win-isolation-poc-03]\n    paths:\n      - '.github/workflows/desk22-win-isolation-poc-03.yml'\n      - 'poc/desk22-win-isolation-poc-03/windows-isolation-poc.cpp'\n      - 'poc/desk22-win-isolation-poc-03/run-windows-isolation-poc.ps1'\n"
+    },
+    {
+      "path": ".github/workflows/desk22-win-isolation-poc-04.yml",
+      "sha": "c3d94376395dd2a764aecd4c61a71d972b39738a",
+      "source": "name: DESK22 Windows Isolation POC 04 (synthetic only)\non:\n  push:\n    branches: [codex/desk22-win-isolation-poc-04]\n    paths:\n      - '.github/workflows/desk22-win-isolation-poc-04.yml'\n      - 'poc/desk22-win-isolation-poc-04/windows-isolation-poc.cpp'\n      - 'poc/desk22-win-isolation-poc-04/run-windows-isolation-poc.ps1'\n"
+    }
+  ],
+  "existingPushTriggersMatchingNewBranches": [],
+  "unscopedPush": [],
+  "workflowRunTriggers": []
+}
