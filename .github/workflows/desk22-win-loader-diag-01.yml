@@ -1,0 +1,42 @@
+name: DESK22 Windows Loader Diagnostic 01 (synthetic only)
+on:
+  push:
+    branches: [codex/desk22-win-loader-diag-01]
+    paths:
+      - '.github/workflows/desk22-win-loader-diag-01.yml'
+      - 'poc/desk22-win-loader-diag-01/**'
+permissions:
+  contents: read
+jobs:
+  native-loader-synthetic:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - name: Checkout only independent synthetic sources
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            poc/desk22-win-loader-diag-01
+          sparse-checkout-cone-mode: false
+      - name: Build and run bounded native loader diagnostic
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $json=Join-Path $env:RUNNER_TEMP ('desk22-loader-evidence-'+[guid]::NewGuid().ToString('N')+'.json')
+          & pwsh -NoProfile -File ./poc/desk22-win-loader-diag-01/run-windows-loader-diag.ps1 -WorkRoot $env:RUNNER_TEMP -JsonOutput $json
+          $rc=$LASTEXITCODE
+          if(Test-Path -LiteralPath $json -PathType Leaf){
+            $bytes=[IO.File]::ReadAllBytes($json)
+            if($bytes.Length -gt 2000000){throw 'Evidence exceeded bounded limit'}
+            $sha=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+            $b64=[Convert]::ToBase64String($bytes)
+            Write-Output "DESK22_LOADER_SHA256=$sha"
+            for($offset=0;$offset -lt $b64.Length;$offset+=1800){
+              $n=[Math]::Min(1800,$b64.Length-$offset)
+              Write-Output ("DESK22_LOADER_CHUNK="+($offset/1800).ToString()+":"+$b64.Substring($offset,$n))
+            }
+            Remove-Item -LiteralPath $json -Force
+          }else{throw 'No structured native evidence produced'}
+          if($rc -ne 0){exit $rc}
