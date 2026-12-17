@@ -99,7 +99,9 @@ async function check(mode){
  assert(!existsSync(custom));
  await set({rcDeny:false});
  assert.equal((await create('학생명: 예시')).errorCode,'INPUT_INVALID');
- assert.equal((await create('![x](file:///outside)')).errorCode,'INPUT_INVALID');
+ const blocked=await invoke('createHwpx',{consumer,markdown:'![x](file:///outside)',outputGrantId:(await call('selectOutput',request)).grantId});
+ assert.equal(blocked.ok,false);
+ assert.equal(blocked.error.code,'INVALID_INPUT');
  assert(!existsSync(custom));
  const made=await finish(await create(fresh),consumer);
  assert.equal(hash(custom),made.resultSha256);
