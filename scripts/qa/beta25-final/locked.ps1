@@ -37,7 +37,7 @@ try {
       $interrupted=$true
       Write-Host 'PASS interrupted hash-verified isolated NSIS process tree'
     }
-    if ($detail -match 'installerExited=True\' -and $detail -match 'restart=skipped-unverified-installation') {break}
+    if ($detail -match 'installerExited=True' -and $detail -match 'restart=skipped-unverified-installation') {break}
   }
   Write-Host "Locked outcome $state"
   Write-Host $detail
