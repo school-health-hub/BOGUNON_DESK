@@ -21,12 +21,12 @@ fn version_matches(path:&Path,expected:&str)->bool {
     }
 }
 use sha2::{Digest, Sha256};
-use std::{env, ffi::OsStr, fs::{self, File}, io::{Read, Result}, os::windows::ffi::OsStrExt, path::{Path, PathBuf}, process::{Command, Stdio}, sync::atomic::{AtomicBool,Ordering}, thread, time::{Duration, Instant}};
+use std::{env, ffi::OsStr, fs::{self, File}, io::{Read, Result}, os::windows::ffi::OsStrExt, path::{Path, PathBuf}, process::{Command, Stdio}, sync::atomic::{AtomicBool}, thread, time::{Duration, Instant}};
 use windows_sys::Win32::{
-    Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, HWND, LPARAM, LRESULT, WAIT_OBJECT_0, WPARAM},
+    Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, HWND, WAIT_OBJECT_0},
     Graphics::Gdi::UpdateWindow,
-    System::{LibraryLoader::GetModuleHandleW, Threading::{CreateMutexW, OpenProcess, WaitForSingleObject}},
-    UI::{Controls::{InitCommonControls, PBM_SETMARQUEE, PROGRESS_CLASSW}, WindowsAndMessaging::*},
+    System::{Threading::{CreateMutexW, OpenProcess, WaitForSingleObject}},
+    UI::WindowsAndMessaging::*,
 };
 
 const WM_STAGE: u32 = WM_APP + 1;
@@ -70,13 +70,9 @@ fn run(window:HWND,input:Input){
     diagnostics(&input,&format!("installed:{}",input.next),Some(pid),"updated application started\ninstallerExitCode=0\nrestart=started");finish(window,true);
 }
 
-unsafe extern "system" fn window_proc(window:HWND,message:u32,wparam:WPARAM,lparam:LPARAM)->LRESULT{match message{
-    WM_CREATE=>{let title=wide("BOGUNON DESK 업데이트");let status=wide("업데이트를 안전하게 준비하고 있습니다.");CreateWindowExW(0,wide("STATIC").as_ptr(),title.as_ptr(),WS_CHILD|WS_VISIBLE,28,24,440,30,window,std::ptr::null_mut(),std::ptr::null_mut(),std::ptr::null());CreateWindowExW(0,wide("STATIC").as_ptr(),status.as_ptr(),WS_CHILD|WS_VISIBLE,28,70,440,42,window,(STATUS_ID as isize) as _,std::ptr::null_mut(),std::ptr::null());let progress=CreateWindowExW(0,PROGRESS_CLASSW,std::ptr::null(),WS_CHILD|WS_VISIBLE|8,28,126,440,16,window,(102isize) as _,std::ptr::null_mut(),std::ptr::null());SendMessageW(progress,PBM_SETMARQUEE,1,25);0}
-    WM_STAGE=>{let value=wide(match wparam{0=>"서명된 정보와 설치 파일의 SHA-256을 대조하고 있습니다.",1=>"BOGUNON DESK가 안전하게 종료되기를 기다리고 있습니다.",2=>"업데이트를 설치하고 있습니다. 완료 시점을 확인할 수 없어 백분율은 표시하지 않습니다.",_=>"새 버전을 확인하고 다시 실행하고 있습니다."});SetWindowTextW(GetDlgItem(window,STATUS_ID),value.as_ptr());0}
-    WM_FINISH=>{MAY_CLOSE.store(true,Ordering::Release);if wparam==0{let value=wide("설치가 끝나지 않았다면 다시 설치하지 마세요. 종료 후 DESK에서 버전을 확인해 주세요. 열리지 않으면 관리자에게 문의하세요.");SetWindowTextW(GetDlgItem(window,STATUS_ID),value.as_ptr());}else{DestroyWindow(window);}0}
-    WM_CLOSE=>{if MAY_CLOSE.load(Ordering::Acquire){DestroyWindow(window);}0},WM_DESTROY=>{PostQuitMessage(0);0},_=>DefWindowProcW(window,message,wparam,lparam)}}
+mod progress;
 
-fn main(){let Ok(input)=input() else{return};let mutex_name=wide("Local\\BOGUNON_DESK_UPDATE_HELPER");unsafe{let mutex=CreateMutexW(std::ptr::null(),1,mutex_name.as_ptr());if mutex.is_null(){return}if GetLastError()==ERROR_ALREADY_EXISTS{state(&input,"duplicate-update");CloseHandle(mutex);return}InitCommonControls();let instance=GetModuleHandleW(std::ptr::null());let class=wide("BogunonUpdateHelperWindow");let mut wc:WNDCLASSW=std::mem::zeroed();wc.hCursor=LoadCursorW(std::ptr::null_mut(),IDC_ARROW);wc.hInstance=instance;wc.lpszClassName=class.as_ptr();wc.lpfnWndProc=Some(window_proc);wc.hbrBackground=6usize as _;RegisterClassW(&wc);let title=wide("BOGUNON DESK 업데이트");let window=CreateWindowExW(WS_EX_TOPMOST,class.as_ptr(),title.as_ptr(),WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU,CW_USEDEFAULT,CW_USEDEFAULT,512,210,std::ptr::null_mut(),std::ptr::null_mut(),instance,std::ptr::null());if window.is_null(){CloseHandle(mutex);return}ShowWindow(window,SW_SHOW);ShowWindow(window,SW_SHOW);UpdateWindow(window);if fs::write(&input.result,"parent-wait").is_err(){return}let window_value=window as isize;thread::spawn(move||run(window_value as HWND,input));let mut message:MSG=std::mem::zeroed();while GetMessageW(&mut message,std::ptr::null_mut(),0,0)>0{TranslateMessage(&message);DispatchMessageW(&message);}CloseHandle(mutex);}}
+fn main(){let Ok(input)=input() else{return};let mutex_name=wide("Local\\BOGUNON_DESK_UPDATE_HELPER");unsafe{let mutex=CreateMutexW(std::ptr::null(),1,mutex_name.as_ptr());if mutex.is_null(){return}if GetLastError()==ERROR_ALREADY_EXISTS{state(&input,"duplicate-update");CloseHandle(mutex);return}let window=progress::create();if window.is_null(){CloseHandle(mutex);return}ShowWindow(window,SW_SHOW);ShowWindow(window,SW_SHOW);UpdateWindow(window);if fs::write(&input.result,"parent-wait").is_err(){return}let window_value=window as isize;thread::spawn(move||run(window_value as HWND,input));let mut message:MSG=std::mem::zeroed();while GetMessageW(&mut message,std::ptr::null_mut(),0,0)>0{TranslateMessage(&message);DispatchMessageW(&message);}CloseHandle(mutex);}}
 #[cfg(test)]
 #[test]
 #[ignore = "requires a packaged Windows EXE"]
