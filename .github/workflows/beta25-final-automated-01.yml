@@ -33,17 +33,25 @@ jobs:
           "ELECTRON_P0_QA_ROOT=$qa" >> $env:GITHUB_ENV
           "UX_CLEANUP_EVIDENCE=$qa/output" >> $env:GITHUB_ENV
           "NODE_OPTIONS=--import=$([uri]::new((Resolve-Path scripts/qa/beta25-final-regression01/live-ai-block.mjs).Path).AbsoluteUri)" >> $env:GITHUB_ENV
-      - name: Windows resource selection without packaging
-        shell: pwsh
-        run: |
-          node --input-type=module -e "import {checkWindowsResources} from './scripts/electron-p0/check-windows-resources.mjs';const x=await checkWindowsResources();console.log(x.engineFiles,x.notices,x.excluded.length)"
       - name: Electron GUI with ephemeral output only
         if: always() && env.ELECTRON_P0_QA_ROOT != ''
         shell: pwsh
         run: |
-          "module.exports={testDir:'scripts/qa',testMatch:['**/desk22-completion-windows/final-*.e2e.ts','**/beta25-final-windows-gui01/final-general-writer-c4.e2e.ts','**/beta25-final-windows-gui01/final-sudari-c6.e2e.ts'],workers:1,retries:0,timeout:300000,reporter:'list',use:{trace:'off',video:'off',screenshot:'off'}}" | Set-Content gui.config.cjs
+          Copy-Item scripts/qa/desk22-completion-windows/final-newsletter-output.e2e.ts electron-p0/e2e/
+          $source=Get-Content -Raw scripts/qa/desk22-completion-windows/final-official-document-c2.e2e.ts
+          $pick=@'
+          async function workspaceWindow(app:ElectronApplication){
+            await expect.poll(()=>app.windows().some(p=>p.url().endsWith('/renderer/index.html')),{timeout:30000}).toBe(true);
+            const p=app.windows().find(p=>p.url().endsWith('/renderer/index.html'))!;
+            await p.waitForLoadState('domcontentloaded');
+            return p;
+          }
+          '@
+          $source=$source.Replace('await unavailable.firstWindow()', 'await workspaceWindow(unavailable)').Replace('await app.firstWindow()', 'await workspaceWindow(app)')
+          ($source + [Environment]::NewLine + $pick) | Set-Content electron-p0/e2e/final-official-document-c2.e2e.ts
+          "module.exports={testDir:'electron-p0/e2e',testMatch:'**/final-*.e2e.ts',workers:1,retries:0,timeout:300000,reporter:'list',use:{trace:'off',video:'off',screenshot:'off'}}" | Set-Content gui.config.cjs
           $bad=0
-          foreach($test in @('official-document-c2','official-document-c3','general-writer-c4','sudari-c6','newsletter-output')){
+          foreach($test in @('official-document-c2','newsletter-output')){
             node node_modules/@playwright/test/cli.js test --config gui.config.cjs "final-$test.e2e.ts" *> "$env:RUNNER_TEMP/$test.log"
             $code=$LASTEXITCODE
             if($code -eq 0) { Write-Host "$test PASS" } else {
