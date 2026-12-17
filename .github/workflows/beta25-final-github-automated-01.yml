@@ -35,62 +35,151 @@ jobs:
           "ELECTRON_P0_QA_ROOT=$qa" >> $env:GITHUB_ENV
           "UX_CLEANUP_EVIDENCE=$qa/output" >> $env:GITHUB_ENV
           "NODE_OPTIONS=--import=$([uri]::new((Resolve-Path scripts/qa/beta25-final-regression01/live-ai-block.mjs).Path).AbsoluteUri)" >> $env:GITHUB_ENV
-      - name: Build the existing Windows SQLCipher and DPAPI QA helper
-        shell: pwsh
-        run: node scripts/electron-p0/build-finance.mjs
-      - name: Verify real MY FINANCE in an empty isolated local profile
+      - name: Atomic task storage interruption
+        if: always() && env.ELECTRON_P0_QA_ROOT != ''
         shell: pwsh
         run: |
           @'
-          const { _electron,expect }=require('@playwright/test');
-          const fs=require('node:fs'),path=require('node:path'),id=require('node:crypto').randomUUID();
-          const crypto=require('node:crypto');
-          function seal(name,buf){
-           const k=crypto.randomBytes(32),iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',k,iv);
-           const payload=Buffer.concat([crypto.publicEncrypt({key:'-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAoSJkKN1GpfI0F5a6i5Nw\nOqFCsIEXXnfwjI+8w+blVbFPhhr39sYGcETJwMvrbSUL/y6Ikjx16Z8Nk1eI3Lay\nl6/rtb4Rm+3G7JgA2Mh4D2837XkaD2Pxww+usvYWljhm7t1WM+ri400CKGdDWI75\nQEMBsFHJacQqGv1czKsCUOndx52FBPcAPlKf5Ym8PxHpLweVXfCpvqznTJ6kjqmQ\nRfOyPfmNrHVcvZFK2aVGHxUQrr2cCcMbzqOWxu/ZNEMkpTjWw5zUQ0st+tgO4zKE\n/EHrNmWhCvDFg/eXljejiRdZV1nakjJF+A8TaKJs+017P16OuNIvrVvSo1Dv0DsM\n6wFBwaZcIFuCnW01bBjmYxByQTi3VonHiw3b+08raBa7aaqvxV0CTdXKASSNDpxY\nlIaTiowL8KCea0cmqJ9YTsgQQZaqghnxBqPaP+xEEyyCuQn+k8wTbWyeQRnukeSe\nnSk//Cu8Zqcyy+adNItc++mHPKRkB9sQ4LnRsbmQNL6TAgMBAAE=\n-----END PUBLIC KEY-----\n',oaepHash:'sha256'},k),iv,c.update(buf),c.final(),c.getAuthTag()]).toString('base64');
-           payload.match(/.{1,4000}/g).forEach((s,i)=>console.log('SEALED',name,i,s))
+          const {_electron,expect}=require('@playwright/test'),path=require('node:path'),fs=require('node:fs'),id=require('node:crypto').randomUUID()
+          const launch=async()=>{
+           const a=await _electron.launch({chromiumSandbox:true,args:[path.resolve('build/electron-p0-app')],env:{...process.env,ELECTRON_P0_TEST_RUN:id,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_DEV_URL:''}})
+           await expect.poll(()=>a.windows().some(p=>p.url().endsWith('/renderer/index.html')),{timeout:30000}).toBe(true)
+           return [a,a.windows().find(p=>p.url().endsWith('/renderer/index.html'))]
           }
-          const root=process.env.ELECTRON_P0_QA_ROOT;
-          const settings=path.join(root,'test-runs',id,'user-data','poc-settings');
-          fs.mkdirSync(settings,{recursive:true});
-          fs.writeFileSync(path.join(settings,'onboarding.json'),JSON.stringify({version:1,completed:true}));
-          (async()=>{
-            const a=await _electron.launch({chromiumSandbox:true,args:[path.resolve('build/electron-p0-app')],env:{...process.env,ELECTRON_P0_TEST_RUN:id,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_DEV_URL:''}});
-            try {
-              await expect.poll(()=>a.windows().some(p=>p.url().endsWith('/renderer/index.html')),{timeout:30000}).toBe(true);
-              const p=a.windows().find(p=>p.url().endsWith('/renderer/index.html'));
-              p.setDefaultTimeout(30000);
-              const b=await a.browserWindow(p);
-              await b.evaluate(w=>{w.show();w.focus()});
-              const skip=p.getByRole('button',{name:'나중에 설정',exact:true});
-              if(await skip.waitFor({timeout:5000}).then(()=>true,()=>false))await skip.click();
-              await p.getByRole('button',{name:'전체 업무 도구',exact:true}).click();
-              await p.getByRole('button',{name:'MY FINANCE',exact:true}).click();
-              await p.locator('.electron-finance-host').waitFor();
-              await p.getByText('아직 등록된 수입이 없습니다',{exact:true}).waitFor();
-              if(!await p.evaluate(async()=>{const s=await window.electronWork.finance.status();return s.ok&&s.data.available}))throw Error('NATIVE');
-          const sleep=ms=>new Promise(r=>setTimeout(r,ms))
-          for(const [x,y] of [[1280,800],[1600,900]]){
-           await b.evaluate((w,[x,y])=>{w.unmaximize();w.setContentSize(x,y)},[x,y]);await sleep(800);
-           const size=await p.evaluate(()=>[innerWidth,innerHeight,document.documentElement.scrollWidth]);
-           console.log('RESULT finance-viewport',...size);
-           seal('finance'+x,await p.screenshot())
-          }
-          await p.getByRole('button',{name:'백업·복원',exact:true}).click();
-          await p.getByLabel('백업 비밀번호',{exact:true}).waitFor();await sleep(400);
-          seal('transfer',await p.screenshot())
-          const file=path.join(process.env.RUNNER_TEMP,'demo.bgfnbk')
-          await a.evaluate(({dialog},f)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:f});dialog.showOpenDialog=async()=>({canceled:false,filePaths:[f]})},file)
-          const result=await p.evaluate(async()=>{
-           const api=window.electronWork.finance,l=await api.load(),expected=l.data.identity,password=crypto.randomUUID()
-           const save=await api.exportBackup({expected,password});if(!save.ok||!save.data)return 'EXPORT_FAIL'
-           const inspect=async pw=>{const s=await api.selectBackup();if(!s.ok||!s.data)throw Error('pick');const r=await api.inspectBackup({token:s.data,password:pw});await api.cancelBackup({token:s.data});return r}
-           const bad=await inspect('deliberately-invalid'),good=await inspect(password)
-           return !bad.ok&&good.ok&&good.data.backupDatasetId===expected.datasetId?'PASS':'CHECK'
+          ;(async()=>{
+           let [a,p]=await launch()
+           try{
+           const save=title=>p.evaluate(async title=>{
+           const api=window.electronWork.tasks,d=(await api.load()).data.document
+           d.tasks=[{title,scheduledDate:'2026-12-17',dueDate:null,id:crypto.randomUUID(),completed:false,priority:'normal',category:'보고',dday:false}]
+           return (await api.save(d,d.revision)).ok
+           },title)
+           expect(await save('검토 완료')).toBe(true)
+           const flag=path.join(process.env.ELECTRON_P0_QA_ROOT,'paused')
+           await a.evaluate(({},flag)=>{
+           const fs=process.getBuiltinModule('fs'),orig=fs.promises.rename
+           fs.promises.rename=async function(src,dest){
+           if(String(dest).endsWith('tasks.json')&&!String(dest).endsWith('backup.json')){
+           fs.writeFileSync(flag,'paused');return new Promise(()=>{})
+           }
+           return orig(src,dest)
+           }
+           process.getBuiltinModule('module').syncBuiltinESMExports()
+           },flag)
+           void save('미완료').catch(()=>{})
+           await expect.poll(()=>fs.existsSync(flag),{timeout:12000}).toBe(true)
+           const proc=a.process(),exit=new Promise(r=>proc.once('exit',r));proc.kill('SIGKILL');await exit
+           console.log('RESULT pre-rename-kill PASS')
+           await new Promise(r=>setTimeout(r,1800))
+           ;[a,p]=await launch()
+           const state=await p.evaluate(async()=> (await window.electronWork.tasks.load()).data)
+           expect(state.document.revision).toBe(1);expect(state.document.tasks.map(t=>t.title)).toEqual(['검토 완료'])
+           console.log('RESULT same-profile-recovery PASS')
+           }finally{await a.evaluate(({app})=>app.exit(0)).catch(()=>{})}
+          })().catch(e=>{console.log('RESULT crash-check FAIL',e.stack.match(/crash.cjs:\d+/)?.[0]);process.exit(1)})
+          '@ | Set-Content -Encoding utf8 crash.cjs
+          node crash.cjs
+      - name: Windows helper ownership and drop queue
+        if: always() && env.ELECTRON_P0_QA_ROOT != ''
+        shell: pwsh
+        run: |
+
+          $env:TEMP=$env:RUNNER_TEMP
+          $env:TMP=$env:RUNNER_TEMP
+          'dummy' | Out-Null
+          'public class Waiter {public static void Main(){ System.Threading.Thread.Sleep(30000); }}' | Set-Content waiter.cs
+          & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo waiter.cs
+          if($LASTEXITCODE){throw 'fixture'}
+          @'
+          import {it,expect} from 'vitest'
+          import {RecordHelperProcess} from '../main/record-helper-process'
+          import {spawn} from 'node:child_process'
+          import {resolve} from 'node:path'
+          it('owned timeout and abort preserve sibling',async()=>{
+           const exe=resolve('waiter.exe'),other=spawn(exe,[],{stdio:'ignore'})
+           try{
+           for(const mode of ['timeout','canceled']){
+           const h=new RecordHelperProcess(exe,mode==='timeout'?650:12000),c=new AbortController()
+           const req=h.run('synthetic.pdf',c.signal)
+           if(mode==='canceled')setTimeout(()=>c.abort(),400)
+           await expect(req).rejects.toThrow(mode);await h.flush()
+           expect(other.exitCode).toBeNull();expect(process.kill(other.pid!,0)).toBe(true)
+           }
+           }finally{other.kill()}
           })
-          console.log('RESULT finance-backup',result,fs.existsSync(file)&&fs.statSync(file).size)
-          if(result!=='PASS')throw Error('backup')
-          }finally{await a.evaluate(({app})=>app.exit(0)).catch(()=>{});}
-          })().catch(e=>{seal('error',Buffer.from(String(e.stack)));process.exitCode=1});
-          '@ | Set-Content finance-check.cjs
-          node finance-check.cjs
+          '@ | Set-Content -Encoding utf8 electron-p0/tests/owned.test.ts
+          node node_modules/vitest/vitest.mjs run electron-p0/tests/owned.test.ts electron-p0/tests/file-drop.test.ts -t "owned timeout|does not overwrite an outstanding|cancels an in-flight import" --no-file-parallelism *> "$env:RUNNER_TEMP/qa.log"
+          $code=$LASTEXITCODE
+          Get-Content "$env:RUNNER_TEMP/qa.log" | Select-String "RESULT |passed|failed|Error:|.e2e.ts:\d+|.test.tsx?:\d+" | Select-Object -First 24 | ForEach-Object { $_.Line.Substring(0,[Math]::Min(155,$_.Line.Length)) }
+          exit $code
+      - name: Windows native file dialogs and unsaved document
+        if: always() && env.ELECTRON_P0_QA_ROOT != ''
+        shell: pwsh
+        run: |
+
+          ./scripts/desk22/stage-document-engine.ps1
+          $env:TEMP=$env:RUNNER_TEMP
+          $env:TMP=$env:RUNNER_TEMP
+          Get-Content scripts/qa/desk22-completion-windows/final-official-document-c2.e2e.ts -TotalCount 27 | Set-Content electron-p0/e2e/native.e2e.ts
+          @'
+          param([int]$ownerId,[string]$dest)
+          $ErrorActionPreference='Stop'
+          Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+          $uia=[System.Windows.Automation.AutomationElement]
+          $tree=[System.Windows.Automation.TreeScope]
+          $cond=[System.Windows.Automation.AndCondition]::new([System.Windows.Automation.PropertyCondition]::new($uia::ProcessIdProperty,$ownerId),[System.Windows.Automation.PropertyCondition]::new($uia::ClassNameProperty,'#32770'))
+          for($i=0;$i -lt 50;$i++){
+           $dlg=$uia::RootElement.FindFirst($tree::Children,$cond)
+           if($dlg){
+           $edit=$dlg.FindFirst($tree::Descendants,[System.Windows.Automation.PropertyCondition]::new($uia::AutomationIdProperty,'1148'))
+           if($edit){break}
+           }
+           Start-Sleep -Milliseconds 250
+          }
+          if(!$edit){throw 'dialog not found'}
+          $edit.SetFocus()
+          $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($dest)
+          $ok=$dlg.FindFirst($tree::Descendants,[System.Windows.Automation.PropertyCondition]::new($uia::AutomationIdProperty,'1'))
+          $ok.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+          '@ | Set-Content -Encoding utf8 pick.ps1
+          @'
+           const app=await launch(root,'on')
+           try{
+           await expect.poll(()=>app.windows().some(p=>p.url().endsWith('/renderer/index.html')),{timeout:30000}).toBe(true)
+           const page=app.windows().find(p=>p.url().endsWith('/renderer/index.html'))!,workspace=await openWorkspace(page)
+           const pick=async(label:string,dest:string)=>{
+           const button=workspace.getByRole('button',{name:label,exact:true})
+           await button.focus()
+           await Promise.all([exec('pwsh.exe',['-NoProfile','-File',resolve('pick.ps1'),String(app.process().pid),dest],{timeout:35000}),page.keyboard.press('Enter')])
+           }
+           await pick('HWP/HWPX 안전하게 가져오기',hwp)
+           await expect(workspace.getByLabel('받은 공문 원문')).toHaveValue(/가상초등학교/,{timeout:35000})
+           console.log('RESULT windows-open PASS')
+           await workspace.getByRole('button',{name:'가져온 원문으로 편집'}).click()
+           await page.getByRole('button',{name:'원고에 적용',exact:true}).click()
+           const body=workspace.locator('.od-paper textarea:not([readonly])')
+           await expect(body).toHaveValue(/가상초등학교/,{timeout:35000})
+           const back=workspace.locator('.od-header button').first()
+           const saved=await body.inputValue()
+           await back.click()
+           await page.locator('[data-work-cancel]').click()
+           await expect(body).toHaveValue(saved)
+           console.log('RESULT unsaved-cancel PASS')
+           await pick('HWPX 새 사본 저장',output)
+           await expect(workspace.getByText('HWPX 사본 저장 완료 · 검토 저장 사본.hwpx')).toBeVisible({timeout:60000})
+           expect(await digest(hwp)).toBe(originalHwp);expect(await digest(hwpx)).toBe(originalHwpx)
+           expect((await readFile(output)).subarray(0,2).toString()).toBe('PK')
+           console.log('RESULT windows-copy PASS')
+           await body.fill('합성 수정')
+           await back.click();await page.getByRole('button',{name:'작업실 닫기',exact:true}).click()
+           await expect(workspace).toHaveCount(0)
+           console.log('RESULT unsaved-close PASS')
+           }finally{await close(app)}
+          })
+          '@ | Add-Content -Encoding utf8 electron-p0/e2e/native.e2e.ts
+
+          "module.exports={testDir:'electron-p0/e2e',testMatch:'**/native.e2e.ts',workers:1,retries:0,timeout:200000,reporter:'list',use:{trace:'off',video:'off',screenshot:'off'}}" | Set-Content gui.config.cjs
+          node node_modules/@playwright/test/cli.js test --config gui.config.cjs *> "$env:RUNNER_TEMP/qa.log"
+          $code=$LASTEXITCODE
+          Get-Content "$env:RUNNER_TEMP/qa.log" | Select-String "RESULT |passed|failed|Error:|.e2e.ts:\d+|.test.tsx?:\d+" | Select-Object -First 24 | ForEach-Object { $_.Line.Substring(0,[Math]::Min(155,$_.Line.Length)) }
+          exit $code
