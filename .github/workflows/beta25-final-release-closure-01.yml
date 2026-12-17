@@ -51,6 +51,17 @@ jobs:
           using System.Runtime.InteropServices;
           using System.Text;
           public class Picker {
+           [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+           [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+           [DllImport("user32.dll")] static extern void keybd_event(byte key,byte scan,uint flags,UIntPtr extra);
+           public static void Confirm(IntPtr h){
+            PostMessage(h,1126,new IntPtr(6),IntPtr.Zero);
+            System.Threading.Thread.Sleep(600);
+            if(!IsWindowVisible(h))return;
+            SetForegroundWindow(h);System.Threading.Thread.Sleep(300);
+            if(GetForegroundWindow()!=h)return;
+            keybd_event(18,0,0,UIntPtr.Zero);keybd_event(89,0,0,UIntPtr.Zero);keybd_event(89,0,2,UIntPtr.Zero);keybd_event(18,0,2,UIntPtr.Zero);
+           }
            [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h,StringBuilder s,int n);
            public static string Act(int pid){
             string result="none";
@@ -61,7 +72,7 @@ jobs:
              var title=name.ToString();
              result+=" "+Class(h)+":"+title;
              if(Class(h)=="#32770"&&(title.Contains("Confirm Save As")||title.Contains("다른 이름으로 저장 확인")||title=="Confirm Save")){
-              PostMessage(h,273,new IntPtr(6),GetDlgItem(h,6));result="accepted";return false;
+              result=h.ToInt64().ToString();return false;
              }
              return true;
             },IntPtr.Zero);
@@ -106,7 +117,20 @@ jobs:
           if($dest.EndsWith('검토 저장 사본.hwpx') -and (Test-Path -LiteralPath $dest)){
            Start-Sleep -Milliseconds 1000
            $action=[Picker]::Act($ownerId)
-           Write-Output $action
+           if($action -notmatch '^[0-9]+$'){throw 'picker-no-popup'}
+           Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+           $el=[System.Windows.Automation.AutomationElement]
+           $w=$el::FromHandle([IntPtr][long]$action)
+           $type=[System.Windows.Automation.PropertyCondition]::new($el::ControlTypeProperty,[System.Windows.Automation.ControlType]::Button)
+           $buttons=$w.FindAll([System.Windows.Automation.TreeScope]::Descendants,$type)
+           foreach($b in $buttons){
+            Write-Output "$($b.Current.AutomationId) $($b.Current.Name)"
+            if($b.Current.AutomationId -eq '6' -or $b.Current.Name -match 'Yes|예'){
+             $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+             exit 0
+            }
+           }
+           [Picker]::Confirm([IntPtr][long]$action)
           }
           '@ | Set-Content -Encoding utf8 pick.ps1
           @'
@@ -117,7 +141,7 @@ jobs:
            const pick=async(label:string,dest:string)=>{
            const button=workspace.getByRole('button',{name:label,exact:true})
            await page.bringToFront();await button.focus()
-           await Promise.all([exec('pwsh.exe',['-NoProfile','-File',resolve('pick.ps1'),String(await app.evaluate(()=>process.pid)),dest],{timeout:35000}).then(v=>console.log("RESULT modal",v.stdout.slice(0,135))).catch(e=>{console.log('RESULT picker',e.stderr?.match(/picker-[a-z-]+/g));throw e}),button.click()])
+           await Promise.all([exec('pwsh.exe',['-NoProfile','-File',resolve('pick.ps1'),String(await app.evaluate(()=>process.pid)),dest],{timeout:35000}).then(v=>console.log("RESULT modal",v.stdout.trim().replace(/\s+/g," ").slice(0,125))).catch(e=>{console.log('RESULT picker',e.stderr?.match(/picker-[a-z-]+/g));throw e}),button.click()])
            }
            await pick('HWP/HWPX 안전하게 가져오기',hwp)
            await expect(workspace.getByLabel('받은 공문 원문')).toHaveValue(/가상초등학교/,{timeout:35000})
