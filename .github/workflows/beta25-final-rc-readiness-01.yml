@@ -1,0 +1,131 @@
+name: Beta25 final RC readiness - scoped and synthetic
+on:
+  push:
+    branches: [qa/beta25-final-rc-readiness-01]
+    paths: [.github/workflows/beta25-final-rc-readiness-01.yml]
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2bd65a8a0fbc6b6ac6c37b005d1088bcac01c62d
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Verify candidate and prepare isolated fixtures
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne '2bd65a8a0fbc6b6ac6c37b005d1088bcac01c62d') { throw 'source' }
+          $free=(Get-PSDrive C).Free/1GB
+          Write-Host "Runner free GiB $free"
+          if ($free -lt 10) {throw 'runner disk'}
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE) { throw 'install' }
+          @'
+          from pathlib import Path
+          p=Path('electron-p0/tests')
+          def get(f):return (p/f).read_text(encoding='utf8')
+          def put(f,s):
+           target=p/('rc25-'+f)
+           target.write_text(s,encoding='utf8')
+          f='school-portal-dashboard.test.tsx'
+          s=get(f).replace('readSettings:async()=>null',"""readSettings:async()=>{const dashboard=createDesign07DashboardLayout();return {version:1,dashboard:{...dashboard,widgets:dashboard.widgets.map(w=>w.type==='clock'?{...w,visible:false}:w)},dock:createDefaultDockLayout()}}""")
+          s+="""\nimport {createDesign07DashboardLayout} from '../../src/dashboard/design07Layout'
+          import {createDefaultDockLayout} from '../../src/dock/storage'
+          """
+          put(f,s.replace('readSettings:',"onOpenTool:()=>()=>{},onlineHealthRoom:{read:async()=>({enabled:false,url:''}),onChanged:()=>()=>{}},readSettings:"))
+          f='google-calendar-dashboard-links.test.tsx'
+          put(f,get(f).replace('data: { upcomingEvents,','data: { todayTasks: [], upcomingEvents,'))
+          for f in ['google-calendar-create-fix.test.tsx','official-calendar-handoff.test.tsx']:
+           put(f,get(f).replace('/독립 로컬 일정을 저장했습니다/','/일정을 저장했습니다. 이 PC의 일정과 위젯에 반영됩니다/'))
+          f='workspace-web.test.ts'
+          put(f,get(f).replace("'/account']);","'/health-operations-archive','/account']);"))
+          f='official-summary-tasks.test.tsx'
+          s=get(f).split('async function selectAndSave')[0]+"""
+          import {WorkConfirmationProvider} from '../renderer/WorkConfirmation'
+          it('existing id collision preserves the entire previous document',async()=>{
+           const c=await setup()
+           const task={...reviewedSummaryTask(rows()[0]!),title:'다른 기존 업무'}
+           await c.handlers.save({version:1,revision:0,tasks:[task]},0)
+           const before=await readFile(join(c.root,'tasks.json'))
+           render(<WorkConfirmationProvider>{host(<SummaryTaskReview initial={[{...rows()[0]!,selected:true}]} onClose={vi.fn()} onBusyChange={vi.fn()}/>)}</WorkConfirmationProvider>)
+           await screen.findByText(/이미 등록됨/)
+           fireEvent.click(screen.getByRole('button',{name:'선택한 업무 등록'}))
+           fireEvent.click(await screen.findByRole('button',{name:'등록'}))
+           await screen.findByText(/업무를 등록하지 못했/)
+           expect(c.save).not.toHaveBeenCalled()
+           expect(await readFile(join(c.root,'tasks.json'))).toEqual(before)
+           expect((await new LocalTaskStore(c.root).load()).document.tasks).toEqual([task])
+          })
+          """
+          put(f,s)
+          f='record-helper.test.ts'
+          s=get(f).split("it.each(['synthetic.pdf'")[0]+"""
+          import {AiService} from '../main/ai-service'
+          it('legacy generation is denied before worker dispatch even with reviewed synthetic bindings',async()=>{
+           const c=setup([],10);await ready(c)
+           const signal=new AbortController()
+           const fetch=vi.fn(()=>{throw Error('outbound')})
+           const ai=new AiService({fetch} as any)
+           expect(ai.imageContext()).toBeNull()
+           await expect(ai.generateImages('synthetic',model,'합성',[],signal.signal)).rejects.toMatchObject({reason:'ATTACHMENT_BLOCKED'})
+           expect(fetch).not.toHaveBeenCalled()
+           await expect(c.service.generateImages(account,model,'합성',[],signal.signal)).rejects.toMatchObject({reason:'LEGACY_BLOCKED'})
+           await expect(c.service.generateRecord('합성',signal.signal)).rejects.toMatchObject({reason:'LEGACY_BLOCKED'})
+           for(const change of [{},{model:'stale'},{accountId:'b'.repeat(64)},{approved:false}]){
+           expect((await c.h.generateReviewed(event,{...packet(),...change})).ok).toBe(false)
+           }
+           signal.abort()
+           await expect(c.service.generateRecord('합성',signal.signal)).rejects.toMatchObject({reason:'LEGACY_BLOCKED'})
+           expect(c.run.mock.calls.filter(([r])=>String(r.action).startsWith('generate'))).toHaveLength(0)
+           expect(c.review).not.toHaveBeenCalled()
+          })
+          """
+          put(f,s)
+          f='file-drop.test.ts'
+          put(f,get(f).replace("target/debug/official-document-cli'","target/debug/official-document-cli'+(process.platform==='win32'?'.exe':'')"))
+          '@ | Set-Content -Encoding utf8 qa-only.py
+          python -X utf8 qa-only.py
+          if($LASTEXITCODE){throw 'overlay'}
+          @'
+          param([string]$suite,[string]$filter)
+          $env:TEMP=$env:RUNNER_TEMP
+          $env:TMP=$env:RUNNER_TEMP
+          $env:NODE_OPTIONS="--import=$([uri]::new((Resolve-Path scripts/qa/beta25-final-regression01/live-ai-block.mjs).Path).AbsoluteUri)"
+          node node_modules/vitest/vitest.mjs run $suite -t $filter --no-file-parallelism --reporter=verbose *> "$env:RUNNER_TEMP/suite.log"
+          $result=$LASTEXITCODE
+          Get-Content "$env:RUNNER_TEMP/suite.log" | Select-String '✓|×|Tests  |Error:|FAIL |passed|failed' | ForEach-Object { $_.Line.Substring(0,[Math]::Min(215,$_.Line.Length)) }
+          if($result){throw 'QA failure'}
+          '@ | Set-Content -Encoding utf8 focused.ps1
+      - name: Synthetic AI guards, calendar, conflict, portal and handoff
+        shell: pwsh
+        run: |
+          ./focused.ps1 'electron-p0/tests/rc25-' 'existing id collision|legacy generation is denied|routes dashboard links|pending portal requests|current saved portal|unconfigured portal|only verified WEB views|keeps DESK local creation|unrelated calendar save'
+      - name: Corrupt and password-encrypted PDF rejection
+        if: always() && hashFiles('focused.ps1') != ''
+        shell: pwsh
+        run: |
+          cargo build --locked --manifest-path tools/official-document-cli/Cargo.toml
+          if($LASTEXITCODE){throw 'official'}
+          node scripts/electron-p0/build-record.mjs
+          if($LASTEXITCODE){throw 'record'}
+          $env:RUSTFLAGS='-C target-feature=+crt-static'
+          cargo test --locked --manifest-path tools/record-helper-cli/Cargo.toml rejects_a_real_password_encrypted_pdf
+          if($LASTEXITCODE -or !(Test-Path build/record-helper-fixtures/encrypted.pdf)){throw 'fixture'}
+          ./focused.ps1 'electron-p0/tests/rc25-file-drop.test.ts' 'malformed or encrypted'
+      - name: Native legacy generation refusal on isolated sentinel
+        if: always() && hashFiles('focused.ps1') != ''
+        shell: pwsh
+        run: |
+          cargo build --locked --manifest-path tools/chatgpt-auth-cli/Cargo.toml --bin chatgpt-auth-cli
+          if($LASTEXITCODE){throw 'native'}
+          $env:SUDARI_NATIVE_HELPER=(Resolve-Path tools/chatgpt-auth-cli/target/debug/chatgpt-auth-cli.exe).Path
+          ./focused.ps1 'electron-p0/tests/sudari-native-hold.test.ts' 'real Main and compiled CLI'
+      - name: Protect tracked product and tests
+        if: always()
+        run: git diff --exit-code HEAD --
