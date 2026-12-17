@@ -1,0 +1,166 @@
+hwp5-wasm v0.1.0 (/workspace/scratch/desk22-closure03/hwp5)
+├── uuid v1.29.3
+├── cfb feature "default"
+│   └── cfb v0.15.0
+│       ├── fnv feature "default"
+│       │   ├── fnv v1.0.7
+│       │   └── fnv feature "std"
+│       │       └── fnv v1.0.7
+│       ├── uuid feature "default"
+│       │   ├── uuid v1.29.3
+│       │   └── uuid feature "std"
+│       │       └── uuid v1.29.3
+│       └── web-time feature "default"
+│           └── web-time v1.1.0
+│               ├── wasm-bindgen v0.2.130
+│               │   ├── cfg-if feature "default"
+│               │   │   └── cfg-if v1.0.5
+│               │   ├── wasm-bindgen-macro feature "default"
+│               │   │   └── wasm-bindgen-macro v0.2.130 (proc-macro)
+│               │   │       ├── quote feature "default"
+│               │   │       │   ├── quote v1.0.47
+│               │   │       │   │   └── proc-macro2 v1.0.107
+│               │   │       │   │       └── unicode-ident feature "default"
+│               │   │       │   │           └── unicode-ident v1.0.27
+│               │   │       │   └── quote feature "proc-macro"
+│               │   │       │       ├── quote v1.0.47 (*)
+│               │   │       │       └── proc-macro2 feature "proc-macro"
+│               │   │       │           └── proc-macro2 v1.0.107 (*)
+│               │   │       └── wasm-bindgen-macro-support feature "default"
+│               │   │           └── wasm-bindgen-macro-support v0.2.130
+│               │   │               ├── quote feature "default" (*)
+│               │   │               ├── proc-macro2 feature "default"
+│               │   │               │   ├── proc-macro2 v1.0.107 (*)
+│               │   │               │   └── proc-macro2 feature "proc-macro" (*)
+│               │   │               ├── bumpalo feature "default"
+│               │   │               │   └── bumpalo v3.20.4
+│               │   │               ├── syn feature "default"
+│               │   │               │   ├── syn v3.0.10
+│               │   │               │   │   ├── proc-macro2 v1.0.107 (*)
+│               │   │               │   │   ├── quote v1.0.47 (*)
+│               │   │               │   │   └── unicode-ident feature "default" (*)
+│               │   │               │   ├── syn feature "clone-impls"
+│               │   │               │   │   └── syn v3.0.10 (*)
+│               │   │               │   ├── syn feature "derive"
+│               │   │               │   │   └── syn v3.0.10 (*)
+│               │   │               │   ├── syn feature "parsing"
+│               │   │               │   │   └── syn v3.0.10 (*)
+│               │   │               │   ├── syn feature "printing"
+│               │   │               │   │   └── syn v3.0.10 (*)
+│               │   │               │   └── syn feature "proc-macro"
+│               │   │               │       ├── syn v3.0.10 (*)
+│               │   │               │       ├── quote feature "proc-macro" (*)
+│               │   │               │       └── proc-macro2 feature "proc-macro" (*)
+│               │   │               ├── syn feature "extra-traits"
+│               │   │               │   └── syn v3.0.10 (*)
+│               │   │               ├── syn feature "full"
+│               │   │               │   └── syn v3.0.10 (*)
+│               │   │               ├── syn feature "visit"
+│               │   │               │   └── syn v3.0.10 (*)
+│               │   │               ├── syn feature "visit-mut"
+│               │   │               │   └── syn v3.0.10 (*)
+│               │   │               └── wasm-bindgen-shared feature "default"
+│               │   │                   └── wasm-bindgen-shared v0.2.130
+│               │   │                       └── unicode-ident feature "default" (*)
+│               │   └── wasm-bindgen-shared feature "default"
+│               │       └── wasm-bindgen-shared v0.2.130
+│               │           └── unicode-ident feature "default"
+│               │               └── unicode-ident v1.0.27
+│               │   [build-dependencies]
+│               │   └── rustversion feature "default"
+│               │       └── rustversion v1.0.23 (proc-macro)
+│               └── js-sys feature "default"
+│                   ├── js-sys v0.3.107
+│                   │   ├── futures-util v0.3.34
+│                   │   │   ├── futures-core v0.3.34
+│                   │   │   ├── futures-task v0.3.34
+│                   │   │   ├── slab v0.4.12
+│                   │   │   └── pin-project-lite feature "default"
+│                   │   │       └── pin-project-lite v0.2.18
+│                   │   ├── wasm-bindgen v0.2.130 (*)
+│                   │   └── cfg-if feature "default" (*)
+│                   ├── js-sys feature "std"
+│                   │   ├── js-sys v0.3.107 (*)
+│                   │   ├── js-sys feature "futures-util"
+│                   │   │   └── js-sys v0.3.107 (*)
+│                   │   ├── futures-util feature "std"
+│                   │   │   ├── futures-util v0.3.34 (*)
+│                   │   │   ├── futures-util feature "alloc"
+│                   │   │   │   ├── futures-util v0.3.34 (*)
+│                   │   │   │   ├── futures-util feature "slab"
+│                   │   │   │   │   └── futures-util v0.3.34 (*)
+│                   │   │   │   ├── futures-core feature "alloc"
+│                   │   │   │   │   └── futures-core v0.3.34
+│                   │   │   │   └── futures-task feature "alloc"
+│                   │   │   │       └── futures-task v0.3.34
+│                   │   │   ├── futures-util feature "slab" (*)
+│                   │   │   ├── futures-core feature "std"
+│                   │   │   │   ├── futures-core v0.3.34
+│                   │   │   │   └── futures-core feature "alloc" (*)
+│                   │   │   ├── futures-task feature "std"
+│                   │   │   │   ├── futures-task v0.3.34
+│                   │   │   │   └── futures-task feature "alloc" (*)
+│                   │   │   └── slab feature "std"
+│                   │   │       └── slab v0.4.12
+│                   │   └── wasm-bindgen feature "std"
+│                   │       └── wasm-bindgen v0.2.130 (*)
+│                   └── js-sys feature "unsafe-eval"
+│                       └── js-sys v0.3.107 (*)
+├── wasm-bindgen feature "default"
+│   ├── wasm-bindgen v0.2.130 (*)
+│   └── wasm-bindgen feature "std" (*)
+├── flate2 feature "rust_backend"
+│   ├── flate2 v1.1.11
+│   │   ├── crc32fast v1.5.5
+│   │   │   └── cfg-if feature "default" (*)
+│   │   ├── miniz_oxide feature "default"
+│   │   │   ├── miniz_oxide v0.9.1
+│   │   │   │   ├── adler2 v2.0.1
+│   │   │   │   └── simd-adler32 v0.3.10
+│   │   │   └── miniz_oxide feature "with-alloc"
+│   │   │       └── miniz_oxide v0.9.1 (*)
+│   │   └── miniz_oxide feature "simd"
+│   │       ├── miniz_oxide v0.9.1 (*)
+│   │       └── miniz_oxide feature "simd-adler32"
+│   │           └── miniz_oxide v0.9.1 (*)
+│   ├── flate2 feature "any_impl"
+│   │   └── flate2 v1.1.11 (*)
+│   └── flate2 feature "miniz_oxide"
+│       ├── flate2 v1.1.11 (*)
+│       └── flate2 feature "any_impl" (*)
+├── serde feature "default"
+│   ├── serde v1.0.229
+│   │   ├── serde_core feature "result"
+│   │   │   └── serde_core v1.0.229
+│   │   └── serde_derive feature "default"
+│   │       └── serde_derive v1.0.229 (proc-macro)
+│   │           ├── quote feature "proc-macro" (*)
+│   │           ├── proc-macro2 feature "proc-macro" (*)
+│   │           ├── syn feature "clone-impls" (*)
+│   │           ├── syn feature "derive" (*)
+│   │           ├── syn feature "parsing" (*)
+│   │           ├── syn feature "printing" (*)
+│   │           └── syn feature "proc-macro" (*)
+│   └── serde feature "std"
+│       ├── serde v1.0.229 (*)
+│       └── serde_core feature "std"
+│           └── serde_core v1.0.229
+├── serde feature "derive"
+│   ├── serde v1.0.229 (*)
+│   └── serde feature "serde_derive"
+│       └── serde v1.0.229 (*)
+└── serde_json feature "default"
+    ├── serde_json v1.0.154
+    │   ├── memchr v2.8.3
+    │   ├── serde_core v1.0.229
+    │   ├── itoa feature "default"
+    │   │   └── itoa v1.0.19
+    │   └── zmij feature "default"
+    │       └── zmij v1.0.23
+    └── serde_json feature "std"
+        ├── serde_json v1.0.154 (*)
+        ├── serde_core feature "std" (*)
+        └── memchr feature "std"
+            ├── memchr v2.8.3
+            └── memchr feature "alloc"
+                └── memchr v2.8.3

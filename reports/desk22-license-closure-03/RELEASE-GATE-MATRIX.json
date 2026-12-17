@@ -1,0 +1,28 @@
+{
+  "decision": "HOLD",
+  "license": {
+    "L01": {"status": "SUPPLIER_EVIDENCE_REQUIRED", "remaining": "exact release esbuild inputs"},
+    "L02": {"status": "SUPPLIER_EVIDENCE_REQUIRED", "remaining": "PDFium linked objects and embedded notices"},
+    "L03": {"status": "EVIDENCE_PARTIAL", "remaining": "licensed scope and 48 conclusions preserved as NOASSERTION"},
+    "L04": {"status": "SUPPLIER_EVIDENCE_REQUIRED", "remaining": "linked WASM crates and assets tied to release bytes"},
+    "L05": {"status": "PACKAGE_VERIFICATION_REQUIRED", "remaining": "offline readable notices and shipped app fonts"},
+    "L06": {"status": "PRODUCT_NOTICE_REQUIRED", "remaining": "Hancom notice at existing UI, manual, help and source locations"},
+    "L07": {"status": "PACKAGE_VERIFICATION_REQUIRED", "remaining": "Windows signing and final installer verification"},
+    "L08": {"status": "LEGAL_DECISION_REQUIRED", "remaining": "redistribution rights clearance"}
+  },
+  "windows": {
+    "latestRun": 49947390348,
+    "testedSource": "3da72eeb5828c619a782a76dea5a1f38cc52d98e",
+    "evidenceSha256": "1c7dbe26a766e62b846aea25f485abce2603c76b52d0fb817ed5b2891f7d8683",
+    "S01": "FAIL_STRICT_PEAK",
+    "S02": "POC_PASS_SCOPE_ONLY",
+    "S03": "POC_PASS_SCOPE_ONLY_REPARSE_AND_RACE_COVERAGE_OPEN",
+    "S04": "FAIL_LPAC_TOKEN",
+    "S05": "NOT_RUN_CHILD_NOT_RESUMED",
+    "S06": "POC_PASS_SCOPE_ONLY_CRASH_RESTART_NOT_RUN",
+    "S07": "BLOCKED_NO_STANDARD_USER",
+    "S08": "NOT_RUN",
+    "S09": "NOT_RUN",
+    "S10": "NOT_RUN_ENGINE_CLEARANCE_AND_ENVIRONMENT"
+  }
+}
