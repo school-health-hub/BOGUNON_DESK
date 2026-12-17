@@ -1,0 +1,36 @@
+name: Beta25 gate closure limited synthetic safety
+on:
+  push:
+    branches: [codex/beta25-release-gate-closure01-20261217]
+    paths: [.github/workflows/beta25-release-gate-closure01.yml, 'scripts/qa/beta25-release-gate-closure01/**']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: qa-harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d231581a0072cc047e156544912ccbca40f967e2
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Limited safety checks only; no build or full regression
+        shell: pwsh
+        working-directory: product
+        run: |
+          $env:npm_execpath=Join-Path (Split-Path (Get-Command node).Source) 'node_modules/npm/bin/npm-cli.js'
+          node ../qa-harness/scripts/qa/beta25-release-gate-closure01/run-focused.cjs
+      - name: Recover synthetic results via logs; no artifact or cache
+        if: always()
+        shell: pwsh
+        working-directory: product
+        run: |
+          node -e "const f=require('fs'),p=require('path'),c=require('crypto'),root='evidence/gate-closure';for(const name of f.existsSync(root)?f.readdirSync(root):[]){const b=f.readFileSync(p.join(root,name));if(b.length>8000000)throw Error('Evidence size limit');const data=b.toString('base64'),count=Math.max(1,Math.ceil(data.length/12000)),sha256=c.createHash('sha256').update(b).digest('hex');for(let index=0;index<count;index++)console.log('CLOSURE_EVIDENCE '+JSON.stringify({name,sha256,index,count,base64:data.slice(index*12000,(index+1)*12000)}));}"
