@@ -660,7 +660,14 @@ else {
    review:async()=>(await showRoseConfirmation(window,{title:'미리보기와 개인정보 경고를 확인하고 승인 템플릿으로 저장할까요?',message:'새 파일만 저장합니다. 기존 파일을 선택하면 덮어쓰지 않고 거절합니다. 원본 서식과 표 구조 보존은 지원하지 않습니다.',action:'검토 후 저장'}))});
   ipcMain.handle('p2:official-document:pick',officialFiles.pick);ipcMain.handle('p2:official-document:save',officialFiles.save);ipcMain.handle('p2:official-document:cancel',officialFiles.cancel);
   window.on('closed',officialFiles.dispose);app.on('will-quit',officialFiles.dispose);
-  const installed=app.isPackaged?await installedDocuments(app.getAppPath(),userData,app.getPath('documents'),qaPaths.qa||!!testRun):undefined;
+  const installed=app.isPackaged?await installedDocuments(app.getAppPath(),userData,app.getPath('documents'),qaPaths.qa||!!testRun,safeStorage,async(name,preview)=>{
+   const result=await dialog.showMessageBox(window,{
+    type:'question',title:'로컬 문서 저장 승인',message:'직접 검토한 비민감 원고만 새 파일로 저장합니다.',
+    detail:'학생·건강·금융 정보와 출처를 모르는 자료는 처리할 수 없습니다. 문서 폴더의 BOGUNON DESK RC 안에서 직접 만든 HWPX만 다시 열 수 있습니다.\n'+name+'\n'+preview.slice(0,400)+(preview.length>400?'… (일부 표시)':''),
+    buttons:['취소','비민감 원고 확인 및 저장'],cancelId:0,defaultId:0,noLink:true
+   });
+   return result.response===1;
+  }):undefined;
   const documentEngineEnabled=!!installed||documentEngineC1Enabled({packaged:app.isPackaged,qaProfile:qaPaths.qa,optIn:process.env.DESK22_C1_DOCUMENT_ENGINE});
   const productDocuments=createProductDocumentHandlers({enabled:documentEngineEnabled,authorize:(event,value)=>{try{assertSender(event as Electron.IpcMainInvokeEvent,window.webContents,url);}catch{const consumer=documentConsumerForWriterSender(event as Electron.IpcMainInvokeEvent);if(value&&typeof value==='object'&&'consumer' in value&&(value as {consumer:unknown}).consumer!==consumer)throw Error('FORBIDDEN');}},factory:()=>{
    const root=installed?.root??qaPaths.root??userData;

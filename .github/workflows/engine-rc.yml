@@ -1,7 +1,7 @@
-name: Internal installed R5
+name: Production document internal RC
 on:
   push:
-    branches: [dev/beta25-engine-rc-activation-01]
+    branches: [dev/beta25-production-document-rc-01]
 permissions:
   contents: read
 jobs:
@@ -46,17 +46,29 @@ jobs:
           $pkg=@(Get-ChildItem release-electron-p0/*.exe)
           if ($pkg.Count -ne 1) { throw 'installer count' }
           Write-Host "RC SHA256 $((Get-FileHash $pkg[0].FullName).Hash)"
+          "built=true" >> $env:GITHUB_OUTPUT
+        id: built
       - name: Disposable installation
+        env:
+          PREVIOUS_SHA: aabf36193bcf1623dee58054fd842391377c3336b9e2a10d1e7eb6f193891bef
         shell: pwsh
         timeout-minutes: 12
         run: |
           $pkg=(Get-ChildItem release-electron-p0/*.exe).FullName
           $profileDir="$env:APPDATA/BOGUNON-DESK-ELECTRON-P0"
           if (Test-Path $profileDir) { throw 'existing data' }
-          New-Item -Type Directory $profileDir | Out-Null
-          Set-Content "$profileDir/rc-preserve.txt" synthetic
-          node scripts/qa/engine-rc/legacy.mjs
-          if ($LASTEXITCODE) {throw "prior data"}
+          $root="$env:RUNNER_TEMP/engine-rc"
+          $url='https://github.com/school-health-hub/BOGUNON_DESK/releases/download/v2.0.0-beta.24'
+          Invoke-WebRequest "$url/BOGUNON-DESK-Setup-2.0.0-beta.24-x64.exe" -OutFile "$root/prior.exe"
+          Invoke-WebRequest "$url/bogunon-update.json" -OutFile "$root/beta24.json"
+          if ((Get-FileHash "$root/prior.exe").Hash -ne $env:PREVIOUS_SHA -or (Get-FileHash "$root/beta24.json").Hash -ne '6ddca732dd57302f134db8bc565ea6cb314aea6d1726d9f229f4cc105e99e54f') {throw 'release mismatch'}
+          if ((Start-Process "$root/prior.exe" -ArgumentList '/S' -Wait -PassThru).ExitCode) {throw 'beta24 install'}
+          $old=@(Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'BOGUNON DESK.exe')
+          if ($old.Count -ne 1) {throw 'beta24 exe'}
+          node scripts/qa/engine-rc/legacy.mjs $old[0].FullName
+          if ($LASTEXITCODE) {throw 'beta24 data'}
+          Copy-Item "$root/source.md" "$profileDir/rc-preserve.txt"
+          Write-Host "Authenticode status $((Get-AuthenticodeSignature $pkg).Status)"
           foreach ($mode in 'initial','reinstall') {
             if ((Start-Process $pkg -ArgumentList '/S' -Wait -PassThru).ExitCode) {throw 'install'}
             $exe=@(Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'BOGUNON DESK.exe')
@@ -65,7 +77,27 @@ jobs:
             $failed=$LASTEXITCODE
             $un=(Get-ChildItem $exe[0].DirectoryName -Filter 'Uninstall*.exe').FullName
             if ((Start-Process $un -ArgumentList '/S' -Wait -PassThru).ExitCode) {throw 'remove'}
-            if ((Test-Path $exe[0].FullName) -or (Get-Content "$profileDir/rc-preserve.txt") -ne 'synthetic') {throw 'retention'}
+            if ((Test-Path $exe[0].FullName) -or (Get-FileHash "$profileDir/rc-preserve.txt").Hash -ne (Get-FileHash "$root/source.md").Hash) {throw 'retention'}
             Write-Host "PASS uninstall and retention $mode"
             if ($failed) {throw "installed checks"}
           }
+
+      - name: Seal internal handoff on runner
+        if: always() && steps.built.outputs.built == 'true'
+        shell: pwsh
+        run: |
+          $root="$env:RUNNER_TEMP/engine-rc"
+          $pkg=(Get-ChildItem release-electron-p0/*.exe).FullName
+          $files=@($pkg,'electron-p0/packaging/install-notices.tsv','electron-p0/packaging/exclude.txt')
+          if (Test-Path "$root/inventory.json") { $files+="$root/inventory.json" }
+          7z a -tzip -mx=0 "$root/bundle.zip" @files
+          if ($LASTEXITCODE) {throw 'handoff'}
+          node scripts/qa/engine-rc/seal.mjs "$root/bundle.zip" "$root/transfer.enc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && steps.built.outputs.built == 'true'
+        with:
+          name: sealed-transfer
+          path: ${{ runner.temp }}/engine-rc/transfer.enc
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error

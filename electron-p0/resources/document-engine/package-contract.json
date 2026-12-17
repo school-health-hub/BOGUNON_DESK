@@ -16,5 +16,5 @@
       "licenses/**/*"
     ]
   },
-  "activation": "Windows resources only. Internal NSIS requires ASAR-pinned approved content. Public activation and distribution remain HOLD."
+  "activation": "Windows resources only. Internal NSIS requires ASAR policy, non-sensitive approval and profile-bound provenance. Public activation and distribution remain HOLD."
 }

@@ -1,24 +1,42 @@
-import {writeFileSync} from "node:fs";
-import {execFileSync} from 'node:child_process';
-import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {LocalTaskStore} from '../../../build/electron-p0-app/main/local-tasks.js';
-import {OnboardingStore} from '../../../build/electron-p0-app/main/onboarding.js';
+import { _electron } from 'playwright';
+import assert from 'node:assert/strict';
+import {verifyUpdateManifest} from '../../../build/electron-p0-app/main/update-contract.js';
 
-// Git blobs of v2.0.0-beta.24 (e8c3daf3eb118fa1d60a40fd362cdd1f30bd20b6).
-// The same storage implementation is shipped by both versions.
-const blobs={
- 'local-tasks':'88b20695313ca4705a82c720e846f0a070806376',
- 'main/local-tasks':'8dcb6145a044d4019bf8e24607b60c26a990bed6',
- 'main/onboarding':'413cccaa748fc885d0fd26f053fefad145730b64',
- 'main/policy':'7a2eee3c8f0af223df794e4c7ae96d25c1be1afa',
- 'main/settings':'b050411fc7296f135be0346d1e6a6b6354003a62',
- 'task-links':'4814bcbb058a6f6d710380cfa84cd97f713e8a00'
-};
-for(const [file,id] of Object.entries(blobs))assert.equal(execFileSync('git',['rev-parse','HEAD:electron-p0/'+file+'.ts'],{encoding:'utf8'}).trim(),id);
 assert.equal(process.env.RUNNER_ENVIRONMENT,'github-hosted');
-const profile=join(process.env.APPDATA,'BOGUNON-DESK-ELECTRON-P0');
-const store=new LocalTaskStore(join(profile,'work-data','local-tasks'));
-await store.save({version:1,revision:0,tasks:[{id:'6134a2e5-353b-483d-af05-28ebf3d00feb',title:'합성 검수 업무',scheduledDate:'2026-10-08',dueDate:null,priority:'normal',category:'교육',completed:false,dday:false}]},0);
-await new OnboardingStore(join(profile,'poc-settings')).write(false);
-writeFileSync(join(process.env.RUNNER_TEMP,'engine-rc','legacy.json'),JSON.stringify((await store.load()).document));
+const tmp=join(process.env.RUNNER_TEMP,'engine-rc');
+const app=await _electron.launch({executablePath:process.argv[2],chromiumSandbox:true,timeout:60000});
+try{
+ const page=await app.firstWindow({timeout:45000});
+ await page.waitForFunction(()=>window.electronWork!==undefined,undefined,{timeout:30000});
+ const info=await page.evaluate(()=>window.electronP0.info());
+ assert.equal(info.version,'2.0.0-beta.24');
+ console.log('PASS installed beta.24 launch');
+ let settings;
+ for(let i=0;i<40&&!settings;i++){
+  await page.waitForTimeout(250);
+  settings=await page.evaluate(()=>window.electronP0.readSettings());
+ }
+ assert(settings?.dashboard?.appearance);
+ settings.dashboard.appearance.background='lavender';
+ await page.evaluate(x=>window.electronP0.writeSettings(x),settings);
+ const tasks=await page.evaluate(x=>window.electronWork.tasks.save(x,0),{version:1,revision:0,tasks:[{id:'6134a2e5-353b-483d-af05-28ebf3d00feb',title:'합성 검수 업무',scheduledDate:'2026-10-08',dueDate:null,priority:'normal',category:'교육',completed:false,dday:false}]});
+ assert(tasks.ok);
+ const first=await page.evaluate(()=>window.electronWork.finance.load());
+ assert(first.ok&&first.data.income.length===0);
+ const entry={id:crypto.randomUUID(),sourceName:'예시 교육연구소',incomeKind:'lecture',contractLabel:'보건교육 강의',taxCategory:'unverified',taxCategoryVerified:false,earnedOn:'2026-05-08',paidOn:'2026-05-15',grossKrw:250000,deductions:[{kind:'income_tax',amountKrw:7500}],netKrw:242500,notes:'합성 예시'}
+ const created=await page.evaluate(x=>window.electronWork.finance.createIncome(x),{expected:first.data.identity,entry});
+ assert(created.ok);
+ assert.deepEqual(created.data.income,[entry]);
+ const legacy={settings,document:tasks.data.document,finance:created.data};
+ writeFileSync(join(tmp,'legacy.json'),JSON.stringify(legacy));
+ const release=JSON.parse(readFileSync(join(tmp,'beta24.json')));
+ const feed=JSON.parse(readFileSync('config/production-electron-update.json'));
+ assert.equal(verifyUpdateManifest(release,feed,info.version).sha256,process.env.PREVIOUS_SHA);
+ assert.throws(()=>verifyUpdateManifest({...release,sha256:'0'.repeat(64)},feed,info.version),/서명/);
+ assert.deepEqual(await page.evaluate(()=>window.electronP0.readSettings()),settings);
+ assert.deepEqual((await page.evaluate(()=>window.electronWork.tasks.load())).data.document,legacy.document);
+ assert.deepEqual((await page.evaluate(()=>window.electronWork.finance.load())).data,legacy.finance);
+ console.log('PASS signed beta.24 metadata, altered digest rejected and data unchanged');
+}finally{await app.close();}
