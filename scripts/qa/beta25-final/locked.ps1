@@ -9,7 +9,7 @@ if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') {throw 'isolation'}
 $exe=@(Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'BOGUNON DESK.exe')
 if ($exe.Count -ne 1) {throw 'expected beta.24'}
 $target=$exe[0].FullName
-$profileDir="$env:APPDATA/BOGUNON-DESK-ELECTRON-P0"
+$profileDir="$env:APPDATA\BOGUNON-DESK-ELECTRON-P0"
 $result="$profileDir/update-downloads/last-install-result.txt"
 $root="$env:RUNNER_TEMP/engine-rc"
 $pkg="$root/BOGUNON-DESK-Setup-2.0.0-beta.25-x64.exe"
