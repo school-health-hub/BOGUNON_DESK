@@ -1,0 +1,77 @@
+component	declared	sha256	required_destination
+IeumOffice 0.14.2	Apache-2.0 / Unicode / third-party	4f3a46c1907819c08f5c8689ac38ea5c594c602b1da71e4a43ebac40e7c9540a	resources/document-engine/licenses/LICENSE-UNICODE.txt
+IeumOffice 0.14.2	Apache-2.0 / Unicode / third-party	68e32334df324ef4fc79fad3a26487e5abac36055a484bb6c8d7ecf9d8350885	resources/document-engine/licenses/LICENSE.txt
+IeumOffice 0.14.2	Apache-2.0 / Unicode / third-party	0297523d46ad5d3653164b3bd406753172dfc2a947821837dbaa14b357ce211d	resources/document-engine/licenses/NOTICE.txt
+IeumOffice 0.14.2	Apache-2.0 / Unicode / third-party	0356c466fd4f7bdc5d683ac61bbe8455b2cc57d8debe3ee625888f90a7fce1e1	resources/document-engine/licenses/THIRD-PARTY-NOTICES.txt
+@acemir/cssom 0.9.31	MIT	e539937c489c4928ad7461669ec017f4d916fb3565fc26f5b8a0ce816d2ed23c	resources/document-engine/cli/node_modules/@acemir/cssom/LICENSE.txt
+@asamuzakjp/css-color 5.1.11	MIT	bd4539377980dd797fc6a51d90e664e52b2b2625b2158f01d4c68b5fe107eacb	resources/document-engine/cli/node_modules/@asamuzakjp/css-color/LICENSE
+lru-cache 11.5.2	BlueOak-1.0.0	8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004	resources/document-engine/cli/node_modules/@asamuzakjp/dom-selector/node_modules/lru-cache/LICENSE.md
+@asamuzakjp/dom-selector 6.8.1	MIT	7cdf9db3b91cc77b9ec947ad0c7126140f00e34528b67c3a58e9fc1a98055e14	resources/document-engine/cli/node_modules/@asamuzakjp/dom-selector/LICENSE
+@asamuzakjp/generational-cache 1.0.1	MIT	b4206276487160066d7006579da64b1e104f0db639897d5b91babdd0df8165e1	resources/document-engine/cli/node_modules/@asamuzakjp/generational-cache/LICENSE
+@asamuzakjp/nwsapi 2.3.9	MIT	9b0ffd74f2cde7528141cc314ece705490d11054805da4a01ee6149498951b8f	resources/document-engine/cli/node_modules/@asamuzakjp/nwsapi/LICENSE
+@bramus/specificity 2.4.2	MIT	ae842a63dd9bc829c95a2ec22dda25a08e422a368b71dbca67a45cde7c4a4b81	resources/document-engine/cli/node_modules/@bramus/specificity/LICENSE
+@csstools/color-helpers 6.1.0	MIT-0	947e32047a166cd05f04e45938d172b412c07cbee0b9735afd14bae30e02c2f6	resources/document-engine/cli/node_modules/@csstools/color-helpers/LICENSE.md
+@csstools/css-calc 3.2.1	MIT	d00d032f517721b45c56c70c46bf904ebb71ad313df4d4db7722266b38069665	resources/document-engine/cli/node_modules/@csstools/css-calc/LICENSE.md
+@csstools/css-color-parser 4.1.9	MIT	d00d032f517721b45c56c70c46bf904ebb71ad313df4d4db7722266b38069665	resources/document-engine/cli/node_modules/@csstools/css-color-parser/LICENSE.md
+@csstools/css-parser-algorithms 4.0.0	MIT	d00d032f517721b45c56c70c46bf904ebb71ad313df4d4db7722266b38069665	resources/document-engine/cli/node_modules/@csstools/css-parser-algorithms/LICENSE.md
+@csstools/css-syntax-patches-for-csstree 1.1.6	MIT-0	947e32047a166cd05f04e45938d172b412c07cbee0b9735afd14bae30e02c2f6	resources/document-engine/cli/node_modules/@csstools/css-syntax-patches-for-csstree/LICENSE.md
+@csstools/css-tokenizer 4.0.0	MIT	d00d032f517721b45c56c70c46bf904ebb71ad313df4d4db7722266b38069665	resources/document-engine/cli/node_modules/@csstools/css-tokenizer/LICENSE.md
+@exodus/bytes 1.15.1	MIT	dbffd380d59504ba19fcf87ff5a1a33c37edf66d5b09966b0ad5368ab87bc2af	resources/document-engine/cli/node_modules/@exodus/bytes/LICENSE
+agent-base 7.1.4	MIT	8d8c55319c7729d57be811c747452636688d54f19701ee0752b6b15ad3771d9a	resources/document-engine/cli/node_modules/agent-base/LICENSE
+bidi-js 1.0.3	MIT	49d4d143fed599deb502a0fe6e02f49832f87e9a3a4cd0502e469596d50faa6d	resources/document-engine/cli/node_modules/bidi-js/LICENSE.txt
+css-tree 3.2.1	MIT	719a251ceca49c057ea90a1152af6546b767ec88e6d573bb6324454267b32c22	resources/document-engine/cli/node_modules/css-tree/LICENSE
+lru-cache 11.5.2	BlueOak-1.0.0	8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004	resources/document-engine/cli/node_modules/cssstyle/node_modules/lru-cache/LICENSE.md
+cssstyle 6.2.0	MIT	768faff9f6908c78d848b18770b2a93e3361d6e2ee35edf45c6a5ddf1f7cb185	resources/document-engine/cli/node_modules/cssstyle/LICENSE
+data-urls 7.0.0	MIT	528eec83cb836a0adda9f8fc3d6a2a70a710d6cc0be9a155f92212c8df28acfa	resources/document-engine/cli/node_modules/data-urls/LICENSE.txt
+debug 4.4.3	MIT	3a61c6c96caf5c1d9b623fb9b04c822b783dfcb78aa7e49c76a3f643e6ed7f95	resources/document-engine/cli/node_modules/debug/LICENSE
+decimal.js 10.6.0	MIT	3108b546bcff5d346923a82f48b2d252ca722f9088076db6d145f6b67757ad6c	resources/document-engine/cli/node_modules/decimal.js/LICENCE.md
+entities 8.0.0	BSD-2-Clause	cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164	resources/document-engine/cli/node_modules/entities/LICENSE
+html-encoding-sniffer 6.0.0	MIT	528eec83cb836a0adda9f8fc3d6a2a70a710d6cc0be9a155f92212c8df28acfa	resources/document-engine/cli/node_modules/html-encoding-sniffer/LICENSE.txt
+http-proxy-agent 7.0.2	MIT	71368fd0f5b4129191e9afcd1e1ef2dc89a9090d3e4d80bbab92dafd032b3bef	resources/document-engine/cli/node_modules/http-proxy-agent/LICENSE
+https-proxy-agent 7.0.6	MIT	8d8c55319c7729d57be811c747452636688d54f19701ee0752b6b15ad3771d9a	resources/document-engine/cli/node_modules/https-proxy-agent/LICENSE
+is-potential-custom-element-name 1.0.1	MIT	483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a	resources/document-engine/cli/node_modules/is-potential-custom-element-name/LICENSE-MIT.txt
+undici 7.30.0	MIT	a6db8096b2707bc0102d256917d4d33f298ba36d8c3f25de067a2b5bb379db27	resources/document-engine/cli/node_modules/jsdom/node_modules/undici/LICENSE
+jsdom 28.1.0	MIT	242d37e7cab25cbafc36cc973ee88f9345fddf066afe4f72b7ac3d9ad4e24cce	resources/document-engine/cli/node_modules/jsdom/LICENSE.txt
+mdn-data 2.27.1	CC0-1.0	36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673	resources/document-engine/cli/node_modules/mdn-data/LICENSE
+ms 2.1.3	MIT	1662fae9b5314d11cf51284e2dcd1f006a354f7343f08712a730fcff9a359801	resources/document-engine/cli/node_modules/ms/license.md
+parse5 8.0.1	MIT	8c535800331e1e4439835555b3f9edc7fe9dee2fab0d8bbbd5a982e8b8343d4d	resources/document-engine/cli/node_modules/parse5/LICENSE
+punycode 2.3.1	MIT	483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a	resources/document-engine/cli/node_modules/punycode/LICENSE-MIT.txt
+require-from-string 2.0.2	MIT	6ee0feb1f6ef996ff5a68600f8cf98909cf412d39ef3cdceaefd87d636fa1b7f	resources/document-engine/cli/node_modules/require-from-string/license
+source-map-js 1.2.2	BSD-3-Clause	6cb0631f71c7749763fd3dd1d5bee52dd1070ec17f2edc1710079ad070bd2fbd	resources/document-engine/cli/node_modules/source-map-js/LICENSE
+symbol-tree 3.2.4	MIT	9ea1eccdabe469767a9edb9249a840b2461cf91b2434bf8a3e2fc1f414311cb1	resources/document-engine/cli/node_modules/symbol-tree/LICENSE
+tldts-core 7.4.9	MIT	c64182d48160db948b6aa97a984f1a32974ce4d2053900361264cd33853796cb	resources/document-engine/cli/node_modules/tldts-core/LICENSE
+tldts 7.4.9	MIT	c64182d48160db948b6aa97a984f1a32974ce4d2053900361264cd33853796cb	resources/document-engine/cli/node_modules/tldts/LICENSE
+tough-cookie 6.0.2	BSD-3-Clause	22ec6791c91ba42c0516a05f4cbdde019aae4687f8a38c5ca7e8a69ee68f851d	resources/document-engine/cli/node_modules/tough-cookie/LICENSE
+tr46 6.0.0	MIT	499d6d466d064e0460427967a344e2a32fcb86ea8c6cd1a285ec4f1fa03fba67	resources/document-engine/cli/node_modules/tr46/LICENSE.md
+w3c-xmlserializer 5.0.0	MIT	ab654de803cdaa9e2819ab2e934bdf7f757e308649ec231d78e80e92425cdc34	resources/document-engine/cli/node_modules/w3c-xmlserializer/LICENSE.md
+webidl-conversions 8.0.1	BSD-2-Clause	a889cc4dbee2ae172c179856b25d75b0b7a5a136e1b97109b9b590b2ff1a879c	resources/document-engine/cli/node_modules/webidl-conversions/LICENSE.md
+whatwg-mimetype 5.0.0	MIT	528eec83cb836a0adda9f8fc3d6a2a70a710d6cc0be9a155f92212c8df28acfa	resources/document-engine/cli/node_modules/whatwg-mimetype/LICENSE.txt
+whatwg-url 16.0.1	MIT	db480f236292a093e77a83c35431a8496624e1e664a3547768a9ce2bdde39877	resources/document-engine/cli/node_modules/whatwg-url/LICENSE.txt
+xml-name-validator 5.0.0	Apache-2.0	a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9	resources/document-engine/cli/node_modules/xml-name-validator/LICENSE.txt
+xmlchars 2.2.0	MIT	45d196313c2647d313cc65ca9b093d2d6974b64d35ee7346f2c60c9d518dff2c	resources/document-engine/cli/node_modules/xmlchars/LICENSE
+OCR tr46 0.0.3	MIT	eeed1ca176eebad5c73870e233cfff03981fecd319c969475dfa3633036c336b	resources/notices/tr46-MIT.txt
+saxes 6.0.0	ISC	0fac2374380621b22e6b50451057721a9c52935b02d16d106a9f04897f061d0e	resources/notices/saxes-6.0.0-ISC.txt
+OCR 	see NOTICE.md	4d3065116f182e29760af0c901d5dbb2e1e16c42765dfc24e69b26805e2acb1e	resources/purchase-ocr/licenses/Leptonica-BSD-2-Clause.txt
+OCR 	see NOTICE.md	55243029e0a510388d801e894c7cc62827c23e1a16b8e2a173ec6e66189a2661	resources/purchase-ocr/licenses/NOTICE.md
+OCR 	see NOTICE.md	a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9	resources/purchase-ocr/licenses/tessdata-Apache-2.0.txt
+bmp-js 0.1.0	MIT	9f165f5bd2b462122cacb8c6dc32028be1abb4d8ad0322e9a332f30b2ebdb833	resources/purchase-ocr/node_modules/bmp-js/LICENSE
+idb-keyval 6.3.0	Apache-2.0	20c27d6339619eeb3113cb865d4e98a3f559e52964fc75caea9cb5fa72674565	resources/purchase-ocr/node_modules/idb-keyval/LICENCE
+is-url 1.2.4	MIT	80957b522b0ea4ce24290953d74d818220c804d1f42cad02b8d7da1c12ce1fc1	resources/purchase-ocr/node_modules/is-url/LICENSE-MIT
+node-fetch 2.7.0	MIT	84eaa985e1ef71b8c630e8aba73404c219ff425c6fdb45c62e998b58d4fbdc8e	resources/purchase-ocr/node_modules/node-fetch/LICENSE.md
+opencollective-postinstall 2.0.3	MIT	86641df2e1c0c0e655d7eb9962a28e850e80c97c62a29500f2f93ab142c3c8f2	resources/purchase-ocr/node_modules/opencollective-postinstall/LICENSE
+pngjs 7.0.0	MIT	be75ef59c5cf59715588a17a82dff7dd3e83c4dba3c458676bb9311e05fbedc5	resources/purchase-ocr/node_modules/pngjs/LICENSE
+regenerator-runtime 0.13.11	MIT	51887a3d47051ac2fce1210562e5b9fe0830a8a8fabeb272c2d586eeb18a05fd	resources/purchase-ocr/node_modules/regenerator-runtime/LICENSE
+tesseract.js 6.0.1	Apache-2.0	b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1	resources/purchase-ocr/node_modules/tesseract.js/LICENSE.md
+tesseract.js-core 6.1.2	Apache-2.0	c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08	resources/purchase-ocr/node_modules/tesseract.js-core/LICENSE
+wasm-feature-detect 1.9.0	Apache-2.0	bcf29b4fd3ec2cb5f9d40a0866da446f6da62170d2ccedf4aeca9cf9406dd20c	resources/purchase-ocr/node_modules/wasm-feature-detect/LICENSE
+webidl-conversions 3.0.1	BSD-2-Clause	a889cc4dbee2ae172c179856b25d75b0b7a5a136e1b97109b9b590b2ff1a879c	resources/purchase-ocr/node_modules/webidl-conversions/LICENSE.md
+whatwg-url 5.0.0	MIT	6b7a1792144374d84dc5ed3655b8bbe2754d06f4f1f64a9fb8b9de2d6f448b85	resources/purchase-ocr/node_modules/whatwg-url/LICENSE.txt
+zlibjs 0.3.1	MIT	131afe3f7bdce1698beb292fb8de1a968de01bce876122a60ef5db230471c866	resources/purchase-ocr/node_modules/zlibjs/LICENSE
+SheetJS	Apache-2.0	4d2a38ac35cda06a555c84074a819d413339cd3691b822cae50f8f322fe01f64	resources/app.asar/main/instructor-sheetjs-license.txt
+Pretendard	OFL-1.1	cc2582fa6dbd72ddfd229e709c0bae635f75a151ed1787adab9729a531b48a1f	resources/app.asar/main/sudari-assets/OFL-1.1.txt
+Sniglet	OFL-1.1	0cb3ef46f52d48de7db6e72bdaea306a4b20090d883054ddd5a8a86234d1ea0c	resources/app.asar/main/sudari-assets/sniglet-OFL.txt
+BOGUNON DESK	Apache-2.0 / third-party	65c58654ae88d825a27fa64292eca09dad4fdb050b91d2e53aa5202d67dc89dc	resources/notices/LICENSE
+BOGUNON DESK	Apache-2.0 / third-party	328227739f12f8e70bfc0af1371ad4a30eb1249c438cf153420601b620977c3b	resources/notices/THIRD_PARTY_NOTICES.md
+Electron 45.2.1	MIT	5154e165bd6c2cc0cfbcd8916498c7abab0497923bafcd5cb07673fe8480087d	LICENSE.electron.txt
+Chromium in Electron 45.2.1	third-party	7dac8267ac6da8d959cfe88f5f055b18a397f10230380b5329125e167bf5639b	LICENSES.chromium.html
+BOGUNON JS 26 package versions	see component texts	020038b57696b1defd715bc7f33d635c209dcfc2cce64a530cb791dc2012fbc0	resources/notices/BOGUNON-JS-NOTICES.txt

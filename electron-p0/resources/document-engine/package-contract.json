@@ -2,11 +2,19 @@
   "schemaVersion": 1,
   "source": "electron-p0/resources/document-engine",
   "destination": "document-engine",
-  "targets": ["portable", "nsis"],
+  "targets": [
+    "portable",
+    "nsis"
+  ],
   "electronBuilderContract": {
-    "from": "resources/document-engine",
+    "from": "electron-p0/resources/document-engine",
     "to": "document-engine",
-    "filter": ["**/*"]
+    "filter": [
+      "manifest.json",
+      "cli/**/*",
+      "wasm/**/*",
+      "licenses/**/*"
+    ]
   },
-  "activation": "HOLD: add this extraResources contract only after DESK22-D approval"
+  "activation": "Windows resources only. Runtime activation and distribution remain HOLD."
 }

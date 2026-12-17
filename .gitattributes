@@ -1,2 +1,9 @@
 
 electron-p0/resources/document-engine/manifest.json text eol=lf
+/LICENSE text eol=lf
+/THIRD_PARTY_NOTICES.md text eol=lf
+/electron-p0/packaging/notices/* -text
+/scripts/qa/sudari-ux-03/fonts/sniglet-OFL.txt text eol=lf
+/src/newsletter/rendering/fonts/OFL-1.1.txt text eol=lf
+/school-workspace/instructors/SHEETJS-LICENSE.txt text eol=lf
+/electron-p0/ocr/licenses/* text eol=lf

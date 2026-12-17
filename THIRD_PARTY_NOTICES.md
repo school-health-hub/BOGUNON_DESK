@@ -64,3 +64,20 @@ the exact CLI, WASM, and other resources included in that distribution.
 > 본 제품은 한컴의 HWP 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.
 
 [한컴 HWP·OWPML 공개 규격](https://online.hancom.com/support/downloadCenter/hwpOwpml)
+
+## Windows offline notices
+
+In the Windows distribution, see `resources/notices/BOGUNON-JS-NOTICES.txt`
+for the bundled JavaScript licenses, `saxes-6.0.0-ISC.txt` for saxes and its
+predecessors, and `tr46-MIT.txt` for the OCR dependency tr46 0.0.3 in
+the same folder. The application license is in `resources/notices/LICENSE`.
+Electron and Chromium notices are in `LICENSE.electron.txt` and
+`LICENSES.chromium.html` beside the executable.
+
+For the IeumOffice CLI subset, retain the original files under
+`resources/document-engine/licenses/` and the individual package notices
+under `resources/document-engine/cli/node_modules/`. The upstream aggregate
+contains notices for GenOffice CLI, PDFium, rhwp and hwp5, including
+components used by other upstream editions. Inclusion in that text does
+not imply that every component is distributed here. OCR notices are in
+`resources/purchase-ocr/licenses/` and the corresponding dependency folders.

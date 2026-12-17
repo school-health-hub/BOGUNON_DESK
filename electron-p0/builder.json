@@ -8,6 +8,12 @@
   "files": [
     "main/**",
     "!main/newsletter-ai-asset-storage.test.js",
+    "!main/document-engine/document-engine.test.js",
+    "!main/document-engine/product-adapter.test.js",
+    "!main/document-engine/product-protection.test.js",
+    "!main/document-engine/staging.test.js",
+    "!main/document-engine/windows-c3-cancel-harness.js",
+    "!main/document-engine/windows-runtime-harness.js",
     "preload/**",
     "protocol.js",
     "ai-failure.js",
@@ -74,6 +80,10 @@
     "icon": "src-tauri/icons/icon.ico",
     "signExecutable": false,
     "extraResources": [
+      {"from": "electron-p0/resources/document-engine", "to": "document-engine", "filter": ["manifest.json", "cli/**/*", "wasm/**/*", "licenses/**/*"]},
+      {"from": "electron-p0/packaging/notices", "to": "notices", "filter": ["BOGUNON-JS-NOTICES.txt", "saxes-6.0.0-ISC.txt", "tr46-MIT.txt"]},
+      {"from": "LICENSE", "to": "notices/LICENSE"},
+      {"from": "THIRD_PARTY_NOTICES.md", "to": "notices/THIRD_PARTY_NOTICES.md"},
       {
         "from": "build/update-helper",
         "to": "update-helper",
