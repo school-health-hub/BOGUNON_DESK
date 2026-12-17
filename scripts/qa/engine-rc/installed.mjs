@@ -38,6 +38,10 @@ async function check(mode){
  const capabilities=await call('getCapabilities');
  assert.equal(capabilities.output?.available,mode!=='missing',JSON.stringify(capabilities));
  console.log('PASS capabilities',mode);
+ const info=await page.evaluate(()=>window.electronP0.info());
+ assert.equal(info.onboardingComplete,false);
+ assert.equal(info.sourceSha,process.env.GITHUB_SHA);
+ console.log('PASS v1 onboarding retained and source matched');
  assert.equal(readFileSync(join(profile,'rc-preserve.txt'),'utf8').trim(),'synthetic');
  if(mode!=='initial')return;
  const consumer='official-document';

@@ -23,6 +23,8 @@ jobs:
           if ($LASTEXITCODE) { throw 'dependencies' }
           node node_modules/electron/install.js
           ./scripts/desk22/stage-document-engine.ps1
+          Move-Item reports/desk22-b/SBOM.spdx.json "$env:RUNNER_TEMP/SBOM.spdx.json"
+          if (git status --porcelain) {throw "dirty source"}
           npm run electron:p0:build:internal
           if ($LASTEXITCODE) { throw 'build' }
           node scripts/qa/engine-rc/prepare.mjs
@@ -53,6 +55,8 @@ jobs:
           if (Test-Path $profileDir) { throw 'existing data' }
           New-Item -Type Directory $profileDir | Out-Null
           Set-Content "$profileDir/rc-preserve.txt" synthetic
+          New-Item -Type Directory "$profileDir/poc-settings" | Out-Null
+          Set-Content "$profileDir/poc-settings/onboarding.json" '{"version":1,"completed":false}'
           foreach ($mode in 'initial','reinstall') {
             if ((Start-Process $pkg -ArgumentList '/S' -Wait -PassThru).ExitCode) {throw 'install'}
             $exe=@(Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'BOGUNON DESK.exe')
