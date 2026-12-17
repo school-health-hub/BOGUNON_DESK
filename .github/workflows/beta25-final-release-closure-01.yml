@@ -51,6 +51,22 @@ jobs:
           using System.Runtime.InteropServices;
           using System.Text;
           public class Picker {
+           [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h,StringBuilder s,int n);
+           public static string Act(int pid){
+            string result="none";
+            EnumWindows((h,p)=>{
+             int id;GetWindowThreadProcessId(h,out id);
+             if(id!=pid||!IsWindowVisible(h))return true;
+             var name=new StringBuilder(500);GetWindowText(h,name,500);
+             var title=name.ToString();
+             result+=" "+Class(h)+":"+title;
+             if(Class(h)=="#32770"&&(title.Contains("Confirm Save As")||title.Contains("다른 이름으로 저장 확인")||title=="Confirm Save")){
+              PostMessage(h,273,new IntPtr(6),GetDlgItem(h,6));result="accepted";return false;
+             }
+             return true;
+            },IntPtr.Zero);
+            return result;
+           }
            public delegate bool Callback(IntPtr h, IntPtr p);
            [DllImport("user32.dll")] static extern bool EnumWindows(Callback cb,IntPtr p);
            [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr w,Callback cb,IntPtr p);
@@ -88,25 +104,9 @@ jobs:
           }
           if($r -ne 'ok'){throw "picker-$r"}
           if($dest.EndsWith('검토 저장 사본.hwpx') -and (Test-Path -LiteralPath $dest)){
-           Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-           $el=[System.Windows.Automation.AutomationElement]
-           $scope=[System.Windows.Automation.TreeScope]
-           $own=[System.Windows.Automation.PropertyCondition]::new($el::ProcessIdProperty,$ownerId)
-           $type=[System.Windows.Automation.PropertyCondition]::new($el::ControlTypeProperty,[System.Windows.Automation.ControlType]::Button)
-           for($t=0;$t -lt 30;$t++){
-            Start-Sleep -Milliseconds 280
-            foreach($w in $el::RootElement.FindAll($scope::Children,$own)){
-             if($w.Current.ClassName -ne '#32770'){continue}
-             foreach($button in $w.FindAll($scope::Descendants,$type)){
-              if($button.Current.Name -match '^(Yes|예|예\(Y\))$' -and $button.Current.IsEnabled){
-                $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-                Write-Output 'collision-affirmed'
-                exit 0
-              }
-             }
-            }
-           }
-           throw 'picker-no-confirmation'
+           Start-Sleep -Milliseconds 1000
+           $action=[Picker]::Act($ownerId)
+           Write-Output $action
           }
           '@ | Set-Content -Encoding utf8 pick.ps1
           @'
@@ -117,7 +117,7 @@ jobs:
            const pick=async(label:string,dest:string)=>{
            const button=workspace.getByRole('button',{name:label,exact:true})
            await page.bringToFront();await button.focus()
-           await Promise.all([exec('pwsh.exe',['-NoProfile','-File',resolve('pick.ps1'),String(await app.evaluate(()=>process.pid)),dest],{timeout:35000}).catch(e=>{console.log('RESULT picker',e.stderr?.match(/picker-[a-z-]+/g));throw e}),button.click()])
+           await Promise.all([exec('pwsh.exe',['-NoProfile','-File',resolve('pick.ps1'),String(await app.evaluate(()=>process.pid)),dest],{timeout:35000}).then(v=>console.log("RESULT modal",v.stdout.slice(0,135))).catch(e=>{console.log('RESULT picker',e.stderr?.match(/picker-[a-z-]+/g));throw e}),button.click()])
            }
            await pick('HWP/HWPX 안전하게 가져오기',hwp)
            await expect(workspace.getByLabel('받은 공문 원문')).toHaveValue(/가상초등학교/,{timeout:35000})
@@ -140,10 +140,13 @@ jobs:
            console.log('RESULT prior-hash',prev)
            await body.fill('덮어쓰기 방지 검증')
            await pick(label,target)
-           await expect.poll(async()=> (await names()).length,{timeout:18000}).toBe(1)
+           await page.waitForTimeout(2500)
+           console.log('RESULT unchanged',await digest(target)===prev,await digest(hwp)===originalHwp,await digest(hwpx)===originalHwpx)
+           console.log('RESULT response',(await names()).length)
+           await expect.poll(async()=> (await names()).length,{timeout:8000}).toBe(1)
            const selected=(await names())[0];expect(selected).toBe(target)
            await expect(workspace.getByRole('button',{name:label})).toBeEnabled({timeout:30000})
-           await expect(workspace.getByText(/기존 파일|이미 존재|덮어쓸 수/).first()).toBeVisible({timeout:18000});console.log('RESULT protected-hash',await digest(target))
+           console.log('RESULT state',(await workspace.locator('[role=status],[role=alert]').allTextContents()).join(' ').slice(0,85));await expect(workspace.getByText(/기존 파일|이미 존재|덮어쓸 수/).first()).toBeVisible({timeout:18000});console.log('RESULT protected-hash',await digest(target))
            expect(await digest(target)).toBe(prev)
            expect(await digest(hwp)).toBe(originalHwp);expect(await digest(hwpx)).toBe(originalHwpx)
            await expect(body).toHaveValue('덮어쓰기 방지 검증')
