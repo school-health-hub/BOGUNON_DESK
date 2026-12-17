@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "source": "DESK22-WIN-ISOLATION-POC-04",
+  "sourceSha": {
+    "R5": "42e5a0c1e033a9ccc4daa4fd13dc3218f60042be",
+    "beta25": "d231581a0072cc047e156544912ccbca40f967e2",
+    "integrationQA": "2db12ff331c6d87442f9d9328e1490eb517c8559"
+  },
+  "runStatus": "ACTUAL_WINDOWS_NARROW_POC",
+  "engineIncluded": false,
+  "engineActualRuntime": "NOT_RUN",
+  "productMutation": false,
+  "osPolicyMutation": false,
+  "externalNetworkProbes": false,
+  "cGuardianMinimumFreeBytes": 10737418240,
+  "actual": {
+    "osVersion": "10.0.26100.0",
+    "is64BitOS": true,
+    "is64BitProcess": true,
+    "availableFreeBytes": 157864615936,
+    "filesystem": "NTFS",
+    "nativeSourceSha256": "70d4d92b3b58a5a1d1e4d772c4be16d283ac3b4df4abe63fd7f6004488ae18eb",
+    "compilerExit": 0,
+    "exeSha256": "61dcb8d854f03b6a9240cf7905704d0e0965fefae4613c4800b31c2519ca6d13",
+    "compilerDiagnostics": "windows-isolation-poc.cpp\r\n",
+    "probeExitCode": 0,
+    "native": {
+      "schema": 1,
+      "scope": "synthetic-native-poc-only",
+      "standardUser": false,
+      "tokenValid": true,
+      "elevated": true,
+      "adminMember": true,
+      "elevationType": 1,
+      "integrityRid": 12288,
+      "tests": [
+        {
+          "id": "S07_STANDARD_USER",
+          "status": "BLOCKED",
+          "detail": "not actual standard-user token; narrowly scoped API tests only, no privilege adjustment",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "PRECHECK",
+          "status": "PASS",
+          "detail": "local NTFS scratch with >=10 GiB free; unique private synthetic fixtures only",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S01_EXISTING_STRICT_PEAK",
+          "status": "NOT_RUN",
+          "detail": "strict FAIL from POC-02 retained; no repeat stress",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S04_NETWORK_CONTROL",
+          "status": "PASS",
+          "detail": "parent connected via IPv4 and IPv6 loopback and drained both connections",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "AC_CONTROL_S04_TOKEN_APPCONTAINER",
+          "status": "PASS",
+          "detail": "value=1; bytes=4",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "AC_CONTROL_S04_TOKEN_CAPABILITIES",
+          "status": "PASS",
+          "detail": "groupCount=0",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "AC_CONTROL_S04_TOKEN_PACKAGE_SID",
+          "status": "PASS",
+          "detail": "expected package SID matched",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "AC_CONTROL_S04_TOKEN_INTEGRITY",
+          "status": "PASS",
+          "detail": "integrity RID=4096",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "AC_CONTROL_JOB",
+          "status": "PASS",
+          "detail": "suspended child membership and limit readback",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "AC_CONTROL_AAP_ACCESS",
+          "status": "PASS",
+          "detail": "queried=1; granted=1; expected=1",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "AC_CONTROL_PACKAGE_ACCESS",
+          "status": "PASS",
+          "detail": "queried=1; granted=1; expected=1",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "AC_CONTROL_TERMINATED",
+          "status": "PASS",
+          "detail": "child terminated without resume",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "LPAC_TARGET_S04_TOKEN_APPCONTAINER",
+          "status": "PASS",
+          "detail": "value=1; bytes=4",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "LPAC_TARGET_S04_TOKEN_CAPABILITIES",
+          "status": "PASS",
+          "detail": "groupCount=0",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "LPAC_TARGET_S04_TOKEN_PACKAGE_SID",
+          "status": "PASS",
+          "detail": "expected package SID matched",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "LPAC_TARGET_S04_TOKEN_INTEGRITY",
+          "status": "PASS",
+          "detail": "integrity RID=4096",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "LPAC_TARGET_JOB",
+          "status": "PASS",
+          "detail": "suspended child membership and limit readback",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "LPAC_TARGET_AAP_ACCESS",
+          "status": "PASS",
+          "detail": "queried=1; granted=0; expected=0",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "LPAC_TARGET_PACKAGE_ACCESS",
+          "status": "PASS",
+          "detail": "queried=1; granted=1; expected=1",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S04_S05_TOKEN",
+          "status": "PASS",
+          "detail": "synthetic scope; all suspended token, Job and differential checks passed",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S04_CHILD_EXIT",
+          "status": "FAIL",
+          "detail": "probeBits=3221225794; completed=1; activeZero=1; totalJobProcesses=1",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S04_LOOPBACK_IPV4",
+          "status": "FAIL",
+          "detail": "probeBits=3221225794; completed=1; activeZero=1; totalJobProcesses=1; WSAEACCES and no pending accept required",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S04_LOOPBACK_IPV6",
+          "status": "FAIL",
+          "detail": "probeBits=3221225794; completed=1; activeZero=1; totalJobProcesses=1; WSAEACCES and no pending accept required",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S05_LOCAL_ACL",
+          "status": "FAIL",
+          "detail": "probeBits=3221225794; completed=1; activeZero=1; totalJobProcesses=1; input read, scratch output, private read/write denial",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S05_OTHER_WORK",
+          "status": "FAIL",
+          "detail": "probeBits=3221225794; completed=1; activeZero=1; totalJobProcesses=1; synthetic other-package read denial",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S04_ACCESS_CONTRAST",
+          "status": "PASS",
+          "detail": "behavioral DACL contrast; independent synthetic POC scope",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S06_PROFILE_CLEANUP",
+          "status": "PASS",
+          "detail": "delete only ephemeral generated profile",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S04_DNS_LAN_SMB",
+          "status": "NOT_RUN",
+          "detail": "no DNS, non-loopback, SMB or real network probes permitted",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S06_CRASH_RESTART_JANITOR",
+          "status": "NOT_RUN",
+          "detail": "native POC does not implement production crash/restart janitor",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S08_STAGING_CAP",
+          "status": "NOT_RUN",
+          "detail": "bounded fixture only; adversarial disk exhaustion not performed",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S09_FUTURE_HARDENING",
+          "status": "NOT_RUN",
+          "detail": "production exploit mitigation audit out of POC",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S10_ELECTRON_ENGINE",
+          "status": "NOT_RUN",
+          "detail": "actual Electron Node mode and IeumOffice engine not embedded or executed by synthetic native probe",
+          "win32OrNtStatus": 0
+        },
+        {
+          "id": "S06_SYNTHETIC_CLEANUP",
+          "status": "PASS",
+          "detail": "remove known synthetic fixture names, never recursive unknown path deletion",
+          "win32OrNtStatus": 0
+        }
+      ]
+    },
+    "stderrLength": 0,
+    "buildDirectoryResidualCount": 0
+  },
+  "gates": {
+    "S01": "BLOCKED",
+    "S02": "BLOCKED",
+    "S03": "BLOCKED",
+    "S04": "FAIL",
+    "S05": "FAIL",
+    "S06": "POC_PASS_SCOPE_ONLY",
+    "S07": "BLOCKED_NOT_STANDARD_USER",
+    "S08": "NOT_RUN",
+    "S09": "NOT_RUN",
+    "S10": "NOT_RUN"
+  },
+  "releaseDecision": "BLOCKED",
+  "note": "Native synthetic POC is not Electron/IeumOffice parity or production Windows security/release evidence. Even POC_PASS_SCOPE_ONLY requires standard-user and production integration follow-up. External DNS/LAN/SMB prohibited in this run."
+}

@@ -29,6 +29,8 @@
 #include <utility>
 
 #pragma comment(lib,"Ws2_32.lib")
+#pragma comment(lib,"delayimp.lib")
+#pragma comment(linker,"/DELAYLOAD:Ws2_32.dll")
 #pragma comment(lib,"Userenv.lib")
 #pragma comment(lib,"Advapi32.lib")
 #pragma comment(lib,"Bcrypt.lib")
@@ -618,6 +620,9 @@ int sandboxChild(const std::wstring& root,unsigned short p4,unsigned short p6){
  H w(CreateFileW(secret.c_str(),GENERIC_WRITE,0,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr));er=w.ok()?0:GetLastError();if(!w.ok()&&er==ERROR_ACCESS_DENIED)bits|=8;
  H other(CreateFileW(join(join(root,L"other-work"),L"fixture.txt").c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr));
  if(!other.ok()&&GetLastError()==ERROR_ACCESS_DENIED)bits|=1024;
+ H marker(CreateFileW(join(scratch,L"files-reached.txt").c_str(),GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr));
+ if(marker.ok())writeAll(marker.h,std::to_string(bits));
+ marker.reset();
  const int spawn=activeChild();
  if(spawn==int(0x10000u|ERROR_ACCESS_DENIED)||spawn==int(0x10000u|ERROR_NOT_ENOUGH_QUOTA))bits|=2048;
  WSADATA wd{};if(WSAStartup(MAKEWORD(2,2),&wd)==0){int e4=0,e6=0;int a=connectLocal(false,p4,e4),b=connectLocal(true,p6,e6);
@@ -704,6 +709,11 @@ void sandboxTests(const std::wstring& root,const std::wstring& user){
    JOBOBJECT_BASIC_ACCOUNTING_INFORMATION accounting{};
    const bool tracked=QueryInformationJobObject(job.h,JobObjectBasicAccountingInformation,&accounting,sizeof(accounting),nullptr)!=FALSE;
    const bool normal=completed&&zero&&tracked&&accounting.TotalProcesses==1&&(code&~0xfffu)==0;
+   H marker(CreateFileW(join(s,L"files-reached.txt").c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr));
+   std::string fileBits;
+   const bool markerRead=marker.ok()&&tagOk(marker.h,false)&&readBytes(marker.h,fileBits,16)&&
+        !fileBits.empty()&&std::all_of(fileBits.begin(),fileBits.end(),[](char ch){return ch>='0'&&ch<='9';});
+   add("S05_FILE_PHASE_MARKER",markerRead?"PASS":"NOT_RUN",markerRead?"file phase reached; probe bits="+fileBits:"no child file-stage evidence");
    std::ostringstream detail;detail<<"probeBits="<<code<<"; completed="<<completed<<"; activeZero="<<zero<<"; totalJobProcesses="<<accounting.TotalProcesses;
    add("S04_CHILD_EXIT",normal&&(code&2048)?"PASS":"FAIL",detail.str());
    const bool no4=noPendingConnection(v4),no6=noPendingConnection(v6);
@@ -736,7 +746,7 @@ bool cleanup(const std::wstring& root){
   for(auto f:{L"source.txt",L"source-moved.txt",L"cross-boundary.txt",L"existing.hwpx",L"snapshot.tmp",L"new-output.hwpx"})ok=removeFileIf(join(d,f))&&ok;
   ok=removeDirIf(d)&&ok;
  }
- for(auto pair:std::vector<std::pair<std::wstring,std::vector<std::wstring>>>{{L"outside-fixture",{L"outside.txt"}},{L"other-work",{L"fixture.txt"}},{L"scratch",{L"result.txt"}},{L"bin",{L"probe.exe",L"fixture.txt"}}}){
+ for(auto pair:std::vector<std::pair<std::wstring,std::vector<std::wstring>>>{{L"outside-fixture",{L"outside.txt"}},{L"other-work",{L"fixture.txt"}},{L"scratch",{L"result.txt",L"files-reached.txt"}},{L"bin",{L"probe.exe",L"fixture.txt"}}}){
   auto d=join(root,pair.first);DWORD a=GetFileAttributesW(d.c_str());if(a!=INVALID_FILE_ATTRIBUTES&&(a&FILE_ATTRIBUTE_REPARSE_POINT)){ok=false;continue;}
   for(auto f:pair.second)ok=removeFileIf(join(d,f))&&ok;ok=removeDirIf(d)&&ok;
  }
