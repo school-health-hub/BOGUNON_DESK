@@ -3,9 +3,29 @@ $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $expectedAsset='f5a19210d58f76b46543219b8f9fdc2943957b79ecd4998a829a297fd6e5a487'
 $expectedManifest='db52036a209876bc375fe2b3319f52fcabb9e470f5dbcd933d24c41e03c8f8c5'
-$manifestPath=Join-Path $env:GITHUB_WORKSPACE 'electron-p0/resources/document-engine/manifest.json'
-if ((Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expectedManifest) { throw 'Pinned manifest hash mismatch' }
-$manifest=Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+# Windows checkout can translate LF to CRLF. Hash the exact pinned Git blob,
+# never the transformed working-tree copy, before parsing. No normalization bypass.
+$manifestGitPath='electron-p0/resources/document-engine/manifest.json'
+$manifestBlob=(& git rev-parse ('HEAD:'+$manifestGitPath)).Trim()
+if($LASTEXITCODE -ne 0 -or $manifestBlob -ne '494c376ffb4161eb0cac51442cf1ba9f5b8fad7b'){throw 'Unexpected manifest Git blob'}
+$psi=[Diagnostics.ProcessStartInfo]::new()
+$psi.FileName=(Get-Command git.exe -ErrorAction Stop).Source
+$psi.WorkingDirectory=$env:GITHUB_WORKSPACE
+$psi.UseShellExecute=$false
+$psi.RedirectStandardOutput=$true
+$psi.ArgumentList.Add('cat-file')
+$psi.ArgumentList.Add('blob')
+$psi.ArgumentList.Add($manifestBlob)
+$gitProcess=[Diagnostics.Process]::Start($psi)
+$mem=[IO.MemoryStream]::new()
+try{
+  $gitProcess.StandardOutput.BaseStream.CopyTo($mem)
+  $gitProcess.WaitForExit()
+  if($gitProcess.ExitCode -ne 0){throw 'Manifest Git blob read failed'}
+  $manifestBytes=$mem.ToArray()
+}finally{$mem.Dispose();$gitProcess.Dispose()}
+if([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($manifestBytes)).ToLowerInvariant() -ne $expectedManifest){throw 'Pinned raw manifest hash mismatch'}
+$manifest=[Text.Encoding]::UTF8.GetString($manifestBytes)|ConvertFrom-Json
 $rootBase=[IO.Path]::GetFullPath($env:RUNNER_TEMP)
 if(-not [IO.Directory]::Exists($rootBase)){throw 'No runner temp'}
 $drive=[IO.DriveInfo]::new([IO.Path]::GetPathRoot($rootBase))

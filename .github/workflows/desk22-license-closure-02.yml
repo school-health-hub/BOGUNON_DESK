@@ -2,7 +2,7 @@ name: DESK22 License Closure 02 (read-only asset probe)
 on:
   push:
     branches: [codex/desk22-license-closure-02-20261217]
-    paths: ['.github/workflows/desk22-license-closure-02.yml']
+    paths: ['.github/workflows/desk22-license-closure-02.yml', 'poc/desk22-license-closure-02/inspect-cli-bundle.ps1']
 permissions:
   contents: read
 jobs:
