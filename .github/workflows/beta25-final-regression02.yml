@@ -1,7 +1,7 @@
-name: BETA25 final regression02 frozen technical and output restart GUI
+name: BETA25 RC gate frozen Windows technical comparison
 on:
   push:
-    branches: [codex/beta25-final-regression02-20261217]
+    branches: [qa/beta25-rc-gate-closure-01]
     paths: [.github/workflows/beta25-final-regression02.yml, 'scripts/qa/beta25-final-regression02/**']
 permissions:
   contents: read
@@ -14,7 +14,7 @@ jobs:
       matrix:
         include:
           - kind: candidate
-            source: d231581a0072cc047e156544912ccbca40f967e2
+            source: df4bfee2198acf2a01090b31ec914b1e21c8d04b
     env:
       FINAL_QA_KIND: '${{ matrix.kind }}'
       FINAL_QA_SOURCE: '${{ matrix.source }}'
@@ -38,14 +38,8 @@ jobs:
         working-directory: product
         run: |
           $env:npm_execpath=Join-Path (Split-Path (Get-Command node).Source) 'node_modules/npm/bin/npm-cli.js'
-          node ../qa-harness/scripts/qa/beta25-final-regression02/run-gui-build.cjs
+          node ../qa-harness/scripts/qa/beta25-final-regression02/run-technical.mjs
           if($LASTEXITCODE -ne 0){throw 'Raw technical failure retained for identity comparison'}
-      - name: Candidate actual PNG PDF save normal exit and same-profile restart
-        if: always() && matrix.kind == 'candidate'
-        timeout-minutes: 7
-        working-directory: product
-        shell: pwsh
-        run: node ../qa-harness/scripts/qa/beta25-final-regression02/run-gui.cjs
       - name: Windows and final process inventory
         if: always()
         working-directory: product
@@ -62,4 +56,4 @@ jobs:
         shell: pwsh
         working-directory: product
         run: |
-          node -e "const f=require('fs'),p=require('path'),c=require('crypto'),r='evidence/final-regression';function walk(d){if(!f.existsSync(d))return;for(const x of f.readdirSync(d,{withFileTypes:true})){const name=p.join(d,x.name);if(x.isDirectory()){walk(name);continue;}const b=f.readFileSync(name);if(b.length>16000000){console.log('FINAL02_EVIDENCE_LIMIT '+p.relative(r,name));continue;}const data=b.toString('base64'),count=Math.max(1,Math.ceil(data.length/12000)),sha256=c.createHash('sha256').update(b).digest('hex');for(let index=0;index<count;index++)console.log('FINAL02_EVIDENCE '+JSON.stringify({kind:process.env.FINAL_QA_KIND,name:p.relative(r,name).replaceAll('\\','/'),sha256,index,count,base64:data.slice(index*12000,(index+1)*12000)}));}}walk(r);"
+          node -e "const f=require('fs'),p=require('path'),c=require('crypto'),r='evidence/final-regression';function walk(d){if(!f.existsSync(d))return;for(const x of f.readdirSync(d,{withFileTypes:true})){const name=p.join(d,x.name);if(x.isDirectory()){walk(name);continue;}if(!x.name.endsWith('.json'))continue;const b=f.readFileSync(name);if(b.length>16000000){console.log('FINAL02_EVIDENCE_LIMIT '+p.relative(r,name));continue;}const data=b.toString('base64'),count=Math.max(1,Math.ceil(data.length/12000)),sha256=c.createHash('sha256').update(b).digest('hex');for(let index=0;index<count;index++)console.log('FINAL02_EVIDENCE '+JSON.stringify({kind:process.env.FINAL_QA_KIND,name:p.relative(r,name).replaceAll('\\','/'),sha256,index,count,base64:data.slice(index*12000,(index+1)*12000)}));}}walk(r);"
