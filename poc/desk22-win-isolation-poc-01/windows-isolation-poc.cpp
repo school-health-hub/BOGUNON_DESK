@@ -14,6 +14,7 @@
 #include <winternl.h>
 #include <winioctl.h>
 #include <aclapi.h>
+#include <psapi.h>
 #include <objbase.h>
 #include <array>
 #include <vector>
@@ -32,6 +33,7 @@
 #pragma comment(lib,"Advapi32.lib")
 #pragma comment(lib,"Bcrypt.lib")
 #pragma comment(lib,"Ole32.lib")
+#pragma comment(lib,"Psapi.lib")
 
 constexpr SIZE_T MiB=1024ull*1024ull;
 constexpr ULONGLONG MinFree=10ull*1024ull*MiB;
@@ -196,16 +198,16 @@ bool activeZero(HANDLE j){
 }
 bool waitZero(HANDLE j){for(int i=0;i<30;i++){if(activeZero(j))return true;Sleep(50);}return false;}
 struct Child {H process,thread;DWORD pid=0;};
-std::vector<wchar_t> envBlock(const std::wstring& scratch=L""){
+std::vector<wchar_t> envBlock(const std::wstring& scratch=L"",const std::wstring& containerProfile=L""){
  wchar_t sys[MAX_PATH]{};DWORD n=GetWindowsDirectoryW(sys,MAX_PATH);
  std::wstring root=n&&n<MAX_PATH?std::wstring(sys,n):L"";
  if(root.empty())return {};
  std::vector<wchar_t> b;auto addv=[&](const std::wstring& x){b.insert(b.end(),x.begin(),x.end());b.push_back(0);};
- addv(L"SystemRoot="+root);if(!scratch.empty()){addv(L"TEMP="+scratch);addv(L"TMP="+scratch);}addv(L"WINDIR="+root);b.push_back(0);return b;
+ if(!containerProfile.empty())addv(L"LOCALAPPDATA="+containerProfile);addv(L"SystemRoot="+root);if(!scratch.empty()){addv(L"TEMP="+scratch);addv(L"TMP="+scratch);}addv(L"WINDIR="+root);b.push_back(0);return b;
 }
-bool launch(const std::wstring& exe,const std::wstring& args,Attr& a,Child& c,DWORD& err,const std::wstring& cwd=L"",bool inherit=false){
+bool launch(const std::wstring& exe,const std::wstring& args,Attr& a,Child& c,DWORD& err,const std::wstring& cwd=L"",bool inherit=false,const std::wstring& profile=L""){
  STARTUPINFOEXW si{};si.StartupInfo.cb=sizeof(si);si.lpAttributeList=a.list;
- PROCESS_INFORMATION pi{};auto cmd=q(exe)+L" "+args;auto env=envBlock(cwd);
+ PROCESS_INFORMATION pi{};auto cmd=q(exe)+L" "+args;auto env=envBlock(cwd,profile);
  if(env.empty()){err=ERROR_BAD_ENVIRONMENT;return false;}
  if(!CreateProcessW(exe.c_str(),cmd.data(),nullptr,nullptr,inherit,EXTENDED_STARTUPINFO_PRESENT|CREATE_SUSPENDED|CREATE_NO_WINDOW|CREATE_UNICODE_ENVIRONMENT,env.data(),cwd.empty()?nullptr:cwd.c_str(),&si.StartupInfo,&pi)){err=GetLastError();return false;}
  c.process=H(pi.hProcess);c.thread=H(pi.hThread);c.pid=pi.dwProcessId;return true;
@@ -221,9 +223,25 @@ DWORD done(Child& c,DWORD ms,bool& success){
  success=WaitForSingleObject(c.process.h,ms)==WAIT_OBJECT_0;DWORD ec=0xffffffff;
  if(success)GetExitCodeProcess(c.process.h,&ec);else terminate(c);return ec;
 }
+struct MemProbe {uint64_t maxPrivate=0,beforeReject=0,afterReject=0;DWORD successful=0,error=0,measureOk=0;};
+bool samplePrivate(uint64_t& value){
+ PROCESS_MEMORY_COUNTERS_EX m{};m.cb=sizeof(m);
+ if(!GetProcessMemoryInfo(GetCurrentProcess(),reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&m),sizeof(m)))return false;
+ value=m.PrivateUsage;return true;
+}
+bool createMemoryJobChild(HANDLE j,Child& c,H& rd,H& wr,DWORD& e){
+ SECURITY_ATTRIBUTES sa{sizeof(sa),nullptr,TRUE};HANDLE r=nullptr,w=nullptr;
+ if(!CreatePipe(&r,&w,&sa,128)){e=GetLastError();return false;}rd=H(r);wr=H(w);
+ if(!SetHandleInformation(rd.h,HANDLE_FLAG_INHERIT,0)){e=GetLastError();return false;}
+ Attr a(2);HANDLE jobs[]={j};HANDLE handles[]={wr.h};
+ if(!a.set(PROC_THREAD_ATTRIBUTE_JOB_LIST,jobs,sizeof(jobs))||!a.set(PROC_THREAD_ATTRIBUTE_HANDLE_LIST,handles,sizeof(handles))){e=GetLastError();return false;}
+ return launch(self(),L"--child-memory "+std::to_wstring(reinterpret_cast<uintptr_t>(wr.h)),a,c,e,L"",true);
+}
 void runJob(const char* id,const std::wstring& mode,SIZE_T pl,SIZE_T jl,DWORD cap,int kind){
  DWORD err=0;auto j=jobObject(pl,jl,cap,err);if(!j.ok()){add(id,"BLOCKED","job creation/limit denied",err);return;}
- Child c; if(!createJobChild(j.h,mode,c,err)){add(id,"BLOCKED","creation-time job assignment failed; no fallback",err);return;}
+ Child c;H memRead,memWrite;bool isMemory=kind==1||kind==2;
+ bool launched=isMemory?createMemoryJobChild(j.h,c,memRead,memWrite,err):createJobChild(j.h,mode,c,err);memWrite.reset();
+ if(!launched){add(id,"BLOCKED","creation-time job assignment failed; no fallback",err);return;}
  JOBOBJECT_EXTENDED_LIMIT_INFORMATION lim{};
  if(!inJob(c.process.h,j.h)||!queryLimits(j.h,pl,jl,cap,lim)||!resume(c)){terminate(c);add(id,"FAIL","pre-resume membership or limit verification failure",GetLastError());return;}
  bool completed=false;DWORD ec=done(c,9000,completed);
@@ -233,6 +251,16 @@ void runJob(const char* id,const std::wstring& mode,SIZE_T pl,SIZE_T jl,DWORD ca
  std::ostringstream d;d<<"exitCode="<<ec<<"; activeZero="<<zero<<"; peakProcessCommit="<<end.PeakProcessMemoryUsed<<"; peakJobCommit="<<end.PeakJobMemoryUsed<<"; configuredProcess="<<pl<<"; configuredJob="<<jl<<"; activeCap="<<cap;
  DWORD observedError=(kind==3&&(ec&0xffff0000u)==0x10000u)?(ec&0xffffu):0;
  add(id,good?"PASS":"FAIL",d.str(),observedError);
+ if(isMemory){
+  MemProbe m{};DWORD ready=0,n=0;
+  bool got=completed&&memRead.ok()&&PeekNamedPipe(memRead.h,nullptr,0,nullptr,&ready,nullptr)&&ready>=sizeof(m)&&ReadFile(memRead.h,&m,sizeof(m),&n,nullptr)&&n==sizeof(m);
+  bool deny=(m.error==ERROR_NOT_ENOUGH_MEMORY||m.error==ERROR_COMMITMENT_LIMIT||m.error==ERROR_NOT_ENOUGH_QUOTA);
+  bool hold=got&&m.measureOk&&limits&&zero&&m.maxPrivate<=pl&&m.maxPrivate<=jl;
+  bool diagnostic=hold&&(kind==1?m.successful==20&&m.error==0:(m.successful>0&&m.successful<20&&deny&&m.afterReject==m.beforeReject&&ec==100u+m.successful));
+  std::ostringstream detail;detail<<"telemetry="<<got<<"; successes="<<m.successful<<"; privateCommitMax="<<m.maxPrivate<<"; beforeDenied="<<m.beforeReject<<"; afterDenied="<<m.afterReject<<"; kernelPeakPreserved="<<end.PeakJobMemoryUsed<<"; kernelPeakOverLimit="<<(end.PeakJobMemoryUsed>jl);
+  add(std::string(id)+"_LIVE_ALLOCATION",diagnostic?"PASS":"FAIL",detail.str(),m.error);
+ }
+
 }
 void killClose(){
  DWORD err=0;auto j=jobObject(96*MiB,128*MiB,1,err);if(!j.ok()){add("S02_JOB_CLOSE","BLOCKED","job creation failed",err);return;}
@@ -242,10 +270,21 @@ void killClose(){
  bool stopped=WaitForSingleObject(c.process.h,5000)==WAIT_OBJECT_0;if(!stopped)terminate(c);
  add("S02_JOB_CLOSE",alive&&stopped?"PASS":"FAIL","live suspended-verified child -> last job handle close -> stable process handle signaled");
 }
-int memoryChild(){
- std::vector<void*> blocks;
- for(int i=0;i<20;i++){void* m=VirtualAlloc(nullptr,8*MiB,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE);if(!m){DWORD er=GetLastError();for(auto p:blocks)VirtualFree(p,0,MEM_RELEASE);return (er==ERROR_NOT_ENOUGH_MEMORY||er==ERROR_COMMITMENT_LIMIT||er==ERROR_NOT_ENOUGH_QUOTA)?100+i:999;}blocks.push_back(m);}
- for(auto p:blocks)VirtualFree(p,0,MEM_RELEASE);return 200; // bounded 160 MiB positive control
+int memoryChild(HANDLE report){
+ std::vector<void*> blocks;MemProbe m{};uint64_t current=0;
+ blocks.reserve(20);m.measureOk=samplePrivate(current)?1:0;m.maxPrivate=current;
+ int code=200;
+ for(int i=0;i<20;i++){
+  uint64_t before=0;if(!samplePrivate(before))m.measureOk=0;
+  void* v=VirtualAlloc(nullptr,8*MiB,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE);
+  if(!v){
+   m.error=GetLastError();m.beforeReject=before;if(!samplePrivate(m.afterReject))m.measureOk=0;
+   code=(m.error==ERROR_NOT_ENOUGH_MEMORY||m.error==ERROR_COMMITMENT_LIMIT||m.error==ERROR_NOT_ENOUGH_QUOTA)?100+i:999;break;
+  }
+  blocks.push_back(v);m.successful++;if(!samplePrivate(current))m.measureOk=0;m.maxPrivate=std::max(m.maxPrivate,current);
+ }
+ DWORD n=0;if(!WriteFile(report,&m,sizeof(m),&n,nullptr)||n!=sizeof(m))code=998;
+ for(auto v:blocks)VirtualFree(v,0,MEM_RELEASE);return code;
 }
 int activeChild(){
  STARTUPINFOW si{};si.cb=sizeof(si);PROCESS_INFORMATION pi{};auto exe=self(),cmd=q(exe)+L" --child-normal";
@@ -300,11 +339,15 @@ H relOpen(HANDLE parent,const std::wstring& leaf,bool create,DWORD& err,ACCESS_M
 bool writeAll(HANDLE h,const std::string& bytes){
  DWORD n=0;return WriteFile(h,bytes.data(),(DWORD)bytes.size(),&n,nullptr)&&n==bytes.size()&&FlushFileBuffers(h);
 }
-bool renameNoReplace(HANDLE source,HANDLE parent,const std::wstring& name){
- if(!component(name))return false;
- const size_t sz=FIELD_OFFSET(FILE_RENAME_INFO,FileName)+(name.size()+1)*sizeof(wchar_t);
+using NtSetFn=NTSTATUS(NTAPI*)(HANDLE,PIO_STATUS_BLOCK,PVOID,ULONG,ULONG);
+DWORD renameNoReplace(HANDLE source,HANDLE parent,const std::wstring& name){
+ if(!component(name))return 0xc000000du;
+ auto fn=reinterpret_cast<NtSetFn>(GetProcAddress(GetModuleHandleW(L"ntdll.dll"),"NtSetInformationFile"));
+ if(!fn)return 0xc000007au;
+ const size_t sz=sizeof(FILE_RENAME_INFO)+(name.size()+1)*sizeof(wchar_t);
  std::vector<BYTE>b(sz);auto p=reinterpret_cast<FILE_RENAME_INFO*>(b.data());p->ReplaceIfExists=FALSE;p->RootDirectory=parent;p->FileNameLength=(DWORD)(name.size()*sizeof(wchar_t));memcpy(p->FileName,name.c_str(),(name.size()+1)*sizeof(wchar_t));
- return SetFileInformationByHandle(source,FileRenameInfo,p,(DWORD)sz)!=FALSE;
+ // FileRenameInformation (10), direct NTSTATUS; still identical pinned parent, replace = FALSE.
+ IO_STATUS_BLOCK io{};return (DWORD)fn(source,&io,p,(ULONG)sz,10);
 }
 bool makeJunction(const std::wstring& path,const std::wstring& target){
  // Mount-point reparse fixture; both endpoints created solely under synthetic root.
@@ -343,15 +386,19 @@ void handleTests(const std::wstring& root,const std::wstring& user){
  add("S03_LEAF_RENAME",!leafMoved&&unchanged&&(leafErr==ERROR_ACCESS_DENIED||leafErr==ERROR_SHARING_VIOLATION)?"PASS":"FAIL","source path rename attempt blocked and existing held-handle bytes unchanged",leafErr);
  H occupied=relOpen(parent.h,L"existing.hwpx",true,e,GENERIC_WRITE|DELETE|SYNCHRONIZE);
  bool noCreate=!occupied.ok()&&e==0xc0000035u; // STATUS_OBJECT_NAME_COLLISION
- bool noReplace=false,newName=false;DWORD re=0;
+ bool noReplace=false,newName=false;DWORD re=0xffffffffu,newStatus=0xffffffffu;
+ FILE_ID_INFO outId{},reopenedId{};bool outIdentity=fresh.ok()&&identity(fresh.h,outId);
  if(fresh.ok()){
-  bool r=renameNoReplace(fresh.h,parent.h,L"existing.hwpx");re=r?0:GetLastError();
-  noReplace=!r&&(re==ERROR_ALREADY_EXISTS||re==ERROR_FILE_EXISTS);
-  if(noReplace)newName=renameNoReplace(fresh.h,parent.h,L"new-output.hwpx");
+  re=renameNoReplace(fresh.h,parent.h,L"existing.hwpx");
+  noReplace=re==0xc0000035u;
+  if(noReplace){newStatus=renameNoReplace(fresh.h,parent.h,L"new-output.hwpx");newName=(int32_t)newStatus>=0;}
  }
+ fresh.reset();H published=relOpen(parent.h,L"new-output.hwpx",false,e);std::string publishedBytes;
+ bool publication=published.ok()&&outIdentity&&identity(published.h,reopenedId)&&same(outId,reopenedId)&&readBytes(published.h,publishedBytes)&&sha256(publishedBytes)==sha256(original);
  H exist=relOpen(parent.h,L"existing.hwpx",false,e);std::string ebytes;
  bool oldOk=exist.ok()&&readBytes(exist.h,ebytes)&&ebytes==existing;
- add("S03_NO_CLOBBER",noCreate&&noReplace&&newName&&oldOk&&unchanged?"PASS":"FAIL","FILE_CREATE collision, handle-relative no-replace publication and original/existing bytes; new name result",re);
+ std::ostringstream renameDetail;renameDetail<<"FILE_CREATE collision="<<noCreate<<"; renameCollisionNtStatus="<<re<<"; renameNewNtStatus="<<newStatus<<"; outputIdentityAndHash="<<publication<<"; existingBytes="<<oldOk<<"; originalBytes="<<unchanged;
+ add("S03_NO_CLOBBER",noCreate&&noReplace&&newName&&publication&&oldOk&&unchanged?"PASS":"FAIL",renameDetail.str(),re);
  if(makeJunction(j,o)){
   H reparse=openDir(j);FILE_ATTRIBUTE_TAG_INFO t{};bool got=reparse.ok()&&GetFileInformationByHandleEx(reparse.h,FileAttributeTagInfo,&t,sizeof(t));
   add("S03_REPARSE_JUNCTION",got&&(t.FileAttributes&FILE_ATTRIBUTE_REPARSE_POINT)&&!tagOk(reparse.h,true)?"PASS":"FAIL","actual NTFS mount-point tag detected from open no-follow handle");
@@ -417,6 +464,10 @@ void sandboxTests(const std::wstring& root,const std::wstring& user){
  HRESULT hr=CreateAppContainerProfile(mon.c_str(),L"DESK22 synthetic isolation POC",L"Ephemeral synthetic POC",nullptr,0,&pkg);
  if(FAILED(hr)||!pkg){add("S04_S05_LPAC","BLOCKED","no-capability profile creation failed; no alternate elevated path",DWORD(hr));return;}
  auto p=sidText(pkg);bool setup=false;
+ PWSTR local=nullptr;HRESULT profileHr=GetAppContainerFolderPath(p.c_str(),&local);
+ std::wstring profile=SUCCEEDED(profileHr)&&local?local:L"";if(local)CoTaskMemFree(local);
+ if(profile.empty()){add("S04_S05_LPAC","BLOCKED","GetAppContainerFolderPath failed; no user-profile env inheritance",DWORD(profileHr));FreeSid(pkg);HRESULT del=DeleteAppContainerProfile(mon.c_str());add("S06_PROFILE_CLEANUP",SUCCEEDED(del)?"PASS":"FAIL","delete ephemeral profile",DWORD(del));return;}
+
  const auto b=join(root,L"bin"),s=join(root,L"scratch");
  // Root ACL is already owned/private. Add package traversal only to this synthetic root (not ancestors).
  Sec newRoot(acl(user,p,false,false));
@@ -439,8 +490,15 @@ void sandboxTests(const std::wstring& root,const std::wstring& user){
   Attr attr(4);HANDLE jl[]={job.h};Child c;
   auto cmd=L"--child-sandbox "+q(root)+L" "+std::to_wstring(v4.port)+L" "+std::to_wstring(v6.port);
   JOBOBJECT_EXTENDED_LIMIT_INFORMATION lim{};
-  bool launched=job.ok()&&attr.set(PROC_THREAD_ATTRIBUTE_JOB_LIST,jl,sizeof(jl))&&attr.set(PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES,&caps,sizeof(caps))&&attr.set(PROC_THREAD_ATTRIBUTE_ALL_APPLICATION_PACKAGES_POLICY,&opt,sizeof(opt))&&attr.set(PROC_THREAD_ATTRIBUTE_CHILD_PROCESS_POLICY,&childpolicy,sizeof(childpolicy))&&launch(join(b,L"probe.exe"),cmd,attr,c,e,s);
-  if(!launched){add("S04_S05_LPAC","BLOCKED","LPAC child creation/attributes failed; no unrestricted fallback",e?e:GetLastError());WSACleanup();goto cleanup;}
+  std::string stage="job";
+  bool launched=job.ok();
+  if(launched){stage="job-list attribute";launched=attr.set(PROC_THREAD_ATTRIBUTE_JOB_LIST,jl,sizeof(jl));}
+  if(launched){stage="security-capabilities attribute";launched=attr.set(PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES,&caps,sizeof(caps));}
+  if(launched){stage="LPAC opt-out attribute";launched=attr.set(PROC_THREAD_ATTRIBUTE_ALL_APPLICATION_PACKAGES_POLICY,&opt,sizeof(opt));}
+  if(launched){stage="child restriction attribute";launched=attr.set(PROC_THREAD_ATTRIBUTE_CHILD_PROCESS_POLICY,&childpolicy,sizeof(childpolicy));}
+  if(launched){stage="CreateProcessW with profile LOCALAPPDATA and private TEMP/TMP";launched=launch(join(b,L"probe.exe"),cmd,attr,c,e,s,false,profile);}
+
+  if(!launched){add("S04_S05_LPAC","BLOCKED","LPAC blocked at "+stage+"; no unrestricted fallback",e?e:GetLastError());WSACleanup();goto cleanup;}
   bool verified=sandboxToken(c.process.h,pkg,true,e)&&inJob(c.process.h,job.h)&&queryLimits(job.h,128*MiB,160*MiB,1,lim);
   add("S04_S05_TOKEN",verified?"PASS":"FAIL","suspended token: AppContainer, LPAC, matching SID, zero capability groups, <=low IL, Job membership/limits",e);
   if(!verified||!resume(c)){terminate(c);WSACleanup();goto cleanup;}
@@ -483,7 +541,7 @@ void report(const TokenInfo&t){
 int wmain(int argc,wchar_t** argv){
  if(argc==2&&wcscmp(argv[1],L"--child-normal")==0)return 0;
  if(argc==2&&wcscmp(argv[1],L"--child-hold")==0){Sleep(30000);return 13;}
- if(argc==2&&wcscmp(argv[1],L"--child-memory")==0)return memoryChild();
+ if(argc==3&&wcscmp(argv[1],L"--child-memory")==0)return memoryChild(reinterpret_cast<HANDLE>((uintptr_t)_wcstoui64(argv[2],nullptr,10)));
  if(argc==2&&wcscmp(argv[1],L"--child-active")==0)return activeChild();
  if(argc==4&&wcscmp(argv[1],L"--child-controller")==0)return controllerChild(reinterpret_cast<HANDLE>((uintptr_t)_wcstoui64(argv[2],nullptr,10)),reinterpret_cast<HANDLE>((uintptr_t)_wcstoui64(argv[3],nullptr,10)));
  if(argc==5&&wcscmp(argv[1],L"--child-sandbox")==0)return sandboxChild(argv[2],(unsigned short)wcstoul(argv[3],nullptr,10),(unsigned short)wcstoul(argv[4],nullptr,10));
