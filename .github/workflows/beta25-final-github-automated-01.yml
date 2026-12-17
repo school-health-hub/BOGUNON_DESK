@@ -1,0 +1,96 @@
+name: Beta25 Windows residual safety
+on:
+  push:
+    branches: [qa/beta25-final-github-automated-01]
+    paths: [.github/workflows/beta25-final-github-automated-01.yml]
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 12cd6a51c0046866138da545c6f23a2ee4a7231f
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Prepare isolated synthetic GUI
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne '12cd6a51c0046866138da545c6f23a2ee4a7231f') { throw 'source' }
+          $free=(Get-PSDrive C).Free/1GB
+          Write-Host "Runner free GiB $free"
+          if ($free -lt 10) {throw 'runner disk'}
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE) { throw 'install' }
+          node node_modules/electron/install.js
+          if ($LASTEXITCODE) { throw 'runtime' }
+          npm run electron:p0:build:internal
+          if ($LASTEXITCODE) { throw 'build' }
+          $qa=Join-Path $env:RUNNER_TEMP 'isolated-qa'
+          New-Item -ItemType Directory -Path "$qa/output" -Force | Out-Null
+          "ELECTRON_P0_QA_ROOT=$qa" >> $env:GITHUB_ENV
+          "UX_CLEANUP_EVIDENCE=$qa/output" >> $env:GITHUB_ENV
+          "NODE_OPTIONS=--import=$([uri]::new((Resolve-Path scripts/qa/beta25-final-regression01/live-ai-block.mjs).Path).AbsoluteUri)" >> $env:GITHUB_ENV
+      - name: Build the existing Windows SQLCipher and DPAPI QA helper
+        shell: pwsh
+        run: node scripts/electron-p0/build-finance.mjs
+      - name: Verify real MY FINANCE in an empty isolated local profile
+        shell: pwsh
+        run: |
+          @'
+          const { _electron,expect }=require('@playwright/test');
+          const fs=require('node:fs'),path=require('node:path'),id=require('node:crypto').randomUUID();
+          const crypto=require('node:crypto');
+          function seal(name,buf){
+           const k=crypto.randomBytes(32),iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',k,iv);
+           const payload=Buffer.concat([crypto.publicEncrypt({key:'-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAoSJkKN1GpfI0F5a6i5Nw\nOqFCsIEXXnfwjI+8w+blVbFPhhr39sYGcETJwMvrbSUL/y6Ikjx16Z8Nk1eI3Lay\nl6/rtb4Rm+3G7JgA2Mh4D2837XkaD2Pxww+usvYWljhm7t1WM+ri400CKGdDWI75\nQEMBsFHJacQqGv1czKsCUOndx52FBPcAPlKf5Ym8PxHpLweVXfCpvqznTJ6kjqmQ\nRfOyPfmNrHVcvZFK2aVGHxUQrr2cCcMbzqOWxu/ZNEMkpTjWw5zUQ0st+tgO4zKE\n/EHrNmWhCvDFg/eXljejiRdZV1nakjJF+A8TaKJs+017P16OuNIvrVvSo1Dv0DsM\n6wFBwaZcIFuCnW01bBjmYxByQTi3VonHiw3b+08raBa7aaqvxV0CTdXKASSNDpxY\nlIaTiowL8KCea0cmqJ9YTsgQQZaqghnxBqPaP+xEEyyCuQn+k8wTbWyeQRnukeSe\nnSk//Cu8Zqcyy+adNItc++mHPKRkB9sQ4LnRsbmQNL6TAgMBAAE=\n-----END PUBLIC KEY-----\n',oaepHash:'sha256'},k),iv,c.update(buf),c.final(),c.getAuthTag()]).toString('base64');
+           payload.match(/.{1,4000}/g).forEach((s,i)=>console.log('SEALED',name,i,s))
+          }
+          const root=process.env.ELECTRON_P0_QA_ROOT;
+          const settings=path.join(root,'test-runs',id,'user-data','poc-settings');
+          fs.mkdirSync(settings,{recursive:true});
+          fs.writeFileSync(path.join(settings,'onboarding.json'),JSON.stringify({version:1,completed:true}));
+          (async()=>{
+            const a=await _electron.launch({chromiumSandbox:true,args:[path.resolve('build/electron-p0-app')],env:{...process.env,ELECTRON_P0_TEST_RUN:id,ELECTRON_P0_QA_PROFILE:'1',ELECTRON_P0_DEV_URL:''}});
+            try {
+              await expect.poll(()=>a.windows().some(p=>p.url().endsWith('/renderer/index.html')),{timeout:30000}).toBe(true);
+              const p=a.windows().find(p=>p.url().endsWith('/renderer/index.html'));
+              p.setDefaultTimeout(30000);
+              const b=await a.browserWindow(p);
+              await b.evaluate(w=>{w.show();w.focus()});
+              const skip=p.getByRole('button',{name:'나중에 설정',exact:true});
+              if(await skip.waitFor({timeout:5000}).then(()=>true,()=>false))await skip.click();
+              await p.getByRole('button',{name:'전체 업무 도구',exact:true}).click();
+              await p.getByRole('button',{name:'MY FINANCE',exact:true}).click();
+              await p.locator('.electron-finance-host').waitFor();
+              await p.getByText('아직 등록된 수입이 없습니다',{exact:true}).waitFor();
+              if(!await p.evaluate(async()=>{const s=await window.electronWork.finance.status();return s.ok&&s.data.available}))throw Error('NATIVE');
+          const sleep=ms=>new Promise(r=>setTimeout(r,ms))
+          for(const [x,y] of [[1280,800],[1600,900]]){
+           await b.evaluate((w,[x,y])=>{w.unmaximize();w.setContentSize(x,y)},[x,y]);await sleep(800);
+           const size=await p.evaluate(()=>[innerWidth,innerHeight,document.documentElement.scrollWidth]);
+           console.log('RESULT finance-viewport',...size);
+           seal('finance'+x,await p.screenshot())
+          }
+          await p.getByRole('button',{name:'백업·복원',exact:true}).click();
+          await p.getByLabel('백업 비밀번호',{exact:true}).waitFor();await sleep(400);
+          seal('transfer',await p.screenshot())
+          const file=path.join(process.env.RUNNER_TEMP,'demo.bgfnbk')
+          await a.evaluate(({dialog},f)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:f});dialog.showOpenDialog=async()=>({canceled:false,filePaths:[f]})},file)
+          const result=await p.evaluate(async()=>{
+           const api=window.electronWork.finance,l=await api.load(),expected=l.data.identity,password=crypto.randomUUID()
+           const save=await api.exportBackup({expected,password});if(!save.ok||!save.data)return 'EXPORT_FAIL'
+           const inspect=async pw=>{const s=await api.selectBackup();if(!s.ok||!s.data)throw Error('pick');const r=await api.inspectBackup({token:s.data,password:pw});await api.cancelBackup({token:s.data});return r}
+           const bad=await inspect('deliberately-invalid'),good=await inspect(password)
+           return !bad.ok&&good.ok&&good.data.backupDatasetId===expected.datasetId?'PASS':'CHECK'
+          })
+          console.log('RESULT finance-backup',result,fs.existsSync(file)&&fs.statSync(file).size)
+          if(result!=='PASS')throw Error('backup')
+          }finally{await a.evaluate(({app})=>app.exit(0)).catch(()=>{});}
+          })().catch(e=>{seal('error',Buffer.from(String(e.stack)));process.exitCode=1});
+          '@ | Set-Content finance-check.cjs
+          node finance-check.cjs
