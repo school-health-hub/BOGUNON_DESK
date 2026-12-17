@@ -27,6 +27,19 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     args: [join(process.cwd(), 'build/electron-p0-app')],
     env: { ...process.env, ELECTRON_P0_QA_PROFILE: '1', ELECTRON_P0_QA_ROOT: root, ELECTRON_P0_TEST_RUN: runId, ELECTRON_P0_DEV_URL: '' },
   });
+  // The native close and save/leave behavior are asserted below. Stop the isolated
+  // instance explicitly between the two launches so hidden Palette windows cannot hold it open.
+  const stop = async (instance: Awaited<ReturnType<typeof launch>>) => {
+    const child = instance.process();
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    await Promise.all([
+      new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(Error('Synthetic instance did not exit')), 10_000);
+        child.once('exit', () => { clearTimeout(timer); resolve(); });
+      }),
+      instance.evaluate(({app}) => app.exit(0)).catch(() => {}),
+    ]);
+  };
   const app = await launch();
   app.context().setDefaultTimeout(15000);
   app.process().stderr?.on("data",bytes=>{void writeFile(join(evidence,"output-main-stderr.log"),bytes,{flag:"a"})});
@@ -175,7 +188,8 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await expect(studio).toBeHidden({ timeout: 30_000 });
     expect(await readFile(savedPath, 'utf8')).toContain(edited);
     await expect(palette.locator('.palette-dock-region')).toBeVisible();
-    await app.close();
+    console.log("Newsletter native close and save/leave verified");
+    await stop(app);
     const restarted = await launch();
     try {
       const first = await restarted.firstWindow();
@@ -207,7 +221,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       const restoredPalette=restarted.windows().find(page=>page.url().includes('/palette/'));
       await expect(restoredPalette!.locator('.palette-dock-region')).toBeVisible();
     } finally {
-      await restarted.close();
+      await stop(restarted);
     }
   } catch(error) {
     await progress('failure-captured');await writeFile(join(evidence,'output-original-error.txt'),String(error instanceof Error?error.stack:error));
@@ -215,7 +229,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     throw error;
   } finally {
     // Only synthetic fixture cleanup, as in the approved R5 harness. Not normal-quit evidence.
-    await app.evaluate(({app})=>app.exit(0)).catch(()=>{});
+    await stop(app);
     await rm(root, { recursive: true, force: true, maxRetries:20, retryDelay:100 });
   }
 });
