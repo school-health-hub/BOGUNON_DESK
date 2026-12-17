@@ -1,0 +1,1 @@
+Synthetic test bogunon-desk-contract

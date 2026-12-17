@@ -111,3 +111,22 @@ describe('beta18 integration shutdown barrier',()=>{
   expect(await handler({sender:{},senderFrame:frame},{action:'list'})).toMatchObject({ok:false,error:{code:'FORBIDDEN'}});
  });
 });
+
+import {prepareProduction,collectProduction} from '../main/newsletter-production';
+it('uses the complete monthly Skill and unchanged masters, collecting only a full A4 and seven-card set',async()=>{
+ const root='resources/newsletter',source=join(root,'monthly-school-health-newsletter');
+ const folder=await prepareProduction(root,await mkdtemp(join(tmpdir(),'newsletter-job-')),'2026-12');
+ const prompt=await readFile(join(folder,'REQUEST.md'),'utf8');
+ expect(prompt).toContain(await readFile(join(source,'SKILL.md'),'utf8'));
+ expect(prompt).toContain('한글 제목과 본문');
+ expect(prompt).toContain('Synthetic fixture 12');
+ for(const file of ['a4-style-master.png','style-cover.jpg','style-inner.jpg']){
+  expect((await readFile(join(folder,'assets',file))).equals(await readFile(join(source,'assets',file)))).toBe(true);
+ }
+ for(const [i,page] of FINISHED_PAGES.entries()){
+  expect(await collectProduction(folder)).toBeNull();
+  await writeFile(join(folder,'output',page+'.png'),png(page,i+1));
+ }
+ const result=await collectProduction(folder);
+ expect(result?.map(f=>f.page)).toEqual(['a4','cover','topic-1','topic-2','topic-3','topic-4','topic-5','topic-6']);
+});

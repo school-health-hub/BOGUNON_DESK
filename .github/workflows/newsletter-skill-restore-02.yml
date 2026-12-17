@@ -1,0 +1,34 @@
+name: Newsletter Skill 02 focused checks
+on:
+  push:
+    branches: [qa/newsletter-skill-02-synthetic]
+    paths:
+      - '.github/workflows/newsletter-skill-restore-02.yml'
+      - 'electron-p0/**'
+      - 'src/newsletter/**'
+      - 'resources/newsletter/**'
+permissions:
+  contents: read
+jobs:
+  newsletter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: API adapters, consent, project store and production controls (synthetic only)
+        run: >-
+          node_modules/.bin/vitest run --maxWorkers=1
+          electron-p0/tests/newsletter-batch.test.ts
+          electron-p0/tests/newsletter-low-consent-authority.test.ts
+          electron-p0/tests/finished-newsletter.test.ts
+          electron-p0/tests/beta18-visual-polish.test.tsx
+          electron-p0/tests/newsletter-ai-capabilities.test.ts
+          electron-p0/tests/ai-network.test.ts
+      - run: node_modules/.bin/tsc -p electron-p0 --noEmit
+      - run: node_modules/.bin/tsc --noEmit

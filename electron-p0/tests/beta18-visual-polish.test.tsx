@@ -5,12 +5,14 @@ import {NewsletterStudio} from '../../src/newsletter/NewsletterStudio';
 import {FinishedNewsletterStudio} from '../../src/newsletter/finished/FinishedNewsletterStudio';
 import type {FinishedBridge,FinishedSnapshot} from '../finished-newsletter-protocol';
 afterEach(cleanup);
-it('offers two explanatory workflow cards and opens the existing finished workflow only on selection',async()=>{
+it('opens finished production by default and keeps both workflow cards',async()=>{
  Object.defineProperty(window,'electronWork',{configurable:true,value:{newsletter:{finished:{call:async()=>({ok:true,data:[]})},projects:{list:async()=>({ok:true,data:[]})}}}});
  render(<NewsletterStudio onClose={()=>{}}/>);
- expect(screen.getByText(/외부 AI에서 제작한 A4/)).toBeTruthy();
+ expect(screen.getByText('완성 이미지 관리')).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'제작 방식 안내'}));
+ expect(screen.getByText(/기본 제작 · 개인 API/)).toBeTruthy();
  expect(screen.getByText(/AI 원고 지원, 삽화 및 Scene/)).toBeTruthy();
- expect(screen.queryByText('완성 이미지 관리')).toBeNull();
+ expect(screen.queryByRole('heading',{name:'완성 이미지 관리'})).toBeNull();
  fireEvent.click(screen.getByRole('button',{name:'AI 완성 이미지로 제작'}));
  expect(await screen.findByText('완성 이미지 관리')).toBeTruthy();
 });
@@ -31,4 +33,24 @@ it('keeps approval and output guarded while moving SHA details out of the main v
  fireEvent.click(screen.getByRole('button',{name:'현재 페이지 승인'}));
  await screen.findByRole('status');
  expect(calls).toEqual(['list','load','approve']);
+});
+it('requires a fresh billing confirmation for the chosen image model',async()=>{
+ const requests:unknown[]=[];
+ const project={id:'finished-00000000-0000-4000-8000-000000000000',month:'2026-12',pages:{a4:[],cover:[],'topic-1':[],'topic-2':[],'topic-3':[],'topic-4':[],'topic-5':[],'topic-6':[]},kind:'finished-images-v1' as const,revision:1};
+ const api:FinishedBridge={call:async r=>{requests.push(r);return {ok:true,data:r.action==='list'?[]:{project,head:'a'.repeat(64),images:{}}};}};
+ Object.defineProperty(window,'electronWork',{configurable:true,value:{ai:{status:async()=>({ok:true,data:{imageModel:'gpt-image-1',imageModels:[{id:'gpt-image-1'},{id:'gpt-image-1.5'}]}})}}});
+ render(<FinishedNewsletterStudio api={api} onClose={()=>{}}/>);
+ fireEvent.click(screen.getByText('새 이미지 프로젝트'));
+ const select=await screen.findByLabelText('이미지 모델');
+ const button=screen.getByText('A4 1장 + 카드 7장 생성') as HTMLButtonElement;
+ const confirm=screen.getByRole('checkbox',{name:/초과 결제/});
+ expect(button.disabled).toBe(true);
+ fireEvent.click(confirm);
+ fireEvent.change(select,{target:{value:'gpt-image-1.5'}});
+ expect(button.disabled).toBe(true);
+ fireEvent.click(confirm);
+ fireEvent.click(button);
+ await screen.findByText(/완성 이미지 8장을 새 버전/);
+ expect(requests.at(-1)).toMatchObject({action:'generate',model:'gpt-image-1.5',limitedBillingConfirmed:true});
+ expect(button.disabled).toBe(true);
 });

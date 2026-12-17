@@ -16,7 +16,7 @@ const MAX_RESPONSE=1024*1024;
 export const validModel=(value:unknown):value is string=>typeof value==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(value);
 export function allowedAiUrl(value:string){
  try{const u=new URL(value);if(u.protocol!=='https:'||u.port||u.username||u.password||u.hash)return false;
-  if(u.origin==='https://api.openai.com')return ['/v1/models','/v1/responses'].includes(u.pathname)&&u.search==='';
+  if(u.origin==='https://api.openai.com')return ['/v1/models','/v1/responses','/v1/images/edits'].includes(u.pathname)&&u.search==='';
   if(u.origin==='https://generativelanguage.googleapis.com'){
    if(u.pathname==='/v1beta/models')return [...u.searchParams.keys()].every(k=>['pageSize','pageToken'].includes(k))&&u.searchParams.get('pageSize')==='100';
    const match=/^\/v1beta\/models\/([^/]+):generateContent$/.exec(u.pathname);return !!match&&validModel(match[1])&&u.search==='';

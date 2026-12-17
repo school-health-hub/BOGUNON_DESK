@@ -166,8 +166,8 @@ function TemplateNewsletterStudio({ onClose,cancelCloseRequest,closeRequest,onCl
 
 
 export function NewsletterStudio(props:NewsletterStudioProps) {
- const [mode,setMode]=useState<'choice'|'finished'|'template'>('choice');
- const [opened,setOpened]=useState({finished:false,template:false});
+ const [mode,setMode]=useState<'choice'|'finished'|'template'>('finished');
+ const [opened,setOpened]=useState({finished:true,template:false});
  const [pending,setPending]=useState(false);
  const [closeSignals,setCloseSignals]=useState({template:0,finished:0});
  const handledClose=useRef(0);
@@ -175,12 +175,12 @@ export function NewsletterStudio(props:NewsletterStudioProps) {
  useEffect(()=>{if(props.closeRequest===undefined||props.closeRequest<=handledClose.current)return;handledClose.current=props.closeRequest;if(mode==='choice'){props.onClose();props.onCloseRequestResolved?.(true);}else{setCloseSignals(current=>({...current,[mode]:current[mode]+1}));}},[props.closeRequest]);
  const choose=(next:'finished'|'template')=>{setOpened(current=>({...current,[next]:true}));setMode(next);};
  return <section className="newsletter-studio-shell" aria-label="보건소식지 제작 방식 선택">
-  {mode!=='choice'&&<nav className="newsletter-workflow-choice" aria-label="제작 방식"><button disabled={pending} aria-pressed={mode==='finished'} onClick={()=>choose('finished')}>AI 완성 이미지로 제작</button><button disabled={pending} aria-pressed={mode==='template'} onClick={()=>choose('template')}>템플릿에서 직접 편집</button>{mode!=='template'&&<button disabled={pending} className="newsletter-return" onClick={props.onClose}>보건 업무로</button>}</nav>}
+  {mode!=='choice'&&<nav className="newsletter-workflow-choice" aria-label="제작 방식"><button disabled={pending} onClick={()=>setMode('choice')}>제작 방식 안내</button><button disabled={pending} aria-pressed={mode==='finished'} onClick={()=>choose('finished')}>AI 완성 이미지로 제작</button><button disabled={pending} aria-pressed={mode==='template'} onClick={()=>choose('template')}>템플릿에서 직접 편집</button>{mode!=='template'&&<button disabled={pending} className="newsletter-return" onClick={props.onClose}>보건 업무로</button>}</nav>}
   {pending&&<p className="newsletter-pending-note" role="note">선택한 파일 등록 또는 작업 저장을 마친 뒤 제작 방식을 바꿀 수 있습니다.</p>}
   {mode==='choice'&&<div className="newsletter-workflow-intro">
    <header><span>보건소식지 제작소</span><h1>어떤 방식으로 제작할까요?</h1><p>기존 작업과 이미지 원본은 그대로 유지됩니다.</p></header>
    <div className="newsletter-method-cards">
-    <button className="newsletter-method-card" aria-label="AI 완성 이미지로 제작" disabled={pending} onClick={()=>choose('finished')}><Images size={28} aria-hidden="true"/><strong>AI 완성 이미지로 제작</strong><span>외부 AI에서 제작한 A4 보건소식지와 카드뉴스 7장을 원본 그대로 가져와 관리하고 출력합니다.</span><small>이미지 가져오기 · 페이지별 검토·승인 · PNG/PDF 출력</small><ArrowRight size={20} aria-hidden="true"/></button>
+    <button className="newsletter-method-card" aria-label="AI 완성 이미지로 제작" disabled={pending} onClick={()=>choose('finished')}><Images size={28} aria-hidden="true"/><strong>AI 완성 이미지로 제작</strong><span>기본 제작 · 개인 API와 원본 Skill로 A4 1장과 카드뉴스 7장을 자동 생성합니다.</span><small>자동 등록 · 이미지 가져오기 · 페이지별 검토·승인 · PNG/PDF 출력</small><ArrowRight size={20} aria-hidden="true"/></button>
     <button className="newsletter-method-card" aria-label="템플릿에서 직접 편집" disabled={pending} onClick={()=>choose('template')}><FilePenLine size={28} aria-hidden="true"/><strong>템플릿에서 직접 편집</strong><span>원고 작성과 AI 원고 지원, 삽화 및 Scene/SVG 디자인 편집으로 소식지를 만듭니다.</span><small>기존 원고·디자인 작업 열기 · 직접 편집 · 출력</small><ArrowRight size={20} aria-hidden="true"/></button>
    </div><p>완성 이미지를 편집용 문서로 자동 변환하지 않습니다.</p><button type="button" className="newsletter-choice-return" onClick={props.onClose}>보건 업무로</button>
   </div>}

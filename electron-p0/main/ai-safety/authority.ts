@@ -38,7 +38,7 @@ export class AiSafetyAuthority{
   const policy=decideOperation(id,content,lowContext);inspectEnvelopeBody(envelope.body);
   // Content risk and Newsletter external-send consent are independent grants.
   const requiresReview=id==='newsletter.text'||id==='newsletter.image'||policy.reviewMode==='native-review';
-  const u=new URL(envelope.url);if(c.provider==='chatgpt'?envelope.url!=='https://api.openai.com/v1/responses':c.provider==='openai'?(u.origin!=='https://api.openai.com'||!['/v1/responses','/v1/images/generations'].includes(u.pathname)):(u.origin!=='https://generativelanguage.googleapis.com'||u.pathname!==`/v1beta/models/${c.model}:generateContent`))throw new AiSafetyError('CHANGED','URL_CHANGED');
+  const u=new URL(envelope.url);if(c.provider==='chatgpt'?envelope.url!=='https://api.openai.com/v1/responses':c.provider==='openai'?(u.origin!=='https://api.openai.com'||(!['/v1/responses','/v1/images/generations'].includes(u.pathname)&&!(id==='newsletter.image'&&u.pathname==='/v1/images/edits'))):(u.origin!=='https://generativelanguage.googleapis.com'||u.pathname!==`/v1beta/models/${c.model}:generateContent`))throw new AiSafetyError('CHANGED','URL_CHANGED');
   const body=JSON.parse(envelope.body);if(c.provider!=='gemini'&&body.model!==c.model)throw new AiSafetyError('CHANGED','MODEL_CHANGED');
   if(c.provider==='chatgpt'&&envelope.body!==JSON.stringify({model:c.model,input:[{role:'user',content}],store:false,stream:true}))throw new AiSafetyError('CHANGED','PAYLOAD_CHANGED');
   if(body.tools&&!(id==='newsletter.image'&&Array.isArray(body.tools)&&body.tools.length===1&&Object.keys(body.tools[0]).join(',')==='type'&&body.tools[0].type==='image_generation'))throw new AiSafetyError('UNINSPECTABLE');

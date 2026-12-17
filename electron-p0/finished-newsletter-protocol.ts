@@ -7,6 +7,8 @@ export type FinishedVersion=Readonly<{revision:number;sha256:string;bytes:number
 export type FinishedProject=Readonly<{kind:'finished-images-v1';id:string;month:string;revision:number;pages:Readonly<Record<FinishedPage,readonly FinishedVersion[]>>}>;
 export type FinishedSnapshot=Readonly<{project:FinishedProject;head:string;images:Partial<Record<FinishedPage,string>>}>;
 export type FinishedRequest=
+ | {action:'generate';id:string;expected:string;limitedBillingConfirmed:true;model:string}
+ | {action:'cancelGeneration'|'prepare'|'collect'|'stop';id:string;expected:string}
  | {action:'list'}
  | {action:'create';month:string}
  | {action:'load';id:string}

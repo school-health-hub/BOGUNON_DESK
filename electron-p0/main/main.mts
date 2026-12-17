@@ -1,3 +1,4 @@
+import {decodePage} from './newsletter-batch.js';
 import {createRequire} from 'node:module';
 import {SudariAssistantLauncher} from './sudari-assistant.js';
 import {WorkExitCoordinator,registerWorkExitHandlers} from './work-exit.js';
@@ -14,6 +15,7 @@ import {FINISHED_LABELS} from '../finished-newsletter-protocol.js';
 import {saveGeneratedExport as saveFinishedFiles} from './newsletter-export-storage.js';
 import {nativeImage as finishedPngImage} from 'electron';
 import {FinishedNewsletterStore} from './finished-newsletter.js';
+import {prepareProduction} from './newsletter-production.js';
 import {createFinishedHandler} from './finished-newsletter-ipc.js';
 import {OfficialCaptureInbox} from './official-capture.js';
 import {createOfficialImageHandlers} from './official-images.js';
@@ -550,7 +552,7 @@ else {
    fetch:(target,init)=>aiSession.fetch(target,init),readClipboard:()=>clipboard.readText(),clearClipboard:async expected=>{if(await clipboard.readText()===expected)await clipboard.clear();},
    reviewKey:async input=>(await showRoseConfirmation(window,{title:`클립보드의 ${input.provider==='openai'?'OpenAI':'Gemini'} API Key로 연결할까요?`,message:`명시적으로 복사한 API Key만 사용해 주세요. 모델 목록 조회를 위해 해당 제공자에게 Key를 전송합니다. 연결 성공 후 클립보드에서 이 값을 지웁니다. ${input.remember?'Windows 암호화로 이 Electron 프로필에 저장하며 이전 저장 연결을 대체합니다.':'앱 메모리에서만 사용하며 이전 Electron 저장 연결은 제거합니다.'} Tauri 인증정보는 읽거나 변경하지 않습니다.`,action:'API 연결'})),
    reviewSend:async(request,connection,prepared,signal)=>(await showRoseConfirmation(window,{title:`${connection.provider} · ${connection.model} 외부 전송 승인`,message:(prepared??aiService.currentReview()?.view)?`${(prepared??aiService.currentReview()!.view).purpose} · 첨부 없음 · 준비 후 120초 만료\n완전한 익명화 보장이 아닙니다. 실제 전송 데이터:\n${(prepared??aiService.currentReview()!.view).preview}`:request.prompt,action:'확인 후 외부 전송'},signal??aiService.currentReview()?.signal)),
-   reviewNewsletter:async manifest=>(await showRoseConfirmation(window,{title:`${manifest.provider} · ${manifest.model}에 보건소식지 자료를 전송할까요?`,message:formatNewsletterAiConsentDetail(manifest)+'\n\n실제 최종 전송 데이터:\n'+(aiService.currentReview()?.view.preview??''),action:'확인 후 외부 전송'},aiService.currentReview()?.signal))?'approved':'declined'});
+   reviewNewsletter:async manifest=>(await showRoseConfirmation(window,{title:`${manifest.provider} · ${manifest.model}에 보건소식지 자료를 전송할까요?`,message:formatNewsletterAiConsentDetail(manifest)+'\n\n실제 최종 전송 데이터:\n'+(aiService.currentReview()?.view.preview??''),action:manifest.files.length===3?'초과 결제 차단 확인 · 8장 생성':'확인 후 외부 전송'},aiService.currentReview()?.signal))?'approved':'declined'});
   cancelAiSafety=()=>{aiService.cancel();chatgptService.cancel();};
   skillOperationRouter=new SkillOperationRouter(skillEngine,{ai:aiService,openWriter:created=>openLowWriter(window,aiService,join(app.getAppPath(),'preload','low-writer-preload.cjs'),{kind:'text'},{exit:quitConsent,available:()=>!quitting&&!installingRequest&&!quitConsent.id&&!updateConsent.id&&!window.isDestroyed(),onCreated:created})});
   for(const [action,handler] of Object.entries(createSkillOperationHandlers(skillOperationRouter,authorizeCalendarSender)))ipcMain.handle(`p0:skill-operations:${action}`,handler);
@@ -887,7 +889,16 @@ else {
    confirm:async()=>(await showRoseConfirmation(window,{title:'선택한 출력 파일을 덮어쓸까요?',message:'',action:'덮어쓰기',danger:true})),
   }));
   finishedNewsletters=new FinishedNewsletterStore(join(userData,'work-data','finished-newsletters'),async bytes=>{const image=finishedPngImage.createFromBuffer(bytes);if(image.isEmpty())throw Error('Invalid PNG');return image.getSize();});
+  const newsletterRoot=app.isPackaged?join(process.resourcesPath,'newsletter'):join(app.getAppPath(),'../../resources/newsletter');
   ipcMain.handle('p2:newsletter:finished',createFinishedHandler(window.webContents,url,finishedNewsletters,{
+   cancelGeneration:()=>aiService.cancel(),
+   generate:(month,model,guard)=>aiService.generateFinishedIssue(newsletterRoot,month,model,(page,bytes)=>decodePage(finishedPngImage,page,bytes),guard),
+   prepare:async month=>{
+    const root=newsletterRoot;
+    const folder=await prepareProduction(root,join(userData,'work-data','newsletter-jobs'),month);
+    if(await shell.openPath(folder))throw Error('작업 폴더 열기 실패');
+    return folder;
+   },
    available:()=>!quitting&&!installingRequest&&!quitConsent.id,
    approve:async page=>showRoseConfirmation(window,{title:'이 이미지의 현재 버전을 승인할까요?',message:`${FINISHED_LABELS[page as keyof typeof FINISHED_LABELS]} · 한글 문구, 학교 식별자, 삽화와 출처를 확인한 완성 이미지만 승인해 주세요. 교체한 이미지는 다시 승인이 필요합니다.`,action:'현재 버전 승인'}),
    save:async(selection,files,recheck)=>{let path:string|undefined;if(selection==='card-pngs'){const r=await dialog.showOpenDialog(window,{title:'완성 카드 PNG 저장 위치',properties:['openDirectory']});path=r.canceled?undefined:r.filePaths[0];}else{const png=selection==='a4-png';const r=await dialog.showSaveDialog(window,{title:'승인된 완성 이미지 출력',defaultPath:files[0]?.fileName,filters:[{name:png?'PNG':'PDF',extensions:[png?'png':'pdf']}]});path=r.canceled?undefined:r.filePath;}if(!path)return {saved:false};await recheck();return saveFinishedFiles(files,selection,path,async()=>{const ok=await showRoseConfirmation(window,{title:'출력 파일을 덮어쓸까요?',message:'승인된 원본으로 저장합니다.',action:'덮어쓰기',danger:true});await recheck();return ok;});},

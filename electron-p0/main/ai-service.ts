@@ -1,3 +1,4 @@
+import {buildIssue,ProductionError,type DecodePage} from './newsletter-batch.js';
 import {withSudariChatGptApproval} from './sudari-chatgpt-approval.js';
 import type {ChatGptService} from './chatgpt-service.js';
 import {parseOfficialImageAnalysis} from './ai-safety/official-analysis.js';
@@ -109,7 +110,44 @@ export class AiService{
    try{const generation=this.connectionGeneration,result=await work(signal,epoch,network);if(generation!==this.connectionGeneration)throw new AiSafetyError('CHANGED','ACCOUNT_CHANGED');if(low)this.assertLow(low.owner);return result;}finally{if(this.operation===op)this.operation=null;}
   });
  }
- constructor(deps:Dependencies){const raw=deps.fetch;this.deps={...deps,fetch:(url,init)=>this.safeFetch(raw,url,init)};}
+ private readonly batchTransport:AiFetch;
+ generateFinishedIssue(root:string,month:string,model:string,decode:DecodePage,guard:()=>void){
+  return this.run(async(signal,epoch)=>{
+   const connection=this.connection;
+   if(!connection||!this.newsletterSelection?.imageModels.some(item=>item.id===model))throw new ProductionError('AI 설정에서 개인 OpenAI API 또는 Gemini API를 연결하고 이미지 모델을 선택하세요.');
+   const review=this.deps.reviewNewsletter;
+   if(!review)throw new ProductionError('전송 확인 창을 열 수 없습니다.');
+   const owner=this.deps.owner?.()??this.defaultOwner;
+   const account={...this.safeConnection(),model};
+   const check=()=>{
+    this.check(signal,epoch);guard();
+    const current=this.deps.owner?.()??this.defaultOwner;
+    if(current.frame!==owner.frame||current.contents!==owner.contents||this.deps.available?.()===false||
+       connection!==this.connection||account.accountScope!==this.connectionGeneration)throw new AiSafetyError('CHANGED');
+   };
+   const batch=await buildIssue(root,month,connection.provider,model);
+   check();
+   const view=this.safety.prepareOperation(owner,account,'newsletter.image',month+' 한글 완성 이미지 8장',batch.envelope,false);
+   try{
+    await this.safety.approve(owner,view.requestId,account,async(v,approvalSignal)=>{
+     this.reviewState={view:v,signal:approvalSignal};
+     try{
+      return await review({requestId:v.requestId,operation:'edit-image',provider:connection.provider,model,mock:false,
+       files:batch.files,totalByteSize:batch.files.reduce((n,f)=>n+f.byteSize,0),
+       externalDataCategories:[month+' 완성 이미지 최대 8회 · API 비용 발생 가능. 잔액은 앱에서 확인할 수 없습니다.','무료 할당량·보유 크레딧이 충분하고 공급자 초과 결제 및 자동 충전을 차단한 경우에만 승인하세요.','Skill 원문·참조 문서와 월별 주제, 페이지별 마스터 1장'],
+       cost:{status:'unknown'},noRecallAfterTransmission:true,preparedAt:new Date().toISOString()})==='approved';
+     }finally{this.reviewState=null;}
+    });
+    check();
+    this.safety.consume(owner,view.requestId,account,batch.envelope);
+    return await batch.send(this.batchTransport,{provider:connection.provider,model,key:connection.key},signal,check,decode);
+   }catch(error){
+    if(error instanceof ProductionError)throw error;
+    throw new ProductionError('전송 승인이 취소 또는 만료되었거나 연결이 변경되었습니다. 자동으로 다시 요청하지 않습니다.');
+   }finally{this.safety.finish(owner,view.requestId);}
+  });
+ }
+ constructor(deps:Dependencies){const raw=deps.fetch;this.batchTransport=raw;this.deps={...deps,fetch:(url,init)=>this.safeFetch(raw,url,init)};}
  private safeConnection(){const c=this.connection;if(!c)throw new AiError('AI 연결을 확인해 주세요.','NOT_CONFIGURED');return {provider:c.provider,model:c.model,accountScope:this.connectionGeneration};}
  invalidateSafety(){this.safety.cancel();}
  safetyMetadata(){return {pending:this.safety.size(),active:this.safeActiveOwner!==null};}

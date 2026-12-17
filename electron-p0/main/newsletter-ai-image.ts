@@ -63,7 +63,7 @@ function jpegDimensions(bytes:Uint8Array):Readonly<{width:number;height:number}>
   return null
 }
 
-function mediaInfo(bytes:Uint8Array,claimed:string):Readonly<{mediaType:'image/png'|'image/jpeg'|'image/webp';width:number;height:number}>{
+export function mediaInfo(bytes:Uint8Array,claimed:string):Readonly<{mediaType:'image/png'|'image/jpeg'|'image/webp';width:number;height:number}>{
   let actual:'image/png'|'image/jpeg'|'image/webp'|null=null
   let width=0,height=0
   if(bytes.byteLength>=24&&sameBytes(bytes,[137,80,78,71,13,10,26,10])){
@@ -81,20 +81,23 @@ function mediaInfo(bytes:Uint8Array,claimed:string):Readonly<{mediaType:'image/p
   return {mediaType:actual,width,height}
 }
 
-async function boundedJson(fetcher:AiFetch,url:string,connection:NewsletterAiImageConnection,body:unknown,signal:AbortSignal):Promise<unknown>{
+export async function boundedJson(fetcher:AiFetch,url:string,connection:NewsletterAiImageConnection,body:unknown,signal:AbortSignal):Promise<unknown>{
   if(signal.aborted)throw new NewsletterAiImageError(AI_ERROR.cancelled)
   let response:Response|undefined
   try{
-    response=await fetcher(url,{method:'POST',redirect:'error',credentials:'omit',signal,headers:{Accept:'application/json','Content-Type':'application/json',...(connection.provider==='openai'?{Authorization:`Bearer ${connection.key}`}:{'x-goog-api-key':connection.key})},body:JSON.stringify(body)})
+    response=await fetcher(url,{method:'POST',redirect:'error',credentials:'omit',signal,headers:{Accept:'application/json',...(body instanceof FormData?{}:{'Content-Type':'application/json'}),...(connection.provider==='openai'?{Authorization:`Bearer ${connection.key}`}:{'x-goog-api-key':connection.key})},body:body instanceof FormData?body:JSON.stringify(body)})
     if(signal.aborted)throw new NewsletterAiImageError(AI_ERROR.cancelled)
-    if(!response.ok||response.redirected){await response.body?.cancel();throw new NewsletterAiImageError()}
+    if(!response.ok||response.redirected){await response.body?.cancel();
+      if([402,429].includes(response.status))throw new AiError(AI_ERROR.limit)
+      if([401,403].includes(response.status))throw new AiError(AI_ERROR.auth)
+      throw new NewsletterAiImageError()}
     if(!response.headers.get('content-type')?.toLowerCase().includes('application/json')||!response.body)throw new NewsletterAiImageError()
     const maxEncoded=Math.ceil(NEWSLETTER_AI_MEDIA_LIMITS.maxBytes*4/3)+2_000_000
     const length=response.headers.get('content-length');if(length&&(!/^\d+$/.test(length)||Number(length)>maxEncoded))throw new NewsletterAiImageError()
     const reader=response.body.getReader(),chunks:Uint8Array[]=[];let size=0
     try{while(true){const chunk=await reader.read();if(signal.aborted)throw new NewsletterAiImageError(AI_ERROR.cancelled);if(chunk.done)break;size+=chunk.value.byteLength;if(size>maxEncoded)throw new NewsletterAiImageError();chunks.push(chunk.value)}}finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
     return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)))
-  }catch(error){if(error instanceof NewsletterAiImageError)throw error;throw new NewsletterAiImageError(signal.aborted?AI_ERROR.cancelled:undefined)}
+  }catch(error){if(error instanceof AiError||error instanceof NewsletterAiImageError)throw error;throw new NewsletterAiImageError(signal.aborted?AI_ERROR.cancelled:undefined)}
   finally{if(response?.body&&!response.body.locked)await response.body.cancel().catch(()=>{})}
 }
 
@@ -105,7 +108,7 @@ function outbound(connection:NewsletterAiImageConnection,request:NewsletterAiIma
   return {url:`https://generativelanguage.googleapis.com/v1beta/models/${connection.model}:generateContent`,body:{contents:[{parts:[{text:prompt},...referenceBytes.map((bytes,index)=>({inlineData:{mimeType:request.references[index]?.mediaType,data:Buffer.from(bytes).toString('base64')}}))]}],generationConfig:{responseModalities:['IMAGE'],imageConfig:{aspectRatio:'1:1',imageSize:'1K'}}}}
 }
 
-function extract(provider:AiProvider,value:unknown):Readonly<{mediaType:string;base64:string}>{
+export function extract(provider:AiProvider,value:unknown):Readonly<{mediaType:string;base64:string}>{
   if(!record(value))throw new NewsletterAiImageError()
   if(provider==='openai'){
     if(Array.isArray(value.data)&&value.data.length===1&&record(value.data[0])&&typeof value.data[0].b64_json==='string')return {mediaType:'image/png',base64:value.data[0].b64_json}

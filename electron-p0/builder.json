@@ -21,6 +21,7 @@
     "skill-protocol.js",
     "work-items-protocol.js",
     "finished-newsletter-protocol.js",
+    "newsletter-archive.js",
     "desktop-surface-protocol.js",
     "update-protocol.js",
     "purchase-image-protocol.js",
@@ -119,6 +120,7 @@
     "artifactName": "BOGUNON-DESK-Setup-${version}-${arch}.${ext}"
   },
   "extraResources": [
+    {"from":"resources/newsletter","to":"newsletter"},
     {
       "from": "build/purchase-excel-cli",
       "to": "purchase-excel-cli",

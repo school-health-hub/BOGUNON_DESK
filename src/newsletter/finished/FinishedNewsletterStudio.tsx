@@ -1,3 +1,4 @@
+import {monthlyTopics} from '../../../electron-p0/newsletter-archive';
 import {useUpdateWorkGuard} from '../../components/workspace/UpdateWorkGuard';
 import {useEffect,useState,useRef} from 'react';
 import {FINISHED_PAGES,FINISHED_LABELS,type FinishedPage,type FinishedSnapshot,type FinishedRequest,type FinishedResult,type FinishedBridge,type FinishedSelection} from '../../../electron-p0/finished-newsletter-protocol';
@@ -25,6 +26,56 @@ export function FinishedNewsletterStudio({api=window.electronWork?.newsletter?.f
  async function list(){const data=await call({action:'list'});if(Array.isArray(data))setRows(data);}
  useEffect(()=>{let active=true;if(api)void api.call({action:'list'}).then(r=>{if(active&&r.ok&&Array.isArray(r.data))setRows(r.data);if(active&&!r.ok)setError(r.error.message);}).catch(()=>{if(active)setError('프로젝트 목록을 읽지 못했습니다.');});return()=>{active=false;};},[api]);
  async function perform(fn:()=>Promise<void>){setBusy(true);setError('');setMessage('');try{await fn();}catch(e){setError(e instanceof Error?e.message:'작업을 완료하지 못했습니다.');}finally{setBusy(false);}}
+ const [models,setModels]=useState<readonly string[]>([]);
+ const [model,setModel]=useState('');
+ const [limited,setLimited]=useState(false);
+ const [generating,setGenerating]=useState(false);
+ async function refreshModels(){
+  setLimited(false);
+  setModel('');
+  setModels([]);
+  const response=await window.electronWork?.ai?.status();
+  if(response?.ok){
+   setModels(response.data.imageModels.map(item=>item.id));
+   setModel(response.data.imageModel??'');
+  }
+ }
+ useEffect(()=>{if(snapshot)void refreshModels().catch(()=>setError('AI 연결을 확인하세요.'));},[snapshot?.project.id]);
+ useEffect(()=>setLimited(false),[snapshot?.head]);
+ async function generate(){
+  if(!context||!limited||!model)return;
+  setLimited(false);
+  setGenerating(true);
+  try{
+   if(accept(await call({action:'generate',...context,model,limitedBillingConfirmed:true}))){
+    setMessage('완성 이미지 8장을 새 버전으로 등록했습니다. 한글과 수달쌤을 확인한 뒤 페이지별로 승인하세요.');
+   }
+  }finally{setGenerating(false);}
+ }
+ const [waiting,setWaiting]=useState(false);
+ const stopRequested=useRef(false);
+ useEffect(()=>()=>{stopRequested.current=true;},[]);
+ async function produce(){
+  if(!context)return;
+  stopRequested.current=false;
+  await call({action:'prepare',...context});
+  setWaiting(true);
+  try{
+   while(!stopRequested.current){
+    await new Promise(resolve=>setTimeout(resolve,2500));
+    if(stopRequested.current)break;
+    const result=await call({action:'collect',...context});
+    if(accept(result)){
+     setMessage('8장을 새 버전으로 저장했습니다. 한글과 수달쌤을 확인한 뒤 페이지별로 승인하세요.');
+     return;
+    }
+   }
+   setMessage('자동 등록 대기를 종료했습니다. 작업 폴더는 유지됩니다.');
+  }finally{
+   setWaiting(false);
+   await api?.call({action:'stop',...context});
+  }
+ }
  const versions=snapshot?.project.pages[page]??[],current=versions.at(-1),image=snapshot?.images[page];
  const context=snapshot?{id:snapshot.project.id,expected:snapshot.head}:null;
  async function upload(){if(!context)return;const files=[];let total=0;
@@ -45,8 +96,24 @@ export function FinishedNewsletterStudio({api=window.electronWork?.newsletter?.f
    <button disabled={pending||!snapshot} onClick={()=>void perform(async()=>{accept(await call({action:'save',...context!}));setMessage('프로젝트와 이미지 원본이 이 PC에 저장되어 있습니다. 앱을 다시 실행해도 불러올 수 있습니다.');})}>프로젝트 저장</button>
   </div>
   {snapshot?<>
+   <div className="finished-import-bar">
+    <strong>{snapshot.project.month} · AI 완성 이미지 자동 제작</strong>
+    <span>{monthlyTopics(Number(snapshot.project.month.slice(-2))).join(' · ')}</span>
+    <span>개인 OpenAI API 또는 Gemini Nano Banana로 최대 8회 요청하며 비용이 발생할 수 있습니다. 앱에서 잔액을 조회할 수 없습니다.</span>
+    {models.length?<label>이미지 모델 <select disabled={pending} value={model} onChange={e=>{setLimited(false);setModel(e.target.value);}}>{models.map(id=><option key={id} value={id}>{id}</option>)}</select></label>:<span>AI 설정에서 개인 API 키를 연결한 후 모델을 조회하세요.</span>}
+    <button disabled={pending} onClick={()=>void perform(refreshModels)}>모델 새로고침</button>
+    <label><input type="checkbox" checked={limited} disabled={!model||pending} onChange={e=>setLimited(e.target.checked)}/>무료 할당량 또는 보유 크레딧이 충분하고 공급자에서 초과 결제와 자동 충전을 차단했습니다.</label>
+    {generating?<button onClick={()=>void call({action:'cancelGeneration',...context!}).catch(()=>setError('취소 요청을 전달하지 못했습니다.'))}>생성 중지</button>:
+     <button className="finished-primary" disabled={!model||!limited||pending} onClick={()=>void perform(generate)}>A4 1장 + 카드 7장 생성</button>}
+   </div>
+   <div className="finished-import-bar">
+    {waiting?<><span>작업 폴더를 추가 비용 없이 이미지 생성이 가능한 Codex에서 열고 REQUEST.md 실행을 요청하세요. output에 PNG 8장이 모이면 자동 등록됩니다.</span>
+     <button onClick={()=>{stopRequested.current=true;}}>대기 중지</button></>:<>
+     <span>외부 Codex용 Skill과 원본 마스터 작업 폴더</span>
+     <button disabled={pending} onClick={()=>void perform(produce)}>외부 작업 준비 · 자동 등록</button></>}
+   </div>
    <div className="finished-import-bar"><strong>{snapshot.project.month} 제작본</strong><span>등록·교체·승인은 이 PC에 바로 저장됩니다.</span>
-    <button className="finished-primary" disabled={busy} onClick={()=>fileInput.current?.click()}>PNG 파일 선택</button>
+    <button disabled={busy} onClick={()=>fileInput.current?.click()}>PNG 파일 선택</button>
     <input ref={fileInput} hidden aria-label="완성 이미지 PNG 선택" type="file" accept="image/png" multiple disabled={busy} onChange={e=>{const files=Array.from(e.target.files??[]);e.target.value='';setMapped(false);setError('');if(files.length>8){setError('한 번에 8장까지 선택해 주세요.');return;}setPendingFiles(files.map((file,i)=>({file,page:files.length===1?page:FINISHED_PAGES[i]})));}}/>
    </div>
    {pendingFiles.length>0&&<fieldset className="finished-mapping" disabled={busy}><legend>등록할 페이지 확인</legend><div className="finished-mapping-files">{pendingFiles.map((entry,i)=><label key={i}><span>{entry.file.name}</span><select aria-label={entry.file.name+' 페이지 역할'} value={entry.page} onChange={e=>{setMapped(false);setPendingFiles(p=>p.map((x,j)=>j===i?{...x,page:e.target.value as FinishedPage}:x));}}>{FINISHED_PAGES.map(p=><option key={p} value={p}>{FINISHED_LABELS[p]}</option>)}</select></label>)}</div><div className="finished-mapping-actions"><label><input type="checkbox" checked={mapped} onChange={e=>setMapped(e.target.checked)}/>A4·표지·본문 순서와 교체할 페이지를 확인했습니다.</label><button disabled={!mapped||new Set(pendingFiles.map(p=>p.page)).size!==pendingFiles.length} onClick={()=>void perform(upload)}>확인한 페이지 등록·저장</button><button onClick={()=>{setPendingFiles([]);setMapped(false);}}>선택 취소</button></div></fieldset>}
