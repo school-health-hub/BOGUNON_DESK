@@ -37,5 +37,5 @@ if ($mode -eq 'manual'){
   Start-Sleep 3
 }
 if ((Get-Item $target).VersionInfo.FileVersion -ne '2.0.0-beta.27'){throw 'installed PE mismatch'}
-Test-Stage after
 Test-Stage again
+Test-Stage after

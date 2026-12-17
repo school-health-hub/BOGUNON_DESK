@@ -19,12 +19,11 @@ export async function verify(app,page,asar,archive,mode,result){
    await guide.waitFor({timeout:15000});
    const click=(root,name)=>root.getByRole('button',{name,exact:typeof name==='string'}).click({timeout:15000});
    await click(guide,'다음');
-   await click(guide,/^Workspace/);
    await click(guide,'다음');
+   await click(guide,/설정에서 계정 연결하기/);
    await click(guide,'다음');
    await click(guide,'BOGUNON DESK 시작하기');
    await guide.waitFor({state:'hidden'});
-   await click(page,'설정');
    const settings=page.getByRole('dialog',{name:'설정',exact:true});
    await click(settings,'앱 정보');
    await settings.getByText('내부 베타 · 버전 '+version,{exact:true}).waitFor({timeout:10000});
