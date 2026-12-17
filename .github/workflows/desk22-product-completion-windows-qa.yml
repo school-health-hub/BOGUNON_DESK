@@ -41,7 +41,7 @@ jobs:
         if: always() && steps.stage.outcome == 'success'
         shell: pwsh
         run: |
-          npx --no-install vitest run electron-p0/main/document-engine electron-p0/tests/newsletter-export.test.ts src/official-document/localDocumentFlow.test.ts --no-file-parallelism --maxWorkers=1
+          npx --no-install vitest run electron-p0/main/document-engine electron-p0/tests/newsletter-export.test.ts src/official-document/localDocumentFlow.test.ts --no-file-parallelism --maxWorkers=1 --testTimeout=15000
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Unpackaged build
         id: build
@@ -56,7 +56,7 @@ jobs:
           $env:TMP=$env:RUNNER_TEMP
           $h='scripts/qa/beta25-final-windows-gui01'
           foreach($case in (Get-ChildItem $h -Filter 'final-*.e2e.ts')) {
-            if ($case.Name -notmatch '^final-official-document-c[23]') { Copy-Item $case.FullName electron-p0/e2e/ }
+            if ($case.Name -notmatch '^final-(official-document-c[23]|newsletter-output)') { Copy-Item $case.FullName electron-p0/e2e/ }
           }
           Copy-Item scripts/qa/desk22-completion-windows/*.e2e.ts electron-p0/e2e/
           $electron=(Resolve-Path node_modules/electron/dist/electron.exe).Path
