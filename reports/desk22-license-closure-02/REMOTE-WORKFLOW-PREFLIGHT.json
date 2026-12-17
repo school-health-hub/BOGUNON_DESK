@@ -1,0 +1,439 @@
+{
+  "id": "DESK22-FOLLOWUP-REMOTE-PREFLIGHT",
+  "productSha": "d231581a0072cc047e156544912ccbca40f967e2",
+  "qaSha": "2db12ff331c6d87442f9d9328e1490eb517c8559",
+  "mainBefore": "9b557fb10bef32ff986dddcba3abf8fad01d2d06",
+  "repo": "school-health-hub/BOGUNON_DESK",
+  "repoVisibility": "public",
+  "branches": [
+    "codex/desk22-license-closure-02-20261217",
+    "codex/desk22-win-isolation-poc-01-20261217"
+  ],
+  "productWorkflowCount": 63,
+  "mainWorkflowCount": 23,
+  "distinctWorkflowSources": 69,
+  "workflowRunTriggers": 0,
+  "scopedPushWorkflowCount": 45,
+  "existingTriggersMatchingFollowupBranches": [],
+  "sources": [
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/b20-widget-editor-regression.yml",
+      "gitBlob": "f7a2738c1ee2ad303a157da6eef7d6a30efaad73",
+      "on": "on:\n  push:\n    branches: [fix/b20-widget-editor]\n    paths-ignore: ['docs/qa/b20-product-fix-01/**']"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/b22-compact.yml",
+      "gitBlob": "bb3c49d5d607abd51cce30513bca6bdbf5a71738",
+      "on": "on:\n  push:\n    branches: [release/beta22-public-rc]\n    paths: [.github/workflows/b22-compact.yml, 'electron-p0/renderer/palette/**', 'scripts/qa/*widget-editor-renderer*']"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/b22-installed-update.yml",
+      "gitBlob": "caccf4cac390050b778e40f1e338e03e79be91aa",
+      "on": "on:\n  push:\n    branches: [release/beta22-public-rc]\n    paths: [.github/workflows/b22-installed-update.yml, 'scripts/qa/b22/**']"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/b22-update-preflight.yml",
+      "gitBlob": "4fcfefd395574878fcadcf565a817effb33d78e1",
+      "on": "on:\n  push:\n    branches: [release/beta22-public-rc]\n    paths: [.github/workflows/b22-update-preflight.yml, 'electron-p0/**', 'scripts/qa/b21-gate-update-harness*']"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta16-rc-candidate.yml",
+      "gitBlob": "02973795550202f9d8478230905de642f843b3d6",
+      "on": "on:\n  push:\n    branches:\n      - codex/beta16-rc-01\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta18-integration.yml",
+      "gitBlob": "b8366971f756acdf86a407a75202a459a1495b84",
+      "on": "on:\n  push:\n    branches: [integration/beta18-sudari-newsletter]\n    paths-ignore: ['docs/**']"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta18-package-resume.yml",
+      "gitBlob": "0ba2bdfec9de24bddf8af7e6c15ef5a02d8b6366",
+      "on": "on:\n  push:\n    branches: [integration/beta18-sudari-newsletter]\n    paths: [.github/workflows/beta18-package-resume.yml, scripts/qa/beta18/package-inspect.mjs, scripts/qa/beta18/sign-candidate.mjs]"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta18-package.yml",
+      "gitBlob": "7b4a87fc39d5258778bfae687b6359d43476a3bf",
+      "on": "on:\n  push:\n    branches: [integration/beta18-sudari-newsletter]\n    paths: [.github/workflows/beta18-package.yml, scripts/qa/beta18/package-inspect.mjs, scripts/qa/beta18/sign-candidate.mjs]"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta18-signing.yml",
+      "gitBlob": "4ef297fafa3c19979aadae21922aa4d60961c0b7",
+      "on": "on:\n  push:\n    branches: [integration/beta18-sudari-newsletter]\n    paths:\n      - scripts/electron-p0/beta18-signing*\n      - .github/workflows/beta18-signing.yml\n      - config/production-electron-update.json\n      - config/beta18-update-key.json\n  workflow_dispatch:\n    inputs:\n      operation:\n        type: choice\n        options: [check, provision, recover-probe, recover-sign]\n        default: check\n      backup_run_id:\n        type: string\n        description: Original provisioning run for recover-probe\n      fingerprint:\n        type: string\n        description: Independently verified SHA256 SPKI fingerprint\n      installer_run_id:\n        type: string\n        description: Approved beta18 packaging run (recover-sign only)\n      installer_artifact:\n        type: string\n        description: Approved unencrypted NSIS staging artifact; never a public release\n      installer_sha256:\n        type: string\n        description: Independently approved NSIS SHA256, lowercase hex\n      installer_source:\n        type: string\n        description: Approved packaging source SHA"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta19-final-qa.yml",
+      "gitBlob": "3b21928a1b3073a0b420e87d2ad2b484185ef169",
+      "on": "on:\n  push:\n    branches: [integration/beta19-final]\n    paths-ignore: ['**/*.md', 'docs/qa/beta19-final/**']\n  workflow_dispatch:"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta19-final-rc-native.yml",
+      "gitBlob": "b35d05a81d84cae73cb40620e45da84afda06b06",
+      "on": "on:\n  push:\n    branches: [release/beta19-final-rc]\n    paths: [.github/workflows/beta19-final-rc-native.yml, 'scripts/qa/beta19-final-rc/inspect.mjs', 'scripts/qa/beta19-final-rc/compat.ps1']"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta19-final-rc.yml",
+      "gitBlob": "f4e6984cd5e0d2fc91e03d865f4c906e67c4b463",
+      "on": "on:\n  push:\n    branches: [release/beta19-final-rc]\n    paths: [.github/workflows/beta19-final-rc.yml, 'scripts/qa/beta19-final-rc/**']"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta19-integration-qa.yml",
+      "gitBlob": "539406903972dfa573616a19c9e2569aa1d7f047",
+      "on": "on:\n  push:\n    branches: [integration/beta19]\n    paths-ignore:\n      - 'docs/**'\n      - 'BETA19-*.md'\n      - 'BETA19-DELIVERY.json'"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta19-rc01-check.yml",
+      "gitBlob": "57e131eb5c8e81fcd302ae92fd299b07c9500d0e",
+      "on": "on:\n  push:\n    branches: [release/beta19-rc01]\n    paths: ['.github/workflows/beta19-rc01-check.yml']"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta19-rc01.yml",
+      "gitBlob": "ca5924175f11011155168c715e0531628cedc736",
+      "on": "on:\n  push:\n    branches: [release/beta19-rc01]\n    paths: [.github/workflows/beta19-rc01.yml, 'scripts/qa/beta19-rc01/**']"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta23-sudari-integration.yml",
+      "gitBlob": "fa87b6c82bcd9868c2b0b5face57a1f4542686ba",
+      "on": "on:\n  push:\n    branches: [integration/beta23-sudari]\n    paths:\n      - '.github/workflows/beta23-sudari-integration.yml'\n      - 'electron-p0/**'\n      - 'scripts/electron-p0/**'\n      - 'scripts/qa/beta23-integration/**'\n      - 'scripts/qa/sudari-ux-03/**'\n      - 'src-tauri/src/chatgpt/**'\n      - 'tools/chatgpt-auth-cli/**'\n      - 'package*.json'\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta25-cumulative-technical.yml",
+      "gitBlob": "bcd68e43aad62050ff56cf5b2d8f1e9c76aa637b",
+      "on": "on:\n  push:\n    branches: [codex/beta25-integration-01-20261217]\n    paths: [.github/workflows/beta25-cumulative-technical.yml]"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta25-final-document-contracts.yml",
+      "gitBlob": "3cbf8d6fc4548cfab932df7c90a364935b1419ec",
+      "on": "on:\n  push:\n    branches: [codex/beta25-final-regression01-20261217]\n    paths: [.github/workflows/beta25-final-document-contracts.yml]"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta25-final-regression01.yml",
+      "gitBlob": "2056b7f2735ccac73af5db7bc9f063b817f05442",
+      "on": "on:\n  push:\n    branches: [codex/beta25-final-regression01-20261217]\n    paths: [.github/workflows/beta25-final-regression01.yml, 'scripts/qa/beta25-final-regression01/**']"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta25-final-windows-gui01.yml",
+      "gitBlob": "355f46be0cc2d61d545838ae5d31b5d7d038faa9",
+      "on": "on:\n  push:\n    branches: [codex/beta25-final-windows-gui01-20261217]\n    paths: [.github/workflows/beta25-final-windows-gui01.yml, 'scripts/qa/beta25-final-windows-gui01/**']"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta25-newsletter-consent-fix02.yml",
+      "gitBlob": "115a74bd61fd7f7b7d01a200679ec2a53cc1fc5a",
+      "on": "on:\n  push:\n    branches: [codex/beta25-newsletter-consent-fix02-20261217]\n    paths: ['scripts/qa/newsletter-consent-fix02/**', .github/workflows/beta25-newsletter-consent-fix02.yml, electron-p0/main/ai-service.ts, electron-p0/main/ai-safety/authority.ts, electron-p0/tests/newsletter-low-consent-authority.test.ts]"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta25-regression02-selector-retry.yml",
+      "gitBlob": "4fbd356b602bcdba59e24f75e6f4ee089f621a91",
+      "on": "on:\n  push:\n    branches: [codex/beta25-regression02-qa-20261217]\n    paths: [.github/workflows/beta25-regression02-selector-retry.yml]"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta25-regression02-windows.yml",
+      "gitBlob": "9368458069ee110de119972e9736e2c0ca74c32b",
+      "on": "on:\n  push:\n    branches: [codex/beta25-regression02-qa-20261217]\n    paths: [.github/workflows/beta25-regression02-windows.yml, 'scripts/qa/beta25-regression02/**', electron-p0/tests/ai-risk-recovery.test.ts, electron-p0/tests/workspace-dock-modal.test.tsx]"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta25-stage06-windows-qa.yml",
+      "gitBlob": "6327eba1664e341a388dfd25daf228f9cfed68cf",
+      "on": "on:\n  push:\n    branches: [codex/beta25-integration-01-20261217]\n    paths: [.github/workflows/beta25-stage06-windows-qa.yml]"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/beta25-stage07-windows-qa.yml",
+      "gitBlob": "0c1e6358a54515b6fb702aad38a87d45a595e075",
+      "on": "on:\n  push:\n    branches: [codex/beta25-integration-01-20261217]\n    paths: [.github/workflows/beta25-stage07-windows-qa.yml]"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/desk-workspace-direct-api.yml",
+      "gitBlob": "f08a517d73c618c924a3711a12cc2555772decc2",
+      "on": "on:\n  push:\n    branches: [feature/desk-workspace-direct-api-01]\n    paths:\n      - 'electron-p0/**'\n      - 'school-workspace/instructors/**'\n      - 'scripts/electron-p0/build.mjs'\n      - 'config/workspace-desktop.json'\n      - '.github/workflows/desk-workspace-direct-api.yml'\n  workflow_dispatch:"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/desk-workspace-web-link.yml",
+      "gitBlob": "cde22cfcef4f54b2d88d02f857010e896dab3e44",
+      "on": "on:\n  push:\n    branches: [feature/desk-workspace-web-production-link]\n    paths:\n      - 'electron-p0/**'\n      - 'scripts/qa/workspace-web-contract.mjs'\n      - '.github/workflows/desk-workspace-web-link.yml'\n  workflow_dispatch:"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/desk18-inventory.yml",
+      "gitBlob": "0cebf2c93a1d8a7bd1100466ccfc145f8431e7ae",
+      "on": "on:\n  push:\n    branches: [feat/desk18-shared-inventory]\n  workflow_dispatch:"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/desktop-starter-preset-qa.yml",
+      "gitBlob": "5a33e5392a572ebd62ffe38e51ea3d5917c01a25",
+      "on": "on:\n  push:\n    branches: [feature/workspace-rose-final-ui]\n    paths: [.github/workflows/desktop-starter-preset-qa.yml, scripts/qa/workspace-rose-*, scripts/qa/workspace-health-package-inspect.mjs]"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/desktop-surface-c1-native.yml",
+      "gitBlob": "2fe67db95c4a8af7fc6203c5c5ee70a6910d6c6b",
+      "on": "on:\n  workflow_dispatch:\n    inputs:\n      expected_controller_sha:\n        description: Exact reviewed workflow controller SHA; C0 source is fixed to ab5eb3f078b63428511d758137ba7747e54396f0\n        required: true\n        type: string"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/desktop-surface-c2c2-native.yml",
+      "gitBlob": "b7f4f71b8695bb3b9a531267919970f64d540a40",
+      "on": "on:\n  workflow_dispatch:\n    inputs:\n      expected_controller_sha:\n        description: Exact reviewed controller SHA; select feature/dashboard-mint-ivory-v2 and enter b9f06ec52e03b026dcb7ade89e2de2d548a67603\n        required: true\n        type: string"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/desktop-surface-c2d2-runtime.yml",
+      "gitBlob": "74d07aab82002436e1cba4b2daaa7befb0eff607",
+      "on": "on:\n  workflow_dispatch:\n    inputs:\n      expected_controller_sha:\n        description: Exact reviewed C-2D-2 controller SHA\n        required: true\n        type: string\n      execute_once:\n        description: Type RUN_C2D2_ONCE after protected Environment approval\n        required: true\n        type: string"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/desktop-widget-design-c-images.yml",
+      "gitBlob": "c6a0fb1303991c111d651d886a096b50d4289bab",
+      "on": "on:\n  push:\n    branches: [codex/desktop-widget-design-refinement]\n    paths:\n      - docs/design/desktop-widget-refinement/c.html\n      - docs/design/desktop-widget-refinement/capture-c.mjs\n      - .github/workflows/desktop-widget-design-c-images.yml"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/desktop-widget-design-images.yml",
+      "gitBlob": "c91b3cbb316a45135f9ff34adf6017537ab7d95e",
+      "on": "on:\n  push:\n    branches: [codex/desktop-widget-design-refinement]\n    paths:\n      - docs/design/desktop-widget-refinement/index.html\n      - docs/design/desktop-widget-refinement/capture.mjs\n      - .github/workflows/desktop-widget-design-images.yml"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/electron-cloud-g0.yml",
+      "gitBlob": "c6ee7bdb52e0c9c6022d5d520341c70259a580c4",
+      "on": "on:\n  push:\n    branches: [codex/cloud-g0-integration-stabilization, integration/school-05-account-02b-qa]\n  workflow_dispatch:\n    inputs:\n      h1_focus:\n        description: H1 only; other approved jobs keep their existing scope\n        type: choice\n        options: [all, http-only, windows-only]\n        default: all"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/electron-cloud-g1.yml",
+      "gitBlob": "8ce01fea3ecbeaa5e731f9411927cad55a46717e",
+      "on": "on:\n  push:\n    branches: [codex/cloud-g1-windows-qa-handoff]\n  workflow_dispatch:"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/electron-devhost.yml",
+      "gitBlob": "2558b25e8eabd3b8c66b3a07af446a375af85440",
+      "on": "on:\n  push:\n    branches: [fix/beta18-stabilization]\n    paths: [electron-p0/**, scripts/qa/electron-host/**, .github/workflows/electron-devhost.yml]"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/electron-host-evidence.yml",
+      "gitBlob": "af5578f63c440c1125acef6e3eb2a665f285986e",
+      "on": "on:\n  push:\n    branches: [fix/beta18-stabilization]\n    paths: [.github/workflows/electron-host-evidence.yml, scripts/qa/publish-electron-host.mjs]"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/electron-p0-windows.yml",
+      "gitBlob": "d71ed7ebd655db2f073f94d915403d6e0bcead47",
+      "on": "on:\n  workflow_call:\n    secrets:\n      public_url:\n        required: true\n      public_key:\n        required: true\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/final-product-experience-checks.yml",
+      "gitBlob": "668737ceb565a7cf42cbed8699a71e3336b3db5e",
+      "on": "on:\n  push:\n    branches: [codex/final-product-experience-fixes]\n    paths:\n      - electron-p0/builder.json\n      - scripts/electron-p0/runtime-package.test.mjs\n      - scripts/qa/beta17-update-release-preflight.mjs\n      - electron-p0/task-links.ts\n      - electron-p0/local-tasks.ts\n      - electron-p0/palette-protocol.ts\n      - electron-p0/protocol.ts\n      - electron-p0/preload/**\n      - src/widgets/**\n      - src/workspace-data/**\n      - src/official-document/**\n      - scripts/qa/official-image-renderer.mjs\n      - scripts/qa/publish-official-image-review.mjs\n      - electron-p0/main/**\n      - electron-p0/renderer/**\n      - src/components/**\n      - src/dock/**\n      - electron-p0/tests/**\n      - .github/workflows/final-product-experience-checks.yml"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/final-qa-resume-windows.yml",
+      "gitBlob": "97eb759b79322eb00790413d18b610d038058a8f",
+      "on": "on:\n  push:\n    branches: [codex/integration-final-qa-01]\n    paths:\n      - .github/workflows/final-qa-resume-windows.yml\n      - package.json\n      - scripts/**\n      - electron-p0/**\n      - vite.config.ts\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/finder-home-qa-windows.yml",
+      "gitBlob": "d61261da26cd468207f2973bd2cee501fd995712",
+      "on": "on:\n  workflow_dispatch:\n    inputs:\n      source_sha:\n        description: Exact reviewed Finder source commit (40 lowercase hexadecimal characters)\n        required: true\n        type: string"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/google-oauth-artifact-rekey-01.yml",
+      "gitBlob": "485914f026386accdd83fe79af1d2ed6610f6b3b",
+      "on": "on:\n  push:\n    branches: [codex/google-oauth-product-final-01]\n    paths: [.github/workflows/google-oauth-artifact-rekey-01.yml]\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/int5b-dashboard-hybrid-visual-windows-qa.yml",
+      "gitBlob": "3beb1e2ca513f0487c52fbd320079f20a5f0d02f",
+      "on": "on:\n  workflow_dispatch:\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/int5b-dashboard-hybrid-windows-qa.yml",
+      "gitBlob": "640c2a76be7877935d49b44b8bca7b5a44183d96",
+      "on": "on:\n  workflow_dispatch:\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/int5b-final-windows-qa.yml",
+      "gitBlob": "83fb4fa228f0b09f7295c21d327f6fad4cb4b398",
+      "on": "on:\n  workflow_dispatch:\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/int5c3-module-ui-windows-qa.yml",
+      "gitBlob": "86e2a450066550c9aa8991c878cb24fd739a77a1",
+      "on": "on:\n  workflow_dispatch:\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/modern-rose-product-renderer.yml",
+      "gitBlob": "be7809993d01952f84d026722733897c28b8c959",
+      "on": "on:\n  push:\n    branches: [codex/desktop-widget-design-refinement]\n    paths:\n      - .github/workflows/modern-rose-product-renderer.yml\n      - scripts/qa/modern-rose-product-renderer.mjs"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/my-finance-check.yml",
+      "gitBlob": "61939b476889d0076ab810362c63ff7e099c056a",
+      "on": "on:\n  pull_request:\n    paths:\n      - \"src/my-finance/**\"\n      - \"src-tauri/src/my_finance_*.rs\"\n      - \"src-tauri/src/lib.rs\"\n      - \"src-tauri/Cargo.toml\"\n      - \"src-tauri/Cargo.lock\"\n      - \".github/workflows/my-finance-check.yml\"\n  workflow_dispatch:\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/my-finance-qa-diagnostic.yml",
+      "gitBlob": "1af46796b472cfa05cd5ecade6364b8027a4f4ac",
+      "on": "on:\n  workflow_dispatch:\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/my-finance-qa-testable.yml",
+      "gitBlob": "d8c9019ed2102c1a74ff9deb3edd7b563225013a",
+      "on": "on:\n  workflow_dispatch:"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/my-finance-qa-windows.yml",
+      "gitBlob": "02c5d1f97e7a6f9ca7ebab307aaf0c6048905590",
+      "on": "on:\n  workflow_dispatch:\n  pull_request:\n    paths:\n      - 'src/my-finance*/**'\n      - 'src-tauri/**'\n      - 'qa/**'\n      - 'vite.my-finance-qa.config.ts'\n      - 'scripts/*my-finance-qa*'\n      - 'scripts/qa/*finance*'\n      - 'docs/MY_FINANCE_WINDOWS_QA.md'\n      - '.github/workflows/my-finance-qa-windows.yml'"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/my-finance-sqlcipher-spike.yml",
+      "gitBlob": "6490cfdd706d02c3f0bccd5372dd780dbf92f656",
+      "on": "on:\n  workflow_dispatch:\n  pull_request:\n    paths:\n      - \".github/workflows/my-finance-sqlcipher-spike.yml\"\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/official-document-files-windows.yml",
+      "gitBlob": "c4723c11dd01ec25c4f0d1bd1462bd0e98491b27",
+      "on": "on:\n  push:\n    branches: [codex/electron-official-document-files-integration]\n  workflow_dispatch:"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/product-experience-renderer.yml",
+      "gitBlob": "6f66544a1a7a14433eb78e04cee03adf8371b08c",
+      "on": "on:\n  push:\n    branches: [codex/final-product-experience-fixes]\n    paths:\n      - electron-p0/tests/finance-ui.test.tsx\n      - electron-p0/tests/visual-polish-guards.test.tsx\n      - scripts/qa/product-experience-renderer.mjs\n      - scripts/qa/publish-product-experience-review.mjs\n      - .github/workflows/product-experience-renderer.yml"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/sudari-ai-03-native-qa.yml",
+      "gitBlob": "9e68f12aa7523d6e948341491f4fa24ae52f2c29",
+      "on": "on:\n  push:\n    branches: [fix/sudari-ai-03]\n    paths:\n      - '.github/workflows/sudari-ai-03-native-qa.yml'\n      - 'electron-p0/main/**'\n      - 'electron-p0/preload/low-writer-preload.cts'\n      - 'scripts/qa/sudari-ai-03/**'\n      - 'src-tauri/src/chatgpt/**'\n      - 'tools/chatgpt-auth-cli/**'\n      - 'package*.json'\n  workflow_dispatch:\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/sudari-ai-04-release-readiness.yml",
+      "gitBlob": "8282fe9118fdf13bf98ddcd9cfd198bde6bbc938",
+      "on": "on:\n  push:\n    branches: [fix/sudari-ai-04]\n    paths:\n      - '.github/workflows/sudari-ai-04-release-readiness.yml'\n      - 'electron-p0/**'\n      - 'scripts/electron-p0/**'\n      - 'scripts/qa/sudari-ai-04/**'\n      - 'src-tauri/src/chatgpt/**'\n      - 'tools/chatgpt-auth-cli/**'\n  workflow_dispatch:\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/td2-finance2-candidate.yml",
+      "gitBlob": "34593139ef27a341ef077f32e0f8226992e74471",
+      "on": "on:\n  workflow_dispatch:\n    inputs:\n      expected_source_sha:\n        description: Exact reviewed candidate commit SHA (not the Finance baseline)\n        required: true\n        type: string"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/windows-clean-install-qa.yml",
+      "gitBlob": "1acd1f8a22431f35bc739930d5bda7a7f433c569",
+      "on": "on:\n  workflow_dispatch:\n    inputs:\n      candidate_artifact_name:\n        description: Optional production candidate artifact to test without rebuilding\n        required: false\n        type: string\n      candidate_run_id:\n        description: Source workflow run ID that produced the candidate artifact\n        required: false\n        type: string\n      expected_sha256:\n        description: Required when candidate_artifact_name is set\n        required: false\n        type: string\n      expected_product_version:\n        description: Expected installed ProductVersion for candidate mode\n        required: false\n        default: \"0.2.1\"\n        type: string\n  pull_request:\n    branches:\n      - main\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/windows-product-qa-01.yml",
+      "gitBlob": "7d5393bdd875e996dac2d793199ed75fa15d7542",
+      "on": "on:\n  push:\n    branches:\n      - codex/desktop-widget-design-refinement\n      - codex/windows-product-qa-01\n      - codex/google-oauth-product-final-01\n      - feature/official-document-to-calendar-01\n      - feature/bogunon-calendar-integration-final-01\n      - codex/work-folder-registration-ux\n      - release/public-github-beta16-prep\n    paths: [scripts/qa/modern-rose-package-inspect.mjs, scripts/release/public-draft-metadata.mjs, scripts/release/public-github-prepare.ps1, scripts/release/public-candidate-inspect.mjs, electron-p0/main/desktop-surface-controller.ts, electron-p0/palette-protocol.ts, electron-p0/renderer/SurfaceSettings.tsx, electron-p0/tests/work-folders*.ts*, src/work-folders/**, src/components/desktop/WorkFoldersPanel.tsx, src/components/desktop/DesktopPanelContext.tsx, src/widgets/QuickLauncherWidget.tsx, electron-p0/builder.json, scripts/electron-p0/runtime-package.test.mjs, electron-p0/main/account-service.ts, electron-p0/main/main.mts, electron-p0/preload/*.cts, electron-p0/tests/account.test.ts, electron-p0/renderer/P0App.tsx, electron-p0/renderer/palette/PaletteApp.tsx, electron-p0/renderer/adapters/workspace.ts, electron-p0/renderer/google-calendar/read-model.ts, electron-p0/renderer/google-calendar/dashboard-projection.ts, src/widgets/CalendarWidget.tsx, src/workspace-data/WorkspaceDataContext.tsx, electron-p0/bogunon-calendar-protocol.ts, electron-p0/main/bogunon-calendar-*.ts, electron-p0/renderer/bogunon-calendar/**, electron-p0/tests/bogunon-calendar-*, scripts/qa/bogunon-calendar-*, electron-p0/renderer/official-document/OfficialAiWorkflow.tsx, electron-p0/renderer/official-document/OfficialCalendarHandoff.tsx, electron-p0/renderer/official-document/calendarDraft.ts, electron-p0/renderer/local-calendar/calendarPrefill.ts, electron-p0/tests/official-calendar-handoff.test.tsx, electron-p0/renderer/local-calendar/LocalCalendarPanel.tsx, electron-p0/renderer/local-calendar/calendar.css, electron-p0/renderer/google-calendar/GoogleCalendarRuntime.tsx, electron-p0/renderer/google-calendar/GoogleCalendarSettings.tsx, electron-p0/tests/google-calendar-create-fix.test.tsx, electron-p0/tests/google-calendar-status-fix.test.tsx, .github/workflows/windows-product-qa-01.yml, scripts/qa/cloud-gui-qa-01.mjs, scripts/qa/release-gate-01.mjs, scripts/qa/google-oauth-product-final-01.mjs, scripts/qa/google-oauth-product-final-01.test.mjs, scripts/qa/google-oauth-runtime-qa-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.mjs, scripts/qa/google-oauth-stream-decrypt-01.test.mjs, scripts/qa/google-oauth-stream-large-qa-01.mjs, scripts/qa/Invoke-GoogleOAuthStreamDecrypt.ps1]\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/windows-updater-release-resume.yml",
+      "gitBlob": "009dae483ceccc21d8b0aed944c38560873b1cc0",
+      "on": "on:\n  workflow_dispatch:\n    inputs:\n      version:\n        description: Release version carried by the signed candidate (for example, 0.2.1)\n        required: true\n        type: string\n      candidate_run_id:\n        description: Workflow run ID that originally built the signed candidate\n        required: true\n        type: string\n      checkpoint_run_id:\n        description: Most recent run that completed the prerequisite stage; leave blank to use candidate_run_id\n        required: false\n        default: \"\"\n        type: string\n      resume_from:\n        description: First stage to run again\n        required: true\n        default: updater-qa\n        type: choice\n        options:\n          - clean-install\n          - updater-qa\n          - publish-versioned\n          - verify-versioned\n          - metadata\n          - promote-latest\n          - verify-latest\n          - cleanup-candidate\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/windows-updater-release.yml",
+      "gitBlob": "ca82c748a82c3010ad288f5a90c5e6e321d1161c",
+      "on": "on:\n  workflow_dispatch:\n    inputs:\n      version:\n        description: Reviewed release version already committed on main (for example, 0.2.1)\n        required: true\n        type: string\n"
+    },
+    {
+      "ref": "d231581a0072cc047e156544912ccbca40f967e2",
+      "path": ".github/workflows/workspace-production-link.yml",
+      "gitBlob": "978d35b186a737bc810afa3df095fb435ce4ee5b",
+      "on": "on:\n  push:\n    branches: [candidate/desk-workspace-production-link-01]\n    paths:\n      - 'config/workspace-desktop.json'\n      - 'scripts/qa/workspace-production-link.mjs'\n      - '.github/workflows/workspace-production-link.yml'"
+    },
+    {
+      "ref": "main",
+      "path": ".github/workflows/desk22-a-win-02.yml",
+      "gitBlob": "fc2630a3dc5f6868040beb3736688bbc45d84bd5",
+      "on": "on:\n  workflow_dispatch:\n    inputs:\n      expected_qa_sha:\n        description: Exact reviewed QA branch SHA (40 lowercase hexadecimal characters)\n        required: true\n        type: string\n"
+    },
+    {
+      "ref": "main",
+      "path": ".github/workflows/desk22-a-win.yml",
+      "gitBlob": "2a9c8c916b4ca564dd2d03873acc85a964f68185",
+      "on": "on:\n  workflow_dispatch:\n    inputs:\n      expected_qa_sha:\n        description: Exact reviewed QA branch SHA (40 lowercase hexadecimal characters)\n        required: true\n        type: string\n"
+    },
+    {
+      "ref": "main",
+      "path": ".github/workflows/electron-soft-rose-visual.yml",
+      "gitBlob": "c7dee9be9a468e720139afcf22b5cc22431f73f7",
+      "on": "on:\n  workflow_dispatch:"
+    },
+    {
+      "ref": "main",
+      "path": ".github/workflows/int-el05e-portable-qa.yml",
+      "gitBlob": "1cc8a686546ede0fd88c924dc50b7a242ac7d467",
+      "on": "on:\n  workflow_dispatch:\n    inputs:\n      expected_qa_sha:\n        description: Exact reviewed QA branch commit SHA\n        required: true\n        type: string"
+    },
+    {
+      "ref": "main",
+      "path": ".github/workflows/int-el05g-portable-diagnostic.yml",
+      "gitBlob": "86ba22edda0eb25033279f4c717c9637e8fe405d",
+      "on": "on:\n  workflow_dispatch:\n    inputs:\n      expected_qa_sha:\n        description: Exact reviewed QA branch SHA\n        required: true\n        type: string"
+    },
+    {
+      "ref": "main",
+      "path": ".github/workflows/int-el05h-portable-qa.yml",
+      "gitBlob": "ea1e4fd7784b62df326aa907d11388d35709647d",
+      "on": "on:\n  workflow_dispatch:\n    inputs:\n      expected_qa_sha:\n        description: Exact reviewed QA branch SHA\n        required: true\n        type: string"
+    }
+  ],
+  "notes": [
+    "Product-based branches: no existing broad push or workflow_run discovered in read files. Only exact POC branch workflow may trigger if permitted.",
+    "No workflow changes to main or any existing file.",
+    "Public standard hosted Windows runner free per GitHub docs; no larger runner, cache or artifact upload."
+  ]
+}

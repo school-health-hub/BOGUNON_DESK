@@ -1,0 +1,427 @@
+{
+  "task": "DESK22-LICENSE-CLOSURE-02 + DESK22-WIN-ISOLATION-POC-01",
+  "asOf": "2026-12-17",
+  "decision": "BLOCKED",
+  "scope": "license evidence review and standalone synthetic Windows POC; not product integration",
+  "source": {
+    "r5": "42e5a0c1e033a9ccc4daa4fd13dc3218f60042be",
+    "product": "d231581a0072cc047e156544912ccbca40f967e2",
+    "integrationQa": "2db12ff331c6d87442f9d9328e1490eb517c8559",
+    "upstream": "bf5ebf92a6cfe792afffcadab7fd41c8ffb44c91",
+    "verifiedCommitObjects": 3,
+    "manifest": {
+      "path": "electron-p0/resources/document-engine/manifest.json",
+      "gitBlob": "494c376ffb4161eb0cac51442cf1ba9f5b8fad7b",
+      "sha256": "db52036a209876bc375fe2b3319f52fcabb9e470f5dbcd933d24c41e03c8f8c5",
+      "fileCount": 1500,
+      "totalBytes": 83108165,
+      "manifestRecalculated": true,
+      "allStagedFilesRehashedThisTask": false,
+      "officialAssetFilesVerifiedThisTask": 8
+    }
+  },
+  "overallTracks": {
+    "A_engineIncluded": "HOLD",
+    "B_limitedInternalRcWithoutEngine": "SEPARATE_DECISION_NOT_RUN",
+    "license": "PARTIAL",
+    "security": "BLOCKED"
+  },
+  "recommendedDistribution": {
+    "primary": "A_keep_current_engine",
+    "fallback": [
+      "B_component_scoped_exclusion_or_replacement",
+      "D_reproducible_build"
+    ],
+    "C_user_installs": "contingency_not_licensing_bypass",
+    "E_alt_engine": "last_resort"
+  },
+  "pastEvidence": {
+    "b2": {
+      "focusedWindows": 17,
+      "focusedLinux": 17,
+      "run": 49709902671,
+      "artifact": 16959216535,
+      "scope": "independent_engine"
+    },
+    "c1": {
+      "focusedWindows": 27,
+      "run": 49726273997,
+      "artifact": 16966613516,
+      "scope": "independent_adapter"
+    },
+    "r5": {
+      "focusedUnique": 101,
+      "actualHwpxUi": 5,
+      "cancelScenarios": 4,
+      "newRegression": 0,
+      "run": 49840814796,
+      "artifact": 17019883553,
+      "scope": "independent_candidate"
+    },
+    "beta25": {
+      "technical": {
+        "pass": 1965,
+        "fail": 66,
+        "pending": 5,
+        "newFailures": 0,
+        "run": 49924368549,
+        "overallReport": "BLOCKED"
+      },
+      "guiRecovery": {
+        "result": "PASS",
+        "runs": [
+          49932815562,
+          49933627647
+        ],
+        "engineFlag": "off",
+        "actualOsFileDialog": "NOT_RUN",
+        "installedProduct": "NOT_RUN"
+      }
+    }
+  },
+  "gates": [
+    {
+      "id": "L-01",
+      "classification": "RELEASE_BLOCKER",
+      "status": "PARTIAL",
+      "condition": "CLI esbuild bundled dependency inventory, exact versions, rights, changed files and notice mapping",
+      "closureEvidence": "supplier build graph/metafile plus pinned bundle provenance review",
+      "document": "reports/desk22-license-closure-02/DESK22-LICENSE-CLOSURE-02-RESULTS.md",
+      "blockingIfNotSatisfied": true,
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "L-02",
+      "classification": "RELEASE_BLOCKER",
+      "status": "PARTIAL_SOURCE_PROVENANCE_CLOSED",
+      "condition": "PDFium npm WASM digest to vendor commit, features, patches, toolchain and complete third-party notices",
+      "closureEvidence": "supplier/build evidence plus review; approved B/D fallback if needed",
+      "document": "reports/desk22-license-closure-02/DESK22-LICENSE-CLOSURE-02-RESULTS.md",
+      "blockingIfNotSatisfied": true,
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "L-03",
+      "classification": "REQUIRED_VERIFICATION",
+      "status": "PARTIAL_METADATA_COMPLETE_FINAL_NOTICE_REVIEW_PENDING",
+      "condition": "SPDX 49 per-record disposition, 48 NOASSERTION including external packages and CLI scope; staged file mapping and complete notices; blocker if missing",
+      "closureEvidence": "per-record rights and notice closure; no bulk conversion of UNKNOWN",
+      "document": "reports/desk22-license-closure-02/DESK22-LICENSE-CLOSURE-02-RESULTS.md",
+      "blockingIfNotSatisfied": true,
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "L-04",
+      "classification": "RELEASE_BLOCKER",
+      "status": "PARTIAL_PINNED_SOURCE_VERIFIED_LINKED_GRAPH_PENDING",
+      "condition": "hwp5/rhwp Cargo lock/feature resolution and vendor build graph, bundled data and font/codec assets rights",
+      "closureEvidence": "actual WASM build identity, dependency graph and notices; rebuild comparison or discrepancy disposition",
+      "document": "reports/desk22-license-closure-02/DESK22-LICENSE-CLOSURE-02-RESULTS.md",
+      "blockingIfNotSatisfied": true,
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "L-05",
+      "classification": "REQUIRED_VERIFICATION",
+      "status": "PARTIAL",
+      "condition": "Four engine license files, notice readability, app Electron/Node/Chromium fonts incl. explicitly staged Sniglet and Pretendard, genuinely QA-only exclusions; preserve license text and modification indication",
+      "closureEvidence": "install manifest and notices proof, license/signoff",
+      "document": "reports/desk22-license-closure-02/DESK22-LICENSE-CLOSURE-02-RESULTS.md",
+      "blockingIfNotSatisfied": true,
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "L-06",
+      "classification": "REQUIRED_VERIFICATION",
+      "status": "BLOCKED_NOTICE_PLACEMENT_NOT_PROVEN",
+      "condition": "Hancom HWP spec attribution at all existing UI/help/manual/source surfaces, specification document distribution conditions and trademark restrictions; blocker if unmet",
+      "closureEvidence": "official conditions and applicability review",
+      "document": "reports/desk22-license-closure-02/DESK22-LICENSE-CLOSURE-02-RESULTS.md",
+      "blockingIfNotSatisfied": true,
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "L-07",
+      "classification": "RELEASE_BLOCKER",
+      "status": "PARTIAL_RAW_ASSET_PASS_SIGNING_NOT_RUN",
+      "condition": "Upstream unsigned installer supply-chain provenance; separate BOGUNON signing/OS policy proof",
+      "closureEvidence": "pinned official asset id/hash verification and signing gate",
+      "document": "reports/desk22-license-closure-02/DESK22-LICENSE-CLOSURE-02-RESULTS.md",
+      "blockingIfNotSatisfied": true,
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "L-08",
+      "classification": "UNRESOLVED",
+      "status": "UNRESOLVED",
+      "condition": "Unknown internal component rights or required third-party permission; no blanket permission assumed",
+      "closureEvidence": "all subcomponents classified; legal/rights-holder decision or authorized B/D alternative",
+      "document": "reports/desk22-license-closure-02/DESK22-LICENSE-CLOSURE-02-RESULTS.md",
+      "blockingIfNotSatisfied": true,
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "S01",
+      "classification": "RELEASE_BLOCKER",
+      "status": "FAIL",
+      "condition": "Creation-time Job assignment, process/job committed-memory and active-process hard caps, no breakaway",
+      "closureEvidence": "normal and over-limit actual Windows peak commit and process accounting",
+      "document": "reports/desk22-win-isolation-poc-01/DESK22-WIN-ISOLATION-POC-01-RESULTS.md",
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "S02",
+      "classification": "RELEASE_BLOCKER",
+      "status": "POC_PASS_SCOPE_ONLY",
+      "condition": "Job kill-on-close, lifecycle cleanup for Main/broker/child crash and cancellation/timeout races",
+      "closureEvidence": "forced close, process census, kill before cleanup; descendant 0",
+      "document": "reports/desk22-win-isolation-poc-01/DESK22-WIN-ISOLATION-POC-01-RESULTS.md",
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "S03",
+      "classification": "RELEASE_BLOCKER",
+      "status": "POC_PASS_SCOPE_ONLY",
+      "condition": "Native handle file identity, containment, all reparse tags fail-closed, TOCTOU, same-handle snapshot and no-clobber commit",
+      "closureEvidence": "race/tag/alias/overwrite negative test matrix",
+      "document": "reports/desk22-win-isolation-poc-01/DESK22-WIN-ISOLATION-POC-01-RESULTS.md",
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "S04",
+      "classification": "RELEASE_BLOCKER",
+      "status": "FAIL",
+      "condition": "Child OS network isolation, no capability/loopback exception, no product-wide outbound restriction",
+      "closureEvidence": "actual DNS IPv4 IPv6 LAN loopback SMB and IPC broker bypass deny; offline success",
+      "document": "reports/desk22-win-isolation-poc-01/DESK22-WIN-ISOLATION-POC-01-RESULTS.md",
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "S05",
+      "classification": "RELEASE_BLOCKER",
+      "status": "FAIL",
+      "condition": "Restrict local filesystem and APIs to approved job snapshots/outputs and immutable resources, AppContainer/LPAC and private IPC",
+      "closureEvidence": "negative file/registry and access matrix; no broad ACL or arbitrary paths",
+      "document": "reports/desk22-win-isolation-poc-01/DESK22-WIN-ISOLATION-POC-01-RESULTS.md",
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "S06",
+      "classification": "RELEASE_BLOCKER",
+      "status": "POC_PASS_SCOPE_ONLY",
+      "condition": "Per-job staging ACL/MIC, crash/restart cleanup and sensitive data protection",
+      "closureEvidence": "cross-job/SID deny, file cleanup, no document body/path in logs",
+      "document": "reports/desk22-win-isolation-poc-01/DESK22-WIN-ISOLATION-POC-01-RESULTS.md",
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "S07",
+      "classification": "REQUIRED_VERIFICATION",
+      "status": "BLOCKED_NOT_STANDARD_USER",
+      "condition": "Standard-user execution without UAC, policy/EDR compatibility, signed helper/payload, failure means engine unavailable",
+      "closureEvidence": "supported Windows client and policy test matrix",
+      "document": "reports/desk22-win-isolation-poc-01/DESK22-WIN-ISOLATION-POC-01-RESULTS.md",
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "S08",
+      "classification": "REQUIRED_VERIFICATION",
+      "status": "NOT_RUN",
+      "condition": "Staging disk usage, free space and bounded output, safe cleanup; promote risk to blocker if system stability fails",
+      "closureEvidence": "bounded scratch growth and exhaustion tests",
+      "document": "reports/desk22-win-isolation-poc-01/DESK22-WIN-ISOLATION-POC-01-RESULTS.md",
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "S09",
+      "classification": "FUTURE_HARDENING",
+      "status": "NOT_RUN",
+      "condition": "Further compatible exploit mitigation, SBOM vulnerability monitoring, crash dump/storage controls without downgrading blockers",
+      "closureEvidence": "follow-up design, no mandatory gate waived",
+      "document": "reports/desk22-win-isolation-poc-01/DESK22-WIN-ISOLATION-POC-01-RESULTS.md",
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "S10",
+      "classification": "UNRESOLVED",
+      "status": "NOT_RUN",
+      "condition": "Supported client OS builds/SKU/architectures, LPAC plus Electron Node mode feasibility and managed policy constraints",
+      "closureEvidence": "explicit support scope plus actual Windows feasibility tests",
+      "document": "reports/desk22-win-isolation-poc-01/DESK22-WIN-ISOLATION-POC-01-RESULTS.md",
+      "releaseClosure": "NOT_CLOSED"
+    },
+    {
+      "id": "P1",
+      "classification": "RELEASE_BLOCKER",
+      "status": "NOT_RUN",
+      "condition": "Approved packaging extraResources explicit allowlist, manifest + compiled files exact and notices, install default off and guarded packaged resource runtime",
+      "closureEvidence": "actual NSIS/Portable packages after approval",
+      "document": "ENGINE-PACKAGING-DESIGN.md"
+    },
+    {
+      "id": "P2",
+      "classification": "RELEASE_BLOCKER",
+      "status": "UNRESOLVED",
+      "condition": "Authenticode signing trust path for installer/executable/broker and actual client policy; clarify zero-cost options",
+      "closureEvidence": "signature and trust verification; cost decision if unavoidable",
+      "document": "ENGINE-PACKAGING-DESIGN.md"
+    },
+    {
+      "id": "P3",
+      "classification": "REQUIRED_VERIFICATION",
+      "status": "NOT_RUN",
+      "condition": "Version-pinned updates/rollback, no mixed files, install/uninstall no user-file removal, storage and update footprint",
+      "closureEvidence": "isolated mock/local install/update/rollback tests; no official feed",
+      "document": "ENGINE-PACKAGING-DESIGN.md"
+    },
+    {
+      "id": "P4",
+      "classification": "REQUIRED_VERIFICATION",
+      "status": "NOT_RUN",
+      "condition": "Packaged fail-closed engine missing/tampered/blocked; non-engine product functionality unchanged; no automatic fetching",
+      "closureEvidence": "actual installed GUI + manifest failure tests",
+      "document": "ENGINE-PACKAGING-DESIGN.md"
+    },
+    {
+      "id": "Q1",
+      "classification": "REQUIRED_VERIFICATION",
+      "status": "NOT_RUN",
+      "condition": "All eight DESK22 contract surfaces; R5-preserving functionality, Korean/text/table/path; create-only for general/newsletter/Sudari, ODT/PNG/PDF unchanged",
+      "closureEvidence": "actual Windows HWPX UI 5/5 and engine operations; fixed beta25 comparison",
+      "document": "FEATURE-PRESERVATION-MATRIX.md"
+    },
+    {
+      "id": "Q2",
+      "classification": "REQUIRED_VERIFICATION",
+      "status": "NOT_RUN",
+      "condition": "Regression against frozen d231 including preexisting identities, GUI scenario, cancel/timeout/cleanup and accessibility scope",
+      "closureEvidence": "new regression 0; 66 existing FAIL and 5 Pending remain independent whole-product decisions",
+      "document": "FEATURE-PRESERVATION-MATRIX.md"
+    },
+    {
+      "id": "Q3",
+      "classification": "REQUIRED_VERIFICATION",
+      "status": "NOT_RUN",
+      "condition": "Actual Hancom interoperability scope (not claimed), OS dialogs, real device / screenreader where applicable",
+      "closureEvidence": "explicit test/limitation disposition; not silently PASS",
+      "document": "FEATURE-PRESERVATION-MATRIX.md"
+    },
+    {
+      "id": "G1",
+      "classification": "REQUIRED_VERIFICATION",
+      "status": "UNRESOLVED",
+      "condition": "Long-term B2/C1 evidence retention confirmation; original ZIP digests from earlier report not redownloaded here",
+      "closureEvidence": "approved restricted destination; audit/immutability",
+      "document": "DESK22-DISTRIBUTION-CLOSURE-01.md"
+    },
+    {
+      "id": "G2",
+      "classification": "RELEASE_BLOCKER",
+      "status": "HOLD",
+      "condition": "User/product authority rights, security residual risk, whole-product and RC packaging approval distinct",
+      "closureEvidence": "all blocking gates satisfied; explicit authorization for packaging",
+      "document": "DESK22-DISTRIBUTION-CLOSURE-01.md"
+    },
+    {
+      "id": "G3",
+      "classification": "RELEASE_BLOCKER",
+      "status": "HOLD",
+      "condition": "Formal public release/updater and operational enablement approval independent of successful RC",
+      "closureEvidence": "separate final release authorization",
+      "document": "DESK22-DISTRIBUTION-CLOSURE-01.md"
+    }
+  ],
+  "otherLimits": [
+    {
+      "id": "A1",
+      "classification": "ACCEPTABLE_WITH_LIMITATION",
+      "status": "HOLD",
+      "condition": "Engine application formats limited to verified HWP/HWPX; HWP direct creation/edit and other formats unsupported; no risk acceptance implied"
+    },
+    {
+      "id": "F1",
+      "classification": "FUTURE_HARDENING",
+      "status": "NOT_RUN",
+      "condition": "Additional fuzzing/corpus and optional hardening beyond mandatory Windows security requirements; no downgrading current blockers"
+    },
+    {
+      "id": "S06L",
+      "classification": "ACCEPTABLE_WITH_LIMITATION",
+      "status": "HOLD",
+      "condition": "OS pagefile/system backup/SSD forensic secure erase cannot be guaranteed by ordinary user app deletion; risk disposition requires explicit acceptance, never a privacy blocker waiver"
+    }
+  ],
+  "cost": {
+    "paidServicesUsed": false,
+    "newLicenseFeeIdentified": false,
+    "signingLegalReviewCost": "UNKNOWN_SEPARATE_APPROVAL",
+    "approvalPolicy": "no paid service without separate authorization",
+    "standardPublicActions": "windows-2025 standard GitHub-hosted runner; no artifact upload, extra paid service or purchase"
+  },
+  "actions": {
+    "productChanges": false,
+    "engineChanges": false,
+    "securityPolicyChanges": false,
+    "fullRegressionRerun": false,
+    "windowsNewRun": true,
+    "aiCalls": false,
+    "operationalDataChange": false,
+    "packaging": false,
+    "mainMerge": false,
+    "releaseUpdaterChange": false,
+    "publicDistribution": false,
+    "remoteRepositoryChanges": true,
+    "independentPocChanges": true,
+    "actualProductEngineRun": false,
+    "externalSupplierMessageSent": false
+  },
+  "priorDecision": "CONDITIONAL",
+  "followupEvidence": {
+    "previousHandoffZip": {
+      "sha256": "db3dd12d28f0a2e134e0287d02d8c4142052f15763a8bbae788cae54d87284f2",
+      "docsOnlySha": "35dc15e68f1a7b6b8826eeb1b03abbbc961cdd37"
+    },
+    "license": {
+      "branch": "codex/desk22-license-closure-02-20261217",
+      "qaSource": "beb5da3951faf409fe136e9cf069a7ef92ee2ffc",
+      "run": 49944700762,
+      "conclusion": "success",
+      "rawEvidence": "CLI-BUNDLE-WINDOWS-EVIDENCE.run-49944700762.json",
+      "sha256": "0b50bddebbe911de99d7ecea6e854690fbfab10b24519be24a570b80ef58fd5a",
+      "priorProbeFailures": [
+        49944218286,
+        49944433761
+      ]
+    },
+    "security": {
+      "branch": "codex/desk22-win-isolation-poc-01-20261217",
+      "initialSource": "9dd0fa80d2b18e99d20d0437e1df3efac8d65e1d",
+      "qaSource": "a78bbc1b9ecafc6afe6675c6130a2228a8d41675",
+      "runs": [
+        {
+          "run": 49944611179,
+          "conclusion": "failure",
+          "sha256": "b0b18ebb947948617c0d95e4d76c9f565aa116943d53733cf08b4f881d286bae",
+          "rawEvidence": "WINDOWS-ISOLATION-QA.run-49944611179.json"
+        },
+        {
+          "run": 49945290011,
+          "conclusion": "failure",
+          "sha256": "8e45ee56c3df49a86b3f42c50aaf94e0e4ae1424b03cf915fe88bf15f3c6903d",
+          "rawEvidence": "WINDOWS-ISOLATION-QA.run-49945290011.json"
+        }
+      ],
+      "reportHead": "8ccabaea3b370596c183f9afe729180d535b830f"
+    }
+  },
+  "securityNarrowResults": {
+    "S01": "kernel peak beyond job cap, strict FAIL; live committed private usage below cap, refusal proven, no relaxed threshold",
+    "S02": "job close and forced owner exit stable handles PASS only; full descendants/cancel coverage not rerun",
+    "S03": "same-handle snapshot, parent/leaf rename denial, no-clobber and junction fixture PASS narrowly; other reparse tags and full race corpus NOT_RUN",
+    "S04_S05": "first launch blocked, second launch succeeded but suspended token verification failed (Win32 87); child not resumed; IPv4/IPv6/DNS/SMB not proven",
+    "S06": "synthetic profile/build directory cleanup only; crash/restart and protected real staging NOT_RUN",
+    "S07": "elevated/admin runner; standard user unproven",
+    "S10": "actual Electron/IeumOffice NOT_RUN"
+  },
+  "productConnectionApproval": "NOT_READY; keep HOLD until prerequisite independent POC and rights gates close"
+}
