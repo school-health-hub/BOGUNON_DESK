@@ -1,0 +1,25 @@
+name: DESK22 License Closure 02 (read-only asset probe)
+on:
+  push:
+    branches: [codex/desk22-license-closure-02-20261217]
+    paths: ['.github/workflows/desk22-license-closure-02.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - name: Checkout only approved probe and manifest
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            poc/desk22-license-closure-02
+            electron-p0/resources/document-engine/manifest.json
+          sparse-checkout-cone-mode: false
+      - name: Inspect the pinned official asset without running installer or engine
+        shell: pwsh
+        run: |
+          & ./poc/desk22-license-closure-02/inspect-cli-bundle.ps1
