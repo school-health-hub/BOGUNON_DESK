@@ -1,0 +1,92 @@
+name: Frozen beta24 to beta25 updater recovery
+on:
+  push:
+    branches: [prep/beta25-release-finalization-01]
+    paths: [.github/workflows/beta25-offline-update.yml, scripts/qa/beta25-final/update.mjs]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  offline:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK'
+    runs-on: windows-2025
+    environment: beta18-update-signing
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50040472040
+          name: recipient
+          path: ${{ runner.temp }}/recipient
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50034083395
+          name: sealed-transfer
+          path: ${{ runner.temp }}/frozen
+      - name: Authenticate the exact frozen transfer
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: node scripts/qa/beta25-final/open.mjs
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50040843712
+          name: private-manifest
+          path: ${{ runner.temp }}/signed
+      - name: Unseal only the verified manifest
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          node --input-type=module -e "import {unseal} from './scripts/qa/google-oauth-product-final-01.mjs';import fs from 'node:fs';const p=process.env.RUNNER_TEMP;fs.mkdirSync(p+'/engine-rc');fs.writeFileSync(p+'/engine-rc/bogunon-update.json',unseal(fs.readFileSync(p+'/signed/qa.bogc'),process.env.PROTECT))"
+      - name: Prepare disposable offline feed
+        run: |
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or (Get-PSDrive C).Free -lt 10GB) {throw 'guard'}
+          $root="$env:RUNNER_TEMP/engine-rc"
+          if ((Get-FileHash "$root/bogunon-update.json").Hash -ne '3164f69820680f08d5a0326ef9d11a746ff543310ca43a819545ff3082bf36cd') {throw 'manifest'}
+          7z e "$env:RUNNER_TEMP/frozen.zip" "-o$root" 'BOGUNON-DESK-Setup-2.0.0-beta.25-x64.exe'
+          if ($LASTEXITCODE) {throw 'extract'}
+          $pkg="$root/BOGUNON-DESK-Setup-2.0.0-beta.25-x64.exe"
+          if ((Get-FileHash $pkg).Hash -ne '3de50d1c6c81e766b6deb4dd00947627759d97928738e91e2a9094de732aec17') {throw 'installer'}
+          Write-Host "Authenticode status $((Get-AuthenticodeSignature $pkg).Status)"
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE) {throw 'dependencies'}
+          $profileDir="$env:APPDATA/BOGUNON-DESK-ELECTRON-P0"
+          if ((Test-Path $profileDir) -or (Get-Process 'BOGUNON DESK' -ErrorAction SilentlyContinue)) {throw 'existing profile'}
+          Invoke-WebRequest 'https://github.com/school-health-hub/BOGUNON_DESK/releases/download/v2.0.0-beta.24/BOGUNON-DESK-Setup-2.0.0-beta.24-x64.exe' -OutFile "$root/prior.exe"
+          if ((Get-FileHash "$root/prior.exe").Hash -ne 'aabf36193bcf1623dee58054fd842391377c3336b9e2a10d1e7eb6f193891bef') {throw 'prior'}
+          if ((Start-Process "$root/prior.exe" -ArgumentList '/S' -Wait -PassThru).ExitCode) {throw 'prior install'}
+      - name: Verify installer loss after handoff, recovery, then signed update
+        run: |
+          $exe=@(Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'BOGUNON DESK.exe')
+          if ($exe.Count -ne 1) {throw 'expected isolated installation'}
+          $target=$exe[0].FullName
+          $result="$env:APPDATA/BOGUNON-DESK-ELECTRON-P0/update-downloads/last-install-result.txt"
+          foreach ($mode in 'missing','success','after') {
+            node scripts/qa/beta25-final/update.mjs "$target" $mode
+            if ($LASTEXITCODE) {throw "check $mode"}
+            if ($mode -eq 'after') {break}
+            $expected=if ($mode -eq 'missing') {'installer-open-failed'} else {'installed:2.0.0-beta.25'}
+            $restarted=@()
+            for($i=0;$i -lt 180;$i++){
+              Start-Sleep 1
+              $state=Get-Content $result -Raw -ErrorAction SilentlyContinue
+              $detail=Get-Content "$result.diagnostics.txt" -Raw -ErrorAction SilentlyContinue
+              $restarted=@(Get-Process 'BOGUNON DESK' -ErrorAction SilentlyContinue | Where-Object Path -EQ $target)
+              if($state -eq $expected -and $detail -match 'restart=started' -and $restarted.Count) {break}
+            }
+            Write-Host "Helper result $state"
+            Write-Host $detail
+            if ($state -ne $expected -or $detail -notmatch 'restart=started' -or !$restarted.Count) {throw "handoff $mode"}
+            Write-Host "PASS actual helper result and restart $mode"
+            Start-Sleep 5
+            Get-Process 'BOGUNON DESK' -ErrorAction SilentlyContinue | Where-Object Path -EQ $target | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep 3
+          }
