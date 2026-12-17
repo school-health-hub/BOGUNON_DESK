@@ -1,4 +1,5 @@
-import {randomUUID} from 'node:crypto';
+import type {InternalDocuments} from './installed.js';
+import {createHash,randomUUID} from 'node:crypto';
 import {link,lstat,mkdir,mkdtemp,readdir,rm,writeFile} from 'node:fs/promises';
 import {basename,dirname,extname,join,parse,resolve} from 'node:path';
 import {approval,sameNode,snapshotFile,type DirectoryIdentity,type FileIdentity} from './file-snapshot.js';
@@ -9,6 +10,7 @@ import {DOCUMENT_ENGINE_SOURCE,DOCUMENT_ENGINE_VERSION,verifyDocumentEngine} fro
 import {runDocumentEngine,type EngineProcessOptions} from './process.js';
 import {verifySafeHwpxArchive} from './zip-policy.js';
 
+const digest=(text:string)=>createHash('sha256').update(text).digest('hex');
 const LIMITS=Object.freeze({concurrency:1 as const,timeoutMs:30_000,maxInputBytes:25*1024*1024,maxTextBytes:2*1024*1024,maxOutputBytes:25*1024*1024});
 const LIMITATIONS=Object.freeze(['HWP는 읽기 전용입니다.','HWPX만 생성·사본 편집할 수 있습니다.','PDF·DOCX·XLSX·PPTX·AI·네트워크 명령은 지원하지 않습니다.']);
 
@@ -27,7 +29,7 @@ const code=(error:unknown):DocumentErrorCode=>{
 export class DocumentProcessingService{
  private readonly jobs=new Map<string,Entry>();private readonly revokedOwners=new WeakSet<object>();private readonly tempDirs=new Map<string,DirectoryIdentity>();private quarantined=false;private unavailable=false;private active:string|null=null;private publishing:string|null=null;private disposed=false;
  private readonly policy:DocumentPathPolicy;
- constructor(private readonly options:Readonly<{runtimePath:string;resourcesRoot:string;allowedRoots:readonly string[];tempRoot:string;run?:Run}>){this.policy=new DocumentPathPolicy(options.allowedRoots);}
+ constructor(private readonly options:Readonly<{runtimePath:string;resourcesRoot:string;allowedRoots:readonly string[];tempRoot:string;internal?:InternalDocuments;run?:Run}>){this.policy=new DocumentPathPolicy(options.allowedRoots);}
  private prune(){const now=Date.now();for(const [id,entry] of this.jobs)if(id!==this.active&&entry.expiresAt!==undefined&&entry.expiresAt<=now)this.jobs.delete(id);while(this.jobs.size>128){const removable=[...this.jobs].find(([id])=>id!==this.active);if(!removable)break;this.jobs.delete(removable[0]);}}
  private remember<T>(response:DocumentJobResponse<T>,controller?:AbortController,owner:Owner=INTERNAL_OWNER):DocumentJobResponse<T>{if(typeof owner==='object'&&this.revokedOwners.has(owner))return response;const previous=this.jobs.get(response.jobId);if(previous?.expiry)clearTimeout(previous.expiry);const expiresAt=response.status==='running'?undefined:Date.now()+RESULT_TTL_MS,entry:Entry={response,controller:controller??previous?.controller,owner:previous?.owner??owner,...(expiresAt===undefined?{}:{expiresAt})};if(expiresAt!==undefined){entry.expiry=setTimeout(()=>{const current=this.jobs.get(response.jobId);if(current?.expiresAt===expiresAt)this.jobs.delete(response.jobId);},RESULT_TTL_MS);entry.expiry.unref?.();}this.jobs.set(response.jobId,entry);this.prune();return response;}
  private response<T>(jobId:string,operation:DocumentOperation,status:DocumentJobStatus,output?:T,errorCode?:DocumentErrorCode,hashes:Readonly<{original?:string;result?:string}>={}):DocumentJobResponse<T>{return Object.freeze({jobId,operation,success:status==='succeeded',status,...(output===undefined?{}:{output}),...(hashes.original?{originalSha256:hashes.original}:{}),...(hashes.result?{resultSha256:hashes.result}:{}),...(errorCode?{errorCode}:{}),warnings:[],limitations:LIMITATIONS});}
@@ -44,8 +46,8 @@ export class DocumentProcessingService{
   }
  }
  async getCapabilities(owner:Owner=INTERNAL_OWNER):Promise<DocumentJobResponse<DocumentCapabilities>>{
-  const jobId=randomUUID();try{const verified=await this.engine();return this.remember(this.response(jobId,'capabilities','succeeded',Object.freeze({available:true,engineVersion:verified.manifest.version,sourceSha:verified.manifest.sourceSha,operations:{readHwp:true,readHwpx:true,createHwpx:true,editHwpxCopy:true},limits:LIMITS,limitations:LIMITATIONS})),undefined,owner);}
-  catch(error){const errorCode=code(error);return this.remember(this.response(jobId,'capabilities','unavailable',Object.freeze({available:false,engineVersion:DOCUMENT_ENGINE_VERSION,sourceSha:DOCUMENT_ENGINE_SOURCE,operations:{readHwp:false,readHwpx:false,createHwpx:false,editHwpxCopy:false},limits:LIMITS,limitations:LIMITATIONS}),errorCode),undefined,owner);}
+  const jobId=randomUUID();try{const verified=await this.engine();return this.remember(this.response(jobId,'capabilities','succeeded',Object.freeze({available:true,engineVersion:verified.manifest.version,sourceSha:verified.manifest.sourceSha,operations:{readHwp:true,readHwpx:true,createHwpx:true,editHwpxCopy:true},limits:LIMITS,limitations:this.options.internal?[...LIMITATIONS,'내부 RC는 승인된 합성 문서 및 원고만 처리합니다.']:LIMITATIONS})),undefined,owner);}
+  catch(error){const errorCode=code(error);return this.remember(this.response(jobId,'capabilities','unavailable',Object.freeze({available:false,engineVersion:DOCUMENT_ENGINE_VERSION,sourceSha:DOCUMENT_ENGINE_SOURCE,operations:{readHwp:false,readHwpx:false,createHwpx:false,editHwpxCopy:false},limits:LIMITS,limitations:this.options.internal?[...LIMITATIONS,'내부 RC는 승인된 합성 문서 및 원고만 처리합니다.']:LIMITATIONS}),errorCode),undefined,owner);}
  }
  private start<T>(operation:Exclude<DocumentOperation,'capabilities'>,work:(jobId:string,signal:AbortSignal)=>Promise<{output:T;original?:string;result?:string}>,owner:Owner):DocumentJobResponse<T>{
   const jobId=randomUUID();if(this.disposed||this.quarantined||this.unavailable||(typeof owner==='object'&&this.revokedOwners.has(owner)))return this.remember(this.response(jobId,operation,'unavailable',undefined,'ENGINE_UNAVAILABLE'),undefined,owner);
@@ -59,10 +61,13 @@ export class DocumentProcessingService{
  async readDocument(value:unknown,owner:Owner=INTERNAL_OWNER){let input:DocumentReadInput;try{input=readInput(value);}catch{return this.remember(this.response(randomUUID(),'read-document','failed',undefined,'INPUT_INVALID'),undefined,owner);}
   return this.start('read-document',async(jobId,signal)=>{const source=await this.snapshot(input.path,jobId,signal,['.hwp','.hwpx'],approval(value)?.input);try{const result=await this.run(['hwp','read',source.path,'--full','--json'],[source.dir],signal);const parsed=this.json(result.stdout),text=this.text(parsed);if(!text||Buffer.byteLength(text)>LIMITS.maxTextBytes)throw Error('RESOURCE_LIMIT');await this.unchanged(input.path,source.identity);return {output:{text,file:this.file(input.path,source.bytes,source.sha256)},original:source.sha256};}finally{await this.cleanupDir(source.dir);}},owner);
  }
- async createHwpx(value:unknown,owner:Owner=INTERNAL_OWNER){let input:DocumentCreateHwpxInput;try{input=createInput(value);}catch{return this.remember(this.response(randomUUID(),'create-hwpx','failed',undefined,'INPUT_INVALID'),undefined,owner);}
+ async createHwpx(value:unknown,owner:Owner=INTERNAL_OWNER){let input:DocumentCreateHwpxInput;try{input=createInput(value);if(this.options.internal&&digest(input.markdown)!==this.options.internal.markdown)throw Error('INPUT_INVALID');}catch{return this.remember(this.response(randomUUID(),'create-hwpx','failed',undefined,'INPUT_INVALID'),undefined,owner);}
   return this.start('create-hwpx',async(jobId,signal)=>{const output=await this.policy.output(input.outputPath);if(extname(output).toLowerCase()!=='.hwpx')throw Error('OUTPUT_INVALID');const dir=await this.jobDir(jobId),markdown=join(dir,'input.md'),temporary=join(dir,'result.hwpx');try{await writeFile(markdown,input.markdown,{flag:'wx',mode:0o600});await this.run(['convert',markdown,'--to','hwpx','--out',temporary,'--json'],[dir],signal);const result=await this.verifyHwpx(temporary,dir,signal);await this.publish(temporary,output,result.sha256,signal,approval(value)?.parent);return {output:this.file(output,result.bytes,result.sha256),result:result.sha256};}finally{await this.cleanupDir(dir);}},owner);
  }
- async editHwpxCopy(value:unknown,owner:Owner=INTERNAL_OWNER){let input:DocumentEditHwpxInput;try{input=editInput(value);}catch{return this.remember(this.response(randomUUID(),'edit-hwpx-copy','failed',undefined,'INPUT_INVALID'),undefined,owner);}
+ async editHwpxCopy(value:unknown,owner:Owner=INTERNAL_OWNER){let input:DocumentEditHwpxInput;try{input=editInput(value);
+   const policy=this.options.internal;
+   if(policy&&input.operations.some(op=>digest(op.find)!==policy.find||digest(op.replace)!==policy.replace))throw Error('INPUT_INVALID');
+  }catch{return this.remember(this.response(randomUUID(),'edit-hwpx-copy','failed',undefined,'INPUT_INVALID'),undefined,owner);}
   return this.start('edit-hwpx-copy',async(jobId,signal)=>{const output=await this.policy.output(input.outputPath);if(extname(output).toLowerCase()!=='.hwpx'||resolve(output)===resolve(input.inputPath))throw Error('OUTPUT_INVALID');const source=await this.snapshot(input.inputPath,jobId,signal,['.hwpx'],approval(value)?.input);const temporary=join(source.dir,'result.hwpx'),ops=join(source.dir,'ops.json');try{await writeFile(ops,JSON.stringify(input.operations),{flag:'wx',mode:0o600});await this.run(['hwp','apply',source.path,'--ops',ops,'--out',temporary,'--json'],[source.dir],signal);const result=await this.verifyHwpx(temporary,source.dir,signal);await this.unchanged(input.inputPath,source.identity);await this.publish(temporary,output,result.sha256,signal,approval(value)?.parent);return {output:this.file(output,result.bytes,result.sha256),original:source.sha256,result:result.sha256};}finally{await this.cleanupDir(source.dir);}},owner);
  }
  cancelJob(value:unknown,owner:Owner=INTERNAL_OWNER):DocumentJobResponse{if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).join(',')!=='jobId'||typeof (value as {jobId?:unknown}).jobId!=='string')return this.response(randomUUID(),'capabilities','failed',undefined,'INPUT_INVALID');const jobId=(value as {jobId:string}).jobId,entry=this.jobs.get(jobId);if(!entry)return this.response(jobId,'capabilities','failed',undefined,'JOB_NOT_FOUND');if(entry.owner!==owner)return this.response(jobId,entry.response.operation,'failed',undefined,'JOB_FORBIDDEN');if(this.publishing===jobId||entry.response.status!=='running')return this.response(jobId,entry.response.operation,'failed',undefined,'JOB_COMPLETED');entry.controller?.abort();const cancelled=this.response(jobId,entry.response.operation,'cancelled',undefined,'CANCELLED');return this.remember(cancelled,entry.controller,owner);}
@@ -96,6 +101,7 @@ export class DocumentProcessingService{
   const input=await this.policy.input(path),extension=extname(input).toLowerCase();
   if(!extensions.includes(extension))throw Error('OUTPUT_INVALID');
   const {bytes,identity}=await snapshotFile(input,LIMITS.maxInputBytes,expected);
+  if(this.options.internal&&identity.sha256!==this.options.internal[extension==='.hwpx'?'hwpx':'hwp'])throw new DocumentPathError('unapproved input');
   if(extension==='.hwpx')verifySafeHwpxArchive(bytes);
   if(signal.aborted)throw Error('CANCELLED');
   const dir=await this.jobDir(jobId),snapshot=join(dir,`input${extension}`);

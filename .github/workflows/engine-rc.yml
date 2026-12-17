@@ -1,0 +1,66 @@
+name: Internal installed R5
+on:
+  push:
+    branches: [dev/beta25-engine-rc-activation-01]
+permissions:
+  contents: read
+jobs:
+  internal:
+    runs-on: windows-2025
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Stage and verify
+        shell: pwsh
+        run: |
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or (Get-PSDrive C).Free -lt 10GB) { throw 'isolation or space' }
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE) { throw 'dependencies' }
+          node node_modules/electron/install.js
+          ./scripts/desk22/stage-document-engine.ps1
+          npm run electron:p0:build:internal
+          if ($LASTEXITCODE) { throw 'build' }
+          node scripts/qa/engine-rc/prepare.mjs
+          if ($LASTEXITCODE) { throw 'content' }
+          node --input-type=module -e "import {checkWindowsResources} from './scripts/electron-p0/check-windows-resources.mjs'; await checkWindowsResources()"
+      - name: Native dependencies
+        shell: pwsh
+        run: |
+          foreach ($name in 'update-helper','record','chatgpt','excel','official-document','finance') {
+            node "scripts/electron-p0/build-$name.mjs" --release
+            if ($LASTEXITCODE) { throw $name }
+          }
+      - name: Internal NSIS only
+        shell: pwsh
+        run: |
+          if ((Get-PSDrive C).Free -lt 10GB) {throw 'space'}
+          node_modules/.bin/electron-builder.cmd --config "$env:RUNNER_TEMP/engine-rc/internal.json" --win nsis --x64 --publish never
+          if ($LASTEXITCODE) {throw 'NSIS'}
+          $pkg=@(Get-ChildItem release-electron-p0/*.exe)
+          if ($pkg.Count -ne 1) { throw 'installer count' }
+          Write-Host "RC SHA256 $((Get-FileHash $pkg[0].FullName).Hash)"
+      - name: Disposable installation
+        shell: pwsh
+        timeout-minutes: 12
+        run: |
+          $pkg=(Get-ChildItem release-electron-p0/*.exe).FullName
+          $profileDir="$env:APPDATA/BOGUNON-DESK-ELECTRON-P0"
+          if (Test-Path $profileDir) { throw 'existing data' }
+          New-Item -Type Directory $profileDir | Out-Null
+          Set-Content "$profileDir/rc-preserve.txt" synthetic
+          foreach ($mode in 'initial','reinstall') {
+            if ((Start-Process $pkg -ArgumentList '/S' -Wait -PassThru).ExitCode) {throw 'install'}
+            $exe=@(Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'BOGUNON DESK.exe')
+            if ($exe.Count -ne 1) {throw 'isolated exe'}
+            node scripts/qa/engine-rc/installed.mjs $exe[0].FullName $mode
+            if ($LASTEXITCODE) {throw 'installed checks'}
+            $un=(Get-ChildItem $exe[0].DirectoryName -Filter 'Uninstall*.exe').FullName
+            if ((Start-Process $un -ArgumentList '/S' -Wait -PassThru).ExitCode) {throw 'remove'}
+            if ((Test-Path $exe[0].FullName) -or (Get-Content "$profileDir/rc-preserve.txt") -ne 'synthetic') {throw 'retention'}
+            Write-Host "PASS uninstall and retention $mode"
+          }

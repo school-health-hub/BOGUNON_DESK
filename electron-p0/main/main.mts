@@ -82,6 +82,7 @@ import {DocumentPathPolicy} from './document-engine/path-policy.js';
 import {DocumentGrantStore} from './document-engine/grant-store.js';
 import {ProductDocumentAdapter} from './document-engine/product-adapter.js';
 import {createProductDocumentHandlers} from './document-engine/product-ipc.js';
+import {installedDocuments} from './document-engine/installed.js';
 import {documentEngineC1Enabled} from './document-engine/feature-config.js';
 import {createSpecialPreview} from './purchase-specialized.js';
 import {validateSpecialOutput,specialSummary,specialFileName,type SpecialOutput} from './purchase-specialized-validation.js';
@@ -659,14 +660,15 @@ else {
    review:async()=>(await showRoseConfirmation(window,{title:'미리보기와 개인정보 경고를 확인하고 승인 템플릿으로 저장할까요?',message:'새 파일만 저장합니다. 기존 파일을 선택하면 덮어쓰지 않고 거절합니다. 원본 서식과 표 구조 보존은 지원하지 않습니다.',action:'검토 후 저장'}))});
   ipcMain.handle('p2:official-document:pick',officialFiles.pick);ipcMain.handle('p2:official-document:save',officialFiles.save);ipcMain.handle('p2:official-document:cancel',officialFiles.cancel);
   window.on('closed',officialFiles.dispose);app.on('will-quit',officialFiles.dispose);
-  const documentEngineEnabled=documentEngineC1Enabled({packaged:app.isPackaged,qaProfile:qaPaths.qa,optIn:process.env.DESK22_C1_DOCUMENT_ENGINE});
+  const installed=app.isPackaged?await installedDocuments(app.getAppPath(),userData,app.getPath('documents'),qaPaths.qa||!!testRun):undefined;
+  const documentEngineEnabled=!!installed||documentEngineC1Enabled({packaged:app.isPackaged,qaProfile:qaPaths.qa,optIn:process.env.DESK22_C1_DOCUMENT_ENGINE});
   const productDocuments=createProductDocumentHandlers({enabled:documentEngineEnabled,authorize:(event,value)=>{try{assertSender(event as Electron.IpcMainInvokeEvent,window.webContents,url);}catch{const consumer=documentConsumerForWriterSender(event as Electron.IpcMainInvokeEvent);if(value&&typeof value==='object'&&'consumer' in value&&(value as {consumer:unknown}).consumer!==consumer)throw Error('FORBIDDEN');}},factory:()=>{
-   const root=qaPaths.root??userData;
+   const root=installed?.root??qaPaths.root??userData;
    if(process.env.DESK22_C1_DOCUMENT_ENGINE_ROOT)throw Error('ENGINE_UNAVAILABLE');
-   const resourcesRoot=join(app.getAppPath(),'../../electron-p0/resources/document-engine');
-   const service=new DocumentProcessingService({runtimePath:process.execPath,resourcesRoot,allowedRoots:[root],tempRoot:join(userData,'work-data','document-engine-tmp')});
+   const resourcesRoot=installed?.resourcesRoot??join(app.getAppPath(),'../../electron-p0/resources/document-engine');
+   const service=new DocumentProcessingService({runtimePath:process.execPath,resourcesRoot,...(installed?{internal:installed.policy}:{}),allowedRoots:[root],tempRoot:join(userData,'work-data','document-engine-tmp')});
    return new ProductDocumentAdapter(service,new DocumentGrantStore(60_000,Date.now,new DocumentPathPolicy([root])),{
-    pickInput:async (_consumer,operation)=>{const result=await dialog.showOpenDialog(window,{title:operation==='read-document'?'HWP·HWPX 문서 읽기':'편집할 HWPX 사본 원본 선택',properties:['openFile','dontAddToRecent'],filters:[{name:operation==='read-document'?'한글 문서 HWP/HWPX':'HWPX 문서',extensions:operation==='read-document'?['hwp','hwpx']:['hwpx']}]});return result.canceled?undefined:result.filePaths[0];},
+    pickInput:async (_consumer,operation)=>{const result=await dialog.showOpenDialog(window,{...(installed?{defaultPath:root}:{}),title:operation==='read-document'?'HWP·HWPX 문서 읽기':'편집할 HWPX 사본 원본 선택',properties:['openFile','dontAddToRecent'],filters:[{name:operation==='read-document'?'한글 문서 HWP/HWPX':'HWPX 문서',extensions:operation==='read-document'?['hwp','hwpx']:['hwpx']}]});return result.canceled?undefined:result.filePaths[0];},
     pickOutput:async (consumer,operation)=>{const general=consumer==='general-writer',newsletter=consumer==='newsletter',sudari=consumer==='sudari';const result=await dialog.showSaveDialog(window,{title:newsletter?'검토한 보건소식지 원고를 새 HWPX로 저장':sudari?'수다리에서 검토한 원고를 새 HWPX로 저장':general?'검토한 일반 문서를 새 HWPX로 저장':operation==='create-hwpx'?'검토한 공문을 새 HWPX로 저장':'편집 결과를 새 HWPX 사본으로 저장',defaultPath:join(root,newsletter?'보건소식지_원고.hwpx':sudari?'수다리_검토_원고.hwpx':general?'일반_문서.hwpx':operation==='create-hwpx'?'공문_초안.hwpx':'공문_편집본.hwpx'),properties:['dontAddToRecent'],filters:[{name:'HWPX 문서',extensions:['hwpx']}]});return result.canceled?undefined:result.filePath;},
    });
   }});
