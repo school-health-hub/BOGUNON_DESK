@@ -1,5 +1,10 @@
 $ErrorActionPreference='Stop'
-(Get-Content -Raw scripts/qa/beta25-final/update.mjs).Replace("if(mode==='missing'){","if(mode==='missing'||mode==='locked'){") | Set-Content scripts/qa/beta25-final/locked.mjs
+(Get-Content -Raw scripts/qa/beta25-final/update.mjs).Replace("if(mode==='missing'){","if(mode==='missing'||mode==='locked'){").Replace('handoff=true;',@'
+    writeFileSync(join(tmp,'armed.lock'),'1');
+    for(let i=0;i<300&&!existsSync(join(tmp,'held.lock'));i++)await new Promise(resolve=>setTimeout(resolve,100));
+    assert(existsSync(join(tmp,'held.lock')));
+    handoff=true;
+'@) | Set-Content scripts/qa/beta25-final/locked.mjs
 if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') {throw 'isolation'}
 $exe=@(Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'BOGUNON DESK.exe')
 if ($exe.Count -ne 1) {throw 'expected beta.24'}
@@ -9,10 +14,16 @@ $result="$profileDir/update-downloads/last-install-result.txt"
 $root="$env:RUNNER_TEMP/engine-rc"
 $pkg="$root/BOGUNON-DESK-Setup-2.0.0-beta.25-x64.exe"
 if ((Get-FileHash $pkg).Hash -ne '3de50d1c6c81e766b6deb4dd00947627759d97928738e91e2a9094de732aec17') {throw 'unexpected payload'}
+$proc=Start-Process node -ArgumentList @('scripts/qa/beta25-final/locked.mjs', ('"'+$target+'"'),'locked') -NoNewWindow -PassThru
+while (!(Test-Path "$root/armed.lock")) {
+  if ($proc.HasExited) { Get-Content "$result.diagnostics.txt" -ErrorAction SilentlyContinue; throw 'helper not armed' }
+  Start-Sleep -Milliseconds 150
+}
 $stream=[IO.File]::Open($target,'Open','Read','Read')
 try {
-  node scripts/qa/beta25-final/locked.mjs "$target" locked
-  if ($LASTEXITCODE) {throw 'locked case setup'}
+  Set-Content "$root/held.lock" '1'
+  $proc.WaitForExit()
+  if ($proc.ExitCode) {throw 'locked case setup'}
   for ($i=0;$i -lt 360;$i++) {
     Start-Sleep 1
     $state=Get-Content $result -Raw -ErrorAction SilentlyContinue

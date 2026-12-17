@@ -2,7 +2,7 @@ name: Beta25 locked NSIS failure and repair
 on:
   push:
     branches: [prep/beta25-release-finalization-01]
-    paths: [.github/workflows/beta25-locked-target.yml]
+    paths: [.github/workflows/beta25-locked-target.yml, scripts/qa/beta25-final/locked.ps1]
 permissions:
   contents: read
   actions: read
