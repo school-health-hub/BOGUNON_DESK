@@ -29,8 +29,16 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
   });
   // The native close and save/leave behavior are asserted below. Stop the isolated
   // instance explicitly between the two launches so hidden Palette windows cannot hold it open.
-  const stop = async (instance: Awaited<ReturnType<typeof launch>>) => {
-    const child = instance.process();
+  type App = Awaited<ReturnType<typeof launch>>;
+  const children = new WeakMap<App, ReturnType<App['process']>>();
+  const start = async () => {
+    const instance = await launch();
+    children.set(instance, instance.process());
+    return instance;
+  };
+  const stop = async (instance: App) => {
+    const child = children.get(instance);
+    if (!child) throw Error('Synthetic child was not registered');
     if (child.exitCode !== null || child.signalCode !== null) return;
     await Promise.all([
       new Promise<void>((resolve, reject) => {
@@ -40,7 +48,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       instance.evaluate(({app}) => app.exit(0)).catch(() => {}),
     ]);
   };
-  const app = await launch();
+  const app = await start();
   app.context().setDefaultTimeout(15000);
   app.process().stderr?.on("data",bytes=>{void writeFile(join(evidence,"output-main-stderr.log"),bytes,{flag:"a"})});
   const progress=async(name:string)=>writeFile(join(evidence,"output-progress.log"),name+"\n",{flag:"a"});
@@ -190,7 +198,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
     await expect(palette.locator('.palette-dock-region')).toBeVisible();
     console.log("Newsletter native close and save/leave verified");
     await stop(app);
-    const restarted = await launch();
+    const restarted = await start();
     try {
       const first = await restarted.firstWindow();
       await expect.poll(async () => {
@@ -220,6 +228,7 @@ test('synthetic newsletter creates actual A4 PNG and PDF', async () => {
       await expect(reopenedWorkspace.getByRole('dialog', { name: '저장하지 않은 원고' })).toHaveCount(0);
       const restoredPalette=restarted.windows().find(page=>page.url().includes('/palette/'));
       await expect(restoredPalette!.locator('.palette-dock-region')).toBeVisible();
+      console.log('Synthetic newsletter project reopened and returned to Palette');
     } finally {
       await stop(restarted);
     }

@@ -4,6 +4,7 @@ on:
     branches: [codex/desk22-product-completion-windows-qa]
     paths:
       - '.github/workflows/desk22-product-completion-windows-qa.yml'
+      - 'scripts/qa/desk22-completion-windows/**'
 permissions:
   contents: read
 jobs:
