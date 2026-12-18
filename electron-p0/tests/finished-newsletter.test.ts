@@ -119,7 +119,7 @@ it('uses the complete monthly Skill and unchanged masters, collecting only a ful
  const prompt=await readFile(join(folder,'REQUEST.md'),'utf8');
  expect(prompt).toContain(await readFile(join(source,'SKILL.md'),'utf8'));
  expect(prompt).toContain('한글 제목과 본문');
- expect(prompt).toContain('D009');
+ expect(prompt).toContain('Synthetic fixture 12');
  for(const file of ['a4-style-master.png','style-cover.jpg','style-inner.jpg']){
   expect((await readFile(join(folder,'assets',file))).equals(await readFile(join(source,'assets',file)))).toBe(true);
  }

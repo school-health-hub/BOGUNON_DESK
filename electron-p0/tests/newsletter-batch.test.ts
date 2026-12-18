@@ -64,6 +64,7 @@ for(const provider of ['openai','gemini'] as const){
     expect(url).toBe('https://api.openai.com/v1/images/edits');
     expect(headers.get('Authorization')).toBe('Bearer synthetic-api-key');
     expect(body.get('size')).toBe(i?'1024x1024':'1056x1488');
+    expect([body.get('quality'),body.get('n'),body.get('output_format')]).toEqual(['high','1','png']);
     const images=body.getAll('image[]') as Blob[];
     expect(images).toHaveLength(2);
     expect(Buffer.from(await images[0].arrayBuffer()).equals(master)).toBe(true);

@@ -61,7 +61,7 @@ export async function buildIssue(root:string,month:string,provider:NewsletterAiI
   const prompt=common+'\n'+item.instruction;
   if(provider==='openai'){
    const form=new FormData();
-   form.set('model',model);form.set('prompt',prompt);form.set('size',item.size);form.set('output_format','png');
+   form.set('model',model);form.set('prompt',prompt);form.set('size',item.size);form.set('output_format','png');form.set('quality','high');form.set('n','1');
    for(const {name,bytes,mimeType} of inputs)form.append('image[]',new Blob([new Uint8Array(bytes)],{type:mimeType}),name);
    return form;
   }
