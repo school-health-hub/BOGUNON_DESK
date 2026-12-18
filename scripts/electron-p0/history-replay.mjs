@@ -31,7 +31,10 @@ if(n==='26'){
   const pkg=join(stage,'package.json');
   fs.writeFileSync(pkg,JSON.stringify({...JSON.parse(fs.readFileSync(pkg)),version:target}));
   for(const file of ['main.mjs','update-outcome.js'])fs.copyFileSync('build/electron-p0-app/main/'+file,join(stage,'main',file));
-  await asar.createPackage(stage,archive);
+  const rebuilt=join(process.env.RUNNER_TEMP,'rebuilt'+i+'.asar');
+  await asar.createPackage(stage,rebuilt);
+  fs.copyFileSync(rebuilt,archive);
+  asar.uncacheAll();
   const output=join(process.env.RUNNER_TEMP,'check'+i);
   asar.extractAll(archive,output);
   const {reconcileInstallResult}=await import(pathToFileURL(join(output,'main/update-outcome.js')));
