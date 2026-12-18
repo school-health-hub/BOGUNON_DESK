@@ -17,6 +17,7 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node_modules/.bin/tsc.cmd -p electron-p0
+      - run: node_modules/.bin/tsc.cmd -p electron-p0/tsconfig.renderer.json --noEmit
       - name: Check batch, progress, cancel, review, approval, output and Fix02
         run: >-
           node_modules/.bin/vitest.cmd run --maxWorkers=1
