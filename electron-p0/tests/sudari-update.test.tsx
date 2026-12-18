@@ -57,7 +57,7 @@ it('projects progress, failure and the Main-owned install decision',async()=>{
 it('celebrates only when the installed receipt matches the running version',async()=>{
   const current:UpdateState={phase:'current',currentVersion:'2.0.0-beta.22'};
   const {emit}=setup(current);
-  expect(updateOutcome('installed:2.0.0-beta.21',current.currentVersion)).toBe('uncertain');
+  expect(updateOutcome('installed:2.0.0-beta.21',current.currentVersion)).toBeUndefined();
   await emit({outcome:updateOutcome('installer-running',current.currentVersion)});
   expect(screen.queryByText(/업데이트를 마쳤어요/)).toBeNull();
   await emit({outcome:updateOutcome('installer-exit-failed',current.currentVersion)});

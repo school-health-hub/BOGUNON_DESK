@@ -106,7 +106,7 @@ import { app, BrowserWindow, ipcMain, session, Menu, Tray, Notification, nativeI
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { updateOutcome } from './update-outcome.js';
+import { reconcileInstallResult } from './update-outcome.js';
 import { pathToFileURL } from 'node:url';
 import { createWindowsStartup } from './windows-startup.js';
 import { APP_ID, PRODUCT_NAME, PROFILE_NAME } from '../protocol.js';
@@ -242,7 +242,7 @@ else {
   let confirmationOwner:BrowserWindow|null=null;
   let presentation=0;
   const installResultPath=join(userData,'update-downloads','last-install-result.txt');
-  const previousUpdateOutcome=updateOutcome(await readFile(installResultPath,'utf8').catch(()=>''),app.getVersion());
+  const previousUpdateOutcome=await reconcileInstallResult(installResultPath,app.getVersion());
   const routeUpdate=async(focus:boolean)=>{
     if(quitting)return false;
     const preferences=await sudari.preferences().catch(()=>null);

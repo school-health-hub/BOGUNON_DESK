@@ -1,0 +1,36 @@
+name: Windows cumulative update history
+on:
+  push:
+    branches: [qa/beta27-update-state-fix-02]
+permissions:
+  contents: read
+jobs:
+  history:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node_modules/.bin/tsc.cmd -p electron-p0
+      - run: node_modules/.bin/vitest.cmd run electron-p0/tests/install-history.test.ts electron-p0/tests/sudari-update.test.tsx
+      - name: Install official Windows releases in place and replay manual upgrade
+        shell: pwsh
+        run: |
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') {throw "Disposable runner required"}
+          $dest="$env:RUNNER_TEMP\DeskHistory"
+          $hashes=@('aabf36193bcf1623dee58054fd842391377c3336b9e2a10d1e7eb6f193891bef','3de50d1c6c81e766b6deb4dd00947627759d97928738e91e2a9094de732aec17','5c5a4cf56475d31ab6122542735509e384db39cb9806cc7ed29b4176672deab1')
+          foreach ($n in 24..26) {
+            $v="2.0.0-beta.$n"
+            $file="BOGUNON-DESK-Setup-$v-x64.exe"
+            curl.exe -fL --retry 2 -sS "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$v/$file" -o $file
+            if ((Get-FileHash $file).Hash -ne $hashes[$n-24]) { throw "Checksum $v" }
+            $p=Start-Process ".\$file" -Wait -PassThru -ArgumentList "/S /currentuser /D=$dest"
+            if ($p.ExitCode -ne 0) {throw "Install $v"}
+            node scripts/electron-p0/history-replay.mjs $dest $n
+            if ($LASTEXITCODE) {throw "Replay $v"}
+          }
