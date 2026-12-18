@@ -38,7 +38,7 @@ jobs:
           $exe = @(Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'BOGUNON DESK.exe')
           if ($exe.Count -ne 1 -or $exe[0].VersionInfo.FileVersion -ne '2.0.0-beta.27') { throw 'Installed executable identity' }
           "CAPTURE_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
-          npm install --prefix $root --ignore-scripts --no-audit --no-fund --no-save playwright@1.64.1
+          npm install --prefix $root --ignore-scripts --no-audit --no-fund --no-save playwright@1.64.1 @ffmpeg-installer/win32-x64@4.1.0
           if ($LASTEXITCODE -ne 0) { throw 'Playwright install' }
       - name: Record the shipped UI and seal clips
         env:

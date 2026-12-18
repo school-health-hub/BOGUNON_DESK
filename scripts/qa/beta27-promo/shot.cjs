@@ -89,7 +89,7 @@ async function record(page, seconds, action) {
   lines.push("file '"+timeline.at(-1).file+"'");
   writeFileSync(join(frames,'frames.txt'),lines.join('\n'));
   const file=join(__dirname,'scene-'+group+'.mp4');
-  const result=spawnSync('ffmpeg',['-hide_banner','-loglevel','error','-f','concat','-safe','1','-i','frames.txt','-vf','pad=ceil(iw/2)*2:ceil(ih/2)*2','-r','30','-c:v','libx264','-pix_fmt','yuv420p','-crf','26','-movflags','+faststart',file],{cwd:frames});
+  const result=spawnSync(join(__dirname,'node_modules','@ffmpeg-installer','win32-x64','ffmpeg.exe'),['-hide_banner','-loglevel','error','-f','concat','-safe','1','-i','frames.txt','-vf','pad=ceil(iw/2)*2:ceil(ih/2)*2','-r','30','-c:v','libx264','-pix_fmt','yuv420p','-crf','26','-movflags','+faststart',file],{cwd:frames});
   if(result.status===0) seal('scene-'+group,readFileSync(file));
   else console.log('VIDEO_ENCODING_UNAVAILABLE',result.error?.code??result.status);
   for(const [index,entry] of [timeline[0],timeline[Math.floor(timeline.length/2)],timeline.at(-1)].entries()){
@@ -118,12 +118,14 @@ async function record(page, seconds, action) {
     if(group==='02'){
       await record(page,7,async()=>{
         await goTool(page,'내 일정');
-        await click(button(page,/^19(?:일)?$/));
+        const day=button(page,/^19(?:일)?$/);
+        if(await day.isVisible()) await click(day);
+        await closeOverlay(page);
         const add=button(page,/할 일 추가/);
         await click(add);
         const title=page.locator('[data-task-title]').first();
         await title.pressSequentially('보건교육 자료 준비',{delay:85});
-        await click(page.getByRole('dialog').getByRole('button',{name:/^(등록|저장|할 일 추가)$/}).last());
+        await click(page.getByRole('dialog').getByRole('button',{name:/^(등록|저장|할 일 저장)$/}).last());
         const complete=page.getByRole('checkbox',{name:/보건교육 자료 준비/}).first();
         await click(complete);
       });
@@ -131,11 +133,13 @@ async function record(page, seconds, action) {
     if(group==='03'){
       await goTool(page,'공문작업실');
       await record(page,7,async()=>{
-        const entry=page.locator('input[placeholder*="건강검진"]').first();
+        await click(button(page,'빈 문서 작성'));
+        const entry=page.getByRole('textbox',{name:'제목',exact:true}).last();
         await entry.pressSequentially('학생 건강검사 일정 안내',{delay:90});
-        await click(button(page,/초안.*(작성|만들기)|미리보기/));
+        const body=page.getByRole('textbox',{name:'본문',exact:true}).last();
+        await body.fill('학생 건강검사 일정을 확인하고 학급별 안내문을 준비해 주세요.');
         const exportButton=button(page,/HWPX.*저장/);
-        if(await exportButton.isVisible()) await exportButton.hover();
+        if(await exportButton.isVisible()) await exportButton.scrollIntoViewIfNeeded();
       });
     }
     if(group==='04'){
@@ -143,9 +147,9 @@ async function record(page, seconds, action) {
       await wait(550);
       await record(page,8,async()=>{
         const input=page.getByRole('textbox').first();
-        if(await input.isVisible()) await input.click();
+        if(await input.isVisible()) await input.click({timeout:900}).catch(()=>{});
         await wait(1800);
-        await goTool(page,'물품관리');
+        await open('inventory');
       });
     }
     if(group==='05'){
@@ -163,7 +167,7 @@ async function record(page, seconds, action) {
         if(await month.isVisible()) {await month.focus();await month.press('ArrowDown');await month.press('Enter');}
         const topic=page.getByRole('textbox',{name:/주제/}).first();
         if(await topic.isVisible()) await topic.pressSequentially('겨울철 감염병 예방',{delay:100});
-        const mode=button(page,/카드뉴스/);
+        const mode=button(page,/^(카드뉴스|A4 \+ 카드뉴스)$/);
         if(await mode.isVisible()) await click(mode);
         console.log('NEWSLETTER_NO_SUBMIT');
       });
