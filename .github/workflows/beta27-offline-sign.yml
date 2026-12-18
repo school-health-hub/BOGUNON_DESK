@@ -28,7 +28,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           github-token: ${{ github.token }}
-          run-id: 50122003251
+          run-id: 50352776175
           name: sealed-transfer
           path: ${{ runner.temp }}/frozen
       - name: Authenticate the exact frozen transfer
@@ -39,7 +39,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/files"
           unzip -q "$RUNNER_TEMP/frozen.zip" 'BOGUNON-DESK-Setup-2.0.0-beta.27-x64.exe' -d "$RUNNER_TEMP/files"
-          test "$(stat -c %s "$RUNNER_TEMP/files/"*.exe)" = 245525265
+          test "$(stat -c %s "$RUNNER_TEMP/files/"*.exe)" = 248230945
           test "$(git rev-parse HEAD:electron-p0)" = 'd1b48c800c6ade6715da9d3b66a971067435576a'
           test "$(git rev-parse HEAD:scripts/electron-p0)" = '923401b7ecc7215815a7d0522babe420aca16811'
           test "$(git rev-parse HEAD:config)" = 'dd58bd4bf6a7cb63e6792107d484a26f43ac5fd5'
@@ -58,7 +58,7 @@ jobs:
           PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
         run: |
           mkdir "$RUNNER_TEMP/out"
-          node scripts/qa/engine-rc/seal.mjs "$RUNNER_TEMP/files/bogunon-update.json" "$RUNNER_TEMP/out/manifest.enc"
+          node scripts/qa/beta27/delivery.mjs "$RUNNER_TEMP/files/bogunon-update.json" "$RUNNER_TEMP/out/manifest.enc"
           node --input-type=module -e "import {seal} from './scripts/qa/google-oauth-product-final-01.mjs';import fs from 'node:fs';const p=process.env.RUNNER_TEMP;fs.writeFileSync(p+'/out/qa.bogc',seal(fs.readFileSync(p+'/files/bogunon-update.json'),process.env.PROTECT))"
           sha256sum "$RUNNER_TEMP/files/bogunon-update.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

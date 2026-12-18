@@ -11,7 +11,7 @@ const repo='school-health-hub/BOGUNON_DESK';
 const tag='v2.0.0-beta.27';
 const nsis='BOGUNON-DESK-Setup-2.0.0-beta.27-x64.exe';
 const expected={
-  [nsis]:'1ececbb86b9c2a5c3919793418b86f35771f7dad877f862f605dd0a8edfa3f00',
+  [nsis]:'cf90cb0d21850693797ea8053b99b971217f1fdf8717fd77b27ec37d7fb17307',
 };
 const base=`https://github.com/${repo}/releases/download/${tag}/`;
 const feed=validateUpdateFeed(JSON.parse(await readFile('config/production-electron-update.json','utf8')));
