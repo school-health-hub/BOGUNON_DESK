@@ -1,0 +1,61 @@
+name: Beta27 isolated website captures
+on:
+  push:
+    branches: [qa/beta27-web-capture-01]
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK'
+    runs-on: windows-2025
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [workspace, tools, newsletter]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/qa/beta27-web-capture
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install verified public release on disposable Windows runner
+        shell: pwsh
+        run: |
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or (Get-PSDrive C).Free -lt 10GB) { throw 'Runner guard' }
+          $profile = Join-Path $env:APPDATA 'BOGUNON-DESK-ELECTRON-P0'
+          if ((Test-Path $profile) -or (Get-Process 'BOGUNON DESK' -ErrorAction SilentlyContinue)) { throw 'Existing profile or app' }
+          $root = Join-Path $env:RUNNER_TEMP 'desk27-capture'
+          New-Item -ItemType Directory -Path $root | Out-Null
+          "CAPTURE_ROOT=$root" >> $env:GITHUB_ENV
+          Copy-Item scripts/qa/beta27-web-capture/* $root
+          $pkg = Join-Path $root 'beta27.exe'
+          Invoke-WebRequest -Uri 'https://github.com/school-health-hub/BOGUNON_DESK/releases/download/v2.0.0-beta.27/BOGUNON-DESK-Setup-2.0.0-beta.27-x64.exe' -OutFile $pkg
+          if ((Get-Item $pkg).Length -ne 248230945 -or (Get-FileHash $pkg).Hash -ne 'cf90cb0d21850693797ea8053b99b971217f1fdf8717fd77b27ec37d7fb17307') { throw 'Installer integrity' }
+          if ((Start-Process $pkg -ArgumentList '/S' -Wait -PassThru).ExitCode -ne 0) { throw 'Install exit' }
+          $exe = @(Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'BOGUNON DESK.exe')
+          if ($exe.Count -ne 1 -or $exe[0].VersionInfo.FileVersion -ne '2.0.0-beta.27') { throw 'Installed executable identity' }
+          "CAPTURE_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
+          npm install --prefix $root --ignore-scripts --no-audit --no-fund --no-save playwright@1.64.1
+          if ($LASTEXITCODE -ne 0) { throw 'Playwright install' }
+      - name: Capture actual UI and seal PNGs
+        env:
+          CAPTURE_GROUP: ${{ matrix.group }}
+        run: node "$env:CAPTURE_ROOT/shot.cjs"
+      - name: Cleanup gate
+        if: always()
+        shell: pwsh
+        run: |
+          if ($env:CAPTURE_EXE -and $env:CAPTURE_EXE.StartsWith("$env:LOCALAPPDATA\Programs\",[System.StringComparison]::OrdinalIgnoreCase)) {
+            Get-Process 'BOGUNON DESK' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:CAPTURE_EXE } | Stop-Process -Force
+            $profile = Join-Path $env:APPDATA 'BOGUNON-DESK-ELECTRON-P0'
+            if (Test-Path $profile) { Remove-Item $profile -Recurse -Force }
+            if (Test-Path $profile) { throw 'Profile cleanup' }
+          }
+          if ($env:CAPTURE_ROOT -eq (Join-Path $env:RUNNER_TEMP 'desk27-capture')) {
+            Remove-Item $env:CAPTURE_ROOT -Recurse -Force
+            if (Test-Path $env:CAPTURE_ROOT) { throw 'Scratch cleanup' }
+          }
+          Write-Host 'CLEANUP_OK disposable runner'
