@@ -1,0 +1,62 @@
+name: Upload verified beta27 release assets to approved draft
+on:
+  push:
+    branches: [qa/beta27-update-state]
+    paths: [.github/workflows/beta27-approved-upload.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  sign:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    environment: beta18-update-signing
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50049703173
+          name: recipient
+          path: ${{ runner.temp }}/recipient
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50352776175
+          name: sealed-transfer
+          path: ${{ runner.temp }}/frozen
+      - name: Authenticate the exact frozen transfer
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: node scripts/qa/beta27/open.mjs
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50356697448
+          name: private-manifest
+          path: ${{ runner.temp }}/signed
+      - name: Unseal only the verified manifest
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          node --input-type=module -e "import {unseal} from './scripts/qa/google-oauth-product-final-01.mjs';import fs from 'node:fs';const p=process.env.RUNNER_TEMP;fs.mkdirSync(p+'/engine-rc');fs.writeFileSync(p+'/engine-rc/bogunon-update.json',unseal(fs.readFileSync(p+'/signed/qa.bogc'),process.env.PROTECT))"
+      - name: Upload verified assets to fixed draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=school-health-hub/BOGUNON_DESK
+          gh api repos/$repo/releases/488306066 | jq -e '.draft and .prerelease and .tag_name=="v2.0.0-beta.27" and .target_commitish=="2709569263ef0e5c735e0ab2447881f84a2e2467" and (.assets|length==0)'
+          cp scripts/qa/beta27/RELEASE-NOTES.txt "$RUNNER_TEMP/engine-rc/"
+          cd "$RUNNER_TEMP/engine-rc"
+          exe=BOGUNON-DESK-Setup-2.0.0-beta.27-x64.exe
+          unzip -j ../frozen.zip "$exe"
+          sha256sum "$exe" bogunon-update.json RELEASE-NOTES.txt > SHA256SUMS.txt
+          echo '5f2f3e391b611ff5e96716155c5d3337e6dedd34977129b828e56121f0369ebf  SHA256SUMS.txt' | sha256sum -c -
+          gh release upload v2.0.0-beta.27 -R "$repo" "$exe" bogunon-update.json RELEASE-NOTES.txt SHA256SUMS.txt
