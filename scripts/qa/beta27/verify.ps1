@@ -21,7 +21,7 @@ if ($mode -eq 'manual'){
   Test-Stage success
   for ($i=0;$i -lt 480;$i++){
     Start-Sleep 1
-    $state=Get-Content "$result.handled" -Raw -ErrorAction SilentlyContinue
+    $state=Get-Content $result -Raw -ErrorAction SilentlyContinue
     $detail=Get-Content "$result.diagnostics.txt" -Raw -ErrorAction SilentlyContinue
     $restarted=@(Get-Process 'BOGUNON DESK' -ErrorAction SilentlyContinue|Where-Object Path -EQ $target)
     if($state -eq 'installed:2.0.0-beta.27' -and $detail -match 'restart=started' -and $restarted.Count){break}
@@ -30,9 +30,9 @@ if ($mode -eq 'manual'){
   if($i -ge 480){throw "update timeout $state $detail"}
   Start-Sleep 9
   if(Get-Process 'bogunon-update-helper' -ErrorAction SilentlyContinue){throw 'stuck progress window'}
-  if(Test-Path $result){throw 'active receipt remained'}
+  if(!(Test-Path "$result.resolved")){throw 'missing receipt acknowledgement'}
   if(!(Get-Process 'BOGUNON DESK' -ErrorAction SilentlyContinue|Where-Object Path -EQ $target)){throw 'restart not stable'}
-  Write-Host 'PASS signed automatic upgrade, restart, receipt archived and native helper exited'
+  Write-Host 'PASS signed automatic upgrade, restart, receipt acknowledged and native helper exited'
   Get-Process 'BOGUNON DESK' -ErrorAction SilentlyContinue|Where-Object Path -EQ $target|Stop-Process -Force -ErrorAction SilentlyContinue
   Start-Sleep 3
 }

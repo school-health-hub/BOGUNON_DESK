@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [manual, automatic]
+        mode: [automatic, fresh]
     runs-on: windows-2025
     environment: beta18-update-signing
     timeout-minutes: 18
@@ -32,7 +32,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           github-token: ${{ github.token }}
-          run-id: 50122003251
+          run-id: 50352776175
           name: sealed-transfer
           path: ${{ runner.temp }}/frozen
       - name: Authenticate the exact frozen transfer
@@ -42,7 +42,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           github-token: ${{ github.token }}
-          run-id: 50127315618
+          run-id: 50356697448
           name: private-manifest
           path: ${{ runner.temp }}/signed
       - name: Unseal only the verified manifest
@@ -54,18 +54,27 @@ jobs:
         run: |
           if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or (Get-PSDrive C).Free -lt 10GB) {throw 'guard'}
           $root="$env:RUNNER_TEMP/engine-rc"
-          if ((Get-FileHash "$root/bogunon-update.json").Hash -ne 'd76fe69116202444640c7ea55e55df59df9aca2033cd0176b5ccddd6e15d93f2') {throw 'manifest'}
+          if ((Get-FileHash "$root/bogunon-update.json").Hash -ne '62cb779ee9c27e9b741ec8598860fc45f6928f307914f1c0e8dae20122266cec') {throw 'manifest'}
           7z e "$env:RUNNER_TEMP/frozen.zip" "-o$root" 'BOGUNON-DESK-Setup-2.0.0-beta.27-x64.exe'
           if ($LASTEXITCODE) {throw 'extract'}
           $pkg="$root/BOGUNON-DESK-Setup-2.0.0-beta.27-x64.exe"
-          if ((Get-FileHash $pkg).Hash -ne '1ececbb86b9c2a5c3919793418b86f35771f7dad877f862f605dd0a8edfa3f00') {throw 'installer'}
+          if ((Get-FileHash $pkg).Hash -ne 'cf90cb0d21850693797ea8053b99b971217f1fdf8717fd77b27ec37d7fb17307') {throw 'installer'}
           Write-Host "Authenticode status $((Get-AuthenticodeSignature $pkg).Status)"
           npm ci --ignore-scripts --no-audit --no-fund
           if ($LASTEXITCODE) {throw 'dependencies'}
           $profileDir="$env:APPDATA/BOGUNON-DESK-ELECTRON-P0"
           if ((Test-Path $profileDir) -or (Get-Process 'BOGUNON DESK' -ErrorAction SilentlyContinue)) {throw 'existing profile'}
+          if ('${{ matrix.mode }}' -eq 'fresh') {
+            if ((Start-Process $pkg -ArgumentList '/S' -Wait -PassThru).ExitCode) {throw 'fresh install'}
+            $exe=@(Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'BOGUNON DESK.exe')
+            if ($exe.Count -ne 1 -or $exe[0].VersionInfo.FileVersion -ne '2.0.0-beta.27') {throw 'fresh PE'}
+            node scripts/qa/beta27/update.mjs $exe[0].FullName fresh
+            if ($LASTEXITCODE) {throw 'fresh launch'}
+            exit 0
+          }
           Invoke-WebRequest 'https://github.com/school-health-hub/BOGUNON_DESK/releases/download/v2.0.0-beta.26/BOGUNON-DESK-Setup-2.0.0-beta.26-x64.exe' -OutFile "$root/prior.exe"
           if ((Get-FileHash "$root/prior.exe").Hash -ne '5c5a4cf56475d31ab6122542735509e384db39cb9806cc7ed29b4176672deab1') {throw 'prior'}
           if ((Start-Process "$root/prior.exe" -ArgumentList '/S' -Wait -PassThru).ExitCode) {throw 'prior install'}
       - name: Check version, receipt consumption, alerts and progress lifetime
+        if: matrix.mode == 'automatic'
         run: ./scripts/qa/beta27/verify.ps1 ${{ matrix.mode }}

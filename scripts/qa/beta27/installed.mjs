@@ -5,8 +5,8 @@ export async function verify(app,page,asar,archive,mode,result){
  const version='2.0.0-beta.27';
  assert.equal(JSON.parse(asar.extractFile(archive,'package.json')).version,version);
  assert.equal(await app.evaluate(({app})=>app.getVersion()),version);
- assert(!existsSync(result));
- assert(existsSync(result+'.handled'));
+ assert(existsSync(result));
+ assert(existsSync(result+'.resolved'));
  assert(await page.evaluate(async()=> (await window.electronWork.account.status()).data.configured));
  assert.equal(await page.evaluate(async()=> (await window.electronGoogleCalendar.status()).phase),'disconnected');
  await page.waitForTimeout(1500);

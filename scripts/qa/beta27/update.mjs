@@ -12,7 +12,7 @@ const tmp=join(process.env.RUNNER_TEMP,'engine-rc');
 const profile=join(process.env.APPDATA,'BOGUNON-DESK-ELECTRON-P0');
 const cacheDir=join(profile,'update-downloads');
 const resultPath=join(cacheDir,'last-install-result.txt');
-const expected='1ececbb86b9c2a5c3919793418b86f35771f7dad877f862f605dd0a8edfa3f00';
+const expected='cf90cb0d21850693797ea8053b99b971217f1fdf8717fd77b27ec37d7fb17307';
 const manifest=JSON.parse(readFileSync(join(tmp,'bogunon-update.json')));
 const archive=join(dirname(exe),'resources','app.asar');
 const asar=createRequire(import.meta.url)('@electron/asar');
@@ -22,7 +22,14 @@ try{
  const page=await app.firstWindow({timeout:45000});
  await page.waitForFunction(()=>window.electronWork!==undefined,undefined,{timeout:30000});
  const info=await page.evaluate(()=>window.electronP0.info());
- assert.equal(info.version,['after','again'].includes(mode)?'2.0.0-beta.27':'2.0.0-beta.26');
+ assert.equal(info.version,['after','again','fresh'].includes(mode)?'2.0.0-beta.27':'2.0.0-beta.26');
+ if(mode==='fresh'){
+  assert.equal(info.sourceSha,'a36cfbbd1f09be1adc9f46de95883c9a8310120f');
+  assert.equal(await app.evaluate(({app})=>app.getVersion()),'2.0.0-beta.27');
+  assert((await page.evaluate(()=>window.electronWork.account.status())).data.configured);
+  assert.equal(await page.evaluate(()=>window.electronGoogleCalendar.status()).phase,'disconnected');
+  console.log('PASS fresh install, production configuration, running version and source');
+ }else{
  if(mode==='success'||mode==='seed'){
  assert.equal((await page.evaluate(()=>window.electronWork.account.status())).data.configured,true);
  console.log('PASS confirmed beta.26 configured');
@@ -42,18 +49,27 @@ try{
  const created=await page.evaluate(x=>window.electronWork.finance.createIncome(x),{expected:first.data.identity,entry});
  assert(created.ok);
  assert.deepEqual(created.data.income,[entry]);
- const legacy={settings,document:tasks.data.document,finance:created.data};
+ const vault=join(profile,'work-data','bogunon-account');
+ mkdirSync(vault,{recursive:true});
+ const synthetic=JSON.stringify({version:1,items:{'sb-offline-test-auth-token-marker':'migration-only'}});
+ const sealed=await app.evaluate(({safeStorage},s)=>safeStorage.encryptString(s).toString('base64'),synthetic);
+ writeFileSync(join(vault,'session.bin'),Buffer.from(sealed,'base64'),{flag:'wx'});
+ const legacy={sealed,settings,document:tasks.data.document,finance:created.data};
  writeFileSync(join(tmp,'legacy.json'),JSON.stringify(legacy));
  writeFileSync(join(profile,'check.md'),'합성 문서 보존 검수',{flag:'wx'});
  }
  const legacy=JSON.parse(readFileSync(join(tmp,'legacy.json')));
+ const preserved=readFileSync(join(profile,'work-data','bogunon-account','session.bin')).toString('base64');
+ assert(preserved===legacy.sealed);
+ assert(await app.evaluate(({safeStorage},cipher)=>JSON.parse(safeStorage.decryptString(Buffer.from(cipher,'base64'))).items['sb-offline-test-auth-token-marker']==='migration-only',preserved));
+ console.log('PASS encrypted synthetic account vault',info.version,mode);
  assert.deepEqual(await page.evaluate(()=>window.electronP0.readSettings()),legacy.settings);
  assert.deepEqual((await page.evaluate(()=>window.electronWork.tasks.load())).data.document,legacy.document);
  assert.deepEqual((await page.evaluate(()=>window.electronWork.finance.load())).data,legacy.finance);
  assert.equal(readFileSync(join(profile,'check.md'),'utf8'),'합성 문서 보존 검수');
  console.log('PASS synthetic task, finance, settings, document',info.version,mode);
  if(mode==='seed'){console.log('PASS manual baseline');}else if(mode==='after'||mode==='again'){
-  assert.equal(info.sourceSha,'af8149fd8ac3c049b6629fedfb69eb789dfd14e5');
+  assert.equal(info.sourceSha,'a36cfbbd1f09be1adc9f46de95883c9a8310120f');
   console.log('PASS exact installed beta27 source');
   await (await import('./installed.mjs')).verify(app,page,asar,archive,mode,resultPath);
  }else{
@@ -101,5 +117,6 @@ try{
   assert.equal(state.phase,'installing',state.message);
   assert(handoff);
   console.log('PASS beta.26 authenticated handoff',mode);
+ }
  }
 }finally{await app.close();}
