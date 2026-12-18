@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { _electron } = require('playwright');
 const { randomBytes, publicEncrypt, constants, createCipheriv, createHash, randomUUID } = require('node:crypto');
-const { readFileSync } = require('node:fs');
+const { readFileSync, mkdirSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const recipient = readFileSync(join(__dirname, 'recipient.pem'));
 const group = process.env.CAPTURE_GROUP;
@@ -37,6 +37,8 @@ async function closeOverlay(page) {
 }
 async function goTool(page, name) {
   await closeOverlay(page);
+  const back=button(page,/^(보건 업무로|업무 공간으로|나중에 설정)$/);
+  if(await back.isVisible()) await back.click({timeout:3000});
   await button(page,'전체 업무 도구').click({timeout:5000});
   await button(page,name).click({timeout:5000});
 }
@@ -59,27 +61,22 @@ async function openWorkspace(app) {
   page=app.windows().find(p=>/renderer\/index\.html/.test(p.url()))??page;
   const win=await app.browserWindow(page);
   await win.evaluate(w=>{w.show();w.focus();w.unmaximize();w.setContentSize(1280,800);});
-  const guide=page.getByRole('dialog',{name:'BOGUNON DESK 시작 안내'});
-  if (await guide.waitFor({timeout:4500}).then(()=>true,()=>false)) {
-    for (let i=0;i<6&&await guide.isVisible();i++) {
-      const start=button(guide,'BOGUNON DESK 시작하기');
-      const later=button(guide,/나중에 연결|나중에 설정|설정에서 계정 연결하기/);
-      if(await start.isVisible()) await start.click();
-      else if(await later.isVisible()) {
-        await later.click();
-        const next=button(guide,'다음');
-        if(await next.isVisible()) await next.click();
-      } else await button(guide,'다음').click({timeout:4000});
-    }
-  }
+  if (palette) await palette.evaluate(()=>window.electronPalette.openWorkspace()).catch(()=>{});
+  const skip=button(page,'나중에 설정');
+  if(await skip.waitFor({timeout:3500}).then(()=>true,()=>false)) await skip.click({timeout:4000});
   await closeOverlay(page);
   return {page,win};
 }
 
 (async()=>{
+  const settings=join(process.env.APPDATA,'BOGUNON-DESK-ELECTRON-P0','poc-settings');
+  mkdirSync(settings,{recursive:true});
+  writeFileSync(join(settings,'onboarding.json'),JSON.stringify({version:1,completed:true}),{flag:'wx'});
   const app=await _electron.launch({executablePath:process.env.CAPTURE_EXE,chromiumSandbox:true,timeout:60000});
   try {
     const {page,win}=await openWorkspace(app);
+    console.log('CAPTURE_WORKSPACE_READY',group);
+    if(group==='workspace') await attempt('workspace-clean',()=>snap(page,'workspace-clean',[1600,1000],win));
     page.setDefaultTimeout(5000);
     if(group==='workspace'){
       await attempt('workspace',async()=>{
@@ -110,18 +107,16 @@ async function openWorkspace(app) {
         await assistantWin.evaluate(win=>win.close());
       });
       await attempt('ai-setup',async()=>{
-        await goTool(page,/^AI 연결( 설정)?$/);
+        await closeOverlay(page);
+        await button(page,'설정').click({timeout:5000});
+        await button(page,/^(AI 연결|AI)$/).click({timeout:5000});
         await page.getByText('API 미연결',{exact:false}).first().waitFor();
         await snap(page,'ai-setup',[1280,800],win);
       });
       await attempt('newsletter',async()=>{
         await goTool(page,'보건소식지 제작소');
         await snap(page,'newsletter',[1120,800],win);
-        const start=button(page,/AI.*(제작|생성)|^(월별 주제 6개 고르기)$/);
-        if(await start.isVisible()){
-          await start.click({timeout:3000});
-          await snap(page,'newsletter-setup',[1120,800],win);
-        }
+
       });
     }
   }finally {
