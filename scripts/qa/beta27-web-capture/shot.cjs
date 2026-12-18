@@ -64,7 +64,7 @@ async function openWorkspace(app) {
   if (palette) await palette.evaluate(()=>window.electronPalette.openWorkspace()).catch(()=>{});
   const skip=button(page,'나중에 설정');
   if(await skip.waitFor({timeout:3500}).then(()=>true,()=>false)) await skip.click({timeout:4000});
-  await closeOverlay(page);
+  await closeOverlay(page).catch(()=>{});
   return {page,win};
 }
 
@@ -101,14 +101,18 @@ async function openWorkspace(app) {
     if(group==='ai'){
       await attempt('ai-setup',async()=>{
         assert.ok(palette);
-        await palette.evaluate(()=>window.electronPalette.openSettings());
-        await button(page,/^(AI 연결|AI 설정|AI)$/).click({timeout:7000});
-        await snap(page,'ai-setup',[1280,800],win);
+        await palette.evaluate(()=>window.electronPalette.openTool('newsletter'));
+        await button(page,'AI 연결 설정').click({timeout:10000});
+        const settings=app.windows().find(p=>p!==page && /settings/.test(p.url()))??page;
+        await settings.getByText(/Codex|ChatGPT/).first().waitFor({timeout:8000});
+        await settings.waitForTimeout(800);
+        await snap(settings,'ai-setup',[1280,800],await app.browserWindow(settings));
       });
     }
     if(group==='finance'){
       await attempt('finance',async()=>{
         await goTool(page,'MY FINANCE');
+        await button(page,/^수입 (등록|추가)$/).waitFor({timeout:14000});
         await snap(page,'finance',[1280,800],win);
       });
     }
