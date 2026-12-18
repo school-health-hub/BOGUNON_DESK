@@ -78,45 +78,38 @@ async function openWorkspace(app) {
     console.log('CAPTURE_WORKSPACE_READY',group);
     if(group==='workspace') await attempt('workspace-clean',()=>snap(page,'workspace-clean',[1600,1000],win));
     page.setDefaultTimeout(5000);
-    if(group==='workspace'){
-      await attempt('workspace',async()=>{
-        await page.evaluate(async id=>{
-          const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-          await window.electronWork.tasks.save({version:1,revision:0,tasks:[{id,title:'보건교육 자료 준비',scheduledDate:date,dueDate:null,priority:'normal',category:'교육',completed:false,dday:false}]},0);
-        },randomUUID());
-        await snap(page,'workspace',[1600,1000],win);
+    const palette=app.windows().find(p=>/palette/.test(p.url()));
+    const toolIds={newsletter:'newsletter',purchase:'purchase-helper',finder:'education-video'};
+    if(toolIds[group]) {
+      await attempt(group,async()=>{
+        assert.ok(palette);
+        await palette.evaluate(id=>window.electronPalette.openTool(id),toolIds[group]);
+        await page.waitForTimeout(1600);
+        await snap(page,group,group==='newsletter'?[1120,800]:[1600,1000],win);
       });
-      for(const [name,title,size] of [['calendar','내 일정',[1600,1000]],['widgets','위젯 표시 설정',[1280,800]],['dock-settings','Dock 설정',[1280,800]]]) {
-        await attempt(name,async()=>{await goTool(page,title);await snap(page,name,size,win);});
-      }
     }
-    if(group==='tools'){
-      for(const [name,title,size] of [['official','공문작업실',[1120,800]],['inventory','물품관리',[1120,800]],['purchase','품의 도우미',[1600,1000]],['finance','MY FINANCE',[1280,800]],['finder','교육영상 찾기',[1600,1000]]]){
-        await attempt(name,async()=>{await goTool(page,title);await snap(page,name,size,win);});
-      }
-    }
-    if(group==='newsletter'){
+    if(group==='sudari'){
       await attempt('sudari',async()=>{
-        const palette=app.windows().find(p=>/palette/.test(p.url()));
         assert.ok(palette);
         const seen=new Set(app.windows());
-        await button(palette,'수다리 열기').click({timeout:4000});
-        const assistant=app.windows().find(p=>!seen.has(p))??await app.waitForEvent('window',{timeout:4500});
+        await palette.evaluate(()=>window.electronSudari.action('assistant'));
+        const assistant=app.windows().find(p=>!seen.has(p))??await app.waitForEvent('window',{timeout:7000});
+        await assistant.waitForLoadState('domcontentloaded');
         await snap(assistant,'sudari');
-        const assistantWin=await app.browserWindow(assistant);
-        await assistantWin.evaluate(win=>win.close());
       });
+    }
+    if(group==='ai'){
       await attempt('ai-setup',async()=>{
-        await closeOverlay(page);
-        await button(page,'설정').click({timeout:5000});
-        await button(page,/^(AI 연결|AI)$/).click({timeout:5000});
-        await page.getByText('API 미연결',{exact:false}).first().waitFor();
+        assert.ok(palette);
+        await palette.evaluate(()=>window.electronPalette.openSettings());
+        await button(page,/^(AI 연결|AI 설정|AI)$/).click({timeout:7000});
         await snap(page,'ai-setup',[1280,800],win);
       });
-      await attempt('newsletter',async()=>{
-        await goTool(page,'보건소식지 제작소');
-        await snap(page,'newsletter',[1120,800],win);
-
+    }
+    if(group==='finance'){
+      await attempt('finance',async()=>{
+        await goTool(page,'MY FINANCE');
+        await snap(page,'finance',[1280,800],win);
       });
     }
   }finally {
