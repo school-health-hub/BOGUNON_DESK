@@ -27,7 +27,7 @@ try{
   assert.equal(info.sourceSha,'a36cfbbd1f09be1adc9f46de95883c9a8310120f');
   assert.equal(await app.evaluate(({app})=>app.getVersion()),'2.0.0-beta.27');
   assert((await page.evaluate(()=>window.electronWork.account.status())).data.configured);
-  assert.equal(await page.evaluate(()=>window.electronGoogleCalendar.status()).phase,'disconnected');
+  assert.equal((await page.evaluate(()=>window.electronGoogleCalendar.status())).phase,'disconnected');
   console.log('PASS fresh install, production configuration, running version and source');
  }else{
  if(mode==='success'||mode==='seed'){

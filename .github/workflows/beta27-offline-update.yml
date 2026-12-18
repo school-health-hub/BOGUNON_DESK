@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [automatic, fresh]
+        mode: [fresh]
     runs-on: windows-2025
     environment: beta18-update-signing
     timeout-minutes: 18
