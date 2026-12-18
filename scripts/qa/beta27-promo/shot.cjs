@@ -157,18 +157,33 @@ async function record(page, seconds, action) {
       await button(page,'AI 연결 설정').click({timeout:10000});
       const panel=app.windows().find(p=>p!==page && /settings/.test(p.url()))??page;
       await panel.getByText(/Codex|ChatGPT/).first().waitFor();
-      await record(panel,4,async()=>{await panel.getByText(/ChatGPT|Codex/).first().hover();});
+      const panelWindow=await app.browserWindow(panel);
+      await panelWindow.evaluate(w=>{w.show();w.focus();w.unmaximize();w.setContentSize(1280,800);});
+      await wait(500);
+      seal('scene-05-settings',await panel.screenshot({type:'png',timeout:7000}));
+      await record(panel,4,async()=>{
+        await panel.mouse.move(450,270,{steps:16});
+        await panel.mouse.wheel(0,300);
+        await wait(1000);
+        await panel.mouse.wheel(0,-300);
+      });
     }
     if(group==='06'){
       await open('newsletter');
       await wait(800);
+      await page.locator('input[type=month]').first().waitFor();
       await record(page,10,async()=>{
-        const month=page.getByRole('combobox',{name:/월/}).first();
-        if(await month.isVisible()) {await month.focus();await month.press('ArrowDown');await month.press('Enter');}
+        const month=page.locator('input[type=month]').first();
+        await month.fill('2026-11');
+        await wait(900);
+        await month.fill('2026-12');
+        await wait(850);
         const topic=page.getByRole('textbox',{name:/주제/}).first();
-        if(await topic.isVisible()) await topic.pressSequentially('겨울철 감염병 예방',{delay:100});
-        const mode=button(page,/^(카드뉴스|A4 \+ 카드뉴스)$/);
-        if(await mode.isVisible()) await click(mode);
+        await topic.fill('');
+        await topic.pressSequentially('겨울철 호흡기 감염병 예방',{delay:125});
+        await click(button(page,'카드뉴스 7장'));
+        await wait(450);
+        await click(button(page,'카드뉴스 7장'));
         console.log('NEWSLETTER_NO_SUBMIT');
       });
     }
