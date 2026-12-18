@@ -19,9 +19,10 @@ const CAPABILITIES:Readonly<Record<AiProvider,Readonly<Record<string,Readonly<{t
   openai:Object.freeze({
     'gpt-5':Object.freeze({text:STRUCTURED_TEXT,image:DISABLED_IMAGE}),
     'gpt-5-mini':Object.freeze({text:STRUCTURED_TEXT,image:DISABLED_IMAGE}),
-    'gpt-image-1':Object.freeze({text:DISABLED_TEXT,image:GENERATED_IMAGE}),
-    'gpt-image-1-mini':Object.freeze({text:DISABLED_TEXT,image:GENERATED_IMAGE}),
-    'gpt-image-1.5':Object.freeze({text:DISABLED_TEXT,image:GENERATED_IMAGE}),
+    'gpt-image-2.6-sunburst':Object.freeze({text:DISABLED_TEXT,image:GENERATED_IMAGE}),
+    'gpt-image-2.6-flare':Object.freeze({text:DISABLED_TEXT,image:GENERATED_IMAGE}),
+    'gpt-image-2.5-sunburst':Object.freeze({text:DISABLED_TEXT,image:GENERATED_IMAGE}),
+    'gpt-image-2.5-flare':Object.freeze({text:DISABLED_TEXT,image:GENERATED_IMAGE}),
     'gpt-image-2':Object.freeze({text:DISABLED_TEXT,image:GENERATED_IMAGE}),
   }),
   gemini:Object.freeze({
@@ -31,8 +32,6 @@ const CAPABILITIES:Readonly<Record<AiProvider,Readonly<Record<string,Readonly<{t
     'gemini-3.1-flash-image':Object.freeze({text:DISABLED_TEXT,image:GENERATED_IMAGE}),
     'gemini-3.1-flash-lite-image':Object.freeze({text:DISABLED_TEXT,image:GENERATED_IMAGE}),
     'gemini-3-pro-image':Object.freeze({text:DISABLED_TEXT,image:GENERATED_IMAGE}),
-    'gemini-3-pro-image-preview':Object.freeze({text:DISABLED_TEXT,image:GENERATED_IMAGE}),
-    'gemini-3.1-flash-image-preview':Object.freeze({text:DISABLED_TEXT,image:GENERATED_IMAGE}),
   }),
 })
 

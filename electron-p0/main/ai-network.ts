@@ -57,7 +57,7 @@ export async function discoverAiCatalog(fetcher:AiFetch,provider:AiProvider,key:
    const capability=getNewsletterModelCapability(provider,id);
    if((capability.text.structuredOutput||capability.image.generate)&&!capabilityModels.some(model=>model.id===id))capabilityModels.push({id,label});
    if(provider==='openai'&&(/^(gpt-|o[1-9])/.test(id)&&!/audio|realtime|transcrib|tts|image|embedding|instruct/.test(id))&&!models.some(model=>model.id===id))models.push({id,label});
-   if(provider==='gemini'&&!models.some(model=>model.id===id)&&!capability.image.generate)models.push({id,label});
+   if(provider==='gemini'&&!id.includes('-image-preview')&&!models.some(model=>model.id===id)&&!capability.image.generate)models.push({id,label});
   }
   if(provider==='openai'||!result.nextPageToken)break;
   if(typeof result.nextPageToken!=='string'||result.nextPageToken.length>2048||seen.has(result.nextPageToken)||page===2)throw new AiError(AI_ERROR.invalid);

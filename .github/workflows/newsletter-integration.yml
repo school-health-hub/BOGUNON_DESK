@@ -1,0 +1,34 @@
+name: Newsletter production integration - synthetic Windows checks
+on:
+  push:
+    branches: [qa/newsletter-production-integration-01]
+permissions:
+  contents: read
+jobs:
+  newsletter:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node_modules/.bin/tsc.cmd -p electron-p0
+      - name: Check batch, progress, cancel, review, approval, output and Fix02
+        run: >-
+          node_modules/.bin/vitest.cmd run --maxWorkers=1
+          electron-p0/tests/newsletter-batch.test.ts
+          electron-p0/tests/beta18-visual-polish.test.tsx
+          electron-p0/tests/beta18-finished-guard.test.tsx
+          electron-p0/tests/install-history.test.ts
+          electron-p0/tests/finished-newsletter.test.ts
+      - run: node scripts/electron-p0/bundle-newsletter-validation.mjs
+      - run: node_modules/.bin/vite.cmd build --config electron-p0/vite.config.ts
+      - name: Check packaged Windows integration with synthetic data only
+        shell: pwsh
+        run: |
+          Copy-Item electron-p0/package.json build/electron-p0-app/
+          node --input-type=module -e "import * as a from '@electron/asar';import assert from 'node:assert/strict';await a.createPackage('build/electron-p0-app','test.asar');for(const p of ['main/main.mjs','preload/preload.cjs'])assert.ok(a.extractFile('test.asar',p).toString().includes('p2:newsletter:progress'));assert.ok(a.extractFile('test.asar','main/update-outcome.js').toString().includes('reconcileInstallResult'));"

@@ -119,7 +119,7 @@ it('uses the complete monthly Skill and unchanged masters, collecting only a ful
  const prompt=await readFile(join(folder,'REQUEST.md'),'utf8');
  expect(prompt).toContain(await readFile(join(source,'SKILL.md'),'utf8'));
  expect(prompt).toContain('한글 제목과 본문');
- expect(prompt).toContain('Synthetic fixture 12');
+ expect(prompt).toContain('D009');
  for(const file of ['a4-style-master.png','style-cover.jpg','style-inner.jpg']){
   expect((await readFile(join(folder,'assets',file))).equals(await readFile(join(source,'assets',file)))).toBe(true);
  }
@@ -129,4 +129,16 @@ it('uses the complete monthly Skill and unchanged masters, collecting only a ful
  }
  const result=await collectProduction(folder);
  expect(result?.map(f=>f.page)).toEqual(['a4','cover','topic-1','topic-2','topic-3','topic-4','topic-5','topic-6']);
+});
+
+it('reopens legacy issues and preserves six edited topics and output format through another store instance',async()=>{
+ const {root,store,loaded}=await fixture();
+ expect(loaded.project.settings).toBeUndefined();
+ const settings={format:'cards' as const,topics:['물놀이','손 씻기','화상','운동','감염병','눈 건강']};
+ const saved=await store.saveSettings(loaded.project.id,loaded.head,settings);
+ const reopened=await new FinishedNewsletterStore(root,inspect).load(loaded.project.id);
+ expect(reopened.project).toMatchObject({month:'2026-12',settings});
+ expect(reopened.images).toEqual(loaded.images);
+ expect(reopened.head).toBe(saved.head);
+ expect(()=>validateFinishedRequest({action:'save',id:loaded.project.id,expected:saved.head,settings:{...settings,topics:[]}})).toThrow();
 });

@@ -18,6 +18,27 @@ export async function loadNewsletterBundle(root:string){
  return files;
 }
 
+const derivedFiles:Record<string,string>={
+  "SKILL.md": "3197f7648c0c6fd03a380a80e347ab7cdc36e840cd7761a0e96487de70914f3b",
+  "references/A4-PRODUCTION.md": "3b788da57dfcdda8ec6e3fc5d659d60e5ca6d06d96744260d3b8ce539d9c1775",
+  "references/CARDNEWS-PRODUCTION.md": "e17337af54f4a4c8cb0fc58508e947450639c191dd9dcfa75fb47f50325824e7",
+  "references/CHARACTER-RULES.md": "7a6587ea808101bdee9428a7cae23f680922732de0284f5e2671032c5fa0dd62",
+  "references/CONTENT-RULES.md": "8c50ec247c8cfd31ff252603550df5f9ecc2c648b7e396ebf0ae1da33b8ec3e1",
+  "references/DESIGN-MASTER-RULES.md": "c98f0fb3ddc5b1e3bacb9528e0240ee6fd8cbf5d88c7d153fc8fbf090d2025e8",
+  "references/IMAGE-PROMPT-TEMPLATE.md": "71ad8ff41844ed91ca481c98d244320e19345e570e19f4eae4fd59e0295d99dc",
+  "references/QUALITY-CHECKLIST.md": "21d6f7fdb90afcea633be8c23e3c795b1fb980a425430505182f0cc47714df43",
+  "assets/otter-teacher.jpg": "b4da2f55c497995b2638deaa3dcecd8bb87eda329e5f4a86b635101e8b25a303"
+};
+export async function loadIssueGuide(root:string){
+ const files=[];
+ for(const [path,digest] of Object.entries(derivedFiles)){
+  const bytes=await readFile(join(root,'desk-finished-issue',path));
+  if(createHash('sha256').update(bytes).digest('hex')!==digest)throw Error('상세 제작 자료가 변경되었습니다.');
+  files.push({path,bytes});
+ }
+ return files;
+}
+
 export async function prepareProduction(root:string, jobs:string, month:string){
  await mkdir(jobs,{recursive:true});
  const folder=await mkdtemp(join(jobs,month+'-'));

@@ -1,0 +1,1 @@
+Synthetic guide references/IMAGE-PROMPT-TEMPLATE.md

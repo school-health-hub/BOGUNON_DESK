@@ -95,7 +95,13 @@ const work: WorkBridge = Object.freeze({account:Object.freeze({status:()=>projec
     try{return await ipcRenderer.invoke('p2:sample:summary',request);}
     catch{return {ok:false as const,error:{code:'INTERNAL_ERROR' as const,message:'샘플 연결을 완료하지 못했습니다.',retryable:true}};}
   },
-}),newsletter:Object.freeze({finished:Object.freeze({call:(request:import('../finished-newsletter-protocol.js').FinishedRequest)=>projectCall('p2:newsletter:finished',request)}),projects,ai:newsletterAi,exportOutput:async(request:NewsletterExportRequest)=>{try{return await ipcRenderer.invoke('p2:newsletter:export',request);}catch{return {ok:false as const,error:{code:'STORAGE_ERROR' as const,message:'출력 연결에 실패했습니다.',retryable:true}};}},saveJson:async(request:{readonly json:string})=>{try{return await ipcRenderer.invoke('p2:newsletter:save-json',request);}catch{return {ok:false as const,error:{code:'STORAGE_ERROR' as const,message:'JSON 저장 연결을 완료하지 못했습니다.',retryable:true}};}}}),memo:Object.freeze({
+}),newsletter:Object.freeze({finished:Object.freeze({
+ onProgress:(listener:(event:import('../finished-newsletter-protocol.js').IssueProgress)=>void)=>{
+  const callback=(_event:IpcRendererEvent,progress:import('../finished-newsletter-protocol.js').IssueProgress)=>listener(progress);
+  ipcRenderer.on('p2:newsletter:progress',callback);
+  return ()=>{ipcRenderer.removeListener('p2:newsletter:progress',callback);};
+ },
+ call:(request:import('../finished-newsletter-protocol.js').FinishedRequest)=>projectCall('p2:newsletter:finished',request)}),projects,ai:newsletterAi,exportOutput:async(request:NewsletterExportRequest)=>{try{return await ipcRenderer.invoke('p2:newsletter:export',request);}catch{return {ok:false as const,error:{code:'STORAGE_ERROR' as const,message:'출력 연결에 실패했습니다.',retryable:true}};}},saveJson:async(request:{readonly json:string})=>{try{return await ipcRenderer.invoke('p2:newsletter:save-json',request);}catch{return {ok:false as const,error:{code:'STORAGE_ERROR' as const,message:'JSON 저장 연결을 완료하지 못했습니다.',retryable:true}};}}}),memo:Object.freeze({
   read:async()=>{try{return await ipcRenderer.invoke('p2:memo:read');}catch{return {ok:false as const,error:{code:'STORAGE_ERROR' as const,message:'메모 연결을 완료하지 못했습니다.',retryable:true}};}},
   write:async(document:MemoDocument)=>{try{return await ipcRenderer.invoke('p2:memo:write',document);}catch{return {ok:false as const,error:{code:'STORAGE_ERROR' as const,message:'메모 연결을 완료하지 못했습니다.',retryable:true}};}},
 })});

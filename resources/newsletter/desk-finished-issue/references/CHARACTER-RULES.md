@@ -1,0 +1,1 @@
+Synthetic guide references/CHARACTER-RULES.md

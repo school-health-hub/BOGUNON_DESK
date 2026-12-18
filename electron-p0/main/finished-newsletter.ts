@@ -3,7 +3,7 @@ import {lstat,mkdir,readFile,readdir,writeFile,rename,unlink} from 'node:fs/prom
 import {join,dirname,parse} from 'node:path';
 import {PDFDocument} from 'pdf-lib';
 import {SettingsStore} from './settings.js';
-import {FINISHED_PAGES,type FinishedPage,type FinishedProject,type FinishedVersion,type FinishedSnapshot,type FinishedSelection} from '../finished-newsletter-protocol.js';
+import {FINISHED_PAGES,type IssueCopy,type IssueSettings,type FinishedPage,type FinishedProject,type FinishedVersion,type FinishedSnapshot,type FinishedSelection} from '../finished-newsletter-protocol.js';
 import type {ExportFile} from './newsletter-export-storage.js';
 const MAX_FILE=12*1024*1024,MAX_ACTIVE=32*1024*1024;
 const hash=(b:Uint8Array|string)=>createHash('sha256').update(b).digest('hex');
@@ -18,8 +18,27 @@ export const pageId=(p:unknown):FinishedPage=>{if(!FINISHED_PAGES.includes(p as 
 export const projectId=(id:unknown):string=>{if(typeof id!=='string'||!ID.test(id))throw Error('프로젝트를 확인해 주세요.');return id;};
 const integer=(v:unknown,min=1,max=100000):number=>{if(typeof v!=='number'||!Number.isInteger(v)||v<min||v>max)throw Error('저장 정보를 확인해 주세요.');return v;};
 const timestamp=(v:unknown):string=>{if(typeof v!=='string'||!Number.isFinite(Date.parse(v)))throw Error('저장 시각을 확인해 주세요.');return v;};
+export function validateTopics(value:unknown){
+ if(!Array.isArray(value)||value.length!==6||Array.from(value).some(t=>typeof t!=='string'||!t.trim()||t.length>48||/[\x00-\x1f]/.test(t)))throw Error('주제 여섯 개를 확인하세요.');
+}
+export function validateSettings(value:unknown){
+ const setting=exact(value,['topics','format']);
+ validateTopics(setting.topics);
+ if(setting.format!=='all'&&setting.format!=='cards'&&setting.format!=='a4')throw Error('제작 유형을 확인하세요.');
+}
 function validate(value:unknown):FinishedProject{
- const p=exact(value,['kind','id','month','revision','pages']);
+ const p=exact(value,['kind','id','month','revision','pages'],['settings','editorial']);
+ if(p.editorial!==undefined){
+  const plan=exact(p.editorial,['month','theme','season','items']);
+  const line=(x:unknown)=>typeof x==='string'&&x.length>0&&x.length<=200&&!/[\x00-\x1f]/.test(x);
+  if(plan.month!==p.month||!line(plan.theme)||!line(plan.season)||!Array.isArray(plan.items)||plan.items.length!==6)throw Error('월별 원고를 확인하세요.');
+  validateTopics(plan.items.map(raw=>{
+   const item=exact(raw,['title','lead','actions','close','scene']);
+   if(![item.lead,item.close,item.scene].every(line)||!Array.isArray(item.actions)||item.actions.length!==4||!item.actions.every(line))throw Error('교육 원고를 확인하세요.');
+   return item.title;
+  }));
+ }
+ if(p.settings!==undefined)validateSettings(p.settings);
  if(p.kind!=='finished-images-v1'||typeof p.month!=='string'||!/^20\d{2}-(0[1-9]|1[0-2])$/.test(p.month))throw Error('완성 이미지 프로젝트 형식을 확인해 주세요.');
  projectId(p.id);integer(p.revision);const pages=exact(p.pages,FINISHED_PAGES);
  for(const id of FINISHED_PAGES){const versions=pages[id];if(!Array.isArray(versions)||versions.length>256)throw Error('페이지 이력을 확인해 주세요.');versions.forEach((raw,i)=>{const v=exact(raw,['revision','sha256','bytes','width','height','createdAt'],['approvedAt','restoredFrom']);if(v.revision!==i+1||typeof v.sha256!=='string'||!SHA.test(v.sha256))throw Error('페이지 원장을 확인해 주세요.');integer(v.bytes,1,MAX_FILE);integer(v.width,64,8192);integer(v.height,64,8192);timestamp(v.createdAt);if(v.approvedAt!==undefined)timestamp(v.approvedAt);if(v.restoredFrom!==undefined)integer(v.restoredFrom,1,i);});}
@@ -68,17 +87,22 @@ export class FinishedNewsletterStore{
  private async snapshot(p:FinishedProject):Promise<FinishedSnapshot>{const images:Partial<Record<FinishedPage,string>>={};let total=0;for(const page of FINISHED_PAGES){const v=p.pages[page].at(-1);if(v){total+=v.bytes;if(total>MAX_ACTIVE)throw Error('현재 이미지 묶음은 32 MiB 이하여야 합니다.');images[page]=(await this.bytes(p.id,v,page)).toString('base64');}}return {project:p,head:hash(JSON.stringify(p)),images};}
  private async commit(p:FinishedProject,expected?:string){const snapshot=await this.snapshot(p);if(expected!==undefined)await this.read(p.id,expected);await(await this.file(p.id)).write(p);return snapshot;}
  list(){return this.run(async()=>{await this.safe(this.root);let entries;try{entries=await readdir(this.root,{withFileTypes:true});}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')return [];throw e;}const rows=[];for(const e of entries){if(e.isDirectory()&&!e.isSymbolicLink()&&ID.test(e.name)){const p=await this.read(e.name);rows.push({id:p.id,month:p.month});}}return rows;});}
- create(month:string){return this.run(async()=>{const p=validate({kind:'finished-images-v1',id:`finished-${randomUUID()}`,month,revision:1,pages:Object.fromEntries(FINISHED_PAGES.map(id=>[id,[]]))});return this.commit(p);});}
+ create(month:string,settings?:IssueSettings){return this.run(async()=>{const p=validate({kind:'finished-images-v1',id:`finished-${randomUUID()}`,month,...(settings?{settings}:{}),revision:1,pages:Object.fromEntries(FINISHED_PAGES.map(id=>[id,[]]))});return this.commit(p);});}
  load(id:string,expected?:string){return this.run(async()=>this.snapshot(await this.read(id,expected)));}
- import(id:string,expected:string,files:readonly {page:FinishedPage;bytesBase64:string}[]){return this.run(async()=>{
-  const p=await this.read(id,expected);if(!Array.isArray(files)||!files.length||files.length>8)throw Error('한 번에 1~8개 이미지를 등록해 주세요.');
+ saveSettings(id:string,expected:string,settings:IssueSettings){return this.run(async()=>{
+  const previous=await this.read(id,expected);
+  validateSettings(settings);
+  return this.commit({...previous,settings,revision:previous.revision+1},expected);
+ });}
+ import(id:string,expected:string,files:readonly {page:FinishedPage;bytesBase64:string}[],settings?:IssueSettings,editorial?:IssueCopy){return this.run(async()=>{
+  const p=await this.read(id,expected);if(settings)validateSettings(settings);if(!Array.isArray(files)||!files.length||files.length>8)throw Error('한 번에 1~8개 이미지를 등록해 주세요.');
   const seen=new Set<string>(),prepared=[];let incoming=0;
   for(const raw of files){const f=exact(raw,['page','bytesBase64']),page=pageId(f.page);if(seen.has(page))throw Error('같은 페이지가 중복 선택됐습니다.');seen.add(page);if(typeof f.bytesBase64!=='string'||f.bytesBase64.length>16*1024*1024||!f.bytesBase64.length)throw Error('이미지 크기를 확인해 주세요.');const b=Buffer.from(f.bytesBase64,'base64');incoming+=b.length;if(incoming>MAX_ACTIVE||b.toString('base64')!==f.bytesBase64)throw Error('PNG 묶음 크기와 인코딩을 확인해 주세요.');prepared.push({page,b,size:await this.png(b,page)});}
   const pages={...p.pages};for(const f of prepared){const old=pages[f.page];if(old.length>=256)throw Error('이력 한도에 도달했습니다. 기존 원본은 보존했습니다.');pages[f.page]=[...old,{revision:old.length+1,sha256:hash(f.b),bytes:f.b.length,...f.size,createdAt:new Date().toISOString()}];}
   if(FINISHED_PAGES.reduce((sum,page)=>sum+(pages[page].at(-1)?.bytes??0),0)>MAX_ACTIVE)throw Error('현재 이미지 묶음은 32 MiB 이하여야 합니다.');
   const folder=join(this.dir(id),'images');await this.safe(folder);await mkdir(folder,{recursive:true,mode:0o700});
   for(const f of prepared){const v=pages[f.page].at(-1)!;const target=join(folder,`${v.sha256}.png`);let exists=false;try{await lstat(target);exists=true;}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}if(exists){await this.bytes(id,v,f.page);continue;}const temp=join(folder,`${randomUUID()}.tmp`);try{await writeFile(temp,f.b,{flag:'wx',mode:0o600});await rename(temp,target);}finally{await unlink(temp).catch(()=>{});}}
-  return this.commit({...p,revision:p.revision+1,pages},expected);
+  return this.commit({...p,...(editorial?{editorial}:{}),...(settings?{settings}:{}),revision:p.revision+1,pages},expected);
  });}
  approve(id:string,expected:string,page:FinishedPage,confirm:()=>Promise<boolean>){return this.run(async()=>{const p=await this.read(id,expected),current=p.pages[page].at(-1);if(!current)throw Error('이미지를 먼저 등록해 주세요.');await this.bytes(id,current,page);if(!await confirm())return this.snapshot(p);await this.read(id,expected);const pages={...p.pages,[page]:p.pages[page].map(v=>v.revision===current.revision?{...v,approvedAt:new Date().toISOString()}:v)};return this.commit({...p,revision:p.revision+1,pages},expected);});}
  restore(id:string,expected:string,page:FinishedPage,revision:number){return this.run(async()=>{const p=await this.read(id,expected),old=p.pages[page].find(v=>v.revision===revision);if(!old||p.pages[page].length>=256)throw Error('복원할 버전을 확인해 주세요.');await this.bytes(id,old,page);const {approvedAt:_,...unapproved}=old;const pages={...p.pages,[page]:[...p.pages[page],{...unapproved,revision:p.pages[page].length+1,createdAt:new Date().toISOString(),restoredFrom:revision}]};return this.commit({...p,revision:p.revision+1,pages},expected);});}

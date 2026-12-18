@@ -1,0 +1,1 @@
+Synthetic guide SKILL.md
