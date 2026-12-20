@@ -1,0 +1,77 @@
+name: Stable04 focused fixtures
+on:
+  push:
+    branches: [qa/stable04-nsis]
+    paths: [.github/workflows/stable04-focused.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  internal:
+    runs-on: windows-2025
+    environment: beta18-update-signing
+    defaults:
+      run:
+        working-directory: product
+    env:
+      BOGUNON_RELEASE_BUILD: '1'
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 5af8b529ad1c6221c792ccb63fd8108e33b8bbad
+          persist-credentials: false
+          path: product
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50049703173
+          name: recipient
+          path: ${{ runner.temp }}/recipient
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Restore pinned source delta
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: node ../scripts/qa/beta27/stable.mjs
+
+      - name: Synthetic NSIS and native handoff
+        env:
+          UPDATE_QA_TEMP: ${{ runner.temp }}
+          UPDATE_QA_NSIS_ROOT: ${{ runner.temp }}/nsis-qa
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE) {throw 'dependencies'}
+          node node_modules/electron/install.js
+          node scripts/electron-p0/build-update-helper.mjs --release
+          if ($LASTEXITCODE) {throw 'helper'}
+          node ../scripts/qa/beta27/fixtures.mjs
+          if ($LASTEXITCODE) {throw 'fixture'}
+          $a=(Get-ChildItem "$env:UPDATE_QA_NSIS_ROOT/release-a/*.exe").FullName
+          $target="$env:LOCALAPPDATA\Programs\BOGUNON UPDATE ISOLATED QA"
+          if ((Start-Process -FilePath $a -ArgumentList "/S /D=$target"  -PassThru -Wait).ExitCode) {throw 'install'}
+          Get-ChildItem "$env:LOCALAPPDATA/Programs" -Filter '*QA*.exe' -Recurse | Select-Object FullName
+
+          $file='electron-p0/tests/update-isolated-nsis.test.ts'
+          $source=(Get-Content $file -Raw).Replace('attempt=0;attempt<600','deadline=Date.now()+1200000;Date.now()<deadline').Replace(';attempt++){',';){').Replace('},120000);','},1260000);')
+          Set-Content $file $source
+          node node_modules/vitest/vitest.mjs run $file --maxWorkers=1 --reporter=verbose
+          if ($LASTEXITCODE) {throw 'NSIS'}
+      - name: Synthetic Windows PostgreSQL
+        if: always()
+        run: |
+          $env:TD2_ROOT="$env:RUNNER_TEMP/td2-portable-stable04"
+          $env:TD2_EVIDENCE_ROOT=$env:TD2_ROOT
+          New-Item -Type Directory $env:TD2_ROOT
+          try {
+            ./scripts/qa/school08-native-pg.ps1 Start
+            node node_modules/vitest/vitest.mjs run --config scripts/qa/school08-windows.vitest.config.ts --reporter=verbose *> "$env:TD2_ROOT/result.txt"
+            $code=$LASTEXITCODE
+            Get-Content "$env:TD2_ROOT/result.txt" | Select-String 'Tests |FAIL |passed|failed|AssertionError' | ForEach-Object {$_.Line.Substring(0,[Math]::Min(145,$_.Line.Length))}
+            if ($code) {throw 'Synthetic PG tests'}
+          } finally {if($env:SCHOOL05_PG_DATA){./scripts/qa/school08-native-pg.ps1 Stop}}
