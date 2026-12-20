@@ -1,4 +1,4 @@
-name: Stable03 isolated native NSIS updater tests
+name: Stable03 production-mode isolated NSIS
 on:
   push:
     branches: [qa/stable03]
@@ -57,4 +57,8 @@ jobs:
           if ((Start-Process -FilePath $a -ArgumentList "/S /D=$target"  -PassThru -Wait).ExitCode) {throw 'install'}
           Get-ChildItem "$env:LOCALAPPDATA/Programs" -Filter '*QA*.exe' -Recurse | Select-Object FullName
           node_modules/.bin/vitest.cmd run electron-p0/tests/update-installer.test.ts electron-p0/tests/update-isolated-nsis.test.ts electron-p0/tests/update-service.test.ts --maxWorkers=1 --reporter=verbose
-          if ($LASTEXITCODE) {throw 'updater tests'}
+          if ($LASTEXITCODE) {
+            Get-Process | Where-Object { $_.MainWindowTitle -like '*QA*' -or $_.Name -like '*bogunon*' } | Select-Object ProcessName,MainWindowTitle
+            Get-Content "$env:UPDATE_QA_NSIS_ROOT/nsis-result.txt.diagnostics.txt" -ErrorAction SilentlyContinue
+            throw 'updater tests'
+          }
