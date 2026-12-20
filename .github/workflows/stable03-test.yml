@@ -53,6 +53,8 @@ jobs:
           node ../scripts/qa/beta27/fixtures.mjs
           if ($LASTEXITCODE) {throw 'fixture'}
           $a=(Get-ChildItem "$env:UPDATE_QA_NSIS_ROOT/release-a/*.exe").FullName
-          if ((Start-Process -FilePath $a -ArgumentList '/S' -PassThru -Wait).ExitCode) {throw 'install'}
+          $target="$env:LOCALAPPDATA\Programs\BOGUNON UPDATE ISOLATED QA"
+          if ((Start-Process -FilePath $a -ArgumentList "/S /D=$target"  -PassThru -Wait).ExitCode) {throw 'install'}
+          Get-ChildItem "$env:LOCALAPPDATA/Programs" -Filter '*QA*.exe' -Recurse | Select-Object FullName
           node_modules/.bin/vitest.cmd run electron-p0/tests/update-installer.test.ts electron-p0/tests/update-isolated-nsis.test.ts electron-p0/tests/update-service.test.ts --maxWorkers=1 --reporter=verbose
           if ($LASTEXITCODE) {throw 'updater tests'}
