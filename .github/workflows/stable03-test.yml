@@ -1,4 +1,4 @@
-name: Stable03 Windows updater tests with pinned Electron
+name: Stable03 isolated native NSIS updater tests
 on:
   push:
     branches: [qa/stable03]
