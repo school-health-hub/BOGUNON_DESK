@@ -11,7 +11,7 @@ const repo='school-health-hub/BOGUNON_DESK';
 const tag='v2.0.0-beta.28';
 const nsis='BOGUNON-DESK-Setup-2.0.0-beta.28-x64.exe';
 const expected={
-  [nsis]:'3c92f6fa98858433b47bdf524fc81eb2eb2a9a0e5efd0e0a55cdefeebc552866',
+  [nsis]:'cdac12da1d2bf752db093f180c1893c81d44f72e56db7052850efce0b9655cd5',
 };
 const base=`https://github.com/${repo}/releases/download/${tag}/`;
 const feed=validateUpdateFeed(JSON.parse(await readFile('config/production-electron-update.json','utf8')));
@@ -33,7 +33,7 @@ if(mode==='stage'){
   assert.equal(result.status,0,'Protected manifest signing failed');
   const manifest=JSON.parse(await readFile(join(root,'bogunon-update.json')));
   const parsed=verifyUpdateManifest(manifest,feed,'2.0.0-beta.27');
-  assert.equal(parsed.channel,'beta');assert.equal(parsed.size,248231544);assert.equal(parsed.version,tag.slice(1));
+  assert.equal(parsed.channel,'beta');assert.equal(parsed.size,248231538);assert.equal(parsed.version,tag.slice(1));
   assert.equal(parsed.sha256,expected[nsis]);
   assert.equal(parsed.size,(await stat(join(root,nsis))).size);
   assert.throws(()=>verifyUpdateManifest({...manifest,notes:'tampered'},feed,'2.0.0-beta.27'));

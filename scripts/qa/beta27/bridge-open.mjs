@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {unseal} from '../google-oauth-product-final-01.mjs';
 const root=process.env.RUNNER_TEMP;
 const enc=readFileSync(join(root,'frozen','transfer.enc'));
-assert.equal(createHash('sha256').update(enc).digest('hex'),'b43e26f9c2e3cf8dc055b0a0b246bec2eac220b266803f54cc5e912a1577c65f');
+assert.equal(createHash('sha256').update(enc).digest('hex'),'a87e96ff4929b69486c9a65e8d5e6f1a26506835772e96a61a125e350eebd2e0');
 const recipient=unseal(readFileSync(join(root,'recipient','recipient.bogc')),process.env.PROTECT);
 const key=privateDecrypt({key:recipient,type:'pkcs8',format:'der',oaepHash:'sha256'},Buffer.from(readFileSync('scripts/qa/beta27/bridge.wrap','utf8').trim(),'base64'));
 recipient.fill(0);
