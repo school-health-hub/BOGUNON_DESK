@@ -1,0 +1,58 @@
+name: Stable04 isolated instructor v2 fixture
+on:
+  push:
+    branches: [qa/stable04-nsis]
+    paths: [.github/workflows/stable04-instructor.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  internal:
+    runs-on: windows-2025
+    environment: beta18-update-signing
+    defaults:
+      run:
+        working-directory: product
+    env:
+      BOGUNON_RELEASE_BUILD: '1'
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 5af8b529ad1c6221c792ccb63fd8108e33b8bbad
+          persist-credentials: false
+          path: product
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50049703173
+          name: recipient
+          path: ${{ runner.temp }}/recipient
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Restore pinned source delta
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: node ../scripts/qa/beta27/stable.mjs
+
+      - name: Synthetic Windows PostgreSQL
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE) {throw 'dependencies'}
+          $env:TD2_ROOT="$env:RUNNER_TEMP/td2-portable-stable04"
+          $env:TD2_EVIDENCE_ROOT=$env:TD2_ROOT
+          New-Item -Type Directory $env:TD2_ROOT
+          try {
+            ./scripts/qa/school08-native-pg.ps1 Start
+            $pg=Join-Path $env:SCHOOL05_PG_BIN 'psql.exe'
+            & $pg -X -w -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -p $env:SCHOOL05_PG_PORT -U postgres -d school01a -c 'CREATE SCHEMA IF NOT EXISTS extensions' -f school-workspace/instructors/sql/settlement-v2-cloud-c-handoff.sql
+            if ($LASTEXITCODE) {throw 'isolated fixture extension'}
+            node node_modules/vitest/vitest.mjs run scripts/qa/school-td2-instructor-contract.test.ts --config scripts/qa/school08-windows.vitest.config.ts --reporter=verbose *> "$env:TD2_ROOT/result.txt"
+            $code=$LASTEXITCODE
+            Get-Content "$env:TD2_ROOT/result.txt" | Select-String 'Tests |FAIL |passed|failed|AssertionError' | ForEach-Object {$_.Line.Substring(0,[Math]::Min(145,$_.Line.Length))}
+            if ($code) {throw 'Synthetic PG tests'}
+          } finally {if($env:SCHOOL05_PG_DATA){./scripts/qa/school08-native-pg.ps1 Stop}}
