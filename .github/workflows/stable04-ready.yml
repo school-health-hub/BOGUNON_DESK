@@ -1,4 +1,4 @@
-name: Stable04 clean start readiness and graceful quit
+name: Stable04 onboarding dialog readiness and graceful quit
 on:
   push:
     branches: [qa/stable04-nsis]

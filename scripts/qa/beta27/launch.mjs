@@ -36,7 +36,8 @@ try{
   assert((await page.evaluate(()=>window.electronWork.account.status())).data.configured);
   assert.equal((await page.evaluate(()=>window.electronGoogleCalendar.status())).phase,'disconnected');
   console.log('Before readiness: rendered controls',await page.locator('#root button').count());
-  await page.waitForFunction(()=>document.readyState==='complete'&&document.querySelector('#root button')!==null,undefined,{timeout:45000});
+  await page.waitForFunction(()=>document.readyState==='complete'&&document.querySelector('.first-run-overlay button')!==null,undefined,{timeout:45000,polling:250});
+  console.log('PASS first-run controls',await page.locator('.first-run-overlay button').count());
   await page.waitForTimeout(3000);
   assert((await page.evaluate(()=>window.electronP0.readSettings()))?.dashboard?.appearance);
   console.log('PASS renderer controls mounted and settings readable');
