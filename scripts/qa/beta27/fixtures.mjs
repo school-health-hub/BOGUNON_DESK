@@ -24,7 +24,7 @@ for(const [label,n] of [['a',90],['b',91]]){
  fs.writeFileSync(join(app,'main.js'),"require('electron').app.quit()");
  const project=join(root,'fixture'+label);fs.mkdirSync(project);
  fs.writeFileSync(join(project,'package.json'),JSON.stringify(pkg));
- const config={appId:'org.example.isolated.update.qa',productName,directories:{output:join(root,'release-'+label)},win:{signAndEditExecutable:false},nsis:{oneClick:true,perMachine:false,runAfterFinish:false,artifactName:'BOGUNON-UPDATE-QA-Setup-'+version+'-x64.exe'},compression:'store'};
+ const config={electronVersion:req('electron/package.json').version,appId:'org.example.isolated.update.qa',productName,directories:{output:join(root,'release-'+label)},win:{signAndEditExecutable:false},nsis:{oneClick:true,perMachine:false,runAfterFinish:false,artifactName:'BOGUNON-UPDATE-QA-Setup-'+version+'-x64.exe'},compression:'store'};
  fs.writeFileSync(join(project,'builder.json'),JSON.stringify(config));
  execFileSync(process.execPath,[resolve('node_modules/electron-builder/cli.js'),'--config','builder.json','--prepackaged',dir,'--win','nsis','--x64','--publish','never'],{cwd:project,stdio:'inherit'});
 }
