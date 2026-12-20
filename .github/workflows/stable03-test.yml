@@ -1,0 +1,58 @@
+name: Stable03 Windows updater tests
+on:
+  push:
+    branches: [qa/stable03]
+    paths: [.github/workflows/stable03-test.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  internal:
+    runs-on: windows-2025
+    environment: beta18-update-signing
+    defaults:
+      run:
+        working-directory: product
+    env:
+      BOGUNON_RELEASE_BUILD: '1'
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 5af8b529ad1c6221c792ccb63fd8108e33b8bbad
+          persist-credentials: false
+          path: product
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50049703173
+          name: recipient
+          path: ${{ runner.temp }}/recipient
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Restore pinned source delta
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: node ../scripts/qa/beta27/stable.mjs
+
+      - name: Synthetic NSIS and native handoff
+        env:
+          UPDATE_QA_TEMP: ${{ runner.temp }}
+          UPDATE_QA_NSIS_ROOT: ${{ runner.temp }}/nsis-qa
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE) {throw 'dependencies'}
+          node node_modules/electron/install.js
+          node scripts/electron-p0/build-update-helper.mjs --release
+          if ($LASTEXITCODE) {throw 'helper'}
+          node ../scripts/qa/beta27/fixtures.mjs
+          if ($LASTEXITCODE) {throw 'fixture'}
+          $a=(Get-ChildItem "$env:UPDATE_QA_NSIS_ROOT/release-a/*.exe").FullName
+          if ((Start-Process -FilePath $a -ArgumentList '/S' -PassThru -Wait).ExitCode) {throw 'install'}
+          node_modules/.bin/vitest.cmd run electron-p0/tests/update-installer.test.ts electron-p0/tests/update-isolated-nsis.test.ts electron-p0/tests/update-service.test.ts --maxWorkers=1 --reporter=verbose
+          if ($LASTEXITCODE) {throw 'updater tests'}
