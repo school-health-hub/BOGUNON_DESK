@@ -38,10 +38,11 @@ public class QuitQA{
  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out uint id);
  [DllImport("user32.dll")] static extern int GetClassName(IntPtr h,StringBuilder b,int n);
  [DllImport("user32.dll")] static extern IntPtr SendMessageTimeout(IntPtr h,uint m,IntPtr w,IntPtr l,uint flags,uint ms,out IntPtr result);
+ [DllImport("kernel32.dll",SetLastError=true)] public static extern bool GetExitCodeProcess(IntPtr proc,out uint code);
  public static void Request(uint pid){EnumWindows((h,d)=>{
  uint id;GetWindowThreadProcessId(h,out id);
  if(id==pid){var b=new StringBuilder(128);GetClassName(h,b,128);
- if(b.ToString().StartsWith("Chrome_WidgetWin_")){IntPtr r;SendMessageTimeout(h,0x11,IntPtr.Zero,IntPtr.Zero,2,5000,out r);}}
+ if(b.ToString().StartsWith("Chrome_WidgetWin_")){IntPtr r;Console.WriteLine("QA session query sent to owned "+b);SendMessageTimeout(h,0x11,IntPtr.Zero,IntPtr.Zero,2,5000,out r);}}
  return true;},IntPtr.Zero);}
 }
 '@
@@ -62,8 +63,14 @@ foreach($next in @('2.0.0-beta.28','2.0.0')){
  if(Get-Process 'bogunon-update-helper' -ErrorAction SilentlyContinue){throw 'stuck progress'}
  $child=Get-Process -Id $main[0].ProcessId
  if($child.Path -ne (Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'BOGUNON DESK.exe').FullName){throw 'wrong process'}
+ $handle=$child.Handle
+ Write-Host "Validated $state, helper exited, receipt acknowledged and app restarted"
  [QuitQA]::Request($child.Id)
- if(!$child.WaitForExit(45000) -or $child.ExitCode -ne 0){throw 'restarted exit'}
+ if(!$child.WaitForExit(45000)){throw 'normal exit timeout'}
+ [uint32]$code=259
+ if(![QuitQA]::GetExitCodeProcess($handle,[ref]$code)){throw 'process handle unavailable'}
+ Write-Host "Restarted exit code $code"
+ if($code -ne 0){throw 'abnormal restarted exit'}
  Write-Host "PASS $v to $next restart, helper and graceful session quit"
  $v=$next
  Test-Stage again $v
