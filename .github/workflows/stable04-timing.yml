@@ -1,0 +1,78 @@
+name: Stable04 synthetic NSIS timing
+on:
+  push:
+    branches: [qa/stable04-nsis]
+    paths: [.github/workflows/stable04-timing.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  internal:
+    runs-on: windows-2025
+    environment: beta18-update-signing
+    defaults:
+      run:
+        working-directory: product
+    env:
+      BOGUNON_RELEASE_BUILD: '1'
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 5af8b529ad1c6221c792ccb63fd8108e33b8bbad
+          persist-credentials: false
+          path: product
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50049703173
+          name: recipient
+          path: ${{ runner.temp }}/recipient
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Restore pinned source delta
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: node ../scripts/qa/beta27/stable.mjs
+
+      - name: Synthetic NSIS and native handoff
+        env:
+          UPDATE_QA_TEMP: ${{ runner.temp }}
+          UPDATE_QA_NSIS_ROOT: ${{ runner.temp }}/nsis-qa
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE) {throw 'dependencies'}
+          node node_modules/electron/install.js
+          node scripts/electron-p0/build-update-helper.mjs --release
+          if ($LASTEXITCODE) {throw 'helper'}
+          node ../scripts/qa/beta27/fixtures.mjs
+          if ($LASTEXITCODE) {throw 'fixture'}
+          $a=(Get-ChildItem "$env:UPDATE_QA_NSIS_ROOT/release-a/*.exe").FullName
+          $target="$env:LOCALAPPDATA\Programs\BOGUNON UPDATE ISOLATED QA"
+          if ((Start-Process -FilePath $a -ArgumentList "/S /D=$target"  -PassThru -Wait).ExitCode) {throw 'install'}
+          Get-ChildItem "$env:LOCALAPPDATA/Programs" -Filter '*QA*.exe' -Recurse | Select-Object FullName
+          $file="$env:UPDATE_QA_NSIS_ROOT/nsis-result.txt"
+          $timer=[Diagnostics.Stopwatch]::StartNew()
+          $test=Start-Process -PassThru node -ArgumentList 'node_modules/vitest/vitest.mjs run electron-p0/tests/update-isolated-nsis.test.ts --maxWorkers=1 --reporter=verbose' -RedirectStandardOutput "$env:RUNNER_TEMP/test.out" -RedirectStandardError "$env:RUNNER_TEMP/test.err"
+          $last=''
+          for ($i=0;$i -lt 175;$i++) {
+            Start-Sleep 2
+            $state=Get-Content $file -Raw -ErrorAction SilentlyContinue
+            if ($last -ne $state -or ($i % 10) -eq 0) {
+              $last=$state
+              Write-Host "OBS $($timer.Elapsed.TotalSeconds) $state"
+              Get-CimInstance Win32_Process | Where-Object { $_.Name -like '*BOGUNON*' -or $_.Name -like '*unins*' -or $_.Name -like '*nsis*' -or $_.Name -like '*Au_.exe' } | ForEach-Object { Write-Host "PROC $($_.Name) $($_.ProcessId) $($_.ParentProcessId)" }
+            }
+            if($state -like 'installed:*' -or $state -match 'failed|timeout|rejected'){break}
+          }
+          if(!$test.WaitForExit(125000)){throw 'test still running'}
+          $pe=(Get-Item "$target/BOGUNON UPDATE ISOLATED QA.exe").VersionInfo.FileVersion
+          $memo=Get-Content "$env:UPDATE_QA_NSIS_ROOT/synthetic-profile/synthetic-memo.txt" -Raw
+          Write-Host "FINAL state=$state PE=$pe memoMatch=$($memo -eq ('synthetic update retention fixture'+[char]10)) originalExit=$($test.ExitCode)"
+          Get-Content "$env:RUNNER_TEMP/test.err" | Select-String 'expected|received' | Select-Object -First 4
+          if ($test.ExitCode -ne 0){throw 'Original unchanged test failed; timing observation only'}
