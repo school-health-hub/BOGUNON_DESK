@@ -1,0 +1,73 @@
+name: Stage approved 2.0.0 assets in fixed draft
+on:
+  push:
+    branches: [qa/stable04-nsis]
+    paths: [.github/workflows/stable05-stage.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  stage:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.run_attempt == 1
+    runs-on: windows-2025
+    environment: beta18-update-signing
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50049703173
+          name: recipient
+          path: ${{ runner.temp }}/recipient
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50608870821
+          name: sealed-transfer-stable
+          path: ${{ runner.temp }}/frozen
+      - name: Authenticate the exact frozen transfer
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: node scripts/qa/beta27/stable-open.mjs
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50611202319
+          name: private-manifest-stable
+          path: ${{ runner.temp }}/signed
+      - name: Unseal only the verified manifest
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          node --input-type=module -e "import {unseal} from './scripts/qa/google-oauth-product-final-01.mjs';import fs from 'node:fs';const p=process.env.RUNNER_TEMP;fs.mkdirSync(p+'/engine-rc',{recursive:true});fs.writeFileSync(p+'/engine-rc/2.0.0.json',unseal(fs.readFileSync(p+'/signed/qa.bogc'),process.env.PROTECT))"
+
+          if ($LASTEXITCODE) {throw 'manifest'}
+          $root="$env:RUNNER_TEMP/engine-rc"
+          $pkg="BOGUNON-DESK-Setup-2.0.0-x64.exe"
+          7z e "$env:RUNNER_TEMP/frozen.zip" "-o$root" $pkg
+          if ($LASTEXITCODE) {throw 'extract'}
+          if ((Get-FileHash "$root/$pkg").Hash -ne '2f518290e3948a7400ceb365a52ab190c500beddda157536e6c9fb8fea6050ca') {throw 'installer'}
+          Write-Host "Authenticode 2.0.0 $((Get-AuthenticodeSignature "$root/$pkg").Status)"
+          Remove-Item "$env:RUNNER_TEMP/frozen.zip","$env:RUNNER_TEMP/frozen/transfer.enc","$env:RUNNER_TEMP/signed/qa.bogc"
+
+      - name: Upload only pinned files to verified unpublished draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $root="$env:RUNNER_TEMP/engine-rc"
+          $pkg="BOGUNON-DESK-Setup-2.0.0-x64.exe"
+          Move-Item "$root/2.0.0.json" "$root/bogunon-update.json"
+          $a=(Get-FileHash "$root/$pkg").Hash.ToLower()
+          $b=(Get-FileHash "$root/bogunon-update.json").Hash.ToLower()
+          if ($a -ne '2f518290e3948a7400ceb365a52ab190c500beddda157536e6c9fb8fea6050ca' -or $b -ne '715f892d2c7e72e2214ea0c0f97060cfaa79104752f4f1ab0d6dcd7ffba14685'){throw 'pin'}
+          [IO.File]::WriteAllText("$root/SHA256SUMS.txt","$a  $pkg`n$b  bogunon-update.json`n")
+          $draft=gh api repos/school-health-hub/BOGUNON_DESK/releases/489911879 | ConvertFrom-Json
+          if(!$draft.draft -or $draft.tag_name -ne 'v2.0.0' -or $draft.target_commitish -ne '64e33ee5a3d53dd92a656d9b8ee7bf79b54aca30' -or $draft.assets.Count){throw 'draft'}
+          gh release upload v2.0.0 "$root/$pkg" "$root/bogunon-update.json" "$root/SHA256SUMS.txt"
+          if ($LASTEXITCODE){throw 'upload'}
