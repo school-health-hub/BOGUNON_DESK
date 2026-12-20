@@ -1,0 +1,104 @@
+name: Stable04 isolated installation and two hops
+on:
+  push:
+    branches: [qa/stable04-nsis]
+    paths: [.github/workflows/stable04-win.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  offline:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK'
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [fresh, manual, auto]
+    runs-on: windows-2025
+    environment: beta18-update-signing
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50049703173
+          name: recipient
+          path: ${{ runner.temp }}/recipient
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50608870821
+          name: sealed-transfer-bridge
+          path: ${{ runner.temp }}/frozen
+      - name: Authenticate the exact frozen transfer
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: node scripts/qa/beta27/bridge-open.mjs
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50611202319
+          name: private-manifest-bridge
+          path: ${{ runner.temp }}/signed
+      - name: Unseal only the verified manifest
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          node --input-type=module -e "import {unseal} from './scripts/qa/google-oauth-product-final-01.mjs';import fs from 'node:fs';const p=process.env.RUNNER_TEMP;fs.mkdirSync(p+'/engine-rc',{recursive:true});fs.writeFileSync(p+'/engine-rc/2.0.0-beta.28.json',unseal(fs.readFileSync(p+'/signed/qa.bogc'),process.env.PROTECT))"
+
+          if ($LASTEXITCODE) {throw 'manifest'}
+          $root="$env:RUNNER_TEMP/engine-rc"
+          $pkg="BOGUNON-DESK-Setup-2.0.0-beta.28-x64.exe"
+          7z e "$env:RUNNER_TEMP/frozen.zip" "-o$root" $pkg
+          if ($LASTEXITCODE) {throw 'extract'}
+          if ((Get-FileHash "$root/$pkg").Hash -ne 'cdac12da1d2bf752db093f180c1893c81d44f72e56db7052850efce0b9655cd5') {throw 'installer'}
+          Write-Host "Authenticode 2.0.0-beta.28 $((Get-AuthenticodeSignature "$root/$pkg").Status)"
+          Remove-Item "$env:RUNNER_TEMP/frozen.zip","$env:RUNNER_TEMP/frozen/transfer.enc","$env:RUNNER_TEMP/signed/qa.bogc"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50608870821
+          name: sealed-transfer-stable
+          path: ${{ runner.temp }}/frozen
+      - name: Authenticate the exact frozen transfer
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: node scripts/qa/beta27/stable-open.mjs
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50611202319
+          name: private-manifest-stable
+          path: ${{ runner.temp }}/signed
+      - name: Unseal only the verified manifest
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          node --input-type=module -e "import {unseal} from './scripts/qa/google-oauth-product-final-01.mjs';import fs from 'node:fs';const p=process.env.RUNNER_TEMP;fs.mkdirSync(p+'/engine-rc',{recursive:true});fs.writeFileSync(p+'/engine-rc/2.0.0.json',unseal(fs.readFileSync(p+'/signed/qa.bogc'),process.env.PROTECT))"
+
+          if ($LASTEXITCODE) {throw 'manifest'}
+          $root="$env:RUNNER_TEMP/engine-rc"
+          $pkg="BOGUNON-DESK-Setup-2.0.0-x64.exe"
+          7z e "$env:RUNNER_TEMP/frozen.zip" "-o$root" $pkg
+          if ($LASTEXITCODE) {throw 'extract'}
+          if ((Get-FileHash "$root/$pkg").Hash -ne '2f518290e3948a7400ceb365a52ab190c500beddda157536e6c9fb8fea6050ca') {throw 'installer'}
+          Write-Host "Authenticode 2.0.0 $((Get-AuthenticodeSignature "$root/$pkg").Status)"
+          Remove-Item "$env:RUNNER_TEMP/frozen.zip","$env:RUNNER_TEMP/frozen/transfer.enc","$env:RUNNER_TEMP/signed/qa.bogc"
+
+      - name: Isolated install, authenticated handoff, retention and exit
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE) {throw 'dependencies'}
+          $v='2.0.0-beta.27'
+          $pkg="BOGUNON-DESK-Setup-$v-x64.exe"
+          $out="$env:RUNNER_TEMP/engine-rc/$pkg"
+          if ('${{ matrix.mode }}' -ne 'fresh'){
+            Invoke-WebRequest "https://github.com/school-health-hub/BOGUNON_DESK/releases/download/v$v/$pkg" -OutFile $out
+            if ((Get-FileHash $out).Hash -ne 'cf90cb0d21850693797ea8053b99b971217f1fdf8717fd77b27ec37d7fb17307'){throw 'prior'}
+          }
+          ./scripts/qa/beta27/scenarios.ps1 ${{ matrix.mode }}

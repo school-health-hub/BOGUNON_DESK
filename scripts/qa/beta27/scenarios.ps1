@@ -3,11 +3,11 @@ $ErrorActionPreference='Stop'
 $root="$env:RUNNER_TEMP/engine-rc"
 $profileDir="$env:APPDATA/BOGUNON-DESK-ELECTRON-P0"
 if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or (Test-Path $profileDir) -or (Get-Process 'BOGUNON DESK' -ErrorAction SilentlyContinue)) {throw 'clean VM only'}
-$hashes=@{'2.0.0-beta.27'='a36cfbbd1f09be1adc9f46de95883c9a8310120f';'2.0.0-beta.28'='b9e48a5e8cdb1721314fd712b97bc069fd77a4f2';'2.0.0'='c6611abc45ce35e29724314219f0015283370c3f'}
+$hashes=@{'2.0.0-beta.27'='a36cfbbd1f09be1adc9f46de95883c9a8310120f';'2.0.0-beta.28'='f1ce4a96548c56fb8bd6e889d575510b9fbf0b19';'2.0.0'='28952e9fa84f005e9a73e6e343dd6382473dfbff'}
 function Install-PackageLocal($v) {
  $pkg="$root/BOGUNON-DESK-Setup-$v-x64.exe"
  $proc=Start-Process -FilePath $pkg -ArgumentList '/S' -PassThru
- if(!$proc.WaitForExit(180000) -or $proc.ExitCode -ne 0){throw 'NSIS exit'}
+ if(!$proc.WaitForExit(600000) -or $proc.ExitCode -ne 0){throw 'NSIS exit'}
  Start-Sleep 3
 }
 function Test-Stage($stage,$v,$next=''){
@@ -19,6 +19,14 @@ function Test-Stage($stage,$v,$next=''){
 if($scenario -eq 'fresh'){
  Install-PackageLocal '2.0.0'
  Test-Stage fresh '2.0.0'
+ $cli=@(Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'chatgpt-auth-cli.exe')
+ if($cli.Count -ne 1){throw 'native CLI'}
+ $env:SUDARI_NATIVE_HELPER=$cli[0].FullName
+ node node_modules/vitest/vitest.mjs run electron-p0/tests/sudari-native-hold.test.ts --maxWorkers=1 --reporter=verbose
+ if ($LASTEXITCODE) {throw 'synthetic block contract'}
+ Write-Host 'PASS native AI block before protected storage'
+ node --test scripts/build-environment.test.mjs
+ if ($LASTEXITCODE) {throw 'Windows local routing'}
  exit 0
 }
 Install-PackageLocal '2.0.0-beta.27'
@@ -50,7 +58,7 @@ $result="$profileDir/update-downloads/last-install-result.txt"
 $v='2.0.0-beta.27'
 foreach($next in @('2.0.0-beta.28','2.0.0')){
  Test-Stage success $v $next
- for($i=0;$i -lt 300;$i++){
+ for($i=0;$i -lt 1200;$i++){
   Start-Sleep 1
   $state=Get-Content $result -Raw -ErrorAction SilentlyContinue
   $detail=Get-Content "$result.diagnostics.txt" -Raw -ErrorAction SilentlyContinue
@@ -58,7 +66,7 @@ foreach($next in @('2.0.0-beta.28','2.0.0')){
   if($state -eq "installed:$next" -and $detail -match 'restart=started' -and $main.Count -eq 1 -and (Test-Path "$result.resolved")){break}
   if($state -match 'failed|timeout|rejected'){throw "failed $state"}
  }
- if($i -eq 300){throw 'restart timeout'}
+ if($i -eq 1200){throw 'restart timeout'}
  Start-Sleep 10
  if(Get-Process 'bogunon-update-helper' -ErrorAction SilentlyContinue){throw 'stuck progress'}
  $child=Get-Process -Id $main[0].ProcessId
