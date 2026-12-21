@@ -83,40 +83,29 @@ async function scene(id,prepare,action){
    await wait(350);
   }
 
-  await scene('05-official-document',()=>open('official-document',workspace('official')),async p=>{
-   await button(p,'빈 문서 작성').click();
-   const paper=p.locator('.od-paper');
-   await paper.getByRole('textbox',{name:'제목',exact:true}).fill('겨울철 보건교육 안내');
-   await paper.getByRole('textbox',{name:'본문',exact:true}).fill('겨울철 감염병 예방을 위해 손 씻기와 기침 예절을 실천해 주세요. 보건교육 안내용 합성 예시입니다.');
-   await paper.getByRole('heading',{name:'문서 미리보기'}).scrollIntoViewIfNeeded();
+
+  const group=process.env.CAPTURE_GROUP;
+  async function skipSchool(p){
+   const skip=button(p,/^(나중에 설정|나중에 하기|건너뛰기)$/);
+   if(await skip.isVisible().catch(()=>false))await skip.click().catch(()=>{});
+  }
+  await skipSchool(main);
+  if(group==='purchase')await scene('07-purchase',()=>open('purchase-helper',p=>p.getByText(/견적서|품의 도우미/).filter({visible:true})),async p=>{
+   const input=p.getByRole('textbox',{name:/품목명|품명/}).filter({visible:true}).first();
+   if(await input.isVisible())await input.fill('보건교육용 소모품');
+   await pulse(p);
   });
-  const tool=app.windows().find(p=>renderer(p));
-  if(tool){await leave(tool);for(const p of app.windows().filter(renderer)){const discard=button(p,/저장하지 않고|버리고|폐기/);if(await discard.isVisible().catch(()=>false))await discard.click().catch(()=>{});}}
-  await scene('03-calendar',async()=>{
-   await (await app.browserWindow(palette)).evaluate(w=>{w.show();w.focus();});
-   await button(palette,'일정 추가').click();
-   return palette;
-  },async p=>{
-   const title=p.getByRole('textbox',{name:/^(일정 제목|제목)$/}).filter({visible:true}).first();
-   await title.fill('겨울철 보건교육');
-   await p.getByRole('button',{name:/^(일정 저장|저장)$/}).filter({visible:true}).last().click();
-   await p.getByText('겨울철 보건교육',{exact:true}).first().waitFor();
-  });
-  await palette.keyboard.press('Escape').catch(()=>{});
-  try {
-   execFileSync('pwsh',['-NoProfile','-Command',"(New-Object -ComObject Shell.Application).MinimizeAll()"],{stdio:'pipe'});
-   await wait(750);
-   await (await app.browserWindow(palette)).evaluate(w=>{if(w.isMinimized())w.restore();w.showInactive();});
-   await wait(550);
-   execFileSync('pwsh',['-NoProfile','-File',join(__dirname,'desktop.ps1')],{stdio:'pipe'});
-   seal('01-desktop.png',readFileSync(join(__dirname,'desktop.png')));
-   rows.push({id:'01-desktop',status:'PASS_VIEW'});
-  } catch(e){ rows.push({id:'01-desktop',status:'BLOCKED',error:{type:e.name,message:e.message.slice(0,350)}}); }
+  if(group==='inventory')await scene('08-inventory',()=>open('inventory-local',workspace('inventory')),pulse);
+  if(group==='school')await scene('12-school-health-room',()=>open('school-health-room',workspace('school')),pulse);
+  if(group==='finance')await scene('14-finance',async()=>{
+   await palette.evaluate(()=>window.electronPalette.openWorkspace());await size(app,main);await skipSchool(main);
+   await button(main,/MY FINANCE/).click({timeout:8000});return find(workspace('finance'));
+  },pulse);
  }finally{
-  try{quitRequested=true;await palette.evaluate(()=>{void window.electronSudari.action('quit');}).catch(()=>{});
-   for(let i=0;i<15&&!normalExit;i++){for(const p of app.windows()){const discard=p.getByRole('button',{name:/저장하지 않고 나가기|저장하지 않고 종료/}).first();if(await discard.isVisible().catch(()=>false))await discard.click().catch(()=>{});}await wait(500);}
-  }catch(e){note('quit-diagnostic.json',{type:e.name,message:e.message.slice(0,500)});}
-  note('cleanup.json',{normalExitObserved:normalExit,productMenuQuitRequested:quitRequested,pid,exitCode:proc.exitCode,forceKill:false});
-  note('capture-manifest.json',{version:'2.0.0',source:'28952e9fa84f005e9a73e6e343dd6382473dfbff',rows,actualAiCalls:0,realAuth:false,build:false,productModified:false,limitations:['PASS_VIEW denotes a captured screen, not complete feature validation','Videos are actual renderer capture, not OS dialogs or physical desktop video']});
+  if(!normalExit){quitRequested=true;await app.evaluate(({app})=>{setTimeout(()=>app.quit(),30);}).catch(()=>{});}
+  for(let i=0;i<20&&!normalExit;i++)await wait(400);
+  note('cleanup.json',{normalExitObserved:normalExit,quitRequested,pid,exitCode:proc.exitCode,forceKill:false});
+  note('capture-manifest.json',{rows,group:process.env.CAPTURE_GROUP,actualAiCalls:0,realAuth:false,build:false,productModified:false});
+  if(!normalExit){console.log('PRODUCT_QUIT_UNCONFIRMED');process.exit(1);}
  }
-})().catch(e=>{note('fatal.json',{type:e.name,message:e.message.slice(0,1000)});console.log('CAPTURE_FATAL',e.name);process.exitCode=1;});
+})().catch(e=>{note('fatal.json',{type:e.name,message:e.message.slice(0,500)});console.log('CAPTURE_FATAL',e.name);process.exitCode=1;});
