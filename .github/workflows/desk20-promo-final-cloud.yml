@@ -1,0 +1,50 @@
+name: DESK 2.0 official installer promo capture
+on:
+  push:
+    branches: [codex/desk20-promo-final-cloud-20261221]
+    paths:
+      - .github/workflows/desk20-promo-final-cloud.yml
+      - scripts/qa/desk20-promo-final-cloud/**
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/qa/desk20-promo-final-cloud
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.1'
+      - name: Install exact released binary on disposable runner
+        shell: pwsh
+        run: |
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or (Get-PSDrive C).Free -lt 10GB) { throw 'Runner guard' }
+          $profile = Join-Path $env:APPDATA 'BOGUNON-DESK-ELECTRON-P0'
+          if ((Test-Path $profile) -or (Get-Process 'BOGUNON DESK' -ErrorAction SilentlyContinue)) { throw 'Existing profile or app' }
+          $root = Join-Path $env:RUNNER_TEMP 'desk20-promo-final'
+          New-Item -ItemType Directory -Path $root | Out-Null
+          "CAPTURE_ROOT=$root" >> $env:GITHUB_ENV
+          Copy-Item scripts/qa/desk20-promo-final-cloud/* $root
+          $pkg = Join-Path $root 'official-2.0.0.exe'
+          Invoke-WebRequest -Uri 'https://github.com/school-health-hub/BOGUNON_DESK/releases/download/v2.0.0/BOGUNON-DESK-Setup-2.0.0-x64.exe' -OutFile $pkg
+          if ((Get-Item $pkg).Length -ne 248233017 -or (Get-FileHash $pkg).Hash -ne '2f518290e3948a7400ceb365a52ab190c500beddda157536e6c9fb8fea6050ca') { throw 'Installer integrity' }
+          if ((Start-Process $pkg -ArgumentList '/S' -Wait -PassThru).ExitCode -ne 0) { throw 'Install exit' }
+          $exe = @(Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'BOGUNON DESK.exe')
+          if ($exe.Count -ne 1 -or $exe[0].VersionInfo.FileVersion -ne '2.0.0') { throw 'Installed executable identity' }
+          "CAPTURE_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
+          npm install --prefix $root --ignore-scripts --no-audit --no-fund --no-save playwright@1.64.1 @ffmpeg-installer/win32-x64@4.1.0
+          if ($LASTEXITCODE -ne 0) { throw 'QA tooling installation' }
+      - name: Capture shipped UI and encrypt media into logs
+        shell: pwsh
+        run: node "$env:CAPTURE_ROOT/shot.cjs"
+      - name: Final owned process inventory
+        if: always()
+        shell: pwsh
+        run: |
+          $owned = @(Get-Process 'BOGUNON DESK' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:CAPTURE_EXE })
+          Write-Host "FINAL_OWNED_APP_PROCESS_COUNT=$($owned.Count)"
+          Write-Host 'No force kill, security change, artifact/cache upload or recursive deletion. Disposable runner is retired by GitHub.'
