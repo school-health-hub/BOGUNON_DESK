@@ -84,23 +84,30 @@ async function scene(id,prepare,action){
   }
 
 
+
   const group=process.env.CAPTURE_GROUP;
-  async function skipSchool(p){
-   const skip=button(p,/^(나중에 설정|나중에 하기|건너뛰기)$/);
-   if(await skip.isVisible().catch(()=>false))await skip.click().catch(()=>{});
-  }
-  await skipSchool(main);
-  if(group==='purchase')await scene('07-purchase',()=>open('purchase-helper',p=>p.getByText(/견적서|품의 도우미/).filter({visible:true})),async p=>{
-   const input=p.getByRole('textbox',{name:/품목명|품명/}).filter({visible:true}).first();
-   if(await input.isVisible())await input.fill('보건교육용 소모품');
-   await pulse(p);
-  });
-  if(group==='inventory')await scene('08-inventory',()=>open('inventory-local',workspace('inventory')),pulse);
-  if(group==='school')await scene('12-school-health-room',()=>open('school-health-room',workspace('school')),pulse);
-  if(group==='finance')await scene('14-finance',async()=>{
-   await palette.evaluate(()=>window.electronPalette.openWorkspace());await size(app,main);await skipSchool(main);
-   await button(main,/MY FINANCE/).click({timeout:8000});return find(workspace('finance'));
+  if(group==='inventory')await scene('08-inventory',async()=>{
+   const school=await open('inventory-local',workspace('school'));
+   await button(school,'개인 물품관리 열기').click({timeout:8000});
+   return find(workspace('inventory'));
   },pulse);
+  if(group==='desktop'){
+   await (await app.browserWindow(palette)).evaluate(w=>{w.show();w.focus();});
+   await scene('03-calendar',async()=>{
+    const add=button(palette,'일정 추가');await add.click({timeout:4500});
+    await button(palette,'일정 저장').waitFor({timeout:4500});return palette;
+   },async p=>{
+    const title=p.getByRole('textbox',{name:/제목/}).filter({visible:true}).first();
+    await title.fill('겨울철 보건교육');await button(p,'일정 저장').click();
+    await p.getByText(/일정을 저장했습니다|겨울철 보건교육/).first().waitFor();
+   });
+   await palette.keyboard.press('Escape').catch(()=>{});
+   execFileSync('pwsh',['-NoProfile','-File',join(__dirname,'desktop.ps1'),'-ClearRunnerWindows'],{stdio:'pipe'});
+   await (await app.browserWindow(palette)).evaluate(w=>{if(w.isMinimized())w.restore();w.showInactive();});
+   await wait(550);
+   execFileSync('pwsh',['-NoProfile','-File',join(__dirname,'desktop.ps1')],{stdio:'pipe'});
+   seal('01-desktop.png',readFileSync(join(__dirname,'desktop.png')));rows.push({id:'01-desktop',status:'PASS_VIEW'});
+  }
  }finally{
   if(!normalExit){quitRequested=true;await app.evaluate(({app})=>{setTimeout(()=>app.quit(),30);}).catch(()=>{});}
   for(let i=0;i<20&&!normalExit;i++)await wait(400);
