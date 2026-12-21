@@ -82,55 +82,36 @@ async function scene(id,prepare,action){
    else await(await app.browserWindow(p)).evaluate(w=>w.close()).catch(()=>{});
    await wait(350);
   }
-  let current;
-  await scene('03-calendar-tasks', async()=>current=await open('local-tasks',p=>p.getByRole('textbox',{name:'로컬 업무 제목'})),async p=>{
-   await p.getByRole('textbox',{name:'로컬 업무 제목'}).fill('겨울철 보건교육 자료 준비');
-   await button(p,'할 일 저장').click();
-   await p.getByRole('list',{name:'로컬 업무 목록'}).getByText('겨울철 보건교육 자료 준비').waitFor();
+
+  await scene('05-official-document',()=>open('official-document',workspace('official')),async p=>{
+   await button(p,'빈 문서 작성').click();
+   const paper=p.locator('.od-paper');
+   await paper.getByRole('textbox',{name:'제목',exact:true}).fill('겨울철 보건교육 안내');
+   await paper.getByRole('textbox',{name:'본문',exact:true}).fill('겨울철 감염병 예방을 위해 손 씻기와 기침 예절을 실천해 주세요. 보건교육 안내용 합성 예시입니다.');
+   await paper.getByRole('heading',{name:'문서 미리보기'}).scrollIntoViewIfNeeded();
   });
-  if(current) await leave(current);current=undefined;
-  await scene('07-purchase',async()=>current=await open('purchase-helper',workspace('purchase')),pulse);
-  if(current) await leave(current);current=undefined;
-  await scene('08-inventory',async()=>current=await open('inventory-local',workspace('inventory')),pulse);
-  if(current) await leave(current);current=undefined;
-  await scene('12-school-health-room',async()=>current=await open('school-health-room',workspace('school')),pulse);
-  if(current) await leave(current);current=undefined;
-  await scene('14-finance',async()=>{
-   await palette.evaluate(()=>window.electronPalette.openWorkspace());
-   const page=await find(p=>button(p,/MY FINANCE/));await size(app,page);
-   await button(page,/MY FINANCE/).click();current=await find(workspace('finance'));return current;
-  },pulse);
-  if(current) await leave(current);current=undefined;
-  await scene('13-school-systems', async()=>{
+  const tool=app.windows().find(p=>renderer(p));
+  if(tool){await leave(tool);for(const p of app.windows().filter(renderer)){const discard=button(p,/저장하지 않고|버리고|폐기/);if(await discard.isVisible().catch(()=>false))await discard.click().catch(()=>{});}}
+  await scene('03-calendar',async()=>{
    await (await app.browserWindow(palette)).evaluate(w=>{w.show();w.focus();});
-   const launcher=button(palette,'학교 업무 시스템');
-   if(!await launcher.isVisible()){
-    await button(palette,'위젯 편집').click();
-    await button(palette,'위젯 추가').click();
-    const widget=palette.getByRole('article').filter({hasText:'학교 업무 시스템'});
-    await widget.getByRole('button',{name:/^(추가|다시 표시)$/}).click();
-    const close=button(palette,'위젯 목록 닫기');if(await close.isVisible()) await close.click();
-    await button(palette,'완료').click();
-   }
-   await launcher.waitFor({timeout:4000});
+   await button(palette,'일정 추가').click();
    return palette;
-  },async p=>{await button(p,'학교 업무 시스템').click();await p.getByRole('region',{name:'학교 업무 시스템 바로가기'}).waitFor();});
+  },async p=>{
+   const title=p.getByRole('textbox',{name:/^(일정 제목|제목)$/}).filter({visible:true}).first();
+   await title.fill('겨울철 보건교육');
+   await p.getByRole('button',{name:/^(일정 저장|저장)$/}).filter({visible:true}).last().click();
+   await p.getByText('겨울철 보건교육',{exact:true}).first().waitFor();
+  });
   await palette.keyboard.press('Escape').catch(()=>{});
-  await scene('09-newsletter',async()=>current=await open('newsletter',workspace('newsletter')),pulse);
-  if(current){
-   await scene('10-ai-settings',async()=>{
-    const link=button(current,/AI 연결 설정|연결 설정/);
-    if(await link.isVisible()) await link.click();
-    else {
-     await palette.evaluate(()=>window.electronPalette.openSettings());
-     const settings=await find(p=>button(p,'AI 연결'));
-     await button(settings,'AI 연결').click();
-    }
-    const page=await find(p=>p.getByText(/API 계정 연결|ChatGPT 계정/));await size(app,page);return page;
-   },pulse);
-  }
-  rows.push({id:'06-ieumoffice',status:'BLOCKED',reason:'Official regular installer shows engine disabled in the document workspace. No feature flag changed.'});
-  rows.push({id:'11-december-results',status:'PARTIAL',reason:'Use approved December outputs as separate editorial references. No current product result review view captured.'});
+  try {
+   execFileSync('pwsh',['-NoProfile','-Command',"(New-Object -ComObject Shell.Application).MinimizeAll()"],{stdio:'pipe'});
+   await wait(750);
+   await (await app.browserWindow(palette)).evaluate(w=>{if(w.isMinimized())w.restore();w.showInactive();});
+   await wait(550);
+   execFileSync('pwsh',['-NoProfile','-File',join(__dirname,'desktop.ps1')],{stdio:'pipe'});
+   seal('01-desktop.png',readFileSync(join(__dirname,'desktop.png')));
+   rows.push({id:'01-desktop',status:'PASS_VIEW'});
+  } catch(e){ rows.push({id:'01-desktop',status:'BLOCKED',error:{type:e.name,message:e.message.slice(0,350)}}); }
  }finally{
   try{quitRequested=true;await palette.evaluate(()=>{void window.electronSudari.action('quit');}).catch(()=>{});
    for(let i=0;i<15&&!normalExit;i++){for(const p of app.windows()){const discard=p.getByRole('button',{name:/저장하지 않고 나가기|저장하지 않고 종료/}).first();if(await discard.isVisible().catch(()=>false))await discard.click().catch(()=>{});}await wait(500);}
