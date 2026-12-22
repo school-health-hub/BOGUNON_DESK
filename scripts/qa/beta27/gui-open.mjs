@@ -1,0 +1,16 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash,privateDecrypt,createDecipheriv} from 'node:crypto';
+import {join} from 'node:path';
+import assert from 'node:assert/strict';
+import {unseal} from '../google-oauth-product-final-01.mjs';
+const root=process.env.RUNNER_TEMP;
+const enc=readFileSync(join(root,'frozen','transfer.enc'));
+assert.equal(createHash('sha256').update(enc).digest('hex'),'78d38da54de6d7aab89b584feafb402f51fe274c5db03517be151de387d09a30');
+const recipient=unseal(readFileSync(join(root,'recipient','recipient.bogc')),process.env.PROTECT);
+const key=privateDecrypt({key:recipient,type:'pkcs8',format:'der',oaepHash:'sha256'},Buffer.from(readFileSync('scripts/qa/beta27/gui.wrap','utf8').trim(),'base64'));
+recipient.fill(0);
+const decipher=createDecipheriv('aes-256-gcm',key,enc.subarray(384,396));
+key.fill(0);
+decipher.setAuthTag(enc.subarray(-16));
+const bytes=Buffer.concat([decipher.update(enc.subarray(396,-16)),decipher.final()]);
+writeFileSync(join(root,'frozen.zip'),bytes,{flag:'wx',mode:0o600});

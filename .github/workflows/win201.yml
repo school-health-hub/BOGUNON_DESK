@@ -1,0 +1,88 @@
+name: Windows stable 2.0.1 isolated transitions
+on:
+  push:
+    branches: [codex/desk201-final02]
+    paths: [.github/workflows/win201.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  offline:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK'
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [manual, auto]
+    runs-on: windows-2025
+    environment: beta18-update-signing
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50929646239
+          name: recipient
+          path: ${{ runner.temp }}/recipient
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50967416910
+          name: final201-sealed
+          path: ${{ runner.temp }}/frozen
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50971699157
+          name: signed201-encrypted
+          path: ${{ runner.temp }}/signed
+      - name: Verify frozen package and manifest
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          node scripts/qa/beta27/open201.mjs
+          if($LASTEXITCODE){throw 'package'}
+          node --input-type=module -e "import {unseal} from './scripts/qa/google-oauth-product-final-01.mjs';import fs from 'node:fs';const p=process.env.RUNNER_TEMP;fs.mkdirSync(p+'/engine-rc');fs.writeFileSync(p+'/engine-rc/2.0.1.json',unseal(fs.readFileSync(p+'/signed/qa.bogc'),process.env.PROTECT))"
+          if($LASTEXITCODE){throw 'manifest'}
+          $root="$env:RUNNER_TEMP/engine-rc"
+          $pkg="BOGUNON-DESK-Setup-2.0.1-x64.exe"
+          7z e "$env:RUNNER_TEMP/frozen.zip" "-o$root" $pkg
+          if($LASTEXITCODE -or (Get-FileHash "$root/$pkg").Hash -ne '966eb60b2df740074dd6fae71cc3d8779c7fea12f18648a5532638ceea617148'){throw 'final'}
+          Write-Host "Authenticode $((Get-AuthenticodeSignature "$root/$pkg").Status)"
+          Move-Item "$env:RUNNER_TEMP/frozen.zip" "$env:RUNNER_TEMP/final.zip"
+          Move-Item "$env:RUNNER_TEMP/frozen/transfer.enc" "$env:RUNNER_TEMP/final.enc"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: matrix.mode == 'manual'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50930174967
+          name: internal201-encrypted
+          path: ${{ runner.temp }}/frozen
+      - name: Restore original QA02 package
+        if: matrix.mode == 'manual'
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          node scripts/qa/beta27/gui-open.mjs
+          if($LASTEXITCODE){throw 'QA02'}
+          $pkg="BOGUNON-DESK-Setup-2.0.1-x64.exe"
+          7z e "$env:RUNNER_TEMP/frozen.zip" "-o$env:RUNNER_TEMP" $pkg
+          if($LASTEXITCODE -or (Get-FileHash "$env:RUNNER_TEMP/$pkg").Hash -ne '7a261bc7dab4fb215a3ba21cb6bf2a5592af7f5a65f04519f4edf14b8fabbb2f'){throw 'QA02 hash'}
+          Move-Item "$env:RUNNER_TEMP/$pkg" "$env:RUNNER_TEMP/engine-rc/BOGUNON-DESK-Setup-QA02-x64.exe"
+      - name: Verify approved stable baseline
+        if: matrix.mode == 'auto'
+        run: |
+          $pkg='BOGUNON-DESK-Setup-2.0.0-x64.exe'
+          $out="$env:RUNNER_TEMP/engine-rc/$pkg"
+          Invoke-WebRequest "https://github.com/school-health-hub/BOGUNON_DESK/releases/download/v2.0.0/$pkg" -OutFile $out
+          if ((Get-FileHash $out).Hash -ne '2f518290e3948a7400ceb365a52ab190c500beddda157536e6c9fb8fea6050ca' -or (Get-Item $out).Length -ne 248233017){throw 'prior'}
+      - name: Installed app retention and restart
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          if($LASTEXITCODE){throw 'dependencies'}
+          ./scripts/qa/beta27/scenarios201.ps1 ${{ matrix.mode }}
