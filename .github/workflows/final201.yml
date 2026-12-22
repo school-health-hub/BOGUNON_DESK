@@ -120,7 +120,7 @@ jobs:
           if (Test-Path "$root/inventory.json") { $files+="$root/inventory.json" }
           7z a -tzip -mx=0 "$root/bundle.zip" @files
           if ($LASTEXITCODE) {throw 'handoff'}
-          node ../scripts/qa/beta27/receive.mjs "$root/bundle.zip" "$root/transfer.enc"
+          node ../scripts/qa/beta27/send201.mjs "$root/bundle.zip" "$root/transfer.enc"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: success() && steps.built.outputs.built == 'true'
         with:
