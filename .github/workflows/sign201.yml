@@ -1,0 +1,77 @@
+name: Protected stable 2.0.1 preparation
+on:
+  push:
+    branches: [codex/desk201-final02]
+    paths: [.github/workflows/sign201.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stable:
+    if: github.repository == 'school-health-hub/BOGUNON_DESK' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    environment: beta18-update-signing
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50929646239
+          name: recipient
+          path: ${{ runner.temp }}/recipient
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50967416910
+          name: final201-sealed
+          path: ${{ runner.temp }}/frozen
+      - name: Authenticate the exact frozen transfer
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: node scripts/qa/beta27/open201.mjs
+      - name: Extract fixed filename, validate size and guard signing sources
+        run: |
+          mkdir "$RUNNER_TEMP/files"
+          unzip -q "$RUNNER_TEMP/frozen.zip" 'BOGUNON-DESK-Setup-2.0.1-x64.exe' -d "$RUNNER_TEMP/files"
+          test "$(stat -c %s "$RUNNER_TEMP/files/"*.exe)" = 248237464
+          test "$(git rev-parse HEAD:electron-p0)" = 'd1b48c800c6ade6715da9d3b66a971067435576a'
+          test "$(git rev-parse HEAD:scripts/electron-p0)" = '923401b7ecc7215815a7d0522babe420aca16811'
+          test "$(git rev-parse HEAD:config)" = 'dd58bd4bf6a7cb63e6792107d484a26f43ac5fd5'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49064676122
+          name: beta18-signing-recovery-49064676122
+          path: ${{ runner.temp }}/key
+      - name: Bind verified release version and delivery channel
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          for(const [file,field,value] of [['electron-p0/package.json','version','2.0.1'],['config/production-electron-update.json','channel','stable']]){
+            const data=JSON.parse(fs.readFileSync(file));data[field]=value;fs.writeFileSync(file,JSON.stringify(data));
+          }
+          JS
+      - name: Sign fixed NSIS metadata and check with pinned production public key
+        env:
+          BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE: ${{ secrets.BOGUNON_BETA18_KEY_RECOVERY_PASSPHRASE }}
+        run: node --experimental-strip-types scripts/qa/beta27/sign201.mjs stage "$RUNNER_TEMP/files" "$RUNNER_TEMP/key/ed25519-recovery.enc.json" scripts/qa/beta27/notes201.txt
+      - name: Encrypt the verified manifest for offline QA and private handoff
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          mkdir "$RUNNER_TEMP/out"
+          node scripts/qa/beta27/return201.mjs "$RUNNER_TEMP/files/bogunon-update.json" "$RUNNER_TEMP/out/manifest.enc"
+          node --input-type=module -e "import {seal} from './scripts/qa/google-oauth-product-final-01.mjs';import fs from 'node:fs';const p=process.env.RUNNER_TEMP;fs.writeFileSync(p+'/out/qa.bogc',seal(fs.readFileSync(p+'/files/bogunon-update.json'),process.env.PROTECT))"
+          node scripts/qa/beta27/return201.mjs "$RUNNER_TEMP/files/BOGUNON-DESK-Setup-2.0.1-x64.exe" "$RUNNER_TEMP/out/installer.enc"
+          sha256sum "$RUNNER_TEMP/files/bogunon-update.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: signed201-encrypted
+          path: ${{ runner.temp }}/out
+          retention-days: 1
