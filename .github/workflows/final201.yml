@@ -1,0 +1,131 @@
+name: 2.0.1 Windows x64 release preparation
+on:
+  push:
+    branches: [codex/desk201-final02]
+    paths: [.github/workflows/final201.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  internal:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [qa]
+    runs-on: windows-2025
+    environment: beta18-update-signing
+    defaults:
+      run:
+        working-directory: product
+    env:
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      BOGUNON_RELEASE_BUILD: '1'
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 5af8b529ad1c6221c792ccb63fd8108e33b8bbad
+          persist-credentials: false
+          path: product
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50929646239
+          name: recipient
+          path: ${{ runner.temp }}/recipient
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Restore pinned source delta
+        env:
+          PROTECT: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          node ../scripts/qa/beta27/qa.mjs
+          if ($LASTEXITCODE) { throw 'baseline' }
+          node ../scripts/qa/beta27/final201.mjs
+          if ($LASTEXITCODE) { throw 'source' }
+      - name: Prepare approved OAuth configuration; distinct wrapping secrets
+        env:
+          BOGUNON_GOOGLE_GC09_DESKTOP_JSON: ${{ secrets.BOGUNON_GOOGLE_GC09_DESKTOP_JSON }}
+          BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256: ${{ secrets.BOGUNON_GOOGLE_GC09_CLIENT_ID_SHA256 }}
+          BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE: ${{ secrets.BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE }}
+        run: |
+          $root=Join-Path $env:RUNNER_TEMP "beta26-calendar-$env:GITHUB_RUN_ID"
+          if(Test-Path $root){throw 'Owned temporary root exists'}
+          New-Item -ItemType Directory "$root/private","$root/export"|Out-Null
+          $acl=[Security.AccessControl.DirectorySecurity]::new();$acl.SetAccessRuleProtection($true,$false)
+          foreach($sid in @([Security.Principal.WindowsIdentity]::GetCurrent().User.Value,'S-1-5-18','S-1-5-32-544')){$acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]$sid,'FullControl','ContainerInherit,ObjectInherit','None','Allow'))}
+          Set-Acl "$root/private" $acl
+          if(!$env:BOGUNON_GOOGLE_PRODUCT_ARTIFACT_PASSPHRASE){throw 'Encrypted delivery unavailable'}
+          node scripts/qa/google-oauth-product-final-01.mjs prepare . "$root/private/google-calendar-product-oauth.json"
+          if($LASTEXITCODE){throw 'Approved OAuth input rejected; values withheld'}
+          "BOGUNON_GOOGLE_PRODUCT_OAUTH_CONFIG=$root/private/google-calendar-product-oauth.json" >> $env:GITHUB_ENV
+      - name: Stage and verify
+        shell: pwsh
+        run: |
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or (Get-PSDrive C).Free -lt 10GB) { throw 'isolation or space' }
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE) { throw 'dependencies' }
+          node node_modules/electron/install.js
+          if ($LASTEXITCODE) { throw 'electron' }
+          node_modules/.bin/vitest.cmd run src/widgets/MealCard.test.tsx src/meal/ src/dashboard/mealWidgetRegistration.test.ts electron-p0/tests/school-widget-link.test.tsx electron-p0/tests/palette-launcher-integration.test.tsx electron-p0/tests/sudari-window-close.test.ts --reporter=json --outputFile="$env:RUNNER_TEMP/tests.json" *> "$env:RUNNER_TEMP/tests.log"
+          $code=$LASTEXITCODE
+          $results=Get-Content "$env:RUNNER_TEMP/tests.json" -Raw | ConvertFrom-Json
+          Write-Host "Checks passed $($results.numPassedTests), failed $($results.numFailedTests)"
+          if ($code -or $results.numPassedTests -lt 2 -or !($results.testResults.name -match 'MealCard.test')) {throw 'regression'}
+          ./scripts/desk22/stage-document-engine.ps1
+          Move-Item reports/desk22-b/SBOM.spdx.json "$env:RUNNER_TEMP/SBOM.spdx.json"
+          if (git status --porcelain) {throw "dirty source"}
+          npm run electron:p0:build:internal
+          if ($LASTEXITCODE) { throw 'build' }
+          node scripts/qa/engine-rc/prepare.mjs
+          if ($LASTEXITCODE) { throw 'content' }
+          node --input-type=module -e "import {checkWindowsResources} from './scripts/electron-p0/check-windows-resources.mjs'; await checkWindowsResources()"
+      - name: Native dependencies
+        shell: pwsh
+        run: |
+          foreach ($name in 'update-helper','record','chatgpt','excel','official-document','finance') {
+            node "scripts/electron-p0/build-$name.mjs" --release
+            if ($LASTEXITCODE) { throw $name }
+          }
+      - name: Internal NSIS only
+        shell: pwsh
+        run: |
+          if ((Get-PSDrive C).Free -lt 10GB) {throw 'space'}
+          $cfg="$env:RUNNER_TEMP/engine-rc/internal.json"
+          $c=Get-Content $cfg -Raw | ConvertFrom-Json -Depth 100
+          $nl=$c.extraResources | Where-Object to -eq newsletter
+          if(!$nl){throw 'missing resources'}
+          $nl | Add-Member -NotePropertyName filter -NotePropertyValue @('SHA256_MANIFEST.json','desk-finished-issue/**/*','monthly-school-health-newsletter/SKILL.md','monthly-school-health-newsletter/references/**/*','monthly-school-health-newsletter/assets/a4-style-master.png','monthly-school-health-newsletter/assets/style-cover.jpg','monthly-school-health-newsletter/assets/style-inner.jpg')
+          $c | ConvertTo-Json -Depth 100 | Set-Content $cfg -Encoding utf8
+          node_modules/.bin/electron-builder.cmd --config "$env:RUNNER_TEMP/engine-rc/internal.json" --win nsis --x64 --publish never
+          if ($LASTEXITCODE) {throw 'NSIS'}
+          $pkg=@(Get-ChildItem release-electron-p0/*.exe)
+          if ($pkg.Count -ne 1) { throw 'installer count' }
+          Write-Host "RC SHA256 $((Get-FileHash $pkg[0].FullName).Hash)"
+          "built=true" >> $env:GITHUB_OUTPUT
+        id: built
+      - name: Seal internal handoff on runner
+        if: success() && steps.built.outputs.built == 'true'
+        shell: pwsh
+        run: |
+          $root="$env:RUNNER_TEMP/engine-rc"
+          $pkg=(Get-ChildItem release-electron-p0/*.exe).FullName
+          Write-Host "NSIS size $((Get-Item $pkg).Length)"
+          $files=@($pkg,'electron-p0/packaging/install-notices.tsv','electron-p0/packaging/exclude.txt')
+          if (Test-Path "$root/inventory.json") { $files+="$root/inventory.json" }
+          7z a -tzip -mx=0 "$root/bundle.zip" @files
+          if ($LASTEXITCODE) {throw 'handoff'}
+          node ../scripts/qa/beta27/receive.mjs "$root/bundle.zip" "$root/transfer.enc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success() && steps.built.outputs.built == 'true'
+        with:
+          name: final201-sealed
+          path: ${{ runner.temp }}/engine-rc/transfer.enc
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
